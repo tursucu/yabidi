@@ -118,7 +118,8 @@ services:
     depends_on:
       - api
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:2019/config/"]
+      # 127.0.0.1: konteynerde localhost önce ::1'e çözülür, Caddy'nin yönetim ucu yalnızca IPv4'te dinler.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
       interval: 30s
       timeout: 5s
       retries: 3

@@ -137,7 +137,8 @@ if [ -n "$running" ]; then
 fi
 echo "--- Mongo"
 compose up -d --wait --wait-timeout 180 mongo
-compose exec -T mongo sh -c 'mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin admin /docker-entrypoint-initdb.d/10-app-user.js'
+# </dev/null: betik bash'e stdin'den geliyor; compose exec stdin'i okursa betiğin geri kalanını yutar.
+compose exec -T mongo sh -c 'mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin admin /docker-entrypoint-initdb.d/10-app-user.js' </dev/null
 echo "--- API ve Caddy"
 if ! compose up -d --build --remove-orphans --wait --wait-timeout 300; then
 	compose ps
@@ -146,7 +147,7 @@ if ! compose up -d --build --remove-orphans --wait --wait-timeout 300; then
 fi
 # Caddyfile tek dosya olarak bağlı: rsync yeni dosyayı yeniden adlandırarak yazar, çalışan
 # konteyner eskisini görmeye devam eder. İçerik farklıysa Caddy yeniden oluşturulur.
-if ! compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile; then
+if ! compose exec -T caddy cat /etc/caddy/Caddyfile </dev/null | cmp -s - Caddyfile; then
 	echo "--- Caddyfile değişti: Caddy yeniden oluşturuluyor"
 	compose up -d --force-recreate --wait --wait-timeout 120 caddy
 fi
