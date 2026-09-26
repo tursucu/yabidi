@@ -250,8 +250,8 @@ func debtPlanBlock(p calc.DebtPlan, clk calc.Clock) *model.DebtPlan {
 			out.Payoffs = append(out.Payoffs, model.DebtPayoff{AccountID: id, Month: p.PayoffMonth[id], Date: date.UTC()})
 		}
 	}
-	for _, line := range p.Lines {
-		out.FirstMonthPayments = append(out.FirstMonthPayments, model.DebtAmount{AccountID: line.ID, Amount: line.FirstMonthPayment})
+	for _, x := range p.FirstMonthList() { // kapanış sırası, sonra kapanmayanlar
+		out.FirstMonthPayments = append(out.FirstMonthPayments, model.DebtAmount{AccountID: x.ID, Amount: x.Amount})
 	}
 	return out
 }
