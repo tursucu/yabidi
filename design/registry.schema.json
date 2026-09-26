@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "yabidi bileşen kaydı",
+  "type": "object",
+  "required": ["version", "designSystem", "components", "helpers"],
+  "properties": {
+    "version": { "type": "integer" },
+    "designSystem": {
+      "type": "object",
+      "required": ["source", "version", "mirror"],
+      "properties": { "source": { "type": "string" }, "version": { "type": "string" }, "mirror": { "type": "string" } }
+    },
+    "statusLegend": { "type": "object" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "group", "kind", "design", "ios", "android"],
+        "properties": {
+          "id": { "type": "string", "description": "Tasarım sistemindeki bileşen adı (kanonik)" },
+          "group": { "enum": ["Gezinme", "Temel", "Girdi", "Liste", "Kart", "Grafik", "Sohbet", "Geri bildirim", "Şablon", "Marka"] },
+          "kind": { "enum": ["custom", "system", "screen", "asset", "foundation"] },
+          "design": {
+            "type": "object",
+            "required": ["readme", "preview", "version"],
+            "properties": { "readme": { "type": "string" }, "preview": { "type": "string" }, "version": { "type": "string" } }
+          },
+          "ios": {
+            "type": "object",
+            "required": ["status", "target", "file", "current"],
+            "properties": {
+              "status": { "enum": ["done", "consolidate", "gap"] },
+              "target": { "type": "string" },
+              "file": { "type": "string" },
+              "current": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "android": {
+            "type": "object",
+            "required": ["status", "name", "base"],
+            "properties": {
+              "status": { "enum": ["todo", "in-progress", "done"] },
+              "name": { "type": "string" },
+              "base": { "type": "string" }
+            }
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "helpers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "target", "file", "current"],
+        "properties": {
+          "id": { "type": "string" }, "target": { "type": "string" }, "file": { "type": "string" },
+          "current": { "type": "array", "items": { "type": "string" } }, "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

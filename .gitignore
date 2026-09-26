@@ -26,3 +26,7 @@ coverage.out
 
 # Ekran görüntüsü karşılaştırma çıktıları
 design/.screens/
+
+# Ajanların git çalışma kopyaları ve yerel derleme klasörleri
+.claude/
+.dd/

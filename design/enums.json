@@ -1,0 +1,1640 @@
+{
+  "version": 1,
+  "updated": "2026-09-26",
+  "description": "yabidi ürün enum'ları. `key` değerleri kararlıdır: API, veritabanı, derin bağlantı ve analitik aynı anahtarı kullanır. Swift'teki case adıyla (varsa `rawValue` ile) birebir aynıdır (camelCase). Başlıklar görünen metindir; uygulamada String Catalog / strings.xml'den gelir.",
+  "conventions": {
+    "key": "Kararlı anahtar. Yeniden adlandırılmaz; kaldırılan değer API'de 'deprecated' olarak kalır.",
+    "title": "`tr` ana dil. `en` öneridir; `enDraft: true` metin yazarı onaylayana kadar kalır.",
+    "icon": "design/icons.json içindeki `id`.",
+    "tokens": "Renkler design/system/tokens.json token adıdır (`cat-green`, `positive-soft`…); değer yazılmaz.",
+    "proposed": "`proposed: true` olan enum kodda henüz `rawValue`'lu bir tür değildir; anahtarlar öneridir.",
+    "api": "API taslağı (api/graph/draft/finance.graphqls) CategoryKey, AccountKind, TransactionKind, TransactionSource, BudgetState, RecurrenceFrequency ve PayoffStrategy için aynı anahtarları kullanıyor."
+  },
+  "categories": {
+    "source": "ios/Shared/Model/Models.swift › Category; renk adları ios/Shared/Model/CategoryTint.swift",
+    "notes": "Kapalı liste. Tasarımda kategori seçicinin son hücresi 'Yeni' (kullanıcı kategorisi) ve örnek 'Seyahat' var; kodda yok (bkz. open-questions).",
+    "values": [
+      {
+        "key": "market",
+        "order": 1,
+        "title": {
+          "tr": "Market",
+          "en": "Groceries",
+          "enDraft": true
+        },
+        "icon": "cart",
+        "tint": {
+          "fg": "cat-green",
+          "bg": "cat-green-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "food",
+        "order": 2,
+        "title": {
+          "tr": "Yeme-içme",
+          "en": "Food & dining",
+          "enDraft": true
+        },
+        "icon": "fork",
+        "tint": {
+          "fg": "cat-orange",
+          "bg": "cat-orange-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "transport",
+        "order": 3,
+        "title": {
+          "tr": "Ulaşım",
+          "en": "Transport",
+          "enDraft": true
+        },
+        "icon": "car",
+        "tint": {
+          "fg": "cat-sky",
+          "bg": "cat-sky-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "home",
+        "order": 4,
+        "title": {
+          "tr": "Ev ve kira",
+          "en": "Home & rent",
+          "enDraft": true
+        },
+        "icon": "house",
+        "tint": {
+          "fg": "cat-indigo",
+          "bg": "cat-indigo-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "bills",
+        "order": 5,
+        "title": {
+          "tr": "Faturalar",
+          "en": "Bills & utilities",
+          "enDraft": true
+        },
+        "icon": "bolt",
+        "tint": {
+          "fg": "cat-ochre",
+          "bg": "cat-ochre-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "health",
+        "order": 6,
+        "title": {
+          "tr": "Sağlık",
+          "en": "Health",
+          "enDraft": true
+        },
+        "icon": "medical",
+        "tint": {
+          "fg": "cat-teal",
+          "bg": "cat-teal-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "shopping",
+        "order": 7,
+        "title": {
+          "tr": "Alışveriş",
+          "en": "Shopping",
+          "enDraft": true
+        },
+        "icon": "bag",
+        "tint": {
+          "fg": "cat-pink",
+          "bg": "cat-pink-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "entertainment",
+        "order": 8,
+        "title": {
+          "tr": "Eğlence",
+          "en": "Entertainment",
+          "enDraft": true
+        },
+        "icon": "ticket",
+        "tint": {
+          "fg": "cat-plum",
+          "bg": "cat-plum-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true
+      },
+      {
+        "key": "education",
+        "order": 9,
+        "title": {
+          "tr": "Eğitim",
+          "en": "Education",
+          "enDraft": true
+        },
+        "icon": "book",
+        "tint": {
+          "fg": "cat-brown",
+          "bg": "cat-brown-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true,
+        "notes": "`cat-brown-soft` iki temada da `cat-orange-soft` ile aynı değer (bkz. open-questions)."
+      },
+      {
+        "key": "other",
+        "order": 10,
+        "title": {
+          "tr": "Diğer",
+          "en": "Other",
+          "enDraft": true
+        },
+        "icon": "ellipsis",
+        "tint": {
+          "fg": "cat-gray",
+          "bg": "cat-gray-soft"
+        },
+        "kind": "expense",
+        "inPicker": true,
+        "budgetable": true,
+        "notes": "Grafik halkasında ilk 4 kategori dışındakiler de 'Diğer' dilimine toplanır. Dilim rengi tasarımda `cat-gray`, kodda `chart-neutral` (bkz. open-questions)."
+      },
+      {
+        "key": "income",
+        "order": 11,
+        "title": {
+          "tr": "Gelir",
+          "en": "Income",
+          "enDraft": true
+        },
+        "icon": "arrow-down-left",
+        "tint": {
+          "fg": "positive",
+          "bg": "positive-soft"
+        },
+        "kind": "income",
+        "inPicker": false,
+        "budgetable": false,
+        "notes": "Gelir hareketlerinin kategorisi. Seçicide ve bütçede görünmez. Rozet `positive` / `positive-soft`."
+      }
+    ]
+  },
+  "accountKinds": {
+    "source": "ios/Shared/Model/Models.swift › AccountKind; seçici metinleri AddAccountView.swift › TypeOption",
+    "notes": "`title` kısa ad (rozet, satır), `chooserTitle` hesap ekle seçicisindeki ad. Borçlar (isLiability) pozitif tutar ve 'borç' etiketiyle gösterilir; kırmızı kullanılmaz. Hesap rozeti nötrdür (`surface-2` zemin, `text-primary` sembol).",
+    "groupOrder": [
+      "bank",
+      "cash",
+      "investment",
+      "creditCard",
+      "loan",
+      "person"
+    ],
+    "values": [
+      {
+        "key": "bank",
+        "order": 1,
+        "title": {
+          "tr": "Banka hesabı",
+          "en": "Bank account",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Banka hesabı",
+          "en": "Bank account",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Vadesiz, birikim, döviz",
+          "en": "Checking, savings, foreign currency",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Banka",
+          "en": "Bank accounts",
+          "enDraft": true
+        },
+        "icon": "bank",
+        "isLiability": false
+      },
+      {
+        "key": "cash",
+        "order": 2,
+        "title": {
+          "tr": "Nakit",
+          "en": "Cash",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Nakit",
+          "en": "Cash",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Cüzdan, kasa",
+          "en": "Wallet, safe",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Nakit",
+          "en": "Cash",
+          "enDraft": true
+        },
+        "icon": "banknote",
+        "isLiability": false
+      },
+      {
+        "key": "investment",
+        "order": 3,
+        "title": {
+          "tr": "Yatırım",
+          "en": "Investment",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Yatırım hesabı",
+          "en": "Investment account",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Fon, hisse, altın · değeri elle ya da dökümle",
+          "en": "Funds, stocks, gold · value updated manually or from a statement",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Yatırım",
+          "en": "Investments",
+          "enDraft": true
+        },
+        "icon": "chart-line",
+        "isLiability": false
+      },
+      {
+        "key": "creditCard",
+        "order": 4,
+        "title": {
+          "tr": "Kredi kartı",
+          "en": "Credit card",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Kredi kartı",
+          "en": "Credit card",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Limit, kesim ve son ödeme günü",
+          "en": "Limit, statement and due date",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Kartlar ve krediler",
+          "en": "Cards & loans",
+          "enDraft": true
+        },
+        "icon": "card",
+        "isLiability": true
+      },
+      {
+        "key": "loan",
+        "order": 5,
+        "title": {
+          "tr": "Kredi",
+          "en": "Loan",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Kredi",
+          "en": "Loan",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Taksit sayısı ve tutarı",
+          "en": "Number and amount of installments",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Kartlar ve krediler",
+          "en": "Cards & loans",
+          "enDraft": true
+        },
+        "icon": "bank",
+        "isLiability": true,
+        "notes": "İkon tutarsız: model ve listeler `bank` (building.columns), hesap ekle seçicisi `doc-text` (bkz. open-questions)."
+      },
+      {
+        "key": "person",
+        "order": 6,
+        "title": {
+          "tr": "Kişi",
+          "en": "Person",
+          "enDraft": true
+        },
+        "chooserTitle": {
+          "tr": "Kişiye borç",
+          "en": "Money owed to someone",
+          "enDraft": true
+        },
+        "chooserSubtitle": {
+          "tr": "Arkadaş, aile · faizsiz olabilir",
+          "en": "Friend, family · may be interest-free",
+          "enDraft": true
+        },
+        "groupTitle": {
+          "tr": "Kişiler",
+          "en": "People",
+          "enDraft": true
+        },
+        "icon": "person",
+        "isLiability": true,
+        "notes": "Kullanıcının bir kişiye borcu. Faizsiz izlenir; borç planında faiz eklenmez."
+      }
+    ]
+  },
+  "transactionKinds": {
+    "source": "ios/Shared/Model/Models.swift › TransactionKind",
+    "values": [
+      {
+        "key": "expense",
+        "title": {
+          "tr": "Gider",
+          "en": "Expense",
+          "enDraft": true
+        },
+        "sign": "−",
+        "amountColor": "text-primary",
+        "icon": null,
+        "iconSource": "category",
+        "netWorthEffect": -1,
+        "notes": "Satırda kategori rozeti görünür. Handoff gider yönü için `arrow-up-right` diyor; tasarım ve kod bunu kullanmıyor."
+      },
+      {
+        "key": "income",
+        "title": {
+          "tr": "Gelir",
+          "en": "Income",
+          "enDraft": true
+        },
+        "sign": "+",
+        "amountColor": "positive",
+        "icon": "arrow-down-left",
+        "iconTint": {
+          "fg": "positive",
+          "bg": "positive-soft"
+        },
+        "netWorthEffect": 1
+      },
+      {
+        "key": "transfer",
+        "title": {
+          "tr": "Transfer",
+          "en": "Transfer",
+          "enDraft": true
+        },
+        "sign": null,
+        "amountColor": "text-primary",
+        "icon": "arrow-right",
+        "iconTint": {
+          "fg": "text-primary",
+          "bg": "surface-2"
+        },
+        "netWorthEffect": 0,
+        "notes": "Net değeri değiştirmez. Kaynak hesabın gözünden '−', hedef hesabın gözünden '+' gösterilir."
+      }
+    ]
+  },
+  "transactionSources": {
+    "source": "ios/Shared/Model/Models.swift › TransactionSource; filtre çipleri FilterView.swift",
+    "values": [
+      {
+        "key": "manual",
+        "title": {
+          "tr": "Elle",
+          "en": "Manual",
+          "enDraft": true
+        },
+        "badge": null,
+        "filterChip": {
+          "label": {
+            "tr": "Elle",
+            "en": "Manual",
+            "enDraft": true
+          },
+          "icon": "hand-point-up"
+        }
+      },
+      {
+        "key": "ai",
+        "title": {
+          "tr": "AI",
+          "en": "AI",
+          "enDraft": true
+        },
+        "badge": {
+          "text": {
+            "tr": "AI ile eklendi",
+            "en": "Added by AI",
+            "enDraft": true
+          },
+          "tone": "ai",
+          "icon": "sparkles"
+        },
+        "filterChip": {
+          "label": {
+            "tr": "AI",
+            "en": "AI",
+            "enDraft": true
+          },
+          "icon": "sparkles"
+        }
+      },
+      {
+        "key": "statement",
+        "title": {
+          "tr": "Ekstre",
+          "en": "Statement",
+          "enDraft": true
+        },
+        "badge": {
+          "text": {
+            "tr": "Ekstreden",
+            "en": "From statement",
+            "enDraft": true
+          },
+          "tone": "neutral",
+          "icon": "doc-text"
+        },
+        "filterChip": {
+          "label": {
+            "tr": "Ekstre",
+            "en": "Statement",
+            "enDraft": true
+          },
+          "icon": "doc-text"
+        }
+      },
+      {
+        "key": "receipt",
+        "title": {
+          "tr": "Fiş",
+          "en": "Receipt",
+          "enDraft": true
+        },
+        "badge": {
+          "text": {
+            "tr": "Fişten",
+            "en": "From receipt",
+            "enDraft": true
+          },
+          "tone": "neutral",
+          "icon": "doc-text"
+        },
+        "filterChip": {
+          "label": {
+            "tr": "Fiş",
+            "en": "Receipt",
+            "enDraft": true
+          },
+          "icon": "receipt"
+        },
+        "notes": "Rozet tutarsız: YbTxDetail ve TransactionDetailView `doc-text` nötr; YbAssistantReceipt ve AssistantCardViews `sparkles` AI tonu. Hareket listesi satırı bu rozeti hiç göstermiyor."
+      }
+    ]
+  },
+  "transactionBadges": {
+    "source": "ios/Yabidi/DesignSystem/TransactionRow.swift › badgeInfo; design/system/components/Badge",
+    "notes": "Satırda en fazla bir rozet (kod sırası `priority`); detayda hepsi. Bir satırda en fazla iki rozet (Badge README).",
+    "proposed": true,
+    "values": [
+      {
+        "key": "receiptMatched",
+        "priority": 1,
+        "text": {
+          "tr": "Fiş eşleşti",
+          "en": "Receipt matched",
+          "enDraft": true
+        },
+        "tone": "positive",
+        "icon": "check-circle-fill",
+        "designIcon": "check-circle"
+      },
+      {
+        "key": "ai",
+        "priority": 2,
+        "text": {
+          "tr": "AI ile eklendi",
+          "en": "Added by AI",
+          "enDraft": true
+        },
+        "tone": "ai",
+        "icon": "sparkles"
+      },
+      {
+        "key": "statement",
+        "priority": 3,
+        "text": {
+          "tr": "Ekstreden",
+          "en": "From statement",
+          "enDraft": true
+        },
+        "tone": "neutral",
+        "icon": "doc-text"
+      },
+      {
+        "key": "needsReview",
+        "priority": 4,
+        "text": {
+          "tr": "Kontrol et",
+          "en": "Check this",
+          "enDraft": true
+        },
+        "tone": "warning",
+        "icon": "exclamation-circle-fill",
+        "designIcon": "warn"
+      },
+      {
+        "key": "installment",
+        "priority": 5,
+        "text": {
+          "tr": "Taksit {current}/{total}",
+          "en": "Installment {current}/{total}",
+          "enDraft": true
+        },
+        "tone": "neutral",
+        "icon": null
+      },
+      {
+        "key": "recurring",
+        "priority": 6,
+        "text": {
+          "tr": "Tekrarlayan",
+          "en": "Recurring",
+          "enDraft": true
+        },
+        "tone": "neutral",
+        "icon": "repeat"
+      }
+    ]
+  },
+  "badgeTones": {
+    "source": "ios/Yabidi/DesignSystem/Display.swift › YBBadgeTone; bundle.css `.yb-badge`",
+    "values": [
+      {
+        "key": "neutral",
+        "fg": "text-secondary",
+        "bg": "surface-2"
+      },
+      {
+        "key": "ai",
+        "fg": "primary",
+        "bg": "primary-soft"
+      },
+      {
+        "key": "positive",
+        "fg": "positive",
+        "bg": "positive-soft"
+      },
+      {
+        "key": "warning",
+        "fg": "warning",
+        "bg": "warning-soft"
+      },
+      {
+        "key": "negative",
+        "fg": "negative",
+        "bg": "negative-soft"
+      },
+      {
+        "key": "premium",
+        "fg": "on-primary",
+        "bg": "primary"
+      }
+    ]
+  },
+  "notificationKinds": {
+    "source": "ios/Shared/Model/Models.swift › NotificationKind; ton ve ikon NotificationsView.swift › HomeNotificationStyle",
+    "notes": "İkon 36 pt dairede (InsightCard ikonu). `tone` bildirimin `BudgetState` alanından gelir: `over` olunca negatif varyant.",
+    "values": [
+      {
+        "key": "budget",
+        "title": {
+          "tr": "Bütçe",
+          "en": "Budget",
+          "enDraft": true
+        },
+        "icon": "warn-fill",
+        "fg": "warning",
+        "bg": "warning-soft",
+        "overVariant": {
+          "icon": "exclamation-circle-fill",
+          "fg": "negative",
+          "bg": "negative-soft"
+        },
+        "settingsToggle": {
+          "tr": "Bütçe uyarıları",
+          "en": "Budget alerts",
+          "enDraft": true
+        },
+        "notes": "%80'de uyarı, aşımda negatif varyant."
+      },
+      {
+        "key": "payment",
+        "title": {
+          "tr": "Ödeme",
+          "en": "Payment",
+          "enDraft": true
+        },
+        "icon": "calendar",
+        "fg": "warning",
+        "bg": "warning-soft",
+        "overVariant": {
+          "icon": "calendar",
+          "fg": "negative",
+          "bg": "negative-soft"
+        },
+        "settingsToggle": {
+          "tr": "Son ödeme hatırlatmaları",
+          "en": "Due date reminders",
+          "enDraft": true
+        },
+        "notes": "Son ödemeden 3 gün önce. Gecikince negatif varyant."
+      },
+      {
+        "key": "assistant",
+        "title": {
+          "tr": "Asistan",
+          "en": "Assistant",
+          "enDraft": true
+        },
+        "icon": "sparkles",
+        "fg": "primary",
+        "bg": "primary-soft",
+        "settingsToggle": {
+          "tr": "Haftalık özet",
+          "en": "Weekly summary",
+          "enDraft": true
+        },
+        "notes": "Tasarım `sparkles-fill` çiziyor; SF'de dolu varyant yok."
+      },
+      {
+        "key": "goal",
+        "title": {
+          "tr": "Hedef",
+          "en": "Goal",
+          "enDraft": true
+        },
+        "icon": "target",
+        "fg": "positive",
+        "bg": "positive-soft",
+        "designIcon": "flag",
+        "screenIcon": "flag-fill",
+        "notes": "Üç farklı ikon: model `target`, ekran kodu `flag.fill`, tasarım çizgi `flag` (bkz. open-questions)."
+      },
+      {
+        "key": "account",
+        "title": {
+          "tr": "Hesap",
+          "en": "Account",
+          "enDraft": true
+        },
+        "icon": "wifi-slash",
+        "fg": "negative",
+        "bg": "negative-soft",
+        "notes": "Banka bağlantısı koptu. Tasarım bağlantı hatasında `exclamation-circle-fill` / `xmark-circle` kullanıyor; `wifi-slash` çevrimdışı içindir."
+      },
+      {
+        "key": "income",
+        "title": {
+          "tr": "Gelir",
+          "en": "Income",
+          "enDraft": true
+        },
+        "icon": "arrow-down-left",
+        "fg": "positive",
+        "bg": "positive-soft"
+      }
+    ]
+  },
+  "budgetStates": {
+    "source": "ios/Shared/Model/Models.swift › BudgetState; kural ios/Shared/Model/Rules.swift › BudgetState.classify; renkler ios/Shared/DesignSystem/BudgetStyle.swift",
+    "evaluationOrder": [
+      "done",
+      "over",
+      "warning",
+      "normal"
+    ],
+    "notes": "ratio = harcanan / limit (Decimal ile, kuruşta tam). Tam %100 'warning' sayılır; 'over' yalnızca %100'ün üstü. Limit 0 ya da eksiyse 'normal'. Durum her zaman metin ve ikonla da yazılır.",
+    "values": [
+      {
+        "key": "normal",
+        "title": {
+          "tr": "Normal",
+          "en": "On track",
+          "enDraft": true
+        },
+        "rule": "ratio < 0.8",
+        "fill": "primary",
+        "track": "surface-2",
+        "icon": null,
+        "text": null
+      },
+      {
+        "key": "warning",
+        "title": {
+          "tr": "Uyarı",
+          "en": "Warning",
+          "enDraft": true
+        },
+        "rule": "0.8 <= ratio <= 1.0",
+        "fill": "warning",
+        "track": "surface-2",
+        "icon": "warn",
+        "codeIcon": "warn-fill",
+        "text": {
+          "tr": "%{percent} · {remaining} kaldı",
+          "en": "{percent}% · {remaining} left",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "over",
+        "title": {
+          "tr": "Aşıldı",
+          "en": "Over budget",
+          "enDraft": true
+        },
+        "rule": "ratio > 1.0",
+        "fill": "negative",
+        "track": "surface-2",
+        "fillWidth": "full",
+        "icon": "exclamation-circle-fill",
+        "text": {
+          "tr": "{amount} aşıldı",
+          "en": "{amount} over",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "done",
+        "title": {
+          "tr": "Ödendi",
+          "en": "Paid",
+          "enDraft": true
+        },
+        "rule": "isFixed && spent >= limit",
+        "fill": "positive",
+        "track": "positive-soft",
+        "icon": "check-circle",
+        "codeIcon": "check-circle-fill",
+        "text": {
+          "tr": "Sabit gider, ödendi",
+          "en": "Fixed expense, paid",
+          "enDraft": true
+        },
+        "notes": "Kira gibi sabit giderler dolunca aşım değil 'ödendi' sayılır."
+      }
+    ]
+  },
+  "dueTones": {
+    "source": "ios/Shared/Model/Rules.swift › DueTone, DueRule; design/system/components/UpcomingPaymentCard",
+    "notes": "Son ödeme rozeti ve tarih karosu tonu. `daysLeft` bugünden son güne kalan takvim günüdür (İstanbul saati). Pencere tutarsız: tasarım 7 gün, kod kart ve kredi rozetlerinde 30 gün, tarih karosu ve tekrarlayanlarda 7 gün kullanıyor (bkz. open-questions). 'Ödendi' / 'Kapandı' bu tonlardan ayrı, `positive` rozettir.",
+    "windows": {
+      "soonWindowDays": 7,
+      "debtWindowDays": 30,
+      "designWindowDays": 7,
+      "upcomingListDays": 30
+    },
+    "values": [
+      {
+        "key": "neutral",
+        "title": {
+          "tr": "Planlı",
+          "en": "Scheduled",
+          "enDraft": true
+        },
+        "rule": "daysLeft > window",
+        "tile": "surface-2",
+        "badgeTone": "neutral",
+        "icon": "calendar",
+        "text": {
+          "tr": "{tarih}",
+          "en": "{date}",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "warning",
+        "title": {
+          "tr": "Yaklaşıyor",
+          "en": "Due soon",
+          "enDraft": true
+        },
+        "rule": "0 <= daysLeft <= window",
+        "tile": "warning-soft",
+        "badgeTone": "warning",
+        "icon": "calendar",
+        "text": {
+          "tr": "Bugün · Yarın · {n} gün",
+          "en": "Today · Tomorrow · {n} days",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "negative",
+        "title": {
+          "tr": "Gecikti",
+          "en": "Overdue",
+          "enDraft": true
+        },
+        "rule": "daysLeft < 0",
+        "tile": "negative-soft",
+        "badgeTone": "negative",
+        "icon": "exclamation-circle-fill",
+        "text": {
+          "tr": "Gecikti",
+          "en": "Overdue",
+          "enDraft": true
+        }
+      }
+    ]
+  },
+  "payoffStrategies": {
+    "source": "ios/Shared/Model/DebtPlanner.swift › PayoffStrategy",
+    "default": "avalanche",
+    "notes": "Her borç hesabının yanında 'Simülasyondur, tavsiye değildir.' yazar.",
+    "values": [
+      {
+        "key": "avalanche",
+        "title": {
+          "tr": "Çığ",
+          "en": "Avalanche",
+          "enDraft": true
+        },
+        "explanation": {
+          "tr": "Önce en yüksek faizli borca ek ödeme yapılır; toplam faiz en azdır.",
+          "en": "Extra payments go to the highest-interest debt first; total interest is lowest.",
+          "enDraft": true
+        },
+        "order": "monthlyInterestRate desc"
+      },
+      {
+        "key": "snowball",
+        "title": {
+          "tr": "Kartopu",
+          "en": "Snowball",
+          "enDraft": true
+        },
+        "explanation": {
+          "tr": "Önce en küçük borç kapanır; hızlı kazanımlar motive eder.",
+          "en": "The smallest debt is paid off first; quick wins keep you going.",
+          "enDraft": true
+        },
+        "order": "balance asc"
+      }
+    ]
+  },
+  "debtPaymentOptions": {
+    "source": "ios/Yabidi/Features/Plans/PaymentView.swift › Choice",
+    "proposed": true,
+    "values": [
+      {
+        "key": "planned",
+        "title": {
+          "tr": "Planlanan",
+          "en": "Planned",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Bu ayın planı",
+          "en": "This month's plan",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "minimum",
+        "title": {
+          "tr": "Asgari",
+          "en": "Minimum",
+          "enDraft": true
+        },
+        "loanTitle": {
+          "tr": "Taksit",
+          "en": "Installment",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Gecikme faizi işlemez",
+          "en": "No late interest",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "full",
+        "title": {
+          "tr": "Tamamı",
+          "en": "Full amount",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Kart kapanır",
+          "en": "Card is paid off",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "custom",
+        "title": {
+          "tr": "Başka tutar",
+          "en": "Other amount",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Tutarı sen yaz",
+          "en": "Enter an amount",
+          "enDraft": true
+        }
+      }
+    ]
+  },
+  "recurrenceFrequencies": {
+    "source": "ios/Shared/Model/Models.swift › RecurrenceFrequency",
+    "values": [
+      {
+        "key": "weekly",
+        "title": {
+          "tr": "Haftalık",
+          "en": "Weekly",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "monthly",
+        "title": {
+          "tr": "Aylık",
+          "en": "Monthly",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "yearly",
+        "title": {
+          "tr": "Yıllık",
+          "en": "Yearly",
+          "enDraft": true
+        }
+      }
+    ]
+  },
+  "installmentOptions": {
+    "source": "AddTransactionView.swift; design/system/components/InstallmentPicker",
+    "notes": "Yalnızca kredi kartı giderinde. 1 = 'Tek çekim'. Kartın izin vermediği sayılar pasif ve nedeni altta.",
+    "values": [
+      {
+        "key": 1,
+        "title": {
+          "tr": "Tek çekim",
+          "en": "Single payment",
+          "enDraft": true
+        }
+      },
+      {
+        "key": 2,
+        "title": {
+          "tr": "2",
+          "en": "2"
+        }
+      },
+      {
+        "key": 3,
+        "title": {
+          "tr": "3",
+          "en": "3"
+        }
+      },
+      {
+        "key": 6,
+        "title": {
+          "tr": "6",
+          "en": "6"
+        }
+      },
+      {
+        "key": 9,
+        "title": {
+          "tr": "9",
+          "en": "9"
+        }
+      },
+      {
+        "key": 12,
+        "title": {
+          "tr": "12",
+          "en": "12"
+        }
+      }
+    ]
+  },
+  "currencies": {
+    "source": "Formatting.swift › Fmt.symbol; SettingsView.swift ana para birimi; AddTransactionView.swift",
+    "notes": "Anahtar ISO 4217 kodu. Simge ve yeri dile göre FormatStyle / NumberFormat'tan gelmeli; kod şu an TR biçimini sabit yazıyor (bkz. open-questions).",
+    "default": "TRY",
+    "values": [
+      {
+        "key": "TRY",
+        "title": {
+          "tr": "Türk lirası",
+          "en": "Turkish lira",
+          "enDraft": true
+        },
+        "symbol": "₺",
+        "selectable": true
+      },
+      {
+        "key": "USD",
+        "title": {
+          "tr": "ABD doları",
+          "en": "US dollar",
+          "enDraft": true
+        },
+        "symbol": "$",
+        "selectable": true
+      },
+      {
+        "key": "EUR",
+        "title": {
+          "tr": "Euro",
+          "en": "Euro",
+          "enDraft": true
+        },
+        "symbol": "€",
+        "selectable": true
+      },
+      {
+        "key": "GBP",
+        "title": {
+          "tr": "İngiliz sterlini",
+          "en": "British pound",
+          "enDraft": true
+        },
+        "symbol": "£",
+        "selectable": false,
+        "notes": "Yalnızca biçimlendirmede tanımlı; seçicilerde yok."
+      }
+    ]
+  },
+  "goalIcons": {
+    "source": "ios/Yabidi/Features/Plans/NewGoalView.swift › symbols; MockData.swift",
+    "proposed": true,
+    "notes": "Kod hedef simgesini SF Symbol adı olarak saklıyor (`Goal.symbol: String`); API taslağı da öyle (api/graph/draft/finance.graphqls › Goal.symbol \"SF Symbol adı\"). Platformdan bağımsız bu anahtarlar saklanmalı; `legacySfSymbol` göç içindir. Tasarımda hedef simgesi seçimi yok.",
+    "values": [
+      {
+        "key": "target",
+        "order": 1,
+        "title": {
+          "tr": "Hedef",
+          "en": "Goal",
+          "enDraft": true
+        },
+        "icon": "target",
+        "legacySfSymbol": "target"
+      },
+      {
+        "key": "home",
+        "order": 2,
+        "title": {
+          "tr": "Ev",
+          "en": "Home",
+          "enDraft": true
+        },
+        "icon": "house",
+        "legacySfSymbol": "house"
+      },
+      {
+        "key": "travel",
+        "order": 3,
+        "title": {
+          "tr": "Seyahat",
+          "en": "Travel",
+          "enDraft": true
+        },
+        "icon": "airplane",
+        "legacySfSymbol": "airplane"
+      },
+      {
+        "key": "car",
+        "order": 4,
+        "title": {
+          "tr": "Araba",
+          "en": "Car",
+          "enDraft": true
+        },
+        "icon": "car",
+        "legacySfSymbol": "car"
+      },
+      {
+        "key": "education",
+        "order": 5,
+        "title": {
+          "tr": "Eğitim",
+          "en": "Education",
+          "enDraft": true
+        },
+        "icon": "graduationcap",
+        "legacySfSymbol": "graduationcap"
+      },
+      {
+        "key": "phone",
+        "order": 6,
+        "title": {
+          "tr": "Telefon",
+          "en": "Phone",
+          "enDraft": true
+        },
+        "icon": "iphone",
+        "legacySfSymbol": "iphone",
+        "notes": "`iphone` Apple kısıtlı sembolü; genel telefon için `smartphone` önerilir."
+      },
+      {
+        "key": "emergency",
+        "order": 7,
+        "title": {
+          "tr": "Acil durum",
+          "en": "Emergency",
+          "enDraft": true
+        },
+        "icon": "lifepreserver",
+        "legacySfSymbol": "lifepreserver"
+      },
+      {
+        "key": "vacation",
+        "order": 8,
+        "title": {
+          "tr": "Tatil",
+          "en": "Vacation",
+          "enDraft": true
+        },
+        "icon": "sun",
+        "legacySfSymbol": "sun.max",
+        "inPicker": false,
+        "notes": "Yalnızca mock veride ('Yaz tatili'); seçicide yok."
+      }
+    ]
+  },
+  "onboardingGoals": {
+    "source": "ios/Yabidi/Features/Onboarding/OnbGoalsStep.swift; YbOnbGoals",
+    "proposed": true,
+    "notes": "Kurulum 1. adımdaki çoklu seçim. Varsayılan seçili: trackSpending, budget, payOffDebt. Özet ekranı bu seçime göre düzenlenir.",
+    "values": [
+      {
+        "key": "trackSpending",
+        "title": {
+          "tr": "Harcamalarımı takip etmek",
+          "en": "Track my spending",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Nereye gittiğini gör",
+          "en": "See where your money goes",
+          "enDraft": true
+        },
+        "icon": "list",
+        "defaultSelected": true
+      },
+      {
+        "key": "budget",
+        "title": {
+          "tr": "Bütçe yapmak",
+          "en": "Set a budget",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Aylık sınır ve kategori bütçeleri",
+          "en": "Monthly limit and category budgets",
+          "enDraft": true
+        },
+        "icon": "pie",
+        "defaultSelected": true
+      },
+      {
+        "key": "save",
+        "title": {
+          "tr": "Birikim yapmak",
+          "en": "Save money",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Hedef koy, ilerlemeyi izle",
+          "en": "Set goals, track progress",
+          "enDraft": true
+        },
+        "icon": "banknote",
+        "defaultSelected": false
+      },
+      {
+        "key": "payOffDebt",
+        "title": {
+          "tr": "Borçlarımı kapatmak",
+          "en": "Pay off my debts",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Kart ve kredi için ödeme planı",
+          "en": "A payment plan for cards and loans",
+          "enDraft": true
+        },
+        "icon": "card",
+        "defaultSelected": true
+      },
+      {
+        "key": "trackInvestments",
+        "title": {
+          "tr": "Yatırımlarımı izlemek",
+          "en": "Track my investments",
+          "enDraft": true
+        },
+        "subtitle": {
+          "tr": "Hesap ve portföy değerleri",
+          "en": "Account and portfolio values",
+          "enDraft": true
+        },
+        "icon": "chart-line",
+        "defaultSelected": false
+      }
+    ]
+  },
+  "appTabs": {
+    "source": "ios/Yabidi/Navigation/Router.swift › AppTab; MainTabView.swift",
+    "notes": "Beş sabit sekme, bu sırayla. Seçili sekmede ikonun dolu varyantı, `primary` renk ve `primary-soft` zemin.",
+    "values": [
+      {
+        "key": "home",
+        "title": {
+          "tr": "Özet",
+          "en": "Summary",
+          "enDraft": true
+        },
+        "icon": "pie",
+        "rootScreen": "YbHome"
+      },
+      {
+        "key": "transactions",
+        "title": {
+          "tr": "Hareketler",
+          "en": "Transactions",
+          "enDraft": true
+        },
+        "icon": "list",
+        "rootScreen": "YbTransactions"
+      },
+      {
+        "key": "assistant",
+        "title": {
+          "tr": "Asistan",
+          "en": "Assistant",
+          "enDraft": true
+        },
+        "icon": "sparkles",
+        "rootScreen": "YbAssistant"
+      },
+      {
+        "key": "plans",
+        "title": {
+          "tr": "Planlar",
+          "en": "Plans",
+          "enDraft": true
+        },
+        "icon": "target",
+        "rootScreen": "YbPlans"
+      },
+      {
+        "key": "accounts",
+        "title": {
+          "tr": "Hesaplar",
+          "en": "Accounts",
+          "enDraft": true
+        },
+        "icon": "wallet",
+        "rootScreen": "YbAccounts"
+      }
+    ]
+  },
+  "plansSections": {
+    "source": "ios/Yabidi/Navigation/Router.swift › PlansSection",
+    "values": [
+      {
+        "key": "budget",
+        "title": {
+          "tr": "Bütçe",
+          "en": "Budget",
+          "enDraft": true
+        },
+        "screen": "YbPlans",
+        "deepLink": "yabidi://budget"
+      },
+      {
+        "key": "goals",
+        "title": {
+          "tr": "Hedefler",
+          "en": "Goals",
+          "enDraft": true
+        },
+        "screen": "YbGoals",
+        "deepLink": "yabidi://goals"
+      },
+      {
+        "key": "debts",
+        "title": {
+          "tr": "Borçlar",
+          "en": "Debts",
+          "enDraft": true
+        },
+        "screen": "YbDebts",
+        "deepLink": "yabidi://debts"
+      }
+    ]
+  },
+  "transactionFilterKinds": {
+    "source": "ios/Yabidi/Navigation/Router.swift › TransactionFilter.Kind; YbFilter",
+    "notes": "Tasarımın Filtrele ekranında 'Transfer' de var; kodda yok (bkz. open-questions).",
+    "values": [
+      {
+        "key": "all",
+        "title": {
+          "tr": "Tümü",
+          "en": "All",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "expense",
+        "title": {
+          "tr": "Gider",
+          "en": "Expense",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "income",
+        "title": {
+          "tr": "Gelir",
+          "en": "Income",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "transfer",
+        "title": {
+          "tr": "Transfer",
+          "en": "Transfer",
+          "enDraft": true
+        },
+        "inCode": false
+      }
+    ]
+  },
+  "reportPeriods": {
+    "source": "ios/Yabidi/Features/Home/ReportView.swift › HomeReportPeriod",
+    "notes": "Hafta = son 7 gün, Ay = bu ay, Yıl = geçmiş aylar + bu ay.",
+    "values": [
+      {
+        "key": "week",
+        "title": {
+          "tr": "Hafta",
+          "en": "Week",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "month",
+        "title": {
+          "tr": "Ay",
+          "en": "Month",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "year",
+        "title": {
+          "tr": "Yıl",
+          "en": "Year",
+          "enDraft": true
+        }
+      }
+    ]
+  },
+  "appearanceModes": {
+    "source": "ios/Yabidi/App/RootView.swift › AppearancePreference",
+    "default": "system",
+    "values": [
+      {
+        "key": "system",
+        "title": {
+          "tr": "Sistem",
+          "en": "System",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "light",
+        "title": {
+          "tr": "Açık",
+          "en": "Light",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "dark",
+        "title": {
+          "tr": "Koyu",
+          "en": "Dark",
+          "enDraft": true
+        }
+      }
+    ]
+  },
+  "assistantCardKinds": {
+    "source": "ios/Yabidi/Features/Assistant/AssistantModel.swift › AsstCardKind, AsstConfirm.Origin, AsstSuggestion.Reason",
+    "proposed": true,
+    "notes": "Asistan yanıtındaki kart türleri. Asistan hiçbir kaydı onaysız yazmaz; her değişiklik `confirm` ya da `suggestion` kartıyla gelir.",
+    "values": [
+      {
+        "key": "monthOverview",
+        "title": {
+          "tr": "Ay özeti",
+          "en": "Month overview",
+          "enDraft": true
+        },
+        "component": "SummaryCard"
+      },
+      {
+        "key": "spendingSummary",
+        "title": {
+          "tr": "Harcama özeti",
+          "en": "Spending summary",
+          "enDraft": true
+        },
+        "component": "SummaryCard"
+      },
+      {
+        "key": "reading",
+        "title": {
+          "tr": "Okunuyor",
+          "en": "Reading",
+          "enDraft": true
+        },
+        "component": "ConfirmCard",
+        "variants": [
+          "receipt",
+          "statement"
+        ]
+      },
+      {
+        "key": "receiptError",
+        "title": {
+          "tr": "Fiş okunamadı",
+          "en": "Couldn't read the receipt",
+          "enDraft": true
+        },
+        "component": "ConfirmCard",
+        "screen": "YbReceiptError"
+      },
+      {
+        "key": "confirm",
+        "title": {
+          "tr": "Onay",
+          "en": "Confirm",
+          "enDraft": true
+        },
+        "component": "ConfirmCard",
+        "origins": [
+          "typed",
+          "receipt",
+          "statement"
+        ],
+        "modes": [
+          "single",
+          "multi"
+        ]
+      },
+      {
+        "key": "simulation",
+        "title": {
+          "tr": "Simülasyon",
+          "en": "Simulation",
+          "enDraft": true
+        },
+        "component": "SimulationCard"
+      },
+      {
+        "key": "suggestion",
+        "title": {
+          "tr": "Öneri",
+          "en": "Suggestion",
+          "enDraft": true
+        },
+        "component": "SuggestionCard",
+        "reasons": [
+          "over",
+          "requested"
+        ]
+      },
+      {
+        "key": "limit",
+        "title": {
+          "tr": "Sınır mesajı",
+          "en": "Limit message",
+          "enDraft": true
+        },
+        "component": "LimitMessage",
+        "notes": "Kodda kart değil, ayrı mesaj gövdesi (AsstLimit)."
+      }
+    ]
+  },
+  "assistantCardStatuses": {
+    "source": "ios/Yabidi/Features/Assistant/AssistantModel.swift › AsstCardStatus",
+    "proposed": true,
+    "values": [
+      {
+        "key": "pending",
+        "title": {
+          "tr": "Bekliyor",
+          "en": "Pending",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "saved",
+        "title": {
+          "tr": "Kaydedildi",
+          "en": "Saved",
+          "enDraft": true
+        },
+        "badgeTone": "positive",
+        "icon": "check-circle-fill"
+      },
+      {
+        "key": "matched",
+        "title": {
+          "tr": "Fiş eşleşti",
+          "en": "Receipt matched",
+          "enDraft": true
+        },
+        "badgeTone": "positive",
+        "icon": "check-circle-fill"
+      },
+      {
+        "key": "applied",
+        "title": {
+          "tr": "Uygulandı",
+          "en": "Applied",
+          "enDraft": true
+        },
+        "badgeTone": "positive",
+        "icon": "check-circle-fill"
+      },
+      {
+        "key": "cancelled",
+        "title": {
+          "tr": "Vazgeçildi",
+          "en": "Cancelled",
+          "enDraft": true
+        }
+      },
+      {
+        "key": "dismissed",
+        "title": {
+          "tr": "Şimdi değil",
+          "en": "Not now",
+          "enDraft": true
+        }
+      }
+    ]
+  }
+}

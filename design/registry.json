@@ -1,0 +1,1616 @@
+{
+  "$schema": "./registry.schema.json",
+  "version": 1,
+  "designSystem": {
+    "source": "https://claude.ai/artifact/1xczyvK5tZBX89Lqrw5q5V",
+    "version": "1790400230-c897",
+    "mirror": "system/"
+  },
+  "statusLegend": {
+    "done": "iOS'ta tek bir tip var ve tasarıma uyuyor",
+    "consolidate": "iOS'ta var ama birden çok kopya ya da özellik klasöründe; tek tipe inecek",
+    "gap": "tasarım ile uygulama arasında davranış ya da görünüm farkı var",
+    "system": "sistem bileşeni kullanılır"
+  },
+  "components": [
+    {
+      "id": "TabBar",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/TabBar/README.md",
+        "preview": "system/components/TabBar/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": "TabView + Tab (MainTabView)",
+        "file": "ios/Yabidi/App/MainTabView.swift",
+        "current": [
+          "MainTabView.swift:20 TabView"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbTabBar",
+        "base": "Material 3 NavigationBar"
+      },
+      "notes": "Sistem çubuğu kullanılır; tasarım dolgulu seçili ikon ve primary-soft zemin istiyor."
+    },
+    {
+      "id": "NavigationBar",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/NavigationBar/README.md",
+        "preview": "system/components/NavigationBar/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBToolbarAddButton, YBHideAmountsButton",
+        "file": "ios/Yabidi/DesignSystem/Navigation.swift",
+        "current": [
+          "HomeView.swift:73 birincil +",
+          "TransactionsView.swift:70",
+          "PlansView.swift:36",
+          "AccountsView.swift:48",
+          "HomeView.swift:44 göz",
+          "AccountsView.swift:40 göz"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbTopBar",
+        "base": "Material 3 LargeTopAppBar / TopAppBar"
+      },
+      "notes": "Kök ekranlarda aynı birincil + ve göz düğmesi elle tekrar ediliyor."
+    },
+    {
+      "id": "SegmentedControl",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/SegmentedControl/README.md",
+        "preview": "system/components/SegmentedControl/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": "Picker(.segmented)",
+        "file": "—",
+        "current": [
+          "PlansView.swift:15",
+          "ReportView.swift:16",
+          "DebtDetailView.swift:66",
+          "PlanDebtsSection.swift:30",
+          "AddTransactionView.swift:174",
+          "FilterView.swift:71",
+          "AddAccountView.swift:285",
+          "CameraView.swift:166"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSegmented",
+        "base": "Material 3 SingleChoiceSegmentedButtonRow"
+      }
+    },
+    {
+      "id": "Sheet",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/Sheet/README.md",
+        "preview": "system/components/Sheet/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": ".ybSheet(detents:), .ybDiscardGuard, .ybKeyboardDone",
+        "file": "ios/Yabidi/DesignSystem/Sheet.swift",
+        "current": [
+          "PlanSupport.swift:259 planSheetStyle",
+          "AddTransactionView.swift:116",
+          "FilterView.swift:62",
+          "SplitView.swift:88",
+          "TxCategorySheet.swift:55",
+          "PaywallView.swift:42",
+          "AddAccountView.swift:561",
+          "PlanSupport.swift:281 planDiscardGuard",
+          "PlanSupport.swift:268 planKeyboardDoneButton"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSheet",
+        "base": "Material 3 ModalBottomSheet"
+      }
+    },
+    {
+      "id": "ContextMenu",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/ContextMenu/README.md",
+        "preview": "system/components/ContextMenu/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": ".contextMenu / Menu",
+        "file": "—",
+        "current": [
+          "DebtDetailView.swift moreMenu",
+          "AccountDetailView.swift toolbar Menu"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbContextMenu",
+        "base": "Material 3 DropdownMenu"
+      },
+      "notes": "İkon yalnızca Düzenle ve Sil'de (iOS 27 kuralı)."
+    },
+    {
+      "id": "ConfirmDialog",
+      "group": "Gezinme",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/ConfirmDialog/README.md",
+        "preview": "system/components/ConfirmDialog/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": ".confirmationDialog / .alert",
+        "file": "—",
+        "current": [
+          "AccountsShared.swift acctArchiveDialog",
+          "TransactionDetailView silme onayı"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbConfirmDialog",
+        "base": "Material 3 AlertDialog"
+      }
+    },
+    {
+      "id": "Surfaces",
+      "group": "Temel",
+      "kind": "foundation",
+      "design": {
+        "readme": "system/components/Surfaces/README.md",
+        "preview": "system/components/Surfaces/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": ".ybCard, .ybInset, YBList(style:), YBPage, .ybPressable",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Controls.swift:24 .ybCard",
+          "Display.swift:241 YBList",
+          "Display.swift:401 YBPage",
+          "TxComponents.swift:78 TxInsetList",
+          "AssistantCardViews.swift:78 AsstInnerList",
+          "TxComponents.swift:55 TxCardRowBackground",
+          "TxComponents.swift:100 TxCardButtonStyle"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSurface",
+        "base": "Custom (Surface + border)"
+      }
+    },
+    {
+      "id": "Button",
+      "group": "Temel",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Button/README.md",
+        "preview": "system/components/Button/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": "YBButtonStyle (.yb(kind, size:))",
+        "file": "ios/Yabidi/DesignSystem/Controls.swift",
+        "current": [
+          "Controls.swift:51"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbButton",
+        "base": "Material 3 Button / FilledTonalButton / TextButton (renkler tokenlardan)"
+      },
+      "notes": "Kompakt butonun dokunma alanı 32 pt kalıyor; 44'e çıkarılacak."
+    },
+    {
+      "id": "Badge",
+      "group": "Temel",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Badge/README.md",
+        "preview": "system/components/Badge/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBBadge, YBDueBadge",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Display.swift:32 YBBadge",
+          "PlanSupport.swift:169 vade kuralı",
+          "RecurringView.swift:215",
+          "AccountsView.swift:267",
+          "PlanDebtsSection.swift:276",
+          "DebtDetailView.swift:400"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbBadge",
+        "base": "Custom"
+      },
+      "notes": "Vade rozeti kuralı 5 yerde kopya; Shared'daki DueRule'a bağlanacak."
+    },
+    {
+      "id": "CategoryBadge",
+      "group": "Temel",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CategoryBadge/README.md",
+        "preview": "system/components/CategoryBadge/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCategoryBadge, YBIconBadge",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Display.swift:55 CategoryBadge",
+          "Display.swift:69 IconBadge",
+          "Display.swift:85 AccountBadge",
+          "TxComponents.swift:211 TxTransactionBadge",
+          "TransactionRow.swift:41 leading",
+          "AssistantCardViews.swift:481 AsstItemRow leading"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCategoryBadge",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "Amount",
+      "group": "Temel",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Amount/README.md",
+        "preview": "system/components/Amount/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBAmount (+ .ybAmountLarge/Medium/Small)",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Display.swift:329 AmountText",
+          "Tokens.swift:116 .ybAmountLarge"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbAmount",
+        "base": "Custom Text + NumberFormat"
+      },
+      "notes": "Tasarım gizli modda para simgesinin kalmasını istiyor (\"•••• ₺\"); uygulama yalnızca \"••••\" gösteriyor (açık soru)."
+    },
+    {
+      "id": "Progress",
+      "group": "Temel",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Progress/README.md",
+        "preview": "system/components/Progress/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBProgressBar, YBRing, YBSegmentedProgress",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Display.swift:155 YBProgressBar",
+          "Display.swift:175 YBRing",
+          "PlanCelebration.swift:70 PlanProgressSegments",
+          "OnboardingFlow.swift:226 OnbProgressBar"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbProgress",
+        "base": "Custom Canvas (M3 LinearProgressIndicator renkleri yetmez)"
+      }
+    },
+    {
+      "id": "TextField",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/TextField/README.md",
+        "preview": "system/components/TextField/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBTextField, YBFieldBox",
+        "file": "ios/Yabidi/DesignSystem/Controls.swift",
+        "current": [
+          "Controls.swift:224 YBTextField",
+          "Controls.swift:265 YBFieldBox (kullanılmıyor)",
+          "AddAccountView.swift:296 dayPicker",
+          "AddTransactionView.swift:254 titleField",
+          "AddTransactionView.swift:460 noteField"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbTextField",
+        "base": "Custom BasicTextField"
+      },
+      "notes": "Etiket alana bağlı değil (VoiceOver); düzeltilecek."
+    },
+    {
+      "id": "AmountField",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/AmountField/README.md",
+        "preview": "system/components/AmountField/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBAmountField + AmountParser",
+        "file": "ios/Yabidi/DesignSystem/Inputs.swift",
+        "current": [
+          "AddTransactionView.swift:189 amountBlock",
+          "OnbBudgetStep.swift:68 amountCard",
+          "PlanSupport.swift:202 PlanAmountField",
+          "SplitView.swift:201 parça tutarı",
+          "TxComponents.swift:232 TxAmountFormat",
+          "PlanSupport.swift:36 ayrıştırıcı",
+          "AccountsShared.swift:133 acctParseAmount"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbAmountField",
+        "base": "Custom BasicTextField"
+      },
+      "notes": "4 görünüm ve 3 ayrıştırıcı tek bileşene iner."
+    },
+    {
+      "id": "SearchField",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SearchField/README.md",
+        "preview": "system/components/SearchField/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSearchField",
+        "file": "ios/Yabidi/DesignSystem/Inputs.swift",
+        "current": [
+          "TransactionsView.swift:350 SearchCapsule",
+          "SearchView.swift:69 başlık",
+          "TxCategorySheet.swift:62 arama"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSearchField",
+        "base": "Material 3 SearchBar (renkler tokenlardan) ya da custom"
+      }
+    },
+    {
+      "id": "CurrencyPicker",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CurrencyPicker/README.md",
+        "preview": "system/components/CurrencyPicker/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "gap",
+        "target": "YBCurrencyPicker (kapsül + aramalı liste)",
+        "file": "ios/Yabidi/DesignSystem/Inputs.swift",
+        "current": [
+          "AddTransactionView.swift:221 currencyMenu",
+          "OnbBudgetStep.swift:110 currencyButton",
+          "AddAccountView.swift:282 currencyPicker (segment)"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCurrencyPicker",
+        "base": "Custom ModalBottomSheet + LazyColumn"
+      },
+      "notes": "Tasarım aramalı liste istiyor; uygulamada menü ve segment var."
+    },
+    {
+      "id": "DatePicker",
+      "group": "Girdi",
+      "kind": "system",
+      "design": {
+        "readme": "system/components/DatePicker/README.md",
+        "preview": "system/components/DatePicker/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBDateChips + DatePicker",
+        "file": "ios/Yabidi/DesignSystem/Inputs.swift",
+        "current": [
+          "AddTransactionView.swift:375 dateSection",
+          "NewGoalView.swift hedef tarihi",
+          "PaymentView.swift:179 tarih"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbDatePicker",
+        "base": "Material 3 DatePicker + FilterChip"
+      }
+    },
+    {
+      "id": "InstallmentPicker",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/InstallmentPicker/README.md",
+        "preview": "system/components/InstallmentPicker/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBInstallmentPicker",
+        "file": "ios/Yabidi/DesignSystem/Inputs.swift",
+        "current": [
+          "AddTransactionView.swift:400 installmentSection"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbInstallmentPicker",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "CategoryPicker",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CategoryPicker/README.md",
+        "preview": "system/components/CategoryPicker/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCategoryPicker",
+        "file": "ios/Yabidi/DesignSystem/Pickers.swift",
+        "current": [
+          "TxCategorySheet.swift:4"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCategoryPicker",
+        "base": "Custom LazyVerticalGrid"
+      },
+      "notes": "Tasarımdaki \"Yeni\" (kullanıcı kategorisi) hücresi uygulamada yok."
+    },
+    {
+      "id": "AccountPicker",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/AccountPicker/README.md",
+        "preview": "system/components/AccountPicker/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "gap",
+        "target": "YBAccountPicker (liste)",
+        "file": "ios/Yabidi/DesignSystem/Pickers.swift",
+        "current": [
+          "AddTransactionView.swift:321 accountMenu (Menu)",
+          "PaymentView.swift:182 kaynak hesap (Menu)",
+          "NewGoalView.swift:160 (Menu)"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbAccountPicker",
+        "base": "Custom ModalBottomSheet"
+      },
+      "notes": "Tasarım seçili satırlı liste istiyor; uygulamada sistem menüsü var."
+    },
+    {
+      "id": "Chip",
+      "group": "Girdi",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Chip/README.md",
+        "preview": "system/components/Chip/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBChip, YBChipLabel, YBAIChip",
+        "file": "ios/Yabidi/DesignSystem/Controls.swift",
+        "current": [
+          "Controls.swift:132 YBChip",
+          "Controls.swift:167 YBAIChip",
+          "TxComponents.swift:117 TxChipLabel",
+          "AssistantMessageViews.swift:233 AsstChipRow",
+          "AssistantMessageViews.swift:256 AsstDisabledChip"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbChip",
+        "base": "Material 3 FilterChip / AssistChip"
+      },
+      "notes": "YBAIChip'in basılı ve pasif durumu görünmüyor."
+    },
+    {
+      "id": "TransactionRow",
+      "group": "Liste",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/TransactionRow/README.md",
+        "preview": "system/components/TransactionRow/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBTransactionRow",
+        "file": "ios/Yabidi/DesignSystem/TransactionRow.swift",
+        "current": [
+          "TransactionRow.swift:5",
+          "SearchView.swift:335 ResultRow",
+          "AssistantCardViews.swift:481 AsstItemRow"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbTransactionRow",
+        "base": "Custom ListItem"
+      }
+    },
+    {
+      "id": "AccountRow",
+      "group": "Liste",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/AccountRow/README.md",
+        "preview": "system/components/AccountRow/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBAccountRow",
+        "file": "ios/Yabidi/DesignSystem/Rows.swift",
+        "current": [
+          "AccountsView.swift:214 AccountListRow"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbAccountRow",
+        "base": "Custom ListItem"
+      }
+    },
+    {
+      "id": "CategoryRow",
+      "group": "Liste",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CategoryRow/README.md",
+        "preview": "system/components/CategoryRow/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCategoryRow",
+        "file": "ios/Yabidi/DesignSystem/Rows.swift",
+        "current": [
+          "PlanBudgetSection.swift:207 PlanBudgetRow"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCategoryRow",
+        "base": "Custom ListItem"
+      },
+      "notes": "Tasarımdaki \"Bütçe koy\" bağlantısı (bütçesiz kategori) uygulamada yok."
+    },
+    {
+      "id": "SettingsRow",
+      "group": "Liste",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SettingsRow/README.md",
+        "preview": "system/components/SettingsRow/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSettingsRow (accessory: chevron, value, menu, toggle)",
+        "file": "ios/Yabidi/DesignSystem/Rows.swift",
+        "current": [
+          "SettingsView.swift:393 HomeSettingsRow",
+          "SettingsView.swift:443 HomeSettingsToggleRow",
+          "Display.swift:296 YBValueRow",
+          "TransactionDetailView.swift:313 DetailRow",
+          "TransactionDetailView.swift:337 LinkRow",
+          "AddTransactionView.swift:476 anahtar satırı",
+          "FilterView.swift:174",
+          "NewGoalView.swift:187"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSettingsRow",
+        "base": "Custom ListItem + Switch"
+      }
+    },
+    {
+      "id": "SectionHeader",
+      "group": "Liste",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SectionHeader/README.md",
+        "preview": "system/components/SectionHeader/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSectionHeader",
+        "file": "ios/Yabidi/DesignSystem/Display.swift",
+        "current": [
+          "Display.swift:215 YBSectionHeader",
+          "TransactionsView.swift:322 DayHeader"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSectionHeader",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "AccountCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/AccountCard/README.md",
+        "preview": "system/components/AccountCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBAccountCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "AccountDetailView.swift:90 headerCard",
+          "DebtDetailView.swift:96 headerCard"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbAccountCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "NetWorthCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/NetWorthCard/README.md",
+        "preview": "system/components/NetWorthCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBNetWorthCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "HomeView.swift:99",
+          "AccountsView.swift:64"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbNetWorthCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "CashFlowCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CashFlowCard/README.md",
+        "preview": "system/components/CashFlowCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCashFlowCard (+ YBBarRow)",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "HomeView.swift Eylül kartı",
+          "Display.swift:376 BarRow"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCashFlowCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "BudgetCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/BudgetCard/README.md",
+        "preview": "system/components/BudgetCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBBudgetCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "HomeView.swift:235 bütçe kartı",
+          "PlanBudgetSection.swift:61 summaryCard",
+          "HomeView.swift:263 budgetFootnote"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbBudgetCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "GoalCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/GoalCard/README.md",
+        "preview": "system/components/GoalCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBGoalCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "PlanGoalsSection.swift:62 PlanGoalCard"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbGoalCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "DebtCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/DebtCard/README.md",
+        "preview": "system/components/DebtCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "gap",
+        "target": "YBDebtCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "PlanDebtsSection.swift:264 borç satırları",
+          "DebtDetailView.swift:163 bilgi karoları"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbDebtCard",
+        "base": "Custom Card"
+      },
+      "notes": "Tasarımda tek borç kartı var; uygulamada borçlar satır olarak listeleniyor."
+    },
+    {
+      "id": "UpcomingPaymentCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/UpcomingPaymentCard/README.md",
+        "preview": "system/components/UpcomingPaymentCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBUpcomingPaymentRow",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "HomeView.swift yaklaşan ödemeler",
+          "Display.swift:127 DateTile",
+          "DebtDetailView.swift:369 taksit satırları"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbUpcomingPayment",
+        "base": "Custom ListItem"
+      }
+    },
+    {
+      "id": "InsightCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/InsightCard/README.md",
+        "preview": "system/components/InsightCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBInsightCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "HomeView.swift:359 içgörü",
+          "RecurringView.swift:148 insightCard",
+          "HomeView.swift:164 alertButton"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbInsightCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "SuggestionCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SuggestionCard/README.md",
+        "preview": "system/components/SuggestionCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSuggestionCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "PlanBudgetSection.swift:121 suggestionCard",
+          "AssistantCardViews.swift:869 suggestion"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSuggestionCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "SummaryCard",
+      "group": "Kart",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SummaryCard/README.md",
+        "preview": "system/components/SummaryCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSummaryCard",
+        "file": "ios/Yabidi/DesignSystem/Cards.swift",
+        "current": [
+          "AssistantCardViews.swift:223 ay özeti",
+          "AssistantCardViews.swift:250 harcama özeti"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSummaryCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "CategoryDonut",
+      "group": "Grafik",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/CategoryDonut/README.md",
+        "preview": "system/components/CategoryDonut/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCategoryDonut",
+        "file": "ios/Yabidi/DesignSystem/Charts.swift",
+        "current": [
+          "ReportView.swift:155 donut",
+          "ReportView.swift:185 legendRow"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCategoryDonut",
+        "base": "Custom Canvas ya da Vico"
+      }
+    },
+    {
+      "id": "IncomeExpenseChart",
+      "group": "Grafik",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/IncomeExpenseChart/README.md",
+        "preview": "system/components/IncomeExpenseChart/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBIncomeExpenseChart",
+        "file": "ios/Yabidi/DesignSystem/Charts.swift",
+        "current": [
+          "ReportView.swift:81 gelir-gider çubukları"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbIncomeExpenseChart",
+        "base": "Vico ya da custom Canvas"
+      }
+    },
+    {
+      "id": "TrendChart",
+      "group": "Grafik",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/TrendChart/README.md",
+        "preview": "system/components/TrendChart/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBTrendChart",
+        "file": "ios/Yabidi/DesignSystem/Charts.swift",
+        "current": [
+          "AccountsShared.swift:30 AcctTrendChart",
+          "ReportView.swift:224 birikimli çizgi"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbTrendChart",
+        "base": "Vico ya da custom Canvas"
+      }
+    },
+    {
+      "id": "StrategyChart",
+      "group": "Grafik",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/StrategyChart/README.md",
+        "preview": "system/components/StrategyChart/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBStrategyChart (+ YBChartLegend)",
+        "file": "ios/Yabidi/DesignSystem/Charts.swift",
+        "current": [
+          "PlanDebtCharts.swift:121 PlanStrategyChart",
+          "PlanDebtCharts.swift:252 PlanStrategyLegend"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbStrategyChart",
+        "base": "Vico ya da custom Canvas"
+      }
+    },
+    {
+      "id": "DebtTimeline",
+      "group": "Grafik",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/DebtTimeline/README.md",
+        "preview": "system/components/DebtTimeline/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBDebtTimeline",
+        "file": "ios/Yabidi/DesignSystem/Charts.swift",
+        "current": [
+          "PlanDebtCharts.swift:8 PlanPayoffTimelineChart"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbDebtTimeline",
+        "base": "Custom Canvas"
+      }
+    },
+    {
+      "id": "ChatBubble",
+      "group": "Sohbet",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/ChatBubble/README.md",
+        "preview": "system/components/ChatBubble/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBChatBubble (+ YBTypingIndicator, AssistantAvatar)",
+        "file": "ios/Yabidi/DesignSystem/Chat.swift",
+        "current": [
+          "AssistantMessageViews.swift:75 AsstAssistantBubble",
+          "AssistantMessageViews.swift:96 AsstUserMessage",
+          "AssistantMessageViews.swift:15 AsstBubbleShape",
+          "AssistantMessageViews.swift:203 AsstTypingRow",
+          "Feedback.swift:150 TypingIndicator"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbChatBubble",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "Composer",
+      "group": "Sohbet",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Composer/README.md",
+        "preview": "system/components/Composer/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBComposer",
+        "file": "ios/Yabidi/DesignSystem/Chat.swift",
+        "current": [
+          "AssistantView.swift:121 composer",
+          "AssistantView.swift:156 attachMenu",
+          "AssistantView.swift:209 sendButton"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbComposer",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "ConfirmCard",
+      "group": "Sohbet",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/ConfirmCard/README.md",
+        "preview": "system/components/ConfirmCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBConfirmCard (+ YBAICard)",
+        "file": "ios/Yabidi/DesignSystem/Chat.swift",
+        "current": [
+          "AssistantCardViews.swift:384 onay",
+          "AssistantCardViews.swift:562 sonuç",
+          "AssistantCardViews.swift:42 AsstCardBox",
+          "AssistantCardViews.swift:53 AsstCardHead",
+          "AssistantCardViews.swift:602 AsstCollapsedLine"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbConfirmCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "SimulationCard",
+      "group": "Sohbet",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/SimulationCard/README.md",
+        "preview": "system/components/SimulationCard/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSimulationCard",
+        "file": "ios/Yabidi/DesignSystem/Chat.swift",
+        "current": [
+          "AssistantCardViews.swift:703 simülasyon",
+          "AssistantCardViews.swift:773 mini grafik",
+          "AssistantCardViews.swift:827 AsstFigures"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSimulationCard",
+        "base": "Custom Card"
+      }
+    },
+    {
+      "id": "LimitMessage",
+      "group": "Sohbet",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/LimitMessage/README.md",
+        "preview": "system/components/LimitMessage/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBLimitMessage",
+        "file": "ios/Yabidi/DesignSystem/Chat.swift",
+        "current": [
+          "AssistantMessageViews.swift:280 AsstLimitMessage"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbLimitMessage",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "Toast",
+      "group": "Geri bildirim",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Toast/README.md",
+        "preview": "system/components/Toast/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBToast",
+        "file": "ios/Yabidi/DesignSystem/Feedback.swift",
+        "current": [
+          "Feedback.swift:5 ToastView",
+          "Router.swift:89 showToast"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbToast",
+        "base": "Material 3 Snackbar (renkler tokenlardan)"
+      },
+      "notes": "\"Geri al\" düğmesi 32 pt; dokunma alanı 44'e çıkarılacak. Tasarım eylemsiz bant için 4 sn diyor, uygulama hep 6 sn."
+    },
+    {
+      "id": "EmptyState",
+      "group": "Geri bildirim",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/EmptyState/README.md",
+        "preview": "system/components/EmptyState/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBEmptyState",
+        "file": "ios/Yabidi/DesignSystem/Feedback.swift",
+        "current": [
+          "Feedback.swift:66 YBEmptyState",
+          "TransactionsView.swift:372 TransactionsEmptyState"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbEmptyState",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "Skeleton",
+      "group": "Geri bildirim",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Skeleton/README.md",
+        "preview": "system/components/Skeleton/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBSkeleton",
+        "file": "ios/Yabidi/DesignSystem/Feedback.swift",
+        "current": [
+          "Feedback.swift:94 SkeletonBlock (kullanılmıyor)",
+          "AssistantSupport.swift:241 AsstSkeleton"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbSkeleton",
+        "base": "Custom (shimmer)"
+      }
+    },
+    {
+      "id": "Celebration",
+      "group": "Geri bildirim",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Celebration/README.md",
+        "preview": "system/components/Celebration/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBCelebration (+ YBCelebrationScaffold)",
+        "file": "ios/Yabidi/DesignSystem/Feedback.swift",
+        "current": [
+          "Feedback.swift:115 CelebrationBurst",
+          "PlanCelebration.swift:5 PlanCelebrationScaffold"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbCelebration",
+        "base": "Custom animation"
+      }
+    },
+    {
+      "id": "OnboardingPage",
+      "group": "Şablon",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/OnboardingPage/README.md",
+        "preview": "system/components/OnboardingPage/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBOnboardingPage (+ YBPageDots)",
+        "file": "ios/Yabidi/DesignSystem/Templates.swift",
+        "current": [
+          "LaunchView.swift:230 IntroSlideView",
+          "LaunchView.swift:122 pageDots",
+          "OnboardingFlow.swift:247 OnbStepPage",
+          "OnboardingFlow.swift:272 OnbTitleBlock"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbOnboardingPage",
+        "base": "Custom (HorizontalPager)"
+      }
+    },
+    {
+      "id": "PermissionPrimer",
+      "group": "Şablon",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/PermissionPrimer/README.md",
+        "preview": "system/components/PermissionPrimer/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "YBPermissionPrimer",
+        "file": "ios/Yabidi/DesignSystem/Templates.swift",
+        "current": [
+          "OnbNotifyStep.swift:14 hero",
+          "OnbNotifyStep.swift:62 benefit",
+          "LockView.swift:17 hero"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbPermissionPrimer",
+        "base": "Custom"
+      }
+    },
+    {
+      "id": "Paywall",
+      "group": "Şablon",
+      "kind": "screen",
+      "design": {
+        "readme": "system/components/Paywall/README.md",
+        "preview": "system/components/Paywall/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "consolidate",
+        "target": "PaywallView + YBOptionCard",
+        "file": "ios/Yabidi/Features/Home/PaywallView.swift",
+        "current": [
+          "PaywallView.swift:105 planCard",
+          "PaywallView.swift:92 benefit",
+          "PaywallView.swift:57 başlık"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "PaywallScreen",
+        "base": "Custom + Play Billing"
+      }
+    },
+    {
+      "id": "SummaryScreen",
+      "group": "Şablon",
+      "kind": "screen",
+      "design": {
+        "readme": "system/components/SummaryScreen/README.md",
+        "preview": "system/components/SummaryScreen/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": "HomeView",
+        "file": "ios/Yabidi/Features/Home/HomeView.swift",
+        "current": [
+          "HomeView.swift"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "SummaryScreen",
+        "base": "Custom screen"
+      }
+    },
+    {
+      "id": "Logo",
+      "group": "Marka",
+      "kind": "custom",
+      "design": {
+        "readme": "system/components/Logo/README.md",
+        "preview": "system/components/Logo/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "done",
+        "target": "YBLogo, YBMark",
+        "file": "ios/Yabidi/DesignSystem/Brand.swift",
+        "current": [
+          "Brand.swift:4 YBMark",
+          "Brand.swift:20 YBLogo",
+          "LaunchView.swift animasyonlu kopya"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "YbLogo",
+        "base": "Vector drawable (logo SVG'lerinden)"
+      },
+      "notes": "YBLogo hiç kullanılmıyor; açılışın son karesi ona bağlanacak."
+    },
+    {
+      "id": "AppIcon",
+      "group": "Marka",
+      "kind": "asset",
+      "design": {
+        "readme": "system/components/AppIcon/README.md",
+        "preview": "system/components/AppIcon/preview.html",
+        "version": "1790400230-c897"
+      },
+      "ios": {
+        "status": "gap",
+        "target": "AppIcon (Icon Composer katmanları)",
+        "file": "ios/Yabidi/Assets.xcassets/AppIcon.appiconset",
+        "current": [
+          "AppIcon.appiconset (tek 1024 PNG)"
+        ]
+      },
+      "android": {
+        "status": "todo",
+        "name": "ic_launcher",
+        "base": "Adaptive icon (ön plan + arka plan katmanı)"
+      },
+      "notes": "Tasarımda varsayılan, koyu, şeffaf, renklendirilmiş görünümler ve 3 katman var; uygulamada tek PNG."
+    }
+  ],
+  "helpers": [
+    {
+      "id": "FlowLayout",
+      "target": "YBFlowLayout",
+      "file": "ios/Yabidi/DesignSystem/Layout.swift",
+      "current": [
+        "TxComponents.swift:156 TxFlowLayout",
+        "AssistantSupport.swift:176 AsstFlowLayout"
+      ]
+    },
+    {
+      "id": "Chevron",
+      "target": "YBChevron",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "HomeShared.swift:4 HomeChevron",
+        "TransactionDetailView.swift:356 Chevron",
+        "~10 satır içi kopya"
+      ]
+    },
+    {
+      "id": "StatusLine",
+      "target": "YBStatusLine",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "PlanSupport.swift:296 PlanStatusLine",
+        "HomeView.swift:263 budgetFootnote"
+      ]
+    },
+    {
+      "id": "BenefitRow",
+      "target": "YBBenefitRow",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "AssistantCardViews.swift:144 AsstBulletList",
+        "OnbNotifyStep.swift:62",
+        "PaywallView.swift:92"
+      ]
+    },
+    {
+      "id": "Banner",
+      "target": "YBBanner (+ info tonu)",
+      "file": "ios/Yabidi/DesignSystem/Feedback.swift",
+      "current": [
+        "Feedback.swift:37 YBBanner",
+        "PaymentView.swift:248 noteBanner",
+        "NewGoalView.swift:206 assistantHint",
+        "SplitView.swift:134"
+      ],
+      "notes": "Tasarımın 56 bileşeninde kalıcı bant ayrı bileşen değil, ama ekranlarda var (bağlantı koptu, çevrimdışı, bilgi)."
+    },
+    {
+      "id": "OptionCard",
+      "target": ".ybSelectable / YBOptionCard",
+      "file": "ios/Yabidi/DesignSystem/Controls.swift",
+      "current": [
+        "OnboardingFlow.swift:291 OnbChoiceBackground",
+        "PaymentView.swift:138 optionCard",
+        "PaywallView.swift:105 planCard",
+        "NewGoalView.swift:92 symbolPicker",
+        "TxCategorySheet.swift:99 hücre"
+      ]
+    },
+    {
+      "id": "AICard",
+      "target": "YBAICard",
+      "file": "ios/Yabidi/DesignSystem/Chat.swift",
+      "current": [
+        "AssistantCardViews.swift:42 AsstCardBox",
+        "AssistantCardViews.swift:53 AsstCardHead"
+      ]
+    },
+    {
+      "id": "Checkbox",
+      "target": "YBCheckbox",
+      "file": "ios/Yabidi/DesignSystem/Controls.swift",
+      "current": [
+        "Controls.swift:193"
+      ]
+    },
+    {
+      "id": "Radio",
+      "target": "YBRadio",
+      "file": "ios/Yabidi/DesignSystem/Controls.swift",
+      "current": [
+        "Controls.swift:211"
+      ]
+    },
+    {
+      "id": "KeyValue",
+      "target": "KVItem",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:359"
+      ]
+    },
+    {
+      "id": "IconTile",
+      "target": "IconTile",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:111"
+      ]
+    },
+    {
+      "id": "InsightIcon",
+      "target": "InsightIcon",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:95"
+      ]
+    },
+    {
+      "id": "DateTile",
+      "target": "DateTile",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:127"
+      ]
+    },
+    {
+      "id": "SimulationNote",
+      "target": "SimulationNote",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:418"
+      ]
+    },
+    {
+      "id": "Row",
+      "target": "YBRow",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:265"
+      ]
+    },
+    {
+      "id": "Divider",
+      "target": "YBDivider",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "PlanSupport.swift:312 PlanDivider"
+      ]
+    },
+    {
+      "id": "Avatar",
+      "target": "YBAvatar",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "SettingsView.swift:65 profil başlığı"
+      ]
+    },
+    {
+      "id": "ChartStyle",
+      "target": "YBChartStyle + ChartAxis (Shared)",
+      "file": "ios/Yabidi/DesignSystem/Charts.swift",
+      "current": [
+        "AccountsShared.swift:116 eksen",
+        "PlanDebtCharts.swift:218",
+        "ReportView.swift:655",
+        "3 niceStep kopyası"
+      ]
+    },
+    {
+      "id": "PageScaffold",
+      "target": "YBPage",
+      "file": "ios/Yabidi/DesignSystem/Display.swift",
+      "current": [
+        "Display.swift:401"
+      ]
+    },
+    {
+      "id": "InfoPage",
+      "target": "YBInfoPage",
+      "file": "ios/Yabidi/DesignSystem/Templates.swift",
+      "current": [
+        "HomeShared.swift:19 HomeInfoPage"
+      ]
+    }
+  ]
+}

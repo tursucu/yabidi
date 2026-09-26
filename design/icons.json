@@ -1,0 +1,3566 @@
+{
+  "version": 1,
+  "updated": "2026-09-26",
+  "description": "yabidi ikon kaydı. Her kayıt bir ikon rolüdür: tasarım sprite adı (design/system/components/bundle.js, `i-` öneki olmadan), iOS'ta SF Symbol ve Android için Material Symbols Rounded önerisi. `id` platformdan bağımsız anahtardır; enums.json ve screens.json bu anahtarı kullanır.",
+  "sources": {
+    "designSprite": "design/system/components/bundle.js",
+    "designScreens": "Claude Design canvas 'yabidi · iOS 27' (47 Yb* ekran, kompakt işaretleme)",
+    "designComponents": "design/system/components/*/preview.html",
+    "handoff": "yabidi iOS · Geliştirici Handoff.md › SF Symbols",
+    "code": "ios/**/*.swift (systemImage, systemName ve sembol dönen switch'ler)"
+  },
+  "conventions": {
+    "materialVerified": "Material adları öneridir; Android geliştirici Material Symbols listesinde doğrulayınca true yapar.",
+    "materialFill": "Material Symbols FILL ekseni: 0 çizgi, 1 dolu. `materialSelectedFill` seçili durum (sekme) içindir.",
+    "materialMatch": "exact: aynı çizim; close: yakın çizim; semantic: çizim farklı, anlam aynı; none: iyi karşılık yok.",
+    "sfSymbolSelected": "Yalnızca seçili durumu olan ikonlarda (sekmeler). SF'de dolu varyantı olmayanlarda null.",
+    "usage": "Rol anahtarları: `Enum.case` enums.json'daki değerlere, diğerleri `Alan.rol` biçiminde ekran rollerine karşılık gelir.",
+    "sizes": "Boyutlar pt (iOS) / dp (Android). iOS'ta SF Symbols metinle birlikte Dynamic Type ile ölçeklenir."
+  },
+  "sizes": {
+    "xs": 12,
+    "sm": 16,
+    "md": 20,
+    "lg": 24,
+    "xl": 32
+  },
+  "sizeUsage": {
+    "xs": "Rozet ve dipnot ikonu, onay kutusu işareti (bundle.css `.yb-i-xs`).",
+    "sm": "Çip, kompakt buton, 36 pt içgörü ikonu, satır oku (`.yb-i-sm`).",
+    "md": "Varsayılan satır içi ikon (`.yb-i`). 32 pt kategori rozetinde 18 pt çiziliyor (token dışı).",
+    "lg": "Sekme ikonu, 44 pt kategori rozeti, Kontrol Merkezi düğmesi (`.yb-i-lg`).",
+    "xl": "Boş durum (64 pt daire), kutlama ve kilit ekranı ikonu (`.yb-i-xl`)."
+  },
+  "icons": [
+    {
+      "id": "pie",
+      "group": "tab",
+      "design": "pie",
+      "designSelected": "pie-fill",
+      "sfSymbol": "chart.pie",
+      "sfSymbolSelected": "chart.pie.fill",
+      "sfSymbolInCode": true,
+      "material": "pie_chart",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialSelectedFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Tab.home",
+        "EmptyState.home",
+        "OnboardingGoal.budget"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbOnbGoals",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "SummaryScreen",
+        "TabBar"
+      ],
+      "codeFiles": [
+        "HomeView.swift",
+        "MainTabView.swift",
+        "OnbGoalsStep.swift"
+      ],
+      "notes": "Özet sekmesi. Seçili sekmede dolu varyant; iOS'ta TabView dolu varyantı kendisi uygular, kodda `chart.pie.fill` yazılmaz."
+    },
+    {
+      "id": "list",
+      "group": "tab",
+      "design": "list",
+      "designSelected": "list-fill",
+      "sfSymbol": "list.bullet.rectangle",
+      "sfSymbolSelected": "list.bullet.rectangle.fill",
+      "sfSymbolInCode": true,
+      "material": "receipt_long",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialSelectedFill": 1,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Tab.transactions",
+        "EmptyState.noTransactions",
+        "OnboardingGoal.trackSpending"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbOnbGoals",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "EmptyState",
+        "SummaryScreen",
+        "TabBar"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "DebtDetailView.swift",
+        "MainTabView.swift",
+        "OnbGoalsStep.swift"
+      ],
+      "notes": "Hareketler sekmesi. YbTransactionsEmpty'de tasarım bu ikonu çiziyor; kod boş durumda `list.bullet` kullanıyor (TransactionsView.swift)."
+    },
+    {
+      "id": "sparkles",
+      "group": "tab",
+      "design": "sparkles",
+      "designSelected": "sparkles-fill",
+      "sfSymbol": "sparkles",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "auto_awesome",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialSelectedFill": 1,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Tab.assistant",
+        "TransactionSource.ai",
+        "Badge.ai",
+        "Chip.ai",
+        "NotificationKind.assistant",
+        "InsightCard.icon",
+        "Settings.weeklySummary",
+        "Camera.receiptDetected",
+        "Widget.askAssistant",
+        "Welcome.benefit"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAdd",
+        "YbAddAccount",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbCamera",
+        "YbCategorySheet",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbNewGoal",
+        "YbNotifications",
+        "YbOnbAccounts",
+        "YbOnbBudget",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbReport",
+        "YbSettings",
+        "YbSplit",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved",
+        "YbTxDetail",
+        "YbWelcome",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "Badge",
+        "CategoryPicker",
+        "ChatBubble",
+        "Chip",
+        "ConfirmCard",
+        "InsightCard",
+        "LimitMessage",
+        "SummaryScreen",
+        "TabBar",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "AddTransactionView.swift",
+        "AssistantCardViews.swift",
+        "AssistantModel.swift",
+        "CameraView.swift",
+        "Controls.swift",
+        "FilterView.swift",
+        "HomeView.swift",
+        "MainTabView.swift",
+        "Models.swift",
+        "NewGoalView.swift",
+        "OnbAccountsStep.swift",
+        "OnbBudgetStep.swift",
+        "ReportView.swift",
+        "SettingsView.swift",
+        "SplitView.swift",
+        "TransactionDetailView.swift",
+        "TransactionRow.swift",
+        "TransactionsView.swift",
+        "TxCategorySheet.swift",
+        "YabidiWidgets.swift"
+      ],
+      "notes": "SF Symbols'ta `sparkles.fill` yok: seçili Asistan sekmesi iOS'ta çizgi kalır. Tasarım seçili sekmede ve 36 pt içgörü ikonunda `sparkles-fill` çiziyor; kod içgörü ikonunda çizgi `sparkles` kullanıyor."
+    },
+    {
+      "id": "target",
+      "group": "tab",
+      "design": "target",
+      "designSelected": "target-fill",
+      "sfSymbol": "target",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "track_changes",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialSelectedFill": 1,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Tab.plans",
+        "NotificationKind.goal",
+        "GoalIcon.target",
+        "EmptyState.noGoals",
+        "Chip.openGoals",
+        "Welcome.benefit"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved",
+        "YbWelcome"
+      ],
+      "designComponents": [
+        "SummaryScreen",
+        "TabBar"
+      ],
+      "codeFiles": [
+        "AddMoneyView.swift",
+        "AssistantModel.swift",
+        "MainTabView.swift",
+        "Models.swift",
+        "NewGoalView.swift",
+        "PlanGoalsSection.swift"
+      ],
+      "notes": "SF Symbols'ta `target.fill` yok: seçili Planlar sekmesi iOS'ta çizgi kalır. Material'de `target` adlı sembol de olabilir; yoksa `track_changes`."
+    },
+    {
+      "id": "wallet",
+      "group": "tab",
+      "design": "wallet",
+      "designSelected": "wallet-fill",
+      "sfSymbol": "wallet.bifold",
+      "sfSymbolSelected": "wallet.bifold.fill",
+      "sfSymbolInCode": true,
+      "material": "account_balance_wallet",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialSelectedFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Tab.accounts",
+        "EmptyState.noAccounts",
+        "Chip.openAccounts",
+        "AddTransaction.accountPlaceholder"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "SummaryScreen",
+        "TabBar"
+      ],
+      "codeFiles": [
+        "AccountsView.swift",
+        "AddTransactionView.swift",
+        "AssistantModel.swift",
+        "MainTabView.swift"
+      ],
+      "notes": "Hesaplar sekmesi."
+    },
+    {
+      "id": "cart",
+      "group": "category",
+      "design": "cart",
+      "designSelected": null,
+      "sfSymbol": "cart",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "shopping_cart",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.market"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbAssistantReceipt",
+        "YbCategorySheet",
+        "YbDebtDetail",
+        "YbDeleteConfirm",
+        "YbFilter",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReport",
+        "YbSearch",
+        "YbSplit",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved",
+        "YbTxDetail"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "CategoryRow",
+        "ConfirmCard",
+        "ContextMenu",
+        "NavigationBar",
+        "OnboardingPage",
+        "Sheet",
+        "SummaryScreen",
+        "Surfaces",
+        "TabBar",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "fork",
+      "group": "category",
+      "design": "fork",
+      "designSelected": null,
+      "sfSymbol": "fork.knife",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "restaurant",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.food"
+      ],
+      "designScreens": [
+        "YbCategorySheet",
+        "YbDebtDetail",
+        "YbFilter",
+        "YbHome",
+        "YbHomeLight",
+        "YbLaunch",
+        "YbPlans",
+        "YbPlansLight",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "CategoryRow",
+        "NavigationBar",
+        "OnboardingPage",
+        "Sheet",
+        "Surfaces",
+        "TabBar",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": "SF'de dolu varyant yok (çizgi ikon)."
+    },
+    {
+      "id": "car",
+      "group": "category",
+      "design": "car",
+      "designSelected": null,
+      "sfSymbol": "car",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "directions_car",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.transport",
+        "GoalIcon.car"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbCategorySheet",
+        "YbDebtDetail",
+        "YbFilter",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "CategoryRow",
+        "NavigationBar",
+        "OnboardingPage",
+        "Sheet",
+        "Surfaces",
+        "TabBar",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "Models.swift",
+        "NewGoalView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "house",
+      "group": "category",
+      "design": "house",
+      "designSelected": null,
+      "sfSymbol": "house",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "home",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.home",
+        "GoalIcon.home"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbCategorySheet",
+        "YbPlans",
+        "YbPlansLight",
+        "YbRecurring",
+        "YbReport",
+        "YbSplit"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet",
+        "SummaryCard"
+      ],
+      "codeFiles": [
+        "Models.swift",
+        "NewGoalView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "bolt",
+      "group": "category",
+      "design": "bolt",
+      "designSelected": null,
+      "sfSymbol": "bolt",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "bolt",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialAlternates": {
+        "cameraFlash": "flash_auto"
+      },
+      "materialVerified": false,
+      "usage": [
+        "Category.bills",
+        "Camera.flashAuto",
+        "ReceiptError.tipLight"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbCamera",
+        "YbCategorySheet",
+        "YbFilter",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbRecurring",
+        "YbReport",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet",
+        "SummaryScreen",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "CameraView.swift",
+        "Models.swift"
+      ],
+      "notes": "Kamerada flaş düğmesi de bu sembol; Android'de flaş için `flash_auto` kullan."
+    },
+    {
+      "id": "medical",
+      "group": "category",
+      "design": "medical",
+      "designSelected": null,
+      "sfSymbol": "cross.case",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "medical_services",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.health"
+      ],
+      "designScreens": [
+        "YbCategorySheet",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbRecurring",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet",
+        "SummaryScreen",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "bag",
+      "group": "category",
+      "design": "bag",
+      "designSelected": null,
+      "sfSymbol": "bag",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "shopping_bag",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.shopping"
+      ],
+      "designScreens": [
+        "YbCategorySheet",
+        "YbDebtDetail",
+        "YbFilter",
+        "YbPlans",
+        "YbPlansLight",
+        "YbTransactions",
+        "YbTransactionsLight"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ticket",
+      "group": "category",
+      "design": "ticket",
+      "designSelected": null,
+      "sfSymbol": "ticket",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "confirmation_number",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Category.entertainment"
+      ],
+      "designScreens": [
+        "YbCategorySheet",
+        "YbFilter",
+        "YbPlans",
+        "YbPlansLight",
+        "YbRecurring",
+        "YbTransactions",
+        "YbTransactionsLight"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "CategoryRow",
+        "Sheet"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "book",
+      "group": "category",
+      "design": "book",
+      "designSelected": null,
+      "sfSymbol": "book",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "menu_book",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Category.education"
+      ],
+      "designScreens": [
+        "YbCategorySheet"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ellipsis",
+      "group": "category",
+      "design": "ellipsis",
+      "designSelected": null,
+      "sfSymbol": "ellipsis",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "more_horiz",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialAlternates": {
+        "overflowMenu": "more_vert"
+      },
+      "materialVerified": false,
+      "usage": [
+        "Category.other",
+        "NavBar.moreMenu"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbCategorySheet",
+        "YbDebtDetail",
+        "YbPlans",
+        "YbPlansLight"
+      ],
+      "designComponents": [
+        "CategoryBadge",
+        "CategoryPicker",
+        "Sheet",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "DebtDetailView.swift",
+        "Models.swift"
+      ],
+      "notes": "Kategori 'Diğer' ve detay ekranlarındaki 'Daha fazla' menüsü. Android'de taşma menüsü dikey üç nokta (`more_vert`)."
+    },
+    {
+      "id": "airplane",
+      "group": "category",
+      "design": "airplane",
+      "designSelected": null,
+      "sfSymbol": "airplane",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "flight",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "GoalIcon.travel",
+        "CategoryPicker.customExample"
+      ],
+      "designScreens": [
+        "YbCategorySheet"
+      ],
+      "designComponents": [],
+      "codeFiles": [
+        "NewGoalView.swift"
+      ],
+      "notes": "Tasarımda yalnızca kullanıcı kategorisi örneği 'Seyahat' (YbCategorySheet); kodda hedef simgesi."
+    },
+    {
+      "id": "bank",
+      "group": "account",
+      "design": "bank",
+      "designSelected": null,
+      "sfSymbol": "building.columns",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "account_balance",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "AccountKind.bank",
+        "AccountKind.loan"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAdd",
+        "YbAddAccount",
+        "YbDebts",
+        "YbOnbAccounts",
+        "YbPayment"
+      ],
+      "designComponents": [
+        "AccountCard",
+        "AccountPicker",
+        "AccountRow",
+        "CategoryBadge"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "Models.swift"
+      ],
+      "notes": "Kredi (loan) ikonu tutarsız: model ve listeler `building.columns`, hesap ekle seçicisi `doc.text` (bkz. open-questions)."
+    },
+    {
+      "id": "card",
+      "group": "account",
+      "design": "card",
+      "designSelected": null,
+      "sfSymbol": "creditcard",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "credit_card",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "AccountKind.creditCard",
+        "OnboardingGoal.payOffDebt",
+        "Chip.recordPayment",
+        "Chip.openDebtDetail",
+        "EmptyState.noDebts",
+        "AssistantSummary.upcomingPayment"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAdd",
+        "YbAddAccount",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbDebts",
+        "YbOnbAccounts",
+        "YbOnbGoals"
+      ],
+      "designComponents": [
+        "AccountCard",
+        "AccountPicker",
+        "AccountRow",
+        "CategoryBadge",
+        "Sheet",
+        "SummaryCard"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "AssistantCardViews.swift",
+        "AssistantModel.swift",
+        "Models.swift",
+        "OnbGoalsStep.swift",
+        "PlanDebtsSection.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "banknote",
+      "group": "account",
+      "design": "banknote",
+      "designSelected": null,
+      "sfSymbol": "banknote",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "payments",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "AccountKind.cash",
+        "OnboardingGoal.save",
+        "Settings.baseCurrency"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAddAccount",
+        "YbOnbAccounts",
+        "YbOnbGoals",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "AccountCard",
+        "AccountPicker",
+        "AccountRow",
+        "CategoryBadge",
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "Models.swift",
+        "OnbGoalsStep.swift",
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "chart-line",
+      "group": "account",
+      "design": "chart-line",
+      "designSelected": null,
+      "sfSymbol": "chart.line.uptrend.xyaxis",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "trending_up",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "AccountKind.investment",
+        "OnboardingGoal.trackInvestments",
+        "Paywall.benefitSimulation",
+        "AssistantSummary.spendingUp"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAddAccount",
+        "YbOnbGoals",
+        "YbPaywall"
+      ],
+      "designComponents": [
+        "AccountPicker",
+        "AccountRow",
+        "CategoryBadge",
+        "Paywall"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "AssistantCardViews.swift",
+        "Models.swift",
+        "OnbGoalsStep.swift",
+        "PaywallView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "person",
+      "group": "account",
+      "design": "person",
+      "designSelected": null,
+      "sfSymbol": "person",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "person",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "AccountKind.person",
+        "NavBar.profile"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAddAccount",
+        "YbDebts",
+        "YbHome",
+        "YbHomeLight"
+      ],
+      "designComponents": [
+        "NavigationBar",
+        "SummaryScreen",
+        "Surfaces"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "HomeView.swift",
+        "Models.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "arrow-down-left",
+      "group": "direction",
+      "design": "arrow-down-left",
+      "designSelected": null,
+      "sfSymbol": "arrow.down.left",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "south_west",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "TransactionKind.income",
+        "Category.income",
+        "NotificationKind.income"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbAdd",
+        "YbDebtDetail",
+        "YbNotifications",
+        "YbTransactions",
+        "YbTransactionsLight"
+      ],
+      "designComponents": [
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "Models.swift",
+        "TransactionDetailView.swift",
+        "TransactionRow.swift",
+        "TxComponents.swift"
+      ],
+      "notes": "Gelir yönü."
+    },
+    {
+      "id": "arrow-up-right",
+      "group": "direction",
+      "design": "arrow-up-right",
+      "designSelected": null,
+      "sfSymbol": "arrow.up.right",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "north_east",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Delta.increase",
+        "Badge.priceIncrease",
+        "Widget.netWorthChange"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbRecurring",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "GoalCard",
+        "NetWorthCard",
+        "SummaryScreen"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AccountsView.swift",
+        "HomeView.swift",
+        "PlanGoalsSection.swift",
+        "RecurringView.swift",
+        "YabidiWidgets.swift"
+      ],
+      "notes": "Anlam çatışması: handoff bunu gider yönü sayıyor; tasarım ve kod artış göstergesi olarak kullanıyor, gider satırında kategori rozeti var (bkz. open-questions)."
+    },
+    {
+      "id": "arrow-down-right",
+      "group": "direction",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "arrow.down.right",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "south_east",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Delta.decrease"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AccountsView.swift",
+        "HomeView.swift"
+      ],
+      "notes": "Tasarım setinde yok; kod net değer ve yatırım azalışında kullanıyor."
+    },
+    {
+      "id": "arrow-right",
+      "group": "direction",
+      "design": "arrow-right",
+      "designSelected": null,
+      "sfSymbol": "arrow.right",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "arrow_forward",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "TransactionKind.transfer"
+      ],
+      "designScreens": [
+        "YbAccountDetail"
+      ],
+      "designComponents": [],
+      "codeFiles": [
+        "TransactionRow.swift",
+        "TxComponents.swift"
+      ],
+      "notes": "Transfer yönü."
+    },
+    {
+      "id": "arrow-up",
+      "group": "direction",
+      "design": "arrow-up",
+      "designSelected": null,
+      "sfSymbol": "arrow.up",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "arrow_upward",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Composer.send"
+      ],
+      "designScreens": [],
+      "designComponents": [
+        "Composer"
+      ],
+      "codeFiles": [
+        "AssistantView.swift"
+      ],
+      "notes": "32 pt `primary` gönder düğmesi."
+    },
+    {
+      "id": "plus",
+      "group": "action",
+      "design": "plus",
+      "designSelected": null,
+      "sfSymbol": "plus",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "add",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NavBar.primaryAdd",
+        "Chip.addExpense",
+        "Chip.addMoney",
+        "Button.newGoal",
+        "Button.addTransaction",
+        "Split.addPart",
+        "Composer.attach",
+        "Widget.add",
+        "Control.addExpense",
+        "CategoryPicker.new"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbCategorySheet",
+        "YbDebts",
+        "YbGoals",
+        "YbHome",
+        "YbHomeLight",
+        "YbPlans",
+        "YbPlansLight",
+        "YbReceiptError",
+        "YbRecurring",
+        "YbSplit",
+        "YbTransactions",
+        "YbTransactionsEmpty",
+        "YbTransactionsLight",
+        "YbTransactionsSaved",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "AccountPicker",
+        "Button",
+        "CategoryPicker",
+        "Composer",
+        "EmptyState",
+        "GoalCard",
+        "NavigationBar",
+        "SummaryScreen",
+        "Surfaces"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AccountsView.swift",
+        "AssistantModel.swift",
+        "AssistantView.swift",
+        "HomeView.swift",
+        "PlanBudgetSection.swift",
+        "PlanGoalsSection.swift",
+        "PlansView.swift",
+        "RecurringView.swift",
+        "SplitView.swift",
+        "TransactionsView.swift",
+        "YabidiWidgets.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "minus",
+      "group": "action",
+      "design": "minus",
+      "designSelected": null,
+      "sfSymbol": "minus",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": false,
+      "material": "remove",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [],
+      "notes": "Tasarım setinde var; hiçbir ekranda ve kodda kullanılmıyor."
+    },
+    {
+      "id": "chevron-right",
+      "group": "action",
+      "design": "chevron-right",
+      "designSelected": null,
+      "sfSymbol": "chevron.right",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "chevron_right",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Row.disclosure",
+        "Card.disclosure"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbAddAccount",
+        "YbHome",
+        "YbHomeLight",
+        "YbNewGoal",
+        "YbPayment",
+        "YbSearch",
+        "YbSettings",
+        "YbTxDetail"
+      ],
+      "designComponents": [
+        "BudgetCard",
+        "DatePicker",
+        "SettingsRow",
+        "Sheet",
+        "SummaryScreen"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "AddTransactionView.swift",
+        "AssistantCardViews.swift",
+        "Display.swift",
+        "HomeShared.swift",
+        "NewGoalView.swift",
+        "PaymentView.swift",
+        "SearchView.swift",
+        "SettingsView.swift",
+        "TransactionDetailView.swift"
+      ],
+      "notes": "Satır ve kart sonu oku (`yb-chev`). Android'de satır okları genelde kullanılmaz; isteğe bağlı."
+    },
+    {
+      "id": "chevron-left",
+      "group": "action",
+      "design": "chevron-left",
+      "designSelected": null,
+      "sfSymbol": "chevron.left",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "chevron_left",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialAlternates": {
+        "back": "arrow_back"
+      },
+      "materialVerified": false,
+      "usage": [
+        "Nav.back"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbAddAccount",
+        "YbDebtDetail",
+        "YbDeleteConfirm",
+        "YbNotifications",
+        "YbOnbAccounts",
+        "YbOnbBudget",
+        "YbOnbGoals",
+        "YbOnbNotify",
+        "YbPayment",
+        "YbRecurring",
+        "YbReport",
+        "YbSettings",
+        "YbSplit",
+        "YbTxDetail"
+      ],
+      "designComponents": [
+        "DatePicker",
+        "NavigationBar"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "OnboardingFlow.swift"
+      ],
+      "notes": "iOS'ta geri düğmesini sistem çizer; kod yalnızca onboarding ve hesap ekle özel geri düğmesinde kullanıyor. Android'de sistem `arrow_back`."
+    },
+    {
+      "id": "chevron-down",
+      "group": "action",
+      "design": "chevron-down",
+      "designSelected": null,
+      "sfSymbol": "chevron.down",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "expand_more",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Chip.valueMenu",
+        "CurrencyButton"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbOnbBudget",
+        "YbSearch",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "AmountField",
+        "CashFlowCard",
+        "Chip",
+        "IncomeExpenseChart"
+      ],
+      "codeFiles": [
+        "AddTransactionView.swift",
+        "OnbBudgetStep.swift",
+        "SearchView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": "Değer taşıyan çip ('Eylül ▾') ve para birimi düğmesi."
+    },
+    {
+      "id": "chevron-updown",
+      "group": "action",
+      "design": "chevron-updown",
+      "designSelected": null,
+      "sfSymbol": "chevron.up.chevron.down",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "unfold_more",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Row.menuValue"
+      ],
+      "designScreens": [
+        "YbSettings"
+      ],
+      "designComponents": [
+        "DatePicker",
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": "Menü açan değer satırı (Görünüm, para birimi)."
+    },
+    {
+      "id": "check",
+      "group": "action",
+      "design": "check",
+      "designSelected": null,
+      "sfSymbol": "checkmark",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "check",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Chip.selected",
+        "Checkbox.on",
+        "Sheet.save",
+        "Celebration.icon",
+        "Menu.selected",
+        "Badge.active"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbAssistantStatement",
+        "YbFilter",
+        "YbGoals",
+        "YbOnbBudget",
+        "YbOnbGoals",
+        "YbPaidOff",
+        "YbReceiptError",
+        "YbSearch",
+        "YbSplit",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "AccountPicker",
+        "Celebration",
+        "Chip",
+        "ConfirmCard",
+        "CurrencyPicker",
+        "DatePicker",
+        "DebtCard",
+        "GoalCard",
+        "OnboardingPage",
+        "Progress",
+        "Sheet"
+      ],
+      "codeFiles": [
+        "AddTransactionView.swift",
+        "AssistantCardViews.swift",
+        "Controls.swift",
+        "Feedback.swift",
+        "FilterView.swift",
+        "GoalDoneView.swift",
+        "OnbBudgetStep.swift",
+        "PaidOffView.swift",
+        "PlanDebtCharts.swift",
+        "PlanGoalsSection.swift",
+        "SearchView.swift",
+        "SettingsView.swift",
+        "SplitView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "xmark",
+      "group": "action",
+      "design": "xmark",
+      "designSelected": null,
+      "sfSymbol": "xmark",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "close",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Sheet.close",
+        "Paywall.close",
+        "Camera.close",
+        "Chip.clearFilters"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbCamera",
+        "YbFilter",
+        "YbPaywall"
+      ],
+      "designComponents": [
+        "InsightCard",
+        "Paywall",
+        "Sheet"
+      ],
+      "codeFiles": [
+        "AddTransactionView.swift",
+        "CameraView.swift",
+        "FilterView.swift",
+        "PaywallView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "search",
+      "group": "action",
+      "design": "search",
+      "designSelected": null,
+      "sfSymbol": "magnifyingglass",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "search",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "SearchField.icon",
+        "EmptyState.noResults"
+      ],
+      "designScreens": [
+        "YbCategorySheet",
+        "YbSearch",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "CurrencyPicker",
+        "EmptyState",
+        "SearchField",
+        "Sheet"
+      ],
+      "codeFiles": [
+        "SearchView.swift",
+        "TransactionsView.swift",
+        "TxCategorySheet.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "paperclip",
+      "group": "action",
+      "design": "paperclip",
+      "designSelected": null,
+      "sfSymbol": "paperclip",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": false,
+      "material": "attach_file",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [],
+      "notes": "Handoff 'Eylemler' listesinde; tasarım ekranları ve kod ek için `plus` kullanıyor. Kullanılmıyor."
+    },
+    {
+      "id": "camera",
+      "group": "action",
+      "design": "camera",
+      "designSelected": null,
+      "sfSymbol": "camera",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "photo_camera",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Attach.takePhoto",
+        "Chip.sendReceipt",
+        "Widget.scanReceipt",
+        "Control.scanReceipt",
+        "ReceiptError.retake",
+        "AddTransaction.noteAttachment"
+      ],
+      "designScreens": [
+        "YbAdd",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAttach",
+        "YbReceiptError",
+        "YbTransactionsEmpty",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "Composer",
+        "ConfirmCard"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "AssistantModel.swift",
+        "AssistantView.swift",
+        "Router.swift",
+        "TransactionsView.swift",
+        "YabidiWidgets.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "photo",
+      "group": "action",
+      "design": "photo",
+      "designSelected": null,
+      "sfSymbol": "photo",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "image",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Attach.choosePhoto",
+        "Chat.receiptPhoto",
+        "Camera.gallery"
+      ],
+      "designScreens": [
+        "YbAssistantReceipt",
+        "YbAttach",
+        "YbCamera",
+        "YbReceiptError"
+      ],
+      "designComponents": [
+        "Composer"
+      ],
+      "codeFiles": [
+        "AssistantMessageViews.swift",
+        "AssistantView.swift",
+        "CameraView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "doc",
+      "group": "action",
+      "design": "doc",
+      "designSelected": null,
+      "sfSymbol": "doc",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "draft",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Attach.chooseFile",
+        "Settings.export",
+        "ReceiptError.tipFrame"
+      ],
+      "designScreens": [
+        "YbAttach",
+        "YbReceiptError",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "Composer",
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "AssistantView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "doc-text",
+      "group": "action",
+      "design": "doc-text",
+      "designSelected": null,
+      "sfSymbol": "doc.text",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "description",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "TransactionSource.statement",
+        "TransactionSource.receipt",
+        "Chip.uploadStatement",
+        "Button.uploadStatement",
+        "AddAccount.loanOption",
+        "Paywall.benefitDocuments",
+        "Settings.terms",
+        "OnbNotify.statementSummary",
+        "DebtDetail.statementRow"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbAddAccount",
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantStatement",
+        "YbOnbAccounts",
+        "YbOnbNotify",
+        "YbPaywall",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTxDetail"
+      ],
+      "designComponents": [
+        "Badge",
+        "Composer",
+        "ConfirmCard",
+        "Paywall",
+        "PermissionPrimer",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AddAccountView.swift",
+        "AssistantCardViews.swift",
+        "AssistantMessageViews.swift",
+        "AssistantModel.swift",
+        "DebtDetailView.swift",
+        "FilterView.swift",
+        "OnbAccountsStep.swift",
+        "OnbNotifyStep.swift",
+        "PaywallView.swift",
+        "SettingsView.swift",
+        "TransactionDetailView.swift",
+        "TransactionRow.swift"
+      ],
+      "notes": "'Fişten' rozeti tasarımda iki yerde farklı: YbTxDetail `doc-text` nötr, YbAssistantReceipt `sparkles` AI tonu."
+    },
+    {
+      "id": "calendar",
+      "group": "action",
+      "design": "calendar",
+      "designSelected": null,
+      "sfSymbol": "calendar",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "calendar_month",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "NotificationKind.payment",
+        "Badge.dueSoon",
+        "Chip.pickDate",
+        "Settings.paymentReminders",
+        "Widget.lockScreenPayment",
+        "OnbNotify.reminder"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbAdd",
+        "YbDebtDetail",
+        "YbDebts",
+        "YbFilter",
+        "YbNotifications",
+        "YbOnbNotify",
+        "YbRecurring",
+        "YbSettings",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "AccountRow",
+        "Badge",
+        "DatePicker",
+        "DebtCard",
+        "PermissionPrimer",
+        "UpcomingPaymentCard"
+      ],
+      "codeFiles": [
+        "AccountsView.swift",
+        "AddTransactionView.swift",
+        "FilterView.swift",
+        "Models.swift",
+        "OnbNotifyStep.swift",
+        "PlanDebtsSection.swift",
+        "PlanSupport.swift",
+        "RecurringView.swift",
+        "Rules.swift",
+        "SettingsView.swift",
+        "YabidiWidgets.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "bell",
+      "group": "action",
+      "design": "bell",
+      "designSelected": null,
+      "sfSymbol": "bell",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "notifications",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NavBar.notifications",
+        "OnbNotify.hero",
+        "EmptyState.noNotifications"
+      ],
+      "designScreens": [
+        "YbHome",
+        "YbHomeLight",
+        "YbOnbNotify"
+      ],
+      "designComponents": [
+        "PermissionPrimer"
+      ],
+      "codeFiles": [
+        "HomeView.swift",
+        "NotificationsView.swift",
+        "OnbNotifyStep.swift"
+      ],
+      "notes": "Özet'teki zilde okunmamış için 8 pt `primary` nokta var (sekme rozeti ise `negative`)."
+    },
+    {
+      "id": "gear",
+      "group": "action",
+      "design": "gear",
+      "designSelected": null,
+      "sfSymbol": "gearshape",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "settings",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Notifications.settings"
+      ],
+      "designScreens": [
+        "YbNotifications"
+      ],
+      "designComponents": [],
+      "codeFiles": [
+        "NotificationsView.swift"
+      ],
+      "notes": "Tasarım adı `gear`, SF karşılığı `gearshape` (`gear` başka bir SF sembolü)."
+    },
+    {
+      "id": "repeat",
+      "group": "action",
+      "design": "repeat",
+      "designSelected": null,
+      "sfSymbol": "repeat",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "repeat",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Badge.recurring",
+        "NavBar.recurring",
+        "EmptyState.noRecurring"
+      ],
+      "designScreens": [
+        "YbAccountDetail",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "Badge",
+        "DatePicker",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "RecurringView.swift",
+        "TransactionDetailView.swift",
+        "TransactionRow.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "eye",
+      "group": "action",
+      "design": "eye",
+      "designSelected": null,
+      "sfSymbol": "eye",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "visibility",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialAlternates": {
+        "appearance": "contrast"
+      },
+      "materialVerified": false,
+      "usage": [
+        "NavBar.showAmounts",
+        "Settings.appearance"
+      ],
+      "designScreens": [
+        "YbSettings"
+      ],
+      "designComponents": [
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "AccountsView.swift",
+        "HomeView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": "Ayarlar > Görünüm (tema) satırında da göz var; tema için Android'de `contrast` ya da `dark_mode` daha doğru."
+    },
+    {
+      "id": "eye-slash",
+      "group": "action",
+      "design": "eye-slash",
+      "designSelected": null,
+      "sfSymbol": "eye.slash",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "visibility_off",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NavBar.hideAmounts",
+        "Settings.hideAmountsOnLaunch",
+        "NetWorthCard.hide"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbHome",
+        "YbHomeLight",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "AccountCard",
+        "NavigationBar",
+        "NetWorthCard",
+        "SettingsRow",
+        "SummaryScreen",
+        "Surfaces"
+      ],
+      "codeFiles": [
+        "AccountsView.swift",
+        "HomeView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "trash",
+      "group": "action",
+      "design": "trash",
+      "designSelected": null,
+      "sfSymbol": "trash",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "delete",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "ContextMenu.delete",
+        "Swipe.delete",
+        "Settings.deleteAccount",
+        "Split.removePart"
+      ],
+      "designScreens": [
+        "YbSettings"
+      ],
+      "designComponents": [
+        "ContextMenu"
+      ],
+      "codeFiles": [
+        "SettingsView.swift",
+        "SplitView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "pencil",
+      "group": "action",
+      "design": "pencil",
+      "designSelected": null,
+      "sfSymbol": "pencil",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "edit",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "ContextMenu.edit",
+        "Button.edit",
+        "Budget.editLimit",
+        "Onboarding.addManually"
+      ],
+      "designScreens": [
+        "YbOnbAccounts"
+      ],
+      "designComponents": [
+        "ContextMenu"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "DebtDetailView.swift",
+        "OnbAccountsStep.swift",
+        "PlanBudgetSection.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "compose",
+      "group": "action",
+      "design": "compose",
+      "designSelected": null,
+      "sfSymbol": "square.and.pencil",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "edit_square",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Assistant.newChat",
+        "AccountDetail.updateBalance"
+      ],
+      "designScreens": [
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbReceiptError"
+      ],
+      "designComponents": [],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AssistantView.swift"
+      ],
+      "notes": "Tasarım adı `compose`, SF karşılığı `square.and.pencil`."
+    },
+    {
+      "id": "mic",
+      "group": "action",
+      "design": "mic",
+      "designSelected": null,
+      "sfSymbol": "mic",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "mic",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "SearchField.dictation",
+        "Composer.dictation",
+        "Siri.phrase"
+      ],
+      "designScreens": [
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantReceipt",
+        "YbAssistantSim",
+        "YbAssistantStatement",
+        "YbAttach",
+        "YbReceiptError",
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved",
+        "YbWidgets"
+      ],
+      "designComponents": [
+        "Composer",
+        "SearchField"
+      ],
+      "codeFiles": [
+        "AssistantView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "filter",
+      "group": "action",
+      "design": "filter",
+      "designSelected": null,
+      "sfSymbol": "line.3.horizontal.decrease",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "filter_list",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NavBar.filter",
+        "EmptyState.noFilterResults"
+      ],
+      "designScreens": [
+        "YbTransactions",
+        "YbTransactionsLight",
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "Chip"
+      ],
+      "codeFiles": [
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tag",
+      "group": "action",
+      "design": "tag",
+      "designSelected": null,
+      "sfSymbol": "tag",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "sell",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Settings.categories"
+      ],
+      "designScreens": [
+        "YbSettings"
+      ],
+      "designComponents": [
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "globe",
+      "group": "action",
+      "design": "globe",
+      "designSelected": null,
+      "sfSymbol": "globe",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "language",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Settings.language",
+        "Paywall.benefitCurrency"
+      ],
+      "designScreens": [
+        "YbPaywall",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "Paywall",
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "PaywallView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "uturn",
+      "group": "action",
+      "design": "uturn",
+      "designSelected": null,
+      "sfSymbol": "arrow.uturn.backward",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": false,
+      "material": "undo",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [],
+      "notes": "Tasarım setinde var; kullanılmıyor. 'Geri al' bantta metin olarak duruyor."
+    },
+    {
+      "id": "info",
+      "group": "status",
+      "design": "info",
+      "designSelected": null,
+      "sfSymbol": "info.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "info",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "SimulationCard.disclaimer",
+        "LimitMessage.icon",
+        "Payment.interestNote"
+      ],
+      "designScreens": [
+        "YbAssistantSim",
+        "YbPayment"
+      ],
+      "designComponents": [
+        "LimitMessage",
+        "SimulationCard",
+        "SuggestionCard"
+      ],
+      "codeFiles": [
+        "AssistantMessageViews.swift",
+        "PaymentView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "warn",
+      "group": "status",
+      "design": "warn",
+      "designSelected": null,
+      "sfSymbol": "exclamationmark.triangle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "warning",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "BudgetState.warning",
+        "AssistantSummary.budgetAlert",
+        "Settings.budgetAlerts",
+        "OnbNotify.budgetAlert",
+        "Badge.needsReview"
+      ],
+      "designScreens": [
+        "YbAssistant",
+        "YbAssistantLight",
+        "YbAssistantStatement",
+        "YbHome",
+        "YbHomeLight",
+        "YbOnbNotify",
+        "YbPlans",
+        "YbPlansLight",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "Badge",
+        "BudgetCard",
+        "CategoryRow",
+        "CurrencyPicker",
+        "PermissionPrimer",
+        "Progress",
+        "SummaryCard",
+        "TransactionRow"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "OnbNotifyStep.swift",
+        "SettingsView.swift"
+      ],
+      "notes": "Tasarım bütçe dipnotunda ve 'Kontrol et' rozetinde çizgi üçgen kullanıyor; kod dipnotta dolu üçgen, 'Kontrol et'te dolu daire (`exclamationmark.circle.fill`)."
+    },
+    {
+      "id": "warn-fill",
+      "group": "status",
+      "design": "warn-fill",
+      "designSelected": null,
+      "sfSymbol": "exclamationmark.triangle.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "warning",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NotificationKind.budget",
+        "HomeAlert.warning",
+        "Banner.warning",
+        "BudgetRow.warning"
+      ],
+      "designScreens": [
+        "YbNotifications"
+      ],
+      "designComponents": [
+        "InsightCard",
+        "SummaryScreen"
+      ],
+      "codeFiles": [
+        "Feedback.swift",
+        "HomeView.swift",
+        "Models.swift",
+        "PlanBudgetSection.swift"
+      ],
+      "notes": "Material'de aynı ad, FILL=1."
+    },
+    {
+      "id": "exclamation-circle-fill",
+      "group": "status",
+      "design": "exclamation-circle-fill",
+      "designSelected": null,
+      "sfSymbol": "exclamationmark.circle.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "error",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "BudgetState.over",
+        "Badge.overdue",
+        "Field.error",
+        "HomeAlert.over",
+        "Banner.connectionBroken",
+        "Lock.faceIDFailed",
+        "Badge.needsReview"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight",
+        "YbHome",
+        "YbHomeLight",
+        "YbNotifications",
+        "YbPlans",
+        "YbPlansLight"
+      ],
+      "designComponents": [
+        "AmountField",
+        "Badge",
+        "BudgetCard",
+        "Button",
+        "CashFlowCard",
+        "CategoryRow",
+        "ChatBubble",
+        "DatePicker",
+        "DebtCard",
+        "InstallmentPicker",
+        "Progress",
+        "SearchField",
+        "TextField",
+        "Toast",
+        "UpcomingPaymentCard"
+      ],
+      "codeFiles": [
+        "AccountDetailView.swift",
+        "AccountsView.swift",
+        "AssistantCardViews.swift",
+        "Controls.swift",
+        "Feedback.swift",
+        "HomeView.swift",
+        "LockView.swift",
+        "NotificationsView.swift",
+        "OnbBudgetStep.swift",
+        "PlanBudgetSection.swift",
+        "PlanSupport.swift",
+        "RecurringView.swift",
+        "Rules.swift",
+        "TransactionDetailView.swift",
+        "TransactionRow.swift"
+      ],
+      "notes": "Kod 'Kontrol et' rozetinde de bunu kullanıyor; tasarım orada `warn` çiziyor."
+    },
+    {
+      "id": "exclamation-circle",
+      "group": "status",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "exclamationmark.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "error",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Split.remainingMismatch"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "SplitView.swift"
+      ],
+      "notes": "Tasarım setinde çizgi varyant yok; kod bölme ekranında kullanıyor."
+    },
+    {
+      "id": "check-circle",
+      "group": "status",
+      "design": "check-circle",
+      "designSelected": null,
+      "sfSymbol": "checkmark.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "check_circle",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Badge.paid",
+        "Badge.matched",
+        "Badge.completed",
+        "BudgetState.done",
+        "Split.remainingZero",
+        "EmptyState.debtClosed"
+      ],
+      "designScreens": [
+        "YbDebtDetail",
+        "YbGoals",
+        "YbLaunch",
+        "YbPlans",
+        "YbPlansLight",
+        "YbSplit",
+        "YbTxDetail"
+      ],
+      "designComponents": [
+        "Badge",
+        "ConfirmCard",
+        "GoalCard",
+        "UpcomingPaymentCard"
+      ],
+      "codeFiles": [
+        "DebtDetailView.swift",
+        "PaymentView.swift",
+        "PlanDebtsSection.swift",
+        "SplitView.swift",
+        "TransactionDetailView.swift"
+      ],
+      "notes": "Tasarım durum rozetlerinde çizgi daire kullanıyor; kod rozetlerde çoğunlukla dolu (`checkmark.circle.fill`)."
+    },
+    {
+      "id": "check-circle-fill",
+      "group": "status",
+      "design": "check-circle-fill",
+      "designSelected": null,
+      "sfSymbol": "checkmark.circle.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "check_circle",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Toast.success",
+        "Badge.saved",
+        "Badge.receiptMatched",
+        "Badge.paid",
+        "BudgetState.done"
+      ],
+      "designScreens": [
+        "YbTransactionsSaved"
+      ],
+      "designComponents": [
+        "Toast"
+      ],
+      "codeFiles": [
+        "AssistantCardViews.swift",
+        "DebtDetailView.swift",
+        "LaunchView.swift",
+        "PlanBudgetSection.swift",
+        "PlanGoalsSection.swift",
+        "PlanSupport.swift",
+        "Router.swift",
+        "TransactionRow.swift"
+      ],
+      "notes": "Bantta başarı ikonu. Kod 'Ödendi', 'Tamamlandı', 'Sabit gider, ödendi' için de dolu kullanıyor."
+    },
+    {
+      "id": "xmark-circle",
+      "group": "status",
+      "design": "xmark-circle",
+      "designSelected": null,
+      "sfSymbol": "xmark.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "cancel",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Badge.connectionBroken"
+      ],
+      "designScreens": [
+        "YbAccounts",
+        "YbAccountsLight"
+      ],
+      "designComponents": [
+        "AccountRow"
+      ],
+      "codeFiles": [
+        "AccountsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "xmark-circle-fill",
+      "group": "status",
+      "design": "xmark-circle-fill",
+      "designSelected": null,
+      "sfSymbol": "xmark.circle.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "cancel",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialAlternates": {
+        "clearText": "close"
+      },
+      "materialVerified": false,
+      "usage": [
+        "SearchField.clear",
+        "TextField.clear"
+      ],
+      "designScreens": [
+        "YbSearch"
+      ],
+      "designComponents": [
+        "Composer",
+        "SearchField",
+        "TextField"
+      ],
+      "codeFiles": [
+        "NewGoalView.swift",
+        "SearchView.swift"
+      ],
+      "notes": "Android'de metin temizleme için genelde `close`."
+    },
+    {
+      "id": "wifi-slash",
+      "group": "status",
+      "design": "wifi-slash",
+      "designSelected": null,
+      "sfSymbol": "wifi.slash",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "wifi_off",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NotificationKind.account",
+        "Banner.offline",
+        "EmptyState.offline"
+      ],
+      "designScreens": [],
+      "designComponents": [
+        "EmptyState",
+        "Toast"
+      ],
+      "codeFiles": [
+        "Models.swift"
+      ],
+      "notes": "Kod 'hesap bağlantısı koptu' bildirimi için de `wifi.slash` kullanıyor; tasarım banka bağlantı hatasında `exclamation-circle-fill` bant ve `xmark-circle` rozet çiziyor. Çevrimdışı ile banka bağlantısı farklı durumlar."
+    },
+    {
+      "id": "lock",
+      "group": "status",
+      "design": "lock",
+      "designSelected": null,
+      "sfSymbol": "lock",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "lock",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Welcome.benefitPrivacy",
+        "Paywall.benefitBackup",
+        "Settings.iCloudBackup",
+        "Badge.premiumLocked",
+        "TextField.disabled"
+      ],
+      "designScreens": [
+        "YbPaywall",
+        "YbSettings",
+        "YbWelcome"
+      ],
+      "designComponents": [
+        "Badge",
+        "Paywall",
+        "SettingsRow",
+        "TextField"
+      ],
+      "codeFiles": [
+        "PaywallView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": "Handoff durum listesinde `lock.fill` yazıyor; tasarım ve kod çizgi `lock` kullanıyor (bkz. open-questions)."
+    },
+    {
+      "id": "lock-fill",
+      "group": "status",
+      "design": "lock-fill",
+      "designSelected": null,
+      "sfSymbol": "lock.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": false,
+      "material": "lock",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [],
+      "notes": "Tasarım setinde ve handoff'ta var; hiçbir ekranda ve kodda kullanılmıyor."
+    },
+    {
+      "id": "crown",
+      "group": "status",
+      "design": "crown",
+      "designSelected": null,
+      "sfSymbol": "crown",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "workspace_premium",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Settings.premiumBanner",
+        "Badge.premium"
+      ],
+      "designScreens": [
+        "YbSettings"
+      ],
+      "designComponents": [
+        "Badge"
+      ],
+      "codeFiles": [
+        "SettingsView.swift"
+      ],
+      "notes": "Material'de taç yerine rozet (`workspace_premium`); `crown` adı varsa onu kullan."
+    },
+    {
+      "id": "flag",
+      "group": "status",
+      "design": "flag",
+      "designSelected": null,
+      "sfSymbol": "flag",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": false,
+      "material": "flag",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NotificationKind.goal"
+      ],
+      "designScreens": [
+        "YbNotifications"
+      ],
+      "designComponents": [],
+      "codeFiles": [],
+      "notes": "Hedef bildirimi: tasarım çizgi `flag`, kod `flag.fill`, model (`NotificationKind.goal.symbol`) `target` (bkz. open-questions)."
+    },
+    {
+      "id": "flag-fill",
+      "group": "status",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "flag.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "flag",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "NotificationKind.goal"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "NotificationsView.swift"
+      ],
+      "notes": "Kodun hedef bildiriminde kullandığı dolu bayrak (NotificationsView.swift); tasarım setinde dolu varyant yok."
+    },
+    {
+      "id": "faceid",
+      "group": "status",
+      "design": "faceid",
+      "designSelected": null,
+      "sfSymbol": "faceid",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "sfSymbolRestriction": "This symbol may not be modified and may only be used to refer to Apple’s Face ID feature.",
+      "material": "fingerprint",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "semantic",
+      "materialVerified": false,
+      "usage": [
+        "Lock.faceID",
+        "Settings.faceIDLock"
+      ],
+      "designScreens": [
+        "YbLock",
+        "YbSettings"
+      ],
+      "designComponents": [
+        "SettingsRow"
+      ],
+      "codeFiles": [
+        "LockView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": "Apple kısıtlı sembolü: yalnızca Face ID'yi anlatmak için. Android'de BiometricPrompt kendi ikonunu gösterir; ayarda genel biyometrik ikon (`fingerprint`)."
+    },
+    {
+      "id": "recent",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "clock.arrow.circlepath",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "history",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Search.recentQuery"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "SearchView.swift"
+      ],
+      "notes": "Son aramalar çipi."
+    },
+    {
+      "id": "apple-logo",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "apple.logo",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "sfSymbolRestriction": "This symbol may not be modified and may only be used to refer to Sign in with Apple.",
+      "material": null,
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "none",
+      "materialVerified": false,
+      "usage": [
+        "Auth.signInWithApple"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "LaunchView.swift"
+      ],
+      "notes": "Apple kısıtlı sembolü: yalnızca Apple ile Giriş için. Tasarımda resmi logo yer tutucusu var; handoff `ASAuthorizationAppleIDButton` istiyor. Android'de karşılığı yok."
+    },
+    {
+      "id": "bell-fill",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "bell.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "notifications",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Toast.reminderSet"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "RecurringView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "bolt-slash",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "bolt.slash",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "flash_off",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Camera.flashOff"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "CameraView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "chart-line-down",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "chart.line.downtrend.xyaxis",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "trending_down",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "AssistantSummary.spendingDown"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AssistantCardViews.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "crown-fill",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "crown.fill",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "workspace_premium",
+      "materialStyle": "rounded",
+      "materialFill": 1,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Settings.premiumActive"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "doc-badge-plus",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "doc.badge.plus",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "note_add",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "DebtDetail.uploadStatement"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "DebtDetailView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "doc-on-doc",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "doc.on.doc",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "content_copy",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Toast.ibanCopied"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AccountDetailView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "doc-text-image",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "doc.text.image",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "document_scanner",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Chat.documentPhoto"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AssistantMessageViews.swift"
+      ],
+      "notes": "Fiş dışı belge fotoğrafı eki."
+    },
+    {
+      "id": "doc-text-search",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "doc.text.magnifyingglass",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "find_in_page",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "EmptyState.transactionNotFound"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "SplitView.swift",
+        "TransactionDetailView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "equal",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "equal",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "equal",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "AssistantSummary.spendingSame"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AssistantCardViews.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "graduationcap",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "graduationcap",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "school",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "GoalIcon.education"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "NewGoalView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "hammer",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "hammer",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "construction",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "PlaceholderScreen"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "PlaceholderScreen.swift"
+      ],
+      "notes": "Yalnızca geliştirme yer tutucusu."
+    },
+    {
+      "id": "hand-point-up",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "hand.point.up",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "touch_app",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Filter.sourceManual"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "FilterView.swift"
+      ],
+      "notes": "Filtrede 'Elle' kaynağı."
+    },
+    {
+      "id": "hand-raised",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "hand.raised",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "front_hand",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialAlternates": {
+        "privacy": "privacy_tip"
+      },
+      "materialVerified": false,
+      "usage": [
+        "Settings.privacyPolicy"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "SettingsView.swift"
+      ],
+      "notes": "Gizlilik satırı; Android'de anlamca `privacy_tip` daha uygun."
+    },
+    {
+      "id": "iphone",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "iphone",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "sfSymbolRestriction": "This symbol may not be modified and may only be used to refer to Apple’s iPhone.",
+      "material": "smartphone",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "GoalIcon.phone"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "MockData.swift",
+        "NewGoalView.swift"
+      ],
+      "notes": "Apple kısıtlı sembolü: yalnızca iPhone'u anlatmak için. Genel 'telefon' hedefi için `smartphone` (SF'de de var) daha güvenli."
+    },
+    {
+      "id": "lifepreserver",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "lifepreserver",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "support",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "GoalIcon.emergency"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "MockData.swift",
+        "NewGoalView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "link",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "link",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "link",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Assistant.receiptLinked",
+        "AddAccount.bankConnect"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AddAccountView.swift",
+        "AssistantCardViews.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "list-bullet",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "list.bullet",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "format_list_bulleted",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Chip.openDebtPlan",
+        "EmptyState.noTransactions"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AssistantModel.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": "Hareketler boş durumunda tasarım `list` (list.bullet.rectangle) çiziyor."
+    },
+    {
+      "id": "percent",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "percent",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "percent",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "AddAccount.interestFreeNote"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AddAccountView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "plus-circle",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "plus.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "add_circle",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Siri.addExpenseShortcut"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AppIntents.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "questionmark-circle",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "questionmark.circle",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "help",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Settings.help",
+        "EmptyState.debtNotFound"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "DebtDetailView.swift",
+        "SettingsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "questionmark-folder",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "questionmark.folder",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "folder_off",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "none",
+      "materialVerified": false,
+      "usage": [
+        "EmptyState.accountNotFound"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AccountDetailView.swift"
+      ],
+      "notes": "Material'de soru işaretli klasör yok; yakın anlam `folder_off` ya da `search_off`."
+    },
+    {
+      "id": "receipt",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "receipt",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "receipt",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "Filter.sourceReceipt"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "FilterView.swift"
+      ],
+      "notes": "Filtrede 'Fiş' kaynağı."
+    },
+    {
+      "id": "grid",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "square.grid.2x2",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "grid_view",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "exact",
+      "materialVerified": false,
+      "usage": [
+        "ContextMenu.category",
+        "AddTransaction.categoryPlaceholder"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "AddTransactionView.swift",
+        "TransactionsView.swift"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "sun",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "sun.max",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "sunny",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "GoalIcon.vacation"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "MockData.swift"
+      ],
+      "notes": "Yalnızca mock veride ('Yaz tatili'); yeni hedef simge seçicisinde yok."
+    },
+    {
+      "id": "viewfinder",
+      "group": "code-only",
+      "design": null,
+      "designSelected": null,
+      "sfSymbol": "viewfinder",
+      "sfSymbolSelected": null,
+      "sfSymbolInCode": true,
+      "material": "crop_free",
+      "materialStyle": "rounded",
+      "materialFill": 0,
+      "materialMatch": "close",
+      "materialVerified": false,
+      "usage": [
+        "Camera.searching"
+      ],
+      "designScreens": [],
+      "designComponents": [],
+      "codeFiles": [
+        "CameraView.swift"
+      ],
+      "notes": "Fiş aranırken üst çubuk."
+    }
+  ],
+  "brandAssets": [
+    {
+      "id": "yb-mark",
+      "design": "yb-mark",
+      "files": [
+        "design/system/assets/Icon/yabidi-mark-primary.svg",
+        "design/system/assets/Icon/yabidi-mark-primary-dark.svg",
+        "design/system/assets/Icon/yabidi-mark-white.svg",
+        "design/system/assets/Icon/yabidi-mark-ink.svg"
+      ],
+      "ios": "YBMark (ios/Yabidi/DesignSystem/Brand.swift)",
+      "android": "VectorDrawable",
+      "notes": "Üç katmanlı işaret: asistan avatarı, widget başlığı, gizlilik örtüsü. En küçük 16 pt."
+    },
+    {
+      "id": "yb-logo",
+      "design": "yb-logo",
+      "files": [
+        "design/system/assets/Logo/yabidi-logo-dark.svg",
+        "design/system/assets/Logo/yabidi-logo-light.svg",
+        "design/system/assets/Logo/yabidi-logo-mono-ink.svg",
+        "design/system/assets/Logo/yabidi-logo-mono-white.svg"
+      ],
+      "ios": "YBLogo (ios/Yabidi/DesignSystem/Brand.swift)",
+      "android": "VectorDrawable",
+      "notes": "Kilitli logo 252 × 64. En küçük 88 pt genişlik; koruma alanı yüksekliğin ¼'ü."
+    },
+    {
+      "id": "google-g",
+      "design": null,
+      "files": [],
+      "ios": "Text(\"G\") yer tutucu (LaunchView.swift)",
+      "android": "Google Sign-In resmi düğmesi",
+      "notes": "Resmi Google 'G' logosu henüz yok; tasarımda kesikli yer tutucu, kodda 'G' harfi."
+    }
+  ],
+  "gaps": {
+    "designAliasesNotUsedInCode": [
+      {
+        "design": "pie-fill",
+        "sfSymbol": "chart.pie.fill",
+        "note": "Seçili sekme dolgusunu TabView kendisi uygular; kodda yazılmaz."
+      },
+      {
+        "design": "list-fill",
+        "sfSymbol": "list.bullet.rectangle.fill",
+        "note": "Seçili sekme dolgusunu TabView kendisi uygular; kodda yazılmaz."
+      },
+      {
+        "design": "sparkles-fill",
+        "sfSymbol": null,
+        "note": "SF Symbols'ta dolu varyant yok."
+      },
+      {
+        "design": "target-fill",
+        "sfSymbol": null,
+        "note": "SF Symbols'ta dolu varyant yok."
+      },
+      {
+        "design": "wallet-fill",
+        "sfSymbol": "wallet.bifold.fill",
+        "note": "Seçili sekme dolgusunu TabView kendisi uygular; kodda yazılmaz."
+      },
+      {
+        "design": "minus",
+        "sfSymbol": "minus",
+        "note": "Hiçbir yerde kullanılmıyor."
+      },
+      {
+        "design": "paperclip",
+        "sfSymbol": "paperclip",
+        "note": "Hiçbir yerde kullanılmıyor; ek için `plus`."
+      },
+      {
+        "design": "uturn",
+        "sfSymbol": "arrow.uturn.backward",
+        "note": "Hiçbir yerde kullanılmıyor; 'Geri al' metin."
+      },
+      {
+        "design": "lock-fill",
+        "sfSymbol": "lock.fill",
+        "note": "Hiçbir yerde kullanılmıyor; tasarım ve kod çizgi `lock`."
+      },
+      {
+        "design": "flag",
+        "sfSymbol": "flag",
+        "note": "Kod dolu `flag.fill` kullanıyor."
+      }
+    ],
+    "designAliasesUnusedAnywhere": [
+      "minus",
+      "paperclip",
+      "lock-fill",
+      "uturn"
+    ],
+    "sfSymbolsNotInDesign": [
+      "apple.logo",
+      "arrow.down.right",
+      "bell.fill",
+      "bolt.slash",
+      "chart.line.downtrend.xyaxis",
+      "clock.arrow.circlepath",
+      "crown.fill",
+      "doc.badge.plus",
+      "doc.on.doc",
+      "doc.text.image",
+      "doc.text.magnifyingglass",
+      "equal",
+      "exclamationmark.circle",
+      "flag.fill",
+      "graduationcap",
+      "hammer",
+      "hand.point.up",
+      "hand.raised",
+      "iphone",
+      "lifepreserver",
+      "link",
+      "list.bullet",
+      "percent",
+      "plus.circle",
+      "questionmark.circle",
+      "questionmark.folder",
+      "receipt",
+      "square.grid.2x2",
+      "sun.max",
+      "viewfinder"
+    ],
+    "sfSymbolsWithoutFillVariant": [
+      "sparkles",
+      "target"
+    ],
+    "noGoodMaterialMatch": [
+      {
+        "id": "faceid",
+        "sfSymbol": "faceid",
+        "material": "fingerprint",
+        "match": "semantic"
+      },
+      {
+        "id": "apple-logo",
+        "sfSymbol": "apple.logo",
+        "material": null,
+        "match": "none"
+      },
+      {
+        "id": "questionmark-folder",
+        "sfSymbol": "questionmark.folder",
+        "material": "folder_off",
+        "match": "none"
+      }
+    ],
+    "restrictedSfSymbols": [
+      {
+        "sfSymbol": "apple.logo",
+        "rule": "This symbol may not be modified and may only be used to refer to Sign in with Apple."
+      },
+      {
+        "sfSymbol": "faceid",
+        "rule": "This symbol may not be modified and may only be used to refer to Apple’s Face ID feature."
+      },
+      {
+        "sfSymbol": "iphone",
+        "rule": "This symbol may not be modified and may only be used to refer to Apple’s iPhone."
+      }
+    ]
+  }
+}
