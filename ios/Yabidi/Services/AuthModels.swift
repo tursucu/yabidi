@@ -1,8 +1,8 @@
 import Foundation
 
-/// Giriş sağlayıcısı. REST "apple" yazar, GraphQL `APPLE`; ikisi de okunur.
+/// Giriş sağlayıcısı. REST "apple" yazar, GraphQL `APPLE`; ikisi de okunur. `email`: e-postayla kodlu giriş.
 nonisolated enum AuthProvider: String, Codable, Sendable {
-    case apple, google, dev
+    case apple, google, email, dev
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
@@ -38,7 +38,7 @@ nonisolated struct AuthSession: Sendable, Equatable {
     }
 }
 
-/// `POST /v1/auth/{apple,google,refresh}` yanıtı.
+/// `POST /v1/auth/{apple,google,email/verify,refresh}` yanıtı.
 nonisolated struct TokenResponse: Decodable, Sendable {
     let accessToken: String
     let refreshToken: String

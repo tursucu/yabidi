@@ -2,7 +2,8 @@ import SwiftUI
 
 /// İlk açılış: üç katman alttan üste düşüp istiflenir, işaret logoya dönüşür, logo karşılama ekranındaki yerine
 /// kayar, giriş butonları alttan gelir, tanıtım belirir (toplam 2,9 sn). Handoff zaman çizelgesi birebir uygulanır.
-/// Gerçek veride giriş burada yapılır (Apple, Google); oturum açılınca RootView yüklemeye geçer.
+/// Gerçek veride giriş burada yapılır (Apple, Google, e-postayla kod); oturum açılınca RootView telefon doğrulamasına
+/// ya da yüklemeye geçer.
 struct LaunchView: View {
     /// Örnek veride giriş seçildiğinde (Apple, Google, e-posta).
     var onContinue: () -> Void
@@ -19,6 +20,8 @@ struct LaunchView: View {
     /// Süren giriş (gerçek veri): düğmesinde gösterge döner, diğerleri kapanır.
     @State private var signingIn: SignInMethod?
     @State private var signInError: String?
+    /// E-postayla giriş sayfası (gerçek veri).
+    @State private var emailSignIn = false
 
     private enum SignInMethod { case apple, google }
 
@@ -65,6 +68,9 @@ struct LaunchView: View {
             #endif
         }
         .onDisappear { timers.forEach { $0.cancel() } }
+        .sheet(isPresented: $emailSignIn) {
+            EmailSignInView()
+        }
     }
 
     // MARK: Logo (işaret + yazı)
@@ -184,11 +190,10 @@ struct LaunchView: View {
             .opacity(isWaiting(for: .google) ? 0.5 : 1)
             .accessibilityValue(signingIn == .google ? Text("Giriş yapılıyor") : Text(verbatim: ""))
 
-            // E-postayla giriş henüz yok; yalnızca örnek veride görünür.
-            if store.mode == .demo {
-                Button("E-postayla devam et", action: onContinue)
-                    .buttonStyle(.yb(.text))
-            }
+            // Gerçek veride 6 haneli kodla giriş sayfası açılır; örnek veride doğrudan devam.
+            Button("E-postayla devam et", action: continueWithEmail)
+                .buttonStyle(.yb(.text))
+                .disabled(signingIn != nil)
 
             if let signInError {
                 Label(signInError, systemImage: "exclamationmark.circle.fill")
@@ -209,6 +214,12 @@ struct LaunchView: View {
     /// Başka bir düğmeyle giriş sürüyor (bu düğme kapalı görünür).
     private func isWaiting(for method: SignInMethod) -> Bool {
         signingIn != nil && signingIn != method
+    }
+
+    private func continueWithEmail() {
+        guard store.mode == .live else { return onContinue() }
+        signInError = nil
+        emailSignIn = true
     }
 
     /// Gerçek veride Apple ya da Google ile giriş; örnek veride doğrudan devam. İptal sessizdir, diğer hatalar
