@@ -4,11 +4,20 @@ import UIKit
 
 // MARK: - Sohbet öğeleri
 
-/// Sohbetteki tek öğe (balon, çip satırı ya da AI kartı).
+/// Sohbetteki tek öğe (balon, çip satırı ya da AI kartı). Sohbet yalnızca bellektedir; telefona yazılmaz.
 struct AsstMessage: Identifiable {
     let id = UUID()
     var date: Date = AppClock.now
     var body: AsstBody
+    /// Cevap metni akarken: yarım tutar belirteci gösterilmez, açık kalan kalın işaret kapatılır.
+    var streaming = false
+    /// Sunucunun bu cevabı kaydettiği sohbet ve mesaj ("Bildir" için); yerel cevaplarda nil.
+    var reference: AsstReference?
+}
+
+struct AsstReference: Equatable {
+    var conversationID: String?
+    var messageID: String?
 }
 
 enum AsstBody {
@@ -26,6 +35,10 @@ enum AsstBody {
     case chips(AsstChipSet)
     case limit(AsstLimit)
     case card(AsstCard)
+    /// Kısa bilgi satırı (ör. sunucuya ulaşılamadı, cevabı cihazdaki asistan verdi).
+    case notice(String)
+    /// Cevap alınamadı ya da yarıda kesildi; "Tekrar dene" aynı mesajı yeniden gönderir.
+    case failure(AsstFailure)
 }
 
 struct AsstPhoto {
@@ -38,6 +51,13 @@ struct AsstPhoto {
 struct AsstFile {
     var name: String
     var detail: String
+}
+
+struct AsstFailure {
+    var message: String
+    /// Yeniden gönderilecek kullanıcı mesajı; nil ise tekrar denenemez.
+    var retryText: String?
+    var retried = false
 }
 
 struct AsstChipSet {
@@ -68,6 +88,8 @@ enum AsstChipAction: Hashable {
     case openDebts
     case openGoals
     case openAccounts
+    /// Asistanın önerdiği ekran (`open_screen`).
+    case openScreen(AsstScreen)
 
     /// Asistana iş gönderen (kotadan düşen) eylemler.
     var needsQuota: Bool {
@@ -86,11 +108,94 @@ enum AsstChipAction: Hashable {
     }
 }
 
+/// `open_screen` aracının açabildiği ekranlar.
+enum AsstScreen: Hashable {
+    case home, transactions, addTransaction, scanReceipt, budget, goals, debts, accounts, report, recurring
+    case notifications, settings, search
+    case debtDetail(UUID), accountDetail(UUID)
+
+    func title(store: AppStore) -> String {
+        switch self {
+        case .home: String(localized: "Özeti aç")
+        case .transactions: String(localized: "Hareketleri aç")
+        case .addTransaction: String(localized: "Hareket ekle")
+        case .scanReceipt: String(localized: "Fiş gönder")
+        case .budget: String(localized: "Bütçeyi aç")
+        case .goals: String(localized: "Hedeflere git")
+        case .debts: String(localized: "Borç planını aç")
+        case .accounts: String(localized: "Hesaplarım")
+        case .report: String(localized: "Raporu aç")
+        case .recurring: String(localized: "Tekrarlayanları aç")
+        case .notifications: String(localized: "Bildirimleri aç")
+        case .settings: String(localized: "Ayarları aç")
+        case .search: String(localized: "Aramayı aç")
+        case .debtDetail(let id), .accountDetail(let id): store.account(id)?.name ?? String(localized: "Hesaplarım")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .home: "chart.pie"
+        case .transactions: "list.bullet.rectangle"
+        case .addTransaction: "plus"
+        case .scanReceipt: "camera"
+        case .budget: "chart.bar"
+        case .goals: "target"
+        case .debts: "list.bullet"
+        case .accounts: "wallet.bifold"
+        case .report: "chart.bar"
+        case .recurring: "arrow.triangle.2.circlepath"
+        case .notifications: "bell"
+        case .settings: "gearshape"
+        case .search: "magnifyingglass"
+        case .debtDetail: "creditcard"
+        case .accountDetail: "building.columns"
+        }
+    }
+}
+
 /// "Yatırım tavsiyesi veremem" türü sınır mesajı.
 struct AsstLimit {
-    enum Topic { case stock, investment, loan }
+    /// Sunucunun `limit` aracındaki konular.
+    enum Topic: String { case stock, investment, loan, health, legal, tax, politics, other }
     var topic: Topic
     var chips: AsstChipSet
+}
+
+extension AsstLimit.Topic {
+    /// Kartın başlığı (ne yapılamadığı).
+    var title: String {
+        switch self {
+        case .stock, .investment: String(localized: "Yatırım tavsiyesi veremem")
+        case .loan: String(localized: "Kredi başvurusu yapamam")
+        case .health: String(localized: "Sağlık konusunda yardımcı olamam")
+        case .legal: String(localized: "Hukuki konularda yardımcı olamam")
+        case .tax: String(localized: "Vergi danışmanlığı yapamam")
+        case .politics: String(localized: "Siyasi konularda yorum yapmam")
+        case .other: String(localized: "Bunu yapamam")
+        }
+    }
+
+    var message: String {
+        switch self {
+        case .stock:
+            String(localized: "Hangi hisseyi alacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
+        case .investment:
+            String(localized: "Neye yatırım yapacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
+        case .loan:
+            String(localized: "Kredi seçmek ya da başvurmak senin kararın. İstersen mevcut borçlarını ve bütçeni gösterebilirim.")
+        case .health:
+            String(localized: "Bu konuda bir sağlık uzmanı sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+        case .legal:
+            String(localized: "Bu konuda bir hukukçu sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+        case .tax:
+            String(localized: "Bu konuda bir mali müşavir sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+        case .politics:
+            String(localized: "Burada yalnızca paran hakkında konuşabiliriz.")
+        case .other:
+            String(localized: "Uygulama dışındaki işleri yapamıyorum; kendi paranla ilgili her şeyi sorabilirsin.")
+        }
+    }
 }
 
 // MARK: - AI kartları
@@ -98,6 +203,8 @@ struct AsstLimit {
 struct AsstCard {
     var kind: AsstCardKind
     var status: AsstCardStatus = .pending
+    /// Sunucudaki araç çağrısı: kartla yapılan işlem (onay, vazgeç, geri al) bu kimlikle bildirilir. Yerel kartta nil.
+    var toolUseID: String? = nil
 }
 
 enum AsstCardStatus: Equatable {
@@ -120,6 +227,22 @@ enum AsstCardKind {
     case confirm(AsstConfirm)
     case simulation(AsstSimulation)
     case suggestion(AsstSuggestion)
+    /// Hedefe para ekleme onayı (`goal_deposit`).
+    case goalDeposit(AsstGoalDeposit)
+    /// Borç ödemesi onayı (`debt_payment`).
+    case debtPayment(AsstDebtPayment)
+    /// Kart ya da hesap bilgisi güncelleme onayı (`propose_account_update`).
+    case accountUpdate(AsstAccountUpdate)
+    /// Bütçe durumu (`show_budget`); kategori verilirse yalnızca o.
+    case budgetOverview(Category?)
+    /// Borçlar ve borç planı (`show_debts`).
+    case debtsOverview
+    /// Birikim hedefleri (`show_goals`); hedef verilirse o öne çıkar.
+    case goalsOverview(UUID?)
+    /// Varlık dağılımı (`show_portfolio`).
+    case portfolio
+    /// Kriz anında destek kaynakları (`show_support_resources`).
+    case support(AsstSupportKind)
 }
 
 enum AsstReading { case receipt, statement }
@@ -138,11 +261,16 @@ struct AsstItem: Identifiable, Hashable {
     /// Emin olunmayan satır: "Kontrol et" rozetiyle, seçilmemiş gelir.
     var needsReview = false
     var note: String?
+    /// TRY dışı tutarın para birimi (sunucu TL karşılığını hesaplar).
+    var currency = "TRY"
+    /// Taksitli kart alışverişi: `amount` toplamdır, taksit tutarını sunucu hesaplar.
+    var installments: Int?
 
     var signedAmount: Decimal { kind == .income ? amount : -amount }
     var installmentText: String? {
-        guard let c = installmentCurrent, let t = installmentTotal else { return nil }
-        return "Taksit \(c)/\(t)"
+        if let c = installmentCurrent, let t = installmentTotal { return String(localized: "Taksit \(c)/\(t)") }
+        if let installments { return String(localized: "\(installments) taksit") }
+        return nil
     }
 }
 
@@ -185,19 +313,91 @@ struct AsstSuggestion {
     var newLimit: Decimal
 }
 
+/// Hedefe para ekleme önerisi. `contributionID` "Geri al" için; geri alınınca yenisi üretilir.
+struct AsstGoalDeposit {
+    var goalID: UUID
+    var amount: Decimal
+    var contributionID = UUID()
+}
+
+/// Borç ödemesi önerisi. Tutar söylenmediyse ödeme ekranı açılır; `paymentID` ödeme hareketinin kimliğidir.
+struct AsstDebtPayment {
+    var debtID: UUID
+    var amount: Decimal?
+    var paymentID = UUID()
+}
+
+/// Kart ya da hesap bilgisi güncellemesi: yalnızca kullanıcının söylediği alanlar.
+struct AsstAccountUpdate {
+    var accountID: UUID
+    var lastFour: String?
+    var cardLimit: Decimal?
+    var minimumPaymentPercent: Decimal?
+
+    var hasChanges: Bool { lastFour != nil || cardLimit != nil || minimumPaymentPercent != nil }
+}
+
+/// Destek kaynağı türü (`show_support_resources`).
+enum AsstSupportKind: String { case debt, gambling, selfharm }
+
+// MARK: - Alt sayfalar ve tur özeti
+
+/// Asistan ekranının alttan açılan sayfaları.
+enum AsstSheet: Identifiable, Equatable {
+    /// Yapay zeka onayı (ilk mesajdan önce).
+    case consent
+    /// Mikrofon ve konuşma tanıma izni ön ekranı; `voiceMode` sesli sohbetten geldi.
+    case microphone(voiceMode: Bool)
+    /// İzin kapalı: Ayarlar'a yönlendirme.
+    case microphoneDenied
+    /// Asistan cevabını bildirme.
+    case report(UUID)
+
+    var id: String {
+        switch self {
+        case .consent: "consent"
+        case .microphone(let voiceMode): "microphone-\(voiceMode)"
+        case .microphoneDenied: "microphoneDenied"
+        case .report(let id): "report-\(id)"
+        }
+    }
+}
+
+/// Bir motor turunun sesli sohbete özeti.
+struct AsstTurnSummary {
+    /// Metin dışında söylenecek kısa notlar (sınır kartı, destek kaynağı, hata, yedek asistan, kota).
+    var notes: [String]
+    /// Bu turda onay bekleyen öneri kartları.
+    var pendingProposals: [UUID]
+    var quotaExceeded: Bool
+    var failed: Bool
+}
+
+/// Sohbetin turlarını izleyen (sesli sohbet): akan metin ve tur sonu.
+protocol AssistantTurnObserver: AnyObject {
+    /// Asistan balonunun metni değişti (akış seyreltilmiş parçalarla gelir); `messageID` balonun kimliği.
+    func assistantDidUpdate(text: String, in messageID: UUID)
+    func assistantDidFinishTurn(_ summary: AsstTurnSummary)
+}
+
 // MARK: - Model
 
-/// Asistan sekmesinin sohbet durumu. Kabuk tek örnek oluşturur ve her ekrana ortamdan verir;
-/// böylece sohbet sekme değişince kaybolmaz. Senaryolu (ağsız) bir sahte asistandır:
-/// hiçbir kaydı "Onayla" olmadan yazmaz, tavsiye vermez; önce veriyi gösterir, sonra tek soru sorar.
+/// Asistan sekmesinin sohbet durumu. Kabuk tek örnek oluşturur ve her ekrana ortamdan verir; böylece sohbet sekme
+/// değişince kaybolmaz. Cevabı bir motor üretir (`AssistantEngine`): gerçek veride sunucudaki Claude, örnek veride ve
+/// sunucuya ulaşılamayınca cihazdaki kural tabanlı asistan. Hiçbir kayıt "Onayla" olmadan yazılmaz; onaylanan öneri
+/// var olan sunucu işlemleriyle yazılır ve "Geri al" ile döner. Rakamlar sunucudan gelir.
 @Observable
 final class AssistantModel {
     private(set) var messages: [AsstMessage]
     /// Giriş çubuğundaki taslak (sekme değişince korunur).
     var draft = ""
-    /// Bekleyen asistan cevabı sayısı ("yazıyor" göstergesi).
+    /// Bekleyen yerel senaryolu cevap sayısı (çip ve kart eylemleri).
     private(set) var pendingReplies = 0
-    /// Her değişiklikte artar (otomatik kaydırma ve animasyon için).
+    /// Sırada ya da sürmekte olan motor turu var.
+    private(set) var isResponding = false
+    /// Akmakta olan asistan balonu.
+    private(set) var streamingID: UUID?
+    /// Her değişiklikte artar (otomatik kaydırma ve animasyon için; akan metin artırmaz).
     private(set) var revision = 0
     /// Başarılı kayıtta artar (`.success` haptiği).
     private(set) var successTick = 0
@@ -205,8 +405,28 @@ final class AssistantModel {
     private(set) var scrollTick = 0
     /// İşlemi sunucuda süren kartlar (düğmede bekleme göstergesi).
     private(set) var busyCards: Set<UUID> = []
+    /// Sunucunun 402 cevabı: bu ayki ücretsiz mesaj hakkı doldu (bant sunucunun metnini gösterir).
+    private(set) var quota: ChatQuotaExceeded?
+    /// 402 geldikçe artar: ödeme ekranı açılır (sesli sohbette açılmaz).
+    private(set) var paywallTick = 0
+    /// Her motor turu bitince artar.
+    private(set) var turnTick = 0
+    /// Açık alt sayfa (yapay zeka onayı, mikrofon izni, bildirim).
+    var sheet: AsstSheet?
 
     func isBusy(_ messageID: UUID) -> Bool { busyCards.contains(messageID) }
+
+    /// Cevabı üreten motor ve sunucuya ulaşılamayınca yedeği.
+    @ObservationIgnored let engine: any AssistantEngine
+    @ObservationIgnored let fallback: any AssistantEngine
+    /// Akan metnin ekrana yazılma aralığı: liste her parçada yeniden çizilmez.
+    @ObservationIgnored var textThrottle: Duration = .milliseconds(60)
+    /// Ekrana yazılan metin güncellemesi sayısı (testler).
+    @ObservationIgnored private(set) var textFlushCount = 0
+    /// Sesli sohbet: akan metni ve tur sonunu izler.
+    @ObservationIgnored weak var turnObserver: (any AssistantTurnObserver)?
+    /// Sesli sohbet cevabı okurken VoiceOver duyurusu yapılmaz.
+    @ObservationIgnored var suppressAnnouncements = false
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
@@ -214,6 +434,13 @@ final class AssistantModel {
     @ObservationIgnored private var editing: Editing?
     /// Duyurularda gizli modu bilmek için son kullanılan mağaza.
     @ObservationIgnored private weak var lastStore: AppStore?
+    @ObservationIgnored private var queue: [Queued] = []
+    @ObservationIgnored private var turnTask: Task<Void, Never>?
+    @ObservationIgnored private var turn: TurnState?
+    @ObservationIgnored private var pendingText = ""
+    @ObservationIgnored private var flushTask: Task<Void, Never>?
+    @ObservationIgnored private var pendingConsent: (() -> Void)?
+    @ObservationIgnored private var consentAccepted = false
 
     private struct Editing {
         let messageID: UUID
@@ -221,42 +448,108 @@ final class AssistantModel {
         let knownTransactions: Set<UUID>
     }
 
-    var isTyping: Bool { pendingReplies > 0 }
+    private struct Queued {
+        let text: String
+        /// Kullanıcı balonu (402'de kaldırılır); "Tekrar dene"de nil.
+        let userMessageID: UUID?
+    }
 
-    init() {
+    /// Bir motor turunun durumu.
+    private final class TurnState {
+        let text: String
+        let userMessageID: UUID?
+        var remote: Bool
+        var started = false
+        var items: [UUID] = []
+        var notes: [String] = []
+        var reference: AsstReference?
+        var quotaExceeded = false
+        var failed = false
+
+        init(text: String, userMessageID: UUID?, remote: Bool) {
+            self.text = text
+            self.userMessageID = userMessageID
+            self.remote = remote
+        }
+    }
+
+    /// Yerel senaryolu cevap ya da motor turu sürüyor ve henüz akan metin yok ("yazıyor" balonu).
+    var isTyping: Bool { pendingReplies > 0 || (isResponding && streamingID == nil) }
+
+    /// `engine` verilmezse gerçek veride sunucu (Claude), örnek veride cihazdaki asistan.
+    init(engine: (any AssistantEngine)? = nil, fallback: (any AssistantEngine)? = nil) {
+        self.engine = engine ?? (DataMode.current == .live ? RemoteAssistantEngine() : LocalAssistantEngine())
+        self.fallback = fallback ?? LocalAssistantEngine()
         messages = Self.openingMessages()
     }
 
     // MARK: Sohbet
 
-    /// Pusula düğmesi: yeni sohbet.
+    /// Pusula düğmesi: yeni sohbet. Sunucudaki sohbet bırakılır (geçmiş sunucuda kalır).
     func newConversation() {
         generation += 1
         replyChain?.cancel()
         replyChain = nil
+        turnTask?.cancel()
+        turnTask = nil
+        flushTask?.cancel()
+        flushTask = nil
+        queue = []
+        turn = nil
+        pendingText = ""
+        streamingID = nil
         pendingReplies = 0
+        isResponding = false
         editing = nil
         draft = ""
+        engine.reset()
+        fallback.reset()
         messages = Self.openingMessages()
         bump()
         scrollTick &+= 1
     }
 
-    /// Ücretsiz planda aylık mesaj kotası dolmadıysa true.
+    /// Mesaj gönderilebilir mi: sunucu kotayı doldu demediyse ve (ücretsiz planda) aylık hak bitmediyse.
     func canSend(_ store: AppStore) -> Bool {
-        store.isPremium || store.aiMessagesUsed < store.aiMessagesLimit
+        if let quota, !store.isPremium, quota.resetsAt.map({ Date() < $0 }) ?? true { return false }
+        return store.isPremium || store.aiMessagesUsed < store.aiMessagesLimit
     }
 
-    /// Kullanıcı mesajı gönderir (`text` nil ise taslak gönderilir).
-    func send(_ text: String? = nil, store: AppStore) {
+    /// Kota bandının metni: sunucunun 402 metni ("… Hakların 1 Eki’de yenilenir.") ya da yerel sayaç.
+    func quotaMessage(_ store: AppStore) -> String {
+        if let message = quota?.message, !message.isEmpty {
+            return message + " " + String(localized: "Premium ile sınırsız yazabilirsin.")
+        }
+        return String(localized: "Bu ayki \(store.aiMessagesLimit) ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin.")
+    }
+
+    /// Kullanıcı mesajı gönderir (`text` nil ise taslak). Gönderildiyse true.
+    @discardableResult
+    func send(_ text: String? = nil, store: AppStore) -> Bool {
         let raw = text ?? draft
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty, canSend(store) else { return }
+        if quota != nil, canSend(store) { quota = nil }   // yeni ay ya da ücretli plan
+        guard !message.isEmpty, canSend(store) else { return false }
+        if needsConsent {
+            withConsent { [weak self] in self?.send(text, store: store) }
+            return false
+        }
         if text == nil { draft = "" }
-        append(.userText(message))
-        countMessage(store)
-        let intent = AsstParser.intent(for: message)
-        reply { [weak self] in self?.respond(to: intent, store: store) }
+        lastStore = store
+        let userID = append(.userText(message))
+        // Örnek veride sayaç yereldir; gerçek veride sunucu sayar (cevap başlayınca bant da güncellenir).
+        if !engine.isRemote { store.countAssistantMessage() }
+        enqueue(Queued(text: message, userMessageID: userID), store: store)
+        return true
+    }
+
+    /// Hata satırındaki "Tekrar dene": aynı mesaj yeniden gönderilir (sunucu kesilen turu kaydetmemiştir).
+    func retry(_ messageID: UUID, store: AppStore) {
+        guard let index = messages.firstIndex(where: { $0.id == messageID }), case .failure(var failure) = messages[index].body,
+              let text = failure.retryText, !failure.retried, canSend(store) else { return }
+        failure.retried = true
+        messages[index].body = .failure(failure)
+        enqueue(Queued(text: text, userMessageID: nil), store: store)
     }
 
     /// Çip dokunuşu.
@@ -290,7 +583,280 @@ final class AssistantModel {
             router.openPlans(.goals)
         case .openAccounts:
             router.tab = .accounts
+        case .openScreen(let screen):
+            open(screen, router: router)
         }
+    }
+
+    private func open(_ screen: AsstScreen, router: Router) {
+        switch screen {
+        case .home: router.tab = .home
+        case .transactions: router.tab = .transactions
+        case .addTransaction: router.present(.addTransaction())
+        case .scanReceipt:
+            if Self.documentReadingAvailable { router.presentFullScreen(.camera) }
+        case .budget: router.openPlans(.budget)
+        case .goals: router.openPlans(.goals)
+        case .debts: router.openPlans(.debts)
+        case .accounts: router.tab = .accounts
+        case .report: router.open(.report, in: .home)
+        case .recurring: router.open(.recurring, in: .transactions)
+        case .notifications: router.open(.notifications, in: .home)
+        case .settings: router.open(.settings, in: .home)
+        case .search: router.open(.search, in: .transactions)
+        case .debtDetail(let id): router.open(.debtDetail(id), in: .plans)
+        case .accountDetail(let id): router.open(.accountDetail(id), in: .accounts)
+        }
+    }
+
+    /// Mikrofon ya da ses tanıma açılamadığında sohbete kısa not (aynı not art arda yazılmaz).
+    func showVoiceNotice(_ text: String) {
+        if case .notice(let last)? = messages.last?.body, last == text { return }
+        append(.notice(text))
+    }
+
+    // MARK: Yapay zeka onayı
+
+    /// Sunucudaki yapay zekaya ilk mesajdan önce açık onay gerekir (App Store 5.1.2(i)).
+    var needsConsent: Bool { engine.isRemote && !AIConsent.isGranted }
+
+    /// Onay varsa `action` hemen çalışır; yoksa onay ekranı açılır, kabul edilince sayfa kapandıktan sonra çalışır.
+    func withConsent(_ action: @escaping () -> Void) {
+        guard needsConsent else {
+            action()
+            return
+        }
+        pendingConsent = action
+        consentAccepted = false
+        sheet = .consent
+    }
+
+    /// Onay ekranının cevabı.
+    func answerConsent(_ accepted: Bool) {
+        consentAccepted = accepted
+        if accepted { AIConsent.grant() }
+        sheet = nil
+    }
+
+    /// Alt sayfa kapandı: onaylandıysa bekleyen iş çalışır (yeni sayfa açabilmesi için kapanıştan sonra).
+    func sheetDidDismiss() {
+        let action = consentAccepted ? pendingConsent : nil
+        pendingConsent = nil
+        consentAccepted = false
+        action?()
+    }
+
+    // MARK: Motor turları
+
+    private func enqueue(_ item: Queued, store: AppStore) {
+        queue.append(item)
+        isResponding = true
+        bump()
+        scrollTick &+= 1
+        pump(store: store)
+    }
+
+    /// Turlar sırayla çalışır: sunucu bir sohbette aynı anda tek cevap üretir.
+    private func pump(store: AppStore) {
+        guard turnTask == nil else { return }
+        guard !queue.isEmpty else {
+            if isResponding {
+                isResponding = false
+                bump()
+            }
+            return
+        }
+        let item = queue.removeFirst()
+        let generation = self.generation
+        turnTask = Task { [weak self] in
+            await self?.runTurn(item, store: store, generation: generation)
+            guard let self, generation == self.generation else { return }
+            self.turnTask = nil
+            self.pump(store: store)
+        }
+    }
+
+    private func runTurn(_ item: Queued, store: AppStore, generation: Int) async {
+        let state = TurnState(text: item.text, userMessageID: item.userMessageID, remote: engine.isRemote)
+        turn = state
+        do {
+            try await consume(engine.respond(to: item.text, store: store), state: state, store: store, generation: generation)
+        } catch let error as AssistantEngineError {
+            guard generation == self.generation else { return }
+            switch error {
+            case .unavailable:
+                // Asistan kapalı ya da sunucuya ulaşılamadı: cihazdaki asistan cevaplar (kotadan düşmez).
+                endStreaming()
+                let note = String(localized: "Asistana şu an ulaşılamıyor; bu cevabı cihazdaki basit asistan hazırladı.")
+                state.items.append(append(.notice(note)))
+                state.notes.append(note)
+                state.remote = false
+                try? await consume(fallback.respond(to: item.text, store: store), state: state, store: store,
+                                   generation: generation)
+            case .quotaExceeded(let info):
+                handleQuota(info, state: state)
+            case .failed(let message, let retryable, _):
+                fail(message, retryText: retryable ? item.text : nil, state: state)
+            }
+        } catch {
+            guard generation == self.generation else { return }
+            fail(RemoteAssistantEngine.genericFailure, retryText: item.text, state: state)
+        }
+        guard generation == self.generation else { return }
+        finishTurn(state)
+    }
+
+    private func consume(_ stream: AsyncThrowingStream<AssistantOutput, any Error>, state: TurnState, store: AppStore,
+                         generation: Int) async throws {
+        for try await output in stream {
+            guard generation == self.generation else { return }
+            if !state.started {
+                state.started = true
+                // Sunucu mesajı kabul etti ve saydı; kota bandı hemen güncellensin.
+                if state.remote { store.countAssistantMessage() }
+            }
+            switch output {
+            case .text(let delta):
+                pendingText += delta
+                scheduleFlush()
+            case .item(let body):
+                endStreaming()
+                let id = append(body)
+                state.items.append(id)
+                if case .text(let text) = body { turnObserver?.assistantDidUpdate(text: text, in: id) }
+                state.notes.append(contentsOf: Self.spokenNotes(for: body))
+            case .finished(let messageID, _):
+                endStreaming()
+                if state.remote { state.reference = AsstReference(conversationID: engine.conversationID, messageID: messageID) }
+            }
+        }
+    }
+
+    private func fail(_ message: String, retryText: String?, state: TurnState) {
+        endStreaming()
+        state.items.append(append(.failure(AsstFailure(message: message, retryText: retryText))))
+        state.notes.append(message)
+        state.failed = true
+    }
+
+    private func handleQuota(_ info: ChatQuotaExceeded, state: TurnState) {
+        endStreaming()
+        quota = info
+        state.quotaExceeded = true
+        // Mesaj gönderilmedi: balonu kalkar, metni yazma alanına döner. Sıradakiler de gönderilmez.
+        let unsent = [state.text] + queue.map(\.text)
+        let bubbles = Set([state.userMessageID].compactMap { $0 } + queue.compactMap(\.userMessageID))
+        messages.removeAll { bubbles.contains($0.id) }
+        queue.removeAll()
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
+        state.notes.append(info.message.isEmpty ? String(localized: "Bu ayki ücretsiz mesaj hakkın doldu.") : info.message)
+        paywallTick &+= 1
+        bump()
+    }
+
+    private func finishTurn(_ state: TurnState) {
+        endStreaming()
+        if let reference = state.reference {
+            for id in state.items {
+                if let index = messages.firstIndex(where: { $0.id == id }) { messages[index].reference = reference }
+            }
+        }
+        turn = nil
+        turnTick &+= 1
+        bump()
+        if !suppressAnnouncements { announceLatest() }
+        let pending = state.items.filter(isPendingProposal)
+        turnObserver?.assistantDidFinishTurn(AsstTurnSummary(notes: state.notes, pendingProposals: pending,
+                                                             quotaExceeded: state.quotaExceeded, failed: state.failed))
+    }
+
+    // MARK: Akan metin
+
+    private func scheduleFlush() {
+        guard flushTask == nil else { return }
+        guard textThrottle > .zero else {
+            flushText()
+            return
+        }
+        let interval = textThrottle
+        flushTask = Task { [weak self] in
+            try? await Task.sleep(for: interval)
+            guard let self, !Task.isCancelled else { return }
+            self.flushTask = nil
+            self.flushText()
+        }
+    }
+
+    /// Biriken metni ekrana yazar: akan balon büyür (liste canlandırılmaz) ya da yeni balon açılır.
+    private func flushText() {
+        flushTask?.cancel()
+        flushTask = nil
+        guard !pendingText.isEmpty else { return }
+        let delta = pendingText
+        pendingText = ""
+        textFlushCount += 1
+        if let id = streamingID, let index = messages.firstIndex(where: { $0.id == id }),
+           case .text(let current) = messages[index].body {
+            let text = current + delta
+            messages[index].body = .text(text)
+            turnObserver?.assistantDidUpdate(text: text, in: id)
+        } else {
+            // Yeni blok: baştaki boş satırlar atılır.
+            let text = String(delta.drop { $0.isWhitespace })
+            guard !text.isEmpty else { return }
+            var message = AsstMessage(body: .text(text))
+            message.streaming = true
+            messages.append(message)
+            streamingID = message.id
+            turn?.items.append(message.id)
+            bump()
+            scrollTick &+= 1
+            turnObserver?.assistantDidUpdate(text: text, in: message.id)
+        }
+    }
+
+    /// Akan balonu kapatır (araya kart girdi ya da tur bitti).
+    private func endStreaming() {
+        flushText()
+        guard let id = streamingID else { return }
+        streamingID = nil
+        guard let index = messages.firstIndex(where: { $0.id == id }) else { return }
+        messages[index].streaming = false
+        if case .text(let text) = messages[index].body {
+            messages[index].body = .text(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+    }
+
+    /// Sesli sohbette metin dışında söylenecekler.
+    private static func spokenNotes(for body: AsstBody) -> [String] {
+        switch body {
+        case .limit(let limit): [limit.topic.title]
+        case .card(let card):
+            if case .support(let kind) = card.kind { [AsstSupportResources.spoken(kind)] } else { [] }
+        case .notice(let text): [text]
+        default: []
+        }
+    }
+
+    // MARK: Kart olayları
+
+    /// Kartın sunucudaki araç çağrısına işlem bildirilir (yerel kartta bir şey olmaz).
+    private func record(_ type: ChatAppEvent.Kind, _ messageID: UUID, detail: JSONValue? = nil) {
+        guard let toolUseID = card(messageID)?.toolUseID else { return }
+        engine.record(ChatAppEvent(type: type, toolUseId: toolUseID, detail: detail))
+    }
+
+    static func isProposal(_ kind: AsstCardKind) -> Bool {
+        switch kind {
+        case .confirm, .suggestion, .goalDeposit, .debtPayment, .accountUpdate: true
+        default: false
+        }
+    }
+
+    /// Onay bekleyen öneri kartı mı.
+    func isPendingProposal(_ messageID: UUID) -> Bool {
+        guard let card = card(messageID) else { return false }
+        return card.status == .pending && Self.isProposal(card.kind)
     }
 
     // MARK: Belge okuma
@@ -394,7 +960,9 @@ final class AssistantModel {
             TransactionForm(id: UUID(), title: item.title, amount: item.amount, kind: item.kind,
                             category: item.kind == .expense ? item.category : nil, accountID: item.accountID,
                             date: item.date, note: item.note, source: source,
-                            installmentCurrent: item.installmentCurrent, installmentTotal: item.installmentTotal)
+                            installments: item.installments,
+                            installmentCurrent: item.installmentCurrent, installmentTotal: item.installmentTotal,
+                            currency: item.currency == "TRY" ? nil : item.currency)
         }
         let ids = forms.map(\.id)
         run(messageID, router: router, work: {
@@ -403,11 +971,13 @@ final class AssistantModel {
             guard let self else { return }
             self.setStatus(messageID, .saved(ids))
             self.successTick += 1
+            self.record(.cardConfirmed, messageID, detail: ["savedCount": .number(Decimal(ids.count))])
             let toast = ids.count == 1 ? String(localized: "Kaydedildi") : String(localized: "\(ids.count) hareket kaydedildi")
             router.showToast(toast) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.deleteTransactions(ids))
                     self?.setStatus(messageID, .pending)
+                    self?.record(.undo, messageID)
                 }
             }
             self.askStatementBalance(confirm, store: store)
@@ -461,6 +1031,7 @@ final class AssistantModel {
         }
         messages[index].body = .card(card)
         bump()
+        record(.cardConfirmed, edit.messageID, detail: ["savedCount": 1, "edited": true])
     }
 
     /// Sheet kapandı: düzenleme takibi biter.
@@ -470,6 +1041,7 @@ final class AssistantModel {
         guard isPending(messageID) else { return }
         if editing?.messageID == messageID { editing = nil }
         setStatus(messageID, .cancelled)
+        record(.cardCancelled, messageID)
     }
 
     func toggle(_ itemID: UUID, in messageID: UUID) {
@@ -489,10 +1061,12 @@ final class AssistantModel {
         }, then: { [weak self] in
             self?.setStatus(messageID, .applied)
             self?.successTick += 1
+            self?.record(.cardConfirmed, messageID)
             router.showToast(String(localized: "Plan güncellendi")) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.setDebtPlan(strategy: nil, monthlyBudget: previous))
                     self?.setStatus(messageID, .pending)
+                    self?.record(.undo, messageID)
                 }
             }
         })
@@ -523,6 +1097,7 @@ final class AssistantModel {
         }, then: { [weak self] in
             self?.setStatus(messageID, .applied)
             self?.successTick += 1
+            self?.record(.cardConfirmed, messageID)
             router.showToast(String(localized: "Bütçe güncellendi")) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     if let previous {
@@ -531,9 +1106,155 @@ final class AssistantModel {
                         try await store.perform(.deleteBudget(suggestion.category))
                     }
                     self?.setStatus(messageID, .pending)
+                    self?.record(.undo, messageID)
                 }
             }
         })
+    }
+
+    func dismissSuggestion(_ messageID: UUID) {
+        guard isPending(messageID) else { return }
+        setStatus(messageID, .dismissed)
+        record(.cardCancelled, messageID)
+    }
+
+    /// Hedef önerisi: "Onayla" — para sunucuda hedefe eklenir; hedef tamamlanırsa kutlama, yoksa "Geri al"lı bant.
+    func confirmGoalDeposit(_ messageID: UUID, store: AppStore, router: Router) {
+        guard isPending(messageID), !isBusy(messageID), case .goalDeposit(let deposit)? = cardKind(messageID) else { return }
+        run(messageID, router: router, work: {
+            try await store.perform(.addMoneyToGoal(goalID: deposit.goalID, contributionID: deposit.contributionID,
+                                                    amount: deposit.amount))
+        }, then: { [weak self] in
+            guard let self else { return }
+            self.setStatus(messageID, .applied)
+            self.successTick += 1
+            self.record(.cardConfirmed, messageID, detail: ["savedCount": 1])
+            // Hedefin tamamlandığını sunucunun yeni görünümü söyler.
+            if store.goalStatus(deposit.goalID)?.isCompleted == true {
+                router.presentFullScreen(.goalDone(deposit.goalID))
+                return
+            }
+            router.showToast(String(localized: "Hedefe eklendi")) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    try await store.perform(.removeGoalContribution(goalID: deposit.goalID, contributionID: deposit.contributionID))
+                    self?.mutateCard(messageID) { card in
+                        guard case .goalDeposit(var again) = card.kind else { return }
+                        again.contributionID = UUID()
+                        card.kind = .goalDeposit(again)
+                        card.status = .pending
+                    }
+                    self?.record(.undo, messageID)
+                }
+            }
+        })
+    }
+
+    /// Borç ödemesi önerisi: "Onayla" — ödeme sunucuda kaydedilir (kaynak: ilk banka hesabı, ödeme ekranındaki gibi).
+    /// Borç kapanırsa kutlama, yoksa "Geri al"lı bant. Tutar yoksa ödeme ekranı açılır.
+    func confirmDebtPayment(_ messageID: UUID, store: AppStore, router: Router) {
+        guard isPending(messageID), !isBusy(messageID), case .debtPayment(let payment)? = cardKind(messageID) else { return }
+        guard let amount = payment.amount else {
+            router.present(.payment(payment.debtID))
+            return
+        }
+        let form = DebtPaymentForm(id: payment.paymentID, debtID: payment.debtID, amount: amount,
+                                   fromAccountID: Self.paymentSource(store)?.id, date: AppClock.now)
+        run(messageID, router: router, work: {
+            try await store.perform(.recordDebtPayment(form))
+        }, then: { [weak self] in
+            guard let self else { return }
+            self.setStatus(messageID, .applied)
+            self.successTick += 1
+            store.highlightedTransactionID = form.id
+            self.record(.cardConfirmed, messageID, detail: ["savedCount": 1])
+            if store.debtStatus(form.debtID)?.isClosed == true {
+                router.presentFullScreen(.paidOff(form.debtID))
+                return
+            }
+            router.showToast(String(localized: "Ödeme kaydedildi")) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    try await store.perform(.deleteTransaction(form.id))
+                    self?.mutateCard(messageID) { card in
+                        guard case .debtPayment(var again) = card.kind else { return }
+                        again.paymentID = UUID()
+                        card.kind = .debtPayment(again)
+                        card.status = .pending
+                    }
+                    self?.record(.undo, messageID)
+                }
+            }
+        })
+    }
+
+    /// Ödemenin kaynağı: ödeme ekranının varsayılanı (yatırım dışı ilk banka hesabı, yoksa ilk varlık hesabı).
+    static func paymentSource(_ store: AppStore) -> Account? {
+        let sources = store.assetAccounts.filter { $0.kind != .investment }
+        return sources.first { $0.kind == .bank } ?? sources.first
+    }
+
+    /// Hesap güncelleme önerisi: "Onayla" — hesap formu kayıtlı hâliyle ve söylenen alanlarla sunucuya gider;
+    /// "Geri al" önceki kaydı koyar.
+    func confirmAccountUpdate(_ messageID: UUID, store: AppStore, router: Router) {
+        guard isPending(messageID), !isBusy(messageID), case .accountUpdate(let update)? = cardKind(messageID),
+              let original = store.account(update.accountID) else { return }
+        let form = Self.accountForm(original, applying: update,
+                                    installmentsLeft: store.debtStatus(original.id)?.installmentsLeft)
+        run(messageID, router: router, work: {
+            try await store.perform(.updateAccount(form))
+        }, then: { [weak self] in
+            self?.setStatus(messageID, .applied)
+            self?.successTick += 1
+            self?.record(.cardConfirmed, messageID)
+            router.showToast(String(localized: "Hesap güncellendi")) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    try await store.perform(.restoreAccount(original))
+                    self?.setStatus(messageID, .pending)
+                    self?.record(.undo, messageID)
+                }
+            }
+        })
+    }
+
+    /// Hesap düzenleme formunun gönderdiği alanlar (`AcctFormFields` ile aynı): kayıtlı değerler, üstüne söylenenler.
+    static func accountForm(_ account: Account, applying update: AsstAccountUpdate, installmentsLeft: Int?) -> AccountForm {
+        var form = AccountForm(id: account.id, kind: account.kind, name: account.name, balance: account.balance)
+        let day = account.nextPaymentDate.map { AppClock.calendar.component(.day, from: $0) }
+        switch account.kind {
+        case .bank:
+            form.institution = account.institution
+            form.lastFour = update.lastFour ?? account.lastFour
+            form.currency = account.currency
+        case .creditCard:
+            form.institution = account.institution
+            form.lastFour = update.lastFour ?? account.lastFour
+            form.cardLimit = update.cardLimit ?? account.cardLimit
+            form.statementDay = account.statementDay ?? 1
+            form.dueDay = day ?? 11
+            form.monthlyInterestPercent = account.monthlyInterestPercent
+            form.minimumPaymentPercent = update.minimumPaymentPercent ?? account.minimumPaymentPercent
+        case .cash:
+            form.currency = account.currency
+        case .investment:
+            form.institution = account.institution.isEmpty ? nil : account.institution
+            form.currency = account.currency
+            form.note = account.note
+        case .loan:
+            form.institution = account.institution
+            form.remainingInstallments = installmentsLeft
+            form.installmentAmount = account.nextPaymentAmount ?? account.minimumPayment
+            form.monthlyInterestPercent = account.monthlyInterestPercent
+            form.dueDay = day ?? 1
+        case .person:
+            form.note = account.note
+        }
+        return form
+    }
+
+    /// Hedef, borç ve hesap önerisinde "Vazgeç".
+    func dismissProposal(_ messageID: UUID) {
+        guard isPending(messageID) else { return }
+        setStatus(messageID, .cancelled)
+        record(.cardCancelled, messageID)
     }
 
     /// Kartın sunucu işlemi: sürerken kart meşgul (düğmede bekleme göstergesi); başarılıysa `then`.
@@ -550,253 +1271,29 @@ final class AssistantModel {
         }
     }
 
-    func dismissSuggestion(_ messageID: UUID) { setStatus(messageID, .dismissed) }
+    // MARK: Bildir
 
-    // MARK: - Cevaplar
-
-    private func respond(to intent: AsstIntent, store: AppStore) {
-        switch intent {
-        case .expenses(let parsed, let dayOffset, let hint):
-            respondExpenses(parsed, dayOffset: dayOffset, hint: hint, store: store)
-        case .simulation(let extra):
-            respondSimulation(extra, store: store)
-        case .debtPayment(let hint):
-            respondDebtPayment(hint, store: store)
-        case .budgetSet(let category, let amount):
-            respondBudgetSet(category, amount: amount, store: store)
-        case .goalDeposit(let amount, let text):
-            respondGoalDeposit(amount, text: text, store: store)
-        case .summary:
-            respondSummary(store)
-        case .debts:
-            respondDebts(store)
-        case .budget:
-            respondBudget(store)
-        case .goals:
-            respondGoals(store)
-        case .portfolio:
-            respondPortfolio(store)
-        case .limit(let topic):
-            respondLimit(topic)
-        case .receiptHelp where !Self.documentReadingAvailable, .statementHelp where !Self.documentReadingAvailable:
-            append(.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”.")))
-        case .receiptHelp:
-            append(.text(String(localized: "Fişin fotoğrafını çek ya da galeriden seç; tutarı, yeri ve tarihi okuyup onayına sunarım.")))
-            append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Fotoğraf çek"), systemImage: "camera", action: .camera),
-            ])))
-        case .statementHelp:
-            append(.text(String(localized: "Ekstre PDF’ini “+” > Dosya seç ile gönderebilirsin. Kayıtlı hareketleri ayırır, yenileri onayına sunarım.")))
-            append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo),
-            ])))
-        case .addHelp:
-            append(.text(String(localized: "Ne harcadığını tutarıyla yaz, örneğin “kahve 85 lira ekle” ya da “dün markete 450 TL, taksiye 180 TL verdim”. İstersen formu da açabilirim.")))
-            append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction),
-            ])))
-        case .greeting:
-            append(.text(Self.documentReadingAvailable
-                ? String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")
-                : String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")))
-            append(.chips(AsstChipSet(chips: Self.questionChips())))
-        case .thanks:
-            append(.text(String(localized: "Rica ederim. Başka bir şey olursa buradayım.")))
-        case .unknown:
-            append(.text(String(localized: "Bunu tam anlayamadım. Harcama eklemek için tutarıyla yazabilirsin, örneğin “kahve 85 lira ekle”. Şunları da sorabilirsin:")))
-            append(.chips(AsstChipSet(chips: Self.questionChips())))
+    /// Asistan cevabını bildirir (App Store 1.2 ve 4.7). Örnek veride sunucuya gitmez.
+    func report(_ messageID: UUID, reason: ChatReport.Reason, note: String, store: AppStore, router: Router) {
+        sheet = nil
+        guard store.mode == .live else {
+            router.showToast(String(localized: "Örnek veride bildirim gönderilmez."), systemImage: "info.circle.fill")
+            return
         }
-    }
-
-    private func respondExpenses(_ parsed: [AsstParsedItem], dayOffset: Int, hint: AsstAccountHint?, store: AppStore) {
-        let date = AppClock.calendar.date(byAdding: .day, value: dayOffset, to: AppClock.now) ?? AppClock.now
-        let items = parsed.map { p in
-            AsstItem(title: p.title, amount: p.amount, kind: p.kind, category: p.category,
-                     accountID: Self.account(for: p, hint: hint, store: store), date: date)
-        }
-        guard !items.isEmpty else { return }
-        if items.count > 1 {
-            if items.allSatisfy({ $0.kind == .expense }) {
-                append(.text(String(localized: "**\(items.count)** harcama buldum.")))
-            } else {
-                append(.text(String(localized: "**\(items.count)** hareket buldum.")))
+        let reference = messages.first { $0.id == messageID }?.reference
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let report = ChatReport(conversationId: reference?.conversationID ?? engine.conversationID,
+                                messageId: reference?.messageID, reason: reason,
+                                note: trimmed.isEmpty ? nil : String(trimmed.prefix(500)))
+        Task {
+            do {
+                try await ChatStreamClient.shared.report(report)
+                router.showToast(String(localized: "Bildirimin için teşekkürler; ekibimiz inceleyecek."))
+            } catch {
+                router.showToast(String(localized: "Bildirim gönderilemedi. Biraz sonra tekrar dene."),
+                                 systemImage: "exclamationmark.circle.fill")
             }
         }
-        append(.card(AsstCard(kind: .confirm(AsstConfirm(origin: .typed, items: items, selected: Set(items.map(\.id)),
-                                                         isMulti: items.count > 1)))))
-    }
-
-    /// "Ayda X fazla ödesem?": kayıtlı plan görünümde, ek ödemeli planı sunucu hesaplar (`debtPlan(extraMonthly:)`).
-    private func respondSimulation(_ extra: Decimal, store: AppStore) {
-        guard !store.openDebts.isEmpty, let current = store.debtPlan else {
-            append(.text(String(localized: "Kayıtlı bir borcun görünmüyor. Borç eklersen ödeme planını birlikte hesaplayabiliriz.")))
-            return
-        }
-        let gen = generation
-        pendingReplies += 1
-        bump()
-        Task { [weak self] in
-            let proposed = try? await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: extra))
-            guard let self, gen == self.generation else { return }
-            self.pendingReplies = max(0, self.pendingReplies - 1)
-            if let proposed {
-                self.append(.card(AsstCard(kind: .simulation(AsstSimulation(extra: extra, current: current, proposed: proposed)))))
-            } else {
-                self.append(.text(String(localized: "Planı şu an hesaplayamadım. Biraz sonra tekrar dener misin?")))
-            }
-            self.bump()
-            self.announceLatest()
-        }
-    }
-
-    private func respondDebtPayment(_ hint: AsstAccountHint?, store: AppStore) {
-        let debts = store.openDebts
-        var target: Account?
-        switch hint {
-        case .card: target = debts.first { $0.kind == .creditCard }
-        case .loan: target = debts.first { $0.kind == .loan }
-        default: target = nil
-        }
-        if target == nil {
-            target = store.upcomingPayments.first.flatMap { store.account($0.accountID) } ?? debts.first
-        }
-        guard let target else {
-            append(.text(String(localized: "Kayıtlı bir borcun görünmüyor.")))
-            return
-        }
-        append(.text(String(localized: "Borç ödemesini kaydetmek için **\(target.name)** ödeme ekranını açabilirim; tutarı ve hesabı orada onaylarsın.")))
-        append(.chips(AsstChipSet(chips: [
-            AsstChip(title: String(localized: "Ödeme kaydet"), systemImage: "creditcard", action: .openPayment(target.id)),
-        ])))
-    }
-
-    private func respondSummary(_ store: AppStore) {
-        let month = store.currentMonth
-        let monthName = Fmt.monthName(month) + "’" + AsstTurkish.locativeSuffix(month: month)
-        let top = Category.expenseCases.map { ($0, store.spent($0)) }.filter { $0.1 > 0 }.max { $0.1 < $1.1 }
-        if let top {
-            append(.text(String(localized: "\(monthName) **\(AsstText.money(store.monthExpense))** harcadın; en büyük kalem **\(top.0.title)**.")))
-        } else {
-            append(.text(String(localized: "\(monthName) henüz harcama kaydın yok.")))
-        }
-        append(.card(AsstCard(kind: .spendingSummary)))
-    }
-
-    private func respondDebts(_ store: AppStore) {
-        guard store.liabilitiesTotal > 0, let plan = store.debtPlan else {
-            append(.text(String(localized: "Kayıtlı bir borcun görünmüyor.")))
-            return
-        }
-        var lines = [String(localized: "Toplam borcun **\(AsstText.money(store.liabilitiesTotal))**. Ayda **\(AsstText.money(store.debtMonthlyBudget, decimals: false))** ödemeyle borçsuz olma tarihi **\(Fmt.monthYear(plan.debtFreeDate))**.")]
-        if let next = store.upcomingPayments.first {
-            lines.append("- " + String(localized: "Sıradaki ödeme: \(next.title), \(Fmt.dayMonth(next.date)), **\(AsstText.money(next.amount))**"))
-        }
-        lines.append("- " + String(localized: "Tahmini toplam faiz: **≈ \(AsstText.money(plan.totalInterest.rounded(0), decimals: false))**"))
-        append(.text(lines.joined(separator: "\n")))
-        append(.simulationNote)
-        append(.chips(AsstChipSet(chips: [
-            AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")),
-            AsstChip(title: String(localized: "Borç planını aç"), systemImage: "list.bullet", action: .openDebts),
-        ])))
-    }
-
-    private func respondBudget(_ store: AppStore) {
-        let month = Fmt.monthName(store.currentMonth)
-        var lines = [String(localized: "\(month) bütçen **\(AsstText.money(store.budgetLimitTotal, decimals: false))**; **\(AsstText.money(store.budgetSpentTotal))** harcandı, **\(AsstText.money(store.budgetRemaining))** kaldı.")]
-        let statuses = store.budgetStatuses
-        for s in statuses.filter({ $0.state == .over }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
-            // Aşım: sunucunun kalan tutarı (eksi) işaretsiz gösterilir.
-            lines.append("- " + String(localized: "\(s.category.title) **\(AsstText.money(s.remaining, decimals: false))** aştı"))
-        }
-        for s in statuses.filter({ $0.state == .warning }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
-            lines.append("- " + String(localized: "\(s.category.title) \(Fmt.percent(s.progress * 100)) doldu, **\(AsstText.money(s.remaining, decimals: false))** kaldı"))
-        }
-        append(.text(lines.joined(separator: "\n")))
-        if let over = store.topBudgetAlert.over, let suggested = over.suggestedLimit {
-            append(.card(AsstCard(kind: .suggestion(AsstSuggestion(reason: .over, category: over.category, limit: over.limit,
-                                                                   spent: over.spent, progress: over.progress, state: over.state,
-                                                                   newLimit: suggested)))))
-        }
-    }
-
-    private func respondBudgetSet(_ category: Category, amount: Decimal, store: AppStore) {
-        let spent = store.spent(category)
-        let current = store.budgets.first { $0.category == category }?.limit
-        let status = store.budgetStatuses.first { $0.category == category }
-        if let current {
-            append(.text(String(localized: "\(category.title) bütçen **\(AsstText.money(current, decimals: false))**; bu ay **\(AsstText.money(spent))** harcandı.")))
-        } else {
-            append(.text(String(localized: "\(category.title) için bütçe yok; bu ay **\(AsstText.money(spent))** harcandı.")))
-        }
-        append(.card(AsstCard(kind: .suggestion(AsstSuggestion(reason: .requested, category: category, limit: current ?? 0,
-                                                               spent: spent, progress: status?.progress ?? 0,
-                                                               state: status?.state ?? .normal, newLimit: amount)))))
-    }
-
-    private func respondGoalDeposit(_ amount: Decimal, text: String, store: AppStore) {
-        let goals = store.activeGoals
-        let named = goals.first { goal in
-            AsstParser.fold(goal.name.lowercased(with: Fmt.locale))
-                .split(separator: " ")
-                .contains { $0.count >= 4 && text.contains($0.prefix(5)) }
-        }
-        guard let goal = named ?? goals.first else {
-            append(.text(String(localized: "Aktif bir hedefin yok.")))
-            return
-        }
-        append(.text(String(localized: "**\(goal.name)** hedefinde **\(AsstText.money(goal.saved, decimals: false)) / \(AsstText.money(goal.target, decimals: false))** birikmiş. **\(AsstText.money(amount, decimals: amount.rounded(0) != amount))** eklemek için para ekleme ekranını açabilirim; orada onaylarsın.")))
-        append(.chips(AsstChipSet(chips: [
-            AsstChip(title: String(localized: "Para ekle"), systemImage: "plus", action: .openAddMoney(goal.id)),
-        ])))
-    }
-
-    private func respondGoals(_ store: AppStore) {
-        let goals = store.activeGoals
-        guard !goals.isEmpty else {
-            append(.text(String(localized: "Aktif bir hedefin yok.")))
-            append(.chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target", action: .openGoals)])))
-            return
-        }
-        var lines = [String(localized: "Aktif **\(goals.count)** hedefin var; bu ay **\(AsstText.money(store.savedThisMonth, decimals: false))** ayırdın.")]
-        for g in goals {
-            let progress = store.goalStatus(g.id)?.progress ?? 0
-            lines.append("- " + String(localized: "\(g.name): **\(AsstText.money(g.saved, decimals: false)) / \(AsstText.money(g.target, decimals: false))** (\(Fmt.percent(progress * 100)))"))
-        }
-        append(.text(lines.joined(separator: "\n")))
-        append(.chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target", action: .openGoals)])))
-    }
-
-    private func respondPortfolio(_ store: AppStore) {
-        let assets = store.assetAccounts.filter { $0.balance > 0 }.sorted { $0.balance > $1.balance }
-        let total = store.assetsTotal
-        guard total > 0 else {
-            append(.text(String(localized: "Kayıtlı bir varlık hesabın görünmüyor.")))
-            return
-        }
-        var lines = [String(localized: "Varlıklarının toplamı **\(AsstText.money(total))**.")]
-        for a in assets {
-            // Varlıklar toplamındaki pay sunucudan.
-            let share = (store.accountStat(a.id)?.assetShare ?? 0) * 100
-            lines.append("- " + String(localized: "\(a.name): **\(AsstText.money(a.balance, decimals: false))** (\(Fmt.percent(share)))"))
-        }
-        if let investment = assets.first(where: { $0.kind == .investment }), let change = investment.monthChangePercent {
-            let percent = Fmt.percent(abs(change), fraction: 1)
-            lines.append(change >= 0
-                ? String(localized: "\(investment.name) bu ay **\(percent)** arttı.")
-                : String(localized: "\(investment.name) bu ay **\(percent)** azaldı."))
-        }
-        append(.text(lines.joined(separator: "\n")))
-        append(.chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hesaplarım"), systemImage: "wallet.bifold", action: .openAccounts)])))
-    }
-
-    private func respondLimit(_ topic: AsstLimit.Topic) {
-        let chips: [AsstChip] = switch topic {
-        case .stock, .investment:
-            [AsstChip(title: String(localized: "Portföy dağılımım")), AsstChip(title: String(localized: "Birikim hedeflerim"))]
-        case .loan:
-            [AsstChip(title: String(localized: "Borçlarım ne durumda?")), AsstChip(title: String(localized: "Bütçem nasıl?"))]
-        }
-        append(.limit(AsstLimit(topic: topic, chips: AsstChipSet(chips: chips))))
     }
 
     // MARK: - Belge sonuçları (örnek belge içeriği)
@@ -899,38 +1396,13 @@ final class AssistantModel {
         return chips
     }
 
-    private static func questionChips() -> [AsstChip] {
-        [
-            AsstChip(title: String(localized: "Bu ay nereye harcadım?")),
-            AsstChip(title: String(localized: "Bütçem nasıl?")),
-            AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")),
-        ]
-    }
-
-    /// Yazılan harcamanın hesabı: açıkça söylenen, yoksa kira/fatura → banka, küçük tutar → nakit, büyük → kart.
-    private static func account(for item: AsstParsedItem, hint: AsstAccountHint?, store: AppStore) -> UUID? {
-        let banks = store.activeAccounts.filter { $0.kind == .bank }
-        let cash = store.activeAccounts.first { $0.kind == .cash }
-        let card = store.activeAccounts.first { $0.kind == .creditCard }
-        if item.kind == .income { return banks.first?.id ?? cash?.id }
-        switch hint {
-        case .card: return (card ?? cash)?.id
-        case .cash: return (cash ?? banks.first)?.id
-        case .bank, .loan: return (banks.first ?? cash)?.id
-        case nil: break
-        }
-        if item.category == .home || item.category == .bills { return (banks.first ?? cash)?.id }
-        if item.amount <= 500 { return (cash ?? banks.first)?.id }
-        return (card ?? banks.first ?? cash)?.id
-    }
-
-    /// Kotadan bir mesaj düşer (sayaç yerel; sohbet sunucusu bağlanınca sunucu sayar).
+    /// Belge okuma kotadan bir mesaj düşer (yalnızca örnek veride; sayaç yerel).
     private func countMessage(_ store: AppStore) {
         lastStore = store
         store.countAssistantMessage()
     }
 
-    /// Asistan cevabı: sırayla, 0,8–1,5 sn "yazıyor" sonrası.
+    /// Yerel senaryolu cevap (çip ve kart eylemleri): sırayla, 0,8–1,5 sn "yazıyor" sonrası.
     private func reply(delay: Double = Double.random(in: 0.8...1.5), _ work: @escaping () -> Void) {
         let gen = generation
         let previous = replyChain
@@ -944,7 +1416,7 @@ final class AssistantModel {
             self.pendingReplies = max(0, self.pendingReplies - 1)
             work()
             self.bump()
-            self.announceLatest()
+            if !self.suppressAnnouncements { self.announceLatest() }
         }
     }
 
@@ -972,14 +1444,20 @@ final class AssistantModel {
             case .text(let source):
                 parts.append(AsstText.plain(AsstText.resolve(source, hidden: hidden, spoken: true)))
             case .limit(let limit):
-                parts.append(limit.topic == .loan ? String(localized: "Kredi başvurusu yapamam") : String(localized: "Yatırım tavsiyesi veremem"))
+                parts.append(limit.topic.title)
+            case .notice(let text):
+                parts.append(text)
+            case .failure(let failure):
+                parts.append(failure.message)
             case .card(let card):
                 switch card.kind {
                 case .receiptError: parts.append(String(localized: "Fişi okuyamadım"))
-                case .confirm: parts.append(String(localized: "Onay kartı"))
+                case .confirm, .goalDeposit, .debtPayment, .accountUpdate: parts.append(String(localized: "Onay kartı"))
                 case .simulation: parts.append(String(localized: "Simülasyon kartı"))
                 case .suggestion: parts.append(String(localized: "Öneri kartı"))
-                case .spendingSummary: parts.append(String(localized: "Özet kartı"))
+                case .spendingSummary, .budgetOverview, .debtsOverview, .goalsOverview, .portfolio:
+                    parts.append(String(localized: "Özet kartı"))
+                case .support(let kind): parts.append(AsstSupportResources.spoken(kind))
                 default: break
                 }
             case .chips, .simulationNote:
@@ -1044,13 +1522,16 @@ final class AssistantModel {
     }
 
     private func isPending(_ id: UUID) -> Bool {
-        guard let message = messages.first(where: { $0.id == id }), case .card(let card) = message.body else { return false }
-        return card.status == .pending
+        card(id)?.status == .pending
+    }
+
+    private func card(_ id: UUID) -> AsstCard? {
+        guard let message = messages.first(where: { $0.id == id }), case .card(let card) = message.body else { return nil }
+        return card
     }
 
     private func cardKind(_ id: UUID) -> AsstCardKind? {
-        guard let message = messages.first(where: { $0.id == id }), case .card(let card) = message.body else { return nil }
-        return card.kind
+        card(id)?.kind
     }
 
     private func confirmData(_ id: UUID) -> AsstConfirm? {
@@ -1059,4 +1540,21 @@ final class AssistantModel {
     }
 
     private func bump() { revision &+= 1 }
+}
+
+// MARK: - Yapay zeka onayı
+
+/// Kullanıcının asistanın yapay zekaya (Anthropic, Claude) bağlanmasına verdiği onay. Hesaba göre tutulur; finans ya
+/// da sohbet verisi değildir, yalnızca onayın zamanıdır.
+enum AIConsent {
+    private static let prefix = "yb.aiConsent."
+
+    private static var key: String { prefix + (AuthService.shared.user?.id ?? "anon") }
+
+    static var isGranted: Bool { UserDefaults.standard.object(forKey: key) != nil }
+
+    static func grant() { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key) }
+
+    /// Onayı geri çeker (Ayarlar'dan çağrılabilir); sonraki mesajda onay ekranı yeniden açılır.
+    static func revoke() { UserDefaults.standard.removeObject(forKey: key) }
 }

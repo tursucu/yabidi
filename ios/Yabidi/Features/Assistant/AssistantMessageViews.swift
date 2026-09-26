@@ -30,6 +30,7 @@ enum AsstBubbleShape {
 struct AsstMessageView: View {
     let message: AsstMessage
     @Environment(AppStore.self) private var store
+    @Environment(AssistantModel.self) private var model
 
     var body: some View {
         switch message.body {
@@ -46,6 +47,25 @@ struct AsstMessageView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, AsstMetrics.indent)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        case .notice(let text):
+            HStack(alignment: .firstTextBaseline, spacing: YBSpace.s1) {
+                Image(systemName: "info.circle")
+                    .font(.caption)
+                    .accessibilityHidden(true)
+                Text(text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.footnote)
+            .foregroundStyle(.ybTextSecondary)
+            .padding(.leading, AsstMetrics.indent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .failure(let failure):
+            let canRetry = failure.retryText != nil && !failure.retried && model.canSend(store)
+            YBBanner(tone: .warning, text: failure.message,
+                     actionTitle: canRetry ? String(localized: "Tekrar dene") : nil) {
+                model.retry(message.id, store: store)
+            }
+            .padding(.leading, AsstMetrics.indent)
         case .simulationNote:
             AsstNoteLine()
                 .padding(.leading, AsstMetrics.indent)
@@ -57,7 +77,21 @@ struct AsstMessageView: View {
         case .userFile(let file):
             AsstUserMessage(date: message.date) { AsstFileAttachment(file: file) }
         case .text(let source):
-            AsstAssistantBubble { AsstRichText(source: source) }
+            AsstAssistantBubble { AsstRichText(source: source, streaming: message.streaming) }
+                // Uzun basınca "Kopyala" ve "Bildir" (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilir).
+                .contextMenu {
+                    Button {
+                        UIPasteboard.general.string = AsstText.plain(AsstText.resolve(source, hidden: store.amountsHidden))
+                    } label: {
+                        Label("Kopyala", systemImage: "doc.on.doc")
+                    }
+                    Button {
+                        model.sheet = .report(message.id)
+                    } label: {
+                        Label("Bildir", systemImage: "flag")
+                    }
+                }
+                .accessibilityAction(named: Text("Bildir")) { model.sheet = .report(message.id) }
         case .chips(let set):
             if set.persistent || !set.used {
                 AsstChipRow(set: set, messageID: message.id)
@@ -286,7 +320,7 @@ struct AsstLimitMessage: View {
                 .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
                 .accessibilityElement(children: .combine)
 
-                if !limit.chips.used {
+                if !limit.chips.used && !limit.chips.chips.isEmpty {
                     AsstChipRow(set: limit.chips, messageID: messageID)
                 }
             }
@@ -297,21 +331,7 @@ struct AsstLimitMessage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var title: Text {
-        switch limit.topic {
-        case .stock, .investment: Text("Yatırım tavsiyesi veremem")
-        case .loan: Text("Kredi başvurusu yapamam")
-        }
-    }
+    private var title: Text { Text(limit.topic.title) }
 
-    private var message: Text {
-        switch limit.topic {
-        case .stock:
-            Text("Hangi hisseyi alacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
-        case .investment:
-            Text("Neye yatırım yapacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
-        case .loan:
-            Text("Kredi seçmek ya da başvurmak senin kararın. İstersen mevcut borçlarını ve bütçeni gösterebilirim.")
-        }
-    }
+    private var message: Text { Text(limit.topic.message) }
 }

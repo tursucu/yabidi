@@ -1,0 +1,526 @@
+import Foundation
+import os
+
+// Asistanın "beyni" bir motorun arkasındadır (`AssistantEngine`):
+// - `RemoteAssistantEngine`: gerçek veride sohbet sunucuda, Claude'la yürür (`POST /v1/chat`, NDJSON akışı).
+// - `LocalAssistantEngine`: cihazdaki kural tabanlı çözümleyici. Örnek veride (ağsız) ve sunucuya ulaşılamayınca yedek.
+// İki motor da aynı çıktıyı üretir: akan metin, kart/çip gibi öğeler ve tur sonu. `AssistantModel` çıktıyı sohbete
+// yazar; rakamlar ya sunucunun hesapladığı araç girdisinden ya da sunucunun görünümünden gelir, telefonda hesaplanmaz.
+
+// MARK: - Çıktı ve hatalar
+
+/// Motorun bir tur boyunca ürettiği parça.
+enum AssistantOutput {
+    /// Metin parçası (tutarlar `⟪⟫` belirtecinde). Yeni metin bloğu "\n\n" ile başlar.
+    case text(String)
+    /// Kart, çip, sınır mesajı ya da tam metin balonu (yerel motor).
+    case item(AsstBody)
+    /// Tur bitti. Sunucu turu kaydettiyse mesaj kimliği ("Bildir" için) ve durma nedeni gelir.
+    case finished(messageID: String?, stopReason: ChatStopReason?)
+}
+
+/// Motorun turu tamamlayamadığı durumlar; `AssistantModel` her birinde ne gösterileceğine karar verir.
+enum AssistantEngineError: Error, Equatable {
+    /// Aylık ücretsiz mesaj hakkı doldu (HTTP 402). Mesaj gönderilmedi, sayılmadı.
+    case quotaExceeded(ChatQuotaExceeded)
+    /// Asistan kapalı (`ai_unavailable`) ya da sunucuya ulaşılamadı ve henüz hiçbir şey gösterilmedi: yerel motora düşülür.
+    case unavailable
+    /// Cevap alınamadı ya da yarıda kesildi. `retryable` ise "Tekrar dene" gösterilir; `partial` gelen metin kalır.
+    case failed(message: String, retryable: Bool, partial: Bool)
+}
+
+/// Sohbetin beyni. Tek tur aynı anda çalışır (sıra `AssistantModel`'dedir).
+protocol AssistantEngine: AnyObject {
+    /// Sunucudaki yapay zekaya bağlı mı (onay ekranı, "Bildir", sayaç bunu sorar).
+    var isRemote: Bool { get }
+    /// Sunucudaki sohbetin kimliği (ilk tur bitince gelir); yerel motorda nil.
+    var conversationID: String? { get }
+    /// Kullanıcı mesajına cevap üretir. Akış hata fırlatırsa `AssistantEngineError`'dır; iptal edilirse sessizce biter.
+    func respond(to message: String, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error>
+    /// Kartla yapılan işlem (onay, vazgeç, geri al) sunucuya bildirilir; model bir sonraki mesajda bunu bilir.
+    func record(_ event: ChatAppEvent)
+    /// "Yeni sohbet": sunucudaki sohbet bırakılır, bekleyen olaylar silinir.
+    func reset()
+}
+
+// MARK: - Uzak motor (Claude)
+
+/// `POST /v1/chat` akışını okur ve olayları sohbet öğelerine çevirir (`AsstToolCards`).
+/// - `text` parçaları olduğu gibi akar; `tool` olayları kart, çip ya da ekran bağlantısı olur. Tanınmayan araç yok sayılır.
+/// - `usage` saklanır, `ping` ve `memory` yok sayılır; `done` sohbet kimliğini verir ve turu bitirir.
+/// - `error` ya da ağ hatası: hiçbir şey gelmeden olduysa ve asistan kapalıysa/ulaşılamıyorsa `.unavailable`
+///   (yerel motora düşülür); yoksa `.failed` (yarıda kesildiyse gelen metin kalır, "Tekrar dene").
+/// - 402 `ai_quota_exceeded`: `.quotaExceeded`. 404 (sohbet silinmiş): kimlik bırakılır, yeni sohbetle bir kez daha denenir.
+/// - Kart olayları tur sürerken ya da sohbet kimliği yokken bekler; tur bitince ayrı istekle (model çağrılmaz) ya da
+///   sonraki mesajla birlikte gider. Sunucu bir sohbette aynı anda tek istek kabul eder (409), bu yüzden istekler sıralıdır.
+final class RemoteAssistantEngine: AssistantEngine {
+    typealias Transport = @MainActor (ChatRequest) -> AsyncThrowingStream<ChatEvent, any Error>
+
+    let isRemote = true
+    private(set) var conversationID: String?
+    /// Son turun token toplamı (günlük ve testler için).
+    private(set) var lastUsage: ChatUsage?
+
+    private let transport: Transport
+    private let locale: () -> String
+    /// Gönderilmeyi bekleyen kart olayları.
+    private(set) var pendingEvents: [ChatAppEvent] = []
+    private var turnActive = false
+    private var eventTask: Task<Void, Never>?
+    private var generation = 0
+
+    private static let log = Logger(subsystem: "com.yabidi.app", category: "chat")
+
+    init(transport: @escaping Transport = { ChatStreamClient.shared.send($0) },
+         locale: @escaping () -> String = { AsstLanguage.chatLocale }) {
+        self.transport = transport
+        self.locale = locale
+    }
+
+    func respond(to message: String, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: AssistantOutput.self)
+        let generation = self.generation
+        let task = Task { [weak self] in
+            guard let self else {
+                continuation.finish()
+                return
+            }
+            // Önceki olay isteği bitsin (sunucu sohbeti kilitler).
+            await self.eventTask?.value
+            do {
+                try await self.run(message, store: store, generation: generation, into: continuation)
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: error)
+            }
+            // Tur sürerken gelen kart olayları.
+            self.flushEvents()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    func record(_ event: ChatAppEvent) {
+        pendingEvents.append(event)
+        flushEvents()
+    }
+
+    func reset() {
+        generation += 1
+        conversationID = nil
+        pendingEvents = []
+        lastUsage = nil
+    }
+
+    // MARK: Tur
+
+    private func run(_ message: String, store: AppStore, generation: Int,
+                     into continuation: AsyncThrowingStream<AssistantOutput, any Error>.Continuation) async throws {
+        var retriedAsNew = false
+        while true {
+            let events = pendingEvents
+            pendingEvents = []
+            let request = ChatRequest(conversationId: conversationID, message: message,
+                                      events: events.isEmpty ? nil : events, locale: locale())
+            var started = false
+            turnActive = true
+            defer { turnActive = false }
+            do {
+                for try await event in transport(request) {
+                    guard generation == self.generation, !Task.isCancelled else { return }
+                    switch event {
+                    case .text(let delta):
+                        started = true
+                        continuation.yield(.text(delta))
+                    case .tool(let call):
+                        guard let body = AsstToolCards.body(for: call, store: store) else { continue }
+                        started = true
+                        continuation.yield(.item(body))
+                    case .usage(let usage):
+                        lastUsage = usage
+                        Self.log.debug("sohbet turu: \(usage.input) giriş, \(usage.output) çıkış, \(usage.cacheRead) önbellek")
+                    case .done(let done):
+                        conversationID = done.conversationId
+                        continuation.yield(.finished(messageID: done.messageId, stopReason: done.stopReason))
+                        return
+                    case .error(let error):
+                        if !started && (error.code == "ai_unavailable") { throw AssistantEngineError.unavailable }
+                        throw AssistantEngineError.failed(message: error.errorDescription ?? Self.genericFailure,
+                                                          retryable: true, partial: started)
+                    case .toolRequest, .memory, .ping, .unknown:
+                        // Eski sürümün veri aracı isteği yeni turlarda gelmez; hafıza ve ping gösterilmez.
+                        continue
+                    }
+                }
+                // ChatStreamClient `done`/`error` olmadan biten akışı hata sayar; buraya düşmemeli.
+                throw started ? AssistantEngineError.failed(message: Self.interrupted, retryable: true, partial: true)
+                              : AssistantEngineError.unavailable
+            } catch let error as AssistantEngineError {
+                pendingEvents.insert(contentsOf: events, at: 0)
+                throw error
+            } catch {
+                if case APIError.server(let code, let status) = error, status == 404, code == "not_found",
+                   conversationID != nil, !retriedAsNew, !started {
+                    // Sohbet sunucuda silinmiş (ör. geçmiş silindi): yeni sohbetle bir kez daha.
+                    conversationID = nil
+                    retriedAsNew = true
+                    continue
+                }
+                guard let mapped = Self.map(error, started: started) else { return }
+                pendingEvents.insert(contentsOf: events, at: 0)
+                throw mapped
+            }
+        }
+    }
+
+    /// Taşıma hatasını motor hatasına çevirir; iptalde nil (sessizce biter).
+    static func map(_ error: any Error, started: Bool) -> AssistantEngineError? {
+        switch error {
+        case let quota as ChatQuotaExceeded:
+            return .quotaExceeded(quota)
+        case is CancellationError, APIError.cancelled:
+            return nil
+        case APIError.network, APIError.invalidResponse:
+            return started ? .failed(message: interrupted, retryable: true, partial: true) : .unavailable
+        case APIError.server(let code, let status):
+            if code == "ai_quota_exceeded" || status == 402 { return .quotaExceeded(ChatQuotaExceeded()) }
+            if !started && (code == "ai_unavailable" || [502, 503, 504].contains(status)) { return .unavailable }
+            let message = APIError.server(code: code, status: status).errorDescription ?? genericFailure
+            return .failed(message: message, retryable: code != "message_too_long", partial: started)
+        case APIError.signedOut:
+            return .failed(message: APIError.signedOut.errorDescription ?? genericFailure, retryable: false, partial: started)
+        default:
+            return .failed(message: started ? interrupted : genericFailure, retryable: true, partial: started)
+        }
+    }
+
+    static var genericFailure: String { String(localized: "Asistan şu an cevap veremiyor. Biraz sonra tekrar dene.") }
+    static var interrupted: String { String(localized: "Cevap yarıda kesildi.") }
+
+    // MARK: Kart olayları
+
+    /// Bekleyen olaylar, tur yokken ve sohbet kimliği varken tek istekle gider (model çağrılmaz, kotadan düşmez).
+    private func flushEvents() {
+        guard !turnActive, eventTask == nil, let conversationID, !pendingEvents.isEmpty else { return }
+        let events = pendingEvents
+        pendingEvents = []
+        let request = ChatRequest(conversationId: conversationID, events: events, locale: locale())
+        let generation = self.generation
+        eventTask = Task { [weak self] in
+            guard let self else { return }
+            var failed = false
+            do {
+                for try await _ in self.transport(request) {}
+            } catch {
+                // Kaybolmasın: sonraki mesajla birlikte gider.
+                failed = true
+                if generation == self.generation { self.pendingEvents.insert(contentsOf: events, at: 0) }
+                Self.log.error("kart olayı gönderilemedi: \(String(describing: error), privacy: .public)")
+            }
+            self.eventTask = nil
+            // Bu sırada gelenler (hata varsa sonraki mesajla gider).
+            if !failed { self.flushEvents() }
+        }
+    }
+}
+
+// MARK: - Yerel motor (kural tabanlı)
+
+/// Cihazdaki senaryolu asistan: yazılanı `AsstParser` ile çözer, cevabı sunucunun görünümündeki rakamlarla kurar
+/// (`AppStore`). Hiçbir kaydı onaysız yazmaz, tavsiye vermez; önce veriyi gösterir, sonra tek soru sorar.
+final class LocalAssistantEngine: AssistantEngine {
+    let isRemote = false
+    var conversationID: String? { nil }
+    /// "Yazıyor" süresi (sn); testlerde 0.
+    var typingDelay: () -> Double = { Double.random(in: 0.8...1.5) }
+
+    func respond(to message: String, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: AssistantOutput.self)
+        let delay = typingDelay()
+        let task = Task { [weak self] in
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard let self, !Task.isCancelled else {
+                continuation.finish()
+                return
+            }
+            let bodies = await self.bodies(for: AsstParser.intent(for: message), store: store)
+            guard !Task.isCancelled else {
+                continuation.finish()
+                return
+            }
+            for body in bodies { continuation.yield(.item(body)) }
+            continuation.yield(.finished(messageID: nil, stopReason: nil))
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    func record(_ event: ChatAppEvent) {}
+    func reset() {}
+
+    private static var documentReadingAvailable: Bool { Capabilities.documentReading }
+
+    // MARK: Cevaplar
+
+    func bodies(for intent: AsstIntent, store: AppStore) async -> [AsstBody] {
+        switch intent {
+        case .expenses(let parsed, let dayOffset, let hint):
+            return expenses(parsed, dayOffset: dayOffset, hint: hint, store: store)
+        case .simulation(let extra):
+            return await simulation(extra, store: store)
+        case .debtPayment(let hint):
+            return debtPayment(hint, store: store)
+        case .budgetSet(let category, let amount):
+            return budgetSet(category, amount: amount, store: store)
+        case .goalDeposit(let amount, let text):
+            return goalDeposit(amount, text: text, store: store)
+        case .summary:
+            return summary(store)
+        case .debts:
+            return debts(store)
+        case .budget:
+            return budget(store)
+        case .goals:
+            return goals(store)
+        case .portfolio:
+            return portfolio(store)
+        case .limit(let topic):
+            return [.limit(AsstLimit(topic: topic, chips: AsstChipSet(chips: Self.limitChips(topic))))]
+        case .receiptHelp where !Self.documentReadingAvailable, .statementHelp where !Self.documentReadingAvailable:
+            return [.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”."))]
+        case .receiptHelp:
+            return [
+                .text(String(localized: "Fişin fotoğrafını çek ya da galeriden seç; tutarı, yeri ve tarihi okuyup onayına sunarım.")),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Fotoğraf çek"), systemImage: "camera", action: .camera)])),
+            ]
+        case .statementHelp:
+            return [
+                .text(String(localized: "Ekstre PDF’ini “+” > Dosya seç ile gönderebilirsin. Kayıtlı hareketleri ayırır, yenileri onayına sunarım.")),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo)])),
+            ]
+        case .addHelp:
+            return [
+                .text(String(localized: "Ne harcadığını tutarıyla yaz, örneğin “kahve 85 lira ekle” ya da “dün markete 450 TL, taksiye 180 TL verdim”. İstersen formu da açabilirim.")),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction)])),
+            ]
+        case .greeting:
+            return [
+                .text(Self.documentReadingAvailable
+                      ? String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")
+                      : String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")),
+                .chips(AsstChipSet(chips: Self.questionChips())),
+            ]
+        case .thanks:
+            return [.text(String(localized: "Rica ederim. Başka bir şey olursa buradayım."))]
+        case .unknown:
+            return [
+                .text(String(localized: "Bunu tam anlayamadım. Harcama eklemek için tutarıyla yazabilirsin, örneğin “kahve 85 lira ekle”. Şunları da sorabilirsin:")),
+                .chips(AsstChipSet(chips: Self.questionChips())),
+            ]
+        }
+    }
+
+    private func expenses(_ parsed: [AsstParsedItem], dayOffset: Int, hint: AsstAccountHint?, store: AppStore) -> [AsstBody] {
+        let date = AppClock.calendar.date(byAdding: .day, value: dayOffset, to: AppClock.now) ?? AppClock.now
+        let items = parsed.map { p in
+            AsstItem(title: p.title, amount: p.amount, kind: p.kind, category: p.category,
+                     accountID: AsstAccounts.defaultAccount(kind: p.kind, category: p.category, amount: p.amount,
+                                                            hint: hint, store: store),
+                     date: date)
+        }
+        guard !items.isEmpty else { return [] }
+        var out: [AsstBody] = []
+        if items.count > 1 {
+            out.append(items.allSatisfy { $0.kind == .expense }
+                       ? .text(String(localized: "**\(items.count)** harcama buldum."))
+                       : .text(String(localized: "**\(items.count)** hareket buldum.")))
+        }
+        out.append(.card(AsstCard(kind: .confirm(AsstConfirm(origin: .typed, items: items, selected: Set(items.map(\.id)),
+                                                            isMulti: items.count > 1)))))
+        return out
+    }
+
+    /// "Ayda X fazla ödesem?": kayıtlı plan görünümde, ek ödemeli planı sunucu hesaplar (`debtPlan(extraMonthly:)`).
+    private func simulation(_ extra: Decimal, store: AppStore) async -> [AsstBody] {
+        guard !store.openDebts.isEmpty, let current = store.debtPlan else {
+            return [.text(String(localized: "Kayıtlı bir borcun görünmüyor. Borç eklersen ödeme planını birlikte hesaplayabiliriz."))]
+        }
+        if let proposed = try? await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: extra)) {
+            return [.card(AsstCard(kind: .simulation(AsstSimulation(extra: extra, current: current, proposed: proposed))))]
+        }
+        return [.text(String(localized: "Planı şu an hesaplayamadım. Biraz sonra tekrar dener misin?"))]
+    }
+
+    private func debtPayment(_ hint: AsstAccountHint?, store: AppStore) -> [AsstBody] {
+        let debts = store.openDebts
+        var target: Account?
+        switch hint {
+        case .card: target = debts.first { $0.kind == .creditCard }
+        case .loan: target = debts.first { $0.kind == .loan }
+        default: target = nil
+        }
+        if target == nil {
+            target = store.upcomingPayments.first.flatMap { store.account($0.accountID) } ?? debts.first
+        }
+        guard let target else { return [.text(String(localized: "Kayıtlı bir borcun görünmüyor."))] }
+        return [
+            .text(String(localized: "Borç ödemesini kaydetmek için **\(target.name)** ödeme ekranını açabilirim; tutarı ve hesabı orada onaylarsın.")),
+            .chips(AsstChipSet(chips: [
+                AsstChip(title: String(localized: "Ödeme kaydet"), systemImage: "creditcard", action: .openPayment(target.id)),
+            ])),
+        ]
+    }
+
+    private func summary(_ store: AppStore) -> [AsstBody] {
+        let month = store.currentMonth
+        let monthName = Fmt.monthName(month) + "’" + AsstTurkish.locativeSuffix(month: month)
+        let top = Category.expenseCases.map { ($0, store.spent($0)) }.filter { $0.1 > 0 }.max { $0.1 < $1.1 }
+        let text: String = if let top {
+            String(localized: "\(monthName) **\(AsstText.money(store.monthExpense))** harcadın; en büyük kalem **\(top.0.title)**.")
+        } else {
+            String(localized: "\(monthName) henüz harcama kaydın yok.")
+        }
+        return [.text(text), .card(AsstCard(kind: .spendingSummary))]
+    }
+
+    private func debts(_ store: AppStore) -> [AsstBody] {
+        guard store.liabilitiesTotal > 0, let plan = store.debtPlan else {
+            return [.text(String(localized: "Kayıtlı bir borcun görünmüyor."))]
+        }
+        var lines = [String(localized: "Toplam borcun **\(AsstText.money(store.liabilitiesTotal))**. Ayda **\(AsstText.money(store.debtMonthlyBudget, decimals: false))** ödemeyle borçsuz olma tarihi **\(Fmt.monthYear(plan.debtFreeDate))**.")]
+        if let next = store.upcomingPayments.first {
+            lines.append("- " + String(localized: "Sıradaki ödeme: \(next.title), \(Fmt.dayMonth(next.date)), **\(AsstText.money(next.amount))**"))
+        }
+        lines.append("- " + String(localized: "Tahmini toplam faiz: **≈ \(AsstText.money(plan.totalInterest.rounded(0), decimals: false))**"))
+        return [
+            .text(lines.joined(separator: "\n")),
+            .simulationNote,
+            .chips(AsstChipSet(chips: [
+                AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")),
+                AsstChip(title: String(localized: "Borç planını aç"), systemImage: "list.bullet", action: .openDebts),
+            ])),
+        ]
+    }
+
+    private func budget(_ store: AppStore) -> [AsstBody] {
+        let month = Fmt.monthName(store.currentMonth)
+        var lines = [String(localized: "\(month) bütçen **\(AsstText.money(store.budgetLimitTotal, decimals: false))**; **\(AsstText.money(store.budgetSpentTotal))** harcandı, **\(AsstText.money(store.budgetRemaining))** kaldı.")]
+        let statuses = store.budgetStatuses
+        for s in statuses.filter({ $0.state == .over }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
+            // Aşım: sunucunun kalan tutarı (eksi) işaretsiz gösterilir.
+            lines.append("- " + String(localized: "\(s.category.title) **\(AsstText.money(s.remaining, decimals: false))** aştı"))
+        }
+        for s in statuses.filter({ $0.state == .warning }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
+            lines.append("- " + String(localized: "\(s.category.title) \(Fmt.percent(s.progress * 100)) doldu, **\(AsstText.money(s.remaining, decimals: false))** kaldı"))
+        }
+        var out: [AsstBody] = [.text(lines.joined(separator: "\n"))]
+        if let over = store.topBudgetAlert.over, let suggested = over.suggestedLimit {
+            out.append(.card(AsstCard(kind: .suggestion(AsstSuggestion(reason: .over, category: over.category, limit: over.limit,
+                                                                       spent: over.spent, progress: over.progress, state: over.state,
+                                                                       newLimit: suggested)))))
+        }
+        return out
+    }
+
+    private func budgetSet(_ category: Category, amount: Decimal, store: AppStore) -> [AsstBody] {
+        let spent = store.spent(category)
+        let current = store.budgets.first { $0.category == category }?.limit
+        let text: String = if let current {
+            String(localized: "\(category.title) bütçen **\(AsstText.money(current, decimals: false))**; bu ay **\(AsstText.money(spent))** harcandı.")
+        } else {
+            String(localized: "\(category.title) için bütçe yok; bu ay **\(AsstText.money(spent))** harcandı.")
+        }
+        return [.text(text), .card(AsstCard(kind: .suggestion(AsstSuggestion.requested(category, newLimit: amount, store: store))))]
+    }
+
+    private func goalDeposit(_ amount: Decimal, text: String, store: AppStore) -> [AsstBody] {
+        let goals = store.activeGoals
+        let named = goals.first { goal in
+            AsstParser.fold(goal.name.lowercased(with: Fmt.locale))
+                .split(separator: " ")
+                .contains { $0.count >= 4 && text.contains($0.prefix(5)) }
+        }
+        guard let goal = named ?? goals.first else { return [.text(String(localized: "Aktif bir hedefin yok."))] }
+        return [
+            .text(String(localized: "**\(goal.name)** hedefinde **\(AsstText.money(goal.saved, decimals: false)) / \(AsstText.money(goal.target, decimals: false))** birikmiş. **\(AsstText.money(amount, decimals: amount.rounded(0) != amount))** eklemek için para ekleme ekranını açabilirim; orada onaylarsın.")),
+            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Para ekle"), systemImage: "plus", action: .openAddMoney(goal.id))])),
+        ]
+    }
+
+    private func goals(_ store: AppStore) -> [AsstBody] {
+        let goals = store.activeGoals
+        let chips = AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target", action: .openGoals)])
+        guard !goals.isEmpty else { return [.text(String(localized: "Aktif bir hedefin yok.")), .chips(chips)] }
+        var lines = [String(localized: "Aktif **\(goals.count)** hedefin var; bu ay **\(AsstText.money(store.savedThisMonth, decimals: false))** ayırdın.")]
+        for g in goals {
+            let progress = store.goalStatus(g.id)?.progress ?? 0
+            lines.append("- " + String(localized: "\(g.name): **\(AsstText.money(g.saved, decimals: false)) / \(AsstText.money(g.target, decimals: false))** (\(Fmt.percent(progress * 100)))"))
+        }
+        return [.text(lines.joined(separator: "\n")), .chips(chips)]
+    }
+
+    private func portfolio(_ store: AppStore) -> [AsstBody] {
+        let assets = store.assetAccounts.filter { $0.balance > 0 }.sorted { $0.balance > $1.balance }
+        let total = store.assetsTotal
+        guard total > 0 else { return [.text(String(localized: "Kayıtlı bir varlık hesabın görünmüyor."))] }
+        var lines = [String(localized: "Varlıklarının toplamı **\(AsstText.money(total))**.")]
+        for a in assets {
+            // Varlıklar toplamındaki pay sunucudan.
+            let share = (store.accountStat(a.id)?.assetShare ?? 0) * 100
+            lines.append("- " + String(localized: "\(a.name): **\(AsstText.money(a.balance, decimals: false))** (\(Fmt.percent(share)))"))
+        }
+        if let investment = assets.first(where: { $0.kind == .investment }), let change = investment.monthChangePercent {
+            let percent = Fmt.percent(abs(change), fraction: 1)
+            lines.append(change >= 0
+                ? String(localized: "\(investment.name) bu ay **\(percent)** arttı.")
+                : String(localized: "\(investment.name) bu ay **\(percent)** azaldı."))
+        }
+        return [
+            .text(lines.joined(separator: "\n")),
+            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hesaplarım"), systemImage: "wallet.bifold", action: .openAccounts)])),
+        ]
+    }
+
+    static func limitChips(_ topic: AsstLimit.Topic) -> [AsstChip] {
+        switch topic {
+        case .stock, .investment:
+            [AsstChip(title: String(localized: "Portföy dağılımım")), AsstChip(title: String(localized: "Birikim hedeflerim"))]
+        case .loan:
+            [AsstChip(title: String(localized: "Borçlarım ne durumda?")), AsstChip(title: String(localized: "Bütçem nasıl?"))]
+        case .health, .legal, .tax, .politics, .other:
+            [AsstChip(title: String(localized: "Bu ay nereye harcadım?")), AsstChip(title: String(localized: "Bütçem nasıl?"))]
+        }
+    }
+
+    static func questionChips() -> [AsstChip] {
+        [
+            AsstChip(title: String(localized: "Bu ay nereye harcadım?")),
+            AsstChip(title: String(localized: "Bütçem nasıl?")),
+            AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")),
+        ]
+    }
+}
+
+// MARK: - Varsayılan hesap
+
+enum AsstAccounts {
+    /// Önerilen hareketin hesabı (kullanıcı kartta değiştirebilir): açıkça söylenen, yoksa kira/fatura → banka,
+    /// küçük tutar → nakit, büyük → kart. Gelir bankaya. Hesap seçimi bir öneridir; bakiye hesaplanmaz.
+    static func defaultAccount(kind: TransactionKind, category: Category, amount: Decimal, hint: AsstAccountHint?,
+                               store: AppStore) -> UUID? {
+        let banks = store.activeAccounts.filter { $0.kind == .bank }
+        let cash = store.activeAccounts.first { $0.kind == .cash }
+        let card = store.activeAccounts.first { $0.kind == .creditCard }
+        if kind == .income { return banks.first?.id ?? cash?.id }
+        switch hint {
+        case .card: return (card ?? cash)?.id
+        case .cash: return (cash ?? banks.first)?.id
+        case .bank, .loan: return (banks.first ?? cash)?.id
+        case nil: break
+        }
+        if category == .home || category == .bills { return (banks.first ?? cash)?.id }
+        if amount <= 500 { return (cash ?? banks.first)?.id }
+        return (card ?? banks.first ?? cash)?.id
+    }
+}

@@ -17,22 +17,34 @@ enum AsstText {
         return "⟪\(value)|\(code)|\(decimals ? 1 : 0)⟫"
     }
 
-    /// Belirteçleri `Fmt.money` ile (gizli modda "••••" ya da sesli "gizli tutar") değiştirir.
-    static func resolve(_ source: String, hidden: Bool, spoken: Bool = false) -> String {
-        guard source.contains("⟪") else { return source }
+    /// Belirteçleri `Fmt.money` ile (gizli modda "••••" ya da sesli "gizli tutar") değiştirir. Gizli modda belirteçsiz
+    /// yazılmış tutarlar da ("1.748,46 ₺", "100,50 $") gizlenir. `streaming`: cevap akarken sonda yarım kalan belirteç
+    /// gösterilmez ve açık kalan kalın işareti kapatılır.
+    static func resolve(_ source: String, hidden: Bool, spoken: Bool = false, streaming: Bool = false) -> String {
         var output = ""
-        var rest = Substring(source)
-        while let open = rest.firstIndex(of: "⟪") {
-            output += rest[..<open]
-            guard let close = rest[open...].firstIndex(of: "⟫") else {
-                output += rest[open...]
-                return output
+        if source.contains("⟪") {
+            var rest = Substring(source)
+            while let open = rest.firstIndex(of: "⟪") {
+                output += rest[..<open]
+                guard let close = rest[open...].firstIndex(of: "⟫") else {
+                    if !streaming { output += rest[open...] }
+                    rest = rest[rest.endIndex...]
+                    break
+                }
+                let token = rest[rest.index(after: open)..<close]
+                output += render(token, hidden: hidden, spoken: spoken)
+                rest = rest[rest.index(after: close)...]
             }
-            let token = rest[rest.index(after: open)..<close]
-            output += render(token, hidden: hidden, spoken: spoken)
-            rest = rest[rest.index(after: close)...]
+            output += rest
+        } else {
+            output = source
         }
-        output += rest
+        if hidden {
+            output = AsstSpeech.replaceLooseAmounts(output) { _ in spoken ? AsstSpeech.hiddenWord : Fmt.hidden }
+        }
+        if streaming, output.components(separatedBy: "**").count % 2 == 0 {
+            output += "**"
+        }
         return output
     }
 
@@ -111,10 +123,12 @@ enum AsstText {
 struct AsstRichText: View {
     let source: String
     var font: Font = .body
+    /// Cevap akarken (yarım belirteç gösterilmez).
+    var streaming = false
     @Environment(AppStore.self) private var store
 
     var body: some View {
-        let resolved = AsstText.resolve(source, hidden: store.amountsHidden)
+        let resolved = AsstText.resolve(source, hidden: store.amountsHidden, streaming: streaming)
         let blocks = AsstText.blocks(resolved)
         VStack(alignment: .leading, spacing: YBSpace.s2) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
