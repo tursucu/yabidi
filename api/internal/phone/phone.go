@@ -67,18 +67,24 @@ func (s *Service) log() *slog.Logger {
 
 // Start numaraya doğrulama kodu gönderir. Kod isteyen kullanıcıya bağlıdır.
 // Numaranın başka hesapta olup olmadığı burada söylenmez (numara taraması
-// yapılamasın); bu, doğrulamada ortaya çıkar.
+// yapılamasın); bu, doğrulamada ortaya çıkar. Test sunucusunda (otp test
+// kipi) SMS gitmez, sağlayıcı gerekmez; sabit kod geçer.
 func (s *Service) Start(ctx context.Context, userID store.ID, phone string) error {
 	phone = strings.TrimSpace(phone)
 	if !Valid(phone) {
 		return ErrInvalidPhone
 	}
-	if s.Codes == nil || s.SMS == nil {
+	if s.Codes == nil || (s.SMS == nil && !s.Codes.TestMode()) {
 		return ErrUnavailable
 	}
 	code, err := s.Codes.Issue(ctx, store.CodePhone, phone, &userID)
 	if err != nil {
 		return err
+	}
+	if s.Codes.TestMode() {
+		// Kod ve tam numara günlüğe yazılmaz.
+		s.log().Info("test modu: kod gönderilmedi", "channel", "sms", "to", sender.Mask(phone), "userId", userID.Hex())
+		return nil
 	}
 	if err := s.SMS.SendSMS(ctx, phone, sender.CodeSMS(code)); err != nil {
 		// Numara ve kod günlüğe yazılmaz.
