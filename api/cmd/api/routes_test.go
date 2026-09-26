@@ -195,8 +195,9 @@ func TestEmailPhoneFinanceAndChatFlow(t *testing.T) {
 		t.Fatalf("phone/verify: %d %s", r.status, r.body)
 	}
 
-	// 4. Artık açık: sohbet telefon kapısını geçer (burada anlık görüntü eksik olduğu için 400).
-	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusBadRequest || r.errCode(t) != "invalid_snapshot" {
+	// 4. Artık açık: sohbet telefon kapısını geçer (bağlamı sunucu kurar; burada
+	// AI anahtarı olmadığı için akış ai_unavailable ile biter).
+	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusOK || !strings.Contains(string(r.body), `"code":"ai_unavailable"`) {
 		t.Fatalf("chat telefon kapısını geçmeli: %d %s", r.status, r.body)
 	}
 	sync := `mutation($c: FinanceChanges!) { syncFinance(changes: $c) { upserted } }`

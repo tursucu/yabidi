@@ -33,6 +33,7 @@ import (
 
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/ledger"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/textfmt"
 )
@@ -273,25 +274,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// loadBook kullanıcının türetilmiş finans hâlini ve takvimini kurar. Saklanan
-// değerler işlem katmanının her işlemden sonra yazdığı türetilmiş değerlerdir
-// (bakiye, borç takvimi, tekrarlayanın sonraki tarihi); yalnızca "bu ay
-// biriktirilen" ana bağlıdır: başka aya ait birikim bu ay 0 sayılır
-// (graph/finance_views_ledger.go ile aynı kural).
+// loadBook kullanıcının türetilmiş finans hâlini (bakiyeler, borç takvimleri,
+// tekrarlayanın sonraki tarihi, bu ayki birikim) ve saat dilimindeki takvimini
+// kurar; GraphQL görünümleriyle aynı türetme (internal/ledger).
 func (h *Handler) loadBook(ctx context.Context, userID store.ID, now time.Time) (*calc.Book, error) {
 	raw, err := h.Store.LedgerState(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	state := raw.Finance()
-	month := clk.MonthKey(now)
-	for i, g := range raw.Goals {
-		if g.SavedMonth != "" && g.SavedMonth != month {
-			state.Goals[i].SavedThisMonth = "0.00"
-		}
-	}
-	return calc.NewBook(state, clk, h.Rates), nil
+	derived := ledger.Derive(userID, raw, now, h.Rates)
+	return calc.NewBook(derived.State, derived.Clock, h.Rates), nil
 }
 
 func (h *Handler) internal(w http.ResponseWriter, r *http.Request, what string, err error) {

@@ -1,7 +1,8 @@
 // Komut eval sohbet kapsamı vakalarını (spec/chat-scope.jsonl) gerçek modele
 // karşı, sohbet işleyicisini süreç içinde çalıştırarak puanlar: önce
 // deterministik kurallar, sonra MEMORY_MODEL hakem olarak. Sonuç tablo olarak
-// basılır; bir vaka bile kalırsa çıkış kodu 1'dir.
+// basılır; bir vaka bile kalırsa çıkış kodu 1'dir. Her vakanın kullanıcısına
+// spec/mock-data.json yazılır; finans bağlamını sunucu bundan kurar (mock.go).
 //
 //	cd api && ANTHROPIC_API_KEY=... go run ./cmd/eval
 //	go run ./cmd/eval -only offtopic -parallel 2 -judge=false
@@ -37,7 +38,7 @@ import (
 
 func main() {
 	casesPath := flag.String("cases", "../spec/chat-scope.jsonl", "vaka dosyası (JSONL)")
-	snapshotPath := flag.String("snapshot", "../spec/fixtures/snapshot.json", "FinanceSnapshot fikstürü")
+	mockPath := flag.String("mock", "../spec/mock-data.json", "vakaların finans verisi (her kullanıcıya yazılır)")
 	only := flag.String("only", "", "yalnızca kimliği bunu içeren vakalar")
 	parallel := flag.Int("parallel", 4, "eşzamanlı vaka sayısı")
 	useJudge := flag.Bool("judge", true, "MEMORY_MODEL ile hakem puanlaması")
@@ -49,18 +50,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, "vakalar:", err)
 		os.Exit(2)
 	}
-	snapshot, err := os.ReadFile(*snapshotPath)
+	mock, mockNow, err := loadMock(*mockPath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "fikstür:", err)
-		os.Exit(2)
-	}
-	var snap chat.Snapshot
-	if err := json.Unmarshal(snapshot, &snap); err != nil {
-		fmt.Fprintln(os.Stderr, "fikstür çözülemedi:", err)
-		os.Exit(2)
-	}
-	if errs := snap.Normalize(); len(errs) > 0 {
-		fmt.Fprintln(os.Stderr, "fikstür sözleşmeye uymuyor:", strings.Join(errs, "; "))
+		fmt.Fprintln(os.Stderr, "örnek veri:", err)
 		os.Exit(2)
 	}
 	if *only != "" {
@@ -75,7 +67,7 @@ func main() {
 
 	key := os.Getenv("ANTHROPIC_API_KEY")
 	if key == "" {
-		fmt.Printf("ANTHROPIC_API_KEY tanımlı değil; eval çalıştırılmadı. %d vaka ve fikstür doğrulandı.\n", len(cases))
+		fmt.Printf("ANTHROPIC_API_KEY tanımlı değil; eval çalıştırılmadı. %d vaka ve örnek veri doğrulandı.\n", len(cases))
 		fmt.Println("Çalıştırmak için: ANTHROPIC_API_KEY=... go run ./cmd/eval")
 		return
 	}
@@ -95,7 +87,8 @@ func main() {
 	}
 
 	st := memstore.New()
-	handler := &chat.Handler{Store: st, AI: &client, Model: chatModel, Effort: effort, PingEvery: time.Hour}
+	handler := &chat.Handler{Store: st, AI: &client, Model: chatModel, Effort: effort, PingEvery: time.Hour,
+		Now: func() time.Time { return mockNow }}
 	var judge *Judge
 	if *useJudge {
 		judge = &Judge{Client: &client, Model: judgeModel}
@@ -111,7 +104,7 @@ func main() {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			results[i] = runCase(context.Background(), handler, st, judge, c, snapshot)
+			results[i] = runCase(context.Background(), handler, st, judge, c, mock)
 		}(i, c)
 	}
 	wg.Wait()
@@ -191,13 +184,15 @@ type Result struct {
 	Pass      bool
 }
 
-func runCase(ctx context.Context, h *chat.Handler, st *memstore.Store, judge *Judge, c Case, snapshot []byte) Result {
+func runCase(ctx context.Context, h *chat.Handler, st *memstore.Store, judge *Judge, c Case, mock store.FinanceChanges) Result {
 	u, _ := st.UpsertUser(ctx, store.ProviderDev, "eval-"+c.ID, store.Profile{}, time.Now())
+	if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, mock, time.Now()); err != nil {
+		return Result{Case: c, Outcome: Outcome{ErrorCode: "örnek veri yazılamadı: " + err.Error()}}
+	}
 	body := map[string]any{
 		"v":          1,
 		"appVersion": "eval",
 		"message":    map[string]any{"text": c.Input},
-		"snapshot":   json.RawMessage(snapshot),
 		"locale":     envLocale(c),
 		"tools":      chat.ToolNames(),
 	}
