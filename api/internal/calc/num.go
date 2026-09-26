@@ -1,7 +1,6 @@
 package calc
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/cockroachdb/apd/v3"
@@ -23,16 +22,6 @@ var arith = apd.Context{
 	MinExponent: apd.MinExponent,
 	Traps:       apd.DefaultTraps,
 	Rounding:    apd.RoundHalfUp,
-}
-
-// division bölme bağlamıdır. NSDecimalDivide sonucu 38 basamakta keser
-// (Swift: 2/3 = 0.66666666666666666666666666666666666666, 200/3 = 66.666…66).
-var division = apd.Context{
-	Precision:   Precision,
-	MaxExponent: apd.MaxExponent,
-	MinExponent: apd.MinExponent,
-	Traps:       apd.DefaultTraps,
-	Rounding:    apd.RoundDown,
 }
 
 // scaling ondalık basamağa yuvarlama bağlamıdır (NSDecimalRound). Hassasiyet
@@ -90,17 +79,9 @@ func mul(a, b *apd.Decimal) *apd.Decimal {
 	return d
 }
 
-// quo a / b; b sıfırsa 0 (çağıranlar sıfıra bölmeden önce denetler).
-func quo(a, b *apd.Decimal) *apd.Decimal {
-	if b.IsZero() {
-		return zero()
-	}
-	d := new(apd.Decimal)
-	if _, err := division.Quo(d, a, b); err != nil {
-		return zero()
-	}
-	return d
-}
+// quo a / b, Swift Decimal bölmesiyle aynı (swiftQuo); b sıfırsa 0
+// (çağıranlar sıfıra bölmeden önce denetler).
+func quo(a, b *apd.Decimal) *apd.Decimal { return swiftQuo(a, b) }
 
 func neg(a *apd.Decimal) *apd.Decimal { return new(apd.Decimal).Neg(a) }
 
@@ -133,14 +114,8 @@ func minNum(a, b *apd.Decimal) *apd.Decimal {
 	return b
 }
 
-// toFloat Swift doubleValue karşılığı: kesin ondalığın en yakın float64'ü.
-func toFloat(a *apd.Decimal) float64 {
-	f, err := strconv.ParseFloat(a.Text('f'), 64)
-	if err != nil {
-		return 0
-	}
-	return f
-}
+// toFloat Swift doubleValue karşılığı (swiftDouble).
+func toFloat(a *apd.Decimal) float64 { return swiftDouble(a) }
 
 // ratio part/whole float64 olarak; whole ≤ 0 ise 0 (Swift: limit > 0 ? … : 0).
 func ratio(part, whole *apd.Decimal) float64 {
