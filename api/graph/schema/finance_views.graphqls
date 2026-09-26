@@ -46,7 +46,8 @@ extend type Transaction {
 type FinanceView
   @goExtraField(name: "State", type: "*github.com/tursucu/yabidi/api/internal/store.FinanceState", overrideTags: "json:\"-\"", description: "Görünümün kurulduğu hâl (bakiyeler hesaplanmış).")
   @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.")
-  @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).") {
+  @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).")
+  @goExtraField(name: "Rates", type: "github.com/tursucu/yabidi/api/internal/calc.Rates", overrideTags: "json:\"-\"", description: "TRY dışı tutarların kurları (nil: calc.PhoneRates).") {
   "Sunucu saati (UTC, milisaniye)."
   serverTime: Time!
   "Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul)."
@@ -628,7 +629,7 @@ input TransactionFormInput {
   note: String
   "Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur."
   source: TransactionSource
-  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir."
+  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
   isRecurring: Boolean
   "Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir."
   recurringID: ID
@@ -637,7 +638,7 @@ input TransactionFormInput {
   "Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez."
   installmentCurrent: Int
   installmentTotal: Int
-  "Para birimi (3 büyük harf, varsayılan TRY)."
+  "Para birimi (3 büyük harf); yeni harekette varsayılan TRY, düzenlemede verilmezse eski değer. TRY dışında approxTRY sunucu kuruyla yazılır."
   currency: String
 }
 

@@ -20,6 +20,9 @@ type Resolver struct {
 	// DemoFixed doluysa finans görünümleri örnek veri modunun sabit serilerini
 	// kullanır (spec/mock-view.json üretimi); gerçek sunucuda nil.
 	DemoFixed *calc.Fixed
+	// Rates TRY dışı tutarların kurları (para birimi → 1 birimin TRY karşılığı);
+	// nil ise telefondaki sabit kurlar (calc.PhoneRates: USD 46.20, EUR 50.10).
+	Rates calc.Rates
 }
 
 func (r *Resolver) now() time.Time {

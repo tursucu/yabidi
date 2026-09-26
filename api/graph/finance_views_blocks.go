@@ -250,8 +250,8 @@ func debtPlanBlock(p calc.DebtPlan, clk calc.Clock) *model.DebtPlan {
 			out.Payoffs = append(out.Payoffs, model.DebtPayoff{AccountID: id, Month: p.PayoffMonth[id], Date: date.UTC()})
 		}
 	}
-	for _, line := range p.Lines {
-		out.FirstMonthPayments = append(out.FirstMonthPayments, model.DebtAmount{AccountID: line.ID, Amount: line.FirstMonthPayment})
+	for _, x := range p.FirstMonthList() { // kapanış sırası, sonra kapanmayanlar
+		out.FirstMonthPayments = append(out.FirstMonthPayments, model.DebtAmount{AccountID: x.ID, Amount: x.Amount})
 	}
 	return out
 }
@@ -400,7 +400,7 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	bk := calc.NewBook(b.state, b.clk, fxRates)
+	bk := calc.NewBook(b.state, b.clk, b.rates)
 	bk.Fixed = r.DemoFixed
 	return bk, b, nil
 }
@@ -475,7 +475,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 		return nil, err
 	}
 	p := calc.PreviewTransaction(calc.TransactionPreviewInput{Kind: string(in.Kind), Amount: amount, Account: account, Date: in.Date,
-		Installments: n, Currency: currency}, b.clk, fxRates)
+		Installments: n, Currency: currency}, b.clk, b.rates)
 	return &model.TransactionPreview{Installments: p.Installments, InstallmentAmount: p.InstallmentAmount, ApproxTry: p.ApproxTRY,
 		FxRate: p.FXRate, StatementMonth: optStr(p.StatementMonth)}, nil
 }
