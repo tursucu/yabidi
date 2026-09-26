@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"os"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -611,5 +610,3 @@ func testMongo(t *testing.T) *mongostore.Store {
 	}
 	return st
 }
-
-var _ = strings.TrimSpace
