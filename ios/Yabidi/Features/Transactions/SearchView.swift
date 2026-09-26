@@ -13,6 +13,8 @@ struct SearchView: View {
     @State private var accountScope: UUID?
     @State private var showAll = false
     @State private var didAppear = false
+    /// Sonuçların toplamı ve gün toplamları (sunucu), hangi hareketler için alındığıyla.
+    @State private var totals: (ids: [UUID], result: TransactionTotals)?
     @FocusState private var fieldFocused: Bool
 
     private static let pageSize = 20
@@ -140,6 +142,8 @@ struct SearchView: View {
         let all = matches(for: q)
         let shown = showAll ? all : Array(all.prefix(Self.pageSize))
         let categories = matchingCategories(for: q)
+        let ids = all.map(\.id)
+        let loaded = totals?.ids == ids ? totals?.result : nil
 
         scopeChips
 
@@ -148,10 +152,15 @@ struct SearchView: View {
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Spacer(minLength: YBSpace.s3)
-            YBAmount(value: all.reduce(Decimal(0)) { $0 + $1.signedAmount }, colorPositive: true)
+            if let loaded {
+                YBAmount(value: loaded.total, colorPositive: true)
+            } else if !all.isEmpty {
+                ProgressView().controlSize(.small)
+            }
         }
         .ybCard()
         .accessibilityElement(children: .combine)
+        .task(id: ids) { await loadTotals(ids) }
 
         if !categories.isEmpty {
             YBSectionHeader(title: "Kategori")
@@ -178,10 +187,10 @@ struct SearchView: View {
             YBEmptyState(systemImage: "magnifyingglass", title: "Sonuç yok",
                          message: "“\(q)” için hareket bulunamadı. Başka bir kelime ya da tutar dene.")
         } else {
-            ForEach(store.daySections(shown)) { section in
+            ForEach(store.daySections(shown, totals: loaded.map { AppStore.dayLookup($0.days) } ?? [:])) { section in
                 YBSectionHeader(title: Fmt.dayHeader(section.day),
-                                trailing: store.money(section.total, sign: .always),
-                                trailingColor: section.total > 0 ? .ybPositive : .ybTextSecondary)
+                                trailing: section.total.map { store.money($0, sign: .always) },
+                                trailingColor: (section.total ?? 0) > 0 ? .ybPositive : .ybTextSecondary)
                 YBList {
                     ForEach(section.items) { tx in
                         NavigationLink(value: Route.transactionDetail(tx.id)) {
@@ -202,7 +211,7 @@ struct SearchView: View {
 
     private var scopeChips: some View {
         let isAll = monthScope == nil && accountScope == nil
-        let monthTitle = monthScope.map(TxFilterOptions.monthTitle) ?? "Dönem"
+        let monthTitle = monthScope.map { TxFilterOptions.monthTitle($0) } ?? "Dönem"
         let accountTitle = accountScope.map { store.accountName($0) } ?? "Hesap"
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: YBSpace.s2) {
@@ -323,9 +332,17 @@ struct SearchView: View {
     private func remember(_ term: String) {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        let key = TxRecurring.key(trimmed)
-        let rest = recents.filter { TxRecurring.key($0) != key }
+        let key = TxText.key(trimmed)
+        let rest = recents.filter { TxText.key($0) != key }
         recentRaw = ([trimmed] + rest).prefix(6).joined(separator: "\n")
+    }
+
+    /// Sonuçların toplamını sunucudan ister (yazarken kısa bekleme; aynı sonuç kümesi için tekrar istenmez).
+    private func loadTotals(_ ids: [UUID]) async {
+        guard !ids.isEmpty, totals?.ids != ids else { return }
+        try? await Task.sleep(for: .milliseconds(300))
+        guard !Task.isCancelled, case .transactionTotals(let result)? = try? await store.preview(.transactionTotals(ids: ids)) else { return }
+        totals = (ids, result)
     }
 }
 

@@ -12,8 +12,9 @@ struct GoalDoneView: View {
     var body: some View {
         let goal = store.goal(goalID)
         let total = store.goals.count
-        let completed = store.goals.filter(\.isCompleted).count
-        let next = store.activeGoals.max { $0.progress < $1.progress }
+        // Tamamlanan hedef sayısı ve sıradaki hedef (ilerlemesi en yüksek olan) sunucudan.
+        let completed = store.goalsOverview.completedCount
+        let next = store.goalsOverview.nextGoalID.flatMap { store.goal($0) }
 
         PlanCelebrationScaffold(
             symbol: goal?.symbol ?? "checkmark",
@@ -30,7 +31,7 @@ struct GoalDoneView: View {
                     KVItem(label: "Sıradaki", value: next?.name ?? "Yeni hedef koy")
                 }
                 PlanProgressSegments(done: completed, total: total)
-                Text(completed >= total
+                Text(store.activeGoals.isEmpty
                      ? "Tüm hedeflerin tamamlandı"
                      : "\(total) hedeften \(PlanText.possessive(completed)) tamamlandı")
                     .font(.footnote)
@@ -59,7 +60,17 @@ struct GoalDoneView: View {
 
 #Preview {
     let store = AppStore(mode: .demo)
-    store.addMoney(to: MockData.ID.yazTatili, amount: 12_000)
+    // Önizleme: hedefin tamamlandığı görünüm (uygulamada bu değerleri para ekleme işleminin yanıtı getirir).
+    store.replaceViewForPreview { view in
+        guard let g = view.goals.firstIndex(where: { $0.id == MockData.ID.yazTatili }),
+              let k = view.goalsOverview.items.firstIndex(where: { $0.goalID == MockData.ID.yazTatili }) else { return }
+        view.goals[g].saved = view.goals[g].target
+        view.goalsOverview.items[k].isCompleted = true
+        view.goalsOverview.items[k].progress = 1
+        view.goalsOverview.items[k].remaining = 0
+        view.goalsOverview.completedCount += 1
+        view.goalsOverview.activeCount -= 1
+    }
     return GoalDoneView(goalID: MockData.ID.yazTatili)
         .environment(store)
         .environment(Router())

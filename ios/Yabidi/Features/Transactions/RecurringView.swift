@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// `YbRecurring`: aylık sabit ödemeler (gelir hariç), zam içgörüsü, yaklaşan ve bu ay ödenenler.
-/// "+" ve yaklaşan satırı, "Tekrarlayan" açık başlayan hareket ekleme sheet'ini açar.
+/// "+" ve yaklaşan satırı, "Tekrarlayan" açık başlayan hareket ekleme sheet'ini açar. Aylık toplam, gelire oranı, bu ay
+/// ödenenler, vade ve zam sunucudan gelir (`RecurringOverview`).
 struct RecurringView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
@@ -11,16 +12,14 @@ struct RecurringView: View {
 
     init() {}
 
-    /// Zamlı abonelikler için bilinen önceki fiyat (örnek veri; mağazada fiyat geçmişi tutulmuyor).
-    private static let previousPrices: [String: (price: Decimal, headline: String)] = [
-        "video aboneliği": (Decimal(19999) / 100, "Video aboneliğin zamlandı"),
-    ]
-
     private var expenses: [RecurringPayment] { store.recurringExpenses }
     private var active: [RecurringPayment] { expenses.filter { !$0.isPaused } }
 
+    /// Bu ay ödemeye karşılık gelen hareket (sunucunun eşleştirmesi).
     private func paidTransaction(_ payment: RecurringPayment) -> Transaction? {
-        TxRecurring.latestTransaction(for: payment, in: store.currentMonth, store: store)
+        guard let status = store.recurringStatus(payment.id), status.state == .paid,
+              let id = status.paidTransactionID else { return nil }
+        return store.transaction(id)
     }
 
     private var paid: [(payment: RecurringPayment, tx: Transaction)] {
@@ -59,7 +58,7 @@ struct RecurringView: View {
                 }
             }
             if !paid.isEmpty {
-                YBSectionHeader(title: "Bu ay ödendi", trailing: store.money(paid.reduce(Decimal(0)) { $0 + $1.payment.amount }))
+                YBSectionHeader(title: "Bu ay ödendi", trailing: store.money(store.recurringOverview.paidTotal))
                 YBList {
                     ForEach(paid, id: \.payment.id) { item in
                         NavigationLink(value: Route.transactionDetail(item.tx.id)) {
@@ -118,49 +117,52 @@ struct RecurringView: View {
 
     /// "Gelirinin %35’i · 7 ödeme"
     private var summaryLine: String {
-        let count = "\(active.count) ödeme"
-        guard store.monthIncome > 0 else { return count }
-        let percent = Int((store.recurringMonthlyTotal / store.monthIncome * 100).doubleValue.rounded())
+        let overview = store.recurringOverview
+        let count = "\(overview.activeCount) ödeme"
+        guard let percent = overview.incomeSharePercent else { return count }
         return "Gelirinin " + Fmt.percent(Double(percent)) + TxTurkish.accusative(percent) + " · " + count
     }
 
     // MARK: Zam içgörüsü
 
-    private struct PriceChange {
+    private struct PriceInsight {
         let payment: RecurringPayment
-        let oldPrice: Decimal
-        let newPrice: Decimal
-        let headline: String
-        var difference: Decimal { newPrice - oldPrice }
+        let change: PriceChange
     }
 
-    private var priceChange: PriceChange? {
+    /// Sunucunun bulduğu ilk zam (bu ay çekilen tutar geçen aydakinden fazla).
+    private var priceChange: PriceInsight? {
         for payment in active {
-            guard let known = Self.previousPrices[TxRecurring.key(payment.title)] else { continue }
-            let charged = paidTransaction(payment)?.amount ?? payment.amount
-            if charged > known.price {
-                return PriceChange(payment: payment, oldPrice: known.price, newPrice: charged, headline: known.headline)
-            }
+            if let change = store.recurringStatus(payment.id)?.priceChange { return PriceInsight(payment: payment, change: change) }
         }
         return nil
     }
 
-    private func insightCard(_ change: PriceChange) -> some View {
-        VStack(alignment: .leading, spacing: YBSpace.s3) {
+    /// "Video aboneliğin zamlandı": iyelikli tamlamada (abonelik-i) ikinci tekil kişi, diğerlerinde ad olduğu gibi.
+    private func headline(_ title: String) -> String {
+        let words = title.split(separator: " ")
+        let last = words.last.map(String.init) ?? title
+        if words.count > 1, let vowel = last.last, "ıiuü".contains(vowel) { return title + "n zamlandı" }
+        return title + " zamlandı"
+    }
+
+    private func insightCard(_ insight: PriceInsight) -> some View {
+        let change = insight.change
+        return VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(spacing: YBSpace.s2) {
                 AssistantAvatar()
-                Text(change.headline)
+                Text(headline(insight.payment.title))
                     .font(.headline)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: YBSpace.s2)
                 YBBadge(text: "Fark ettim", tone: .ai)
             }
-            Text("Bu ay \(store.money(change.oldPrice)) yerine \(store.money(change.newPrice)) çekildi. Yıllık farkı \(store.money(change.difference * 12, decimals: false)) ediyor. Bir sonraki çekimden önce hatırlatayım mı?")
+            Text("Bu ay \(store.money(change.previousAmount)) yerine \(store.money(change.newAmount)) çekildi. Yıllık farkı \(store.money(change.yearlyDifference, decimals: false)) ediyor. Bir sonraki çekimden önce hatırlatayım mı?")
                 .font(.callout)
                 .foregroundStyle(.ybText)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: YBSpace.s2) {
-                Button("Hatırlat") { remind(change) }
+                Button("Hatırlat") { remind() }
                     .buttonStyle(.yb(.primary, size: .compact))
                 Button("Tamam") { hideInsight() }
                     .buttonStyle(.yb(.text, size: .compact))
@@ -174,10 +176,18 @@ struct RecurringView: View {
         }
     }
 
-    private func remind(_ change: PriceChange) {
-        let day = AppClock.calendar.date(byAdding: .day, value: -1, to: change.payment.nextDate) ?? change.payment.nextDate
-        hideInsight()
-        router.showToast("Hatırlatma kuruldu · \(Fmt.dayMonth(day))", systemImage: "bell.fill")
+    /// Hatırlatmayı sunucu gönderir: ödeme hatırlatmaları kapalıysa açılır.
+    private func remind() {
+        let store = store
+        let router = router
+        Task {
+            if !store.profile.notifyPayments {
+                guard await router.perform({ try await store.updateProfile(ProfileChange(notifyPayments: true)) }) else { return }
+            }
+            hideInsight()
+            let days = store.profile.paymentReminderDays
+            router.showToast(days > 0 ? "Ödemeden \(days) gün önce hatırlatırım" : "Ödeme günü hatırlatırım", systemImage: "bell.fill")
+        }
     }
 
     private func hideInsight() {
@@ -187,10 +197,8 @@ struct RecurringView: View {
     // MARK: Satır
 
     private func row(_ payment: RecurringPayment, paidTx: Transaction?) -> some View {
-        let increase = paidTx.flatMap { tx -> Decimal? in
-            guard let known = Self.previousPrices[TxRecurring.key(payment.title)], tx.amount > known.price else { return nil }
-            return tx.amount - known.price
-        }
+        let status = store.recurringStatus(payment.id)
+        let increase = paidTx != nil ? status?.priceChange?.difference : nil
         return YBRow(title: payment.title, titleColor: payment.isPaused ? .ybTextSecondary : .ybText) {
             YBCategoryBadge(category: payment.category)
         } subtitle: {
@@ -203,23 +211,24 @@ struct RecurringView: View {
         } trailing: {
             VStack(alignment: .trailing, spacing: 2) {
                 YBAmount(value: payment.amount)
-                if paidTx == nil && !payment.isPaused {
-                    dueBadge(payment.nextDate)
+                if paidTx == nil && !payment.isPaused, let status {
+                    dueBadge(status, date: payment.nextDate)
                 }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
+    /// Vade rozeti: ton ve kalan gün sunucudan (7 gün penceresi); pencere dışında tarih yazılır.
     @ViewBuilder
-    private func dueBadge(_ date: Date) -> some View {
-        let days = AppClock.daysBetween(AppClock.today, date)
-        switch days {
-        case ..<0: YBBadge(text: "Gecikti", systemImage: "exclamationmark.circle.fill", tone: .negative)
-        case 0: YBBadge(text: "Bugün", systemImage: "calendar", tone: .warning)
-        case 1: YBBadge(text: "Yarın", systemImage: "calendar", tone: .warning)
-        case 2...7: YBBadge(text: "\(days) gün", systemImage: "calendar", tone: .warning)
-        default: YBBadge(text: Fmt.dayMonth(date), systemImage: "calendar", tone: .neutral)
+    private func dueBadge(_ status: RecurringStatus, date: Date) -> some View {
+        switch status.dueTone {
+        case .negative:
+            YBBadge(text: DueRule.text(daysLeft: status.daysLeft), systemImage: DueRule.symbol(daysLeft: status.daysLeft), tone: .negative)
+        case .warning:
+            YBBadge(text: DueRule.text(daysLeft: status.daysLeft), systemImage: DueRule.symbol(daysLeft: status.daysLeft), tone: .warning)
+        case .neutral:
+            YBBadge(text: Fmt.dayMonth(date), systemImage: "calendar", tone: .neutral)
         }
     }
 
@@ -248,7 +257,7 @@ struct RecurringView: View {
     /// Tutarı her ay değişen faturalar (elektrik, doğalgaz, su).
     private func isVariable(_ payment: RecurringPayment) -> Bool {
         guard payment.category == .bills else { return false }
-        let key = TxRecurring.key(payment.title)
+        let key = TxText.key(payment.title)
         return key.hasPrefix("elektrik") || key.hasPrefix("doğalgaz") || key == "su" || key.hasPrefix("su ")
     }
 }

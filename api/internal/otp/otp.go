@@ -9,6 +9,9 @@
 // HMAC-SHA256 özeti tutulur. Özete amaç, hedef ve (telefonda) kodu isteyen
 // kullanıcı da girer; kod başka hedefte ya da başka hesapta geçmez. Başarılı
 // doğrulamada kod silinir.
+//
+// Test sunucusunda (APP_ENV=staging + OTP_TEST_CODE) kod rastgele değil
+// sabittir ve gönderilmez (Service.TestCode); kurallar aynıdır.
 package otp
 
 import (
@@ -57,8 +60,17 @@ type Service struct {
 	Store store.Codes
 	Rules Rules
 	Now   func() time.Time
-	key   []byte
+	// TestCode doluysa (6 rakam) her kod budur ve çağıran kodu göndermez (bkz.
+	// TestMode). Yalnızca test sunucusu içindir: main, APP_ENV=staging ve
+	// OTP_TEST_CODE varken verir; config production'da açılmayı reddeder.
+	// Diğer kurallar (bekleme, saatlik sınır, deneme hakkı, süre, tek
+	// kullanım, telefonda kullanıcı bağı) aynen geçerlidir.
+	TestCode string
+	key      []byte
 }
+
+// TestMode sabit test kodu açıksa true: e-posta ya da SMS gönderilmez.
+func (s *Service) TestMode() bool { return s != nil && s.TestCode != "" }
 
 // NewService sunucu sırrından kod anahtarını türetir (HMAC-SHA256(sır, etiket)):
 // JWT imza anahtarı kod özetinde doğrudan kullanılmaz.
@@ -123,9 +135,13 @@ func (s *Service) Issue(ctx context.Context, purpose, target string, userID *sto
 				return "", &LimitError{RetryAfter: sends[len(sends)-s.Rules.MaxPerWindow].Add(s.Rules.Window).Sub(now)}
 			}
 		}
-		code, err := newCode()
-		if err != nil {
-			return "", err
+		code := s.TestCode
+		if code == "" {
+			if code, err = newCode(); err != nil {
+				return "", err
+			}
+		} else if !validFormat(code) {
+			return "", errors.New("otp: test kodu 6 rakam olmalı")
 		}
 		c := store.VerificationCode{
 			Purpose: purpose, Target: target, UserID: userID,

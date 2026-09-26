@@ -1,5 +1,5 @@
 {
-  "about": "MockData'nın JSON dışa aktarımı (iOS modellerinin Codable biçimi). Tutarlar ondalık metin, tarihler İstanbul saatiyle ISO 8601. MockData'da her açılışta üretilen kimlikler sıraya göre sabitlenir: 0B… hareket, 0D… bütçe, 0E… tekrarlayan ödeme, 0F… bildirim. Üretmek için: cd ios && YB_WRITE_SPEC=1 swift test --filter MockData",
+  "about": "MockData'nın JSON dışa aktarımı (iOS modellerinin Codable biçimi). Tutarlar ondalık metin, tarihler İstanbul saatiyle ISO 8601. MockData'da her açılışta üretilen kimlikler sıraya göre sabitlenir: 0B… hareket, 0D… bütçe, 0E… tekrarlayan ödeme, 0F… bildirim. Sunucu örnek görünümü (spec/mock-view.json) bu veriden hesaplar. Üretmek için: cd ios && YB_WRITE_SPEC=1 swift test --filter MockData",
   "accounts": [
     {
       "balance": "17080.00",
@@ -298,6 +298,23 @@
       "tone": "done"
     }
   ],
+  "profile": {
+    "aiMessagesUsed": 7,
+    "amountsHidden": false,
+    "baseCurrency": "TRY",
+    "debtMonthlyBudget": "7500.00",
+    "debtStrategy": "avalanche",
+    "netWorthSnapshots": [
+
+    ],
+    "notifyBudget": true,
+    "notifyPayments": true,
+    "notifyWeekly": false,
+    "onboarded": true,
+    "paymentReminderDays": 3,
+    "timeZone": "Europe/Istanbul",
+    "userName": "Ayşe"
+  },
   "recurring": [
     {
       "accountID": "0A000000-0000-0000-0000-000000000005",

@@ -31,6 +31,10 @@
 		<key>UIColorName</key>
 		<string>bg</string>
 	</dict>
+	<key>YBAPIBaseURL</key>
+	<string>$(YB_API_BASE_URL)</string>
+	<key>YBAPIClientKey</key>
+	<string>$(YB_API_CLIENT_KEY)</string>
 	<key>YBGoogleClientID</key>
 	<string>167408008221-b7n8evnj3ar6d8vbg13kdvc80a4aegrm.apps.googleusercontent.com</string>
 </dict>

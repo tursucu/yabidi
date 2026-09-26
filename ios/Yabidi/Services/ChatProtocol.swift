@@ -9,8 +9,8 @@ nonisolated enum ChatProtocol {
 
 // MARK: - İstek
 
-/// `POST /v1/chat` gövdesi. `message`, `toolResults`, `events` alanlarından en az biri gerekir;
-/// model çağrılacaksa (mesaj ya da araç sonucu) `snapshot` zorunludur.
+/// `POST /v1/chat` gövdesi. `message`, `toolResults`, `events` alanlarından en az biri gerekir. Finans özetini sunucu
+/// kayıtlı veriden kurar; istemci rakam göndermez (docs/decisions/server-calculations.md).
 nonisolated struct ChatRequest: Codable, Sendable, Equatable {
     var v: Int
     var appVersion: String
@@ -19,14 +19,13 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
     var message: ChatMessageIn?
     var toolResults: [ChatToolResult]?
     var events: [ChatAppEvent]?
-    var snapshot: FinanceSnapshot?
     /// "en" ile başlarsa İngilizce, yoksa Türkçe.
     var locale: String
     /// İstemcinin çizebildiği araçlar; boşsa hepsi. `show_support_resources` her zaman açıktır.
     var tools: [String]
 
     init(conversationId: String? = nil, message: String? = nil, toolResults: [ChatToolResult]? = nil,
-         events: [ChatAppEvent]? = nil, snapshot: FinanceSnapshot? = nil, locale: String = "tr-TR",
+         events: [ChatAppEvent]? = nil, locale: String = "tr-TR",
          tools: [String] = ChatToolName.allCases.map(\.rawValue), appVersion: String = APIConfig.current.appVersion) {
         self.v = ChatProtocol.version
         self.appVersion = appVersion
@@ -34,7 +33,6 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
         self.message = message.map(ChatMessageIn.init(text:))
         self.toolResults = toolResults
         self.events = events
-        self.snapshot = snapshot
         self.locale = locale
         self.tools = tools
     }

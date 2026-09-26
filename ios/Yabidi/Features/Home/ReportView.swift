@@ -142,7 +142,7 @@ struct ReportView: View {
                     donut(report)
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(report.slices) { slice in
-                            legendRow(slice, total: report.categoryTotal)
+                            legendRow(slice)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,9 +182,8 @@ struct ReportView: View {
         return Text("\(report.categoryScope) \(spoken(report.categoryTotal)): \(parts).")
     }
 
-    private func legendRow(_ slice: HomeReportSlice, total: Decimal) -> some View {
-        let share = total > 0 ? (slice.amount / total).doubleValue : 0
-        return HStack(spacing: YBSpace.s2) {
+    private func legendRow(_ slice: HomeReportSlice) -> some View {
+        HStack(spacing: YBSpace.s2) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(slice.color)
                 .frame(width: 10, height: 10)
@@ -197,7 +196,7 @@ struct ReportView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .layoutPriority(1)
-            Text(verbatim: Fmt.percent(share * 100))
+            Text(verbatim: Fmt.percent(slice.share * 100))
                 .font(.footnote)
                 .monospacedDigit()
                 .foregroundStyle(.ybTextSecondary)
@@ -386,6 +385,14 @@ private enum HomeReportPeriod: String, CaseIterable, Identifiable {
         case .year: "Yıl"
         }
     }
+
+    var server: ReportPeriod {
+        switch self {
+        case .week: .week
+        case .month: .month
+        case .year: .year
+        }
+    }
 }
 
 private struct HomeReportBar: Identifiable {
@@ -403,6 +410,8 @@ private struct HomeReportSlice: Identifiable {
     let id: String
     let name: String
     let amount: Decimal
+    /// Toplamdaki payı (sunucu).
+    let share: Double
     let color: Color
 }
 
@@ -429,11 +438,14 @@ private struct HomeReportMerchant: Identifiable {
     var id: String { title }
 }
 
-/// Seçili döneme ait tüm rapor rakamları; hepsi store'dan hesaplanır.
+/// Seçili dönemin rapor rakamları: hepsi sunucunun hesapladığı `Report`'tan gelir; burada yalnızca etiket, renk ve
+/// eksen gibi gösterim işleri var.
 private struct HomeReportSnapshot {
     var title = ""
     var income: Decimal = 0
     var expense: Decimal = 0
+    var net: Decimal = 0
+    var savingsRate: Double?
     var barCaption = ""
     var bars: [HomeReportBar] = []
     var categoryCaption: String?
@@ -446,202 +458,76 @@ private struct HomeReportSnapshot {
     var xLabels: [Int: String] = [:]
     var merchants: [HomeReportMerchant] = []
 
-    var net: Decimal { income - expense }
-    var savingsRate: Double? { income > 0 ? (net / income).doubleValue : nil }
-
     init(store: AppStore, period: HomeReportPeriod) {
-        switch period {
-        case .week: buildWeek(store)
-        case .month: buildMonth(store)
-        case .year: buildYear(store)
-        }
-    }
-
-    /// Son 7 gün (bugün dahil); çizgi önceki 7 günle karşılaştırılır.
-    private mutating func buildWeek(_ store: AppStore) {
-        let calendar = AppClock.calendar
-        let today = AppClock.today
-        let start = calendar.date(byAdding: .day, value: -6, to: today) ?? today
-        let end = calendar.date(byAdding: .day, value: 1, to: today) ?? today
-        let previousStart = calendar.date(byAdding: .day, value: -7, to: start) ?? start
-        let inRange = store.transactions.filter { $0.date >= start && $0.date < end }
-        let days = (0..<7).map { calendar.date(byAdding: .day, value: $0, to: start) ?? start }
-
-        title = String(localized: "Haftalık rapor")
-        income = Self.total(inRange, .income)
-        expense = Self.total(inRange, .expense)
-
-        bars = days.enumerated().map { index, day in
-            let items = inRange.filter { calendar.isDate($0.date, inSameDayAs: day) }
-            return HomeReportBar(id: index, label: Fmt.weekdayShort(day), spokenLabel: Fmt.weekday(day),
-                             income: Self.total(items, .income).doubleValue,
-                             expense: Self.total(items, .expense).doubleValue,
-                             isCurrent: index == days.count - 1)
-        }
-        barCaption = String(localized: "7 gün")
-
-        let expenses = inRange.filter { $0.kind == .expense }
-        setCategories(Self.byCategory(expenses))
-        categoryCaption = String(localized: "7 gün")
-        categoryScope = String(localized: "Son 7 günün giderleri")
-
-        trendTitle = String(localized: "Birikimli harcama")
-        series = [
-            HomeReportSeries(id: "alt", name: String(localized: "Önceki 7 gün"),
-                         points: Self.cumulative(store.transactions, from: previousStart, days: 7), isMain: false),
-            HomeReportSeries(id: "main", name: String(localized: "Son 7 gün"),
-                         points: Self.cumulative(store.transactions, from: start, days: 7), isMain: true),
-        ]
-        xDomain = 1...7
-        xLabels = Dictionary(uniqueKeysWithValues: days.enumerated().map { ($0.offset + 1, Fmt.weekdayShort($0.element)) })
-        merchants = Self.merchants(expenses)
-    }
-
-    /// Bu ay; çubuklar son 6 ay, çizgi geçen ayla karşılaştırılır.
-    private mutating func buildMonth(_ store: AppStore) {
-        let calendar = AppClock.calendar
-        let month = store.currentMonth
-        let previous = AppClock.addMonths(-1, to: month)
-        let monthName = Fmt.monthName(month)
-
-        title = String(localized: "\(monthName) raporu")
-        income = store.monthIncome
-        expense = store.monthExpense
-
-        let history = Array(store.history.filter { $0.month < month }.suffix(5))
-        bars = history.enumerated().map { index, summary in
-            HomeReportBar(id: index, label: Fmt.monthShort(summary.month), spokenLabel: Fmt.monthName(summary.month),
-                      income: summary.income.doubleValue, expense: summary.expense.doubleValue, isCurrent: false)
-        }
-        bars.append(HomeReportBar(id: history.count, label: Fmt.monthShort(month), spokenLabel: monthName,
-                              income: income.doubleValue, expense: expense.doubleValue, isCurrent: true))
-        barCaption = String(localized: "\(bars.count) ay")
-
-        let expenses = store.transactions(in: month).filter { $0.kind == .expense }
-        setCategories(Self.byCategory(expenses))
-        categoryScope = String(localized: "\(monthName) giderleri")
-
-        let elapsedDays = calendar.component(.day, from: AppClock.today)
-        // Geçen ayın çizgisi yalnızca o ay harcama varsa çizilir (yeni kullanıcıda boş kalır).
-        let lastMonthValues = store.lastMonthCumulative
-        let lastMonth = lastMonthValues.contains { $0 > 0 }
-            ? lastMonthValues.enumerated().map { HomeReportPoint(x: $0.offset + 1, value: $0.element) }
-            : []
-        trendTitle = String(localized: "Birikimli harcama")
-        series = (lastMonth.isEmpty ? [] : [HomeReportSeries(id: "alt", name: Fmt.monthName(previous), points: lastMonth, isMain: false)])
-            + [HomeReportSeries(id: "main", name: monthName,
-                                points: Self.cumulative(store.transactions, from: month, days: elapsedDays), isMain: true)]
-        let daysInMonth = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
-        let lastDay = max(daysInMonth, lastMonth.count)
-        xDomain = 1...lastDay
-        xLabels = Dictionary([1, 10, 20, lastDay].map { ($0, String($0)) }, uniquingKeysWith: { first, _ in first })
-        merchants = Self.merchants(expenses)
-    }
-
-    /// Bu yıl: geçmiş aylar + bu ay; çizgi net değerin aylık seyri.
-    private mutating func buildYear(_ store: AppStore) {
-        let calendar = AppClock.calendar
-        let month = store.currentMonth
-        let year = calendar.component(.year, from: month)
-        let yearText = String(year)
-        let history = store.history.filter { calendar.component(.year, from: $0.month) == year && $0.month < month }
-
-        title = String(localized: "\(yearText) raporu")
-        income = history.reduce(Decimal(0)) { $0 + $1.income } + store.monthIncome
-        expense = history.reduce(Decimal(0)) { $0 + $1.expense } + store.monthExpense
-
-        bars = history.enumerated().map { index, summary in
-            HomeReportBar(id: index, label: Fmt.monthShort(summary.month), spokenLabel: Fmt.monthName(summary.month),
-                      income: summary.income.doubleValue, expense: summary.expense.doubleValue, isCurrent: false)
-        }
-        bars.append(HomeReportBar(id: history.count, label: Fmt.monthShort(month), spokenLabel: Fmt.monthName(month),
-                              income: store.monthIncome.doubleValue, expense: store.monthExpense.doubleValue, isCurrent: true))
-        barCaption = yearText
-
-        // Kategori kırılımı: gerçek veride yılın tüm giderleri; örnek veride yalnızca bilinen aylar (geçen ay + bu ay).
-        let previous = AppClock.addMonths(-1, to: month)
-        var amounts: [Category: Decimal]
-        if store.mode == .live {
-            let yearStart = AppClock.date(year, 1, 1)
-            amounts = Self.byCategory(store.transactions.filter { $0.kind == .expense && $0.date >= yearStart && $0.date < AppClock.addMonths(1, to: month) })
-            categoryCaption = yearText
-        } else {
-            amounts = Self.byCategory(store.transactions(in: month).filter { $0.kind == .expense })
-            if calendar.component(.year, from: previous) == year {
-                for (category, value) in store.lastMonthByCategory { amounts[category, default: 0] += value }
-                categoryCaption = Fmt.monthShort(previous) + "–" + Fmt.monthShort(month)
-            } else {
-                categoryCaption = Fmt.monthShort(month)
+        let report = store.report(period.server)
+        income = report.income
+        expense = report.expense
+        net = report.net
+        savingsRate = report.savingsRate
+        categoryTotal = report.categoryTotal
+        slices = report.categories.map { slice in
+            if let category = slice.category {
+                return HomeReportSlice(id: category.rawValue, name: category.title, amount: slice.amount, share: slice.share,
+                                       color: category.tint?.fg ?? .ybPositive)
             }
+            return HomeReportSlice(id: "rest", name: String(localized: "Diğer"), amount: slice.amount, share: slice.share,
+                                   color: .ybChartNeutral)
         }
-        setCategories(amounts)
-        categoryScope = String(localized: "\(categoryCaption ?? yearText) giderleri")
-
-        var points = history.enumerated().map { HomeReportPoint(x: $0.offset + 1, value: $0.element.netWorth) }
-        points.append(HomeReportPoint(x: points.count + 1, value: store.netWorth))
-        trendTitle = String(localized: "Net değer")
-        series = [HomeReportSeries(id: "main", name: String(localized: "Net değer"), points: points, isMain: true)]
-        xDomain = 1...max(2, points.count)
-        let months = history.map(\.month) + [month]
-        xLabels = Dictionary(uniqueKeysWithValues: months.enumerated().map { ($0.offset + 1, Fmt.monthShort($0.element)) })
-
-        let yearExpenses = store.transactions.filter { $0.kind == .expense && calendar.component(.year, from: $0.date) == year }
-        merchants = Self.merchants(yearExpenses)
-    }
-
-    /// İlk 4 kategori + "Diğer" (Diğer kategorisi de burada toplanır).
-    private mutating func setCategories(_ amounts: [Category: Decimal]) {
-        let total = amounts.values.reduce(Decimal(0), +)
-        let ranked = amounts
-            .filter { $0.key != .other && $0.value > 0 }
-            .sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
-        let top = ranked.prefix(4)
-        var result = top.map { entry in
-            HomeReportSlice(id: entry.key.rawValue, name: entry.key.title, amount: entry.value,
-                        color: entry.key.tint?.fg ?? .ybPositive)
+        merchants = report.merchants.map {
+            HomeReportMerchant(title: $0.title, category: $0.category, count: $0.count, total: $0.total, latestID: $0.latestTransactionID)
         }
-        let rest = total - top.reduce(Decimal(0)) { $0 + $1.value }
-        if rest > 0 {
-            result.append(HomeReportSlice(id: "rest", name: String(localized: "Diğer"), amount: rest, color: .ybChartNeutral))
+        xDomain = 1...max(2, report.xMax)
+
+        let month = store.currentMonth
+        let monthName = Fmt.monthName(month)
+        let yearText = String(AppClock.calendar.component(.year, from: month))
+        let isWeek = period == .week
+        bars = report.bars.enumerated().map { index, bar in
+            HomeReportBar(id: index,
+                          label: isWeek ? Fmt.weekdayShort(bar.key) : Fmt.monthShort(bar.key),
+                          spokenLabel: isWeek ? Fmt.weekday(bar.key) : Fmt.monthName(bar.key),
+                          income: bar.income.doubleValue, expense: bar.expense.doubleValue, isCurrent: bar.isCurrent)
         }
-        slices = result
-        categoryTotal = total
-    }
+        // Karşılaştırma çizgisi önce çizilir, ana çizgi üstte kalır.
+        let ordered = report.series.filter { $0.id != "main" } + report.series.filter { $0.id == "main" }
+        let main = report.series.first { $0.id == "main" }
 
-    private static func total(_ items: [Transaction], _ kind: TransactionKind) -> Decimal {
-        items.filter { $0.kind == kind }.reduce(Decimal(0)) { $0 + $1.amount }
-    }
-
-    private static func byCategory(_ expenses: [Transaction]) -> [Category: Decimal] {
-        expenses.reduce(into: [Category: Decimal]()) { $0[$1.category, default: 0] += $1.amount }
-    }
-
-    /// Günlük birikimli gider (x = 1…days).
-    private static func cumulative(_ all: [Transaction], from start: Date, days: Int) -> [HomeReportPoint] {
-        let calendar = AppClock.calendar
-        var running = Decimal(0)
-        return (0..<max(days, 0)).map { offset in
-            let day = calendar.date(byAdding: .day, value: offset, to: start) ?? start
-            running += all
-                .filter { $0.kind == .expense && calendar.isDate($0.date, inSameDayAs: day) }
-                .reduce(Decimal(0)) { $0 + $1.amount }
-            return HomeReportPoint(x: offset + 1, value: running)
+        switch period {
+        case .week:
+            title = String(localized: "Haftalık rapor")
+            barCaption = String(localized: "7 gün")
+            categoryCaption = String(localized: "7 gün")
+            categoryScope = String(localized: "Son 7 günün giderleri")
+            trendTitle = String(localized: "Birikimli harcama")
+            series = ordered.map { series(from: $0, name: $0.id == "main" ? String(localized: "Son 7 gün") : String(localized: "Önceki 7 gün")) }
+            xLabels = Dictionary((main?.points ?? []).compactMap { point in point.key.map { (point.x, Fmt.weekdayShort($0)) } },
+                                 uniquingKeysWith: { first, _ in first })
+        case .month:
+            title = String(localized: "\(monthName) raporu")
+            barCaption = String(localized: "\(bars.count) ay")
+            categoryCaption = nil
+            categoryScope = String(localized: "\(monthName) giderleri")
+            trendTitle = String(localized: "Birikimli harcama")
+            let previous = Fmt.monthName(AppClock.addMonths(-1, to: month))
+            series = ordered.map { series(from: $0, name: $0.id == "main" ? monthName : previous) }
+            let lastDay = xDomain.upperBound
+            xLabels = Dictionary([1, 10, 20, lastDay].map { ($0, String($0)) }, uniquingKeysWith: { first, _ in first })
+        case .year:
+            title = String(localized: "\(yearText) raporu")
+            barCaption = yearText
+            categoryCaption = yearText
+            categoryScope = String(localized: "\(yearText) giderleri")
+            trendTitle = String(localized: "Net değer")
+            series = ordered.map { series(from: $0, name: String(localized: "Net değer")) }
+            xLabels = Dictionary((main?.points ?? []).compactMap { point in point.key.map { (point.x, Fmt.monthShort($0)) } },
+                                 uniquingKeysWith: { first, _ in first })
         }
     }
 
-    /// Başlığa göre gruplanmış ilk 3 yer (toplam tutara göre).
-    private static func merchants(_ expenses: [Transaction]) -> [HomeReportMerchant] {
-        let grouped = Dictionary(grouping: expenses, by: \.title)
-        let merchants: [HomeReportMerchant] = grouped.compactMap { title, items in
-            guard let latest = items.max(by: { $0.date < $1.date }) else { return nil }
-            return HomeReportMerchant(title: title, category: latest.category, count: items.count,
-                                  total: items.reduce(Decimal(0)) { $0 + $1.amount }, latestID: latest.id)
-        }
-        return Array(merchants
-            .sorted { $0.total == $1.total ? $0.title < $1.title : $0.total > $1.total }
-            .prefix(3))
+    private func series(from series: ReportSeries, name: String) -> HomeReportSeries {
+        HomeReportSeries(id: series.id, name: name, points: series.points.map { HomeReportPoint(x: $0.x, value: $0.value) },
+                         isMain: series.id == "main")
     }
-
 }
 
 /// Eksen ölçeği: 0 ve iki "yuvarlak" adım ("25 bin ₺", "50 bin ₺").

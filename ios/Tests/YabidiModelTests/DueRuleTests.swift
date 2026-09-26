@@ -2,7 +2,8 @@ import Foundation
 import Testing
 @testable import YabidiModel
 
-/// spec/due-badges.json
+/// spec/due-badges.json. Kalan gün ve rozet tonu (pencereler) sunucudadır (`dueDaysLeft`, `dueTone`); telefon rozetin
+/// metnini ve sembolünü seçer (`DueRule`). Örnek görünümün tarihleri fikstürün `mock` satırlarına uymalı.
 struct DueBadgeFixture: Decodable, Sendable {
     struct Windows: Decodable, Sendable {
         let debt: Int
@@ -39,38 +40,37 @@ struct DueBadgeFixture: Decodable, Sendable {
 
 @Suite("spec/due-badges.json")
 struct DueRuleTests {
-    @Test("Pencereler")
-    func windows() throws {
-        let windows = try Spec.dueBadges().windows
-        #expect(DueRule.debtWindow == windows.debt)
-        #expect(DueRule.soonWindow == windows.soon)
-    }
-
-    @Test("DueRule tone, text, symbol", arguments: try Spec.dueBadges().cases)
+    @Test("DueRule metin ve sembol", arguments: try Spec.dueBadges().cases)
     func rule(_ c: DueBadgeFixture.Case) throws {
-        #expect(DueRule.tone(daysLeft: c.daysLeft, window: c.window) == (try #require(DueTone(rawValue: c.tone))))
         #expect(DueRule.text(daysLeft: c.daysLeft) == c.text)
         #expect(DueRule.symbol(daysLeft: c.daysLeft) == c.symbol)
+        #expect(DueTone(rawValue: c.tone) != nil, "\(c.tone) sunucunun ton adı değil")
     }
 
-    @Test("MockData tarihleri")
-    func mockDates() throws {
+    @Test("Örnek görünümün kalan günleri ve tonları")
+    func mockView() throws {
         let fixture = try Spec.dueBadges()
+        let store = AppStore(mode: .demo)
         #expect(AppClock.today == (try isoDate(fixture.mock.today)))
-        let accounts = MockData.accounts
-        let recurring = MockData.recurring
         for row in fixture.mock.rows {
-            let actual: Date? = switch row.kind {
-            case "account": accounts.first { $0.name == row.name }?.nextPaymentDate
-            case "recurring": recurring.first { $0.title == row.name }?.nextDate
-            default: nil
+            let expectedTone = try #require(DueTone(rawValue: row.tone))
+            switch row.kind {
+            case "account":
+                let account = try #require(store.accounts.first { $0.name == row.name }, "\(row.name) yok")
+                #expect(account.nextPaymentDate == (try isoDate(row.date)), "\(row.name) tarih")
+                let status = try #require(store.debtStatus(account.id), "\(row.name) borç durumu yok")
+                #expect(status.dueDaysLeft == row.daysLeft, "\(row.name) kalan gün")
+                #expect(status.dueTone == expectedTone, "\(row.name) ton")
+                #expect(store.accountStat(account.id)?.dueTone == expectedTone, "\(row.name) hesap satırı tonu")
+            case "recurring":
+                let payment = try #require(store.recurring.first { $0.title == row.name }, "\(row.name) yok")
+                #expect(payment.nextDate == (try isoDate(row.date)), "\(row.name) tarih")
+                let status = try #require(store.recurringStatus(payment.id), "\(row.name) durum yok")
+                #expect(status.daysLeft == row.daysLeft, "\(row.name) kalan gün")
+                #expect(status.dueTone == expectedTone, "\(row.name) ton")
+            default:
+                Issue.record("bilinmeyen tür: \(row.kind)")
             }
-            let date = try #require(actual, "\(row.name) MockData'da yok")
-            #expect(date == (try isoDate(row.date)), "\(row.name) tarih")
-            let days = DueRule.daysLeft(until: date)
-            #expect(days == row.daysLeft, "\(row.name) kalan gün")
-            let window = row.window == "debt" ? fixture.windows.debt : fixture.windows.soon
-            #expect(DueRule.tone(daysLeft: days, window: window) == (try #require(DueTone(rawValue: row.tone))), "\(row.name) ton")
         }
     }
 }

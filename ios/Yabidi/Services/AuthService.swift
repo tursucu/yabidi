@@ -105,7 +105,11 @@ final class AuthService {
         return beginSession(response).user
     }
 
-    // MARK: - Telefon doğrulaması (zorunlu)
+    // MARK: - Telefon doğrulaması
+
+    /// v1'de telefon isteğe bağlı (kurucu, 26 Eylül): ekran girişte açılmaz, yalnızca sunucu PHONE_VERIFICATION_REQUIRED
+    /// döndürürse açılır (`markPhoneVerificationRequired`).
+    static let phoneRequiredUpfront = false
 
     /// `me` ile telefonun doğrulanıp doğrulanmadığını öğrenir (girişten sonra ve açılışta). Sunucuya ulaşılamazsa durum
     /// değişmez; sunucu zorunluluğu kendisi uyguladığı için finans yüklemesi PHONE_VERIFICATION_REQUIRED ile yine
@@ -116,7 +120,9 @@ final class AuthService {
         let epoch = sessionEpoch
         do {
             let profile = try await APIClient(auth: self, transport: transport).me()
-            if epoch == sessionEpoch { phoneStatus = profile.phoneVerified ? .verified : .required }
+            if epoch == sessionEpoch {
+                phoneStatus = profile.phoneVerified || !Self.phoneRequiredUpfront ? .verified : .required
+            }
         } catch {
             Self.log.notice("telefon durumu okunamadı: \(String(describing: error), privacy: .public)")
         }

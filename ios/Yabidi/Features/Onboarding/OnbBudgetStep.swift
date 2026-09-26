@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// `YbOnbBudget`: önerilen aylık bütçe (mağazadaki kategori bütçelerinin toplamı), düzenlenebilir tutar,
-/// hazır seçenek çipleri ve gelire oranı.
+/// `YbOnbBudget`: önerilen aylık bütçe (sunucunun `budgetStart` önerisi), düzenlenebilir tutar, hazır seçenek
+/// çipleri ve bu ayın geliri.
 struct OnbBudgetStep: View {
     @Binding var amount: Int
+    /// Bütçe sunucuda kuruluyor (düğmede bekleme göstergesi).
+    var busy = false
     var onContinue: () -> Void
 
     @Environment(AppStore.self) private var store
@@ -40,8 +42,11 @@ struct OnbBudgetStep: View {
             }
             .ybCard()
         } dock: {
-            Button("Devam et", action: submit)
-                .buttonStyle(.yb(.primary, size: .block))
+            Button(action: submit) {
+                Text("Devam et").ybBusy(busy)
+            }
+            .buttonStyle(.yb(.primary, size: .block))
+            .disabled(busy)
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -50,15 +55,21 @@ struct OnbBudgetStep: View {
             }
         }
         .onAppear { text = display(amount) }
+        // Yazarken metin yeniden yazılmaz: araya binlik noktası girerken gelen tuş kaybolmasın (hızlı yazış). Alan
+        // odaktayken yalnızca rakamlar durur; biçim ("30.000") odak kalkınca uygulanır.
         .onChange(of: text) { _, new in
             let digits = String(new.filter { $0 >= "0" && $0 <= "9" }.prefix(9))
             let value = Int(digits) ?? 0
             if value != amount { amount = value }
-            let formatted = display(value)
-            if formatted != new { text = formatted }
             if value > 0 { showError = false }
+            let shown = focused ? digits : display(value)
+            if shown != new { text = shown }
+        }
+        .onChange(of: focused) { _, isFocused in
+            text = isFocused ? (amount > 0 ? String(amount) : "") : display(amount)
         }
         .onChange(of: amount) { _, new in
+            guard !focused else { return }
             let formatted = display(new)
             if formatted != text { text = formatted }
         }
@@ -130,38 +141,31 @@ struct OnbBudgetStep: View {
         .accessibilityLabel("Para birimi, Türk lirası")
     }
 
-    /// "Gelirinin %88’i · aylık gelir 42.500 ₺"
+    /// "Aylık gelir 42.500 ₺" (sunucunun bu ayki geliri).
     private var approx: Text {
         let income = store.monthIncome
-        let incomeText = Fmt.money(income, decimals: false)
         guard income > 0 else { return Text("Aylık gelir henüz yok") }
-        guard amount > 0 else { return Text("Aylık gelir \(incomeText)") }
-        let pct = (Decimal(amount) / income * 100).doubleValue
-        let share = Fmt.percent(pct) + acctPossessiveSuffix(Int(pct.rounded()))
-        return Text("Gelirinin \(share) · aylık gelir \(incomeText)")
+        return Text("Aylık gelir \(Fmt.money(income, decimals: false))")
     }
 
     // MARK: Öneri
 
-    /// "Son 3 ayda ortalama 35.200 ₺ harcamışsın…" (geçmiş aylardan hesaplanır).
+    /// "Son 3 ayda ortalama 35.200 ₺ harcamışsın…": ortalama ve ay sayısı sunucudan (`budgetStart`); geçmiş yoksa
+    /// ortalama gelmez.
     private var message: Text {
-        let recent = store.history.suffix(3)
-        guard !recent.isEmpty else {
+        let start = store.budgetStart
+        guard let average = start.averageExpense, start.averageMonths > 0 else {
             return store.budgets.isEmpty
                 ? Text("Ayda ne kadar harcamayı planladığını yaz. İstediğin zaman değiştirebilirsin.")
                 : Text("Kategori bütçelerinin toplamıyla başlayabilir, sonra değiştirebilirsin.")
         }
-        let average = (recent.reduce(Decimal(0)) { $0 + $1.expense } / Decimal(recent.count) / 100).rounded(0) * 100
-        return Text("Son \(recent.count) ayda ortalama \(Fmt.money(average, decimals: false)) harcamışsın. Buna göre bir başlangıç seçebilirsin.")
+        return Text("Son \(start.averageMonths) ayda ortalama \(Fmt.money(average, decimals: false)) harcamışsın. Buna göre bir başlangıç seçebilirsin.")
     }
 
-    /// Öneri (kategori bütçeleri toplamı) ve altındaki iki yuvarlak tutar: 30.000 · 35.000 · 37.500.
+    /// Hazır seçenekler sunucudan: önerinin (kategori bütçeleri toplamı) altındaki iki yuvarlak tutar ve öneri,
+    /// ör. 30.000 · 35.000 · 37.500.
     private var options: [Int] {
-        let suggested = NSDecimalNumber(decimal: store.budgetLimitTotal.rounded(0)).intValue
-        guard suggested > 0 else { return [] }
-        let step = 5_000
-        let below = ((suggested - 1) / step) * step
-        return Array(Set([below - step, below, suggested].filter { $0 > 0 })).sorted()
+        store.budgetStart.presets.map { NSDecimalNumber(decimal: $0.value).intValue }.filter { $0 > 0 }
     }
 
     private func display(_ value: Int) -> String {

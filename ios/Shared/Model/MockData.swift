@@ -1,7 +1,8 @@
 import Foundation
 
-/// Tasarımdaki rakamlarla birebir tutarlı örnek veri (26 Eylül 2026 Cumartesi).
-/// Net değer 23.397,70 ₺ = varlıklar 76.320,00 ₺ − borçlar 52.922,30 ₺.
+/// Tasarımdaki rakamlarla birebir tutarlı örnek veri (26 Eylül 2026 Cumartesi): spec/mock-data.json'un kaynağı.
+/// Uygulama bu kayıtları çalışırken kullanmaz: örnek veri modu, sunucunun bu veriden hesapladığı görünümü
+/// (spec/mock-view.json) okur. Net değer 23.397,70 ₺ = varlıklar 76.320,00 ₺ − borçlar 52.922,30 ₺.
 /// Eylül: gelir 42.500,00 ₺, gider 31.860,40 ₺, bütçe 37.500 ₺.
 enum MockData {
     // MARK: Sabit kimlikler
@@ -23,6 +24,17 @@ enum MockData {
     }
 
     static let userName = "Ayşe"
+
+    /// Profil: borç planı 7.500 ₺/ay çığ, bu ay 7 asistan mesajı.
+    static var profile: FinanceProfile {
+        var profile = FinanceProfile()
+        profile.userName = userName
+        profile.onboarded = true
+        profile.debtStrategy = .avalanche
+        profile.debtMonthlyBudget = 7_500
+        profile.aiMessagesUsed = 7
+        return profile
+    }
 
     // MARK: Hesaplar
 
@@ -180,6 +192,8 @@ enum MockData {
 
     // MARK: Geçmiş aylar (rapor ve net değer grafiği)
 
+    /// Nisan–Ağustos özetleri. Örnek veride Eylül'den önce hareket yok; sunucu örnek görünümü üretirken bu seriyi ve
+    /// Ağustos'un kategori harcamalarıyla günlük birikimli harcamasını sabit değer olarak kullanır (api/internal/calc).
     static var history: [MonthSummary] {
         [
             MonthSummary(month: AppClock.date(2026, 4, 1), income: 40_000, expense: 34_600, netWorth: 15_200),
@@ -188,22 +202,6 @@ enum MockData {
             MonthSummary(month: AppClock.date(2026, 7, 1), income: 42_500, expense: 36_100, netWorth: 20_400),
             MonthSummary(month: AppClock.date(2026, 8, 1), income: 42_500, expense: 34_200, netWorth: 22_160),
         ]
-    }
-
-    /// Ağustos kategori harcamaları (karşılaştırma içgörüleri için).
-    static var lastMonthByCategory: [Category: Decimal] {
-        [.market: 4_784, .food: 3_320, .bills: 3_050, .shopping: 3_600, .entertainment: 1_380, .transport: 1_610,
-         .health: 900, .home: 12_500, .other: 3_056]
-    }
-
-    /// Ağustos'ta günlük birikimli harcama (rapor çizgisi; 31 gün).
-    static var lastMonthCumulative: [Decimal] {
-        let total: Double = 34_200
-        return (1...31).map { day in
-            let base = total * pow(Double(day) / 31.0, 0.9)
-            let rent: Double = day >= 5 ? 0 : 0
-            return Decimal(base + rent).rounded(0)
-        }
     }
 
     // MARK: Yardımcı

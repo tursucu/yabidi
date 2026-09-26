@@ -1,0 +1,3511 @@
+{
+  "about": "Örnek veri modunun görünümü: uygulamanın financeView sorgusunun yanıtı (spec/mock-data.json, 26 Eylül 2026, Europe/Istanbul) ve örnek sayfaların önizlemeleri. Telefon bu değerleri yalnızca gösterir.",
+  "financeView": {
+    "accountGroups": [
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000001",
+          "0A000000-0000-0000-0000-000000000002"
+        ],
+        "isLiability": false,
+        "kind": "bank",
+        "kinds": [
+          "bank"
+        ],
+        "total": "42480.00"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000003"
+        ],
+        "isLiability": false,
+        "kind": "cash",
+        "kinds": [
+          "cash"
+        ],
+        "total": "1240.00"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000004"
+        ],
+        "isLiability": false,
+        "kind": "investment",
+        "kinds": [
+          "investment"
+        ],
+        "total": "32600.00"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000006",
+          "0A000000-0000-0000-0000-000000000007"
+        ],
+        "isLiability": true,
+        "kind": "creditCard",
+        "kinds": [
+          "creditCard",
+          "loan"
+        ],
+        "total": "50122.30"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000008"
+        ],
+        "isLiability": true,
+        "kind": "person",
+        "kinds": [
+          "person"
+        ],
+        "total": "2800.00"
+      }
+    ],
+    "accountStats": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "assetShare": 0.22379454926624737,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "42500.00",
+        "monthOut": "18236.20",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000002",
+        "assetShare": 0.3328092243186583,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "2000.00",
+        "monthOut": "0.00",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "assetShare": 0.016247379454926627,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "0.00",
+        "monthOut": "3610.80",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000004",
+        "assetShare": 0.42714884696016764,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": "764.06",
+        "monthIn": "0.00",
+        "monthOut": "0.00",
+        "monthStartValue": "31835.94"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "assetShare": null,
+        "dueDaysLeft": 16,
+        "dueTone": "warning",
+        "monthChange": null,
+        "monthIn": "3000.00",
+        "monthOut": "10912.38",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "assetShare": null,
+        "dueDaysLeft": 40,
+        "dueTone": "neutral",
+        "monthChange": null,
+        "monthIn": "0.00",
+        "monthOut": "4101.02",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000007",
+        "assetShare": null,
+        "dueDaysLeft": 5,
+        "dueTone": "warning",
+        "monthChange": null,
+        "monthIn": "0.00",
+        "monthOut": "0.00",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000008",
+        "assetShare": null,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "0.00",
+        "monthOut": "0.00",
+        "monthStartValue": null
+      }
+    ],
+    "accounts": [
+      {
+        "balance": "17080.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000001",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Ziraat",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "bank",
+        "lastFour": "5530",
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Maaş hesabı",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": null,
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "25400.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000002",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Enpara",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "bank",
+        "lastFour": "2210",
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Birikim hesabı",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": null,
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "1240.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000003",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Nakit",
+        "isArchived": false,
+        "isManual": true,
+        "kind": "cash",
+        "lastFour": null,
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Cüzdan",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": "Elle güncelleniyor",
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "32600.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000004",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Aracı kurum",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "investment",
+        "lastFour": null,
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": 2.4,
+        "monthlyInterestPercent": null,
+        "name": "Yatırım hesabı",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": "Fon ve hisse",
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "8742.30",
+        "cardLimit": "40000.00",
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000005",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Garanti BBVA",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "creditCard",
+        "lastFour": "4821",
+        "minimumPayment": "1748.46",
+        "minimumPaymentPercent": "20.00",
+        "monthChangePercent": null,
+        "monthlyInterestPercent": "4.25",
+        "name": "Garanti Bonus",
+        "nextPaymentAmount": "2190.00",
+        "nextPaymentDate": "2026-10-12T09:00:00Z",
+        "note": null,
+        "originalBalance": "12000.00",
+        "statementDay": 30
+      },
+      {
+        "balance": "3180.00",
+        "cardLimit": "25000.00",
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000006",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Yapı Kredi",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "creditCard",
+        "lastFour": "7719",
+        "minimumPayment": "636.00",
+        "minimumPaymentPercent": "20.00",
+        "monthChangePercent": null,
+        "monthlyInterestPercent": "4.25",
+        "name": "Yapı Kredi World",
+        "nextPaymentAmount": "3180.00",
+        "nextPaymentDate": "2026-11-05T09:00:00Z",
+        "note": null,
+        "originalBalance": "4500.00",
+        "statementDay": 25
+      },
+      {
+        "balance": "38200.00",
+        "cardLimit": null,
+        "connectionBroken": true,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000007",
+        "installmentsPaid": 18,
+        "installmentsTotal": 36,
+        "institution": "Akbank",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "loan",
+        "lastFour": null,
+        "minimumPayment": "2130.00",
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": "3.19",
+        "name": "İhtiyaç kredisi",
+        "nextPaymentAmount": "2130.00",
+        "nextPaymentDate": "2026-10-01T09:00:00Z",
+        "note": null,
+        "originalBalance": "45000.00",
+        "statementDay": null
+      },
+      {
+        "balance": "2800.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "TRY",
+        "id": "0A000000-0000-0000-0000-000000000008",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Kişisel",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "person",
+        "lastFour": null,
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Ablam",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": "Faizsiz · tarih yok",
+        "originalBalance": "3000.00",
+        "statementDay": null
+      }
+    ],
+    "budgetStart": {
+      "averageExpense": "35200.00",
+      "averageMonths": 3,
+      "presets": [
+        "30000.00",
+        "35000.00",
+        "37500.00"
+      ],
+      "suggestedTotal": "37500.00"
+    },
+    "budgets": [
+      {
+        "category": "home",
+        "id": "0D000000-0000-0000-0000-000000000001",
+        "isFixed": true,
+        "limit": "12500.00"
+      },
+      {
+        "category": "market",
+        "id": "0D000000-0000-0000-0000-000000000002",
+        "isFixed": false,
+        "limit": "6000.00"
+      },
+      {
+        "category": "bills",
+        "id": "0D000000-0000-0000-0000-000000000003",
+        "isFixed": false,
+        "limit": "4000.00"
+      },
+      {
+        "category": "shopping",
+        "id": "0D000000-0000-0000-0000-000000000004",
+        "isFixed": false,
+        "limit": "4000.00"
+      },
+      {
+        "category": "food",
+        "id": "0D000000-0000-0000-0000-000000000005",
+        "isFixed": false,
+        "limit": "3000.00"
+      },
+      {
+        "category": "other",
+        "id": "0D000000-0000-0000-0000-000000000006",
+        "isFixed": false,
+        "limit": "3000.00"
+      },
+      {
+        "category": "entertainment",
+        "id": "0D000000-0000-0000-0000-000000000007",
+        "isFixed": false,
+        "limit": "1500.00"
+      },
+      {
+        "category": "transport",
+        "id": "0D000000-0000-0000-0000-000000000008",
+        "isFixed": false,
+        "limit": "2000.00"
+      },
+      {
+        "category": "health",
+        "id": "0D000000-0000-0000-0000-000000000009",
+        "isFixed": false,
+        "limit": "1500.00"
+      }
+    ],
+    "currentMonth": "2026-09",
+    "dashboard": {
+      "budget": {
+        "daysLeft": 4,
+        "limitTotal": "37500.00",
+        "lines": [
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000001",
+            "category": "home",
+            "isFixed": true,
+            "limit": "12500.00",
+            "progress": 1,
+            "remaining": "0.00",
+            "spent": "12500.00",
+            "state": "done",
+            "suggestedLimit": null,
+            "usedPercent": 100
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000002",
+            "category": "market",
+            "isFixed": false,
+            "limit": "6000.00",
+            "progress": 0.7016666666666665,
+            "remaining": "1790.00",
+            "spent": "4210.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 70
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000003",
+            "category": "bills",
+            "isFixed": false,
+            "limit": "4000.00",
+            "progress": 0.78,
+            "remaining": "880.00",
+            "spent": "3120.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 78
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000004",
+            "category": "shopping",
+            "isFixed": false,
+            "limit": "4000.00",
+            "progress": 0.76,
+            "remaining": "960.00",
+            "spent": "3040.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 76
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000005",
+            "category": "food",
+            "isFixed": false,
+            "limit": "3000.00",
+            "progress": 0.82,
+            "remaining": "540.00",
+            "spent": "2460.00",
+            "state": "warning",
+            "suggestedLimit": null,
+            "usedPercent": 82
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000006",
+            "category": "other",
+            "isFixed": false,
+            "limit": "3000.00",
+            "progress": 0.7433333333333334,
+            "remaining": "770.00",
+            "spent": "2230.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 74
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000007",
+            "category": "entertainment",
+            "isFixed": false,
+            "limit": "1500.00",
+            "progress": 1.1466666666666665,
+            "remaining": "-220.00",
+            "spent": "1720.00",
+            "state": "over",
+            "suggestedLimit": "1750.00",
+            "usedPercent": 115
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000008",
+            "category": "transport",
+            "isFixed": false,
+            "limit": "2000.00",
+            "progress": 0.725,
+            "remaining": "550.00",
+            "spent": "1450.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 73
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000009",
+            "category": "health",
+            "isFixed": false,
+            "limit": "1500.00",
+            "progress": 0.7535999999999999,
+            "remaining": "369.60",
+            "spent": "1130.40",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 75
+          }
+        ],
+        "month": "2026-09",
+        "progress": 0.8496106666666667,
+        "remaining": "5639.60",
+        "spentTotal": "31860.40",
+        "state": "warning",
+        "suggestion": {
+          "average": "3240.00",
+          "category": "food",
+          "limit": "3000.00",
+          "months": 3,
+          "suggestedLimit": "3500.00"
+        },
+        "topAlert": {
+          "over": {
+            "budgetID": "0D000000-0000-0000-0000-000000000007",
+            "category": "entertainment",
+            "isFixed": false,
+            "limit": "1500.00",
+            "progress": 1.1466666666666665,
+            "remaining": "-220.00",
+            "spent": "1720.00",
+            "state": "over",
+            "suggestedLimit": "1750.00",
+            "usedPercent": 115
+          },
+          "warning": {
+            "budgetID": "0D000000-0000-0000-0000-000000000005",
+            "category": "food",
+            "isFixed": false,
+            "limit": "3000.00",
+            "progress": 0.82,
+            "remaining": "540.00",
+            "spent": "2460.00",
+            "state": "warning",
+            "suggestedLimit": null,
+            "usedPercent": 82
+          }
+        }
+      },
+      "month": {
+        "expense": "31860.40",
+        "expenseChange": -0.06840935672514621,
+        "income": "42500.00",
+        "month": "2026-09",
+        "net": "10639.60",
+        "netWorth": "23397.70",
+        "savingsRate": 0.25034352941176474
+      },
+      "netWorth": {
+        "assets": "76320.00",
+        "changeThisMonth": "1237.70",
+        "liabilities": "52922.30",
+        "value": "23397.70"
+      },
+      "todayTotal": "-1732.40",
+      "todayTransactionIDs": [
+        "0B000000-0000-0000-0000-000000000001",
+        "0B000000-0000-0000-0000-000000000002",
+        "0B000000-0000-0000-0000-000000000003",
+        "0B000000-0000-0000-0000-000000000004",
+        "0B000000-0000-0000-0000-000000000005"
+      ],
+      "unreadNotificationCount": 3,
+      "upcomingPayments": [
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000007",
+          "amount": "2130.00",
+          "date": "2026-10-01T09:00:00Z",
+          "daysLeft": 5,
+          "institution": "Akbank",
+          "isSoon": true,
+          "kind": "loan",
+          "title": "İhtiyaç kredisi"
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "amount": "2190.00",
+          "date": "2026-10-12T09:00:00Z",
+          "daysLeft": 16,
+          "institution": "Garanti BBVA",
+          "isSoon": false,
+          "kind": "creditCard",
+          "title": "Garanti Bonus"
+        }
+      ]
+    },
+    "dayTotals": [
+      {
+        "count": 5,
+        "day": "2026-09-26",
+        "total": "-1732.40"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-25",
+        "total": "41264.00"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-24",
+        "total": "-2115.63"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-23",
+        "total": "-226.50"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-22",
+        "total": "-400.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-21",
+        "total": "-773.37"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-20",
+        "total": "-1240.00"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-19",
+        "total": "-586.20"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-18",
+        "total": "-843.90"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-17",
+        "total": "-210.00"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-16",
+        "total": "-417.80"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-15",
+        "total": "-449.90"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-14",
+        "total": "-600.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-13",
+        "total": "-1850.00"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-12",
+        "total": "-1042.29"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-11",
+        "total": "-140.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-10",
+        "total": "-1340.00"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-09",
+        "total": "-1189.99"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-07",
+        "total": "-1051.02"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-06",
+        "total": "-570.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-05",
+        "total": "-12500.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-04",
+        "total": "-750.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-03",
+        "total": "-500.00"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-02",
+        "total": "-95.40"
+      }
+    ],
+    "daysLeftInMonth": 4,
+    "debts": {
+      "avalanche": {
+        "cumulativeInterest": [
+          "0.00",
+          "1725.28",
+          "3214.80",
+          "4458.83",
+          "5482.22",
+          "6299.00",
+          "6902.59",
+          "7286.18",
+          "7442.76",
+          "7442.76"
+        ],
+        "debtFreeDate": "2027-06-25T21:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "3315.15"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "2054.85"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "amount": "2130.00"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "amount": "0.00"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "7500.00",
+        "months": 9,
+        "order": [
+          "0A000000-0000-0000-0000-000000000006",
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000007",
+          "0A000000-0000-0000-0000-000000000008"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2026-10-25T21:00:00Z",
+            "month": 1
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2026-12-25T21:00:00Z",
+            "month": 3
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "date": "2027-05-25T21:00:00Z",
+            "month": 8
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "date": "2027-06-25T21:00:00Z",
+            "month": 9
+          }
+        ],
+        "strategy": "avalanche",
+        "totalBalance": [
+          "52922.30",
+          "47147.58",
+          "41137.10",
+          "34881.13",
+          "28404.52",
+          "21721.30",
+          "14824.89",
+          "7708.48",
+          "365.06",
+          "0.00"
+        ],
+        "totalInterest": "7442.76"
+      },
+      "budgetMax": "100000.00",
+      "budgetMin": "5000.00",
+      "budgetStep": "500.00",
+      "closedCount": 0,
+      "interestDifference": "662.92",
+      "items": [
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000006",
+          "cardAvailable": "21820.00",
+          "cardUtilization": 0.1272,
+          "closedAmount": null,
+          "dueDaysLeft": 40,
+          "dueTone": "neutral",
+          "installmentsLeft": null,
+          "isClosed": false,
+          "lastPaymentAmount": null,
+          "monthlyInterest": "135.15",
+          "nextInstallments": [],
+          "order": 1,
+          "owed": "3180.00",
+          "paidRatio": 0.29333333333333333,
+          "payoffDate": "2026-10-25T21:00:00Z",
+          "payoffMonth": 1,
+          "plannedThisMonth": "3315.15",
+          "statement": {
+            "amount": "3180.00",
+            "cutDate": "2026-09-24T21:00:00Z",
+            "isCut": true
+          }
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "cardAvailable": "31257.70",
+          "cardUtilization": 0.21855749999999996,
+          "closedAmount": null,
+          "dueDaysLeft": 16,
+          "dueTone": "warning",
+          "installmentsLeft": null,
+          "isClosed": false,
+          "lastPaymentAmount": "3000.00",
+          "monthlyInterest": "371.55",
+          "nextInstallments": [],
+          "order": 2,
+          "owed": "8742.30",
+          "paidRatio": 0.271475,
+          "payoffDate": "2026-12-25T21:00:00Z",
+          "payoffMonth": 3,
+          "plannedThisMonth": "2054.85",
+          "statement": {
+            "amount": "8742.30",
+            "cutDate": "2026-09-29T21:00:00Z",
+            "isCut": false
+          }
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000007",
+          "cardAvailable": null,
+          "cardUtilization": null,
+          "closedAmount": null,
+          "dueDaysLeft": 5,
+          "dueTone": "warning",
+          "installmentsLeft": 18,
+          "isClosed": false,
+          "lastPaymentAmount": null,
+          "monthlyInterest": "1218.58",
+          "nextInstallments": [
+            {
+              "amount": "2130.00",
+              "date": "2026-09-30T21:00:00Z",
+              "daysLeft": 5,
+              "number": 19
+            },
+            {
+              "amount": "2130.00",
+              "date": "2026-10-31T21:00:00Z",
+              "daysLeft": 36,
+              "number": 20
+            },
+            {
+              "amount": "2130.00",
+              "date": "2026-11-30T21:00:00Z",
+              "daysLeft": 66,
+              "number": 21
+            },
+            {
+              "amount": "2130.00",
+              "date": "2026-12-31T21:00:00Z",
+              "daysLeft": 97,
+              "number": 22
+            },
+            {
+              "amount": "2130.00",
+              "date": "2027-01-31T21:00:00Z",
+              "daysLeft": 128,
+              "number": 23
+            },
+            {
+              "amount": "2130.00",
+              "date": "2027-02-28T21:00:00Z",
+              "daysLeft": 156,
+              "number": 24
+            }
+          ],
+          "order": 3,
+          "owed": "38200.00",
+          "paidRatio": 0.15111111111111114,
+          "payoffDate": "2027-05-25T21:00:00Z",
+          "payoffMonth": 8,
+          "plannedThisMonth": "2130.00",
+          "statement": null
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000008",
+          "cardAvailable": null,
+          "cardUtilization": null,
+          "closedAmount": null,
+          "dueDaysLeft": null,
+          "dueTone": null,
+          "installmentsLeft": null,
+          "isClosed": false,
+          "lastPaymentAmount": null,
+          "monthlyInterest": "0.00",
+          "nextInstallments": [],
+          "order": 4,
+          "owed": "2800.00",
+          "paidRatio": 0.06666666666666668,
+          "payoffDate": "2027-06-25T21:00:00Z",
+          "payoffMonth": 9,
+          "plannedThisMonth": "0.00",
+          "statement": null
+        }
+      ],
+      "liabilitiesTotal": "52922.30",
+      "minimumTotal": "4514.46",
+      "originalTotal": "64500.00",
+      "paidRatio": 0.17949922480620167,
+      "plan": {
+        "cumulativeInterest": [
+          "0.00",
+          "1725.28",
+          "3214.80",
+          "4458.83",
+          "5482.22",
+          "6299.00",
+          "6902.59",
+          "7286.18",
+          "7442.76",
+          "7442.76"
+        ],
+        "debtFreeDate": "2027-06-25T21:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "3315.15"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "2054.85"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "amount": "2130.00"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "amount": "0.00"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "7500.00",
+        "months": 9,
+        "order": [
+          "0A000000-0000-0000-0000-000000000006",
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000007",
+          "0A000000-0000-0000-0000-000000000008"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2026-10-25T21:00:00Z",
+            "month": 1
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2026-12-25T21:00:00Z",
+            "month": 3
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "date": "2027-05-25T21:00:00Z",
+            "month": 8
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "date": "2027-06-25T21:00:00Z",
+            "month": 9
+          }
+        ],
+        "strategy": "avalanche",
+        "totalBalance": [
+          "52922.30",
+          "47147.58",
+          "41137.10",
+          "34881.13",
+          "28404.52",
+          "21721.30",
+          "14824.89",
+          "7708.48",
+          "365.06",
+          "0.00"
+        ],
+        "totalInterest": "7442.76"
+      },
+      "quickWinAccountID": "0A000000-0000-0000-0000-000000000008",
+      "snowball": {
+        "cumulativeInterest": [
+          "0.00",
+          "1725.28",
+          "3227.82",
+          "4591.41",
+          "5708.35",
+          "6621.67",
+          "7324.87",
+          "7811.25",
+          "8073.90",
+          "8105.68"
+        ],
+        "debtFreeDate": "2027-06-25T21:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "3315.15"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "amount": "306.39"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "1748.46"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "amount": "2130.00"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "7500.00",
+        "months": 9,
+        "order": [
+          "0A000000-0000-0000-0000-000000000006",
+          "0A000000-0000-0000-0000-000000000008",
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000007"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2026-10-25T21:00:00Z",
+            "month": 1
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000008",
+            "date": "2026-11-25T21:00:00Z",
+            "month": 2
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2026-12-25T21:00:00Z",
+            "month": 3
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000007",
+            "date": "2027-06-25T21:00:00Z",
+            "month": 9
+          }
+        ],
+        "strategy": "snowball",
+        "totalBalance": [
+          "52922.30",
+          "47147.58",
+          "41150.12",
+          "35013.71",
+          "28630.65",
+          "22043.97",
+          "15247.17",
+          "8233.55",
+          "996.20",
+          "0.00"
+        ],
+        "totalInterest": "8105.68"
+      }
+    },
+    "goals": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000002",
+        "completedAt": null,
+        "deadline": "2027-06-30T09:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000001",
+        "name": "Acil durum fonu",
+        "saved": "25400.00",
+        "savedThisMonth": "2000.00",
+        "symbol": "lifepreserver",
+        "target": "60000.00"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000002",
+        "completedAt": null,
+        "deadline": "2027-06-30T09:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000002",
+        "name": "Yaz tatili",
+        "saved": "8000.00",
+        "savedThisMonth": "600.00",
+        "symbol": "sun.max",
+        "target": "20000.00"
+      },
+      {
+        "accountID": null,
+        "completedAt": "2026-08-20T09:00:00Z",
+        "deadline": "2026-08-31T09:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000003",
+        "name": "Yeni telefon",
+        "saved": "18000.00",
+        "savedThisMonth": "0.00",
+        "symbol": "iphone",
+        "target": "18000.00"
+      }
+    ],
+    "goalsOverview": {
+      "activeCount": 2,
+      "completedCount": 1,
+      "items": [
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000001",
+          "isCompleted": false,
+          "monthlyNeeded": "3844.00",
+          "monthsLeft": 9,
+          "progress": 0.42333333333333334,
+          "progressPercent": 42,
+          "remaining": "34600.00",
+          "savedThisMonth": "2000.00"
+        },
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000002",
+          "isCompleted": false,
+          "monthlyNeeded": "1333.00",
+          "monthsLeft": 9,
+          "progress": 0.4,
+          "progressPercent": 40,
+          "remaining": "12000.00",
+          "savedThisMonth": "600.00"
+        },
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000003",
+          "isCompleted": true,
+          "monthlyNeeded": null,
+          "monthsLeft": null,
+          "progress": 1,
+          "progressPercent": 100,
+          "remaining": "0.00",
+          "savedThisMonth": "0.00"
+        }
+      ],
+      "nextGoalID": "0C000000-0000-0000-0000-000000000001",
+      "savedThisMonth": "2600.00",
+      "totalSaved": "33400.00"
+    },
+    "history": [
+      {
+        "expense": "34600.00",
+        "expenseChange": 0,
+        "income": "40000.00",
+        "month": "2026-04",
+        "net": "5400.00",
+        "netWorth": "15200.00",
+        "savingsRate": 0.135
+      },
+      {
+        "expense": "33900.00",
+        "expenseChange": -0.020231213872832377,
+        "income": "40000.00",
+        "month": "2026-05",
+        "net": "6100.00",
+        "netWorth": "17050.00",
+        "savingsRate": 0.1525
+      },
+      {
+        "expense": "35300.00",
+        "expenseChange": 0.04129793510324486,
+        "income": "41200.00",
+        "month": "2026-06",
+        "net": "5900.00",
+        "netWorth": "18900.00",
+        "savingsRate": 0.14320388349514554
+      },
+      {
+        "expense": "36100.00",
+        "expenseChange": 0.022662889518413606,
+        "income": "42500.00",
+        "month": "2026-07",
+        "net": "6400.00",
+        "netWorth": "20400.00",
+        "savingsRate": 0.15058823529411763
+      },
+      {
+        "expense": "34200.00",
+        "expenseChange": -0.05263157894736843,
+        "income": "42500.00",
+        "month": "2026-08",
+        "net": "8300.00",
+        "netWorth": "22160.00",
+        "savingsRate": 0.19529411764705878
+      }
+    ],
+    "notifications": [
+      {
+        "body": "Ay sonuna 4 gün var, 540 ₺ kaldı.",
+        "date": "2026-09-26T07:12:00Z",
+        "id": "0F000000-0000-0000-0000-000000000001",
+        "isRead": false,
+        "kind": "budget",
+        "link": null,
+        "title": "Yeme-içme bütçesinin %82’si doldu",
+        "tone": "warning"
+      },
+      {
+        "body": "14 hareket, 3’ü onay bekliyor.",
+        "date": "2026-09-26T06:30:00Z",
+        "id": "0F000000-0000-0000-0000-000000000002",
+        "isRead": false,
+        "kind": "assistant",
+        "link": null,
+        "title": "Garanti Bonus ekstresi okundu",
+        "tone": "normal"
+      },
+      {
+        "body": "+42.500,00 ₺ · Maaş hesabı",
+        "date": "2026-09-25T06:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000003",
+        "isRead": true,
+        "kind": "income",
+        "link": null,
+        "title": "Maaş yattı",
+        "tone": "normal"
+      },
+      {
+        "body": "Akbank · 2.130,00 ₺",
+        "date": "2026-09-25T05:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000004",
+        "isRead": false,
+        "kind": "payment",
+        "link": null,
+        "title": "Kredi taksiti 1 Eki’de",
+        "tone": "warning"
+      },
+      {
+        "body": "1.720 / 1.500 ₺",
+        "date": "2026-09-23T17:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000005",
+        "isRead": true,
+        "kind": "budget",
+        "link": null,
+        "title": "Eğlence bütçesi aşıldı",
+        "tone": "over"
+      },
+      {
+        "body": "Bu ay +2.000 ₺ ekledin.",
+        "date": "2026-09-21T06:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000006",
+        "isRead": true,
+        "kind": "goal",
+        "link": null,
+        "title": "Acil durum fonu %42",
+        "tone": "done"
+      }
+    ],
+    "profile": {
+      "aiMessagesUsed": 7,
+      "amountsHidden": false,
+      "baseCurrency": "TRY",
+      "debtMonthlyBudget": "7500.00",
+      "debtStrategy": "avalanche",
+      "netWorthSnapshots": [],
+      "notifyBudget": true,
+      "notifyPayments": true,
+      "notifyWeekly": false,
+      "onboarded": true,
+      "paymentReminderDays": 3,
+      "timeZone": "Europe/Istanbul",
+      "userName": "Ayşe"
+    },
+    "recurring": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "850.00",
+        "category": "health",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000001",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-01T09:00:00Z",
+        "title": "Spor salonu"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "12500.00",
+        "category": "home",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000002",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-05T09:00:00Z",
+        "title": "Kira"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "486.20",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000003",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-26T09:00:00Z",
+        "title": "Elektrik"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "449.90",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000004",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-15T09:00:00Z",
+        "title": "İnternet"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "390.00",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000005",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-18T09:00:00Z",
+        "title": "Telefon"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "229.99",
+        "category": "entertainment",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000006",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": true,
+        "nextDate": "2026-10-12T09:00:00Z",
+        "title": "Video aboneliği"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "59.99",
+        "category": "entertainment",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000007",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": true,
+        "nextDate": "2026-10-09T09:00:00Z",
+        "title": "Müzik aboneliği"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "42500.00",
+        "category": "income",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000008",
+        "isIncome": true,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-25T09:00:00Z",
+        "title": "Maaş"
+      }
+    ],
+    "recurringOverview": {
+      "activeCount": 7,
+      "incomeSharePercent": 35,
+      "items": [
+        {
+          "daysLeft": 5,
+          "dueTone": "warning",
+          "paidTransactionID": null,
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000001",
+          "state": "upcoming"
+        },
+        {
+          "daysLeft": 9,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000027",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000002",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 30,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000002",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000003",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 19,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000019",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000004",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 22,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000014",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000005",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 16,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-00000000001E",
+          "priceChange": {
+            "difference": "30.00",
+            "newAmount": "229.99",
+            "previousAmount": "199.99",
+            "yearlyDifference": "360.00"
+          },
+          "recurringID": "0E000000-0000-0000-0000-000000000006",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 13,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000023",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000007",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 29,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000006",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000008",
+          "state": "paid"
+        }
+      ],
+      "monthlyTotal": "14966.08",
+      "paidTotal": "14116.08"
+    },
+    "reportMonth": {
+      "bars": [
+        {
+          "expense": "34600.00",
+          "income": "40000.00",
+          "isCurrent": false,
+          "key": "2026-04"
+        },
+        {
+          "expense": "33900.00",
+          "income": "40000.00",
+          "isCurrent": false,
+          "key": "2026-05"
+        },
+        {
+          "expense": "35300.00",
+          "income": "41200.00",
+          "isCurrent": false,
+          "key": "2026-06"
+        },
+        {
+          "expense": "36100.00",
+          "income": "42500.00",
+          "isCurrent": false,
+          "key": "2026-07"
+        },
+        {
+          "expense": "34200.00",
+          "income": "42500.00",
+          "isCurrent": false,
+          "key": "2026-08"
+        },
+        {
+          "expense": "31860.40",
+          "income": "42500.00",
+          "isCurrent": true,
+          "key": "2026-09"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "12500.00",
+          "category": "home",
+          "share": 0.3923365682791177
+        },
+        {
+          "amount": "4210.00",
+          "category": "market",
+          "share": 0.1321389561964068
+        },
+        {
+          "amount": "3120.00",
+          "category": "bills",
+          "share": 0.09792720744246777
+        },
+        {
+          "amount": "3040.00",
+          "category": "shopping",
+          "share": 0.09541625340548146
+        },
+        {
+          "amount": "8990.40",
+          "category": null,
+          "share": 0.28218101467652634
+        }
+      ],
+      "categoryTotal": "31860.40",
+      "expense": "31860.40",
+      "from": "2026-09-01",
+      "income": "42500.00",
+      "merchants": [
+        {
+          "category": "home",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000027",
+          "title": "Kira",
+          "total": "12500.00"
+        },
+        {
+          "category": "market",
+          "count": 7,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000001",
+          "title": "Mahalle Market",
+          "total": "1940.00"
+        },
+        {
+          "category": "shopping",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-00000000001C",
+          "title": "Giyim mağazası",
+          "total": "1850.00"
+        }
+      ],
+      "net": "10639.60",
+      "savingsRate": 0.25034352941176474,
+      "series": [
+        {
+          "id": "alt",
+          "points": [
+            {
+              "key": "2026-08-01",
+              "value": "1555.00",
+              "x": 1
+            },
+            {
+              "key": "2026-08-02",
+              "value": "2902.00",
+              "x": 2
+            },
+            {
+              "key": "2026-08-03",
+              "value": "4180.00",
+              "x": 3
+            },
+            {
+              "key": "2026-08-04",
+              "value": "5416.00",
+              "x": 4
+            },
+            {
+              "key": "2026-08-05",
+              "value": "6620.00",
+              "x": 5
+            },
+            {
+              "key": "2026-08-06",
+              "value": "7801.00",
+              "x": 6
+            },
+            {
+              "key": "2026-08-07",
+              "value": "8962.00",
+              "x": 7
+            },
+            {
+              "key": "2026-08-08",
+              "value": "10106.00",
+              "x": 8
+            },
+            {
+              "key": "2026-08-09",
+              "value": "11236.00",
+              "x": 9
+            },
+            {
+              "key": "2026-08-10",
+              "value": "12354.00",
+              "x": 10
+            },
+            {
+              "key": "2026-08-11",
+              "value": "13460.00",
+              "x": 11
+            },
+            {
+              "key": "2026-08-12",
+              "value": "14557.00",
+              "x": 12
+            },
+            {
+              "key": "2026-08-13",
+              "value": "15644.00",
+              "x": 13
+            },
+            {
+              "key": "2026-08-14",
+              "value": "16723.00",
+              "x": 14
+            },
+            {
+              "key": "2026-08-15",
+              "value": "17794.00",
+              "x": 15
+            },
+            {
+              "key": "2026-08-16",
+              "value": "18859.00",
+              "x": 16
+            },
+            {
+              "key": "2026-08-17",
+              "value": "19916.00",
+              "x": 17
+            },
+            {
+              "key": "2026-08-18",
+              "value": "20967.00",
+              "x": 18
+            },
+            {
+              "key": "2026-08-19",
+              "value": "22013.00",
+              "x": 19
+            },
+            {
+              "key": "2026-08-20",
+              "value": "23053.00",
+              "x": 20
+            },
+            {
+              "key": "2026-08-21",
+              "value": "24088.00",
+              "x": 21
+            },
+            {
+              "key": "2026-08-22",
+              "value": "25118.00",
+              "x": 22
+            },
+            {
+              "key": "2026-08-23",
+              "value": "26143.00",
+              "x": 23
+            },
+            {
+              "key": "2026-08-24",
+              "value": "27164.00",
+              "x": 24
+            },
+            {
+              "key": "2026-08-25",
+              "value": "28180.00",
+              "x": 25
+            },
+            {
+              "key": "2026-08-26",
+              "value": "29193.00",
+              "x": 26
+            },
+            {
+              "key": "2026-08-27",
+              "value": "30201.00",
+              "x": 27
+            },
+            {
+              "key": "2026-08-28",
+              "value": "31206.00",
+              "x": 28
+            },
+            {
+              "key": "2026-08-29",
+              "value": "32208.00",
+              "x": 29
+            },
+            {
+              "key": "2026-08-30",
+              "value": "33205.00",
+              "x": 30
+            },
+            {
+              "key": "2026-08-31",
+              "value": "34200.00",
+              "x": 31
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-09-01",
+              "value": "0.00",
+              "x": 1
+            },
+            {
+              "key": "2026-09-02",
+              "value": "95.40",
+              "x": 2
+            },
+            {
+              "key": "2026-09-03",
+              "value": "595.40",
+              "x": 3
+            },
+            {
+              "key": "2026-09-04",
+              "value": "1345.40",
+              "x": 4
+            },
+            {
+              "key": "2026-09-05",
+              "value": "13845.40",
+              "x": 5
+            },
+            {
+              "key": "2026-09-06",
+              "value": "14415.40",
+              "x": 6
+            },
+            {
+              "key": "2026-09-07",
+              "value": "15466.42",
+              "x": 7
+            },
+            {
+              "key": "2026-09-08",
+              "value": "15466.42",
+              "x": 8
+            },
+            {
+              "key": "2026-09-09",
+              "value": "16656.41",
+              "x": 9
+            },
+            {
+              "key": "2026-09-10",
+              "value": "17996.41",
+              "x": 10
+            },
+            {
+              "key": "2026-09-11",
+              "value": "18136.41",
+              "x": 11
+            },
+            {
+              "key": "2026-09-12",
+              "value": "19178.70",
+              "x": 12
+            },
+            {
+              "key": "2026-09-13",
+              "value": "21028.70",
+              "x": 13
+            },
+            {
+              "key": "2026-09-14",
+              "value": "21628.70",
+              "x": 14
+            },
+            {
+              "key": "2026-09-15",
+              "value": "22078.60",
+              "x": 15
+            },
+            {
+              "key": "2026-09-16",
+              "value": "22496.40",
+              "x": 16
+            },
+            {
+              "key": "2026-09-17",
+              "value": "22706.40",
+              "x": 17
+            },
+            {
+              "key": "2026-09-18",
+              "value": "23550.30",
+              "x": 18
+            },
+            {
+              "key": "2026-09-19",
+              "value": "24136.50",
+              "x": 19
+            },
+            {
+              "key": "2026-09-20",
+              "value": "25376.50",
+              "x": 20
+            },
+            {
+              "key": "2026-09-21",
+              "value": "26149.87",
+              "x": 21
+            },
+            {
+              "key": "2026-09-22",
+              "value": "26549.87",
+              "x": 22
+            },
+            {
+              "key": "2026-09-23",
+              "value": "26776.37",
+              "x": 23
+            },
+            {
+              "key": "2026-09-24",
+              "value": "28892.00",
+              "x": 24
+            },
+            {
+              "key": "2026-09-25",
+              "value": "30128.00",
+              "x": 25
+            },
+            {
+              "key": "2026-09-26",
+              "value": "31860.40",
+              "x": 26
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 31
+    },
+    "reportWeek": {
+      "bars": [
+        {
+          "expense": "1240.00",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-20"
+        },
+        {
+          "expense": "773.37",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-21"
+        },
+        {
+          "expense": "400.00",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-22"
+        },
+        {
+          "expense": "226.50",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-23"
+        },
+        {
+          "expense": "2115.63",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-24"
+        },
+        {
+          "expense": "1236.00",
+          "income": "42500.00",
+          "isCurrent": false,
+          "key": "2026-09-25"
+        },
+        {
+          "expense": "1732.40",
+          "income": "0.00",
+          "isCurrent": true,
+          "key": "2026-09-26"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "2663.30",
+          "category": "market",
+          "share": 0.344812853610223
+        },
+        {
+          "amount": "1450.00",
+          "category": "transport",
+          "share": 0.18772899700928297
+        },
+        {
+          "amount": "1190.00",
+          "category": "shopping",
+          "share": 0.15406724582141143
+        },
+        {
+          "amount": "1055.00",
+          "category": "food",
+          "share": 0.13658902885847823
+        },
+        {
+          "amount": "1365.60",
+          "category": null,
+          "share": 0.1768018747006046
+        }
+      ],
+      "categoryTotal": "7723.90",
+      "expense": "7723.90",
+      "from": "2026-09-20",
+      "income": "42500.00",
+      "merchants": [
+        {
+          "category": "market",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000011",
+          "title": "Süpermarket",
+          "total": "1240.00"
+        },
+        {
+          "category": "transport",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-00000000000A",
+          "title": "Akaryakıt",
+          "total": "1200.00"
+        },
+        {
+          "category": "shopping",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000010",
+          "title": "Ev eşyası",
+          "total": "773.37"
+        }
+      ],
+      "net": "34776.10",
+      "savingsRate": 0.8182611764705884,
+      "series": [
+        {
+          "id": "alt",
+          "points": [
+            {
+              "key": "2026-09-13",
+              "value": "1850.00",
+              "x": 1
+            },
+            {
+              "key": "2026-09-14",
+              "value": "2450.00",
+              "x": 2
+            },
+            {
+              "key": "2026-09-15",
+              "value": "2899.90",
+              "x": 3
+            },
+            {
+              "key": "2026-09-16",
+              "value": "3317.70",
+              "x": 4
+            },
+            {
+              "key": "2026-09-17",
+              "value": "3527.70",
+              "x": 5
+            },
+            {
+              "key": "2026-09-18",
+              "value": "4371.60",
+              "x": 6
+            },
+            {
+              "key": "2026-09-19",
+              "value": "4957.80",
+              "x": 7
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-09-20",
+              "value": "1240.00",
+              "x": 1
+            },
+            {
+              "key": "2026-09-21",
+              "value": "2013.37",
+              "x": 2
+            },
+            {
+              "key": "2026-09-22",
+              "value": "2413.37",
+              "x": 3
+            },
+            {
+              "key": "2026-09-23",
+              "value": "2639.87",
+              "x": 4
+            },
+            {
+              "key": "2026-09-24",
+              "value": "4755.50",
+              "x": 5
+            },
+            {
+              "key": "2026-09-25",
+              "value": "5991.50",
+              "x": 6
+            },
+            {
+              "key": "2026-09-26",
+              "value": "7723.90",
+              "x": 7
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 7
+    },
+    "reportYear": {
+      "bars": [
+        {
+          "expense": "34600.00",
+          "income": "40000.00",
+          "isCurrent": false,
+          "key": "2026-04"
+        },
+        {
+          "expense": "33900.00",
+          "income": "40000.00",
+          "isCurrent": false,
+          "key": "2026-05"
+        },
+        {
+          "expense": "35300.00",
+          "income": "41200.00",
+          "isCurrent": false,
+          "key": "2026-06"
+        },
+        {
+          "expense": "36100.00",
+          "income": "42500.00",
+          "isCurrent": false,
+          "key": "2026-07"
+        },
+        {
+          "expense": "34200.00",
+          "income": "42500.00",
+          "isCurrent": false,
+          "key": "2026-08"
+        },
+        {
+          "expense": "31860.40",
+          "income": "42500.00",
+          "isCurrent": true,
+          "key": "2026-09"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "25000.00",
+          "category": "home",
+          "share": 0.37844154743235
+        },
+        {
+          "amount": "8994.00",
+          "category": "market",
+          "share": 0.1361481311042622
+        },
+        {
+          "amount": "6640.00",
+          "category": "shopping",
+          "share": 0.10051407499803215
+        },
+        {
+          "amount": "6170.00",
+          "category": "bills",
+          "share": 0.0933993739063039
+        },
+        {
+          "amount": "19256.40",
+          "category": null,
+          "share": 0.2914968725590519
+        }
+      ],
+      "categoryTotal": "66060.40",
+      "expense": "205960.40",
+      "from": "2026-01-01",
+      "income": "248700.00",
+      "merchants": [
+        {
+          "category": "home",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000027",
+          "title": "Kira",
+          "total": "12500.00"
+        },
+        {
+          "category": "market",
+          "count": 7,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000001",
+          "title": "Mahalle Market",
+          "total": "1940.00"
+        },
+        {
+          "category": "shopping",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-00000000001C",
+          "title": "Giyim mağazası",
+          "total": "1850.00"
+        }
+      ],
+      "net": "42739.60",
+      "savingsRate": 0.17185203055890633,
+      "series": [
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-04",
+              "value": "15200.00",
+              "x": 1
+            },
+            {
+              "key": "2026-05",
+              "value": "17050.00",
+              "x": 2
+            },
+            {
+              "key": "2026-06",
+              "value": "18900.00",
+              "x": 3
+            },
+            {
+              "key": "2026-07",
+              "value": "20400.00",
+              "x": 4
+            },
+            {
+              "key": "2026-08",
+              "value": "22160.00",
+              "x": 5
+            },
+            {
+              "key": "2026-09",
+              "value": "23397.70",
+              "x": 6
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 6
+    },
+    "serverTime": "2026-09-26T09:00:00Z",
+    "spending": [
+      {
+        "amount": "4210.00",
+        "category": "market",
+        "change": -0.1199832775919732,
+        "previousAmount": "4784.00",
+        "share": 0.1321389561964068
+      },
+      {
+        "amount": "2460.00",
+        "category": "food",
+        "change": -0.25903614457831337,
+        "previousAmount": "3320.00",
+        "share": 0.07721183663733036
+      },
+      {
+        "amount": "1450.00",
+        "category": "transport",
+        "change": -0.09937888198757762,
+        "previousAmount": "1610.00",
+        "share": 0.04551104192037766
+      },
+      {
+        "amount": "12500.00",
+        "category": "home",
+        "change": 0,
+        "previousAmount": "12500.00",
+        "share": 0.3923365682791177
+      },
+      {
+        "amount": "3120.00",
+        "category": "bills",
+        "change": 0.022950819672131147,
+        "previousAmount": "3050.00",
+        "share": 0.09792720744246777
+      },
+      {
+        "amount": "1130.40",
+        "category": "health",
+        "change": 0.256,
+        "previousAmount": "900.00",
+        "share": 0.03547978054261717
+      },
+      {
+        "amount": "3040.00",
+        "category": "shopping",
+        "change": -0.1555555555555556,
+        "previousAmount": "3600.00",
+        "share": 0.09541625340548146
+      },
+      {
+        "amount": "1720.00",
+        "category": "entertainment",
+        "change": 0.24637681159420288,
+        "previousAmount": "1380.00",
+        "share": 0.053985511795206574
+      },
+      {
+        "amount": "0.00",
+        "category": "education",
+        "change": null,
+        "previousAmount": "0.00",
+        "share": 0
+      },
+      {
+        "amount": "2230.00",
+        "category": "other",
+        "change": -0.27028795811518325,
+        "previousAmount": "3056.00",
+        "share": 0.06999284378099457
+      }
+    ],
+    "timeZone": "Europe/Istanbul",
+    "today": "2026-09-26",
+    "transactions": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "642.50",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-26T11:32:00Z",
+        "id": "0B000000-0000-0000-0000-000000000001",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": "Haftalık alışveriş",
+        "receiptMatched": true,
+        "source": "receipt",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "486.20",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "TRY",
+        "date": "2026-09-26T08:05:00Z",
+        "id": "0B000000-0000-0000-0000-000000000002",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Elektrik faturası",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "268.70",
+        "approxTRY": null,
+        "category": "health",
+        "currency": "TRY",
+        "date": "2026-09-26T07:40:00Z",
+        "id": "0B000000-0000-0000-0000-000000000003",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Eczane",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "250.00",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "TRY",
+        "date": "2026-09-26T05:55:00Z",
+        "id": "0B000000-0000-0000-0000-000000000004",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "İstanbulkart",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "85.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-26T05:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000005",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "ai",
+        "title": "Kahve",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "42500.00",
+        "approxTRY": null,
+        "category": "income",
+        "currency": "TRY",
+        "date": "2026-09-25T06:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000006",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "income",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Maaş",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "586.00",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-25T16:10:00Z",
+        "id": "0B000000-0000-0000-0000-000000000007",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Zincir market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "650.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-25T18:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000008",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Akşam yemeği",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "416.63",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "TRY",
+        "date": "2026-09-24T13:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000009",
+        "installmentCurrent": 3,
+        "installmentTotal": 6,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Online mağaza",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "1200.00",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "TRY",
+        "date": "2026-09-24T15:45:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "statement",
+        "title": "Akaryakıt",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "499.00",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "TRY",
+        "date": "2026-09-24T17:15:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000B",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Sinema",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "114.80",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-23T05:40:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000C",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Fırın",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "111.70",
+        "approxTRY": null,
+        "category": "health",
+        "currency": "TRY",
+        "date": "2026-09-23T15:05:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000D",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Vitamin",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "320.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-22T10:10:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000E",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Öğle yemeği",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "80.00",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-22T16:30:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000F",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "773.37",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "TRY",
+        "date": "2026-09-21T12:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000010",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Ev eşyası",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "1240.00",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-20T15:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000011",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Süpermarket",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "485.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-19T17:45:00Z",
+        "id": "0B000000-0000-0000-0000-000000000012",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Yemek siparişi",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "101.20",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-19T07:15:00Z",
+        "id": "0B000000-0000-0000-0000-000000000013",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "390.00",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "TRY",
+        "date": "2026-09-18T06:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000014",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Telefon",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "453.90",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "TRY",
+        "date": "2026-09-18T08:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000015",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Su faturası",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "210.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-17T13:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000016",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Kafe",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "329.20",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-16T08:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000017",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Manav",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "88.60",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-16T15:40:00Z",
+        "id": "0B000000-0000-0000-0000-000000000018",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "449.90",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "TRY",
+        "date": "2026-09-15T06:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000019",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "İnternet",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "2000.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "TRY",
+        "date": "2026-09-15T07:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Birikim hesabına",
+        "toAccountID": "0A000000-0000-0000-0000-000000000002"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "600.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "TRY",
+        "date": "2026-09-14T12:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001B",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Kuaför",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "amount": "1850.00",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "TRY",
+        "date": "2026-09-13T14:20:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001C",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Giyim mağazası",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "812.30",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-12T15:10:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001D",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "229.99",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "TRY",
+        "date": "2026-09-12T04:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001E",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Video aboneliği",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "3000.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "TRY",
+        "date": "2026-09-12T09:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001F",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Garanti Bonus ödemesi",
+        "toAccountID": "0A000000-0000-0000-0000-000000000005"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "140.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-11T07:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000020",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Pastane",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "1340.00",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "TRY",
+        "date": "2026-09-10T06:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000021",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Doğalgaz faturası",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "1130.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "TRY",
+        "date": "2026-09-09T11:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000022",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Doğum günü hediyesi",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "59.99",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "TRY",
+        "date": "2026-09-09T04:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000023",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Müzik aboneliği",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "120.00",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-07T16:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000024",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "amount": "931.02",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "TRY",
+        "date": "2026-09-07T18:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000025",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Konser bileti",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "amount": "570.00",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "TRY",
+        "date": "2026-09-06T17:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000026",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Restoran",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "12500.00",
+        "approxTRY": null,
+        "category": "home",
+        "currency": "TRY",
+        "date": "2026-09-05T07:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000027",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Kira",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "amount": "750.00",
+        "approxTRY": null,
+        "category": "health",
+        "currency": "TRY",
+        "date": "2026-09-04T13:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000028",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Diş hekimi",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "500.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "TRY",
+        "date": "2026-09-03T09:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000029",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Bağış",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "amount": "95.40",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "TRY",
+        "date": "2026-09-02T15:20:00Z",
+        "id": "0B000000-0000-0000-0000-00000000002A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Mahalle Market",
+        "toAccountID": null
+      }
+    ],
+    "txExtras": [
+      {
+        "id": "0B000000-0000-0000-0000-000000000001",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000002",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000003",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000004",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000005",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000006",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000007",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000008",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000009",
+        "installmentTotalAmount": "2499.78"
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000A",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000B",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000C",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000D",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000E",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000F",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000010",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000011",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000012",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000013",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000014",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000015",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000016",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000017",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000018",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000019",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001A",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001B",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001C",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001D",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001E",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001F",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000020",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000021",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000022",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000023",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000024",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000025",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000026",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000027",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000028",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000029",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000002A",
+        "installmentTotalAmount": null
+      }
+    ]
+  },
+  "previews": {
+    "debtPlan": [
+      {
+        "extraMonthly": "500.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "1725.28",
+            "3193.55",
+            "4394.18",
+            "5367.66",
+            "6116.99",
+            "6635.02",
+            "6914.38",
+            "6947.45"
+          ],
+          "debtFreeDate": "2027-05-25T21:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "3315.15"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "2554.85"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "amount": "2130.00"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "amount": "0.00"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "8000.00",
+          "months": 8,
+          "order": [
+            "0A000000-0000-0000-0000-000000000006",
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000007",
+            "0A000000-0000-0000-0000-000000000008"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2026-10-25T21:00:00Z",
+              "month": 1
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2026-12-25T21:00:00Z",
+              "month": 3
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "date": "2027-05-25T21:00:00Z",
+              "month": 8
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "date": "2027-05-25T21:00:00Z",
+              "month": 8
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "52922.30",
+            "46647.58",
+            "40115.85",
+            "33316.48",
+            "26289.96",
+            "19039.29",
+            "11557.32",
+            "3836.68",
+            "0.00"
+          ],
+          "totalInterest": "6947.45"
+        }
+      },
+      {
+        "extraMonthly": "1000.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "1725.28",
+            "3172.30",
+            "4330.10",
+            "5253.68",
+            "5935.57",
+            "6368.07",
+            "6543.21"
+          ],
+          "debtFreeDate": "2027-04-25T21:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "3315.15"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "3054.85"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "amount": "2130.00"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "amount": "0.00"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "8500.00",
+          "months": 7,
+          "order": [
+            "0A000000-0000-0000-0000-000000000006",
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000007",
+            "0A000000-0000-0000-0000-000000000008"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2026-10-25T21:00:00Z",
+              "month": 1
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2026-11-25T21:00:00Z",
+              "month": 2
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "date": "2027-04-25T21:00:00Z",
+              "month": 7
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "date": "2027-04-25T21:00:00Z",
+              "month": 7
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "52922.30",
+            "46147.58",
+            "39094.60",
+            "31752.40",
+            "24175.98",
+            "16357.87",
+            "8290.37",
+            "0.00"
+          ],
+          "totalInterest": "6543.21"
+        }
+      },
+      {
+        "extraMonthly": "2000.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "1725.28",
+            "3129.80",
+            "4222.44",
+            "5046.89",
+            "5594.59",
+            "5856.71",
+            "5856.71"
+          ],
+          "debtFreeDate": "2027-04-25T21:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "3315.15"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "4054.85"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "amount": "2130.00"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "amount": "0.00"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "9500.00",
+          "months": 7,
+          "order": [
+            "0A000000-0000-0000-0000-000000000006",
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000007",
+            "0A000000-0000-0000-0000-000000000008"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2026-10-25T21:00:00Z",
+              "month": 1
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2026-11-25T21:00:00Z",
+              "month": 2
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000007",
+              "date": "2027-03-25T21:00:00Z",
+              "month": 6
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000008",
+              "date": "2027-04-25T21:00:00Z",
+              "month": 7
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "52922.30",
+            "45147.58",
+            "37052.10",
+            "28644.74",
+            "19969.19",
+            "11016.89",
+            "1779.01",
+            "0.00"
+          ],
+          "totalInterest": "5856.71"
+        }
+      }
+    ],
+    "payment": [
+      {
+        "amount": "8742.30",
+        "debtID": "0A000000-0000-0000-0000-000000000005",
+        "fromAccountID": "0A000000-0000-0000-0000-000000000001",
+        "result": {
+          "closesDebt": true,
+          "debtRemaining": "0.00",
+          "insufficientFunds": false,
+          "sourceRemaining": "8337.70"
+        }
+      }
+    ],
+    "transaction": [
+      {
+        "input": {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "amount": "0.00",
+          "currency": "TRY",
+          "date": "2026-09-26T09:41:00+03:00",
+          "installments": 1,
+          "kind": "expense"
+        },
+        "result": {
+          "approxTRY": null,
+          "fxRate": null,
+          "installmentAmount": "0.00",
+          "installments": 1,
+          "statementMonth": "2026-10"
+        }
+      }
+    ]
+  }
+}

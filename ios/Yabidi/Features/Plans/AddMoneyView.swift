@@ -12,6 +12,8 @@ struct AddMoneyView: View {
     @State private var text = ""
     @State private var askDiscard = false
     @State private var savedTick = 0
+    /// Para sunucuda ekleniyor.
+    @State private var saving = false
 
     private static let quickAmounts: [Decimal] = [500, 1_000, 2_000]
 
@@ -42,11 +44,14 @@ struct AddMoneyView: View {
         }
         .ybDiscardGuard(isDirty: !text.isEmpty, isAsking: $askDiscard) { dismiss() }
         .ybSheet(detents: [.medium, .large])
+        .interactiveDismissDisabled(saving)
         .sensoryFeedback(.success, trigger: savedTick)
     }
 
     private func form(_ goal: Goal) -> some View {
-        let remaining = max(goal.target - goal.saved, 0)
+        // İlerleme ve hedefe kalan sunucudan.
+        let status = store.goalStatus(goal.id)
+        let remaining = status?.remaining ?? 0
         return ScrollView {
             VStack(alignment: .leading, spacing: YBSpace.s4) {
                 // Hedef özeti
@@ -62,12 +67,12 @@ struct AddMoneyView: View {
                                 .foregroundStyle(.ybTextSecondary)
                         }
                         Spacer(minLength: 0)
-                        Text(Fmt.percent(goal.progress * 100))
+                        Text(Fmt.percent(Double(status?.progressPercent ?? 0)))
                             .font(.system(.body, design: .rounded, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(.ybPositive)
                     }
-                    YBProgressBar(value: goal.progress, state: .done)
+                    YBProgressBar(value: status?.progress ?? 0, state: .done)
                 }
                 .accessibilityElement(children: .combine)
 
@@ -96,9 +101,13 @@ struct AddMoneyView: View {
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button(ctaTitle) { save(goal) }
-                    .buttonStyle(.yb(.primary, size: .block))
-                    .disabled(!isValid)
+                Button {
+                    save(goal)
+                } label: {
+                    Text(ctaTitle).ybBusy(saving)
+                }
+                .buttonStyle(.yb(.primary, size: .block))
+                .disabled(!isValid || saving)
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.top, YBSpace.s2)
@@ -120,24 +129,29 @@ struct AddMoneyView: View {
     }
 
     private func save(_ goal: Goal) {
-        guard let amount, amount > 0 else { return }
-        let completed = store.addMoney(to: goal.id, amount: amount)
-        savedTick += 1
-        dismiss()
-        if completed {
-            let router = router
-            let id = goal.id
-            Task { @MainActor in
+        guard let amount, amount > 0, !saving else { return }
+        let goalID = goal.id
+        let contributionID = UUID()
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let saved = await router.perform {
+                try await store.perform(.addMoneyToGoal(goalID: goalID, contributionID: contributionID, amount: amount))
+            }
+            saving = false
+            guard saved else { return }
+            savedTick += 1
+            dismiss()
+            // Hedefin tamamlandığını sunucunun yeni görünümü söyler.
+            if store.goalStatus(goalID)?.isCompleted == true {
                 // Sheet kapanma animasyonu bitince kutlamayı aç.
                 try? await Task.sleep(for: .milliseconds(600))
-                router.presentFullScreen(.goalDone(id))
-            }
-        } else {
-            let id = goal.id
-            router.showToast("Hedefe \(PlanText.money(amount, in: store)) eklendi") { [store] in
-                guard let i = store.goals.firstIndex(where: { $0.id == id }) else { return }
-                store.goals[i].saved -= amount
-                store.goals[i].savedThisMonth -= amount
+                router.presentFullScreen(.goalDone(goalID))
+            } else {
+                router.showToast("Hedefe \(PlanText.money(amount, in: store)) eklendi", undo: router.undo {
+                    try await store.perform(.removeGoalContribution(goalID: goalID, contributionID: contributionID))
+                })
             }
         }
     }

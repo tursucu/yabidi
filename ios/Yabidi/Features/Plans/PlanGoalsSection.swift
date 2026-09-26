@@ -20,7 +20,7 @@ struct PlanGoalsSection: View {
                 ForEach(store.activeGoals) { goal in
                     PlanGoalCard(goal: goal)
                 }
-                ForEach(store.goals.filter(\.isCompleted)) { goal in
+                ForEach(store.completedGoals) { goal in
                     PlanGoalCard(goal: goal)
                 }
                 Button {
@@ -64,6 +64,10 @@ private struct PlanGoalCard: View {
     @Environment(Router.self) private var router
     let goal: Goal
 
+    /// Sunucunun hesapladığı ilerleme, kalan, aylık gereken ve tamamlanma.
+    private var status: GoalStatus? { store.goalStatus(goal.id) }
+    private var isCompleted: Bool { status?.isCompleted ?? false }
+
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(spacing: YBSpace.s4) {
@@ -86,13 +90,14 @@ private struct PlanGoalCard: View {
             }
             .accessibilityElement(children: .combine)
 
-            if goal.isCompleted {
+            if isCompleted {
                 YBBadge(text: "Tamamlandı", systemImage: "checkmark.circle.fill", tone: .positive)
             } else {
                 YBDivider()
                 HStack(spacing: YBSpace.s3) {
-                    if goal.savedThisMonth > 0 {
-                        Text("Bu ay \(PlanText.money(goal.savedThisMonth, in: store, sign: .always))")
+                    let savedThisMonth = status?.savedThisMonth ?? 0
+                    if savedThisMonth > 0 {
+                        Text("Bu ay \(PlanText.money(savedThisMonth, in: store, sign: .always))")
                             .font(.footnote)
                             .foregroundStyle(.ybPositive)
                     } else {
@@ -116,30 +121,30 @@ private struct PlanGoalCard: View {
 
     @ViewBuilder
     private var ring: some View {
-        if goal.isCompleted {
+        if isCompleted {
             YBRing(value: 1, state: .done, large: true) {
                 Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
             }
             .accessibilityLabel("Tamamlandı")
         } else {
-            YBRing(value: goal.progress, state: .done, large: true)
+            YBRing(value: status?.progress ?? 0, state: .done, large: true)
         }
     }
 
     private var amountLine: String {
-        if goal.isCompleted { return PlanText.money(goal.target, in: store) }
+        if isCompleted { return PlanText.money(goal.target, in: store) }
         return PlanText.pair(goal.saved, goal.target, hidden: store.amountsHidden)
     }
 
     private var detailLine: String {
-        if goal.isCompleted {
+        if isCompleted {
             let date = goal.completedAt ?? goal.deadline ?? AppClock.today
             return PlanText.locative(Fmt.monthYearShort(date)) + " tamamlandı"
         }
-        let remaining = PlanText.money(max(goal.target - goal.saved, 0), in: store)
+        let remaining = PlanText.money(status?.remaining ?? 0, in: store)
         guard let deadline = goal.deadline else { return "Tarih yok · kalan \(remaining)" }
-        if deadline < AppClock.today { return "Tarih geçti · kalan \(remaining)" }
-        if let monthly = goal.monthlyNeeded {
+        if status?.deadlinePassed == true { return "Tarih geçti · kalan \(remaining)" }
+        if let monthly = status?.monthlyNeeded {
             return "\(Fmt.monthYearShort(deadline)) için ayda \(PlanText.money(monthly, in: store))"
         }
         return "Kalan \(remaining)"

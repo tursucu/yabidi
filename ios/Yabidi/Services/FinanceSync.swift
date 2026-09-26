@@ -3,16 +3,17 @@ import Observation
 import UIKit
 import os
 
-/// Veri yalnızca sunucuda (docs/decisions/data-on-server.md). Girişten sonra `finance` yüklenir ve eşitlemenin tabanı olur.
-/// AppStore'daki her değişiklikten ~300 ms sonra bellek tabanla karşılaştırılır (`FinanceDiff`) ve en çok 200 kayıtlık
-/// partiler sırayla `syncFinance`'e gider. Aynı anda tek parti uçar; başarılı parti tabana yalnızca gönderileni yazar,
-/// uçuş sırasında gelen değişiklikler sonraki karşılaştırmada çıkar.
-/// - Ağ ya da geçici sunucu hatası: bekleyen değişiklikler bellekte kalır; 1, 2, 5, 10 sn arayla ve bağlantı gelince
-///   hemen yeniden denenir. Mutasyon idempotent olduğu için aynı değişiklikler tekrar gidebilir.
-/// - Sunucu reddi (INVALID_INPUT, TOO_MANY_CHANGES…): bellek sunucudaki hâle döner, ekranda "Değişiklik kaydedilemedi".
+/// Veri ve bütün hesaplar sunucuda (docs/decisions/data-on-server.md, server-calculations.md). Telefon yalnızca gösterir:
+/// girişten sonra `financeView` yüklenir; her kullanıcı eylemi tek bir işlem mutasyonudur ve sunucunun yeniden hesapladığı
+/// görünümü döndürür (`AppStore.apply`). Telefonda bakiye, toplam ya da plan hesaplanmaz.
+/// - İşlemler sırayla gider (aynı anda tek istek); uygulama öne gelince görünüm sessizce yenilenir.
+/// - Ağ ya da geçici sunucu hatası: işlem bellekte bekler, 1, 2, 5, 10 sn arayla ve bağlantı gelince hemen yeniden denenir;
+///   bu sırada bağlantı ekranı görünür. Oluşturma işlemleri istemci kimliği taşıdığı için tekrar göndermek güvenlidir.
+/// - Sunucu reddi (INVALID_INPUT, NOT_FOUND…): işlem düşer, ekranda "Değişiklik kaydedilemedi", görünüm yenilenir.
+/// - Telefon doğrulanmamış (PHONE_VERIFICATION_REQUIRED): yeniden denenmez; `yb.phoneVerificationRequired` bildirimi gider.
 /// - Oturum yenilenemezse çıkış yapılır; RootView açılış ekranına döner.
 @Observable
-final class FinanceSync {
+final class FinanceSync: FinanceBackend {
     enum Status: Equatable {
         /// Oturum yok ya da yükleme başlamadı.
         case idle
@@ -20,11 +21,11 @@ final class FinanceSync {
         case loading
         /// İlk yükleme başarısız; bağlantı ekranı görünür, yeniden denenir.
         case loadFailed
-        /// Bellek sunucuyla aynı.
+        /// Bellekteki görünüm sunucudakiyle aynı.
         case synced
-        /// Değişiklikler gönderiliyor.
+        /// Bir işlem gönderiliyor.
         case syncing
-        /// Bekleyen değişiklikler gönderilemiyor; yeniden denenir.
+        /// Bekleyen işlem gönderilemiyor; yeniden denenir.
         case offline
     }
 
@@ -34,43 +35,50 @@ final class FinanceSync {
         case serverUnreachable
     }
 
+    /// Telefon doğrulaması isteyen hata gelince gönderilen bildirim (RootView telefon adımını açar).
+    static let phoneVerificationRequired = Notification.Name.ybPhoneVerificationRequired
+    /// Uygulama öndeyken bildirim geldi (PushService gönderir); görünüm sessizce yenilenir.
+    static let remoteNotificationReceived = Notification.Name.ybRemoteNotificationReceived
+
     private(set) var status: Status = .idle
-    /// Bellekte sunucuya henüz ulaşmamış değişiklik var.
+    /// Sunucuya henüz ulaşmamış işlem var (gönderiliyor ya da yeniden denenecek).
     private(set) var hasPendingChanges = false
     private(set) var problem: Problem = .serverUnreachable
     /// Kullanıcının "Tekrar dene"si sürüyor.
     private(set) var isRetrying = false
     /// Yüklenen profilde kurulum yapılmamış ve hiç hesap yok: kurulum açılır. Kurulum bitince kapanır.
     private(set) var needsOnboarding = false
-    /// Sunucu bir değişikliği reddettikçe artar; ekran "Değişiklik kaydedilemedi" bandını gösterir.
+    /// Sunucu bir işlemi reddettikçe artar; ekran "Değişiklik kaydedilemedi" bandını gösterir.
     private(set) var rejectionCount = 0
 
     @ObservationIgnored let store: AppStore
     @ObservationIgnored let connectivity: Connectivity
 
-    /// Sunucuya en son ulaşan hâl; nil ise yüklenmedi.
-    @ObservationIgnored private var baseline: FinanceState?
+    /// Görünüm en az bir kez yüklendi.
+    @ObservationIgnored private var loaded = false
     /// Oturum kuşağı: yükleme ve çıkışta artar; eski isteklerin sonucu yok sayılır.
     @ObservationIgnored private var generation = 0
-    @ObservationIgnored private var observationToken = 0
     @ObservationIgnored private var started = false
-    @ObservationIgnored private var debounceTask: Task<Void, Never>?
-    @ObservationIgnored private var flightTask: Task<Void, Never>?
     @ObservationIgnored private var fetchTask: Task<Void, Never>?
     @ObservationIgnored private var retryTask: Task<Void, Never>?
     @ObservationIgnored private var retryAttempt = 0
-    /// Sunucu reddetti: eşitleme durur, bellek sunucudan yeniden yüklenir.
-    @ObservationIgnored private var needsReload = false
-    /// Hesap silinirken eşitleme durur (silinen hesaba yazılmasın).
-    @ObservationIgnored private var paused = false
+    /// Yeniden denemeyi bekleyen işlem (süre dolunca, bağlantı gelince ya da "Tekrar dene"de uyanır).
+    @ObservationIgnored private var retryWaiter: CheckedContinuation<Void, Never>?
+    /// İşlem sırası: aynı anda tek istek (işlem ya da yenileme).
+    @ObservationIgnored private var laneBusy = false
+    @ObservationIgnored private var laneWaiters: [CheckedContinuation<Void, Never>] = []
+    /// Sırada ya da uçuşta olan işlem sayısı.
+    @ObservationIgnored private var pendingOperations = 0
+    @ObservationIgnored private var foregroundTask: Task<Void, Never>?
+    @ObservationIgnored private var pushTask: Task<Void, Never>?
 
-    private static let debounce: Duration = .milliseconds(300)
     private static let backoff: [Duration] = [.seconds(1), .seconds(2), .seconds(5), .seconds(10)]
     private static let log = Logger(subsystem: "com.yabidi.app", category: "sync")
 
     init(store: AppStore, connectivity: Connectivity) {
         self.store = store
         self.connectivity = connectivity
+        if store.mode == .live { store.backend = self }
     }
 
     private var api: FinanceAPI { FinanceAPI(client: .shared) }
@@ -81,245 +89,313 @@ final class FinanceSync {
 
     // MARK: - Açılış ve yükleme
 
-    /// Gerçek mod açılışı: bağlantı izlenir; bağlantı gelince bekleyen iş hemen yeniden denenir.
+    /// Gerçek mod açılışı: bağlantı izlenir; bağlantı gelince bekleyen iş hemen yeniden denenir. Uygulama öne gelince
+    /// görünüm sessizce yenilenir (sunucunun yazdığı hatırlatmalar ve yeni ay burada gelir).
     func start() {
         guard store.mode == .live, !started else { return }
         started = true
         connectivity.start()
         observeConnectivity()
+        foregroundTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification) {
+                self?.refreshInForeground()
+            }
+        }
+        // Uygulama açıkken gelen bildirim: sunucu hatırlatmayı `notifications`'a yazmıştır (PushService gönderir).
+        pushTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: Self.remoteNotificationReceived) {
+                self?.refreshInForeground()
+            }
+        }
     }
 
-    /// Girişten ya da açılıştan sonra sunucudaki hâli yükler; bitene kadar yükleniyor ekranı görünür.
+    /// Girişten ya da açılıştan sonra sunucudaki görünümü yükler; bitene kadar yükleniyor ekranı görünür.
     func load() async {
         guard store.mode == .live, auth.isSignedIn else { return }
         stopWork()
         generation += 1
-        baseline = nil
-        needsReload = false
-        paused = false
+        loaded = false
         hasPendingChanges = false
         needsOnboarding = false
         status = .loading
         await startFetch()?.value
     }
 
-    /// Kurulum bitti: profilde işaretlenir (sunucuya gider), uygulama açılır.
-    func finishOnboarding() {
-        store.onboarded = true
-        needsOnboarding = false
+    /// Aşağı çekme: görünüm sunucudan yenilenir (yükleniyor ekranı yok); bitene kadar bekler.
+    func refresh() async {
+        guard store.mode == .live, auth.isSignedIn, loaded else { return }
+        await startFetch()?.value
     }
 
-    /// "Tekrar dene": bekleyen işi (yükleme, parti ya da bağlantı yoklaması) hemen dener.
+    /// Kurulum bitti: profilde işaretlenir (sunucuya gider), uygulama açılır.
+    func finishOnboarding() {
+        needsOnboarding = false
+        let store = store
+        Task { try? await store.finishOnboarding() }
+    }
+
+    /// "Tekrar dene": bekleyen işi (yükleme, işlem ya da bağlantı yoklaması) hemen dener.
     func retry() {
         retryNow(userInitiated: true)
     }
 
-    /// Uygulama arka plana geçerken: bekleme süresi atlanır, bekleyen partiler hemen gönderilir; iOS'tan kısa süre istenir.
+    /// Uygulama arka plana geçerken: uçan işlem varsa bitene kadar iOS'tan kısa süre istenir.
     func flushNow() {
-        guard baseline != nil else { return }
-        debounceTask?.cancel()
-        debounceTask = nil
-        pump()
-        guard flightTask != nil else { return }
+        guard pendingOperations > 0 else { return }
         let assertion = BackgroundAssertion(name: "yabidi.sync")
         Task {
-            while let flight = flightTask { await flight.value }
+            await acquireLane()
+            releaseLane()
             assertion.end()
         }
     }
 
     // MARK: - Oturum
 
-    /// Oturum kapandı: eşitleme durur, taban ve durum sıfırlanır (bellek `AppStore.clearAll` ile boşalır).
+    /// Oturum kapandı: işler durur, durum sıfırlanır (bellek `AppStore.clearAll` ile boşalır).
     func reset() {
         stopWork()
         generation += 1
-        baseline = nil
-        needsReload = false
-        paused = false
+        loaded = false
         status = .idle
         hasPendingChanges = false
         needsOnboarding = false
     }
 
-    /// Çıkış: eşitleme durur, bellek boşalır, token'lar silinir ve sunucudaki oturum kapatılır. RootView açılış ekranına
-    /// döner. Telefonda başka kopya olmadığı için gönderilemeyen değişiklik kalırsa kaybolur.
+    /// Çıkış: işler durur, bellek boşalır, token'lar silinir ve sunucudaki oturum kapatılır. RootView açılış ekranına
+    /// döner. Gönderilemeyen işlem varsa kaybolur (telefonda kopya tutulmaz).
     func signOut() async {
         reset()
         store.clearAll()
         await auth.signOut()
     }
 
-    /// Hesabı sunucuda siler. Önce eşitleme durur ve uçan parti beklenir. Başarısızlıkta hiçbir şey silinmemiş sayılır,
-    /// eşitleme sürer ve hata fırlatılır. Başarıdan sonra çağıran `signOut()` yapar.
+    /// Hesabı sunucuda siler. Önce sıradaki işlemlerin bitmesi beklenir. Başarısızlıkta hiçbir şey silinmemiş sayılır ve
+    /// hata fırlatılır. Başarıdan sonra çağıran `signOut()` yapar.
     func deleteMyAccount() async throws {
-        paused = true
-        debounceTask?.cancel()
-        debounceTask = nil
-        retryTask?.cancel()
-        retryTask = nil
-        while let flight = flightTask { await flight.value }
+        await acquireLane()
+        defer { releaseLane() }
         do {
             guard try await api.deleteMyAccount() else { throw APIError.invalidResponse }
         } catch {
             Self.log.error("hesap silinemedi: \(String(describing: error), privacy: .public)")
-            paused = false
-            scheduleSync()
             throw error
         }
     }
 
-    // MARK: - Yükleme
+    // MARK: - İşlemler (FinanceBackend)
 
-    /// `finance`'i çeker; aynı anda tek yükleme olur.
+    /// Bir kullanıcı eylemini sunucuda yapar ve yeniden hesaplanan görünümü döndürür (çağıran `AppStore` belleğe yazar).
+    /// Geçici hatada bağlantı gelene kadar bekler; sunucu reddinde, oturum kapanınca ya da telefon doğrulaması
+    /// istenince hata fırlatır.
+    func perform(_ operation: FinanceOperation) async throws -> FinanceView {
+        guard store.mode == .live, auth.isSignedIn, loaded else { throw FinanceOperationError.unavailable }
+        let generation = self.generation
+        pendingOperations += 1
+        hasPendingChanges = true
+        defer { finishOperation() }
+        await acquireLane()
+        defer { releaseLane() }
+        if status == .synced { status = .syncing }
+        while true {
+            guard generation == self.generation else { throw FinanceOperationError.unavailable }
+            do {
+                let view = try await api.perform(operation)
+                guard generation == self.generation else { throw FinanceOperationError.unavailable }
+                connectivity.markReachable()
+                retryAttempt = 0
+                isRetrying = false
+                if status == .offline { status = .syncing }
+                return view
+            } catch let error as FinanceOperationError {
+                throw error
+            } catch {
+                guard generation == self.generation else { throw FinanceOperationError.unavailable }
+                isRetrying = false
+                // Yanıt çözülemedi: işlem sunucuda yapılmış olabilir; tekrar göndermek yerine görünüm yenilenir.
+                let failure: Failure = (error as? APIError) == .invalidResponse ? .rejected : Self.classify(error)
+                switch failure {
+                case .transient(let problem):
+                    Self.log.notice("işlem gönderilemedi, yeniden denenecek: \(String(describing: error), privacy: .public)")
+                    self.problem = problem
+                    status = .offline
+                    await waitForRetry()
+                case .rejected:
+                    Self.log.error("sunucu işlemi reddetti (\(operation.name, privacy: .public)): \(String(describing: error), privacy: .public)")
+                    rejectionCount += 1
+                    scheduleRefresh()
+                    throw error
+                case .phoneVerificationRequired:
+                    NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
+                    throw error
+                case .signedOut:
+                    Task { await signOut() }
+                    throw error
+                }
+            }
+        }
+    }
+
+    /// Borç planı simülasyonu (strateji, aylık bütçe ve ek ödeme ile); görünümü değiştirmez.
+    func debtPlan(_ request: DebtPlanRequest) async throws -> DebtPlan {
+        try await query { try await $0.debtPlan(request) }
+    }
+
+    /// Form önizlemeleri ve süzülmüş liste toplamları: bağlantı yoksa beklemez, hata fırlatır.
+    func preview(_ request: FinancePreviewRequest) async throws -> FinancePreview {
+        try await query { try await $0.preview(request) }
+    }
+
+    private func query<T>(_ work: (FinanceAPI) async throws -> T) async throws -> T {
+        guard store.mode == .live, auth.isSignedIn else { throw FinanceOperationError.unavailable }
+        do {
+            let value = try await work(api)
+            connectivity.markReachable()
+            return value
+        } catch {
+            if case .signedOut = Self.classify(error) { Task { await signOut() } }
+            if case .phoneVerificationRequired = Self.classify(error) {
+                NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
+            }
+            throw error
+        }
+    }
+
+    private func finishOperation() {
+        pendingOperations -= 1
+        guard pendingOperations == 0 else { return }
+        hasPendingChanges = false
+        if status == .syncing || status == .offline, loaded { status = .synced }
+    }
+
+    // MARK: - Sıra
+
+    /// İşlem ve yenilemeler sırayla çalışır: sonra başlayan istek, öncekinin görünümünü ezmez.
+    private func acquireLane() async {
+        guard laneBusy else {
+            laneBusy = true
+            return
+        }
+        await withCheckedContinuation { laneWaiters.append($0) }
+    }
+
+    private func releaseLane() {
+        if laneWaiters.isEmpty {
+            laneBusy = false
+        } else {
+            laneWaiters.removeFirst().resume()
+        }
+    }
+
+    // MARK: - Yükleme ve yenileme
+
+    /// `financeView`'ı çeker; aynı anda tek yükleme olur.
     @discardableResult
     private func startFetch() -> Task<Void, Never>? {
         if let fetchTask { return fetchTask }
         let generation = self.generation
         let task = Task {
-            let result: Result<FinanceState, any Error>
+            await acquireLane()
+            let result: Result<FinanceView, any Error>
             do {
-                result = .success(try await api.finance())
+                result = .success(try await api.financeView())
             } catch {
                 result = .failure(error)
             }
+            releaseLane()
             finishFetch(result, generation: generation)
         }
         fetchTask = task
         return task
     }
 
-    private func finishFetch(_ result: Result<FinanceState, any Error>, generation: Int) {
+    private func finishFetch(_ result: Result<FinanceView, any Error>, generation: Int) {
         guard generation == self.generation else { return }
         fetchTask = nil
         isRetrying = false
-        let firstLoad = baseline == nil
         switch result {
-        case .success(let state):
+        case .success(let view):
             connectivity.markReachable()
-            store.apply(state)
-            baseline = state
-            needsReload = false
+            let firstLoad = !loaded
+            store.apply(view)
+            loaded = true
             retryAttempt = 0
             retryTask?.cancel()
             retryTask = nil
-            if firstLoad { needsOnboarding = !store.onboarded && store.accounts.isEmpty }
-            status = .synced
-            hasPendingChanges = false
-            startObserving()
-            // Yükleme sonrası farklar (bu ayın net değeri) da gider.
-            scheduleSync()
+            if firstLoad {
+                needsOnboarding = !view.profile.onboarded && view.accounts.isEmpty
+                syncTimeZone()
+            }
+            if pendingOperations == 0 { status = .synced; hasPendingChanges = false }
         case .failure(let error):
-            Self.log.error("finans verisi yüklenemedi: \(String(describing: error), privacy: .public)")
+            Self.log.error("finans görünümü yüklenemedi: \(String(describing: error), privacy: .public)")
             switch Self.classify(error) {
             case .signedOut:
                 Task { await signOut() }
+                return
+            case .phoneVerificationRequired:
+                NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
+                if !loaded { status = .loadFailed }
                 return
             case .transient(let problem):
                 self.problem = problem
             case .rejected:
                 problem = .serverUnreachable
             }
-            if firstLoad {
+            if !loaded {
                 status = .loadFailed
-            } else {
-                // Sunucu reddinden sonraki yeniden yükleme: bellek hâlâ sunucudan farklı.
-                status = .offline
-                hasPendingChanges = true
-            }
-            scheduleRetry()
-        }
-    }
-
-    // MARK: - Eşitleme
-
-    private func startObserving() {
-        observationToken += 1
-        observeStore(token: observationToken)
-    }
-
-    /// Sunucuya giden alanlardan biri değişince eşitleme planlanır; gözlem her değişiklikten sonra yeniden kurulur.
-    private func observeStore(token: Int) {
-        withObservationTracking {
-            store.accessSyncedFields()
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self, token == self.observationToken else { return }
-                self.scheduleSync()
-                self.observeStore(token: token)
-            }
-        }
-    }
-
-    private func scheduleSync() {
-        debounceTask?.cancel()
-        debounceTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.debounce)
-            guard !Task.isCancelled else { return }
-            self?.pump()
-        }
-    }
-
-    /// Sıradaki partiyi gönderir. Parti uçuyorsa, yükleme sürüyorsa ya da eşitleme durduysa bir şey yapmaz; uçan parti
-    /// bitince yeniden çağrılır.
-    private func pump() {
-        guard let baseline, flightTask == nil, fetchTask == nil, !needsReload, !paused else { return }
-        guard let batch = FinanceDiff.batches(from: baseline, to: store.financeState).first else {
-            hasPendingChanges = false
-            status = .synced
-            retryTask?.cancel()
-            retryTask = nil
-            retryAttempt = 0
-            return
-        }
-        hasPendingChanges = true
-        if status != .offline { status = .syncing }
-        let generation = self.generation
-        flightTask = Task {
-            let result: Result<Void, any Error>
-            do {
-                try await api.sync(batch)
-                result = .success(())
-            } catch {
-                result = .failure(error)
-            }
-            finishFlight(batch, result: result, generation: generation)
-        }
-    }
-
-    private func finishFlight(_ batch: FinanceChanges, result: Result<Void, any Error>, generation: Int) {
-        guard generation == self.generation else { return }
-        flightTask = nil
-        isRetrying = false
-        switch result {
-        case .success:
-            connectivity.markReachable()
-            baseline = baseline?.applying(batch)
-            retryAttempt = 0
-            retryTask?.cancel()
-            retryTask = nil
-            if status == .offline { status = .syncing }
-            pump()
-        case .failure(let error):
-            switch Self.classify(error) {
-            case .transient(let problem):
-                Self.log.notice("parti gönderilemedi, yeniden denenecek: \(String(describing: error), privacy: .public)")
-                self.problem = problem
-                status = .offline
                 scheduleRetry()
-            case .rejected:
-                Self.log.error("sunucu partiyi reddetti (\(batch.entityCount) kayıt): \(String(describing: error), privacy: .public)")
-                rejectionCount += 1
-                needsReload = true
-                startFetch()
-            case .signedOut:
-                Task { await signOut() }
             }
+            // Yüklenmiş görünümün yenilenmesi başarısızsa sessiz kalınır; sonraki öne gelişte yeniden denenir.
         }
+    }
+
+    /// Sunucu bir işlemi reddettiğinde: bellek sunucudaki hâle döner.
+    private func scheduleRefresh() {
+        guard loaded else { return }
+        startFetch()
+    }
+
+    /// Uygulama öne geldi: görünüm sessizce yenilenir (yükleniyor ekranı yok).
+    private func refreshInForeground() {
+        guard store.mode == .live, auth.isSignedIn, loaded, pendingOperations == 0 else { return }
+        startFetch()
+    }
+
+    /// Cihazın saat dilimi profildekinden farklıysa yazılır (hatırlatmalar bu saatle hesaplanır).
+    private func syncTimeZone() {
+        let zone = TimeZone.current.identifier
+        guard store.profile.timeZone != zone else { return }
+        let store = store
+        Task { try? await store.updateProfile(ProfileChange(timeZone: zone)) }
     }
 
     // MARK: - Yeniden deneme
 
+    /// Bekleyen işlemi uyutur; süre dolunca, bağlantı gelince ya da "Tekrar dene"de uyanır.
+    private func waitForRetry() async {
+        let delay = Self.backoff[min(retryAttempt, Self.backoff.count - 1)]
+        retryAttempt += 1
+        await withCheckedContinuation { continuation in
+            retryWaiter = continuation
+            retryTask?.cancel()
+            retryTask = Task { [weak self] in
+                try? await Task.sleep(for: delay)
+                guard !Task.isCancelled else { return }
+                self?.wakeRetryWaiter()
+            }
+        }
+    }
+
+    private func wakeRetryWaiter() {
+        guard let waiter = retryWaiter else { return }
+        retryWaiter = nil
+        retryTask?.cancel()
+        retryTask = nil
+        waiter.resume()
+    }
+
+    /// İlk yükleme başarısız: artan aralıklarla yeniden yüklenir.
     private func scheduleRetry() {
         retryTask?.cancel()
         let delay = Self.backoff[min(retryAttempt, Self.backoff.count - 1)]
@@ -332,18 +408,16 @@ final class FinanceSync {
     }
 
     private func retryNow(userInitiated: Bool) {
-        retryTask?.cancel()
-        retryTask = nil
         guard store.mode == .live, auth.isSignedIn, status != .idle else { return }
-        if baseline == nil || needsReload {
+        if retryWaiter != nil {
+            if userInitiated { isRetrying = true }
+            wakeRetryWaiter()
+        } else if !loaded {
+            retryTask?.cancel()
+            retryTask = nil
             guard fetchTask == nil, status != .loading else { return }
             if userInitiated { isRetrying = true }
             startFetch()
-        } else if status == .offline || hasPendingChanges {
-            guard flightTask == nil else { return }
-            if userInitiated { isRetrying = true }
-            pump()
-            if flightTask == nil { isRetrying = false }
         } else if userInitiated, !connectivity.isOnline {
             probe()
         }
@@ -379,19 +453,15 @@ final class FinanceSync {
         }
     }
 
-    /// Bekleyen işleri durdurur; uçan isteklerin sonucu kuşak değiştiği için yok sayılır.
+    /// Bekleyen işleri durdurur; uçan isteklerin sonucu kuşak değiştiği için yok sayılır, bekleyen işlem hata verir.
     private func stopWork() {
-        observationToken += 1
-        debounceTask?.cancel()
-        debounceTask = nil
         retryTask?.cancel()
         retryTask = nil
-        flightTask?.cancel()
-        flightTask = nil
         fetchTask?.cancel()
         fetchTask = nil
         retryAttempt = 0
         isRetrying = false
+        wakeRetryWaiter()
     }
 
     // MARK: - Hata türleri
@@ -399,9 +469,11 @@ final class FinanceSync {
     private enum Failure {
         /// Ağ ya da geçici sunucu hatası (5xx, 429, INTERNAL): aynı iş yeniden denenir.
         case transient(Problem)
-        /// Sunucu isteği reddetti ve hiçbir şey yazmadı: INVALID_INPUT, TOO_MANY_CHANGES, GRAPHQL_VALIDATION_FAILED
+        /// Sunucu isteği reddetti ve hiçbir şey yazmadı: INVALID_INPUT, NOT_FOUND, GRAPHQL_VALIDATION_FAILED
         /// (eksik alan, yanlış tür, bilinmeyen enum) ya da başka bir 4xx.
         case rejected
+        /// Telefon numarası doğrulanmadı; doğrulanana kadar finans verisi açılmaz.
+        case phoneVerificationRequired
         /// Oturum yenilenemedi.
         case signedOut
     }
@@ -419,6 +491,7 @@ final class FinanceSync {
         case .signedOut:
             return .signedOut
         case .server(let code, let status):
+            if code == "PHONE_VERIFICATION_REQUIRED" || code == "phone_verification_required" { return .phoneVerificationRequired }
             if status == 401 || code == "UNAUTHENTICATED" { return .signedOut }
             if status == 408 || status == 429 || status >= 500 || code == "INTERNAL" { return .transient(.serverUnreachable) }
             return .rejected
