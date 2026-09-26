@@ -216,11 +216,13 @@ struct YBSectionHeader: View {
     let title: String
     var trailing: String?
     var trailingColor: Color = .ybTextSecondary
+    /// Öğeler arası yatay aralık (nil: sistem aralığı).
+    var spacing: CGFloat?
     var actionTitle: String?
     var action: (() -> Void)?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: spacing) {
             Text(title).font(.headline).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             Spacer(minLength: YBSpace.s3)
             if let trailing {

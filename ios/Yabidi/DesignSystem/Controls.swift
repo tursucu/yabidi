@@ -302,19 +302,71 @@ struct YBTextField: View {
     }
 }
 
-/// Sabit değer gösteren alan kutusu (seçici tetikleyici olarak da kullanılır).
-struct YBFieldBox<Content: View>: View {
+/// Sabit değer gösteren alan kutusu: üstte etiket, altta `surface-2` kutu.
+/// Seçici biçiminde (`value` + `options`) kutuda seçili değer ve yukarı-aşağı ok durur; kutunun tamamı menüyü açar,
+/// VoiceOver etiketi alan adı, değeri seçili değerdir.
+struct YBFieldBox<Content: View, Options: View>: View {
     let label: String
-    @ViewBuilder var content: Content
+    private let value: String?
+    private let content: Content
+    private let options: Options?
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
             Text(label).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
-            HStack(spacing: YBSpace.s2) { content }
-                .padding(.horizontal, YBSpace.s4)
-                .frame(minHeight: YBSize.controlMd)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+            if let options {
+                Menu {
+                    options
+                } label: {
+                    box.contentShape(Rectangle())
+                }
+                .accessibilityLabel(label)
+                .accessibilityValue(value ?? "")
+            } else {
+                box
+            }
         }
+    }
+
+    private var box: some View {
+        HStack(spacing: YBSpace.s2) { content }
+            .padding(.horizontal, YBSpace.s4)
+            .frame(minHeight: YBSize.controlMd)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+    }
+}
+
+extension YBFieldBox where Options == EmptyView {
+    /// Salt okunur alan: kutuda `content`.
+    init(label: String, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.value = nil
+        self.content = content()
+        self.options = nil
+    }
+}
+
+extension YBFieldBox where Content == YBFieldBoxValue {
+    /// Seçici alanı: kutuda `value` ve yukarı-aşağı ok; dokununca `options` (ör. `Picker`) menüsü açılır.
+    init(label: String, value: String, @ViewBuilder options: () -> Options) {
+        self.label = label
+        self.value = value
+        self.content = YBFieldBoxValue(text: value)
+        self.options = options()
+    }
+}
+
+/// Seçici alanının kutu içeriği: tek satır değer, sonda menü oku.
+struct YBFieldBoxValue: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(.ybText)
+            .lineLimit(1)
+        Spacer(minLength: 0)
+        YBChevron(.menu)
     }
 }

@@ -257,24 +257,29 @@ struct TransactionDetailView: View {
                 Button {
                     router.present(.split(tx.id))
                 } label: {
-                    LinkRow(title: "Hareketi böl")
+                    linkRow("Hareketi böl")
                 }
                 .buttonStyle(.ybRow)
             }
             Button {
                 toggleRecurring(tx)
             } label: {
-                LinkRow(title: tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap")
+                linkRow(tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap")
             }
             .buttonStyle(.ybRow)
             Button {
                 TxSearchSeed.pending = tx.title
                 router.txPush(.search)
             } label: {
-                LinkRow(title: tx.title + TxTurkish.locativeKi(tx.title) + " diğer hareketler", chevron: true)
+                linkRow(tx.title + TxTurkish.locativeKi(tx.title) + " diğer hareketler", chevron: true)
             }
             .buttonStyle(.ybRow)
         }
+    }
+
+    /// Bağlantı renginde eylem satırı.
+    private func linkRow(_ title: String, chevron: Bool = false) -> some View {
+        YBSettingsRow(title: Text(verbatim: title), titleColor: .ybPrimary, accessory: chevron ? .chevron : .none)
     }
 
     private func toggleRecurring(_ tx: Transaction) {
@@ -333,26 +338,6 @@ private struct DetailRow<Value: View>: View {
         .frame(minHeight: 52)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Bağlantı renginde eylem satırı.
-private struct LinkRow: View {
-    let title: String
-    var chevron = false
-
-    var body: some View {
-        HStack(spacing: YBSpace.s3) {
-            Text(title)
-                .font(.body)
-                .foregroundStyle(.ybPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if chevron { YBChevron() }
-        }
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .contentShape(Rectangle())
     }
 }
 

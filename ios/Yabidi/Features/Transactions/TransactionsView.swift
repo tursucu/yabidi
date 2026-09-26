@@ -318,31 +318,24 @@ struct TransactionsView: View {
 
 // MARK: - Parçalar
 
-/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (artıysa `positive`).
+/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (artıysa `positive`). Liste bölüm başlığı olduğu için
+/// `YBSectionHeader`'ın kendi boşluklarına (yatay 4, üst 8) sayfa kenarı ve satır aralığı eklenir: yatay 20, üst 16, alt 12.
 private struct DayHeader: View {
     @Environment(AppStore.self) private var store
     let title: String
     let total: Decimal
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(.ybText)
-            Spacer(minLength: YBSpace.s3)
-            Text(store.money(total, sign: .always))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(total > 0 ? Color.ybPositive : Color.ybTextSecondary)
-        }
-        .padding(.horizontal, YBSpace.s5)
-        .padding(.top, YBSpace.s4)
-        .padding(.bottom, YBSpace.s3)
-        .frame(maxWidth: .infinity)
-        .background(Color.ybBg)
-        .listRowInsets(EdgeInsets())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        YBSectionHeader(title: title, trailing: store.money(total, sign: .always),
+                        trailingColor: total > 0 ? .ybPositive : .ybTextSecondary, spacing: YBSpace.s3)
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.top, YBSpace.s2)
+            .padding(.bottom, YBSpace.s3)
+            .frame(maxWidth: .infinity)
+            .background(Color.ybBg)
+            .listRowInsets(EdgeInsets())
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

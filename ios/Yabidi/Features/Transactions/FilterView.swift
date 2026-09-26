@@ -169,21 +169,9 @@ private struct FilterSheet: View {
     }
 
     private var reviewToggle: some View {
-        Toggle(isOn: $draft.onlyNeedsReview) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Kontrol bekleyenler")
-                    .font(.body)
-                    .foregroundStyle(.ybText)
-                Text("Yalnızca “Kontrol et” rozetli hareketler")
-                    .font(.footnote)
-                    .foregroundStyle(.ybTextSecondary)
-            }
-        }
-        .tint(.ybPrimary)
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        YBSettingsRow("Kontrol bekleyenler", subtitle: "Yalnızca “Kontrol et” rozetli hareketler",
+                      accessory: .toggle($draft.onlyNeedsReview))
+            .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
 
     private var applyBar: some View {

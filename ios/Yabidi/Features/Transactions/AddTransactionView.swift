@@ -464,20 +464,11 @@ private struct AddTransactionSheet: View {
     private var recurringToggle: some View {
         let date = finalDate
         let day = AppClock.calendar.component(.day, from: date)
-        return Toggle(isOn: $form.isRecurring) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Tekrarlayan")
-                    .font(.body)
-                    .foregroundStyle(.ybText)
-                Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi")
-                    .font(.footnote)
-                    .foregroundStyle(.ybTextSecondary)
-            }
-        }
-        .tint(.ybPrimary)
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
+        return YBSettingsRow(
+            title: Text("Tekrarlayan"),
+            subtitle: Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi"),
+            accessory: .toggle($form.isRecurring)
+        )
         .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
 

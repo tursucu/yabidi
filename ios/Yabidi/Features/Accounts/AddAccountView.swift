@@ -300,31 +300,12 @@ struct AcctAccountForm: View {
 
     /// Ayın günü seçici ("Ayın 12’si").
     private func dayPicker(_ label: String, selection: Binding<Int>) -> some View {
-        VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text(label).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
-            Menu {
-                Picker(label, selection: selection) {
-                    ForEach(1...31, id: \.self) { day in
-                        Text(acctDayOfMonthText(day)).tag(day)
-                    }
+        YBFieldBox(label: label, value: acctDayOfMonthText(selection.wrappedValue)) {
+            Picker(label, selection: selection) {
+                ForEach(1...31, id: \.self) { day in
+                    Text(acctDayOfMonthText(day)).tag(day)
                 }
-            } label: {
-                HStack(spacing: YBSpace.s2) {
-                    Text(acctDayOfMonthText(selection.wrappedValue))
-                        .font(.body)
-                        .foregroundStyle(.ybText)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    YBChevron(.menu)
-                }
-                .padding(.horizontal, YBSpace.s4)
-                .frame(minHeight: YBSize.controlMd)
-                .frame(maxWidth: .infinity)
-                .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-                .contentShape(Rectangle())
             }
-            .accessibilityLabel(label)
-            .accessibilityValue(acctDayOfMonthText(selection.wrappedValue))
         }
     }
 

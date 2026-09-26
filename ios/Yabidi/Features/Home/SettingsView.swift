@@ -142,7 +142,7 @@ struct SettingsView: View {
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
-                HomeSettingsRow(title: "Dil", systemImage: "globe", value: languageName)
+                YBSettingsRow("Dil", systemImage: "globe", value: languageName)
             }
             .buttonStyle(.ybRow)
             .accessibilityHint("iOS Ayarlar’da uygulama dilini değiştirirsin")
@@ -155,7 +155,7 @@ struct SettingsView: View {
                     Text("İngiliz sterlini (£)").tag("GBP")
                 }
             } label: {
-                HomeSettingsRow(title: "Ana para birimi", systemImage: "banknote", value: baseCurrency, accessory: .menu)
+                YBSettingsRow("Ana para birimi", systemImage: "banknote", value: baseCurrency, accessory: .menu)
             }
             .buttonStyle(.ybRow)
 
@@ -166,14 +166,14 @@ struct SettingsView: View {
                     }
                 }
             } label: {
-                HomeSettingsRow(title: "Görünüm", systemImage: "eye", value: appearance.title, accessory: .menu)
+                YBSettingsRow("Görünüm", systemImage: "eye", value: appearance.title, accessory: .menu)
             }
             .buttonStyle(.ybRow)
 
             NavigationLink {
                 HomeSettingsCategoriesPage()
             } label: {
-                HomeSettingsRow(title: "Kategoriler", systemImage: "tag")
+                YBSettingsRow("Kategoriler", systemImage: "tag")
             }
             .buttonStyle(.ybRow)
         }
@@ -196,12 +196,12 @@ struct SettingsView: View {
     private var notificationSection: some View {
         YBSectionHeader(title: String(localized: "Bildirimler"))
         YBList {
-            HomeSettingsToggleRow(title: "Son ödeme hatırlatmaları", subtitle: "3 gün önce",
-                              systemImage: "calendar", isOn: $notifyPayments)
-            HomeSettingsToggleRow(title: "Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",
-                              systemImage: "exclamationmark.triangle", isOn: $notifyBudget)
-            HomeSettingsToggleRow(title: "Haftalık özet", subtitle: "Pazar 19.00",
-                              systemImage: "sparkles", isOn: $notifyWeekly)
+            YBSettingsRow("Son ödeme hatırlatmaları", subtitle: "3 gün önce",
+                          systemImage: "calendar", accessory: .toggle($notifyPayments))
+            YBSettingsRow("Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",
+                          systemImage: "exclamationmark.triangle", accessory: .toggle($notifyBudget))
+            YBSettingsRow("Haftalık özet", subtitle: "Pazar 19.00",
+                          systemImage: "sparkles", accessory: .toggle($notifyWeekly))
         }
     }
 
@@ -212,13 +212,13 @@ struct SettingsView: View {
         @Bindable var store = store
         YBSectionHeader(title: String(localized: "Güvenlik ve gizlilik"))
         YBList {
-            HomeSettingsToggleRow(title: "Face ID ile kilitle", subtitle: "Açılışta ve 5 dakikadan uzun aradan sonra sorar",
-                              systemImage: "faceid", isOn: $faceIDEnabled)
-            HomeSettingsToggleRow(title: "Tutarları gizle", subtitle: "Tüm tutarlar •••• görünür",
-                              systemImage: "eye.slash", isOn: $store.amountsHidden)
+            YBSettingsRow("Face ID ile kilitle", subtitle: "Açılışta ve 5 dakikadan uzun aradan sonra sorar",
+                          systemImage: "faceid", accessory: .toggle($faceIDEnabled))
+            YBSettingsRow("Tutarları gizle", subtitle: "Tüm tutarlar •••• görünür",
+                          systemImage: "eye.slash", accessory: .toggle($store.amountsHidden))
             if store.isPremium {
-                HomeSettingsToggleRow(title: "iCloud yedekleme", subtitle: "Verilerin iCloud’a yedeklenir",
-                                  systemImage: "lock", isOn: $iCloudBackup)
+                YBSettingsRow("iCloud yedekleme", subtitle: "Verilerin iCloud’a yedeklenir",
+                              systemImage: "lock", accessory: .toggle($iCloudBackup))
             } else {
                 Button {
                     router.present(.paywall)
@@ -259,15 +259,15 @@ struct SettingsView: View {
         YBList {
             ShareLink(item: HomeTransactionsCSV(text: csvText),
                       preview: SharePreview("yabidi-hareketler.csv", image: Image(systemName: "doc.text"))) {
-                HomeSettingsRow(title: "Verilerimi dışa aktar", subtitle: "CSV · \(store.transactions.count) hareket",
-                            systemImage: "doc")
+                YBSettingsRow("Verilerimi dışa aktar", subtitle: "CSV · \(store.transactions.count) hareket",
+                              systemImage: "doc")
             }
             .buttonStyle(.ybRow)
 
             Button {
                 confirmDelete = true
             } label: {
-                HomeSettingsRow(title: "Hesabımı ve verilerimi sil", systemImage: "trash", titleColor: .ybNegative)
+                YBSettingsRow("Hesabımı ve verilerimi sil", systemImage: "trash", titleColor: .ybNegative)
             }
             .buttonStyle(.ybRow)
         }
@@ -319,19 +319,19 @@ struct SettingsView: View {
             NavigationLink {
                 HomeInfoPage(topic: .help)
             } label: {
-                HomeSettingsRow(title: "Yardım ve destek", systemImage: "questionmark.circle")
+                YBSettingsRow("Yardım ve destek", systemImage: "questionmark.circle")
             }
             .buttonStyle(.ybRow)
             NavigationLink {
                 HomeInfoPage(topic: .terms)
             } label: {
-                HomeSettingsRow(title: "Kullanım koşulları", systemImage: "doc.text")
+                YBSettingsRow("Kullanım koşulları", systemImage: "doc.text")
             }
             .buttonStyle(.ybRow)
             NavigationLink {
                 HomeInfoPage(topic: .privacy)
             } label: {
-                HomeSettingsRow(title: "Gizlilik politikası", systemImage: "hand.raised")
+                YBSettingsRow("Gizlilik politikası", systemImage: "hand.raised")
             }
             .buttonStyle(.ybRow)
         }
@@ -387,84 +387,7 @@ struct SettingsView: View {
     }
 }
 
-// MARK: - Satırlar
-
-/// Ayar satırı: 30 pt ikon karosu, başlık (ve alt satır), sağda değer ve ok.
-private struct HomeSettingsRow: View {
-    enum Accessory { case chevron, menu, none }
-
-    let title: LocalizedStringKey
-    var subtitle: LocalizedStringKey?
-    let systemImage: String
-    var value: String?
-    var accessory: Accessory = .chevron
-    var titleColor: Color = .ybText
-
-    var body: some View {
-        HStack(spacing: YBSpace.s3) {
-            IconTile(systemImage: systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(titleColor)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.footnote)
-                        .foregroundStyle(.ybTextSecondary)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let value {
-                Text(verbatim: value)
-                    .font(.body)
-                    .foregroundStyle(.ybTextSecondary)
-                    .lineLimit(1)
-            }
-            switch accessory {
-            case .chevron:
-                YBChevron()
-            case .menu:
-                YBChevron(.menu)
-            case .none:
-                EmptyView()
-            }
-        }
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .contentShape(Rectangle())
-    }
-}
-
-/// Anahtarlı ayar satırı (anahtar açıkken `primary`).
-private struct HomeSettingsToggleRow: View {
-    let title: LocalizedStringKey
-    var subtitle: LocalizedStringKey?
-    let systemImage: String
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack(spacing: YBSpace.s3) {
-            IconTile(systemImage: systemImage)
-            Toggle(isOn: $isOn) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.body)
-                        .foregroundStyle(.ybText)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.footnote)
-                            .foregroundStyle(.ybTextSecondary)
-                    }
-                }
-            }
-            .tint(.ybPrimary)
-        }
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-    }
-}
+// MARK: - Parçalar
 
 /// Premium bandı: `primary` zemin, basılıyken `primary-pressed`.
 private struct HomePremiumBannerStyle: ButtonStyle {
