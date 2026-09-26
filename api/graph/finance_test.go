@@ -174,7 +174,6 @@ func TestFinanceRoundTripsMockDataMongo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	verifyPhone(t, st, u.ID, "+905321234567")
 	roundTripMockData(t, NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false), u.ID)
 }
 
@@ -273,7 +272,6 @@ func TestSyncFinanceProfilePatch(t *testing.T) {
 func TestFinanceIsolatedBetweenUsers(t *testing.T) {
 	h, st, a, _ := setup(t, false)
 	b, _ := st.UpsertUser(context.Background(), store.ProviderGoogle, "other", store.Profile{}, now)
-	verifyPhone(t, st, b.ID, "+905559876543")
 	fx, changes := mockChanges(t)
 	if res := sync(t, h, a.ID, changes); len(res.Errors) > 0 {
 		t.Fatal(res.Errors)
@@ -436,7 +434,6 @@ func TestDeleteMyAccount(t *testing.T) {
 	h, st, a, conv := setup(t, false)
 	ctx := context.Background()
 	b, _ := st.UpsertUser(ctx, store.ProviderGoogle, "other", store.Profile{DisplayName: "Can"}, now)
-	verifyPhone(t, st, b.ID, "+905559876543")
 	bConv, _ := st.CreateConversation(ctx, b.ID, "B", now)
 	_, changes := mockChanges(t)
 	for _, u := range []store.ID{a.ID, b.ID} {

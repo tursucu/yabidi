@@ -27,7 +27,7 @@
 # Hareketi düzenlemek, silmek, geri koymak ve bölmek bakiyeyi buna göre değiştirir.
 #
 # Hatalar: geçersiz alan INVALID_INPUT (extensions.field, ör. "input.amount"), olmayan kayıt NOT_FOUND,
-# telefonu doğrulanmamış kullanıcı PHONE_VERIFICATION_REQUIRED.
+# silinmiş hesabın token'ı UNAUTHENTICATED.
 
 directive @goExtraField(name: String, type: String!, overrideTags: String, description: String) repeatable on OBJECT | INPUT_OBJECT
 
@@ -602,7 +602,7 @@ type TransactionPreview {
 }
 
 extend type Query {
-  "Oturumdaki kullanıcının finans görünümü. Telefonu doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED."
+  "Oturumdaki kullanıcının finans görünümü."
   financeView: FinanceView!
   """
   Borç planı simülasyonu (yazmaz): verilmeyen yöntem ve bütçe profildekidir; extraMonthly bütçeye eklenir

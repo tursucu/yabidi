@@ -43,24 +43,11 @@ func query(t *testing.T, h http.Handler, userID store.ID, q string, vars map[str
 	return out
 }
 
-// verifyPhone kullanıcının numarasını doğrulanmış yazar.
-func verifyPhone(t *testing.T, st interface {
-	SetUserPhone(ctx context.Context, userID store.ID, phone string, now time.Time) (store.User, error)
-}, userID store.ID, phone string) store.User {
-	t.Helper()
-	u, err := st.SetUserPhone(context.Background(), userID, phone, now)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return u
-}
-
 func setup(t *testing.T, dev bool) (http.Handler, *memstore.Store, store.User, store.Conversation) {
 	t.Helper()
 	st := memstore.New()
 	ctx := context.Background()
 	u, _ := st.UpsertUser(ctx, store.ProviderApple, "sub", store.Profile{DisplayName: "Ayşe"}, now)
-	u = verifyPhone(t, st, u.ID, "+905321234567") // finance ve syncFinance doğrulanmış telefon ister
 	c, _ := st.CreateConversation(ctx, u.ID, "Bu ay nereye harcadım?", now)
 	_, err := st.AppendMessages(ctx, u.ID, c.ID, []store.Message{
 		{Role: store.RoleUser, Visible: true, Blocks: []store.Block{{Type: store.BlockText, Origin: store.OriginMessage, Text: "kahve 85 ekle"}}},

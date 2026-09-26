@@ -29,8 +29,6 @@ var (
 	ErrNotFound = errors.New("store: kayıt bulunamadı")
 	// ErrBusy konuşmada başka bir istek sürüyor.
 	ErrBusy = errors.New("store: konuşma meşgul")
-	// ErrPhoneInUse numara başka bir kullanıcıda doğrulanmış.
-	ErrPhoneInUse = errors.New("store: numara başka bir hesapta doğrulanmış")
 )
 
 // ID Mongo ObjectID'sidir; bellek deposu da aynısını kullanır.
@@ -61,26 +59,19 @@ const (
 // birleştirme yoktur: aynı adresle Google'dan ve e-postadan giren iki ayrı
 // kullanıcıdır.
 //
-// Phone yalnızca SMS koduyla doğrulandıktan sonra yazılır (PhoneVerified
-// true); doğrulanmış bir numara tek kullanıcıya aittir (tekil indeks).
+// Telefon doğrulaması v1'den kaldırıldı (26 Eylül 2026): eski belgelerde kalan
+// phone, phoneVerified ve phoneVerifiedAt alanları okunmaz.
 type User struct {
-	ID              ID         `bson:"_id"`
-	Provider        string     `bson:"provider"`
-	ProviderSub     string     `bson:"providerSub"`
-	Email           string     `bson:"email,omitempty"`
-	EmailVerified   bool       `bson:"emailVerified,omitempty"`
-	DisplayName     string     `bson:"displayName,omitempty"`
-	Phone           string     `bson:"phone,omitempty"`
-	PhoneVerified   bool       `bson:"phoneVerified,omitempty"`
-	PhoneVerifiedAt *time.Time `bson:"phoneVerifiedAt,omitempty"`
-	CreatedAt       time.Time  `bson:"createdAt"`
-	UpdatedAt       time.Time  `bson:"updatedAt"`
-	LastLoginAt     time.Time  `bson:"lastLoginAt"`
+	ID            ID        `bson:"_id"`
+	Provider      string    `bson:"provider"`
+	ProviderSub   string    `bson:"providerSub"`
+	Email         string    `bson:"email,omitempty"`
+	EmailVerified bool      `bson:"emailVerified,omitempty"`
+	DisplayName   string    `bson:"displayName,omitempty"`
+	CreatedAt     time.Time `bson:"createdAt"`
+	UpdatedAt     time.Time `bson:"updatedAt"`
+	LastLoginAt   time.Time `bson:"lastLoginAt"`
 }
-
-// PhoneOK telefon zorunluluğu karşılanmışsa true: numara doğrulanmıştır ya da
-// kullanıcı geliştirici kullanıcısıdır (dev token doğrulanmış sayılır).
-func (u User) PhoneOK() bool { return u.PhoneVerified || u.Provider == ProviderDev }
 
 // Profile girişte gelen isteğe bağlı bilgiler. Boş alanlar yazılmaz;
 // DisplayName yalnızca daha önce boşsa yazılır (Apple adı bir kez verir).
@@ -237,10 +228,6 @@ type Identity interface {
 	// SessionActive erişim token'ındaki oturum iptal edilmemiş ve süresi
 	// dolmamışsa true.
 	SessionActive(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
-	// SetUserPhone SMS koduyla doğrulanmış numarayı kullanıcıya yazar (phone,
-	// phoneVerified, phoneVerifiedAt). Numara başka bir kullanıcıda
-	// doğrulanmışsa ErrPhoneInUse döner.
-	SetUserPhone(ctx context.Context, userID ID, phone string, now time.Time) (User, error)
 }
 
 // Chats sohbet ve mesaj deposu.

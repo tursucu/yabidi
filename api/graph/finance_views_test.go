@@ -593,7 +593,6 @@ func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	st := memstore.New()
 	ctx := context.Background()
 	u, _ := st.UpsertUser(ctx, store.ProviderApple, "sub", store.Profile{DisplayName: "Ayşe"}, now)
-	verifyPhone(t, st, u.ID, "+905321234567")
 	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: calc.DemoFixed(calc.NewClock(now, nil))}, false)
 	replayMockData(t, h, st, u.ID)
 	v := view(t, h, u.ID)
@@ -640,7 +639,6 @@ func TestFinanceViewReplaysMockDataMongo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	verifyPhone(t, st, u.ID, "+905321234567")
 	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
 	fx := replayMockData(t, h, st, u.ID)
 	checkMockView(t, fx, view(t, h, u.ID))

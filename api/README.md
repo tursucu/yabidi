@@ -5,7 +5,6 @@ yabidi iOS uygulamasının sunucusu. Go 1.25, MongoDB 8, Claude.
 Neler var:
 
 - Apple, Google ve e-postayla (şifresiz, 6 haneli kodla) giriş; kendi erişim ve yenileme token'larımız.
-- Telefon doğrulaması (SMS kodu, Twilio): v1'de kapalı; `REQUIRE_PHONE_VERIFICATION=true` iken finans ve sohbet doğrulanmış numara ister.
 - `POST /v1/chat`: finans asistanı, `application/x-ndjson` akışı.
 - `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
 - `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
@@ -64,14 +63,12 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `APNS_TOPIC` | `com.yabidi.app` | Uygulamanın bundle id'si. |
 | `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma ve zamanlı iş turlarının aralığı (en az `1m`). `0` kapatır. |
 | `FREE_AI_MESSAGES_PER_MONTH` | `10` | Ücretsiz planda ayda en çok sohbet mesajı (sunucu sayar, kullanıcının saat dilimindeki ay). `0` ücretsiz sohbeti kapatır. |
-| `REQUIRE_PHONE_VERIFICATION` | `false` | `true` ise `finance`, `syncFinance` ve `/v1/chat` doğrulanmış telefon ister. v1'de her ortamda kapalı; `/v1/phone/*` uçları ileride isteğe bağlı "telefon ekle" için durur. |
-| `OTP_TEST_CODE` | boş | Yalnızca `staging`: tam 6 rakam. Doluysa e-posta ve SMS gönderilmez, bu kod her adreste ve numarada geçer (önce `start` gerekir; bekleme, deneme hakkı, süre ve numara tekliği sürer). `production`'da doluysa sunucu açılmaz; `dev`'de yok sayılır. |
+| `OTP_TEST_CODE` | boş | Yalnızca `staging`: tam 6 rakam. Doluysa giriş kodu e-postası gönderilmez, bu kod her adreste geçer (önce `email/start` gerekir; bekleme, deneme hakkı ve süre sürer). `production`'da doluysa sunucu açılmaz; `dev`'de yok sayılır. |
 | `TRUSTED_PROXIES` | boş | X-Forwarded-For'una güvenilen ters vekiller (IP ya da CIDR, virgülle; ör. Caddy'nin Docker ağı). Doluysa IP'ye göre hız sınırları gerçek istemci adresini kullanır; boşsa başlık yok sayılır. `0.0.0.0/0` reddedilir. |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID`, `TWILIO_FROM` | boş | SMS (Twilio Programmable Messaging). Verilirse eksiksiz olmalı: hesap SID'i; API anahtarı SID'i + sırrı (tercih edilen) ya da Auth Token; Messaging Service SID'i (tercih edilen, "YABIDI" göndericisini tutar) ya da `TWILIO_FROM` (ör. `YABIDI`). Eksikse sunucu açılmaz. |
 
-Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `sms=twilio|dev-log|test|off`, `apns=…`, `reminders=5m0s`, `otpTest=false`, `requirePhone=false` gibi).
+Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `apns=…`, `reminders=5m0s`, `otpTest=false` gibi).
 
-SMS Twilio ile "YABIDI" gönderici adıyla gider (`TWILIO_*`). Sağlayıcı yoksa dev'de kod günlüğe yazılır (`dev sms kodu`), dev dışında `POST /v1/phone/start` `503 unavailable` döner. Twilio hatası istemciye ayrıntısız `503 unavailable` olarak döner; günlükte yalnızca Twilio hata kodu ve maskelenmiş numara durur.
+Telefon doğrulaması (SMS) v1'den kaldırıldı (26 Eylül 2026): `/v1/phone/*` uçları, `User.phone` ve `User.phoneVerified` alanları ve telefon kapısı yok. Giriş e-posta kodu, Apple ya da Google iledir.
 
 Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulum paketi: [`deploy/README.md`](../deploy/README.md).
 
@@ -87,28 +84,25 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `POST /v1/auth/email/verify` | yok | Kodu doğrular, `TokenResponse` döner. |
 | `POST /v1/auth/refresh` | yok | Yenileme token'ını döndürür. |
 | `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
-| `POST /v1/phone/start` | Bearer | Numaraya SMS kodu gönderir, 204. |
-| `POST /v1/phone/verify` | Bearer | Kodu doğrular, numarayı yazar; `{phone, phoneVerifiedAt}`. |
-| `POST /v1/chat` | Bearer (+ telefon, zorunluysa) | Sohbet akışı (NDJSON). |
+| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. `REQUIRE_PHONE_VERIFICATION=true` iken `finance` ve `syncFinance` doğrulanmış telefon ister. |
+| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
 
-- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `invalid_phone`, `code_invalid`, `code_attempts_exceeded`
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
-- 403 `phone_verification_required` (sohbet; telefon zorunluyken ve doğrulanmamışken)
-- 404 `not_found`, 409 `conversation_busy`, `phone_in_use`, 413 `too_large`
+- 404 `not_found`, 409 `conversation_busy`, 413 `too_large`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
-- 503 `unavailable` (e-posta ya da SMS gönderilemiyor)
+- 503 `unavailable` (e-posta gönderilemiyor)
 - Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
 
 Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
 
-Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı. Kod istekleri (`email/start`, `phone/start`) IP başına saatte 20; `phone/start` ayrıca kullanıcı başına saatte 10; doğrulama uçları dakikada 30. Adres ya da numara başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -168,17 +162,6 @@ Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://acco
 - Erişim token'ı: HS256, `sub` kullanıcı kimliği, `sid` oturum, `aud "yabidi-app"`, `iss "api.yabidi.com"`. Bellekte tut.
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
 - Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
-
-## Telefon doğrulaması (v1'de isteğe bağlı)
-
-Girişten sonra, oturumla:
-
-1. `POST /v1/phone/start {"phone":"+905321234567"}` → **204**. Numara katı E.164 biçiminde olmalı (`^\+[1-9][0-9]{7,14}$`; boşluk, tire yok), değilse `invalid_phone`. SMS: "yabidi doğrulama kodun: 123456. Kimseyle paylaşma."
-2. `POST /v1/phone/verify {"phone":"+905321234567","code":"123456"}` → **200** `{"phone":"+905321234567","phoneVerifiedAt":"2026-09-26T12:00:00Z"}`. Kullanıcıya `phone`, `phoneVerified = true`, `phoneVerifiedAt` yazılır.
-
-- Kod kuralları e-postadakiyle aynıdır (numara başına); kod, isteyen kullanıcıya bağlıdır. Kullanıcı başına saatte en çok 10 kod isteği.
-- Doğrulanmış bir numara tek hesaba aittir (`users.phone` üzerinde `phoneVerified: true` kısmi tekil indeks). Başka hesapta doğrulanmışsa doğrulama **409** `phone_in_use` döner. `start` bunu söylemez: numara taranamaz.
-- Zorunluluk `REQUIRE_PHONE_VERIFICATION=true` iken sunucudadır (v1'de kapalı: finans ve sohbet telefon istemez, uçlar yine çalışır). Açıkken numarası doğrulanmamış kullanıcıya GraphQL `finance` ve `syncFinance` `PHONE_VERIFICATION_REQUIRED` hata kodu, `POST /v1/chat` **403** `phone_verification_required` döner. Serbest: `me`, `registerDevice`, `unregisterDevice`, `deleteMyAccount`, giriş, yenileme ve çıkış. Dev token kullanıcısı doğrulanmış sayılır (`me.phoneVerified` true, `phone` null).
 
 ## Sohbet protokolü (`POST /v1/chat`)
 
@@ -359,9 +342,9 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 
 - `me`, `conversations(first, after)`, `messages(conversationId, first, after)`, `memory`
 - `deleteMemoryItem(id)`, `deleteAllMemory`, `deleteChatHistory`
-- `User`: `emailVerified`, `phone`, `phoneVerified` alanları; `AuthProvider`'da `EMAIL`. Uygulama girişten sonra `me { phoneVerified }` ile telefon adımını gösterip göstermeyeceğine karar verir.
+- `User`: `emailVerified` alanı; `AuthProvider`'da `EMAIL`.
 
-`graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı. Telefon doğrulaması gerekmez.
+`graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı.
 
 Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `toolCalls` kartları yeniden çizmek için kanonik girdiyi taşır. Yalnızca POST; karmaşıklık (1500) ve derinlik (8) sınırı açık; şema sorgulama yalnızca dev'de.
 
@@ -382,7 +365,6 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 | --- | --- |
 | `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; `paymentReminderDays` 0–7; `timeZone` tanınan IANA adı; aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
 | `TOO_MANY_CHANGES` | Partide 500'den çok kayıt var (upsert + delete; profil sayılmaz). |
-| `PHONE_VERIFICATION_REQUIRED` | `finance` ve `syncFinance`: kullanıcının telefonu doğrulanmamış (yalnızca `REQUIRE_PHONE_VERIFICATION=true` iken). Hiçbir şey yazılmaz. |
 
 Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL_VALIDATION_FAILED` döner; bu durumda da hiçbir şey yazılmaz.
 
@@ -435,9 +417,9 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 ## Veri
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
-- Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada). `users.phone` doğrulanmış numarada tekildir (kısmi indeks).
+- Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada).
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, telefon kodları, e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları. Silinen hesabın numarası boşa çıkar.
+- `deleteMyAccount` bunları da siler: cihazlar, kullanıcıya bağlı kodlar, e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -460,7 +442,7 @@ go test ./...
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 - Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
-- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, telefon kapısı, doğrulama, eşitleme, dev tetikleyici.
+- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici.
 
 **Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
 
@@ -479,8 +461,7 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 3. **Anthropic**: Console'dan bir API anahtarı al, `.env.local`'daki `ANTHROPIC_API_KEY`'e yaz.
 4. `.env.local`'da `JWT_SECRET` ve `DEV_TOKEN` için yeni rastgele değerler üret.
 5. **Resend**: hesap aç, `yabidi.com` alan adını ekle ve verdiği DKIM/SPF kayıtlarını Namecheap DNS'ine gir. API anahtarını `.env.local`'daki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı.
-6. **SMS (Twilio)**: v1'de telefon doğrulaması kapalı olduğu için şimdilik gerekmez. Açılacağı zaman Twilio'da "YABIDI" alfanümerik göndericisi (Türkiye'de ön kayıt gerekir) ve bir Messaging Service kur, `TWILIO_*` değerlerini gir, `REQUIRE_PHONE_VERIFICATION=true` yap. Ayrıntı: [`deploy/README.md`](../deploy/README.md).
-7. **APNs**: Apple Developer › Keys'te Apple Push Notifications açık bir `.p8` anahtarı oluştur (aynı anahtarda Sign in with Apple da açık olsun; hesap silmede token iptali için). Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE`'a yaz. Xcode'da Push Notifications yeteneğini ekle.
+6. **APNs**: Apple Developer › Keys'te Apple Push Notifications açık bir `.p8` anahtarı oluştur (aynı anahtarda Sign in with Apple da açık olsun; hesap silmede token iptali için). Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE`'a yaz. Xcode'da Push Notifications yeteneğini ekle.
 
 ## Açık konular
 
@@ -489,8 +470,8 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
-- IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir; ters vekil gelince gerçek istemci IP'si okunmalı.
-- SMS sağlayıcısı yok; Android anlık bildirimi (FCM) yok.
+- IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir. Caddy arkasında gerçek istemci IP'si `TRUSTED_PROXIES` ile okunur.
+- Android anlık bildirimi (FCM) yok.
 - Hatırlatma, sohbet ve bütçe tutarları TRY'ye çevrilerek toplanır (`calc.Rates`); kur şimdilik telefondaki sabit kurlardır (USD 46,20, EUR 50,10).
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

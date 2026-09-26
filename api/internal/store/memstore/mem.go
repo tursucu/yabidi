@@ -89,32 +89,8 @@ func (s *Store) GetUser(_ context.Context, userID store.ID) (store.User, error) 
 	return cloneUser(u), nil
 }
 
-func (s *Store) SetUserPhone(_ context.Context, userID store.ID, phone string, now time.Time) (store.User, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	u, ok := s.users[userID]
-	if !ok {
-		return store.User{}, store.ErrNotFound
-	}
-	for id, other := range s.users {
-		if id != userID && other.PhoneVerified && other.Phone == phone {
-			return store.User{}, store.ErrPhoneInUse
-		}
-	}
-	t := ms(now)
-	u.Phone, u.PhoneVerified, u.PhoneVerifiedAt, u.UpdatedAt = phone, true, &t, t
-	s.users[userID] = u
-	return cloneUser(u), nil
-}
-
-// cloneUser dönen kaydın işaretçisini depodakinden ayırır.
-func cloneUser(u store.User) store.User {
-	if u.PhoneVerifiedAt != nil {
-		t := *u.PhoneVerifiedAt
-		u.PhoneVerifiedAt = &t
-	}
-	return u
-}
+// cloneUser dönen kaydı depodakinden ayırır (User'da işaretçi alan yok; kopya yeter).
+func cloneUser(u store.User) store.User { return u }
 
 func (s *Store) CreateSession(_ context.Context, sess store.Session) error {
 	s.mu.Lock()

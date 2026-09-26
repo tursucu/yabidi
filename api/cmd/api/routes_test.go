@@ -18,7 +18,6 @@ import (
 	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
-	"github.com/tursucu/yabidi/api/internal/phone"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/store"
@@ -29,7 +28,7 @@ import (
 
 const devToken = "dev-token-0123456789"
 
-// inbox e-posta ve SMS'le giden kodları tutar.
+// inbox e-postayla giden kodları tutar.
 type inbox struct {
 	mu    sync.Mutex
 	codes map[string]string
@@ -52,12 +51,6 @@ func (b *inbox) get(to string) string {
 
 func (b *inbox) SendCode(_ context.Context, to, code string) error {
 	b.put(to, code)
-	return nil
-}
-
-func (b *inbox) SendSMS(_ context.Context, to, text string) error {
-	i := strings.Index(text, ": ")
-	b.put(to, text[i+2:i+8])
 	return nil
 }
 
@@ -84,7 +77,6 @@ func newTestServer(t *testing.T, dev bool) (http.Handler, *inbox, *pushLog, *mem
 	pl := &pushLog{}
 	s := &server{
 		dev: dev, store: st, auth: authSvc,
-		phone:     &phone.Service{Users: st, Codes: codes, SMS: box},
 		chat:      &chat.Handler{Store: st},
 		memory:    &memory.Service{Store: st},
 		graphql:   graph.NewHandler(&graph.Resolver{Store: st}, dev),
@@ -149,7 +141,7 @@ func gqlCode(res map[string]any) any {
 	return errs[0].(map[string]any)["extensions"].(map[string]any)["code"]
 }
 
-func TestEmailPhoneFinanceAndChatFlow(t *testing.T) {
+func TestEmailFinanceAndChatFlow(t *testing.T) {
 	h, box, pl, _ := newTestServer(t, true)
 
 	// 1. E-postayla giriş.
@@ -161,44 +153,33 @@ func TestEmailPhoneFinanceAndChatFlow(t *testing.T) {
 		t.Fatalf("email/verify: %d %s", r.status, r.body)
 	}
 	tok := r.json(t)["accessToken"].(string)
-	me := gql(t, h, tok, `{ me { provider email emailVerified phone phoneVerified } }`, nil)["data"].(map[string]any)["me"].(map[string]any)
-	if me["provider"] != "EMAIL" || me["emailVerified"] != true || me["phoneVerified"] != false || me["phone"] != nil {
+	me := gql(t, h, tok, `{ me { provider email emailVerified } }`, nil)["data"].(map[string]any)["me"].(map[string]any)
+	if me["provider"] != "EMAIL" || me["emailVerified"] != true {
 		t.Fatalf("me: %v", me)
 	}
+	// Telefon alanları ve uçları yok (v1'den kaldırıldı).
+	if r := call(t, h, "/graphql", tok, map[string]any{"query": `{ me { phoneVerified } }`}); r.status != http.StatusUnprocessableEntity {
+		t.Fatalf("me.phoneVerified olmamalı: %d %s", r.status, r.body)
+	}
+	if r := call(t, h, "/v1/phone/start", tok, map[string]any{"phone": "+905321234567"}); r.status != http.StatusNotFound {
+		t.Fatalf("phone/start olmamalı: %d", r.status)
+	}
 
-	// 2. Telefon doğrulanmadan finans ve sohbet kapalı.
-	if code := gqlCode(gql(t, h, tok, `{ finance { serverTime } }`, nil)); code != "PHONE_VERIFICATION_REQUIRED" {
-		t.Fatalf("finance: %v", code)
+	// 2. Finans ve sohbet girişten hemen sonra açık.
+	if res := gql(t, h, tok, `{ finance { serverTime } }`, nil); gqlCode(res) != nil {
+		t.Fatalf("finance: %v", res)
 	}
 	chatBody := map[string]any{"v": 1, "message": map[string]any{"text": "merhaba"}}
-	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusForbidden || r.errCode(t) != "phone_verification_required" {
-		t.Fatalf("chat: %d %s", r.status, r.body)
-	}
 	if r := call(t, h, "/v1/chat", "", chatBody); r.status != http.StatusUnauthorized {
 		t.Fatalf("oturumsuz chat: %d", r.status)
 	}
-	// Cihaz kaydı telefonsuz da çalışır.
+	// Bağlamı sunucu kurar; burada AI anahtarı olmadığı için akış ai_unavailable ile biter.
+	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusOK || !strings.Contains(string(r.body), `"code":"ai_unavailable"`) {
+		t.Fatalf("chat: %d %s", r.status, r.body)
+	}
 	dev := map[string]any{"in": map[string]any{"token": strings.Repeat("ab", 32), "platform": "ios", "environment": "sandbox", "locale": "tr-TR"}}
 	if res := gql(t, h, tok, `mutation($in: DeviceInput!) { registerDevice(input: $in) }`, dev); res["data"].(map[string]any)["registerDevice"] != true {
 		t.Fatalf("registerDevice: %v", res)
-	}
-
-	// 3. Telefon doğrulaması.
-	if r := call(t, h, "/v1/phone/start", "", map[string]any{"phone": "+905321234567"}); r.status != http.StatusUnauthorized {
-		t.Fatalf("oturumsuz phone/start: %d", r.status)
-	}
-	if r := call(t, h, "/v1/phone/start", tok, map[string]any{"phone": "+905321234567"}); r.status != http.StatusNoContent {
-		t.Fatalf("phone/start: %d %s", r.status, r.body)
-	}
-	r = call(t, h, "/v1/phone/verify", tok, map[string]any{"phone": "+905321234567", "code": box.get("+905321234567")})
-	if r.status != http.StatusOK || r.json(t)["phone"] != "+905321234567" || r.json(t)["phoneVerifiedAt"] == nil {
-		t.Fatalf("phone/verify: %d %s", r.status, r.body)
-	}
-
-	// 4. Artık açık: sohbet telefon kapısını geçer (bağlamı sunucu kurar; burada
-	// AI anahtarı olmadığı için akış ai_unavailable ile biter).
-	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusOK || !strings.Contains(string(r.body), `"code":"ai_unavailable"`) {
-		t.Fatalf("chat telefon kapısını geçmeli: %d %s", r.status, r.body)
 	}
 	sync := `mutation($c: FinanceChanges!) { syncFinance(changes: $c) { upserted } }`
 	due := time.Now().UTC().Add(72 * time.Hour).Format(time.RFC3339)
@@ -211,7 +192,7 @@ func TestEmailPhoneFinanceAndChatFlow(t *testing.T) {
 		t.Fatalf("syncFinance: %v", res)
 	}
 
-	// 5. Dev tetikleyici: 3 gün önceki 09:00 hatırlatması; bildirim listesine yazılır ve cihaza iletilir.
+	// 3. Dev tetikleyici: 3 gün önceki 09:00 hatırlatması; bildirim listesine yazılır ve cihaza iletilir.
 	loc, _ := time.LoadLocation("Europe/Istanbul")
 	dueDay, _ := time.Parse(time.RFC3339, due)
 	local := dueDay.In(loc)
@@ -231,9 +212,9 @@ func TestEmailPhoneFinanceAndChatFlow(t *testing.T) {
 		t.Fatalf("finance bildirimleri: %v", fin)
 	}
 
-	// Dev token kullanıcısı doğrulanmış sayılır.
-	if r := call(t, h, "/v1/chat", devToken, chatBody); r.status == http.StatusForbidden {
-		t.Fatalf("dev kullanıcısı telefon kapısına takılmamalı: %s", r.body)
+	// Dev token de sohbete girer.
+	if r := call(t, h, "/v1/chat", devToken, chatBody); r.status != http.StatusOK {
+		t.Fatalf("dev kullanıcısı: %d %s", r.status, r.body)
 	}
 }
 

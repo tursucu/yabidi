@@ -34,7 +34,6 @@ func newOpsUserOn(t *testing.T, st store.Store) *opsUser {
 	if err != nil {
 		t.Fatal(err)
 	}
-	verifyPhone(t, st, u.ID, "+905321234567")
 	o := &opsUser{t: t, st: st, id: u.ID, now: now}
 	o.h = NewHandler(&Resolver{Store: st, Now: func() time.Time { return o.now }}, false)
 	return o
@@ -332,7 +331,6 @@ func testOpsIdempotentRetries(t *testing.T, o *opsUser) {
 func testOpsUserIsolation(t *testing.T, a *opsUser) {
 	b := &opsUser{t: t, st: a.st, h: a.h}
 	ub, _ := a.st.UpsertUser(context.Background(), store.ProviderGoogle, "other", store.Profile{}, now)
-	verifyPhone(t, a.st, ub.ID, "+905559876543")
 	b.id, b.now = ub.ID, now
 
 	bank, tx, goal := uid(1), uid(11), uid(21)
@@ -948,22 +946,21 @@ func TestOpsLegacySyncAnchor(t *testing.T) {
 	expect(t, balanceOf(t, v, acc), "550.00")
 }
 
-func TestOpsAuthAndPhoneGate(t *testing.T) {
+func TestOpsAuth(t *testing.T) {
 	st := memstore.New()
-	u, _ := st.UpsertUser(context.Background(), store.ProviderApple, "nophone", store.Profile{}, now)
 	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
+	// Silinmiş hesabın token'ı (kullanıcı yok) ve oturumsuz istek UNAUTHENTICATED alır.
+	gone := store.NewID()
 	for _, doc := range []string{financeViewQuery, opDoc(`markAllNotificationsRead`, ""), `{ debtPlan { months } }`} {
-		res := query(t, h, u.ID, doc, nil)
-		if len(res.Errors) == 0 || res.Errors[0].Extensions["code"] != "PHONE_VERIFICATION_REQUIRED" {
-			t.Fatalf("telefon doğrulaması istenmeli: %+v", res.Errors)
-		}
-		res = query(t, h, store.ID{}, doc, nil)
-		if len(res.Errors) == 0 || res.Errors[0].Extensions["code"] != "UNAUTHENTICATED" {
-			t.Fatalf("oturum istenmeli: %+v", res.Errors)
+		for _, id := range []store.ID{gone, {}} {
+			res := query(t, h, id, doc, nil)
+			if len(res.Errors) == 0 || res.Errors[0].Extensions["code"] != "UNAUTHENTICATED" {
+				t.Fatalf("oturum istenmeli: %+v", res.Errors)
+			}
 		}
 	}
-	// Doğrulama öncesi hiçbir şey yazılmadı.
-	ls, _ := st.LedgerState(context.Background(), u.ID)
+	// Silinmiş hesaba hiçbir şey yazılmadı.
+	ls, _ := st.LedgerState(context.Background(), gone)
 	if len(ls.Profile.NetWorthSnapshots) != 0 || len(ls.Accounts) != 0 {
 		t.Fatalf("yazılmamalı: %+v", ls)
 	}

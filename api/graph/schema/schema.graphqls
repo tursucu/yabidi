@@ -38,13 +38,6 @@ type User {
   email: String
   "E-posta doğrulandı mı: e-postayla girişte true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false."
   emailVerified: Boolean!
-  "SMS koduyla doğrulanmış numara (E.164); doğrulanmadıysa null."
-  phone: String
-  """
-  Telefon doğrulandı mı. Doğrulanmamış kullanıcıda finance, syncFinance ve /v1/chat
-  PHONE_VERIFICATION_REQUIRED döner. Dev token kullanıcısı doğrulanmış sayılır.
-  """
-  phoneVerified: Boolean!
   provider: AuthProvider!
   createdAt: Time!
 }

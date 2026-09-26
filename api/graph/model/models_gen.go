@@ -1047,12 +1047,7 @@ type User struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	Email       *string `json:"email,omitempty"`
 	// E-posta doğrulandı mı: e-postayla girişte true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false.
-	EmailVerified bool `json:"emailVerified"`
-	// SMS koduyla doğrulanmış numara (E.164); doğrulanmadıysa null.
-	Phone *string `json:"phone,omitempty"`
-	// Telefon doğrulandı mı. Doğrulanmamış kullanıcıda finance, syncFinance ve /v1/chat
-	// PHONE_VERIFICATION_REQUIRED döner. Dev token kullanıcısı doğrulanmış sayılır.
-	PhoneVerified bool         `json:"phoneVerified"`
+	EmailVerified bool         `json:"emailVerified"`
 	Provider      AuthProvider `json:"provider"`
 	CreatedAt     time.Time    `json:"createdAt"`
 }

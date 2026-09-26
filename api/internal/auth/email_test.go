@@ -100,7 +100,7 @@ func TestEmailSignIn(t *testing.T) {
 		t.Fatalf("erişim token'ı: %v %+v", err, p)
 	}
 	u, _ := f.svc.Store.GetUser(ctx, p.UserID)
-	if u.ProviderSub != "ayse@ornek.com" || !u.EmailVerified || u.PhoneVerified {
+	if u.ProviderSub != "ayse@ornek.com" || !u.EmailVerified {
 		t.Fatalf("kullanıcı: %+v", u)
 	}
 	// Kod tek kullanımlık.

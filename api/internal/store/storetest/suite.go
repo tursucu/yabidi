@@ -29,7 +29,6 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("FinansProfil", func(t *testing.T) { testFinanceProfile(t, newStore(t)) })
 	t.Run("KullaniciVerisiniSil", func(t *testing.T) { testDeleteUserData(t, newStore(t)) })
 	t.Run("DogrulamaKodlari", func(t *testing.T) { testCodes(t, newStore(t)) })
-	t.Run("TelefonTekil", func(t *testing.T) { testPhone(t, newStore(t)) })
 	t.Run("EpostaKullanicisi", func(t *testing.T) { testEmailUser(t, newStore(t)) })
 	t.Run("Cihazlar", func(t *testing.T) { testDevices(t, newStore(t)) })
 	t.Run("Hatirlatmalar", func(t *testing.T) { testReminders(t, newStore(t)) })

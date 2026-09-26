@@ -17,7 +17,7 @@ func (r *mutationResolver) SyncFinance(ctx context.Context, changes model.Financ
 	if err != nil {
 		return nil, err
 	}
-	if err := r.requirePhone(ctx, p); err != nil {
+	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
 	if n := changeCount(changes); n > maxSyncChanges {
@@ -54,7 +54,7 @@ func (r *queryResolver) Finance(ctx context.Context) (*model.FinanceState, error
 	if err != nil {
 		return nil, err
 	}
-	if err := r.requirePhone(ctx, p); err != nil {
+	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
 	now := r.now()

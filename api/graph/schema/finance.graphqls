@@ -242,7 +242,6 @@ type FinanceState {
 extend type Query {
   """
   Oturumdaki kullanıcının tüm finans verisi; uygulama girişten sonra bir kez çağırır.
-  Telefonu doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED döner.
   """
   finance: FinanceState!
 }
@@ -390,8 +389,7 @@ extend type Mutation {
   """
   Değişiklikleri uygular. İdempotenttir: aynı parti tekrar gelirse sonuç değişmez, bu yüzden istemci ağ
   hatasında aynı partiyi yeniden gönderir. Bir partide en çok 500 kayıt (upsert + delete); fazlası
-  TOO_MANY_CHANGES. Geçersiz alan INVALID_INPUT döner ve partiden hiçbir şey yazılmaz. Telefonu
-  doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED döner.
+  TOO_MANY_CHANGES. Geçersiz alan INVALID_INPUT döner ve partiden hiçbir şey yazılmaz.
   """
   syncFinance(changes: FinanceChanges!): SyncResult!
   "Kullanıcının tüm verisini (finans, sohbet, hafıza, oturumlar) ve kullanıcı kaydını siler."

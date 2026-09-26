@@ -22,57 +22,50 @@ func errorCode(res gqlResp) any {
 	return res.Errors[0].Extensions["code"]
 }
 
-func TestPhoneVerificationRequired(t *testing.T) {
+// Telefon doğrulaması v1'de yok: yeni kullanıcı finansa hemen girer; silinmiş
+// hesabın token'ı UNAUTHENTICATED alır.
+func TestFinanceWithoutPhone(t *testing.T) {
 	h, st, _, _ := setup(t, false)
 	ctx := context.Background()
 	u, _ := st.UpsertUser(ctx, store.ProviderEmail, "yeni@ornek.com", store.Profile{Email: "yeni@ornek.com", EmailVerified: true}, now)
 
-	for _, q := range []string{financeQuery, syncMutation} {
-		vars := map[string]any{"c": map[string]any{"profile": map[string]any{"onboarded": true}}}
-		res := query(t, h, u.ID, q, vars)
-		if errorCode(res) != "PHONE_VERIFICATION_REQUIRED" {
-			t.Fatalf("telefonsuz kullanıcı: %+v", res)
-		}
+	vars := map[string]any{"c": map[string]any{"profile": map[string]any{"onboarded": true}}}
+	if res := query(t, h, u.ID, syncMutation, vars); len(res.Errors) > 0 {
+		t.Fatalf("syncFinance: %+v", res)
 	}
-	// Serbest kalanlar: me, registerDevice, unregisterDevice, deleteMyAccount.
-	res := query(t, h, u.ID, `{ me { provider email emailVerified phone phoneVerified } }`, nil)
+	if fin := finance(t, h, u.ID); fin["profile"].(map[string]any)["onboarded"] != true {
+		t.Fatalf("eşitleme yazılmalı: %+v", fin["profile"])
+	}
+	res := query(t, h, u.ID, `{ me { provider email emailVerified } }`, nil)
 	me := res.Data["me"].(map[string]any)
-	if len(res.Errors) > 0 || me["provider"] != "EMAIL" || me["email"] != "yeni@ornek.com" || me["emailVerified"] != true ||
-		me["phone"] != nil || me["phoneVerified"] != false {
+	if len(res.Errors) > 0 || me["provider"] != "EMAIL" || me["email"] != "yeni@ornek.com" || me["emailVerified"] != true {
 		t.Fatalf("me: %+v", res)
 	}
+	if res := query(t, h, u.ID, `{ me { phoneVerified } }`, nil); len(res.Errors) == 0 {
+		t.Fatal("me.phoneVerified alanı olmamalı")
+	}
 	if res := query(t, h, u.ID, registerMutation, map[string]any{"in": device(strings.Repeat("ab", 32))}); res.Data["registerDevice"] != true {
-		t.Fatalf("registerDevice telefonsuz çalışmalı: %+v", res)
+		t.Fatalf("registerDevice: %+v", res)
 	}
 	if res := query(t, h, u.ID, `mutation { unregisterDevice(token: "`+strings.Repeat("ab", 32)+`") }`, nil); res.Data["unregisterDevice"] != true {
 		t.Fatalf("unregisterDevice: %+v", res)
 	}
-
-	// Doğrulayınca açılır; eşitlemeden önce hiçbir şey yazılmamıştır.
-	verifyPhone(t, st, u.ID, "+905551112233")
-	fin := finance(t, h, u.ID)
-	if fin["profile"].(map[string]any)["onboarded"] != false {
-		t.Fatal("reddedilen eşitleme yazılmamalı")
-	}
-	res = query(t, h, u.ID, `{ me { phone phoneVerified } }`, nil)
-	if me := res.Data["me"].(map[string]any); me["phone"] != "+905551112233" || me["phoneVerified"] != true {
-		t.Fatalf("me doğrulanmış: %+v", me)
-	}
 	if res := query(t, h, u.ID, `mutation { deleteMyAccount }`, nil); res.Data["deleteMyAccount"] != true {
 		t.Fatalf("deleteMyAccount: %+v", res)
 	}
+	// Silinmiş hesabın token'ı: oturum gerekli.
+	for _, q := range []string{financeQuery, syncMutation} {
+		if res := query(t, h, u.ID, q, vars); errorCode(res) != "UNAUTHENTICATED" {
+			t.Fatalf("silinmiş kullanıcı: %+v", res)
+		}
+	}
 
-	// Dev token kullanıcısı doğrulanmış sayılır.
+	// Dev token kullanıcısı.
 	dev, _ := st.UpsertUser(ctx, store.ProviderDev, "dev-user", store.Profile{}, now)
 	finance(t, h, dev.ID)
-	res = query(t, h, dev.ID, `{ me { provider phone phoneVerified emailVerified } }`, nil)
-	if me := res.Data["me"].(map[string]any); me["provider"] != "DEV" || me["phoneVerified"] != true || me["phone"] != nil || me["emailVerified"] != false {
+	res = query(t, h, dev.ID, `{ me { provider emailVerified } }`, nil)
+	if me := res.Data["me"].(map[string]any); me["provider"] != "DEV" || me["emailVerified"] != false {
 		t.Fatalf("dev me: %+v", me)
-	}
-	// Silinmiş kullanıcının token'ı: oturum gerekli.
-	gone := store.NewID()
-	if res := query(t, h, gone, financeQuery, nil); errorCode(res) != "UNAUTHENTICATED" {
-		t.Fatalf("olmayan kullanıcı: %+v", res)
 	}
 }
 

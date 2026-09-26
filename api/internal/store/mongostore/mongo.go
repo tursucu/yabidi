@@ -134,10 +134,6 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	indexes := map[*mongo.Collection][]mongo.IndexModel{
 		s.users: {
 			{Keys: bson.D{{Key: "provider", Value: 1}, {Key: "providerSub", Value: 1}}, Options: options.Index().SetUnique(true)},
-			// Doğrulanmış numara tek hesaba aittir.
-			{Keys: bson.D{{Key: "phone", Value: 1}}, Options: options.Index().SetUnique(true).
-				SetName("phone_verified_unique").
-				SetPartialFilterExpression(bson.D{{Key: "phoneVerified", Value: true}})},
 		},
 		s.sessions: {
 			{Keys: bson.D{{Key: "tokenHash", Value: 1}}, Options: options.Index().SetUnique(true)},
@@ -206,15 +202,12 @@ func validators() map[string]bson.M {
 			"bsonType": "object",
 			"required": bson.A{"provider", "providerSub", "createdAt"},
 			"properties": bson.M{
-				"provider":        bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderEmail, store.ProviderDev}},
-				"providerSub":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
-				"email":           bson.M{"bsonType": "string", "maxLength": 320},
-				"emailVerified":   bson.M{"bsonType": "bool"},
-				"displayName":     bson.M{"bsonType": "string", "maxLength": 200},
-				"phone":           bson.M{"bsonType": "string", "pattern": `^\+[1-9][0-9]{7,14}$`},
-				"phoneVerified":   bson.M{"bsonType": "bool"},
-				"phoneVerifiedAt": date,
-				"createdAt":       date,
+				"provider":      bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderEmail, store.ProviderDev}},
+				"providerSub":   bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
+				"email":         bson.M{"bsonType": "string", "maxLength": 320},
+				"emailVerified": bson.M{"bsonType": "bool"},
+				"displayName":   bson.M{"bsonType": "string", "maxLength": 200},
+				"createdAt":     date,
 			},
 		},
 		colSessions: {
@@ -306,25 +299,6 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 func (s *Store) GetUser(ctx context.Context, userID store.ID) (store.User, error) {
 	var u store.User
 	err := s.users.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&u)
-	return u, notFound(err)
-}
-
-// SetUserPhone numarayı yazar; tekil kısmi indeks (phoneVerified: true) başka
-// kullanıcının aynı doğrulanmış numarasını reddeder.
-func (s *Store) SetUserPhone(ctx context.Context, userID store.ID, phone string, now time.Time) (store.User, error) {
-	now = now.UTC().Truncate(time.Millisecond)
-	var u store.User
-	err := s.users.FindOneAndUpdate(ctx, bson.D{{Key: "_id", Value: userID}},
-		bson.D{{Key: "$set", Value: bson.D{
-			{Key: "phone", Value: phone},
-			{Key: "phoneVerified", Value: true},
-			{Key: "phoneVerifiedAt", Value: now},
-			{Key: "updatedAt", Value: now},
-		}}},
-		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&u)
-	if mongo.IsDuplicateKeyError(err) {
-		return store.User{}, store.ErrPhoneInUse
-	}
 	return u, notFound(err)
 }
 
