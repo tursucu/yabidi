@@ -51,6 +51,9 @@ func serverTime(t time.Time) time.Time { return t.UTC().Truncate(time.Millisecon
 // hatayı INVALID_INPUT'a çevirir ve alanı mesajda yazar. Şema doğrulama hataları
 // (eksik alan, bilinmeyen enum) yürütmeden önce döner, buraya gelmez.
 func argumentError(ctx context.Context, err error) *gqlerror.Error {
+	if e := opArgumentError(ctx, err); e != nil { // finance_views.go: işlem mutasyonları ve önizlemeler
+		return e
+	}
 	fc := graphql.GetFieldContext(ctx)
 	if fc == nil || fc.Object != "Mutation" || fc.Field.Name != "syncFinance" {
 		return nil
@@ -228,6 +231,7 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 		AIMessagesUsed: in.AiMessagesUsed, AmountsHidden: in.AmountsHidden,
 		NotifyPayments: in.NotifyPayments, PaymentReminderDays: in.PaymentReminderDays,
 		NotifyBudget: in.NotifyBudget, NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone,
+		BaseCurrency: in.BaseCurrency,
 	}
 	if in.DebtStrategy != nil {
 		s := string(*in.DebtStrategy)
@@ -257,6 +261,9 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 	}
 	if tz := in.TimeZone; tz != nil && !validTimeZone(*tz) {
 		c.fail("profile.timeZone", "IANA saat dilimi olmalı (ör. Europe/Istanbul)")
+	}
+	if cur := in.BaseCurrency; cur != nil {
+		c.currency("profile.baseCurrency", *cur)
 	}
 	return p
 }
@@ -349,9 +356,10 @@ func (c *checker) notification(f string, in model.NotificationInput) store.Notif
 	c.text(f+".title", in.Title, maxNameLen)
 	c.text(f+".body", in.Body, maxNoteLen)
 	c.timestamp(f+".date", in.Date)
+	c.optText(f+".link", in.Link, maxNoteLen)
 	return store.Notification{
 		ID: id, Title: in.Title, Body: in.Body, Date: in.Date, Kind: string(in.Kind),
-		IsRead: in.IsRead, Tone: string(in.Tone),
+		IsRead: in.IsRead, Tone: string(in.Tone), Link: in.Link,
 	}
 }
 
@@ -407,7 +415,7 @@ func toFinanceState(st store.FinanceState, now time.Time) *model.FinanceState {
 	for _, n := range st.Notifications {
 		out.Notifications = append(out.Notifications, model.Notification{
 			ID: n.ID, Title: n.Title, Body: n.Body, Date: n.Date.UTC(), Kind: model.NotificationKind(n.Kind),
-			IsRead: n.IsRead, Tone: model.BudgetState(n.Tone),
+			IsRead: n.IsRead, Tone: model.BudgetState(n.Tone), Link: n.Link,
 		})
 	}
 	return out
@@ -423,6 +431,7 @@ func toFinanceProfile(p store.FinanceProfile) *model.FinanceProfile {
 		DebtMonthlyBudget: p.DebtMonthlyBudget, AiMessagesUsed: p.AIMessagesUsed, AmountsHidden: p.AmountsHidden,
 		NetWorthSnapshots: snaps, NotifyPayments: p.NotifyPayments, PaymentReminderDays: p.PaymentReminderDays,
 		NotifyBudget: p.NotifyBudget, NotifyWeekly: p.NotifyWeekly, TimeZone: p.TimeZone,
+		BaseCurrency: p.BaseCurrency,
 	}
 }
 

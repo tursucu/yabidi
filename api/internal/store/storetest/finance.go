@@ -340,6 +340,7 @@ func testFinanceProfile(t *testing.T, s store.Store) {
 func withNotifyDefaults(p store.FinanceProfile) store.FinanceProfile {
 	p.NotifyPayments, p.PaymentReminderDays = store.DefaultNotifyPayments, store.DefaultPaymentReminderDays
 	p.NotifyBudget, p.NotifyWeekly, p.TimeZone = store.DefaultNotifyBudget, store.DefaultNotifyWeekly, store.DefaultTimeZone
+	p.BaseCurrency = store.DefaultBaseCurrency
 	return p
 }
 

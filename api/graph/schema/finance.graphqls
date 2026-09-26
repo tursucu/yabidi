@@ -187,6 +187,8 @@ type Notification {
   kind: NotificationKind!
   isRead: Boolean!
   tone: BudgetState!
+  "Dokununca açılacak yer (\"yabidi://debt/<hesap>\", \"yabidi://budget\"…); yoksa null."
+  link: String
 }
 
 "Ay sonu net değeri (geçmiş grafiği)."
@@ -218,6 +220,8 @@ type FinanceProfile {
   notifyWeekly: Boolean!
   "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
   timeZone: String!
+  "Toplamların para birimi (ISO 4217). Varsayılan \"TRY\"."
+  baseCurrency: String!
 }
 
 "Kullanıcının tüm finans verisi."
@@ -326,6 +330,7 @@ input NotificationInput {
   kind: NotificationKind!
   isRead: Boolean!
   tone: BudgetState!
+  link: String
 }
 
 input NetWorthSnapshotInput {
@@ -349,6 +354,8 @@ input FinanceProfileInput {
   notifyWeekly: Boolean
   "IANA adı (ör. \"Europe/Istanbul\"); tanınmayan ad INVALID_INPUT."
   timeZone: String
+  "3 büyük harf (ör. \"TRY\")."
+  baseCurrency: String
 }
 
 "Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar."
