@@ -53,7 +53,7 @@ Biçim `spec/mock-data.json` ile aynıdır. iOS modelleri (`Account`, `Transacti
 
 ## Sonra
 
-- **Sunucuda iş kuralları:** bakiye etkisi, bütçe durumu, borç planı (`graph/draft/finance.graphqls`); Android ile paylaşım için.
+- **Sunucuda iş kuralları:** artık karar oldu, bütün hesaplar sunucuya taşınıyor; ayrıntı `server-calculations.md`'de.
 - **Sayfalama ve kısmi yükleme:** çok hareketi olan kullanıcılar için.
 - **Çok cihaz:** `updatedAt` ile çakışma denetimi.
 - **Widget'lar:** veriyi API'den okur. Uygulamayla ortak Keychain ve App Group gerekir; o zamana kadar widget "Aç" durumunu gösterir.
