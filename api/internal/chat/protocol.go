@@ -19,8 +19,11 @@ type Request struct {
 	Message        *MessageIn   `json:"message,omitempty"`
 	ToolResults    []ToolResult `json:"toolResults,omitempty"`
 	Events         []AppEvent   `json:"events,omitempty"`
-	Snapshot       *Snapshot    `json:"snapshot,omitempty"`
-	Locale         string       `json:"locale"`
+	// Snapshot eski istemcilerin gönderdiği finans özeti: artık yok sayılır,
+	// bağlamı sunucu kullanıcının verisinden kurar (geriye uyumluluk için
+	// herhangi bir JSON kabul edilir).
+	Snapshot json.RawMessage `json:"snapshot,omitempty"`
+	Locale   string          `json:"locale"`
 	// Tools istemcinin çizebildiği araç adları. Boşsa hepsi desteklenir sayılır.
 	Tools []string `json:"tools"`
 }
@@ -30,7 +33,9 @@ type MessageIn struct {
 	Text string `json:"text"`
 }
 
-// ToolResult istemcinin hesapladığı veri aracı sonucu (tool_request cevabı).
+// ToolResult bekleyen bir veri aracının sonucu (tool_request cevabı). Veri
+// araçlarını artık sunucu hesaplar; yalnızca eski sürümde başlamış bir turu
+// sürdüren istemciler gönderir.
 type ToolResult struct {
 	ToolUseID string          `json:"toolUseId"`
 	Content   json.RawMessage `json:"content"`
@@ -64,6 +69,8 @@ const (
 	StopRefusal     = "refusal"
 	StopMaxSteps    = "max_steps"
 	StopRecorded    = "recorded" // yalnızca olay kaydedildi, model çağrılmadı
+	// StopToolRequest eski sürümün durma nedenidir: veri araçlarını artık sunucu
+	// hesapladığı için yeni turlarda gelmez.
 )
 
 type textEvent struct {

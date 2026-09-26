@@ -2,24 +2,27 @@ package chat
 
 import (
 	"encoding/json"
-	"fmt"
 	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
-	"unicode"
 
-	"github.com/tursucu/yabidi/api/internal/money"
+	"github.com/tursucu/yabidi/api/internal/calc"
+	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/store"
 )
 
-// Snapshot (FinanceSnapshot) istemcinin her istekte gönderdiği özet veridir.
-// Rakamları uygulamanın deterministik hesapları üretir (AppStore, DebtPlanner);
-// model bunları olduğu gibi kullanır, yeniden hesaplamaz. Tutarlar ondalık
-// metindir ("1748.46"), para birimi Currency'dir. Bilinmeyen alanlar yok
-// sayılır (ileri uyumluluk). Anlık görüntü yalnızca son kullanıcı turuna
-// konur, saklanmaz.
+// Snapshot (FinanceSnapshot) modele son kullanıcı turunda giden finans
+// özetidir. Sunucu, kullanıcının saklanan verisinden ve kendi saat diliminde
+// kurar (BuildSnapshot); rakamları calc üretir, model yeniden hesaplamaz.
+// Tutarlar ondalık metindir ("1748.46") ve Currency'dedir; TRY dışı bir
+// hesabın satırı kendi para birimini Currency alanında taşır. Anlık görüntü
+// saklanmaz. Biçim eski istemcilerin gönderdiğiyle aynıdır
+// (spec/fixtures/snapshot.json); istekteki snapshot alanı artık yok sayılır.
 type Snapshot struct {
 	V                int           `json:"v,omitempty"`
-	Today            string        `json:"today"`    // "2026-09-26" (uygulama takvimi, Europe/Istanbul)
+	Today            string        `json:"today"`    // "2026-09-26" (kullanıcının saat dilimi)
 	Month            string        `json:"month"`    // "2026-09"
 	Currency         string        `json:"currency"` // ISO 4217, ör. "TRY"
 	Totals           Totals        `json:"totals"`
@@ -56,7 +59,7 @@ type BudgetLine struct {
 	Limit       string `json:"limit"`
 	Spent       string `json:"spent"`
 	Remaining   string `json:"remaining"`   // limit − spent (aşımda negatif)
-	UsedPercent int    `json:"usedPercent"` // yuvarlanmış
+	UsedPercent int    `json:"usedPercent"` // yarım yukarı, 0…10000
 	State       string `json:"state"`       // normal | warning | over | done
 	IsFixed     bool   `json:"isFixed,omitempty"`
 }
@@ -68,8 +71,8 @@ type GoalLine struct {
 	Saved           string `json:"saved"`
 	SavedThisMonth  string `json:"savedThisMonth,omitempty"`
 	ProgressPercent int    `json:"progressPercent"`
-	Deadline        string `json:"deadline,omitempty"`      // YYYY-MM-DD
-	MonthlyNeeded   string `json:"monthlyNeeded,omitempty"` // uygulamanın hesabı
+	Deadline        string `json:"deadline,omitempty"` // YYYY-MM-DD
+	MonthlyNeeded   string `json:"monthlyNeeded,omitempty"`
 	IsCompleted     bool   `json:"isCompleted,omitempty"`
 }
 
@@ -78,6 +81,7 @@ type DebtLine struct {
 	Name                  string `json:"name"`
 	Kind                  string `json:"kind"` // creditCard | loan | person
 	Balance               string `json:"balance"`
+	Currency              string `json:"currency,omitempty"`           // yalnızca Snapshot.Currency'den farklıysa
 	MonthlyRatePercent    string `json:"monthlyRatePercent,omitempty"` // "4.25"
 	MinimumPayment        string `json:"minimumPayment,omitempty"`
 	MinimumPaymentPercent string `json:"minimumPaymentPercent,omitempty"`
@@ -89,7 +93,7 @@ type DebtLine struct {
 	InstallmentsTotal     *int   `json:"installmentsTotal,omitempty"`
 }
 
-// DebtPlan uygulamanın mevcut borç planı (DebtPlanner sonucu).
+// DebtPlan kullanıcının kayıtlı yöntem ve aylık bütçesiyle borç planı.
 type DebtPlan struct {
 	MonthlyBudget string `json:"monthlyBudget"`
 	Strategy      string `json:"strategy"` // avalanche | snowball
@@ -101,17 +105,19 @@ type DebtPlan struct {
 
 // PaymentLine yaklaşan ödeme (30 gün).
 type PaymentLine struct {
-	Title  string `json:"title"`
-	Amount string `json:"amount"`
-	Date   string `json:"date"`
-	Kind   string `json:"kind"` // creditCard | loan | bill | subscription | other
+	Title    string `json:"title"`
+	Amount   string `json:"amount"`
+	Currency string `json:"currency,omitempty"` // yalnızca Snapshot.Currency'den farklıysa
+	Date     string `json:"date"`
+	Kind     string `json:"kind"` // creditCard | loan | bill | subscription | other
 }
 
 // Recurring tekrarlayan ödeme ya da gelir.
 type Recurring struct {
 	Title          string `json:"title"`
 	Amount         string `json:"amount"`
-	Frequency      string `json:"frequency"` // weekly | monthly | yearly
+	Currency       string `json:"currency,omitempty"` // bağlı hesabın para birimi, Snapshot.Currency'den farklıysa
+	Frequency      string `json:"frequency"`          // weekly | monthly | yearly
 	NextDate       string `json:"nextDate"`
 	CategoryKey    string `json:"categoryKey"`
 	IsSubscription bool   `json:"isSubscription,omitempty"`
@@ -124,6 +130,7 @@ type AccountLine struct {
 	Name               string `json:"name"`
 	Kind               string `json:"kind"` // bank | cash | investment | creditCard | loan | person
 	Balance            string `json:"balance"`
+	Currency           string `json:"currency,omitempty"` // yalnızca Snapshot.Currency'den farklıysa
 	Institution        string `json:"institution,omitempty"`
 	LastFour           string `json:"lastFour,omitempty"`
 	MonthChangePercent string `json:"monthChangePercent,omitempty"` // yatırım: "2.4"
@@ -158,19 +165,18 @@ type Weeks struct {
 }
 
 // CategoryKeys iOS Category enum'unun ham değerleri.
-var CategoryKeys = []string{"market", "food", "transport", "home", "bills", "health", "shopping", "entertainment", "education", "other", "income"}
+var CategoryKeys = calc.Categories()
 
 // ExpenseCategoryKeys bütçede kullanılan gider kategorileri.
-var ExpenseCategoryKeys = CategoryKeys[:len(CategoryKeys)-1]
+var ExpenseCategoryKeys = calc.ExpenseCategories()
 
 var (
 	datePattern    = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
-	monthPattern   = regexp.MustCompile(`^\d{4}-\d{2}$`)
 	percentPattern = regexp.MustCompile(`^-?\d{1,6}(\.\d{1,4})?$`)
 	lastFourPat    = regexp.MustCompile(`^\d{4}$`)
 )
 
-// Sınırlar: istemci bunlardan fazlasını göndermemeli.
+// Anlık görüntünün sınırları (sözleşme: README, FinanceSnapshot).
 const (
 	maxBudgets    = 20
 	maxGoals      = 20
@@ -178,252 +184,311 @@ const (
 	maxPayments   = 20
 	maxRecurring  = 40
 	maxAccounts   = 30
-	maxCategories = 11
-	maxMerchants  = 10
-	maxNameRunes  = 60
+	maxMonths     = 600
+	maxPercent    = 10_000
+	topMerchants  = 8
+	dayLayout     = "2006-01-02"
+	percentDigits = 4
 )
-
-// snapshotValidator hataları yol bilgisiyle toplar.
-type snapshotValidator struct {
-	currency string
-	errs     []string
-}
-
-func (v *snapshotValidator) fail(path, msg string) {
-	if len(v.errs) < 20 {
-		v.errs = append(v.errs, path+": "+msg)
-	}
-}
-
-// amount zorunlu ya da isteğe bağlı tutarı doğrular ve kanonik biçime çevirir.
-func (v *snapshotValidator) amount(path string, s *string, required bool) {
-	if *s == "" {
-		if required {
-			v.fail(path, "gerekli")
-		}
-		return
-	}
-	a, err := money.Parse(*s, v.currency)
-	if err != nil {
-		v.fail(path, "ondalık tutar olmalı (ör. \"1748.46\")")
-		return
-	}
-	*s = a.String()
-}
-
-func (v *snapshotValidator) date(path, s string, required bool) {
-	if s == "" {
-		if required {
-			v.fail(path, "gerekli")
-		}
-		return
-	}
-	if !validDate(s) {
-		v.fail(path, "YYYY-MM-DD olmalı")
-	}
-}
-
-func (v *snapshotValidator) percent(path, s string) {
-	if s != "" && !percentPattern.MatchString(s) {
-		v.fail(path, "ondalık yüzde olmalı (ör. \"4.25\")")
-	}
-}
-
-func (v *snapshotValidator) name(path string, s *string) {
-	*s = cleanName(*s)
-	if *s == "" {
-		v.fail(path, "gerekli")
-	}
-}
-
-func (v *snapshotValidator) enum(path, s string, allowed ...string) {
-	for _, a := range allowed {
-		if s == a {
-			return
-		}
-	}
-	v.fail(path, "şunlardan biri olmalı: "+strings.Join(allowed, ", "))
-}
-
-func (v *snapshotValidator) max(path string, n, limit int) bool {
-	if n > limit {
-		v.fail(path, fmt.Sprintf("en çok %d öğe", limit))
-		return false
-	}
-	return true
-}
 
 func validDate(s string) bool {
 	if !datePattern.MatchString(s) {
 		return false
 	}
-	_, err := time.Parse("2006-01-02", s)
+	_, err := time.Parse(dayLayout, s)
 	return err == nil
 }
 
-// cleanName kontrol karakterlerini ve açılı parantezleri atar, kısaltır.
-func cleanName(s string) string {
-	s = strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || r == '<' || r == '>' {
-			return -1
+// cleanName kontrol karakterlerini ve açılı parantezleri atar, boşlukları
+// tekler, 60 karaktere kısaltır (calc.CleanName).
+func cleanName(s string) string { return calc.CleanName(s, "") }
+
+// accountKindTitles iOS AccountKind.title: adı boş hesabın satırdaki adı.
+var accountKindTitles = map[string]string{
+	calc.AccountBank: "Banka hesabı", calc.AccountCash: "Nakit", calc.AccountInvestment: "Yatırım",
+	calc.AccountCreditCard: "Kredi kartı", calc.AccountLoan: "Kredi", calc.AccountPerson: "Kişi",
+}
+
+// BuildSnapshot kullanıcının finans özetini sunucudaki veriden kurar (iOS
+// FinanceSnapshotBuilder'ın sunucudaki karşılığı). Book kullanıcının türetilmiş
+// hâli, saat dilimi ve referans anıdır; rakamlar calc'tan gelir, burada
+// yalnızca seçim, sıralama, sınırlar ve biçim vardır. Tutarlar iki ondalığa
+// yarım yukarı yuvarlanır, yüzdeler en çok dört ondalıkla sade yazılır.
+func BuildSnapshot(b *calc.Book) Snapshot {
+	clk, st := b.Clock, b.State
+	o := b.Overview()
+	today := clk.Today()
+	week := clk.WeekStart(today)
+	window := func(from, to time.Time, merchants int) SpendWindow {
+		return spendWindow(calc.SpendWindowOf(st.Transactions, from, to, merchants, clk, b.Rates))
+	}
+	return Snapshot{
+		V:                ProtocolVersion,
+		Today:            day(clk, today),
+		Month:            o.Month,
+		Currency:         calc.BaseCurrency,
+		Totals:           snapshotTotals(b, o),
+		Budgets:          budgetLines(o.Budgets),
+		Goals:            goalLines(st.Goals, o.Goals, clk),
+		Debts:            debtLines(st.Accounts, clk),
+		DebtPlan:         debtPlanLine(o.DebtPlan, clk),
+		UpcomingPayments: paymentLines(o.Upcoming, clk),
+		Recurring:        recurringLines(st.Recurring, st.Accounts, clk),
+		Accounts:         accountLines(st.Accounts),
+		Last30Days:       window(clk.AddDays(-29, today), today, topMerchants),
+		Weeks: &Weeks{
+			Current:  window(week, clk.AddDays(6, week), 0),
+			Previous: window(clk.AddDays(-7, week), clk.AddDays(-1, week), 0),
+		},
+	}
+}
+
+func snapshotTotals(b *calc.Book, o calc.Overview) Totals {
+	t := Totals{
+		NetWorth:        amountText(o.NetWorth.Net),
+		Assets:          amountText(o.NetWorth.Assets),
+		Liabilities:     amountText(o.NetWorth.Liabilities),
+		MonthIncome:     amountText(o.Flows.Income),
+		MonthExpense:    amountText(o.Flows.Expense),
+		MonthNet:        amountText(o.Flows.Net),
+		DaysLeftInMonth: min(31, max(0, o.DaysLeftInMonth)),
+	}
+	if income, expense, ok := lastMonthTotals(b, o.History); ok {
+		t.LastMonthIncome, t.LastMonthExpense = amountText(income), amountText(expense)
+	}
+	if len(b.State.Budgets) > 0 {
+		t.BudgetLimit, t.BudgetSpent, t.BudgetRemaining = amountText(o.BudgetTotals.Limit), amountText(o.BudgetTotals.Spent), amountText(o.BudgetTotals.Remaining)
+	}
+	return t
+}
+
+// lastMonthTotals geçen ayın geliri ve gideri: önce geçmiş özeti (rapor
+// ekranının kaynağı), yoksa o ayın hareketleri; hareket de yoksa yok.
+func lastMonthTotals(b *calc.Book, history []calc.MonthSummary) (income, expense decimal.Decimal, ok bool) {
+	clk := b.Clock
+	last := clk.AddMonths(-1, clk.CurrentMonth())
+	key := clk.MonthKey(last)
+	for _, h := range history {
+		if h.Key == key {
+			return h.Income, h.Expense, true
 		}
-		return r
-	}, s)
-	s = strings.Join(strings.Fields(s), " ")
-	if r := []rune(s); len(r) > maxNameRunes {
-		s = string(r[:maxNameRunes])
+	}
+	if len(calc.TransactionsInMonth(b.State.Transactions, last, clk)) == 0 {
+		return "", "", false
+	}
+	f := b.Month(last)
+	return f.Income, f.Expense, true
+}
+
+func budgetLines(statuses []calc.BudgetStatus) []BudgetLine {
+	out := make([]BudgetLine, 0, min(len(statuses), maxBudgets))
+	for _, s := range statuses {
+		if s.Category == calc.CategoryIncome {
+			continue
+		}
+		if len(out) == maxBudgets {
+			break
+		}
+		out = append(out, BudgetLine{
+			CategoryKey: s.Category, Limit: amountText(s.Limit), Spent: amountText(s.Spent), Remaining: amountText(s.Remaining),
+			UsedPercent: min(maxPercent, max(0, calc.Percent(s.Spent, s.Limit))), State: string(s.State), IsFixed: s.IsFixed,
+		})
+	}
+	return out
+}
+
+func goalLines(goals []store.Goal, statuses []calc.GoalStatus, clk calc.Clock) []GoalLine {
+	out := make([]GoalLine, 0, min(len(goals), maxGoals))
+	for i, g := range goals {
+		if i == maxGoals {
+			break
+		}
+		s := statuses[i]
+		line := GoalLine{
+			Name: calc.CleanName(g.Name, "Hedef"), Target: amountText(g.Target), Saved: amountText(g.Saved),
+			ProgressPercent: s.Percent, IsCompleted: s.IsCompleted,
+		}
+		if calc.Sign(g.SavedThisMonth) != 0 {
+			line.SavedThisMonth = amountText(g.SavedThisMonth)
+		}
+		if g.Deadline != nil {
+			line.Deadline = day(clk, *g.Deadline)
+		}
+		if s.MonthlyNeeded != nil {
+			line.MonthlyNeeded = amountText(*s.MonthlyNeeded)
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+func debtLines(accounts []store.Account, clk calc.Clock) []DebtLine {
+	debts := calc.DebtAccounts(accounts)
+	out := make([]DebtLine, 0, min(len(debts), maxDebts))
+	for _, a := range debts {
+		if len(out) == maxDebts {
+			break
+		}
+		out = append(out, DebtLine{
+			Name: calc.CleanName(a.Name, accountKindTitles[a.Kind]), Kind: a.Kind, Balance: amountText(a.Balance),
+			Currency: lineCurrency(a.Currency), MonthlyRatePercent: plainPercent(a.MonthlyInterestPercent),
+			MinimumPayment: amountTextPtr(a.MinimumPayment), MinimumPaymentPercent: plainPercent(a.MinimumPaymentPercent),
+			NextPaymentDate: dayPtr(clk, a.NextPaymentDate), NextPaymentAmount: amountTextPtr(a.NextPaymentAmount),
+			CardLimit: amountTextPtr(a.CardLimit), LastFour: lastFour(a.LastFour),
+			InstallmentsPaid: a.InstallmentsPaid, InstallmentsTotal: a.InstallmentsTotal,
+		})
+	}
+	return out
+}
+
+func debtPlanLine(p *calc.DebtPlan, clk calc.Clock) *DebtPlan {
+	if p == nil {
+		return nil
+	}
+	return &DebtPlan{
+		MonthlyBudget: amountText(p.MonthlyBudget), Strategy: string(p.Strategy), Months: min(maxMonths, max(0, p.Months)),
+		DebtFreeDate: day(clk, p.DebtFreeDate(clk)), TotalInterest: amountText(p.TotalInterest), IsFeasible: p.IsFeasible,
+	}
+}
+
+func paymentLines(upcoming []calc.UpcomingPayment, clk calc.Clock) []PaymentLine {
+	out := make([]PaymentLine, 0, min(len(upcoming), maxPayments))
+	for _, u := range upcoming {
+		if len(out) == maxPayments {
+			break
+		}
+		kind := "other"
+		if u.Kind == calc.AccountCreditCard || u.Kind == calc.AccountLoan {
+			kind = u.Kind
+		}
+		out = append(out, PaymentLine{Title: calc.CleanName(u.Title, "Ödeme"), Amount: amountText(u.Amount),
+			Currency: lineCurrency(u.Currency), Date: day(clk, u.Date), Kind: kind})
+	}
+	return out
+}
+
+// recurringLines sonraki tarihe göre (eşitse kayıt sırası), en çok 40.
+func recurringLines(items []store.RecurringPayment, accounts []store.Account, clk calc.Clock) []Recurring {
+	currency := map[string]string{}
+	for _, a := range accounts {
+		currency[a.ID] = a.Currency
+	}
+	sorted := append([]store.RecurringPayment(nil), items...)
+	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].NextDate.Before(sorted[j].NextDate) })
+	var out []Recurring
+	for _, r := range sorted {
+		if len(out) == maxRecurring {
+			break
+		}
+		line := Recurring{
+			Title: calc.CleanName(r.Title, calc.CategoryTitle(r.Category)), Amount: amountText(r.Amount), Frequency: r.Frequency,
+			NextDate: day(clk, r.NextDate), CategoryKey: r.Category,
+			IsSubscription: r.IsSubscription, IsIncome: r.IsIncome, IsPaused: r.IsPaused,
+		}
+		if r.AccountID != nil {
+			line.Currency = lineCurrency(currency[*r.AccountID])
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+// accountLines arşivlenmemiş hesaplar, en çok 30. Nakit ve kişi hesabında kurum yazılmaz.
+func accountLines(accounts []store.Account) []AccountLine {
+	var out []AccountLine
+	for _, a := range calc.ActiveAccounts(accounts) {
+		if len(out) == maxAccounts {
+			break
+		}
+		line := AccountLine{
+			Name: calc.CleanName(a.Name, accountKindTitles[a.Kind]), Kind: a.Kind, Balance: amountText(a.Balance),
+			Currency: lineCurrency(a.Currency), LastFour: lastFour(a.LastFour), MonthChangePercent: doublePercent(a.MonthChangePercent),
+		}
+		if a.Kind != calc.AccountCash && a.Kind != calc.AccountPerson {
+			line.Institution = cleanName(a.Institution)
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+func spendWindow(w calc.SpendWindow) SpendWindow {
+	out := SpendWindow{From: w.From, To: w.To, Total: amountText(w.Total), SpendByCategory: make([]CategoryAmount, 0, len(w.ByCategory))}
+	for _, c := range w.ByCategory {
+		out.SpendByCategory = append(out.SpendByCategory, CategoryAmount{CategoryKey: c.Category, Amount: amountText(c.Amount)})
+	}
+	for _, m := range w.TopMerchants {
+		out.TopMerchants = append(out.TopMerchants, Merchant{Name: m.Name, Amount: amountText(m.Amount), Count: m.Count})
+	}
+	return out
+}
+
+// ---- Biçim ----
+
+// amountText tutarı iki ondalığa yarım yukarı yuvarlar: "8742.30", "12500.00".
+func amountText(d decimal.Decimal) string { return string(calc.Round(d, 2)) }
+
+func amountTextPtr(d *decimal.Decimal) string {
+	if d == nil {
+		return ""
+	}
+	return amountText(*d)
+}
+
+func day(clk calc.Clock, t time.Time) string { return t.In(clk.Location()).Format(dayLayout) }
+
+func dayPtr(clk calc.Clock, t *time.Time) string {
+	if t == nil {
+		return ""
+	}
+	return day(clk, *t)
+}
+
+// lineCurrency satırın para birimi: taban para biriminden farklıysa kodu, yoksa boş.
+func lineCurrency(code string) string {
+	if c := calc.CurrencyOf(code); c != calc.BaseCurrency {
+		return c
+	}
+	return ""
+}
+
+// plainPercent oranı sade yazar: en çok dört ondalık, sondaki sıfırlar
+// atılır ("20.00" → "20", "4.25" → "4.25"); mutlak değeri 1.000.000 ve
+// üstüyse yazılmaz.
+func plainPercent(d *decimal.Decimal) string {
+	if d == nil || calc.Cmp(calc.Max(*d, calc.Neg(*d)), "1000000") >= 0 {
+		return ""
+	}
+	s := string(calc.Round(*d, percentDigits))
+	if strings.Contains(s, ".") {
+		s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
+	}
+	if s == "-0" {
+		s = "0"
 	}
 	return s
 }
 
-// Normalize anlık görüntüyü doğrular, tutarları kanonik biçime çevirir.
-func (s *Snapshot) Normalize() []string {
-	s.Currency = strings.ToUpper(strings.TrimSpace(s.Currency))
-	v := &snapshotValidator{currency: s.Currency}
-	if !money.ValidCurrency(s.Currency) {
-		v.fail("currency", "ISO 4217 kodu olmalı (ör. \"TRY\")")
-		return v.errs
+// doublePercent yatırım değişimi gibi float64 yüzdeyi en kısa ondalık
+// yazımından okur (Swift String(Double)): 2.4 → "2.4".
+func doublePercent(v *float64) string {
+	if v == nil {
+		return ""
 	}
-	v.date("today", s.Today, true)
-	if !monthPattern.MatchString(s.Month) {
-		v.fail("month", "YYYY-MM olmalı")
+	s := strconv.FormatFloat(*v, 'f', -1, 64)
+	if strings.ContainsAny(s, "NI") { // NaN, ±Inf
+		return ""
 	}
-	t := &s.Totals
-	v.amount("totals.netWorth", &t.NetWorth, true)
-	v.amount("totals.assets", &t.Assets, true)
-	v.amount("totals.liabilities", &t.Liabilities, true)
-	v.amount("totals.monthIncome", &t.MonthIncome, true)
-	v.amount("totals.monthExpense", &t.MonthExpense, true)
-	v.amount("totals.monthNet", &t.MonthNet, true)
-	v.amount("totals.lastMonthIncome", &t.LastMonthIncome, false)
-	v.amount("totals.lastMonthExpense", &t.LastMonthExpense, false)
-	v.amount("totals.budgetLimit", &t.BudgetLimit, false)
-	v.amount("totals.budgetSpent", &t.BudgetSpent, false)
-	v.amount("totals.budgetRemaining", &t.BudgetRemaining, false)
-	if t.DaysLeftInMonth < 0 || t.DaysLeftInMonth > 31 {
-		v.fail("totals.daysLeftInMonth", "0-31 olmalı")
-	}
-
-	if v.max("budgets", len(s.Budgets), maxBudgets) {
-		for i := range s.Budgets {
-			b := &s.Budgets[i]
-			p := fmt.Sprintf("budgets[%d]", i)
-			v.enum(p+".categoryKey", b.CategoryKey, ExpenseCategoryKeys...)
-			v.amount(p+".limit", &b.Limit, true)
-			v.amount(p+".spent", &b.Spent, true)
-			v.amount(p+".remaining", &b.Remaining, true)
-			v.enum(p+".state", b.State, "normal", "warning", "over", "done")
-			if b.UsedPercent < 0 || b.UsedPercent > 10000 {
-				v.fail(p+".usedPercent", "0-10000 olmalı")
-			}
-		}
-	}
-	if v.max("goals", len(s.Goals), maxGoals) {
-		for i := range s.Goals {
-			g := &s.Goals[i]
-			p := fmt.Sprintf("goals[%d]", i)
-			v.name(p+".name", &g.Name)
-			v.amount(p+".target", &g.Target, true)
-			v.amount(p+".saved", &g.Saved, true)
-			v.amount(p+".savedThisMonth", &g.SavedThisMonth, false)
-			v.amount(p+".monthlyNeeded", &g.MonthlyNeeded, false)
-			v.date(p+".deadline", g.Deadline, false)
-			if g.ProgressPercent < 0 || g.ProgressPercent > 100 {
-				v.fail(p+".progressPercent", "0-100 olmalı")
-			}
-		}
-	}
-	if v.max("debts", len(s.Debts), maxDebts) {
-		for i := range s.Debts {
-			d := &s.Debts[i]
-			p := fmt.Sprintf("debts[%d]", i)
-			v.name(p+".name", &d.Name)
-			v.enum(p+".kind", d.Kind, "creditCard", "loan", "person")
-			v.amount(p+".balance", &d.Balance, true)
-			v.percent(p+".monthlyRatePercent", d.MonthlyRatePercent)
-			v.percent(p+".minimumPaymentPercent", d.MinimumPaymentPercent)
-			v.amount(p+".minimumPayment", &d.MinimumPayment, false)
-			v.amount(p+".nextPaymentAmount", &d.NextPaymentAmount, false)
-			v.amount(p+".cardLimit", &d.CardLimit, false)
-			v.date(p+".nextPaymentDate", d.NextPaymentDate, false)
-			if d.LastFour != "" && !lastFourPat.MatchString(d.LastFour) {
-				v.fail(p+".lastFour", "dört rakam olmalı")
-			}
-		}
-	}
-	if s.DebtPlan != nil {
-		dp := s.DebtPlan
-		v.amount("debtPlan.monthlyBudget", &dp.MonthlyBudget, true)
-		v.amount("debtPlan.totalInterest", &dp.TotalInterest, true)
-		v.enum("debtPlan.strategy", dp.Strategy, "avalanche", "snowball")
-		v.date("debtPlan.debtFreeDate", dp.DebtFreeDate, true)
-		if dp.Months < 0 || dp.Months > 600 {
-			v.fail("debtPlan.months", "0-600 olmalı")
-		}
-	}
-	if v.max("upcomingPayments", len(s.UpcomingPayments), maxPayments) {
-		for i := range s.UpcomingPayments {
-			pm := &s.UpcomingPayments[i]
-			p := fmt.Sprintf("upcomingPayments[%d]", i)
-			v.name(p+".title", &pm.Title)
-			v.amount(p+".amount", &pm.Amount, true)
-			v.date(p+".date", pm.Date, true)
-			v.enum(p+".kind", pm.Kind, "creditCard", "loan", "bill", "subscription", "other")
-		}
-	}
-	if v.max("recurring", len(s.Recurring), maxRecurring) {
-		for i := range s.Recurring {
-			r := &s.Recurring[i]
-			p := fmt.Sprintf("recurring[%d]", i)
-			v.name(p+".title", &r.Title)
-			v.amount(p+".amount", &r.Amount, true)
-			v.enum(p+".frequency", r.Frequency, "weekly", "monthly", "yearly")
-			v.date(p+".nextDate", r.NextDate, true)
-			v.enum(p+".categoryKey", r.CategoryKey, CategoryKeys...)
-		}
-	}
-	if v.max("accounts", len(s.Accounts), maxAccounts) {
-		for i := range s.Accounts {
-			a := &s.Accounts[i]
-			p := fmt.Sprintf("accounts[%d]", i)
-			v.name(p+".name", &a.Name)
-			a.Institution = cleanName(a.Institution)
-			v.enum(p+".kind", a.Kind, "bank", "cash", "investment", "creditCard", "loan", "person")
-			v.amount(p+".balance", &a.Balance, true)
-			v.percent(p+".monthChangePercent", a.MonthChangePercent)
-			if a.LastFour != "" && !lastFourPat.MatchString(a.LastFour) {
-				v.fail(p+".lastFour", "dört rakam olmalı")
-			}
-		}
-	}
-	v.window("last30Days", &s.Last30Days)
-	if s.Weeks != nil {
-		v.window("weeks.current", &s.Weeks.Current)
-		v.window("weeks.previous", &s.Weeks.Previous)
-	}
-	return v.errs
+	d := decimal.Decimal(s)
+	return plainPercent(&d)
 }
 
-func (v *snapshotValidator) window(path string, w *SpendWindow) {
-	v.date(path+".from", w.From, true)
-	v.date(path+".to", w.To, true)
-	v.amount(path+".total", &w.Total, false)
-	if v.max(path+".spendByCategory", len(w.SpendByCategory), maxCategories) {
-		for i := range w.SpendByCategory {
-			c := &w.SpendByCategory[i]
-			p := fmt.Sprintf("%s.spendByCategory[%d]", path, i)
-			v.enum(p+".categoryKey", c.CategoryKey, ExpenseCategoryKeys...)
-			v.amount(p+".amount", &c.Amount, true)
-		}
+// lastFour yalnızca dört rakamsa.
+func lastFour(s *string) string {
+	if s == nil || !lastFourPat.MatchString(*s) {
+		return ""
 	}
-	if v.max(path+".topMerchants", len(w.TopMerchants), maxMerchants) {
-		for i := range w.TopMerchants {
-			m := &w.TopMerchants[i]
-			p := fmt.Sprintf("%s.topMerchants[%d]", path, i)
-			v.name(p+".name", &m.Name)
-			v.amount(p+".amount", &m.Amount, true)
-		}
-	}
+	return *s
 }
 
 // promptJSON anlık görüntüyü modele gidecek kararlı JSON'a çevirir. HTML

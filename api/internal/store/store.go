@@ -287,6 +287,7 @@ type Store interface {
 	FinanceOps
 	Devices
 	Reminders
+	Jobs
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

@@ -51,7 +51,8 @@ func TestPhoneOptional(t *testing.T) {
 		t.Fatalf("finance telefon istememeli: %v", res)
 	}
 	chatBody := map[string]any{"v": 1, "message": map[string]any{"text": "merhaba"}}
-	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusBadRequest || r.errCode(t) != "invalid_snapshot" {
+	// Sohbet bağlamını artık sunucu kurar; istek telefon kapısına (403) takılmadan akışa geçmeli.
+	if r := call(t, h, "/v1/chat", tok, chatBody); r.status == http.StatusForbidden {
 		t.Fatalf("sohbet telefon kapısına takılmamalı: %d %s", r.status, r.body)
 	}
 	if r := call(t, h, "/v1/chat", "", chatBody); r.status != http.StatusUnauthorized {

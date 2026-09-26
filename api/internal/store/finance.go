@@ -176,6 +176,7 @@ type FinanceProfilePatch struct {
 	DebtStrategy        *string             `bson:"debtStrategy,omitempty"`
 	DebtMonthlyBudget   *decimal.Decimal    `bson:"debtMonthlyBudget,omitempty"`
 	AIMessagesUsed      *int                `bson:"aiMessagesUsed,omitempty"`
+	AIMessagesMonth     *string             `bson:"aiMessagesMonth,omitempty"` // sayacın ayı (YYYY-MM, kullanıcının saati); yalnızca sunucu yazar (finance_jobs.go)
 	AmountsHidden       *bool               `bson:"amountsHidden,omitempty"`
 	NetWorthSnapshots   *[]NetWorthSnapshot `bson:"netWorthSnapshots,omitempty"`
 	NotifyPayments      *bool               `bson:"notifyPayments,omitempty"`
@@ -189,7 +190,7 @@ type FinanceProfilePatch struct {
 // Empty hiçbir alan dolu değilse true.
 func (p FinanceProfilePatch) Empty() bool {
 	return p.UserName == nil && p.Onboarded == nil && p.DebtStrategy == nil && p.DebtMonthlyBudget == nil &&
-		p.AIMessagesUsed == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil &&
+		p.AIMessagesUsed == nil && p.AIMessagesMonth == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil &&
 		p.NotifyPayments == nil && p.PaymentReminderDays == nil && p.NotifyBudget == nil &&
 		p.NotifyWeekly == nil && p.TimeZone == nil && p.BaseCurrency == nil
 }
@@ -210,6 +211,9 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 	}
 	if patch.AIMessagesUsed != nil {
 		p.AIMessagesUsed = patch.AIMessagesUsed
+	}
+	if patch.AIMessagesMonth != nil {
+		p.AIMessagesMonth = patch.AIMessagesMonth
 	}
 	if patch.AmountsHidden != nil {
 		p.AmountsHidden = patch.AmountsHidden

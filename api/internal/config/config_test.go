@@ -430,3 +430,28 @@ func TestTrustedProxies(t *testing.T) {
 		}
 	}
 }
+
+func TestFreeAIMessagesPerMonth(t *testing.T) {
+	c, err := Load(env(base()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.FreeAIMessagesPerMonth != DefaultFreeAIMessagesPerMonth || !strings.Contains(c.String(), "freeAIMessages=10") {
+		t.Fatalf("varsayılan: %d %s", c.FreeAIMessagesPerMonth, c.String())
+	}
+	for value, want := range map[string]int{"25": 25, "0": 0, " 3 ": 3} {
+		m := base()
+		m["FREE_AI_MESSAGES_PER_MONTH"] = value
+		c, err := Load(env(m))
+		if err != nil || c.FreeAIMessagesPerMonth != want {
+			t.Fatalf("%q: %d %v", value, c.FreeAIMessagesPerMonth, err)
+		}
+	}
+	for _, bad := range []string{"-1", "on", "2.5"} {
+		m := base()
+		m["FREE_AI_MESSAGES_PER_MONTH"] = bad
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "FREE_AI_MESSAGES_PER_MONTH") {
+			t.Fatalf("%q reddedilmeli: %v", bad, err)
+		}
+	}
+}

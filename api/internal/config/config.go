@@ -37,6 +37,8 @@ const (
 	DefaultMailFrom         = "yabidi <notify@yabidi.com>"
 	DefaultAPNSTopic        = "com.yabidi.app"
 	DefaultReminderInterval = 5 * time.Minute
+	// DefaultFreeAIMessagesPerMonth ücretsiz planın aylık sohbet mesajı sınırı.
+	DefaultFreeAIMessagesPerMonth = 10
 )
 
 // .env.example'daki yer tutucular. Geliştirme dışında bunlarla açılmaz.
@@ -92,8 +94,10 @@ type Config struct {
 	APNSTeamID  string
 	APNSKeyFile string
 	APNSTopic   string
-	// ReminderInterval otomatik hatırlatma turlarının aralığı; 0 döngüyü kapatır.
+	// ReminderInterval otomatik hatırlatma ve zamanlı iş turlarının aralığı; 0 döngüyü kapatır.
 	ReminderInterval time.Duration
+	// FreeAIMessagesPerMonth ücretsiz planda ayda en çok sohbet mesajı (sunucu sayar); 0 ücretsiz sohbeti kapatır.
+	FreeAIMessagesPerMonth int
 	// OTPTestCode yalnızca staging: 6 rakamlık sabit doğrulama kodu (bkz. OTPTestMode). dev'de yok sayılır.
 	OTPTestCode string
 	// RequirePhoneVerification true ise finans ve sohbet doğrulanmış telefon ister
@@ -160,10 +164,10 @@ func (c Config) String() string {
 	if c.ReminderInterval > 0 {
 		reminders = c.ReminderInterval.String()
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d requirePhone=%t",
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d requirePhone=%t freeAIMessages=%d",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
 		codes("resend", c.MailEnabled()), codes("twilio", c.SMSEnabled()), mode("apns", c.APNSEnabled()), reminders,
-		c.OTPTestMode(), len(c.TrustedProxies), c.RequirePhoneVerification)
+		c.OTPTestMode(), len(c.TrustedProxies), c.RequirePhoneVerification, c.FreeAIMessagesPerMonth)
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -330,6 +334,13 @@ func Load(getenv func(string) string) (Config, error) {
 		errs = append(errs, errors.New("REMINDER_INTERVAL en az 1 dakika olmalı"))
 	default:
 		c.ReminderInterval = d
+	}
+
+	// Sohbet kotası: ücretsiz planda aylık mesaj sınırı (varsayılan 10).
+	if n, err := strconv.Atoi(get("FREE_AI_MESSAGES_PER_MONTH", strconv.Itoa(DefaultFreeAIMessagesPerMonth))); err != nil || n < 0 {
+		errs = append(errs, errors.New("FREE_AI_MESSAGES_PER_MONTH sıfır ya da pozitif tam sayı olmalı (ör. 10)"))
+	} else {
+		c.FreeAIMessagesPerMonth = n
 	}
 
 	// Ters vekil (Caddy): X-Forwarded-For yalnızca bu adreslerden gelirse okunur.

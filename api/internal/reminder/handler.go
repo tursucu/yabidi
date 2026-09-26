@@ -8,12 +8,14 @@ import (
 	"time"
 
 	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/jobs"
 )
 
-// DevHandler POST /v1/dev/notifications/run: çağıranın hatırlatmalarını hemen
-// çalıştırır ve üretileni döndürür. Yalnızca APP_ENV=dev'de bağlanır, oturum
-// ister. Gövde isteğe bağlıdır: {"now":"2026-10-09T09:05:00+03:00"} ("şimdi"
-// yerine geçer). Tekillik geçerlidir: aynı an ikinci kez boş döner.
+// DevHandler POST /v1/dev/notifications/run: çağıranın zamanlı işlerini ve
+// hatırlatmalarını hemen çalıştırır, yapılanı döndürür. Yalnızca APP_ENV=dev'de
+// bağlanır, oturum ister. Gövde isteğe bağlıdır:
+// {"now":"2026-10-09T09:05:00+03:00"} ("şimdi" yerine geçer). Tekillik
+// geçerlidir: aynı an ikinci kez boş döner.
 type DevHandler struct {
 	Scheduler *Scheduler
 }
@@ -38,6 +40,7 @@ type devReminder struct {
 type devResponse struct {
 	Now       time.Time     `json:"now"`
 	Generated []devReminder `json:"generated"`
+	Jobs      []jobs.Done   `json:"jobs"`
 }
 
 func (h *DevHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -67,13 +70,16 @@ func (h *DevHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			now = t
 		}
 	}
-	results, err := h.Scheduler.RunUser(r.Context(), p.UserID, now)
+	results, done, err := h.Scheduler.runUser(r.Context(), p.UserID, now)
 	if err != nil {
 		h.Scheduler.log().Error("dev hatırlatma", "err", err, "requestId", httpx.GetRequestID(r.Context()))
 		httpx.WriteError(w, http.StatusInternalServerError, "internal", "Beklenmeyen bir hata oldu.")
 		return
 	}
-	resp := devResponse{Now: now.UTC(), Generated: []devReminder{}}
+	resp := devResponse{Now: now.UTC(), Generated: []devReminder{}, Jobs: done}
+	if resp.Jobs == nil {
+		resp.Jobs = []jobs.Done{}
+	}
 	for _, res := range results {
 		resp.Generated = append(resp.Generated, devReminder{
 			Key: res.Key, At: res.At.UTC(), Kind: res.Kind, Tone: res.Tone, Title: res.Title, Body: res.Body, Link: res.Link,

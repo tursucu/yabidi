@@ -10,10 +10,11 @@ Neler var:
 - `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
 - `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
 - Otomatik hatırlatmalar: kart son ödeme, kredi taksiti, tekrarlayan ödeme, bütçe eşikleri ve haftalık özet. Sunucu hesaplar; bildirim listesine yazar ve APNs ile gönderir.
+- Zamanlı işler: ay başı sıfırlama (hedeflerin bu ayki birikimi, sohbet sayacı), ödenmeden tarihi geçen tekrarlayan ödemenin ertelenmesi, ay sonu net değer kaydı.
 
 Karar belgeleri: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md), [`docs/decisions/auth-and-notifications.md`](../docs/decisions/auth-and-notifications.md).
 
-Asistan tavsiye vermez. Hiçbir kaydı onaysız değiştirmez: her değişiklik bir onay kartı olarak istemciye gider. Rakamları model üretmez; uygulamanın hesapları (`AppStore`, `DebtPlanner`) anlık görüntüyle gelir ya da veri araçlarıyla istemcide hesaplanır. Sohbet yalnızca finans konularındadır; kapsam dışı bir soruya tek nazik cümle ve kullanıcının kendi verisine bir köprüyle cevap verir.
+Asistan tavsiye vermez. Hiçbir kaydı onaysız değiştirmez: her değişiklik bir onay kartı olarak istemciye gider. Rakamları model üretmez: finans özeti (anlık görüntü) ve veri araçlarının sonuçları sunucuda, kullanıcının saklanan verisinden hesaplanır (`internal/calc`, `internal/ledger`). Sohbet yalnızca finans konularındadır; kapsam dışı bir soruya tek nazik cümle ve kullanıcının kendi verisine bir köprüyle cevap verir.
 
 ## Çalıştırma (Docker)
 
@@ -61,7 +62,8 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `MAIL_FROM` | `yabidi <notify@yabidi.com>` | Gönderen. Alan adında Resend'in DKIM/SPF kayıtları olmalı. |
 | `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_FILE` | boş | APNs token tabanlı kimlik: Key ID, Team ID ve `.p8` dosyasının yolu. Üçü birlikte verilir. Boşsa dev'de anlık bildirimler günlüğe yazılır; dev dışında gönderilmez (uygulama içi bildirim yine yazılır). |
 | `APNS_TOPIC` | `com.yabidi.app` | Uygulamanın bundle id'si. |
-| `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma turlarının aralığı (en az `1m`). `0` kapatır. |
+| `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma ve zamanlı iş turlarının aralığı (en az `1m`). `0` kapatır. |
+| `FREE_AI_MESSAGES_PER_MONTH` | `10` | Ücretsiz planda ayda en çok sohbet mesajı (sunucu sayar, kullanıcının saat dilimindeki ay). `0` ücretsiz sohbeti kapatır. |
 | `REQUIRE_PHONE_VERIFICATION` | `false` | `true` ise `finance`, `syncFinance` ve `/v1/chat` doğrulanmış telefon ister. v1'de her ortamda kapalı; `/v1/phone/*` uçları ileride isteğe bağlı "telefon ekle" için durur. |
 | `OTP_TEST_CODE` | boş | Yalnızca `staging`: tam 6 rakam. Doluysa e-posta ve SMS gönderilmez, bu kod her adreste ve numarada geçer (önce `start` gerekir; bekleme, deneme hakkı, süre ve numara tekliği sürer). `production`'da doluysa sunucu açılmaz; `dev`'de yok sayılır. |
 | `TRUSTED_PROXIES` | boş | X-Forwarded-For'una güvenilen ters vekiller (IP ya da CIDR, virgülle; ör. Caddy'nin Docker ağı). Doluysa IP'ye göre hız sınırları gerçek istemci adresini kullanır; boşsa başlık yok sayılır. `0.0.0.0/0` reddedilir. |
@@ -91,12 +93,13 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. `REQUIRE_PHONE_VERIFICATION=true` iken `finance` ve `syncFinance` doğrulanmış telefon ister. |
 | `GET /playground` | yok | Yalnızca dev. |
-| `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın hatırlatmalarını hemen çalıştırır (aşağıda). |
+| `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
 
-- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `invalid_snapshot`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `invalid_phone`, `code_invalid`, `code_attempts_exceeded`
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `invalid_phone`, `code_invalid`, `code_attempts_exceeded`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
+- 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
 - 403 `phone_verification_required` (sohbet; telefon zorunluyken ve doğrulanmamışken)
 - 404 `not_found`, 409 `conversation_busy`, `phone_in_use`, 413 `too_large`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
@@ -191,30 +194,44 @@ Girişten sonra, oturumla:
   "message": {"text": "Bu ay nereye harcadım?"},
   "toolResults": [{"toolUseId": "toolu_...", "content": {"...": "..."}, "isError": false}],
   "events": [{"type": "card_confirmed", "toolUseId": "toolu_...", "detail": {"savedCount": 2}}],
-  "snapshot": { "...FinanceSnapshot..." },
   "locale": "tr-TR",
   "tools": ["propose_transactions", "show_summary", "..."]
 }
 ```
 
 - `conversationId` yoksa yeni sohbet açılır; kimlik `done` olayında gelir.
-- `message`, `toolResults`, `events` alanlarından en az biri gerekir. Model çağrılacaksa `snapshot` zorunludur.
+- `message`, `toolResults`, `events` alanlarından en az biri gerekir.
+- Finans bağlamını (FinanceSnapshot, aşağıda) sunucu kurar; eski istemcilerin gönderdiği `snapshot` alanı yok sayılır (her JSON kabul edilir).
+- `toolResults` yalnızca eski sürümde başlamış, sonucu bekleyen bir `tool_request` turunu sürdürmek içindir; veri araçlarını artık sunucu hesaplar.
 - `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
-- `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` her zaman açıktır. Bilinmeyen `tool` olaylarını istemci yok saymalı.
+- `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` ve sunucunun hesapladığı veri araçları her zaman açıktır; veri aracının kartı (simülasyon) yalnızca listede varsa gider. Bilinmeyen `tool` olaylarını istemci yok saymalı.
 - `locale` `en` ile başlıyorsa İngilizce istem kullanılır; yoksa Türkçe.
-- Kota: kapsam dışı mesajlar da kotadan düşer. Kota v0'da sunucuda denetlenmez.
+
+### Kota
+
+- `message` taşıyan her istek bir mesajdır ve profilin `aiMessagesUsed` sayacına yazılır; kapsam dışı mesajlar da sayılır. Yalnızca `toolResults` ya da `events` taşıyan istekler sayılmaz.
+- Sayaç kullanıcının saat dilimindeki aya aittir (`aiMessagesMonth`): yeni ayın ilk mesajı 1'den başlar, ay başı zamanlı işi de sayacı 0'lar. İstemci sayacı yazamaz (`syncFinance` yok sayar), yalnızca gösterir.
+- Ücretsiz planda ayda `FREE_AI_MESSAGES_PER_MONTH` (10) mesaj. Sınır doluysa akış başlamadan **402** döner; sohbet açılmaz, model çağrılmaz:
+
+```json
+{"error":{"code":"ai_quota_exceeded","message":"Bu ayki 10 ücretsiz mesaj hakkın doldu. Hakların 1 Eki’de yenilenir.","limit":10,"used":10,"resetsAt":"2026-10-01T00:00:00+03:00"}}
+```
+
+- 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
+- Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
+- Ücretli plan sınırdan muaftır (mesajları yine sayılır). Abonelik doğrulaması (RevenueCat) bağlanana kadar `chat.Quota.IsPremium` kancası boştur: herkes ücretsiz plandadır.
 
 ### Olaylar
 
 | Olay | Alanlar | Anlamı |
 | --- | --- | --- |
 | `text` | `delta` | Metin parçası. Tutarlar iOS belirtecindedir (aşağıda). Yeni metin bloğu `\n\n` ile başlar. |
-| `tool` | `id`, `name`, `input` | Arayüz aracı: kart, çip ya da ekran. Model beklemez, cümlesini bitirir. |
-| `tool_request` | `id`, `name`, `input` | Veri aracı: istemci hesaplar, sonucu `toolResults` ile yeni istekte yollar. |
+| `tool` | `id`, `name`, `input` | Arayüz aracı: kart, çip ya da ekran; ya da sunucunun hesapladığı simülasyonun kartı. Model beklemez, cümlesini bitirir. |
+| `tool_request` | `id`, `name`, `input` | Eski sürüm: veri aracını istemci hesaplardı. Yeni turlarda gelmez. |
 | `memory` | `updated: true` | Hafıza güncellendi (GraphQL `memory` yeniden okunabilir). |
 | `usage` | `input`, `output`, `cacheRead`, `cacheWrite` | Bu isteğin token toplamı. |
 | `ping` | | Bağlantı canlı (10 sn sessizlikte). |
-| `done` | `messageId`, `stopReason`, `conversationId` | Bitti. `stopReason`: `end_turn`, `tool_request`, `max_tokens`, `refusal`, `max_steps`, `recorded`. |
+| `done` | `messageId`, `stopReason`, `conversationId` | Bitti. `stopReason`: `end_turn`, `max_tokens`, `refusal`, `max_steps`, `recorded` (eski sürümde `tool_request`). |
 | `error` | `code`, `message` | Bitti, tur kaydedilmedi. Kodlar: `ai_unavailable`, `ai_rate_limited`, `ai_overloaded`, `ai_error`, `timeout`, `internal`. |
 
 ### Tutar belirteci
@@ -252,19 +269,21 @@ Arayüz araçları (sunucu modele hemen `{"status":"shown"}` ya da öneri kartla
 | `limit` | `{"topic":"stock\|investment\|loan\|health\|legal\|tax\|politics\|other"}` |
 | `show_support_resources` | `{"kind":"debt\|gambling\|selfharm"}` — numaraları ve kurumları uygulama gösterir. |
 
-Veri araçları (akış `tool_request` ile durur):
+Veri araçları sunucuda, kullanıcının saklanan verisiyle hesaplanır (`internal/chat/data_tools.go`); sonuç modele aynı istekte gider, akış durmaz. Tutarlar taban para birimindedir (TRY; TRY dışı hareket `calc.Rates` ile çevrilir), iki ondalıklı metindir:
 
-| Araç | `input` | İstemcinin döndüreceği `content` (öneri) |
+| Araç | `input` | Modele giden sonuç |
 | --- | --- | --- |
-| `query_transactions` | `{"from?","to?","kind?","categoryKeys?","text?","minAmount?","maxAmount?","groupBy":"none\|category\|merchant\|day\|week\|month","limit":20,"currency"}` | `{"total":"…","count":3,"rows":[{"title","amount","date","categoryKey"}]}` |
-| `simulate_debt_extra` | `{"extraMonthly":"1000.00","strategy?","currency"}` | `DebtPlanner` sonucu: `{"current":{"months":9,"debtFreeDate":"2027-06-26","totalInterest":"7442.76"},"proposed":{...}}` |
+| `query_transactions` | `{"from?","to?","kind?","categoryKeys?","text?","minAmount?","maxAmount?","groupBy":"none\|category\|merchant\|day\|week\|month","limit":20,"currency"}` | `{"currency","from?","to?","count","expenseTotal","incomeTotal","transferTotal?","groupBy","rows?":[{"date","title","amount","kind","categoryKey","originalAmount?","currency?"}],"groups?":[{"key","count","expense","income","transfer?"}],"truncated?"}` — tarih iki uç dahil, kullanıcının saat dilimiyle; metin başlıkta ya da notta aranır. `none`: en yeni `limit` satır; kategori ve yer: toplam gidere göre ilk `limit` grup; gün, hafta (Pazartesi), ay: zamana göre, en yeni `limit` grup. Toplamlar süzülen hareketlerin hepsinindir. |
+| `simulate_debt_extra` | `{"extraMonthly":"1000.00","strategy?","currency"}` | `{"currency","strategy","extraMonthly","current":{"monthlyBudget","isFeasible","months?","debtFreeDate?","totalInterest?"},"proposed":{…},"monthsSaved?","interestSaved?"}` — bugünkü plan kayıtlı aylık borç bütçesiyle, önerilen plan bütçe + `extraMonthly` ile (`calc.SimulateDebtPlan`); plan uygulanamıyorsa ay ve tarih yazılmaz. Borç yoksa `{"status":"no_debts",…}`. |
+
+`simulate_debt_extra` istemcinin `tools` listesindeyse (ya da liste boşsa) sonuç ayrıca `tool` olayıyla simülasyon kartı olarak gider: `input` yukarıdaki sonuç ve `"balances":{"current":["52922.30",…],"proposed":[…]}` (ay ay kalan toplam borç, 0. eleman bugün). Kart girdisi mesajda saklanır, geçmişte yeniden çizilir.
 
 Tutarlar her yerde ondalık metindir; istemci `Decimal(string:)` ile okur.
 
 ### Örnek 1: metin
 
 ```text
-→ {"v":1,"message":{"text":"Bu ay nereye harcadım?"},"snapshot":{…},"locale":"tr-TR","tools":[…]}
+→ {"v":1,"message":{"text":"Bu ay nereye harcadım?"},"locale":"tr-TR","tools":[…]}
 ← {"v":1,"type":"text","delta":"Eylül’de ⟪31860.4|n|1⟫ harcadın; "}
 ← {"v":1,"type":"text","delta":"en büyük kalem **Ev ve kira**."}
 ← {"v":1,"type":"tool","id":"toolu_01","name":"show_summary","input":{"period":"this_month"}}
@@ -275,7 +294,7 @@ Tutarlar her yerde ondalık metindir; istemci `Decimal(string:)` ile okur.
 ### Örnek 2: öneri kartı
 
 ```text
-→ {"v":1,"conversationId":"6ab7…","message":{"text":"kahve 85 lira ekle"},"snapshot":{…},…}
+→ {"v":1,"conversationId":"6ab7…","message":{"text":"kahve 85 lira ekle"},…}
 ← {"v":1,"type":"text","delta":"Kahveyi ekleyeyim."}
 ← {"v":1,"type":"tool","id":"toolu_02","name":"propose_transactions","input":{"items":[{"title":"Kahve","amount":"85.00","currency":"TRY","categoryKey":"food","date":"2026-09-26"}]}}
 ← {"v":1,"type":"text","delta":"\n\nOnaylarsan kaydederim."}
@@ -290,40 +309,34 @@ Kullanıcı "Onayla" deyince istemci kaydı kendisi yazar, sonra olayı bildirir
 ← {"v":1,"type":"done","messageId":"…","stopReason":"recorded","conversationId":"6ab7…"}
 ```
 
-### Örnek 3: veri aracı gidiş-dönüşü
+### Örnek 3: veri aracı (sunucuda)
 
 ```text
 → {"v":1,"conversationId":"6ab7…","message":{"text":"Borçlarıma ayda 1.000 TL fazla ayırsam?"},…}
-← {"v":1,"type":"text","delta":"Hesaplatıyorum."}
-← {"v":1,"type":"tool_request","id":"toolu_03","name":"simulate_debt_extra","input":{"extraMonthly":"1000.00","currency":"TRY"}}
-← {"v":1,"type":"usage",…}
-← {"v":1,"type":"done","messageId":"…","stopReason":"tool_request","conversationId":"6ab7…"}
-
-İstemci DebtPlanner'ı çalıştırır (isterse simülasyon kartını hemen çizer) ve sonucu yollar:
-
-→ {"v":1,"conversationId":"6ab7…","toolResults":[{"toolUseId":"toolu_03","content":{"current":{"months":9,"debtFreeDate":"2027-06-26","totalInterest":"7442.76"},"proposed":{"months":7,"debtFreeDate":"2027-04-26","totalInterest":"6543.21"}}}],"snapshot":{…},"locale":"tr-TR","tools":[…]}
-← {"v":1,"type":"text","delta":"Ayda ⟪1000|n|0⟫ fazla ayırırsan borçların 7 ayda kapanır, faiz ⟪6543.21|n|1⟫ olur."}
+← {"v":1,"type":"text","delta":"Hesaplıyorum."}
+← {"v":1,"type":"tool","id":"toolu_03","name":"simulate_debt_extra","input":{"currency":"TRY","strategy":"avalanche","extraMonthly":"1000.00","current":{"monthlyBudget":"7500.00","isFeasible":true,"months":9,"debtFreeDate":"2027-06-26","totalInterest":"7442.76"},"proposed":{"monthlyBudget":"8500.00",…},"monthsSaved":1,"interestSaved":"…","balances":{"current":["52922.30",…],"proposed":[…]}}}
+← {"v":1,"type":"text","delta":"\n\nAyda ⟪1000|n|0⟫ fazla ayırırsan borçların daha erken kapanır."}
 ← {"v":1,"type":"text","delta":"\n\nSimülasyondur, tavsiye değildir."}
 ← {"v":1,"type":"usage",…}
 ← {"v":1,"type":"done","messageId":"…","stopReason":"end_turn","conversationId":"6ab7…"}
 ```
 
-Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Bekleyen bir `tool_request`'e cevap vermeden yeni mesaj gönderilirse sunucu aracı "iptal edildi" sonucuyla kapatır.
+Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Eski sürümde başlamış, sonucu bekleyen bir `tool_request` varsa istemci sonucu `toolResults` ile yollayabilir; cevap vermeden yeni mesaj gönderilirse sunucu aracı "iptal edildi" sonucuyla kapatır.
 
 ### FinanceSnapshot
 
-Her istekte uygulamanın hesapladığı özet gelir. Tam örnek: [`spec/fixtures/snapshot.json`](../spec/fixtures/snapshot.json) (iOS mock verisi: net değer 23.397,70, Eylül geliri 42.500, gideri 31.860,40, bütçe 37.500). Sunucu doğrular, tutarları kanonik biçime çevirir, yalnızca son kullanıcı turuna koyar ve saklamaz.
+Modelin finans bağlamını sunucu kurar (`chat.BuildSnapshot`): kullanıcının saklanan verisi GraphQL görünümleriyle aynı türetmeden geçer (`ledger.Derive`: bakiyeler, borç takvimleri, tekrarlayanın sonraki tarihi, bu ayki birikim), rakamlar `calc`'tan gelir, gün ve ay kullanıcının saat dilimindedir (`profile.timeZone`). Yalnızca son kullanıcı turuna konur, saklanmaz. Tam örnek: [`spec/fixtures/snapshot.json`](../spec/fixtures/snapshot.json) (`spec/mock-data.json`, 26 Eylül 2026, Europe/Istanbul: net değer 23.397,70, Eylül geliri 42.500, gideri 31.860,40, bütçe 37.500); altın test (`internal/chat/snapshot_test.go`) örnek veriyi depoya yazıp fikstürle alan alan karşılaştırır. Geçen ayın toplamları önce geçmiş özetinden, yoksa o ayın hareketlerinden gelir; hareket yoksa yazılmaz (örnek veride Ağustos hareketi olmadığı için gerçek yolda bu iki alan yoktur, fikstürdekiler örnek modun sabit geçmişindendir).
 
 | Alan | Tür | Not |
 | --- | --- | --- |
 | `v` | int | 1 |
-| `today`, `month` | `YYYY-MM-DD`, `YYYY-MM` | Uygulama takvimi |
-| `currency` | ISO 4217 | Tüm tutarların para birimi |
+| `today`, `month` | `YYYY-MM-DD`, `YYYY-MM` | Kullanıcının saat dilimindeki gün ve ay |
+| `currency` | ISO 4217 | Toplamların para birimi (TRY). TRY dışı bir hesabın, borcun, yaklaşan ödemenin ya da tekrarlayanın satırı kendi para birimini `currency` alanında taşır; tutarı o birimdedir. |
 | `totals` | nesne | `netWorth`, `assets`, `liabilities`, `monthIncome`, `monthExpense`, `monthNet` (zorunlu); `lastMonthIncome`, `lastMonthExpense`, `budgetLimit`, `budgetSpent`, `budgetRemaining`, `daysLeftInMonth` |
 | `budgets[]` | ≤ 20 | `categoryKey`, `limit`, `spent`, `remaining` (aşımda negatif), `usedPercent`, `state` (`normal\|warning\|over\|done`), `isFixed?` |
 | `goals[]` | ≤ 20 | `name`, `target`, `saved`, `savedThisMonth?`, `progressPercent`, `deadline?`, `monthlyNeeded?`, `isCompleted?` |
 | `debts[]` | ≤ 20 | `name`, `kind` (`creditCard\|loan\|person`), `balance`, `monthlyRatePercent?`, `minimumPayment?`, `minimumPaymentPercent?`, `nextPaymentDate?`, `nextPaymentAmount?`, `cardLimit?`, `lastFour?`, `installmentsPaid?`, `installmentsTotal?` |
-| `debtPlan?` | nesne | `monthlyBudget`, `strategy`, `months`, `debtFreeDate`, `totalInterest`, `isFeasible` (DebtPlanner) |
+| `debtPlan?` | nesne | `monthlyBudget`, `strategy`, `months`, `debtFreeDate`, `totalInterest`, `isFeasible` (`calc.SimulateDebtPlan`, kayıtlı yöntem ve aylık bütçe) |
 | `upcomingPayments[]` | ≤ 20 | `title`, `amount`, `date`, `kind` (`creditCard\|loan\|bill\|subscription\|other`) |
 | `recurring[]?` | ≤ 40 | `title`, `amount`, `frequency`, `nextDate`, `categoryKey`, `isSubscription?`, `isIncome?`, `isPaused?` |
 | `accounts[]?` | ≤ 30 | `name`, `kind`, `balance`, `institution?`, `lastFour?`, `monthChangePercent?` |
@@ -379,7 +392,7 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 
 ## Otomatik bildirimler
 
-Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygulamanın açık olması gerekmez (`internal/reminder`). Zamanlayıcı API sürecinde `REMINDER_INTERVAL`'de bir (varsayılan 5 dakika) tüm kullanıcıları dolaşır; tek sunucu varsayılır. Gereken küçük hesaplar (bu ayın kategori harcaması ve bütçe durumu, son ödeme günleri, haftalık toplam) `internal/reminder/calc.go`'dadır ve paket dışına kapalıdır: iOS kurallarının (AppStore, Rules, Formatting) aynısı, `spec/` fikstürleriyle (`format.json`, `budget-thresholds.json`, `due-badges.json`, `turkish-suffix.json`) denenir. Sunucunun tam hesap motoru (`internal/calc`) gelince onların yerini alacak. Tutarlar `money.Format` ile yazılır (`textfmt`'nin biçimleyicisi). Her hatırlatma kullanıcının `timeZone`'uyla hesaplanır.
+Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygulamanın açık olması gerekmez (`internal/reminder`). Zamanlayıcı API sürecinde `REMINDER_INTERVAL`'de bir (varsayılan 5 dakika) tüm kullanıcıları dolaşır; her kullanıcıda önce zamanlı işler (aşağıda), sonra hatırlatmalar çalışır; tek sunucu varsayılır. Hesaplar sunucunun hesap motorundandır (`internal/calc`): bu ayın kategori harcaması ve bütçe durumu `calc.BudgetStatuses`, takvim `calc.Clock`, haftalık toplam `calc.SpendWindowOf`; TRY dışı hareket `calc.Rates` ile çevrilir. Tutar, tarih ve Türkçe ekler uygulamanın biçimleriyle yazılır (`calc/tr`); `spec/` fikstürleri (`format.json`, `budget-thresholds.json`, `due-badges.json`, `turkish-suffix.json`) hatırlatma testlerinde de denenir. Her hatırlatma kullanıcının `timeZone`'uyla hesaplanır.
 
 | Kural | Ne zaman | Anahtar | `kind` · `tone` | Bağlantı |
 | --- | --- | --- | --- | --- |
@@ -398,19 +411,32 @@ Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygul
 - Her hatırlatma iki yerde görünür: `finance.notifications`'a yazılan kayıt (yeni UUID, `isRead: false`) ve APNs anlık bildirimi. Uygulama öne gelince `finance`'i yeniden yükler.
 - APNs: token tabanlı (ES256 JWT, `.p8`; yaklaşık 50 dakika önbellekte), HTTP/2; cihazın `environment` alanına göre `api.sandbox.push.apple.com` ya da `api.push.apple.com`. Gövde: `{"aps":{"alert":{"title","body"},"sound":"default"},"link":"yabidi://…"}`, `apns-topic: com.yabidi.app`, 24 saat geçerli. 410, `BadDeviceToken` ya da `Unregistered` gelirse cihaz kaydı silinir. Android (FCM) henüz yok.
 
-Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla çağıranın hatırlatmalarını hemen çalıştırır ve üretileni döndürür. Tekillik geçerlidir; aynı an ikinci çağrıda `generated` boştur.
+Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır, yapılanı döndürür. Tekillik geçerlidir; aynı an ikinci çağrıda `generated` ve `jobs` boştur.
 
 ```text
 → POST /v1/dev/notifications/run {"now":"2026-10-09T09:05:00+03:00"}
 ← {"now":"2026-10-09T06:05:00Z","generated":[{"key":"payment:0A…05:2026-10-12:d3","at":"2026-10-09T06:00:00Z",
    "kind":"payment","tone":"warning","title":"Garanti Bonus son ödeme 3 gün sonra",
-   "body":"Asgari 1.748,46 ₺ · son gün 12 Eki","link":"yabidi://debt/0A…05","notificationId":"…","devices":1,"pushed":1}]}
+   "body":"Asgari 1.748,46 ₺ · son gün 12 Eki","link":"yabidi://debt/0A…05","notificationId":"…","devices":1,"pushed":1}],
+   "jobs":[{"key":"job:month:2026-10","detail":"hedef=2 sohbetSayacı=true"},
+           {"key":"job:recurring:0E…01:2026-10-01","detail":"sonraki 2026-11-01"}]}
 ```
+
+## Zamanlı işler
+
+`internal/jobs`, zamanlayıcının her turunda her kullanıcı için hatırlatmalardan önce çalışır (`docs/decisions/server-calculations.md`, "Düzenli kurallar"). İşler kullanıcının yerel saatiyle hesaplanır, tekrar çağrılabilir ve `sentReminders`'taki `job:…` anahtarıyla tekilleşir. Yazmalar hedefli ve koşulludur (`store.Jobs`): aynı anda çalışan bir işlem mutasyonunun yazdığını silmez. Bir işin hatası diğerlerini ve hatırlatmaları durdurmaz; anahtar bırakılır, sonraki tur yeniden dener.
+
+| İş | Ne zaman | Anahtar | Ne yapar |
+| --- | --- | --- | --- |
+| Ay başı | Ayın ilk turu (sunucu kapalı kaldıysa ilk açılış) | `job:month:<YYYY-MM>` | Başka aya ait hedef birikimi (`savedThisMonth`; `savedMonth` başka ay, yoksa son yazma ay başından önce) 0 olur ve `savedMonth` bu ay; sohbet sayacı başka aya aitse 0. Bu ay yazılana dokunulmaz. |
+| Tekrarlayan ödeme | Sonraki tarihin günü (yerel) bitince | `job:recurring:<kayıt>:<YYYY-MM-DD>` | Duraklatılmamış seri ödenmemişse (işlem katmanının türettiği tarih ilerlememişse, `ledger.Derive`) tabandan dönem adımlarıyla (`calc.RecurringStep`: haftalık 7 gün, aylık ay, yıllık 12 ay; gün korunur, kısa ayda ayın sonu) bugün ya da sonraki ilk tarihe geçer. Yeni taban `nextDateBase` ve `nextDate` olur, seriyle eşleşen bütün hareketler `reflected`'a yazılır; belge okunduğundan beri değiştiyse yazılmaz. |
+| Ay sonu net değer | Ayın son günü (yerel) | (ayın kaydı) | Ayın kaydı yoksa türetilmiş hesaplardan net değer yazılır (`calc.RecordNetWorthSnapshot`); işlem katmanı her işlemden sonra zaten günceller. Hesabı olmayan kullanıcıda yazılmaz. |
 
 ## Veri
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
-- Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL). `users.phone` doğrulanmış numarada tekildir (kısmi indeks).
+- Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada). `users.phone` doğrulanmış numarada tekildir (kısmi indeks).
+- Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
 - `deleteMyAccount` bunları da siler: cihazlar, telefon kodları, e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları. Silinen hesabın numarası boşa çıkar.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
@@ -429,7 +455,8 @@ go test ./...
 
 - Depo testleri Mongo ister: `MONGO_TEST_URI` (varsayılan `mongodb://127.0.0.1:27017`). Ulaşılamazsa atlanır. `docker compose up -d mongo` yeterli. Her test rastgele `yabidi_test_…` veritabanı açar ve sonunda siler.
 - Aynı depo testleri bellek deposunda da koşar. GraphQL testleri `spec/mock-data.json`'un tamamını `syncFinance` ile gönderip `finance` ile birebir geri okur; Mongo varsa aynısını orada da yapar.
-- Sohbet döngüsü, Anthropic Messages akış API'sinin yerel sahtesiyle (`internal/aitest`) test edilir; anahtar gerekmez.
+- Sohbet döngüsü, Anthropic Messages akış API'sinin yerel sahtesiyle (`internal/aitest`) test edilir; anahtar gerekmez. Anlık görüntünün altın testi `spec/mock-data.json`'u depoya (bellek ve Mongo) yazar, 26 Eylül 2026 İstanbul anında kurar ve `spec/fixtures/snapshot.json`'la alan alan karşılaştırır; veri araçları, kota (402, geri alma, yeni ay, ücretli plan kancası) ve saat dilimi ayrıca denenir.
+- Zamanlı işler bellek ve Mongo deposunda denenir: ay başı (İstanbul ve New York), ödenmemiş ve ödenmiş tekrarlayan, dönem atlama ve gün koruma (31 Ocak, 29 Şubat), çakışmada yeniden deneme, ay sonu net değer; depo yöntemleri `storetest`'te.
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 - Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
@@ -443,7 +470,7 @@ ANTHROPIC_API_KEY=... go run ./cmd/eval              # hepsi
 go run ./cmd/eval -only offtopic -parallel 2 -v       # süzgeç, cevap metinleriyle
 ```
 
-Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünlem, emoji, tavsiye dili, telefon, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
+Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullanıcısına `spec/mock-data.json` yazılır ve saat örnek verinin gününe sabitlenir (bağlamı sunucu bu veriden kurar). Önce kurallar (ünlem, emoji, tavsiye dili, telefon, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
 
 ## Senin kurman gerekenler
 
@@ -457,13 +484,13 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünl
 
 ## Açık konular
 
-- Kota sunucuda denetlenmiyor; kapsam dışı mesajlar da kotadan düşmeli (v1).
+- Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
 - iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
 - IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir; ters vekil gelince gerçek istemci IP'si okunmalı.
 - SMS sağlayıcısı yok; Android anlık bildirimi (FCM) yok.
-- Hatırlatma ve bütçe tutarları uygulamadaki gibi hareket tutarının kendisiyle toplanır (döviz hareketinde `approxTRY` kullanılmaz).
+- Hatırlatma, sohbet ve bütçe tutarları TRY'ye çevrilerek toplanır (`calc.Rates`); kur şimdilik telefondaki sabit kurlardır (USD 46,20, EUR 50,10).
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

@@ -9,9 +9,10 @@
 //	POST /v1/chat                      sohbet (application/x-ndjson akışı; telefon doğrulanmış olmalı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
-//	POST /v1/dev/notifications/run     hatırlatmaları hemen çalıştırır (yalnızca dev)
+//	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
-// Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL).
+// Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL);
+// her turda önce zamanlı işler (internal/jobs), sonra hatırlatmalar.
 // -healthcheck bayrağı Docker HEALTHCHECK içindir (imajda kabuk yok).
 package main
 
@@ -36,6 +37,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/config"
 	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/phone"
@@ -131,6 +133,8 @@ func run() error {
 	chatHandler := &chat.Handler{
 		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,
 		Logger: logger,
+		// Ücretli plan (IsPremium) RevenueCat bağlanınca verilecek; şimdilik herkes ücretsiz planda.
+		Quota: &chat.Quota{FreePerMonth: cfg.FreeAIMessagesPerMonth},
 	}
 	if ai != nil {
 		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6
@@ -163,7 +167,8 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	scheduler := &reminder.Scheduler{Store: st, Push: pusher, Interval: cfg.ReminderInterval, Logger: logger}
+	scheduler := &reminder.Scheduler{Store: st, Push: pusher, Interval: cfg.ReminderInterval, Logger: logger,
+		Jobs: &jobs.Runner{Store: st, Logger: logger}}
 	scheduler.Start(ctx)
 
 	phoneOptional := !cfg.RequirePhoneVerification
