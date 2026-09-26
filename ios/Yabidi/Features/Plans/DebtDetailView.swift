@@ -256,7 +256,7 @@ struct DebtDetailView: View {
     }
 
     private func actionButtons(_ account: Account) -> some View {
-        HStack(spacing: YBSpace.s3) {
+        YBButtonRow {
             Button {
                 router.present(.payment(account.id))
             } label: {

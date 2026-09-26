@@ -253,11 +253,8 @@ struct AccountDetailView: View {
 
     @ViewBuilder
     private func actions(_ account: Account) -> some View {
-        // Erişilebilirlik boyutlarında butonlar alt alta geçer.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: YBSpace.s3))
-            : AnyLayout(HStackLayout(spacing: YBSpace.s3))
-        layout {
+        // Etiketler yan yana tek satıra sığmazsa (uzun çeviri, büyük yazı) butonlar alt alta geçer.
+        YBButtonRow {
             switch account.kind {
             case .cash:
                 actionButton("Bakiyeyi güncelle", systemImage: "square.and.pencil", kind: .primary) { ask(.updateBalance, account) }
