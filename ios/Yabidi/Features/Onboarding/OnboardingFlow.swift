@@ -174,8 +174,7 @@ struct OnboardingFlow: View {
     private func seed() {
         guard !seeded else { return }
         seeded = true
-        let suggested = store.budgetStart?.suggestedTotal ?? store.budgetLimitTotal
-        budget = NSDecimalNumber(decimal: suggested).intValue
+        budget = NSDecimalNumber(decimal: store.budgetStart.suggestedTotal).intValue
         let picks: [(AccountKind, OnbAccountItem.Source)] = [(.bank, .document), (.creditCard, .statement), (.cash, .manual)]
         accounts = picks.compactMap { kind, source in
             store.activeAccounts.first { $0.kind == kind }.map { OnbAccountItem(account: $0, source: source) }

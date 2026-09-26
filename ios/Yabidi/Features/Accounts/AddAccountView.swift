@@ -184,15 +184,17 @@ struct AcctAccountForm: View {
     /// Yeni hesabın kimliği: tekrar gönderilse de aynı kalır (sunucu ikinci kez eklemez).
     @State private var newID = UUID()
 
-    init(kind: AccountKind, existing: Account? = nil, submitTitle: LocalizedStringKey = "Hesabı ekle",
-         isDirty: Binding<Bool> = .constant(false), busy: Bool = false, onSubmit: @escaping (AccountForm) -> Void) {
+    /// `installmentsLeft`: düzenlenen kredinin kalan taksit sayısı (sunucu).
+    init(kind: AccountKind, existing: Account? = nil, installmentsLeft: Int? = nil,
+         submitTitle: LocalizedStringKey = "Hesabı ekle", isDirty: Binding<Bool> = .constant(false), busy: Bool = false,
+         onSubmit: @escaping (AccountForm) -> Void) {
         self.kind = kind
         self.existing = existing
         self.submitTitle = submitTitle
         self._isDirty = isDirty
         self.busy = busy
         self.onSubmit = onSubmit
-        let start = AcctFormFields(kind: kind, account: existing)
+        let start = AcctFormFields(kind: kind, account: existing, installmentsLeft: installmentsLeft)
         _fields = State(initialValue: start)
         _initial = State(initialValue: start)
     }
@@ -486,7 +488,7 @@ struct AcctFormFields: Equatable {
     var paymentDay = 1
     var note = ""
 
-    init(kind: AccountKind, account: Account?) {
+    init(kind: AccountKind, account: Account?, installmentsLeft: Int? = nil) {
         guard let a = account else { return }
         name = a.name
         if kind == .bank || kind == .creditCard || kind == .loan || kind == .investment { institution = a.institution }
@@ -502,7 +504,7 @@ struct AcctFormFields: Equatable {
         if let percent = a.minimumPaymentPercent {
             minimumPercent = Fmt.number(percent, fraction: percent == percent.rounded(0) ? 0 : 2)
         }
-        if let total = a.installmentsTotal { installments = String(max(0, total - (a.installmentsPaid ?? 0))) }
+        if let installmentsLeft { installments = String(installmentsLeft) }
         installmentAmount = acctAmountFieldText(a.nextPaymentAmount ?? a.minimumPayment)
         switch kind {
         case .person:
@@ -531,7 +533,9 @@ struct AcctEditAccountSheet: View {
 
     var body: some View {
         NavigationStack {
-            AcctAccountForm(kind: account.kind, existing: account, submitTitle: "Kaydet", isDirty: $isDirty,
+            AcctAccountForm(kind: account.kind, existing: account,
+                            installmentsLeft: store.debtStatus(account.id)?.installmentsLeft,
+                            submitTitle: "Kaydet", isDirty: $isDirty,
                             busy: saving) { form in
                 save(form)
             }

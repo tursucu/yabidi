@@ -69,10 +69,10 @@ struct DemoViewTests {
         #expect(store.debtMonthlyBudget == 7_500)
         #expect(store.aiMessagesUsed == 7)
         // Kurulumun bütçe adımı: son 3 ayın ortalaması ve seçenekler.
-        #expect(store.budgetStart?.averageExpense == (try dec("35200.00")))
-        #expect(store.budgetStart?.averageMonths == 3)
-        #expect(store.budgetStart?.suggestedTotal == 37_500)
-        #expect(store.budgetStart?.presets.map(\.value) == [30_000, 35_000, 37_500])
+        #expect(store.budgetStart.averageExpense == (try dec("35200.00")))
+        #expect(store.budgetStart.averageMonths == 3)
+        #expect(store.budgetStart.suggestedTotal == 37_500)
+        #expect(store.budgetStart.presets.map(\.value) == [30_000, 35_000, 37_500])
     }
 
     @Test("Dışa aktarımın sorgusu uygulamanın sorgusuyla aynı")

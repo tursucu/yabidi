@@ -150,9 +150,11 @@ struct OnbBudgetStep: View {
 
     // MARK: Öneri
 
-    /// "Son 3 ayda ortalama 35.200 ₺ harcamışsın…": ortalama ve ay sayısı sunucudan (`budgetStart`).
+    /// "Son 3 ayda ortalama 35.200 ₺ harcamışsın…": ortalama ve ay sayısı sunucudan (`budgetStart`); geçmiş yoksa
+    /// ortalama gelmez.
     private var message: Text {
-        guard let start = store.budgetStart, let average = start.averageExpense, start.averageMonths > 0 else {
+        let start = store.budgetStart
+        guard let average = start.averageExpense, start.averageMonths > 0 else {
             return store.budgets.isEmpty
                 ? Text("Ayda ne kadar harcamayı planladığını yaz. İstediğin zaman değiştirebilirsin.")
                 : Text("Kategori bütçelerinin toplamıyla başlayabilir, sonra değiştirebilirsin.")
@@ -163,7 +165,7 @@ struct OnbBudgetStep: View {
     /// Hazır seçenekler sunucudan: önerinin (kategori bütçeleri toplamı) altındaki iki yuvarlak tutar ve öneri,
     /// ör. 30.000 · 35.000 · 37.500.
     private var options: [Int] {
-        (store.budgetStart?.presets ?? []).map { NSDecimalNumber(decimal: $0.value).intValue }.filter { $0 > 0 }
+        store.budgetStart.presets.map { NSDecimalNumber(decimal: $0.value).intValue }.filter { $0 > 0 }
     }
 
     private func display(_ value: Int) -> String {
