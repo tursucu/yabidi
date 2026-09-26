@@ -7,6 +7,8 @@
 # İş kuralları (bakiye etkisi, bütçe durumu, borç planı) şimdilik uygulamadadır; sunucu kayıtları doğrular ve
 # kullanıcıya kilitli saklar. Hesaplanan alanlar (bütçe harcaması, borç planı) graph/draft/finance.graphqls'te
 # ileri sürüm olarak durur.
+# Yeni yol (server-calculations.md): sunucuda hesaplanan görünüm (financeView) ve her kullanıcı işlemi için bir
+# mutasyon graph/schema/finance_views.graphqls'tedir; telefon ona geçince bu dosyadaki yazma yolu emekliye ayrılır.
 #
 # Biçim spec/mock-data.json ile birebir aynıdır (iOS modellerinin Codable çıktısı):
 # - Alan adları iOS özellik adlarıdır (accountID, toAccountID, approxTRY…).
@@ -187,6 +189,8 @@ type Notification {
   kind: NotificationKind!
   isRead: Boolean!
   tone: BudgetState!
+  "Dokununca açılacak yer (\"yabidi://debt/<hesap>\", \"yabidi://budget\"…); yoksa null."
+  link: String
 }
 
 "Ay sonu net değeri (geçmiş grafiği)."
@@ -218,6 +222,8 @@ type FinanceProfile {
   notifyWeekly: Boolean!
   "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
   timeZone: String!
+  "Toplamların para birimi (ISO 4217). Varsayılan \"TRY\"."
+  baseCurrency: String!
 }
 
 "Kullanıcının tüm finans verisi."
@@ -326,6 +332,7 @@ input NotificationInput {
   kind: NotificationKind!
   isRead: Boolean!
   tone: BudgetState!
+  link: String
 }
 
 input NetWorthSnapshotInput {
@@ -339,6 +346,7 @@ input FinanceProfileInput {
   onboarded: Boolean
   debtStrategy: PayoffStrategy
   debtMonthlyBudget: Decimal
+  "Yok sayılır: kotayı sunucu sayar (eski istemciler gönderebilsin diye duruyor)."
   aiMessagesUsed: Int
   amountsHidden: Boolean
   netWorthSnapshots: [NetWorthSnapshotInput!]
@@ -349,6 +357,8 @@ input FinanceProfileInput {
   notifyWeekly: Boolean
   "IANA adı (ör. \"Europe/Istanbul\"); tanınmayan ad INVALID_INPUT."
   timeZone: String
+  "3 büyük harf (ör. \"TRY\")."
+  baseCurrency: String
 }
 
 "Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar."

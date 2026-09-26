@@ -144,6 +144,10 @@ func (s *Scheduler) RunUser(ctx context.Context, userID store.ID, now time.Time)
 			continue
 		}
 		n := store.Notification{ID: newUUID(), Title: r.Title, Body: r.Body, Date: now, Kind: r.Kind, IsRead: false, Tone: r.Tone}
+		if r.Link != "" {
+			link := r.Link // uygulama içi bildirim de dokununca aynı yere gider
+			n.Link = &link
+		}
 		if _, _, err := s.Store.ApplyFinanceChanges(ctx, userID, store.FinanceChanges{UpsertNotifications: []store.Notification{n}}, now); err != nil {
 			if rerr := s.Store.ReleaseReminder(context.WithoutCancel(ctx), userID, r.Key); rerr != nil {
 				s.log().Error("hatırlatma kaydı bırakılamadı", "userId", userID.Hex(), "key", r.Key, "err", rerr)

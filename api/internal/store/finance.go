@@ -119,6 +119,7 @@ type Notification struct {
 	Kind      string    `bson:"kind"`
 	IsRead    bool      `bson:"isRead"`
 	Tone      string    `bson:"tone"`
+	Link      *string   `bson:"link,omitempty"` // dokununca açılacak yer ("yabidi://debt/<hesap>")
 	UpdatedAt time.Time `bson:"updatedAt"`
 }
 
@@ -148,6 +149,7 @@ type FinanceProfile struct {
 	NotifyBudget        bool
 	NotifyWeekly        bool
 	TimeZone            string
+	BaseCurrency        string // toplamların para birimi (ISO 4217)
 }
 
 // Profil varsayılanları.
@@ -159,6 +161,7 @@ const (
 	DefaultNotifyBudget        = true
 	DefaultNotifyWeekly        = false
 	DefaultTimeZone            = "Europe/Istanbul"
+	DefaultBaseCurrency        = "TRY"
 	// MaxPaymentReminderDays paymentReminderDays üst sınırı (alt sınır 0: yalnızca son gün).
 	MaxPaymentReminderDays = 7
 )
@@ -180,6 +183,7 @@ type FinanceProfilePatch struct {
 	NotifyBudget        *bool               `bson:"notifyBudget,omitempty"`
 	NotifyWeekly        *bool               `bson:"notifyWeekly,omitempty"`
 	TimeZone            *string             `bson:"timeZone,omitempty"`
+	BaseCurrency        *string             `bson:"baseCurrency,omitempty"`
 }
 
 // Empty hiçbir alan dolu değilse true.
@@ -187,7 +191,7 @@ func (p FinanceProfilePatch) Empty() bool {
 	return p.UserName == nil && p.Onboarded == nil && p.DebtStrategy == nil && p.DebtMonthlyBudget == nil &&
 		p.AIMessagesUsed == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil &&
 		p.NotifyPayments == nil && p.PaymentReminderDays == nil && p.NotifyBudget == nil &&
-		p.NotifyWeekly == nil && p.TimeZone == nil
+		p.NotifyWeekly == nil && p.TimeZone == nil && p.BaseCurrency == nil
 }
 
 // Apply patch'in dolu alanlarını p'ye yazar.
@@ -228,6 +232,9 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 	if patch.TimeZone != nil {
 		p.TimeZone = patch.TimeZone
 	}
+	if patch.BaseCurrency != nil {
+		p.BaseCurrency = patch.BaseCurrency
+	}
 }
 
 // Resolve eksik alanları varsayılanla doldurur. Ad yazılmamışsa girişte gelen
@@ -242,6 +249,7 @@ func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
 		NotifyBudget:        DefaultNotifyBudget,
 		NotifyWeekly:        DefaultNotifyWeekly,
 		TimeZone:            DefaultTimeZone,
+		BaseCurrency:        DefaultBaseCurrency,
 	}
 	if p.UserName != nil {
 		out.UserName = *p.UserName
@@ -280,6 +288,9 @@ func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
 	}
 	if p.TimeZone != nil {
 		out.TimeZone = *p.TimeZone
+	}
+	if p.BaseCurrency != nil {
+		out.BaseCurrency = *p.BaseCurrency
 	}
 	return out
 }
