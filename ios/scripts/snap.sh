@@ -34,6 +34,7 @@ SCREENS=(
   "report|yabidi://report"
   "notifications|yabidi://notifications"
   "settings|yabidi://settings"
+  "profile|yabidi://profile"
   "search|yabidi://search"
   "recurring|yabidi://recurring"
   "account-detail|yabidi://account/$MAAS"

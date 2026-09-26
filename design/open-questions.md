@@ -237,3 +237,19 @@ Her başlıkta soru, nerede görüldüğü, seçenekler ve öneri var. Karar ver
 - **Nerede:** `design/system/components/ConfirmDialog/preview.html` hâlâ ortada `yb-alert` gösteriyor.
 - **Yapılacak:** Claude Design'da ConfirmDialog önizlemesi sayfa olarak güncellenir: üstte 56 pt `negative-soft` daire içinde ikon, `title-3` soru başlığı, `subheadline` gövde, tam genişlik yıkıcı fiil düğmesi ve altında nötr "Vazgeç". Android'de `ModalBottomSheet`.
 - **Formlar:** "Değişiklikleri at" onayı da sayfa (kurucu, 26 Eylül: "popup değil"); iptal düğmesi "Düzenlemeye devam et".
+
+## Profil
+
+### 32. Avatar, profil bilgileri ekranı ve kurulumun ad adımı
+
+- **Soru:** Kişi avatarı (fotoğraf ya da baş harfler), "Profil bilgileri" ekranı ve kurulumdaki "Adın ne?" adımı nasıl görünecek?
+- **Nerede:** Tasarım sisteminde avatar bileşeni ve profil düzenleme ekranı yok. Kod (27 Eylül, kurallar: `docs/decisions/auth-and-notifications.md` §1):
+  - `YBAvatar` (`ios/Yabidi/DesignSystem/Display.swift`; `registry.json` › helpers › Avatar; Android `YbAvatar`): fotoğraf varsa daire içinde fotoğraf; yoksa `primary-soft` daire üstünde `primary` baş harfler (SF Pro Rounded kalın, boyun %40'ı); o da yoksa kişi ikonu. Ayarlar başlığında 64 pt, profil ekranında 96 pt.
+  - Ayarlar başlığı: avatar, ad soyad (yoksa `primary` renkte "Adını ekle"), e-posta ve "Profili düzenle"; başlığın tamamı profil ekranını açar.
+  - `ProfileView.swift` ("Profil bilgileri"): fotoğraf seç, değiştir, kaldır (onay alttan sayfa); Ad, Soyadı, E-posta satırları. Ad ve soyadı `ProfileNameSheet`'te, e-posta `EmailChangeView.swift`'te değişir (yeni adres → 6 haneli kod; `CodeEntryView` yeniden kullanılır).
+  - `OnbNameStep.swift` (`YbOnbName`): yalnızca sunucuda ad yoksa kurulumun ilk adımı; ilerleme çubuğu o zaman 5 parça.
+- **Seçenekler:** A) Claude Design'da `Avatar` bileşeni (boylar; fotoğraf, baş harf ve ikon hâlleri; gerekirse düzenleme rozeti) ile bu üç ekran tasarlanır, kod ona uyar. B) Bugünkü kod kalır, tasarım sistemine işlenir.
+- **Öneri:** A.
+  - Avatar Özet'in gezinme çubuğundaki profil düğmesinde de kullanılabilir (bugün kişi ikonu).
+  - Fotoğraf ortadan kare kırpılıyor; "Taşı ve ölçekle" adımı istenirse tasarlanmalı.
+  - Ad adımı 4 adımlık kuruluma 5. adım ekliyor. Alternatif: adı kurulumun sonunda ya da ilk Özet'te sormak.
