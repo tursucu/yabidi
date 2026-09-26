@@ -1,0 +1,1199 @@
+[
+ {
+  "id": "brand.yabidi",
+  "group": "brand",
+  "pos": "proper noun",
+  "tr": "yabidi",
+  "en": "yabidi",
+  "notes": "Brand name. Never translated, never capitalised, even at the start of a sentence or in titles (\"yabidi doesn't give financial advice.\"). No inflection suffixes glued with an apostrophe in other languages; rephrase instead (de: \"in yabidi\", not \"yabidis\").",
+  "doNotTranslate": true
+ },
+ {
+  "id": "brand.premium",
+  "group": "brand",
+  "pos": "proper noun",
+  "tr": "Premium",
+  "en": "Premium",
+  "notes": "Name of the paid plan (\"yabidi Premium\"). Keep \"Premium\" in every language, capitalised as a proper name.",
+  "doNotTranslate": true
+ },
+ {
+  "id": "product.assistant",
+  "group": "product",
+  "pos": "noun",
+  "tr": "asistan",
+  "en": "assistant",
+  "notes": "The AI chat assistant and its tab (\"Asistan\" tab = \"Assistant\"). The assistant speaks as \"I\". Not \"bot\", not \"chatbot\"."
+ },
+ {
+  "id": "product.youreTalkingToAI",
+  "group": "product",
+  "pos": "phrase",
+  "tr": "Yapay zekayla konuşuyorsun",
+  "en": "You're talking to AI",
+  "notes": "Mandatory AI disclosure label in the chat header (EU AI Act art. 50). Keep it short, plain and in the app's form of address."
+ },
+ {
+  "id": "product.simulationNotAdvice",
+  "group": "product",
+  "pos": "sentence",
+  "tr": "Simülasyondur, tavsiye değildir.",
+  "en": "Simulation, not advice.",
+  "notes": "Mandatory disclaimer next to every projection (debt payoff, goals, investments). Must be identical everywhere in a language (app and server). Short, neutral; no \"please note\"."
+ },
+ {
+  "id": "product.advice",
+  "group": "product",
+  "pos": "noun",
+  "tr": "tavsiye",
+  "en": "advice",
+  "notes": "The app never gives financial or investment advice. Never use advice verbs in UI copy (\"you should\", \"we recommend\", \"best\"). Use the local legal-sounding word for \"advice\" (de: Beratung/Empfehlung — see notes per language)."
+ },
+ {
+  "id": "product.simulation",
+  "group": "product",
+  "pos": "noun",
+  "tr": "simülasyon",
+  "en": "simulation",
+  "notes": "A what-if calculation done by the app's engine (e.g. extra debt payments)."
+ },
+ {
+  "id": "product.projection",
+  "group": "product",
+  "pos": "noun",
+  "tr": "projeksiyon",
+  "en": "projection",
+  "notes": "Forward-looking estimate (payoff date, goal date). Always paired with the disclaimer; use possibility wording (\"could\")."
+ },
+ {
+  "id": "product.sampleData",
+  "group": "product",
+  "pos": "noun",
+  "tr": "örnek veri",
+  "en": "sample data",
+  "notes": "Demo mode with invented data (\"Örnek verilerle dene\" = \"Try with sample data\"). Not \"test data\", not \"fake data\"."
+ },
+ {
+  "id": "product.hideAmounts",
+  "group": "product",
+  "pos": "verb phrase",
+  "tr": "tutarları gizle",
+  "en": "hide amounts",
+  "notes": "Privacy mode that replaces every amount with ••••."
+ },
+ {
+  "id": "product.report",
+  "group": "product",
+  "pos": "verb",
+  "tr": "Bildir",
+  "en": "Report",
+  "notes": "Button under each assistant message to report a bad or harmful answer (not a financial report)."
+ },
+ {
+  "id": "product.chatMemory",
+  "group": "product",
+  "pos": "noun",
+  "tr": "sohbet hafızası",
+  "en": "chat memory",
+  "notes": "Short facts the assistant remembers about the user; viewable and deletable in Settings."
+ },
+ {
+  "id": "product.monthlyReport",
+  "group": "product",
+  "pos": "noun",
+  "tr": "aylık rapor",
+  "en": "monthly report",
+  "notes": "Report screen with spending by category and month-over-month comparison (a financial summary, not \"Report\" the button)."
+ },
+ {
+  "id": "product.weeklySummary",
+  "group": "product",
+  "pos": "noun",
+  "tr": "haftalık özet",
+  "en": "weekly summary",
+  "notes": "Weekly notification with spending total and top category."
+ },
+ {
+  "id": "product.freeMessages",
+  "group": "product",
+  "pos": "noun",
+  "tr": "ücretsiz mesaj hakkı",
+  "en": "free messages",
+  "notes": "Monthly allowance of assistant messages on the free plan."
+ },
+ {
+  "id": "nav.summary",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Özet",
+  "en": "Summary",
+  "notes": "First tab: overall picture of the month (tab label, 12 chars max; German \"Übersicht\" fits).",
+  "designEnumsEn": "Summary"
+ },
+ {
+  "id": "nav.transactions",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Hareketler",
+  "en": "Transactions",
+  "notes": "Second tab and the list of all transactions.",
+  "designEnumsEn": "Transactions"
+ },
+ {
+  "id": "nav.plans",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Planlar",
+  "en": "Plans",
+  "notes": "Fourth tab containing Budget, Goals and Debts.",
+  "designEnumsEn": "Plans"
+ },
+ {
+  "id": "nav.accounts",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Hesaplar",
+  "en": "Accounts",
+  "notes": "Fifth tab: bank accounts, cash, cards, loans, investments, net worth.",
+  "designEnumsEn": "Accounts"
+ },
+ {
+  "id": "nav.settings",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Ayarlar",
+  "en": "Settings",
+  "notes": "App settings (reached from the profile screen)."
+ },
+ {
+  "id": "nav.profile",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Profil",
+  "en": "Profile",
+  "notes": "User profile screen (title of the settings screen)."
+ },
+ {
+  "id": "nav.notifications",
+  "group": "navigation",
+  "pos": "noun",
+  "tr": "Bildirimler",
+  "en": "Notifications",
+  "notes": "In-app notification list and notification settings."
+ },
+ {
+  "id": "tx.transaction",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "hareket",
+  "en": "transaction",
+  "notes": "Any money movement the user records (expense, income or transfer). Use the everyday banking word, not an accounting term."
+ },
+ {
+  "id": "tx.expense",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "gider",
+  "en": "expense",
+  "notes": "Money going out. As a transaction type/filter: \"Expense\".",
+  "designEnumsEn": "Expense"
+ },
+ {
+  "id": "tx.income",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "gelir",
+  "en": "income",
+  "notes": "Money coming in; also the income category.",
+  "designEnumsEn": "Income"
+ },
+ {
+  "id": "tx.transfer",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "transfer",
+  "en": "transfer",
+  "notes": "Moving money between the user's own accounts, or paying a card/loan from an account.",
+  "designEnumsEn": "Transfer"
+ },
+ {
+  "id": "tx.spending",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "harcama",
+  "en": "spending",
+  "notes": "Total money spent (\"You spent $324 this week\"). As a countable item (\"add an expense\") use expense."
+ },
+ {
+  "id": "tx.category",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "kategori",
+  "en": "category",
+  "notes": "Spending category such as Groceries."
+ },
+ {
+  "id": "tx.split",
+  "group": "transactions",
+  "pos": "verb",
+  "tr": "böl",
+  "en": "split",
+  "notes": "Split one transaction into several parts with different categories."
+ },
+ {
+  "id": "tx.recurringPayment",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "tekrarlayan ödeme",
+  "en": "recurring payment",
+  "notes": "Payment that repeats weekly/monthly/yearly (rent, bills, subscriptions). Badge: \"Recurring\"."
+ },
+ {
+  "id": "tx.subscription",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "abonelik",
+  "en": "subscription",
+  "notes": "Recurring payment for a service (streaming, apps)."
+ },
+ {
+  "id": "tx.bill",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "fatura",
+  "en": "bill",
+  "notes": "Utility or service bill (electricity, phone, internet)."
+ },
+ {
+  "id": "tx.rent",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "kira",
+  "en": "rent",
+  "notes": "Monthly rent payment."
+ },
+ {
+  "id": "tx.salary",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "maaş",
+  "en": "paycheck",
+  "notes": "Regular salary income. US: paycheck; other markets: salary."
+ },
+ {
+  "id": "tx.refund",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "iade",
+  "en": "refund",
+  "notes": "Money returned by a merchant."
+ },
+ {
+  "id": "tx.receipt",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "fiş",
+  "en": "receipt",
+  "notes": "Purchase receipt the user photographs; \"From receipt\" badge.",
+  "designEnumsEn": "Receipt"
+ },
+ {
+  "id": "tx.document",
+  "group": "transactions",
+  "pos": "noun",
+  "tr": "belge",
+  "en": "document",
+  "notes": "Any uploaded file the assistant reads (receipt, bill PDF, card statement)."
+ },
+ {
+  "id": "tx.addedByAI",
+  "group": "transactions",
+  "pos": "badge",
+  "tr": "AI ile eklendi",
+  "en": "Added by AI",
+  "notes": "Badge on a transaction the assistant created (after the user confirmed).",
+  "designEnumsEn": "Added by AI"
+ },
+ {
+  "id": "tx.fromStatement",
+  "group": "transactions",
+  "pos": "badge",
+  "tr": "Ekstreden",
+  "en": "From statement",
+  "notes": "Badge on a transaction imported from a card statement.",
+  "designEnumsEn": "From statement"
+ },
+ {
+  "id": "tx.fromReceipt",
+  "group": "transactions",
+  "pos": "badge",
+  "tr": "Fişten",
+  "en": "From receipt",
+  "notes": "Badge on a transaction read from a receipt photo.",
+  "designEnumsEn": "From receipt"
+ },
+ {
+  "id": "tx.needsReview",
+  "group": "transactions",
+  "pos": "badge",
+  "tr": "Kontrol et",
+  "en": "Review",
+  "notes": "Badge on items the AI was unsure about; the user should check them. Short imperative or noun (de: \"Prüfen\").",
+  "designEnumsEn": "Check this"
+ },
+ {
+  "id": "tx.recurringBadge",
+  "group": "transactions",
+  "pos": "badge",
+  "tr": "Tekrarlayan",
+  "en": "Recurring",
+  "notes": "Badge on a transaction that belongs to a recurring payment.",
+  "designEnumsEn": "Recurring"
+ },
+ {
+  "id": "tx.frequency.weekly",
+  "group": "transactions",
+  "pos": "adjective",
+  "tr": "haftalık",
+  "en": "weekly",
+  "notes": "Recurrence frequency.",
+  "designEnumsEn": "Weekly"
+ },
+ {
+  "id": "tx.frequency.monthly",
+  "group": "transactions",
+  "pos": "adjective",
+  "tr": "aylık",
+  "en": "monthly",
+  "notes": "Recurrence frequency; also \"monthly budget\", \"monthly payment\".",
+  "designEnumsEn": "Monthly"
+ },
+ {
+  "id": "tx.frequency.yearly",
+  "group": "transactions",
+  "pos": "adjective",
+  "tr": "yıllık",
+  "en": "yearly",
+  "notes": "Recurrence frequency. (\"annual\" only for rates: APR.)",
+  "designEnumsEn": "Yearly"
+ },
+ {
+  "id": "category.market",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Market",
+  "en": "Groceries",
+  "notes": "Supermarket and grocery shopping. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Groceries"
+ },
+ {
+  "id": "category.food",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Yeme-içme",
+  "en": "Food & dining",
+  "notes": "Restaurants, cafés, takeout, coffee. Not groceries. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Food & dining"
+ },
+ {
+  "id": "category.transport",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Ulaşım",
+  "en": "Transportation",
+  "notes": "Fuel, public transit, taxis, parking. US spelling \"Transportation\" (design draft had \"Transport\"). Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Transport"
+ },
+ {
+  "id": "category.home",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Ev ve kira",
+  "en": "Housing",
+  "notes": "Rent, mortgage, home costs. \"Housing\" is the usual US category (design draft had \"Home & rent\"). Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Home & rent"
+ },
+ {
+  "id": "category.bills",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Faturalar",
+  "en": "Bills & utilities",
+  "notes": "Electricity, water, gas, phone, internet. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Bills & utilities"
+ },
+ {
+  "id": "category.health",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Sağlık",
+  "en": "Health",
+  "notes": "Doctor, pharmacy, insurance co-pays. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Health"
+ },
+ {
+  "id": "category.shopping",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Alışveriş",
+  "en": "Shopping",
+  "notes": "Clothes, electronics, general shopping (not groceries). Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Shopping"
+ },
+ {
+  "id": "category.entertainment",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Eğlence",
+  "en": "Entertainment",
+  "notes": "Movies, concerts, streaming, hobbies. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Entertainment"
+ },
+ {
+  "id": "category.education",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Eğitim",
+  "en": "Education",
+  "notes": "Tuition, courses, books for study. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Education"
+ },
+ {
+  "id": "category.other",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Diğer",
+  "en": "Other",
+  "notes": "Anything else; also the \"Other\" slice in charts. Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Other"
+ },
+ {
+  "id": "category.income",
+  "group": "categories",
+  "pos": "noun",
+  "tr": "Gelir",
+  "en": "Income",
+  "notes": "Income category (salary, refunds). Category chip: keep ≤ 18 characters.",
+  "designEnumsEn": "Income"
+ },
+ {
+  "id": "budget.budget",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "bütçe",
+  "en": "budget",
+  "notes": "Spending limit, overall monthly or per category.",
+  "designEnumsEn": "Budget"
+ },
+ {
+  "id": "budget.monthlyBudget",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "aylık bütçe",
+  "en": "monthly budget",
+  "notes": ""
+ },
+ {
+  "id": "budget.overBudget",
+  "group": "plans",
+  "pos": "adjective phrase",
+  "tr": "bütçe aşıldı",
+  "en": "over budget",
+  "notes": "State when spending exceeds the budget. Calm, factual.",
+  "designEnumsEn": "Over budget"
+ },
+ {
+  "id": "budget.onTrack",
+  "group": "plans",
+  "pos": "adjective phrase",
+  "tr": "normal",
+  "en": "on track",
+  "notes": "Budget state under the warning threshold.",
+  "designEnumsEn": "On track"
+ },
+ {
+  "id": "budget.left",
+  "group": "plans",
+  "pos": "adjective",
+  "tr": "kaldı",
+  "en": "left",
+  "notes": "Remaining amount: \"$540 left\" (tr: \"540 ₺ kaldı\")."
+ },
+ {
+  "id": "budget.fixedExpense",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "sabit gider",
+  "en": "fixed expense",
+  "notes": "Fixed monthly cost such as rent; shows \"Paid\" when covered.",
+  "designEnumsEn": "Fixed expense, paid"
+ },
+ {
+  "id": "goal.goal",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "hedef",
+  "en": "goal",
+  "notes": "Savings goal. Plans segment \"Goals\".",
+  "designEnumsEn": "Goal"
+ },
+ {
+  "id": "goal.savingsGoal",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "birikim hedefi",
+  "en": "savings goal",
+  "notes": ""
+ },
+ {
+  "id": "goal.target",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "hedef tutar",
+  "en": "target amount",
+  "notes": "Amount the user wants to save for a goal."
+ },
+ {
+  "id": "goal.targetDate",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "hedef tarihi",
+  "en": "target date",
+  "notes": "Optional deadline for a goal."
+ },
+ {
+  "id": "goal.addMoney",
+  "group": "plans",
+  "pos": "verb phrase",
+  "tr": "para ekle",
+  "en": "add money",
+  "notes": "Put money toward a goal (button)."
+ },
+ {
+  "id": "goal.emergencyFund",
+  "group": "plans",
+  "pos": "noun",
+  "tr": "acil durum fonu",
+  "en": "emergency fund",
+  "notes": "Common goal name/icon."
+ },
+ {
+  "id": "debt.debt",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "borç",
+  "en": "debt",
+  "notes": "Money owed (cards, loans, people). Plans segment \"Debts\". Do not show debt in red; calm tone.",
+  "designEnumsEn": "Debts"
+ },
+ {
+  "id": "debt.payoffPlan",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "borç planı",
+  "en": "payoff plan",
+  "notes": "Plan to pay off all debts, calculated by the app."
+ },
+ {
+  "id": "debt.debtFree",
+  "group": "debt",
+  "pos": "adjective",
+  "tr": "borçsuz",
+  "en": "debt-free",
+  "notes": "\"You could be debt-free by May 2027.\" Always possibility wording."
+ },
+ {
+  "id": "debt.payOff",
+  "group": "debt",
+  "pos": "verb",
+  "tr": "kapatmak (borç)",
+  "en": "pay off",
+  "notes": "To pay a debt in full (\"Chase Freedom is paid off\")."
+ },
+ {
+  "id": "debt.extraPayment",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "ek ödeme",
+  "en": "extra payment",
+  "notes": "Amount paid above the minimum."
+ },
+ {
+  "id": "debt.avalanche",
+  "group": "debt",
+  "pos": "proper noun",
+  "tr": "Çığ",
+  "en": "Avalanche",
+  "notes": "Payoff strategy: extra money goes to the highest-interest debt first (lowest total interest). Use the name finance communities use in each language; add the explanation where there is room.",
+  "designEnumsEn": "Avalanche"
+ },
+ {
+  "id": "debt.snowball",
+  "group": "debt",
+  "pos": "proper noun",
+  "tr": "Kartopu",
+  "en": "Snowball",
+  "notes": "Payoff strategy: the smallest balance is paid off first (quick wins).",
+  "designEnumsEn": "Snowball"
+ },
+ {
+  "id": "debt.payment",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "ödeme",
+  "en": "payment",
+  "notes": "A payment toward a card, loan or bill.",
+  "designEnumsEn": "Payment"
+ },
+ {
+  "id": "debt.recordPayment",
+  "group": "debt",
+  "pos": "verb phrase",
+  "tr": "ödeme kaydet",
+  "en": "record payment",
+  "notes": "Log a payment the user made elsewhere (the app does not move money)."
+ },
+ {
+  "id": "debt.dueDate",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "son ödeme tarihi",
+  "en": "due date",
+  "notes": "Date a payment is due. Short badge form: \"Due Oct 12\"."
+ },
+ {
+  "id": "debt.overdue",
+  "group": "debt",
+  "pos": "adjective",
+  "tr": "gecikti",
+  "en": "overdue",
+  "notes": "Badge when the due date has passed. Calm, no alarm words.",
+  "designEnumsEn": "Overdue"
+ },
+ {
+  "id": "debt.dueSoon",
+  "group": "debt",
+  "pos": "adjective phrase",
+  "tr": "yaklaşıyor",
+  "en": "due soon",
+  "notes": "Badge when the due date is near.",
+  "designEnumsEn": "Due soon"
+ },
+ {
+  "id": "debt.minimumPayment",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "asgari ödeme",
+  "en": "minimum payment",
+  "notes": "Smallest payment required on a credit card (TR: 20–40% of the balance; US: ~1% + interest + fees, $25–40 floor). Use the legal/banking term of each market.",
+  "designEnumsEn": "Minimum"
+ },
+ {
+  "id": "debt.statement",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "ekstre",
+  "en": "statement",
+  "notes": "Monthly credit card statement (\"card statement\").",
+  "designEnumsEn": "Statement"
+ },
+ {
+  "id": "debt.statementBalance",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "dönem borcu",
+  "en": "statement balance",
+  "notes": "Balance on the latest statement."
+ },
+ {
+  "id": "debt.statementClosingDate",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "hesap kesim tarihi",
+  "en": "statement closing date",
+  "notes": "Day the card statement is generated. Short: \"statement date\". Not the due date."
+ },
+ {
+  "id": "debt.balance",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "bakiye",
+  "en": "balance",
+  "notes": "Money in an account, or amount owed on a card/loan (\"current balance\")."
+ },
+ {
+  "id": "debt.remainingBalance",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "kalan borç",
+  "en": "remaining balance",
+  "notes": "Amount still owed on a loan or debt."
+ },
+ {
+  "id": "debt.creditLimit",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "kart limiti",
+  "en": "credit limit",
+  "notes": "Maximum a card allows."
+ },
+ {
+  "id": "debt.availableCredit",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "kullanılabilir limit",
+  "en": "available credit",
+  "notes": "Credit limit minus balance."
+ },
+ {
+  "id": "debt.interest",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "faiz",
+  "en": "interest",
+  "notes": "Cost of borrowing."
+ },
+ {
+  "id": "debt.interestRate",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "faiz oranı",
+  "en": "interest rate",
+  "notes": ""
+ },
+ {
+  "id": "debt.monthlyInterestRate",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "aylık faiz oranı",
+  "en": "monthly interest rate",
+  "notes": "What the app asks for today (Turkish cards quote monthly rates). In the US/Canada/EU the app will ask for an annual rate (APR) instead."
+ },
+ {
+  "id": "debt.apr",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "yıllık faiz oranı (APR)",
+  "en": "APR",
+  "notes": "Annual percentage rate. Use each market's legal term: de \"effektiver Jahreszins\", fr \"TAEG\", it \"TAEG\", es \"TAE\", nl \"JKP (jaarlijks kostenpercentage)\", pt \"TAEG\", pl \"RRSO\"… Keep \"APR\" for en."
+ },
+ {
+  "id": "debt.totalInterest",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "toplam faiz",
+  "en": "total interest",
+  "notes": "Interest paid over the life of the plan (projection)."
+ },
+ {
+  "id": "debt.interestFree",
+  "group": "debt",
+  "pos": "adjective",
+  "tr": "faizsiz",
+  "en": "interest-free",
+  "notes": "Debt with no interest (e.g. money owed to a friend)."
+ },
+ {
+  "id": "debt.installment",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "taksit",
+  "en": "installment",
+  "notes": "One of several equal payments. Turkish credit cards split purchases into installments; in the US/EU the nearest idea is \"pay over time\" / buy now, pay later (Affirm, Klarna, Afterpay). Loans: \"monthly payment\".",
+  "designEnumsEn": "Installment"
+ },
+ {
+  "id": "debt.payInFull",
+  "group": "debt",
+  "pos": "phrase",
+  "tr": "tek çekim",
+  "en": "pay in full",
+  "notes": "Card purchase with no installments (TR \"tek çekim\").",
+  "designEnumsEn": "Single payment"
+ },
+ {
+  "id": "debt.payOverTime",
+  "group": "debt",
+  "pos": "phrase",
+  "tr": "taksitli ödeme",
+  "en": "pay over time",
+  "notes": "Generic term for installment purchases / BNPL outside Turkey."
+ },
+ {
+  "id": "debt.loan",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "kredi",
+  "en": "loan",
+  "notes": "Bank loan (personal, car, mortgage). Not a credit card.",
+  "designEnumsEn": "Loan"
+ },
+ {
+  "id": "debt.loanPayment",
+  "group": "debt",
+  "pos": "noun",
+  "tr": "kredi taksiti",
+  "en": "loan payment",
+  "notes": "Monthly payment on a loan."
+ },
+ {
+  "id": "debt.paidOff",
+  "group": "debt",
+  "pos": "adjective",
+  "tr": "kapandı",
+  "en": "paid off",
+  "notes": "State of a debt that reached zero (celebration once)."
+ },
+ {
+  "id": "account.account",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "hesap",
+  "en": "account",
+  "notes": "A money account (bank, cash, card, loan…). Different from the user's yabidi account (\"your yabidi account\")."
+ },
+ {
+  "id": "account.bankAccount",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "banka hesabı",
+  "en": "bank account",
+  "notes": "",
+  "designEnumsEn": "Bank account"
+ },
+ {
+  "id": "account.checking",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "vadesiz hesap",
+  "en": "checking account",
+  "notes": "Everyday account. Canada: chequing account; UK: current account; de: Girokonto."
+ },
+ {
+  "id": "account.savings",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "birikim hesabı",
+  "en": "savings account",
+  "notes": "de: Tagesgeldkonto/Sparkonto."
+ },
+ {
+  "id": "account.cash",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "nakit",
+  "en": "cash",
+  "notes": "Physical money; a cash account is updated manually.",
+  "designEnumsEn": "Cash"
+ },
+ {
+  "id": "account.creditCard",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "kredi kartı",
+  "en": "credit card",
+  "notes": "",
+  "designEnumsEn": "Credit card"
+ },
+ {
+  "id": "account.investment",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "yatırım",
+  "en": "investments",
+  "notes": "Investment accounts group (funds, stocks). As account kind: \"Investment\".",
+  "designEnumsEn": "Investment"
+ },
+ {
+  "id": "account.investmentAccount",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "yatırım hesabı",
+  "en": "investment account",
+  "notes": "Brokerage or fund account. de: Depot.",
+  "designEnumsEn": "Investment account"
+ },
+ {
+  "id": "account.brokerage",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "aracı kurum",
+  "en": "brokerage",
+  "notes": "Company holding an investment account (broker)."
+ },
+ {
+  "id": "account.portfolio",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "portföy",
+  "en": "portfolio",
+  "notes": "All investments together."
+ },
+ {
+  "id": "account.person",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "kişi",
+  "en": "person",
+  "notes": "Account kind for money owed to (or by) a friend or family member; group title \"People\". Not \"contact\".",
+  "designEnumsEn": "Person"
+ },
+ {
+  "id": "account.institution",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "kurum",
+  "en": "institution",
+  "notes": "Bank, credit union, card issuer or broker that holds an account."
+ },
+ {
+  "id": "account.netWorth",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "net değer",
+  "en": "net worth",
+  "notes": "Assets minus debts."
+ },
+ {
+  "id": "account.assets",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "varlıklar",
+  "en": "assets",
+  "notes": "Everything the user owns (accounts, cash, investments)."
+ },
+ {
+  "id": "account.cardsAndLoans",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "Kartlar ve krediler",
+  "en": "Cards & loans",
+  "notes": "Accounts tab group title.",
+  "designEnumsEn": "Cards & loans"
+ },
+ {
+  "id": "account.people",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "Kişiler",
+  "en": "People",
+  "notes": "Accounts tab group title for person debts.",
+  "designEnumsEn": "People"
+ },
+ {
+  "id": "account.archive",
+  "group": "accounts",
+  "pos": "verb",
+  "tr": "arşivle",
+  "en": "archive",
+  "notes": "Hide an account from lists and totals while keeping its history. Not delete."
+ },
+ {
+  "id": "account.updatedManually",
+  "group": "accounts",
+  "pos": "phrase",
+  "tr": "elle güncelleniyor",
+  "en": "updated manually",
+  "notes": "Account whose balance the user updates by hand."
+ },
+ {
+  "id": "account.connectionLost",
+  "group": "accounts",
+  "pos": "phrase",
+  "tr": "bağlantı koptu",
+  "en": "connection lost",
+  "notes": "Bank connection needs attention (future bank linking)."
+ },
+ {
+  "id": "account.lastFour",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "son 4 hane",
+  "en": "last 4 digits",
+  "notes": "Last four digits of a card; the app never asks for the full number."
+ },
+ {
+  "id": "account.currency",
+  "group": "accounts",
+  "pos": "noun",
+  "tr": "para birimi",
+  "en": "currency",
+  "notes": ""
+ },
+ {
+  "id": "auth.signIn",
+  "group": "auth",
+  "pos": "verb",
+  "tr": "giriş yap",
+  "en": "sign in",
+  "notes": "Apple wording; not \"log in\"."
+ },
+ {
+  "id": "auth.signOut",
+  "group": "auth",
+  "pos": "verb",
+  "tr": "çıkış yap",
+  "en": "sign out",
+  "notes": "Apple wording; not \"log out\"."
+ },
+ {
+  "id": "auth.signInCode",
+  "group": "auth",
+  "pos": "noun",
+  "tr": "giriş kodu",
+  "en": "sign-in code",
+  "notes": "6-digit code sent by email."
+ },
+ {
+  "id": "auth.faceIDLock",
+  "group": "auth",
+  "pos": "noun",
+  "tr": "Face ID kilidi",
+  "en": "Face ID lock",
+  "notes": "\"Face ID\" is Apple's product name: never translated."
+ },
+ {
+  "id": "auth.deleteAccount",
+  "group": "auth",
+  "pos": "verb phrase",
+  "tr": "hesabı sil",
+  "en": "delete account",
+  "notes": "Deleting the yabidi account and all data (irreversible)."
+ },
+ {
+  "id": "settings.reminder",
+  "group": "settings",
+  "pos": "noun",
+  "tr": "hatırlatma",
+  "en": "reminder",
+  "notes": "Notification before a due date or recurring payment."
+ },
+ {
+  "id": "settings.appearance",
+  "group": "settings",
+  "pos": "noun",
+  "tr": "görünüm",
+  "en": "appearance",
+  "notes": "Light / Dark / System theme setting."
+ },
+ {
+  "id": "time.today",
+  "group": "time",
+  "pos": "noun",
+  "tr": "Bugün",
+  "en": "Today",
+  "notes": ""
+ },
+ {
+  "id": "time.yesterday",
+  "group": "time",
+  "pos": "noun",
+  "tr": "Dün",
+  "en": "Yesterday",
+  "notes": ""
+ },
+ {
+  "id": "time.tomorrow",
+  "group": "time",
+  "pos": "noun",
+  "tr": "Yarın",
+  "en": "Tomorrow",
+  "notes": ""
+ },
+ {
+  "id": "time.thisMonth",
+  "group": "time",
+  "pos": "noun",
+  "tr": "Bu ay",
+  "en": "This month",
+  "notes": ""
+ },
+ {
+  "id": "time.lastMonth",
+  "group": "time",
+  "pos": "noun",
+  "tr": "Geçen ay",
+  "en": "Last month",
+  "notes": ""
+ },
+ {
+  "id": "action.save",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Kaydet",
+  "en": "Save",
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.cancel",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Vazgeç",
+  "en": "Cancel",
+  "notes": "Dismisses without saving. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.delete",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Sil",
+  "en": "Delete",
+  "notes": "Destructive; permanent. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.edit",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Düzenle",
+  "en": "Edit",
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.done",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Bitti",
+  "en": "Done",
+  "notes": "Closes a sheet after changes are applied. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.undo",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Geri al",
+  "en": "Undo",
+  "notes": "Action in the \"Saved · Undo\" toast. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.notNow",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Şimdi değil",
+  "en": "Not now",
+  "notes": "Declines a suggestion politely. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.tryAgain",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Tekrar dene",
+  "en": "Try again",
+  "notes": "Retry action / end of error messages. Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.confirm",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Onayla",
+  "en": "Confirm",
+  "notes": "Approves an assistant proposal (confirmation card). Button: use the platform's standard label in each language (Apple's own translations)."
+ },
+ {
+  "id": "action.continue",
+  "group": "actions",
+  "pos": "verb",
+  "tr": "Devam",
+  "en": "Continue",
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+ }
+]

@@ -1,0 +1,18 @@
+{
+  "locale": "en-CA",
+  "storefronts": ["CA"],
+  "state": "machine",
+  "updated": "2026-09-26",
+  "name": "yabidi: Budget & Debt Planner",
+  "subtitle": "Expense tracker, savings goals",
+  "promotionalText": "Track spending, set budgets, save toward goals and plan your debt payoff, with an AI assistant that only talks about money. Simulation, not advice.",
+  "description": "yabidi is a calm, simple place for your money. Track what you spend, set budgets, save toward goals and plan how to pay off debt, in one app you can talk to.\n\nAsk about your money\nType \"add coffee $5\" or \"spent $45 on groceries yesterday\" and the assistant turns it into transactions for you to confirm. Ask where your money went this month, how your budgets are doing or how long a savings goal could take. The assistant only talks about money, answers with numbers from your own data and never changes anything without your OK. It's always labelled as AI.\n\nSee where it goes\n• Every expense, income and transfer in one list, with search and filters\n• Categories and a monthly report\n• Recurring payments and subscriptions in one place, with a reminder before they're due\n\nBudgets that keep up\n• A monthly budget for each category\n• A heads-up when a budget is almost used and when it runs over\n• A weekly summary of your spending\n\nGoals and debt payoff\n• Savings goals with progress and an estimated finish date\n• A payoff plan for credit cards, loans and money you owe friends or family\n• Compare the avalanche and snowball methods and see what an extra payment could change\nEvery projection is a simulation, not advice. The numbers come from yabidi's calculator, not from the AI.\n\nAll your accounts\nBank accounts, cash, credit cards, loans and investments add up to your net worth. You add accounts yourself; yabidi never asks for your full card number, CVV or bank password.\n\nPrivate by design\n• Hide every amount with one tap\n• Lock the app with Face ID\n• Sign in with Apple, Google or email\n• Delete your account and data in Settings at any time\n\nOn your Home Screen\nWidgets for today's spending, your budget and your net worth, plus a Siri shortcut to add an expense.\n\nWant to look around first? Try yabidi with sample data, no sign-up needed.\n\nyabidi Premium removes the monthly limit on assistant messages. Payment is charged to your Apple Account. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your Apple Account settings.\n\nyabidi doesn't give financial, investment, tax or legal advice.",
+  "keywords": "money,spending,finance,AI,assistant,bills,subscription,credit,card,payoff,snowball,loan,net,worth",
+  "whatsNew": "Hello from yabidi. Track spending, set budgets, save toward goals and plan your debt payoff, with an assistant you can talk to.",
+  "notes": [
+    "Same as en-US except Canadian spelling (\"labelled\"). Canadian English and US English share the app's UI strings; if the founder skips this file, the Canadian store shows the en-US text.",
+    "Same launch assumptions as en-US (see its notes): the assistant paragraph needs the server assistant wired into the Assistant tab.",
+    "When Canadian account types ship (chequing, RRSP, TFSA, FHSA from the country profile), mention them here, not in en-US.",
+    "Canadian users see amounts in CAD because the platform formats money per locale and country; the \"$5\" example reads naturally in Canada too."
+  ]
+}

@@ -1,0 +1,3008 @@
+[
+ {
+  "location": "api/graph/finance_views_ops.go:602",
+  "kind": "serverText",
+  "detail": "Account defaults stored as Turkish text: \"Nakit\" (:602), \"Elle güncelleniyor\" (:604), \"Aracı kurum\" (:609), \"tarih yok\" (:683), \"Kişisel\" (:685), \"Faizsiz · \" + note (:686).",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/balance.go:307",
+  "kind": "serverText",
+  "detail": "Debt payment transactions are stored with a Turkish title (name + \" ödemesi\"); also DefaultTransactionTitle at balance.go:351-363 (\"Gelir\", \"Transfer\", \"… transferi\", category title). Stored text does not follow later language changes.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/clock.go:9",
+  "kind": "dateFormat",
+  "detail": "DefaultTimeZone = \"Europe/Istanbul\"; should come from the user's profile/country.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/model.go:62",
+  "kind": "localeLogic",
+  "detail": "CategoryTitle returns Turkish category names used in notifications and stored default titles.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/rates.go:13",
+  "kind": "currencySymbol",
+  "detail": "BaseCurrency = \"TRY\" server default; should come from the user's country profile (USD for the US).",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/tr/date.go:9",
+  "kind": "dateFormat",
+  "detail": "Turkish month and weekday names (tr/date.go:9-16) and DayHeader \"Bugün\"/\"Dün\" (:79, :83) are the server's only date formatter; other languages need CLDR (e.g. golang.org/x/text or a small CLDR table).",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/calc/tr/suffix.go:1",
+  "kind": "turkishSuffix",
+  "detail": "Turkish suffix engine (mirrors spec/turkish-suffix.json and iOS). Use only when the text language is Turkish.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/chat/handler.go:347",
+  "kind": "localeLogic",
+  "detail": "isEnglish(locale) is the only language switch; every non-English locale (de, fr, es…) falls back to TURKISH texts. With the US as primary market the fallback must be English and other languages must come from a catalog.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/chat/prompt_en.go:83",
+  "kind": "localeLogic",
+  "detail": "textsFor(locale) picks EN or TR only; same fallback problem (disclaimer, refusal, AI unavailable).",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/chat/quota.go:117",
+  "kind": "localeLogic",
+  "detail": "quotaMessage: English date uses Go layout \"Jan 2\"; Turkish uses tr.DayMonth + tr.Locative suffix (quota.go:121). Needs locale-aware date formatting and a plural-aware message.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/chat/tools.go:80",
+  "kind": "localeLogic",
+  "detail": "Tool descriptions give the model only Turkish input examples (\"kahve 85 lira ekle\", TL amounts). Add English/US examples so parsing works for US users.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/scheduler.go:110",
+  "kind": "localeLogic",
+  "detail": "The reminder scheduler has no user locale: reminders are generated in Turkish for everyone. Store the user's locale (registerDevice already sends it) and pass it to the text builders.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:33",
+  "kind": "currencySymbol",
+  "detail": "moneyText always uses Turkish money formatting (tr.Money): \"1.748,46 ₺\" with NBSP and symbol after the number, for every currency.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:38",
+  "kind": "currencySymbol",
+  "detail": "roundMoney formats budgets in calc.BaseCurrency (TRY, api/internal/calc/rates.go:13) regardless of the user's currency.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:44",
+  "kind": "currencySymbol",
+  "detail": "roundNumber removes the currency by TrimSuffix(NBSP + ₺) string surgery; breaks for other currencies and symbol-first locales.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:48",
+  "kind": "turkishSuffix",
+  "detail": "possessivePercent: \"%\" before the number plus Turkish possessive suffix (\"%82’si\"). Other languages: locale percent format, no suffix.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:50",
+  "kind": "concatenation",
+  "detail": "inDays returns \"bugün\"/\"yarın\"/\"%d gün sonra\" fragments glued into titles (text.go:64, :66). Use whole-sentence templates per case (see api.reminder.debtDue.*) with plural rules.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:64",
+  "kind": "concatenation",
+  "detail": "Title = name + \" son ödeme \" + inDays; loan variant text.go:66.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:87",
+  "kind": "dateFormat",
+  "detail": "Body = label + amount + \" · son gün \" + tr.DayMonth(date) — Turkish short month names (\"12 Eki\").",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:92",
+  "kind": "concatenation",
+  "detail": "frequency adjective + \" \" + noun (\"aylık\" + \"ödeme\"); adjective agreement differs per language — use one string per combination (api.reminder.recurring.body.*).",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/reminder/text.go:120",
+  "kind": "concatenation",
+  "detail": "category + \" bütçesi aşıldı\"; budget body built from pieces at text.go:123-133; weekly summary at text.go:140.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/sender/resend.go:81",
+  "kind": "localeLogic",
+  "detail": "CodeEmail(code) has no locale parameter; the email/start request must carry the user's language (body field or Accept-Language) because the user is not signed in yet.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/sender/resend.go:87",
+  "kind": "localeLogic",
+  "detail": "HTML email hard-codes <html lang=\"tr\">; set lang from the chosen locale.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/textfmt/textfmt.go:9",
+  "kind": "currencySymbol",
+  "detail": "Chat money tokens ⟪…⟫ exist only for TRY; other currencies are written as Turkish-formatted plain text (\"100,50 $\"). Needs a currency code in the token so the app formats per locale.",
+  "area": "api"
+ },
+ {
+  "location": "api/internal/textfmt/textfmt.go:240",
+  "kind": "localeLogic",
+  "detail": "\"[numara kaldırıldı]\" / \"[number removed]\" chosen by an English-prefix check only.",
+  "area": "api"
+ },
+ {
+  "location": "ios/Shared/Model/AppStore.swift:210",
+  "kind": "dateFormat",
+  "detail": "daySections/dayLookup (:210, :221) group transactions by AppClock.calendar.startOfDay (Istanbul), and currentMonth (:148) uses AppClock too. They change with the AppClock time-zone fix and must match the zone of the server's dayTotals.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/AppStore.swift:297",
+  "kind": "currencySymbol",
+  "detail": "store.money(_:currency:) defaults to \"TRY\"; it is the main amount formatter for views (about 85 of 93 calls omit currency). Default to profile.baseCurrency.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/DemoData/mock-view.json:1228",
+  "kind": "serverText",
+  "detail": "Sample notifications carry preformatted Turkish display text that the app shows verbatim, with ₺ amounts, Turkish suffixes and %-first percents: :1230 \"Ay sonuna 4 gün var, 540 ₺ kaldı.\", :1236 \"Yeme-içme bütçesinin %82’si doldu\", :1240 \"14 hareket, 3’ü onay bekliyor.\", :1266 \"Kredi taksiti 1 Eki’de\". Account, transaction, goal and recurring names are Turkish too. Needs a regenerated per-country (US) file, not translation.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/DemoData/mock-view.json:1293",
+  "kind": "currencySymbol",
+  "detail": "Sample profile baseCurrency is \"TRY\" and every account/transaction currency is \"TRY\" (51 occurrences).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/DemoData/mock-view.json:1302",
+  "kind": "dateFormat",
+  "detail": "Sample timeZone is \"Europe/Istanbul\" (profile :1302 and financeView :2269); the sample day is fixed to 26 Sep 2026 in Istanbul (AppClock.demoDay, Formatting.swift:15).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceOperationError.swift:13",
+  "kind": "other",
+  "detail": "Messages use String(localized:) keyed by the Turkish text (:13, :14). When the String Catalog switches to English source strings these keys change (\"Değişiklik kaydedilemedi\" is shared with RootView.swift:142). Shown via router.showToast (OperationSupport.swift:46, :60) and announced with UIAccessibility.post (MainTabView.swift:170).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceProfile.swift:25",
+  "kind": "dateFormat",
+  "detail": "Profile timeZone defaults to \"Europe/Istanbul\" (FinanceSync.swift:352 overwrites it with the device zone after load; the server default is Istanbul too, internal/calc/clock.go). The default should come from the device or country profile.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceProfile.swift:27",
+  "kind": "currencySymbol",
+  "detail": "Profile baseCurrency defaults to \"TRY\" (server default internal/calc/rates.go too). The US default is USD from the country profile (decision doc §2).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceView.swift:16",
+  "kind": "dateFormat",
+  "detail": "FinanceView.timeZone (the server's calendar zone) defaults to \"Europe/Istanbul\" and the app ignores it: AppClock hard-codes Istanbul instead. Drive AppClock from this value (or profile.timeZone) so client and server agree on 'today'.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceView.swift:273",
+  "kind": "other",
+  "detail": "DebtsOverview defaults budgetMin 500, budgetMax 100,000, budgetStep 500 (:273-275) are sized for lira (the server normally sends real values). For USD these steps are too coarse; the country profile on the server should provide them.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/FinanceView.swift:632",
+  "kind": "currencySymbol",
+  "detail": "Sample-data preview matching treats a missing currency as \"TRY\" (demo only); update together with the per-country sample set.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:8",
+  "kind": "dateFormat",
+  "detail": "AppClock.calendar.locale is hard-coded to tr_TR. Use the user's locale (Locale.autoupdatingCurrent), or leave the calendar locale unset and let each FormatStyle take the current locale.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:9",
+  "kind": "dateFormat",
+  "detail": "AppClock.calendar.timeZone is fixed to Europe/Istanbul. 'Today' (AppClock.today/referenceDay), startOfMonth, daysBetween, day grouping (AppStore.daySections), the Today/Yesterday headers and every Fmt date string use Istanbul time, so for a US user the app flips to the next day in the late afternoon (midnight in Istanbul) and evening transactions show under tomorrow. Use the user's time zone (TimeZone.autoupdatingCurrent; FinanceSync.swift:352 already writes it to profile.timeZone) and make the server compute today/daysLeft in the same zone. AppClock.calendar is used about 20 times outside the model (e.g. SettingsView.swift:345 CSV dates, RecurringView.swift:243).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:10",
+  "kind": "dateFormat",
+  "detail": "firstWeekday = 2 (Monday) is hard-coded; US weeks start on Sunday. Take it from the locale (Calendar.autoupdatingCurrent) for week ranges and date pickers.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:71",
+  "kind": "numberFormat",
+  "detail": "Fmt.locale = tr_TR drives all number, money, percent and date formatting (\"1.250,50\", \"%82\", \"26 Eyl\"). Replace with the current locale (or the app language). spec/format.json already lists pending en/de/fr expectations to switch on.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:71",
+  "kind": "localeLogic",
+  "detail": "Fmt.locale (tr_TR) is also used for case mapping and matching: category titles lowercased mid-sentence (PlanBudgetSection.swift:130, AssistantCardViews.swift:902); with tr_TR, English 'Income' becomes 'ıncome' (dotless ı). Uppercasing with tr_TR turns 'i' into 'İ' (SettingsView.swift:69 initials, Display.swift:141 month abbreviations). Also TxCategorySheet.swift:25 (category search), HomeView.swift:435/443, PaymentView.swift:223 (.environment(\\.locale)), AssistantSupport.swift:150/209. Use the current locale (or locale-independent case mapping) once English text flows through these.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:75",
+  "kind": "currencySymbol",
+  "detail": "Fmt.symbol(for:) is a hand-written table (TRY ₺, USD $, EUR €, GBP £). The right symbol depends on the locale (e.g. CAD is 'CA$' in en_US, '$' in en_CA). Use Foundation currency formatting (Decimal.FormatStyle.Currency(code:)) instead of a table.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:81",
+  "kind": "rawValueDisplay",
+  "detail": "Currencies outside the table fall back to the raw ISO code as the displayed symbol (\"12,00 CAD\").",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:87",
+  "kind": "numberFormat",
+  "detail": "Fmt.number formats with tr_TR (decimal comma, dot grouping: \"1.250,50\"). Used directly by the budget widget rows (\"\\(Fmt.number(spent)) / \\(Fmt.number(limit))\", YabidiWidgets.swift:197), by TurkishSuffix.possessive and by ChartAxis.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:91",
+  "kind": "currencySymbol",
+  "detail": "Fmt.money defaults currency to \"TRY\". Roughly 40 of 45 Fmt.money calls in app and widget, and 85 of 93 store.money calls (AppStore.swift:297), omit the currency, so most amounts render ₺ even after the user picks USD as base currency in Settings (SettingsView.swift:162). Default to profile.baseCurrency (or make currency required). Widget calls: YabidiWidgets.swift:143, 214, 248, 256, 308, 315.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:93",
+  "kind": "currencySymbol",
+  "detail": "Money is assembled as number + NBSP + symbol (Turkish order, \"1.250,50 ₺\"); en-US puts the symbol first (\"$1,250.50\", \"−$1,732.40\"). Build it with Decimal.FormatStyle.Currency and the current locale; spec/format.json pending en cases: \"₺1,250.50\", \"−₺1,732.40\", \"+₺42,500.00\".",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:96",
+  "kind": "numberFormat",
+  "detail": "Signs are added by hand: U+2212 minus prefixed to the whole body (:96, :98) and \"+\" for .always (:99). With symbol-first locales the sign must stay before the symbol; prefer the FormatStyle sign strategy (.sign(strategy: .always())) and map the hyphen to U+2212 afterwards if the design needs the true minus.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:109",
+  "kind": "numberFormat",
+  "detail": "Fmt.percent hard-codes the percent sign before the number (\"%82\"); English is \"82%\" (spec/format.json). Use the .percent FormatStyle. Callers glue Turkish suffixes after the percent (HomeView.swift:146 \"%82’si\", AssistantCardViews.swift:277).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:115",
+  "kind": "dateFormat",
+  "detail": "Fmt.date forces style.locale = tr_TR and the Istanbul calendar/time zone (:115-117) on every date string (dayMonth \"26 Eyl\", monthYear \"Mayıs 2027\", weekday \"Cumartesi\"). The component-based styles (:122-146) adapt automatically once locale and time zone come from the user (\"Sep 26\", \"May 2027\", \"Saturday\").",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:149",
+  "kind": "dateFormat",
+  "detail": "Fmt.time forces a 24-hour clock without AM/PM (.hour(.twoDigits(amPM: .omitted))) → \"14:32\"; US users expect \"2:32 PM\". Use .hour().minute() and let the locale decide.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:152",
+  "kind": "stringParam",
+  "detail": "Fmt.dayHeader returns a plain String (\"Bugün\", \"Dün\" or a date) passed to DayHeader(title:) (TransactionsView.swift:113) and YBSectionHeader(title:) (SearchView.swift:191); shown verbatim and not extracted. Return String(localized:) for Today/Yesterday (common.today / common.yesterday).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Formatting.swift:157",
+  "kind": "concatenation",
+  "detail": "Other days are built as dayMonth + \", \" + weekday → \"24 Eyl, Perşembe\". English order and style differ (\"Thu, Sep 24\" per spec/format.json en dayHeader). Use one FormatStyle (.weekday(.abbreviated).month(.abbreviated).day()) instead of concatenating; no catalog entry needed.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/MockData.swift:10",
+  "kind": "other",
+  "detail": "The sample set is Turkish (Ayşe, Garanti Bonus, Ziraat, ₺ amounts); per decision doc §4 each country gets its own set (US first: Chase, Amex, dollars), computed on the server (spec/mock-data.json → spec/mock-view.json). App code depends on this set's IDs and exact amounts: AssistantModel.swift:806-832 (MockData.dec(\"642.50\"), MockData.ID.garanti, \"Online mağaza\"), SplitView.swift:353 (mahalleMarketToday with 642.50), AccountsShared.swift:19 (investment history values), plus #Previews. A US set must provide matching IDs/amounts or these hooks must become data-driven.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:15",
+  "kind": "stringParam",
+  "detail": "Category.title returns plain String literals (not extracted by Xcode; Text(category.title) shows them verbatim). Widget: YabidiWidgets.swift:195 Text(status.category.title); CSV export: SettingsView.swift:352-353; search matches the displayed title (SearchView.swift:308, TxCategorySheet.swift:25). Return String(localized:) or LocalizedStringResource (ids model.category.*, common.income).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:15",
+  "kind": "other",
+  "detail": "Everything in ios/Shared is compiled into both the app and the widget extension (and the SwiftPM model target, ios/Package.swift). The String Catalog (or table) holding model.*, rules.*, format.*, finance.* strings must be a member of both the app and widget targets, or the widget shows untranslated text. In the SwiftPM target String(localized:) resolves against Bundle.main unless bundle: .module is passed, so model tests (DueRuleTests, FormatTests) will see source-language text.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:73",
+  "kind": "stringParam",
+  "detail": "AccountKind.title returns plain String. Call sites: Display.swift:90 accessibilityLabel(kind.title) (VoiceOver), FilterView.swift:135, AccountDetailView.swift:166 (kind.title + \" · \" + currency), OnbAccountsStep.swift:165/169, AddTransactionView.swift:334, PlanDebtsSection.swift:333.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:85",
+  "kind": "stringParam",
+  "detail": "AccountKind.groupTitle returns plain String; used as the Accounts section header (AccountsView.swift:146).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:118",
+  "kind": "currencySymbol",
+  "detail": "Account.currency defaults to \"TRY\". Default should come from profile.baseCurrency / the country profile.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:134",
+  "kind": "other",
+  "detail": "Interest is stored only as a monthly rate (monthlyInterestPercent, the Turkish convention); US cards and loans are quoted as APR (docs/decisions/markets-and-localization.md §2). Screens that show or ask for the 'monthly interest rate' need an APR mode for US users.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:149",
+  "kind": "concatenation",
+  "detail": "Account.subtitle = institution + \" •••• \" + lastFour (\"Chase •••• 5530\"), shown in AccountsView.swift:239/277. Order works for English (low priority), but VoiceOver reads the bullets; consider an accessibility label such as \"Chase, card ending in 5530\".",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:159",
+  "kind": "stringParam",
+  "detail": "TransactionKind.title returns plain String (Gider/Gelir/Transfer → common.expense/income/transfer); used by the CSV export (SettingsView.swift:354, 360).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:171",
+  "kind": "stringParam",
+  "detail": "TransactionSource.badgeTitle returns plain String; used by the CSV export (SettingsView.swift:366, with its own \"Elle\" fallback for manual entries). Row and detail badges duplicate these texts as literals (TransactionRow.swift:74-75, TransactionDetailView.swift:146-151).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:199",
+  "kind": "currencySymbol",
+  "detail": "Transaction.currency defaults to \"TRY\".",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:201",
+  "kind": "currencySymbol",
+  "detail": "approxTRY ('lira equivalent of a foreign-currency transaction') assumes TRY is the home currency; also TransactionPreview.approxTRY (FinanceView.swift:539) and the GraphQL fields (FinanceDocuments.swift:222, :321). US users need the equivalent in profile.baseCurrency; generalize the field on server and client before showing approximate amounts outside Turkey.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:205",
+  "kind": "stringParam",
+  "detail": "Transaction.installmentText builds \"Taksit \\(c)/\\(t)\" with plain String interpolation (not localized); shown by TransactionRow.swift:77, TransactionDetailView.swift:157, AssistantCardViews.swift:484/514. A duplicate lives in AssistantModel.swift:145. Use String(localized:) with entry model.transaction.installment.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:249",
+  "kind": "stringParam",
+  "detail": "RecurrenceFrequency.title returns plain String; currently not read by any screen (RecurringView.swift:241-248 builds its own \"Her ayın …\" schedule text).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:290",
+  "kind": "serverText",
+  "detail": "AppNotification.title/body are displayed exactly as the server sends them. Today the server writes Turkish reminder texts (api internal/reminder/text.go) with ₺ amounts, Turkish suffixes and %-first percents (e.g. \"Yeme-içme bütçesinin %82’si doldu\"). The server must render them in the user's language and currency (decision doc §3).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Models.swift:321",
+  "kind": "dateFormat",
+  "detail": "WireFormat.timeZone is fixed to Europe/Istanbul: dates are encoded with +03:00 and the server's calendar days/months (\"2026-09-26\", \"2026-09\") are decoded as Istanbul midnight (:373-381). Once display uses the user's time zone these days would shift (e.g. show Sep 25 in the US). Decode calendar days in the zone the server used (FinanceView.timeZone / profile.timeZone) or keep them as date components.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/PayoffStrategy.swift:12",
+  "kind": "stringParam",
+  "detail": "PayoffStrategy.title returns plain String: segmented Picker Text(strategy.title) (PlanDebtsSection.swift:44) and interpolated into \"\\(plan.strategy.title) · ayda …\" (PlanDebtsSection.swift:210). The same words are hard-coded elsewhere: PlanDebtCharts.swift:161/167 (chart series values), :257/261 (legend), PlanDebtsSection.swift:227/258/269-274/289.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/PayoffStrategy.swift:19",
+  "kind": "stringParam",
+  "detail": "PayoffStrategy.explanation returns plain String; shown with Text(strategy.explanation) (PlanDebtsSection.swift:49).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:13",
+  "kind": "stringParam",
+  "detail": "DueRule.text returns plain String literals (\"Gecikti\", \"Bugün\", \"Yarın\", \"\\(daysLeft) gün\"): not extracted, shown verbatim by YBBadge(text:) (PlanSupport.swift:64 via PlanDebtInfo.dueBadge, RecurringView.swift:227/229) and by the lock-screen widget Label (YabidiWidgets.swift:305, concatenated \"\\(Fmt.dayMonth(p.date)) · \\(DueRule.text(...))\"). spec/due-badges.json pins the Turkish texts for the iOS/Android/API tests (DueRuleTests.swift:45).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:18",
+  "kind": "other",
+  "detail": "\"\\(daysLeft) gün\" needs a plural-aware localized string in English (1 day / 16 days): String(localized:) with a plural variation in the String Catalog (entry rules.due.daysLeft).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:38",
+  "kind": "currencySymbol",
+  "detail": "AmountParser.currencyTokens is a fixed list (TRY, USD, EUR, GBP, TL, ₺, $, €, £). Other currencies' symbols and codes (CA$, C$, CAD, CHF, kr, zł…) aren't stripped, so pasting \"CA$12.50\" fails to parse. Derive the tokens from supported currencies and the locale.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:52",
+  "kind": "numberFormat",
+  "detail": "AmountParser.parse is Turkish-first: a single comma is always the decimal mark (:76-80), so a US user typing or pasting \"1,250\" gets 1.25 instead of 1,250; a single dot followed by exactly three digits is treated as grouping (:88-91), so \"2.500\" becomes 2500. Resolve ambiguous input with the user's locale separators (Locale.current.decimalSeparator / groupingSeparator). spec/amount-parse.json (shared with Android and the API) pins the Turkish rules.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:126",
+  "kind": "numberFormat",
+  "detail": "AmountParser.normalizeTyping reformats the amount field while typing with Turkish separators: groups with \".\" (:169), uses \",\" as the decimal mark (:149), turns a typed \".\" into \",\" (:128-129), strips \".\" as a grouping mark (:140, :143) and converts pasted \"8742.30\" to \"8.742,30\" (:133-135). A US user would see \"1.250,50\" while typing. Use the locale's grouping and decimal separators.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:182",
+  "kind": "turkishSuffix",
+  "detail": "TurkishSuffix glues Turkish case and possessive endings onto values with an apostrophe (locative \"Eylül’de\", ablative \"Ekim’den\", dative \"Ayşe’ye\", possessive \"%82’si\" / \"1.000’i\", ablativeNoun \"Maaş hesabından\", conjunction \"Ulaşım da\"). Callers: PlanSupport.swift:42-51 (PlanText wrappers), PlanBudgetSection.swift:141 (dativeSuffix inline); other files keep parallel copies (HomeSuffix, AsstTurkish, TxTurkish). For English each such sentence must become one catalog template with placeholders; suffix logic may only run for Turkish (decision doc §3; server copy internal/calc/tr/suffix.go; spec/turkish-suffix.json).",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:268",
+  "kind": "localeLogic",
+  "detail": "TurkishSuffix.spokenTail lowercases with tr_TR (:185), maps Turkish month abbreviations (\"Eyl\" → \"eylül\", :191-194) and reads numbers in Turkish (numberWord, :273-284; numericReading treats \",\" as the decimal mark, :299). Only valid for Turkish text with Turkish-formatted numbers and dates; it must never run on English strings.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:358",
+  "kind": "currencySymbol",
+  "detail": "ChartAxis.money defaults currency to \"TRY\" and puts the symbol after the number with NBSP (:360, :371: \"500 ₺\"); en-US expects \"$500\".",
+  "area": "model"
+ },
+ {
+  "location": "ios/Shared/Model/Rules.swift:369",
+  "kind": "concatenation",
+  "detail": "Compact axis labels are assembled as sign + number + NBSP + \"mn\"/\"bin\" + NBSP + symbol (:369-370), with Fmt.number's Turkish decimal comma (\"7,5 bin ₺\"). English needs \"$7.5K\" / \"$1.2M\" / \"−$15K\". Prefer Foundation compact currency notation (.currency(code:).notation(.compactName)); otherwise use templates format.chartAxis.thousands/millions. ChartAxis.money is currently only used by tests (spec/chart-axis.json); PlanDebtCharts.swift:223 and AccountsShared.swift:141 have their own \" bin\" copies.",
+  "area": "model"
+ },
+ {
+  "location": "ios/Yabidi.xcodeproj/project.pbxproj:167",
+  "kind": "localeLogic",
+  "detail": "developmentRegion = tr and knownRegions (tr, en, Base). Switching to English source strings requires developmentRegion = en and a tr localization in the String Catalogs (Localizable, InfoPlist, AppShortcuts).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/App/AppIntents.swift:20",
+  "kind": "stringParam",
+  "detail": "@Parameter(title: \"Açıklama\", default: \"Harcama\"): the default is a plain String, so expenses added by Siri without a description are saved with the Turkish title 'Harcama' regardless of language. Supply a localized default at run time (intent.addExpense.descriptionDefault).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/App/AppIntents.swift:40",
+  "kind": "turkishSuffix",
+  "detail": "App Shortcut phrase glues the Turkish dative suffix to the app name: \"\\(.applicationName)’ye harcama ekle\". Works only because the name is fixed ('yabidi’ye'); English and other languages need their own phrase structure in AppShortcuts.xcstrings.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/App/RootView.swift:12",
+  "kind": "stringParam",
+  "detail": "AppearancePreference.title returns plain String literals ('Sistem', 'Açık', 'Koyu'); SettingsView.swift:176 shows them with Text(verbatim:). Return LocalizedStringResource and use Text(_:) with it.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Controls.swift:150",
+  "kind": "stringParam",
+  "detail": "YBChip.title (:150), YBChipLabel.title (:168) and YBAIChip.title (:208) are String rendered with Text(title) verbatim; chip literals at call sites are not localized.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Controls.swift:265",
+  "kind": "stringParam",
+  "detail": "YBTextField(label:placeholder:help:error:) are all String, as are YBFieldBox(label:) (Controls.swift:308), amountField(_ label: String, help: String?) (AddAccountView.swift:295), dayPicker(_ label: String) (AddAccountView.swift:326) and the validation dictionary [FieldKey: String] (AddAccountView.swift:378). None of the form literals at AddAccountView.swift:236–310 and 381–413 are extracted today.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Controls.swift:266",
+  "kind": "stringParam",
+  "detail": "YBTextField label (:266), placeholder (:268), help (:269), error (:270), trailing (:272) are String; Text(label), TextField(placeholder,…), Label(error,…) are verbatim. Example: EmailSignInView.swift:30 passes placeholder \"ad@ornek.com\" (not extracted).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Controls.swift:309",
+  "kind": "stringParam",
+  "detail": "YBFieldBox.label (:309, also used as accessibilityLabel at :323) and YBFieldBoxValue.text (:362) are String shown verbatim.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:32",
+  "kind": "stringParam",
+  "detail": "YBBadge(text: String). Call sites: AccountsView.swift:234 ('Bağlantı koptu'), AddAccountView.swift:355 ('Yakında'); date badges at AccountsView.swift:264, 270.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:33",
+  "kind": "stringParam",
+  "detail": "YBBadge(text: String) renders Text(text) verbatim. Literals passed to it are not extracted: TransactionRow.swift:73-78 (badge texts via badgeInfo, rendered at :85), LaunchView.swift:347 ('Kaydedildi'). Add a LocalizedStringKey/LocalizedStringResource init.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:141",
+  "kind": "dateFormat",
+  "detail": "DateTile uses Fmt.day/Fmt.monthShort (Fmt.locale = tr_TR, Istanbul calendar) and uppercases with Fmt.locale ('EYL'); must follow the user's locale ('SEP').",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:170",
+  "kind": "numberFormat",
+  "detail": "YBProgressBar/YBRing use Fmt.percent (Formatting.swift:108), which hard-codes a leading % and tr_TR ('%85'): VoiceOver values (Display.swift:170, :198) and the ring label (Display.swift:208) must become '85%' in English. Use FormatStyle .percent with the current locale.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:215",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader(title:trailing:actionTitle:) take String. Call sites: AccountDetailView.swift:258, AddAccountView.swift:60 (ternary of literals), AccountsView.swift:26 (group titles from AccountKind.groupTitle in Models.swift).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:216",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader title/trailing/actionTitle (lines 216, 217, 221) are String; Text(title) and Button(actionTitle) are verbatim. Call sites pass Turkish literals, e.g. SearchView.swift:118 (title: \"Son aramalar\", actionTitle: \"Temizle\"), DebtDetailView.swift:410.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:337",
+  "kind": "stringParam",
+  "detail": "YBRow.title is String (usually user data such as transaction.title, fine), but any literal passed to it would not be localized.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:368",
+  "kind": "stringParam",
+  "detail": "YBValueRow title/value (lines 368-369) are String rendered with Text(title)/Text(value) verbatim.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:426",
+  "kind": "currencySymbol",
+  "detail": "YBAmount.currency defaults to \"TRY\"; any amount shown without an explicit currency is formatted as Turkish lira. Default should come from the user's base currency.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:438",
+  "kind": "stringParam",
+  "detail": "accessibilityLabel(store.amountsHidden ? \"gizli tutar\" : Fmt.money(...)): the ternary's other branch is a String, so the literal is typed String and uses the verbatim StringProtocol overload — not extracted/localized.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:453",
+  "kind": "stringParam",
+  "detail": "KVItem(label: String). Call sites: AccountsView.swift:64, 65; AccountDetailView.swift:206, 209.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:454",
+  "kind": "stringParam",
+  "detail": "KVItem(label: String, value: String): label shown verbatim. Call sites pass literals, e.g. HomeView.swift:121 (\"Varlıklar\"), HomeView.swift:122 (\"Borçlar\"), PaidOffView.swift:30.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:471",
+  "kind": "stringParam",
+  "detail": "BarRow(label: String) shown verbatim; callers currently wrap with String(localized:) (HomeView.swift:202, :204).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:478",
+  "kind": "other",
+  "detail": "BarRow label has a fixed 56 pt width; English 'Expenses' (for 'Gider', HomeView.swift:204) is wider than 'Gider' and will truncate or wrap. Use a flexible/min width or ViewThatFits.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:521",
+  "kind": "stringParam",
+  "detail": "YBStatusLine.init(symbol:text: String) wraps the String in Text(text) — verbatim, not localized. Status texts built by callers (e.g. PlanBudgetSection.swift:279) are Strings.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:569",
+  "kind": "stringParam",
+  "detail": "SimulationNote(text: String). Call sites: AccountDetailView.swift:184, AddAccountView.swift:270.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Display.swift:570",
+  "kind": "stringParam",
+  "detail": "SimulationNote.text is a String with default 'Simülasyondur, tavsiye değildir.' rendered with Text(text) — the default and caller literals (PlanDebtsSection.swift:75, AccountDetailView.swift:184, AddAccountView.swift:270) are never localized/extracted.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Feedback.swift:38",
+  "kind": "stringParam",
+  "detail": "YBBanner(text:actionTitle:) take String. AccountsView.swift:108 builds interpolated literals inside a ternary (→ String, not extracted); L109 actionTitle.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Feedback.swift:41",
+  "kind": "stringParam",
+  "detail": "YBBanner.text / actionTitle (:41-42) are String; Text(text) and Button(actionTitle) are verbatim.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Feedback.swift:67",
+  "kind": "stringParam",
+  "detail": "YBEmptyState(title:message:actionTitle:) take String. Call sites: AccountsView.swift:16–18, AccountDetailView.swift:28–29, 260–261.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Feedback.swift:69",
+  "kind": "stringParam",
+  "detail": "YBEmptyState title/message/actionTitle (:69-71) are String shown verbatim. Call sites pass Turkish literals, e.g. AddMoneyView.swift:29 (title: \"Hedef bulunamadı\", message: \"Bu hedef silinmiş olabilir.\").",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Navigation.swift:16",
+  "kind": "stringParam",
+  "detail": "YBToolbarAddButton has a @_disfavoredOverload init(_ label: some StringProtocol) that uses the String verbatim as the VoiceOver label; PlansView.swift:37 passes primaryLabel (a String of Turkish literals: 'Yeni plan', 'Yeni hedef', 'Borç ekle') — not localized.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/Rows.swift:21",
+  "kind": "stringParam",
+  "detail": "YBSettingsRow.value is String rendered with Text(verbatim: value) (Rows.swift:41); e.g. SettingsView.swift:180 passes appearance.title (Turkish String).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/TransactionRow.swift:25",
+  "kind": "currencySymbol",
+  "detail": "Home currency hard-coded: `transaction.currency != \"TRY\"` and `transaction.approxTRY` show the '≈ <amount>' line (:26, built as \"≈ \" + store.money(...)) only for non-TRY transactions. For US users the home currency is USD; use the profile's base currency.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/TransactionRow.swift:30",
+  "kind": "dateFormat",
+  "detail": "Fmt.time (Formatting.swift:149) forces a 24-hour clock with no AM/PM and tr_TR/Istanbul; US users expect '2:05 PM'. Fmt.dayMonth (:91-92) also uses tr_TR ('26 Eyl').",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/TransactionRow.swift:91",
+  "kind": "concatenation",
+  "detail": "\"Transfer · \" + Fmt.dayMonth(transaction.date) builds the visible subtitle; replace with the localized template ds.transactionRow.transferWithDate ('Transfer · %@').",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/TransactionRow.swift:102",
+  "kind": "concatenation",
+  "detail": "Subtitle joins category + \" · \" + account label (independent labels, separator only). Result is a String shown with Text(subtitleText) verbatim (TransactionRow.swift:19), so the 'Gelir'/'Transfer'/'Nakit' literals inside it (:96, :97, :67) are not extracted; they need String(localized:).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/DesignSystem/TransactionRow.swift:109",
+  "kind": "concatenation",
+  "detail": "VoiceOver label = [title, amount-or-'gizli tutar', subtitle, time].joined(separator: \", \") (:109-111) and applied as a String label (:37). The 'gizli tutar' literal (:108) is a String, not localized. Build with ListFormatter or a localized template.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:69",
+  "kind": "stringParam",
+  "detail": "AmountPrompt.title / message are String (L290–304) and shown via Text(prompt?.title ?? \"\") and Text(prompt.message): verbatim, not localized. Make them LocalizedStringResource.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:98",
+  "kind": "serverText",
+  "detail": "Header title is account.institution; for cash ('Nakit') and investments without a brokerage ('Aracı kurum') it's Turkish text set by the server (api/graph/finance_views_ops.go:602, 609).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:104",
+  "kind": "dateFormat",
+  "detail": "Header time uses Fmt.time (24-hour, tr_TR, Europe/Istanbul). Sample-data only today.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:108",
+  "kind": "concatenation",
+  "detail": ".accessibilityLabel(\"Son güncelleme \" + Fmt.time(time)): String concatenation, not localized → account.header.lastUpdatedA11y.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:124",
+  "kind": "localeLogic",
+  "detail": "Bank header shows the Turkish IBAN mask from acctMaskedIBAN (see AccountsShared.swift:209).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:128",
+  "kind": "concatenation",
+  "detail": ".accessibilityLabel(\"IBAN, son dört hane \" + lastFour): String concatenation → account.header.ibanA11y.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:132",
+  "kind": "localeLogic",
+  "detail": "'Copy IBAN' (sample-data only) copies a fake Turkish IBAN built by acctMockIBAN; not meaningful for US accounts.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:148",
+  "kind": "numberFormat",
+  "detail": "Investment change: sign built by hand + Fmt.percent ('%2,1', Turkish % prefix).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:152",
+  "kind": "concatenation",
+  "detail": "sign + percent + (\" · \" + money) + \" bu ay\" across L152–153 → account.change.withAmount (or accounts.change.thisMonth when the amount is missing).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:163",
+  "kind": "rawValueDisplay",
+  "detail": "Header subtitle shows the raw ISO currency code (account.currency, e.g. 'USD') after the subtype; the currency picker (AddAccountView.swift:317) shows raw codes too. Acceptable, but a localized currency name is an option.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:191",
+  "kind": "concatenation",
+  "detail": "Trend word interpolated into a sentence split across L192–193 → account.valueHistory.summaryRising / summaryFalling.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:192",
+  "kind": "currencySymbol",
+  "detail": "valueSummary formats amounts with Fmt.money(value) (default TRY) and ignores the account's currency, so a USD investment is read out in lira. Also Fmt.monthName (tr_TR).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:239",
+  "kind": "stringParam",
+  "detail": "actionButton(_ title: String, …) → Label(title, …) with a String isn't localized. Call sites L223–233.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountDetailView.swift:312",
+  "kind": "numberFormat",
+  "detail": "Balance/value alert is pre-filled with acctAmountFieldText (Turkish format) and parsed with acctParseAmount (L319); both must switch locale together (see AccountsShared.swift:174).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:19",
+  "kind": "other",
+  "detail": "AcctDemoValueHistory: hard-coded TRY values tied to the Turkish sample investment account (MockData.ID.yatirim). The investment value chart exists only in sample-data mode; a US sample data set needs its own values.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:48",
+  "kind": "currencySymbol",
+  "detail": "AcctTrendChart.currency defaults to \"TRY\" (also acctAxisMoney at L131). The net worth chart (AccountsView.swift:61) passes no currency, so the last-point label and the axis show ₺. Default to the user's home currency from the country profile.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:88",
+  "kind": "dateFormat",
+  "detail": "X-axis month labels use Fmt.monthShort: fixed tr_TR locale and the AppClock calendar (Europe/Istanbul, firstWeekday 2) → 'Eyl'. Must follow the user's locale and time zone ('Sep').",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:108",
+  "kind": "stringParam",
+  "detail": ".accessibilityLabel(store.amountsHidden ? \"Grafik, tutarlar gizli.\" : summary): the ternary with a String makes the literal a String, so it's neither extracted nor localized. AcctTrendChart.summary is also a plain String shown verbatim.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:140",
+  "kind": "numberFormat",
+  "detail": "acctAxisMoney hand-builds compact axis labels: Turkish scale words (' bin', ' mn'), Turkish decimal comma ('7,5 bin ₺') via Fmt.number. Replace with a locale-aware compact currency format (e.g. $15K, $1.2M); then accounts.chart.axisThousands/axisMillions can be dropped.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:141",
+  "kind": "concatenation",
+  "detail": "Axis label assembled as sign + number + ' bin' + NBSP + symbol (L140–142). The sign ends up after the $ in a template (US wants −$15K).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:142",
+  "kind": "currencySymbol",
+  "detail": "Currency symbol always placed after the number with NBSP ('500 ₺'); US places it before ('$500').",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:148",
+  "kind": "numberFormat",
+  "detail": "acctParseAmount is Turkish-first: any comma is the decimal separator and dots are dropped, so US input '1,250' parses as 1.25 and '1,250.50' as 1.25. A dot followed by exactly 3 digits is read as thousands ('12.500' → 12500). Critical for US: parse with the user's locale (AmountParser in ios/Shared/Model/Rules.swift already accepts '1,250.50'). Used by every amount field in the account forms and the balance/value alert.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:150",
+  "kind": "currencySymbol",
+  "detail": "acctParseAmount strips a fixed token list (₺, $, €, £, TL, TRY); codes like 'USD' or symbols like 'US$' aren't stripped, so pasted US amounts can fail to parse.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:174",
+  "kind": "numberFormat",
+  "detail": "acctAmountFieldText pre-fills edit fields with Fmt.number (tr_TR, '17.080,00'), which acctParseAmount reads back Turkish-first. If Fmt switches to en_US ('17,080.00') without changing acctParseAmount, saving an unchanged form turns 17,080.00 into 17.08. Change both together. Call sites: AccountDetailView.swift:312, AddAccountView.swift:496, 498, 508.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:182",
+  "kind": "turkishSuffix",
+  "detail": "acctPossessiveSuffix computes Turkish possessive suffixes (’i, ’si, ’ü …) glued to numbers.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:195",
+  "kind": "turkishSuffix",
+  "detail": "acctDayOfMonthText returns \"Ayın \" + day + suffix ('Ayın 12’si') as a String, shown verbatim in the day pickers (AddAccountView.swift:327, 330). Replace with one catalog string (addAccount.form.dayOfMonth; tr could be 'Ayın %lld. günü') or a locale-aware ordinal formatter.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:202",
+  "kind": "localeLogic",
+  "detail": "acctBankType labels any account whose currency isn't \"TRY\" as 'Döviz' (foreign currency). For a US user every USD account would read 'Foreign currency'. Compare against the user's home currency (country profile).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:203",
+  "kind": "localeLogic",
+  "detail": "Savings is inferred by searching the user's account name for the Turkish word 'birikim', lowercased with Turkish casing rules (Fmt.locale, İ/ı). US names like 'Savings' won't match; needs a real subtype field or per-locale keywords.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:209",
+  "kind": "localeLogic",
+  "detail": "acctMaskedIBAN hard-codes a Turkish IBAN mask ('TR•• •••• •••• 5530'), shown in the bank account detail header (AccountDetailView.swift:124). US bank accounts don't use IBANs (routing + account number); show '•••• 5530' / 'Account ending in 5530' per country profile. Related: account.header.ibanA11y, account.header.copyIban, account.toast.ibanCopied.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:215",
+  "kind": "localeLogic",
+  "detail": "acctMockIBAN: hard-coded Turkish institution list (bank-code table) + TR IBAN checksum, matched with Turkish lowercasing (L217). Sample-data only. Institution data must come from the country profile (spec/countries); a US sample should hide 'Copy IBAN' or use a masked account number.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:236",
+  "kind": "stringParam",
+  "detail": "acctEditTitle(_:) returns String and feeds .navigationTitle(String) (AddAccountView.swift:542), so the titles aren't localized. Return LocalizedStringResource. Also reached from Plans › DebtDetailView via AcctEditAccountSheet.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsShared.swift:246",
+  "kind": "stringParam",
+  "detail": "acctUpdatedToast(_:) returns String for router.showToast (AddAccountView.swift:575).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:58",
+  "kind": "currencySymbol",
+  "detail": "Net worth amounts use YBAmount / store.money with the default currency \"TRY\" (Display.swift:426, AppStore.swift:297): AccountsView.swift:58, 64, 65, 76, 152. Default must be the user's home currency.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:76",
+  "kind": "concatenation",
+  "detail": "store.money(change, sign: .always) + \" bu ay\" → use accounts.change.thisMonth as a format string.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:96",
+  "kind": "concatenation",
+  "detail": "\"Net değer \" + Fmt.money(store.netWorth) (VoiceOver chart summary) → accounts.chart.summaryNoHistory.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:98",
+  "kind": "concatenation",
+  "detail": "Trend word ('yükseliyor'/'düşüyor') interpolated into a sentence split across two literals (L99–100). Split into two full sentences: accounts.chart.summaryRising / summaryFalling.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:99",
+  "kind": "dateFormat",
+  "detail": "Chart summary uses Fmt.monthName (tr_TR, Europe/Istanbul) and Fmt.money with default TRY (L96, 99, 100).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:152",
+  "kind": "concatenation",
+  "detail": "store.money(group.total) + \" borç\" → accounts.group.owedTotal.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:241",
+  "kind": "stringParam",
+  "detail": "Text(account.note ?? \"Elle güncelleniyor\"): nil-coalescing with a String makes the literal a String (not extracted, shown verbatim). Same at AccountDetailView.swift:164–165 inside string concatenation.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:244",
+  "kind": "concatenation",
+  "detail": "(note ?? institution) + \" · değer \" + Fmt.time(...) → accounts.row.investmentValuedAt. Fmt.time is 24-hour tr_TR in Europe/Istanbul ('09:41'); US wants '9:41 AM' in the user's time zone. Sample-data only today.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:246",
+  "kind": "concatenation",
+  "detail": "dueLine(prefix:label: String): label is a plain String shown via Text(label) (L271) and glued to a date (label + \" \" + Fmt.dayMonth, L274). In the badge variants the phrase is split across views ([institution] [date badge] label, L262–272). Use full format strings (accounts.row.cardDueDate / loanPaymentDate) and let word order come from the string.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:250",
+  "kind": "serverText",
+  "detail": "Rows and headers show account.note / account.institution written by the server in Turkish: cash institution 'Nakit' and note 'Elle güncelleniyor', investment default institution 'Aracı kurum', person institution 'Kişisel' and note 'Faizsiz · <note>' / 'Faizsiz · tarih yok' (api/graph/finance_views_ops.go:602–686). Seen at AccountsView.swift:233, 241, 244, 250 and AccountDetailView.swift:98, 164–165. The server should store raw data (or localize per user) and let the client compose the display text.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:264",
+  "kind": "dateFormat",
+  "detail": "Due badges and dates use Fmt.dayMonth (tr_TR, '26 Eyl'): L264, 270, 274. US: 'Sep 26'.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AccountsView.swift:282",
+  "kind": "numberFormat",
+  "detail": "changeText builds the sign by hand and uses Fmt.percent ('%2,1': Turkish % prefix and decimal comma), then + \" bu ay\" (L283). US: '+2.1%'. Use a signed percent format style.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:32",
+  "kind": "stringParam",
+  "detail": ".navigationTitle(kind.map { Self.option(for: $0).title } ?? \"Hesap ekle\") resolves to the String overload: neither the type titles nor 'Hesap ekle' are localized.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:148",
+  "kind": "stringParam",
+  "detail": "TypeOption.title / subtitle are String (L140–146) → YBRow(title: String) and Text(option.subtitle) show them verbatim. Make them LocalizedStringResource.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:251",
+  "kind": "numberFormat",
+  "detail": "Placeholders hard-code Turkish number format: '40.000,00' (L251), '2.130,00' (L277), '0,00' (L296), '4,25' (L301). Generate with a locale-aware formatter or use the catalog entries addAccount.form.*Placeholder.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:252",
+  "kind": "currencySymbol",
+  "detail": "Trailing currency symbol hard-coded to ₺ for the credit limit (L252) and loan payment (L278) fields.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:297",
+  "kind": "currencySymbol",
+  "detail": "amountField shows ₺ for every liability (credit card balance, loan, money owed to a person) regardless of the chosen currency; liabilities have no currency picker. Blocking for US users.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:301",
+  "kind": "localeLogic",
+  "detail": "Card/loan rate is a MONTHLY interest rate (Turkey). US: will become APR (annual) once annual rates ship. Label 'Aylık faiz (%)', placeholder '4,25', validation range 0–20 (L413), AccountForm.monthlyInterestPercent (L458, 464) and the server's payoff math all change then.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:308",
+  "kind": "localeLogic",
+  "detail": "Minimum payment is a flat percent with placeholder '20' and validation 1–100 (L402–403). Turkish regulation; US card minimums are usually about 1% of the balance plus interest and fees, or a fixed floor ($25–$40). The field model and default must come from the country profile.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:316",
+  "kind": "currencySymbol",
+  "detail": "Currency picker hard-codes [\"TRY\", \"USD\", \"EUR\"] with TRY first. Options and order should come from the country profile (USD first in the US).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:327",
+  "kind": "turkishSuffix",
+  "detail": "dayPicker shows acctDayOfMonthText ('Ayın 12’si') as the YBFieldBox value and each Picker row (L330); see AccountsShared.swift:195.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:413",
+  "kind": "localeLogic",
+  "detail": "Rate validation hard-codes 0–20 (monthly) and the error text embeds those numbers; APR needs a different range and text.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:479",
+  "kind": "currencySymbol",
+  "detail": "AcctFormFields.currency defaults to \"TRY\" for new accounts; should default to the user's home currency.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:485",
+  "kind": "localeLogic",
+  "detail": "New cards are pre-filled with minimumPercent = \"20\" (Turkish default; server calc.DefaultMinimumPaymentPercent = \"20\", api/internal/calc/debt.go:366). Must come from the country profile.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:503",
+  "kind": "numberFormat",
+  "detail": "AcctFormFields pre-fills rate and minimum % with Fmt.number (tr_TR, '4,25', L503, 505) and amounts via acctAmountFieldText (L496, 498, 508); must stay in sync with acctParseAmount (see AccountsShared.swift:174).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:511",
+  "kind": "serverText",
+  "detail": "Person notes come from the server as 'Faizsiz · <note>' or 'Faizsiz · tarih yok' (api/graph/finance_views_ops.go:683–686); the form strips these Turkish fragments by exact match (L511–512). If the server text changes or gets localized, the edit form will show 'Faizsiz · …' in the Note field. Better: store the raw note and compose 'Interest-free · …' on the client.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Features/Accounts/AddAccountView.swift:511",
+  "kind": "localeLogic",
+  "detail": "The app parses the stored server note back by matching Turkish text (\"Faizsiz · \" prefix and \"tarih yok\", :511-512). Localizing api.account.personNote/personNoDate breaks this; store structured fields instead.",
+  "area": "api"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:79",
+  "kind": "stringParam",
+  "detail": "Assistant views take UI text as plain String: AsstInnerRow.title (79), AsstBullet.text (119, shown with Text(item.text)), AsstCollapsedLine.title (583), AsstFigures labels (810-811), AsstFile.detail (AssistantModel.swift:40); also KVItem(label:) (DesignSystem/Display.swift:453), YBBanner(text:actionTitle:) (DesignSystem/Feedback.swift:38) and Router.showToast(_:) (Navigation/Router.swift:101). Callers here pass String(localized:) or user data today; literals passed directly would not be localized.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:157",
+  "kind": "concatenation",
+  "detail": "Budget alert bullet assembled from pieces: a non-localized interpolation 'category percent' (157), wrapped as '%@ doldu' (164) or joined with the over sentence using ', ' (165). Replace with the templates assistant.insight.budgetWarning / budgetOver / budgetWarningAndOver.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:174",
+  "kind": "turkishSuffix",
+  "detail": "day = Fmt.dayMonth(date) + '’' + locativeSuffix, inserted as %2$@ of assistant.insight.upcomingPayment (also a concatenation). English passes the plain date.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:182",
+  "kind": "numberFormat",
+  "detail": "Percent placeholders in this area come from Fmt.percent, which puts '%' before the number ('%82', Shared/Model/Formatting.swift:108); English needs '82%'. Call sites: AssistantCardViews.swift:157, 182, 277; AssistantModel.swift:712, 763, 779-783.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:201",
+  "kind": "dateFormat",
+  "detail": "Month-to-date range built as '1–' + Fmt.dayMonth(today) ('1–26 Eyl') on the month overview card; US order is 'Sep 1–26'. Use a date-interval format style.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:237",
+  "kind": "dateFormat",
+  "detail": "Same '1–' + Fmt.dayMonth(today) range on the spending summary card.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:277",
+  "kind": "turkishSuffix",
+  "detail": "'Giderin %39’u': the percent is followed by '’' + possessiveSuffix inside the localized literal (assistant.card.spendingSummary.categoryShare). English template has only the percent.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:370",
+  "kind": "turkishSuffix",
+  "detail": "Selected count is AsstTurkish.possessive(confirm.selected.count) inside assistant.confirm.selectedCount.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:440",
+  "kind": "stringParam",
+  "detail": "YBBadge(text: 'AI'): YBBadge.text is a plain String (DesignSystem/Display.swift:32) and this literal is not wrapped in String(localized:), so it is never extracted or translated.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:501",
+  "kind": "concatenation",
+  "detail": "dayWord + ' ' + Fmt.time(date) ('bugün 14:32'); use template assistant.item.dayTime ('today at 2:32 PM'). Fmt.time is 24-hour with the tr_TR locale (Shared/Model/Formatting.swift:149).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:704",
+  "kind": "concatenation",
+  "detail": "'≈ ' + money for the simulated and the struck-through total interest (lines 704-705); the approximation sign and its spacing are hard-coded.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:758",
+  "kind": "other",
+  "detail": "Chart series values 'current' / 'proposed' (lines 758, 764) are plain English identifiers; if Audio Graphs expose series names, VoiceOver users hear them untranslated. Consider localized series names ('Current plan' / 'New plan').",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:874",
+  "kind": "concatenation",
+  "detail": "Text(verbatim: spent + ' / ' + limit) on the budget suggestion card; not localizable (English might prefer '$420 of $500').",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:902",
+  "kind": "localeLogic",
+  "detail": "Category title lowercased with Fmt.locale (tr_TR) for mid-sentence use in assistant.suggestion.questionOver. Languages that capitalize nouns (German) or keep label case need their own form; tr_TR lowercasing also mangles 'I' in non-Turkish names.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:52",
+  "kind": "stringParam",
+  "detail": "AsstChip.title is a plain String rendered by YBAIChip(title: String) (DesignSystem/Controls.swift:207) with Text(verbatim). All chip titles are String(localized:) today; keep it that way. Titles of .send, .updateBalance and .keepBalance chips are also echoed as the user's message bubble (AssistantModel.swift:268, 276, 279).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:145",
+  "kind": "stringParam",
+  "detail": "installmentText returns the plain literal 'Taksit c/t' (not localized); shown via YBBadge(text:) (AssistantCardViews.swift:485) and VoiceOver (AssistantCardViews.swift:514).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:268",
+  "kind": "localeLogic",
+  "detail": "Chips with the default action .send(nil) send their localized title as the user's message, which AsstParser then parses: 'Bu ay nereye harcadım?' (897, 904), 'Bütçem nasıl?' (797, 905), 'Borçlarım ne durumda?' (797), 'Portföy dağılımım' / 'Birikim hedeflerim' (795), 'Borçlarıma … fazla ayırsam?' (698, 898, 906); amount chips send 'Borçlarıma ayda … fazla ayırsam?' (512). Once translated, the Turkish parser will not recognize them; chips need a structured intent (or an English parser / the server chat).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:274",
+  "kind": "other",
+  "detail": "Demo attachment detail '3 sayfa · 412 KB' is a fixed localized string; could be built from assistant.attachment.pageCount plus a byte-count formatter.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:506",
+  "kind": "localeLogic",
+  "detail": "Fixed extra-payment amounts 500 / 1,000 / 2,000 (and 1,000 in the chips at 698, 898, 906) are sized for Turkish lira; in USD they are very different scenarios. Consider per-currency amounts.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:589",
+  "kind": "other",
+  "detail": "assistant.reply.statementHelp quotes UI labels (“+” > Dosya seç); keep in sync with assistant.attach.chooseFile.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:675",
+  "kind": "turkishSuffix",
+  "detail": "monthName = Fmt.monthName(month) + '’' + locativeSuffix ('Eylül’de'), used as %1$@ in assistant.reply.monthSpending (line 678) and assistant.reply.monthSpendingEmpty (line 680). English passes the plain month name.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:695",
+  "kind": "concatenation",
+  "detail": "Debts answer assembled from separately localized lines (690, 692, 694) with '- ' bullet prefixes, joined with newlines. Word order cannot cross lines.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:714",
+  "kind": "concatenation",
+  "detail": "Budget answer assembled from lines 705, 709 and 712 with '- ' bullet prefixes, joined with newlines.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:739",
+  "kind": "localeLogic",
+  "detail": "Goal matching lowercases goal names with Fmt.locale (tr_TR), folds Turkish letters and compares 5-letter prefixes with the folded message.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:765",
+  "kind": "concatenation",
+  "detail": "Goals answer assembled from lines 760 and 763 with '- ' bullet prefixes, joined with newlines.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:788",
+  "kind": "concatenation",
+  "detail": "Portfolio answer assembled from lines 776, 780 and 785/786 with '- ' bullet prefixes, joined with newlines.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:816",
+  "kind": "other",
+  "detail": "Mock merchant 'Mahalle Market' and the item count are hard-coded inside the localized demo reply and must match the demo transaction title (line 814, MockData.ID.mahalleMarketToday). Make the merchant a placeholder fed from the item title so per-country mock data stays consistent.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:839",
+  "kind": "stringParam",
+  "detail": "Fallback card name 'Kart' is a plain String literal (not localized) inserted into assistant.reply.statementRead.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:842",
+  "kind": "turkishSuffix",
+  "detail": "Known count is AsstTurkish.possessive(known) inside assistant.reply.statementKnown.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:854",
+  "kind": "other",
+  "detail": "reviewNote refers to the demo statement row 'Nakit avans' (line 834, mock data); keep wording in sync with the per-country mock item.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:856",
+  "kind": "concatenation",
+  "detail": "Statement reply assembled from lines 841, 842, 843 and 847/849 with '- ' bullet prefixes, joined with newlines (sample-data mode only).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:923",
+  "kind": "localeLogic",
+  "detail": "Account guess for a typed expense: amount <= 500 → cash. Threshold sized for Turkish lira.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:36",
+  "kind": "localeLogic",
+  "detail": "Hard-coded tr_TR locale for lowercasing input (normalize, line 371) and uppercasing the first letter of generated titles (line 344): Turkish İ/ı casing rules.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:38",
+  "kind": "localeLogic",
+  "detail": "AsstParser.intent is a Turkish-only, rule-based parser (folded Turkish keywords). Every typed message goes through it (AssistantModel.swift:258). English input mostly falls to the 'I didn't quite get that' reply or is misread as an expense (any number becomes an amount, the neighboring words the title).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:109",
+  "kind": "numberFormat",
+  "detail": "Amount regex accepts digits grouped with '.' or ',' plus the Turkish 'bin' (thousand) multiplier; it also catches any number in an English sentence.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:127",
+  "kind": "currencySymbol",
+  "detail": "Currency detection knows only TL/lira/TRY words and the ₺ sign (line 128). '$', 'USD', 'dollar(s)' are not recognized, so preferringCurrency (line 104) cannot prefer dollar amounts.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:134",
+  "kind": "numberFormat",
+  "detail": "decimal(from:) treats a single separator followed by exactly three digits as grouping ('1.500' and '1,500' → 1500) and otherwise as a decimal mark ('12,5' → 12.5); mixed separators use the last one as decimal. Heuristic tuned for Turkish input.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:188",
+  "kind": "localeLogic",
+  "detail": "Fallback titles String(localized: 'Gelir'/'Harcama') become the saved transaction title, i.e. persisted data frozen in the UI language at creation time.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:197",
+  "kind": "localeLogic",
+  "detail": "Relative dates come from Turkish words: 'dün' = -1 day, 'önceki/evvelsi/evvelki gün' = -2 days.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:221",
+  "kind": "localeLogic",
+  "detail": "Keyword table titles ('Kahve', 'Market', 'Migros', 'Elektrik faturası' ...) are shown on the confirmation card and saved as the transaction title. Turkish, not localized, tied to Turkish keywords; brands are Turkey-specific.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:294",
+  "kind": "localeLogic",
+  "detail": "exactWords titles ('Su faturası', 'Çay', 'Şok', 'BİM') are shown and saved as transaction titles; matching uses unfolded Turkish letters.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:339",
+  "kind": "localeLogic",
+  "detail": "phraseTitle builds a title from up to three of the user's own words (Turkish stopwords removed, dative stripped, first letter uppercased with tr_TR).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:348",
+  "kind": "turkishSuffix",
+  "detail": "removeDative strips Turkish dative endings (-e/-a/-ye/-ya) and reverses consonant mutation (b→p, c→ç, ğ→k) on the user's words to build a transaction title (phraseTitle, line 339). Input-side Turkish morphology.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantParser.swift:378",
+  "kind": "localeLogic",
+  "detail": "fold() maps Turkish letters to ASCII for matching (ç→c, ğ→g, ı/î→i, ö→o, ş→s, ü/û→u, â→a); also used for goal-name matching (AssistantModel.swift:739).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantSupport.swift:104",
+  "kind": "concatenation",
+  "detail": "AsstText.sentences joins VoiceOver parts with '. ' and AsstText.plain (line 91) joins bullet items with ', '; used for chat VoiceOver labels and announcements (AssistantModel.swift:990). Latin punctuation is hard-coded.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantSupport.swift:149",
+  "kind": "turkishSuffix",
+  "detail": "AsstTurkish.possessive(n) formats a number with the tr_TR locale and glues the Turkish possessive suffix ('2’si', '11’i'). Used for %2$@ in assistant.confirm.selectedCount (AssistantCardViews.swift:370) and assistant.reply.statementKnown (AssistantModel.swift:842). English templates drop the suffix: pass the plain count (Int, %lld).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantSupport.swift:153",
+  "kind": "turkishSuffix",
+  "detail": "AsstTurkish.possessiveSuffix(n): vowel-harmony tables (lines 156-162) choosing the suffix after a number. Used at AssistantCardViews.swift:277 (assistant.card.spendingSummary.categoryShare).",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantSupport.swift:166",
+  "kind": "turkishSuffix",
+  "detail": "AsstTurkish.locativeSuffix(month:): per-month '-da/-de/-ta' table (line 168) glued after month names and dates ('Eylül’de', '12 Eki’de'). Used at AssistantCardViews.swift:174 and AssistantModel.swift:675.",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantSupport.swift:209",
+  "kind": "numberFormat",
+  "detail": "PDF size formatted with .byteCount(...).locale(Fmt.locale) (tr_TR, decimal comma: '1,2 MB').",
+  "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeShared.swift:18",
+  "kind": "other",
+  "detail": "Example “85 lira kahve” must be a phrase the US assistant parser understands (English uses “coffee $5”); 'top-right' should mirror for right-to-left languages.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeShared.swift:20",
+  "kind": "other",
+  "detail": "Help explains receipt/statement scanning, but document reading only works with sample data today (ios/Yabidi/App/Capabilities.swift).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeShared.swift:24",
+  "kind": "other",
+  "detail": "Turkish says accounts and transactions can be exported, but the CSV export contains transactions only (with account names); the English was adjusted to match.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeShared.swift:29",
+  "kind": "other",
+  "detail": "Terms and privacy summaries (:28-:44) are legal copy; US versions need legal review, not just translation.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:43",
+  "kind": "dateFormat",
+  "detail": "Navigation subtitle = Fmt.dayMonth + \", \" + Fmt.weekday with tr_TR locale and Europe/Istanbul calendar (\"26 Eyl, Cumartesi\"). Use one Date.FormatStyle in the user's locale (US: \"Saturday, Sep 26\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:43",
+  "kind": "concatenation",
+  "detail": "Date subtitle glued from two formatted pieces with \", \"; word order and punctuation differ by locale.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:114",
+  "kind": "currencySymbol",
+  "detail": "store.money(...) defaults to currency \"TRY\" (Shared/Model/AppStore.swift:297) and Fmt uses tr_TR, so every Summary amount (lines 114, 121-122, 147, 199, 203, 205, 273-274, 295, 324, 388) renders like \"1.250,50 ₺\" unless the base currency/locale is passed. Same in ReportView and SettingsView (store.money calls).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:121",
+  "kind": "stringParam",
+  "detail": "KVItem(label:) takes a plain String (ios/Yabidi/DesignSystem/Display.swift:453); the literals \"Varlıklar\" (:121) and \"Borçlar\" (:122) are neither extracted nor localized. ReportView passes String(localized:) correctly (ReportView.swift:53-60).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:144",
+  "kind": "numberFormat",
+  "detail": "Percentages via Fmt.percent put % before the number (\"%82\", Turkish); also HomeView.swift:156, :223, :389. US needs \"82%\"; use FormatStyle.Percent with the user's locale.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:146",
+  "kind": "turkishSuffix",
+  "detail": "Near-limit title glues HomeSuffix.percentPossessive (\"’si\") after the percent (token %3$@). English drops it; remove the token from the key and put the Turkish possessive inside the Turkish translation.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:157",
+  "kind": "turkishSuffix",
+  "detail": "Over-budget subtitle uses HomeSuffix.conjunction (\"de/da\" = also, token %3$@) and percentLocative (\"’de\", token %5$@). English template skips %3$@ while using %4$@, which is unsafe with positional arguments; pass only base, category name and percent and let each language handle grammar.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:195",
+  "kind": "dateFormat",
+  "detail": "Month names via Fmt.monthName (tr_TR): :195, :239, :384-385.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:290",
+  "kind": "serverText",
+  "detail": "Upcoming payment title (payment.title) is built by the server in Turkish (e.g. api/internal/calc/balance.go:307: debt.Name + \" ödemesi\") and shown verbatim.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:377",
+  "kind": "other",
+  "detail": "The insight card is hard-wired to the Market (groceries) category (store.categorySpend(.market) at :25) and its copy names groceries literally; if categories change per country, card and copy must change together.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:386",
+  "kind": "turkishSuffix",
+  "detail": "Insight body glues HomeSuffix.locative (Eylül’de) and ablative (Ağustos’tan) onto month names (:386-387, used in :391, :394, :396; tokens %2$@/%5$@).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:424",
+  "kind": "concatenation",
+  "detail": "fraction() = Fmt.number(spent) + \" / \" + Fmt.money(limit) → \"1.720 / 1.500 ₺\". Only the limit carries a symbol, which works only because ₺ trails. US needs \"$1,720 / $1,500\" (or \"$1,720 of $1,500\"): make it a localized \"%1$@ / %2$@\" template with both amounts formatted.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:424",
+  "kind": "numberFormat",
+  "detail": "Spent amount uses Fmt.number with tr_TR grouping (\"1.720\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/HomeView.swift:433",
+  "kind": "localeLogic",
+  "detail": "HomeSuffix implements Turkish vowel harmony, lowercasing with Fmt.locale (tr_TR). Must become Turkish-only logic (or disappear in favor of full Turkish sentences).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/NotificationsView.swift:66",
+  "kind": "serverText",
+  "detail": "notification.title (:66) and notification.body (:69) are server text built in Turkish (api/internal/reminder/text.go), shown verbatim and read in the VoiceOver labels (:86-87).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/NotificationsView.swift:86",
+  "kind": "other",
+  "detail": "Read-row VoiceOver label is the format-only key \"%@, %@, %@\", which Xcode will extract into the catalog; use Text(verbatim:) or a ListFormatter.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/NotificationsView.swift:93",
+  "kind": "dateFormat",
+  "detail": "Row time: Fmt.time (24-hour \"10:12\"), Fmt.weekdayShort (\"Çar\", :94), Fmt.dayMonth (\"21 Eyl\", :95), all tr_TR. US: \"10:12 AM\", \"Wed\", \"Sep 21\".",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/NotificationsView.swift:134",
+  "kind": "dateFormat",
+  "detail": "'This week' grouping uses AppClock.calendar (tr_TR, firstWeekday = 2/Monday, Europe/Istanbul); US weeks start on Sunday.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:22",
+  "kind": "other",
+  "detail": "Premium claims aren't backed yet: document reading only works with sample data (ios/Yabidi/App/Capabilities.swift: documentReading = demo only); iCloud backup has no implementation (SettingsView only stores an @AppStorage flag); nothing in simulations/reports is gated to Premium; purchase and restore are mocked (:238-260). Turkish :22 also says 'every currency' though only 4 exist; English says 'multiple currencies'. Don't ship this paywall copy until these are real.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:82",
+  "kind": "other",
+  "detail": "The assistant promises unlimited messages with Premium (ios/Yabidi/Features/Assistant/AssistantView.swift:106), but the paywall doesn't list it. Consider adding it as a benefit, since it's the one Premium perk that's already enforced (AppStore.aiMessagesLimit).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:126",
+  "kind": "numberFormat",
+  "detail": "Discount badge uses Fmt.percent (\"%33\") and is computed from the hard-coded prices.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:148",
+  "kind": "other",
+  "detail": "Trial length \"7\" is hard-coded in copy (:148, :290, implied in :159). Read it from the StoreKit introductory offer and hide trial copy for users who aren't eligible.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:159",
+  "kind": "other",
+  "detail": "US auto-renewal disclosure: the fine print gives the price and 'cancel anytime' but doesn't say the plan renews automatically until canceled. App Store guideline 3.1.2 and state auto-renewal laws expect this near the purchase button; consider adding 'Renews automatically until you cancel.' (English and Turkish).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/PaywallView.swift:269",
+  "kind": "currencySymbol",
+  "detail": "Hard-coded prices 799.99 / 99.99 (:269-270) are formatted with Fmt.money's default \"TRY\" (:113, :159, :161, :298, :299) → \"799,99 ₺\". Prices must come from StoreKit (Product.displayPrice / priceFormatStyle) for the user's storefront.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:61",
+  "kind": "other",
+  "detail": "A missing savings rate shows \"—\", which VoiceOver reads as a dash; give it an accessibility value such as \"Not available\".",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:92",
+  "kind": "rawValueDisplay",
+  "detail": "position(by: .value(\"Tür\", \"income\"/\"expense\")) (:92, :96) plots raw identifiers that Audio Graphs / VoiceOver chart navigation can read; use localized labels (common.income / common.expense) as the values.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:181",
+  "kind": "concatenation",
+  "detail": "Donut VoiceOver summary joins \"name amount\" pairs with \", \" and wraps them in the format-only key \"%@ %@: %@.\" (:182). Use ListFormatter and a localized template; English reads better as \"September spending, $4,210 total: Groceries $1,200, …\".",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:199",
+  "kind": "numberFormat",
+  "detail": "Category share (:199) and savings rate (:61) via Fmt.percent (\"%82\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:228",
+  "kind": "rawValueDisplay",
+  "detail": "series: .value(\"Seri\", series.id) (:228, :231) plots server series ids (\"main\"…) that Audio Graphs can read; use the localized series.name.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:277",
+  "kind": "concatenation",
+  "detail": "Trend VoiceOver summary uses the same pattern: \"\\(series.name) \\(amount)\" pairs joined with \", \" inside the format-only key \"%@: %@.\" (:280).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:487",
+  "kind": "dateFormat",
+  "detail": "Bar labels and spoken labels via Fmt.weekdayShort/monthShort/weekday/monthName (tr_TR): :487-488, :503, :511, :522; the year comes from AppClock.calendar (:483).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:554",
+  "kind": "currencySymbol",
+  "detail": "Y-axis labels hard-code \"₺\" and Turkish abbreviations \"mn\"/\"bin\" (:554, :558), and :560 uses Fmt.money's default TRY. Use compact notation (.notation(.compactName)) with the base currency (US: \"$25K\", \"$1.5M\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/ReportView.swift:554",
+  "kind": "numberFormat",
+  "detail": "Axis numbers use Fmt.number with tr_TR decimal comma (\"1,5 mn\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:69",
+  "kind": "localeLogic",
+  "detail": "Profile initial is uppercased with Fmt.locale (tr_TR): \"i\" becomes \"İ\" for names like Isabel. Use the user's locale.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:81",
+  "kind": "concatenation",
+  "detail": "Demo profile name = userName + \" \" + profileSurname (mock data); use PersonNameComponents formatting, since name order varies by locale.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:163",
+  "kind": "currencySymbol",
+  "detail": "Primary currency picker is a hard-coded list of 4 currencies with Turkish names and symbols (:163-166). The list should come from the country profile / Locale (Locale.Currency, Locale.localizedString(forCurrencyCode:)) and symbols from the formatter.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:169",
+  "kind": "rawValueDisplay",
+  "detail": "The row value shows the raw ISO code from profile.baseCurrency (\"TRY\"); consider the localized currency name.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:176",
+  "kind": "stringParam",
+  "detail": "AppearancePreference.title returns plain Turkish Strings (\"Sistem\", \"Açık\", \"Koyu\" at ios/Yabidi/App/RootView.swift:12) and is shown with Text(verbatim:) (:176) and as YBSettingsRow value: (:180), so it's never localized.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:199",
+  "kind": "localeLogic",
+  "detail": "Language row falls back to code \"tr\" and name \"Türkçe\" (:201); fall back to the development language instead.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:215",
+  "kind": "numberFormat",
+  "detail": "Budget alert threshold via Fmt.percent(80) → \"%80\" (Turkish % placement).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:218",
+  "kind": "dateFormat",
+  "detail": "\"Pazar 19.00\" hard-codes the weekday and Turkish time style. The server sends the weekly summary on Sunday at 19:00 in the profile time zone (api/internal/reminder/rules.go:38); build the subtitle with a date formatter (US: \"Sundays at 7:00 PM\").",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:281",
+  "kind": "other",
+  "detail": "iCloud backup isn't implemented (only @AppStorage yb.home.iCloudBackup), so 'Your data is backed up to iCloud' is a claim the product can't back up yet.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:322",
+  "kind": "stringParam",
+  "detail": "Export file name: the SharePreview title is extracted, but .suggestedFileName(\"yabidi-hareketler.csv\") (:534) takes a plain String; localize both from one value.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:344",
+  "kind": "stringParam",
+  "detail": "The CSV header row is a [String] of Turkish literals, not extracted. Decide whether CSV headers are localized (wrap in String(localized:)) or kept fixed for import compatibility.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:358",
+  "kind": "dateFormat",
+  "detail": "CSV Time column uses Fmt.time (24-hour, tr_TR, Europe/Istanbul). The Date column is ISO 8601 (fine) and amounts use en_US_POSIX (fine).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:366",
+  "kind": "stringParam",
+  "detail": "\"Elle\" is a plain String literal in the CSV row (not extracted); other Source values come from tx.source.badgeTitle.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Home/SettingsView.swift:507",
+  "kind": "other",
+  "detail": "Embedded UI paths must match the translated labels: \"Planlar > Bütçe’den\" (:507); in HomeShared.swift \"Profil > Veri\" (:24, :35), \"Profil > Veri > Verilerimi dışa aktar\" (:44), \"Özet’teki\" (:22), \"Asistan sekmesinde\" (:20).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:37",
+  "kind": "other",
+  "detail": "Intro carousel has a fixed height (380 pt) and page dots sit at a fixed y offset (:44, 494 pt); longer translations (German, larger Dynamic Type) can clip the slide title/body. Consider measuring content or allowing scrolling.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:175",
+  "kind": "other",
+  "detail": "Text(\"G\") (Google mark stand-in) is a LocalizedStringKey: it gets extracted into the catalog and VoiceOver reads 'G' before 'Continue with Google'. Use Text(verbatim: \"G\") plus .accessibilityHidden(true) (or the official Google logo asset).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:204",
+  "kind": "other",
+  "detail": "Legal line bolds 'Koşullar' and 'Gizlilik' but they are not links (the .tint(.ybPrimary) suggests links were intended). For the US launch, use Markdown links in the localized string, e.g. [Terms](https://…) and [Privacy Policy](https://…), with per-locale URLs if needed.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:295",
+  "kind": "stringParam",
+  "detail": "IntroSlide.title/body (:295-296) are String; IntroSlideView shows Text(slide.title)/Text(slide.body) verbatim (:317-318). The three launch slides (:300-302) are never localized today — make the fields LocalizedStringResource.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:342",
+  "kind": "currencySymbol",
+  "detail": "Illustration amount Fmt.money(-85) is hard-coded 85 in the default currency (TRY → '−85,00 ₺'). The US example needs $5 formatted as '−$5.00'; tie the number and currency to the localized example text (launch.intro.chat.sampleMessage).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:355",
+  "kind": "dateFormat",
+  "detail": "Illustration texts hard-code month names: 'Eylül bütçesi' (:355) and 'Mayıs 2027’de borçsuz' (:374, with the Turkish locative suffix ’de glued to the year). Localized as whole strings; acceptable for a static illustration.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:356",
+  "kind": "currencySymbol",
+  "detail": "Hard-coded illustration amounts '31.860 / 37.500 ₺' (₺ symbol after the number, Turkish grouping). Localized as a whole string (launch.intro.budget.sampleAmounts); better to format two numbers with the locale's currency.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:364",
+  "kind": "numberFormat",
+  "detail": "Hard-coded '%42' (Turkish percent placement) in the illustration; English is '42%'. Format 0.42 with .percent instead of a literal.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Launch/LaunchView.swift:379",
+  "kind": "stringParam",
+  "detail": "payoffBar(_ label: String, …) shows Text(label) verbatim; the illustration labels 'Kart 1', 'Kart 2', 'Kredi' (:371-373) are not extracted.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Lock/LockView.swift:53",
+  "kind": "stringParam",
+  "detail": "LAContext.evaluatePolicy(localizedReason: \"yabidi’yi açmak için\") takes a plain String — not extracted or localized. Use String(localized:) (lock.authReason).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbAccountsStep.swift:34",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader(title:trailing:) takes plain Strings (ios/Yabidi/DesignSystem/Display.swift:215), so \"Eklenenler\" and \"\\(checkedCount) hesap\" are not localized. Other call sites pass String(localized:).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbAccountsStep.swift:161",
+  "kind": "stringParam",
+  "detail": "YBBadge(text:) takes a plain String (ios/Yabidi/DesignSystem/Display.swift:32), so \"Dökümden\" (:161) and \"Ekstreden\" (:166) are not localized.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbAccountsStep.swift:169",
+  "kind": "concatenation",
+  "detail": "Text(kind == .cash ? \"Elle\" : kind.title + \" · Elle\"): the String branch makes the ternary a String, so Text shows it verbatim (not localized). Use one localized template \"%@ · Added manually\" plus the plain \"Added manually\".",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbAccountsStep.swift:193",
+  "kind": "concatenation",
+  "detail": "VoiceOver announcement account.name + \" eklendi\" is a plain String, not localized; use a localized \"Added %@\" template.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:24",
+  "kind": "currencySymbol",
+  "detail": "Preset chips (:24), income (:148) and average spending (:162) use Fmt.money's default TRY.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:92",
+  "kind": "currencySymbol",
+  "detail": "Budget amount symbol is hard-coded as Fmt.symbol(for: \"TRY\") and placed after the number (US: before).",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:125",
+  "kind": "currencySymbol",
+  "detail": "The currency menu only offers \"Türk lirası (TRY)\" plus 'coming soon'. Text(\"TRY\") (:129) is a literal that Xcode will extract as a catalog key. Use the base currency from the profile/country profile.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:141",
+  "kind": "currencySymbol",
+  "detail": "VoiceOver label hard-codes \"Türk lirası\"; use \"Currency, %@\" with the localized base currency name.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:172",
+  "kind": "numberFormat",
+  "detail": "The amount field shows Fmt.number with tr_TR grouping (\"30.000\") when not focused; the digit filter (:61) is locale-neutral.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbGoalsStep.swift:11",
+  "kind": "other",
+  "detail": "Goal selections are never saved or used (OnboardingFlow.swift:20 keeps them only in local @State), so the Turkish promise 'Özet ekranın buna göre düzenlenir' isn't backed. The English omits it; build the feature or drop the sentence in Turkish too.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbNotifyStep.swift:32",
+  "kind": "other",
+  "detail": "\"3\" days is hard-coded; the real value is profile.paymentReminderDays (default 3, user-changeable). Build the line from the profile value with a plural.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbNotifyStep.swift:33",
+  "kind": "numberFormat",
+  "detail": "\"%80’e\" hard-codes Turkish % placement. Use a percent placeholder; a bare % in a localized key can also be misread as a format specifier once arguments are added.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbNotifyStep.swift:33",
+  "kind": "turkishSuffix",
+  "detail": "Dative suffix ’e is glued to the percentage.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnbNotifyStep.swift:34",
+  "kind": "other",
+  "detail": "No statement-closing notification exists (server reminder rules v1: payment due, recurring, budget 80%/over, weekly summary; api/internal/reminder/rules.go). English uses the opt-in weekly summary instead; either build the statement summary or fix the Turkish too.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Onboarding/OnboardingFlow.swift:250",
+  "kind": "currencySymbol",
+  "detail": "Draft account currency defaults to \"TRY\" when the form has none; use the profile/country base currency.",
+  "area": "home"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/AddMoneyView.swift:18",
+  "kind": "localeLogic",
+  "detail": "Quick-amount chips are hard-coded to 500 / 1,000 / 2,000 (sized for Turkish lira). US needs smaller, currency-aware amounts (e.g. $25 / $50 / $100).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/AddMoneyView.swift:86",
+  "kind": "stringParam",
+  "detail": "YBChip(title: String) (ios/Yabidi/DesignSystem/Controls.swift:150): 'Kalanın tamamı' (line 91) is shown verbatim.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/AddMoneyView.swift:119",
+  "kind": "stringParam",
+  "detail": "ctaTitle returns String ('Ekle' / amount + ' ekle') shown via Text(String) (line 107); not auto-localized.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/AddMoneyView.swift:128",
+  "kind": "concatenation",
+  "detail": "Helper text = 'Hedefe kalan X.' + ' Birikeceği hesap: Y.' (two sentences joined with +). Use the full templates goals.addMoney.helper.remaining / .remainingWithAccount.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/AddMoneyView.swift:152",
+  "kind": "stringParam",
+  "detail": "router.showToast(_ message: String) (ios/Yabidi/Navigation/Router.swift:101) takes a plain String; toast literals are not auto-localized. Also NewGoalView.swift:294, PaymentView.swift:379, PlanBudgetSection.swift:177 and 383, DebtDetailView.swift:305 and 321.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:19",
+  "kind": "stringParam",
+  "detail": "DetailTab.title returns String shown via Text(String) (line 96).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:29",
+  "kind": "stringParam",
+  "detail": "InfoItem(label: String, value: String) feeds KVItem (line 194) and YBValueRow(title: String, value: String) (line 444; ios/Yabidi/DesignSystem/Display.swift:368); every tile and Details-row literal (lines 205-486) is shown verbatim.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:45",
+  "kind": "stringParam",
+  "detail": "navigationTitle(name ?? 'Borç') resolves to String, so the fallback 'Borç' is shown verbatim.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:134",
+  "kind": "concatenation",
+  "detail": "VoiceOver label 'Son ödemeye ' + badge.text, where badge.text is DueRule.text ('16 gün', 'Yarın', 'Bugün'). English needs count-based strings ('Payment due in 16 days', 'Payment due tomorrow').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:143",
+  "kind": "concatenation",
+  "detail": "Header caption built with + ('Borç · •••• ' + last four / 'Borç · ' + institution, lines 143-144).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:160",
+  "kind": "localeLogic",
+  "detail": "The card-utilization bar turns to warning at a hard-coded 80% (used >= 0.8). US credit guidance usually cites 30%; make the threshold country-aware or server-provided.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:233",
+  "kind": "localeLogic",
+  "detail": "'Aylık ' + PlanText.rate(rate) shows a MONTHLY rate on the person-debt 'Interest' tile (concatenated, with the hard-coded '%' prefix); US needs APR.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:255",
+  "kind": "stringParam",
+  "detail": "uploadTitle returns String used with Text(String) and Button(String) (lines 272, 288).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:359",
+  "kind": "concatenation",
+  "detail": "'Kesim ' + Fmt.dayMonth(cut) for the section-header caption.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:371",
+  "kind": "concatenation",
+  "detail": "Statement subtitle built with += ('Kesim ' + date, then ' · son ödeme ' + date or ' · açık dönem', lines 371-373); use the three full templates debts.detail.statement.closedWithDue / .closed / .openCycle.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:416",
+  "kind": "numberFormat",
+  "detail": "Turkish ordinal 'N. taksit' (number + period); English 'Payment N'.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:419",
+  "kind": "dateFormat",
+  "detail": "Fmt.dayMonthYear / dayMonth / monthYear / monthYearShort format in tr_TR (lines 215, 219, 341, 359, 371-372, 377, 419, 466, 477, 482).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:464",
+  "kind": "localeLogic",
+  "detail": "'Aylık faiz' Details rows (card line 464, loan line 470) show a MONTHLY rate; US needs 'APR' once annual rates ship.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:465",
+  "kind": "turkishSuffix",
+  "detail": "'Her ayın ' + PlanText.possessive(day) ('Her ayın 15’i') is built by concatenation with a Turkish possessive suffix; English 'Day 15 of each month' needs the plain Int.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:475",
+  "kind": "numberFormat",
+  "detail": "The payments-made value is 'paid/total' ('12/36'); English reads better as '12 of 36', so consider a template.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/DebtDetailView.swift:500",
+  "kind": "localeLogic",
+  "detail": "Footnote 'Aylık faiz %X. Bu ay yaklaşık Y faiz işler.' uses the MONTHLY rate; US needs an APR variant.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/GoalDoneView.swift:21",
+  "kind": "concatenation",
+  "detail": "Title = name + ' tamamlandı' with the literal fallback 'Hedef' inserted as the name; make the fallback its own sentence ('Your goal is fully funded').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/GoalDoneView.swift:36",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.possessive(completed) adds a Turkish suffix to the count ('3’ü'); pass an Int and pluralize on the total (celebration.goalDone.progress).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:35",
+  "kind": "stringParam",
+  "detail": "Icon labels are String tuple values ('Hedef', 'Ev', 'Seyahat', 'Araba', 'Eğitim', 'Telefon', 'Acil durum') applied with .accessibilityLabel(String) (line 121); not auto-localized.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:55",
+  "kind": "stringParam",
+  "detail": "YBTextField(label: String, placeholder: String) (ios/Yabidi/DesignSystem/Controls.swift:265): label and placeholder are shown verbatim.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:138",
+  "kind": "dateFormat",
+  "detail": "The target-date DatePicker is forced to Fmt.locale (tr_TR) through the locale environment; US users would see Turkish month names and day-month order. Use the user's locale.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:192",
+  "kind": "other",
+  "detail": "'Her ay hatırlat' toggles remindMonthly, but save() never sends it (GoalForm has no reminder field), so the copy promises a reminder that isn't stored. Product check before shipping 'Remind me every month'.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:233",
+  "kind": "concatenation",
+  "detail": "Each assistant hint is a sentence + ' ' + netText (a second, separately chosen sentence from lines 230-231) inside one Text; also lines 236, 241, 244, 246.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/NewGoalView.swift:241",
+  "kind": "other",
+  "detail": "Goal projection in the assistant hint ('12 months · about $250 a month') has no 'Simulation, not advice.' next to it.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaidOffView.swift:21",
+  "kind": "concatenation",
+  "detail": "Title = name + ' kapandı' with the literal fallback 'Borç' inserted as the name. English needs the fallback as its own sentence ('Your debt is paid off') and a person-debt variant ('Your debt to Sarah is paid off').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaidOffView.swift:36",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.possessive(closedCount) glues a Turkish possessive suffix to the count ('2’si'); pass closedCount as an Int and pluralize on the total (celebration.paidOff.progress).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaidOffView.swift:49",
+  "kind": "concatenation",
+  "detail": "Message = 'Güzel iş. ' + PlanDebtInfo.ownerPhrase(debt) + ' ' + amount + ' borcun bitti.'; ownerPhrase (PlanSupport.swift:86-92) is a Turkish locative fragment. Use one full sentence per account kind (celebration.paidOff.message.card / .loan / .person / .otherAccount).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:27",
+  "kind": "stringParam",
+  "detail": "Option.title / .subtitle are plain String shown with Text(String) (lines 158-159); the option literals at lines 125-135 are not auto-localized.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:127",
+  "kind": "localeLogic",
+  "detail": "The 'Minimum payment' option uses debt.minimumPayment, which the server computes as balance × minimumPaymentPercent (Turkish cards: 20% or 40% of the balance; AddAccountView suggests 20). US card minimums are about 1% of the balance plus interest and fees, with a $25–40 floor, so the amount needs a country-aware rule.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:131",
+  "kind": "localeLogic",
+  "detail": "'Gecikme faizi işlemez' states the Turkish rule (paying the minimum avoids late-payment interest). In the US the minimum avoids a late fee and penalty APR while regular interest still accrues; the English 'Avoids late fees' is market-specific.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:200",
+  "kind": "turkishSuffix",
+  "detail": "The source row shows PlanText.ablative(source.name) ('Maaş hesabından'); English needs the template 'From %@' (payment.source.fromAccount).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:223",
+  "kind": "dateFormat",
+  "detail": "The payment DatePicker is forced to Fmt.locale (tr_TR) through the locale environment.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:266",
+  "kind": "stringParam",
+  "detail": "noteText(...) and ctaTitle(...) return String shown with Text(String) (lines 109, 266); the note and button literals (lines 285-349) are not auto-localized.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaymentView.swift:292",
+  "kind": "localeLogic",
+  "detail": "Payment notes state a MONTHLY interest rate ('aylık %X faiz', lines 292, 295, 313, 317); US needs an APR variant once annual rates ship.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:43",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader.actionTitle is a String → Button(String), shown verbatim ('Bitti' / 'Düzenle').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:81",
+  "kind": "dateFormat",
+  "detail": "Month name via Fmt.monthName in tr_TR (also line 126, next month in the suggestion).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:100",
+  "kind": "concatenation",
+  "detail": "dayText ('N gün' / 'son gün') is glued into the status lines at lines 104, 108 and 111; English needs a plural ('4 days to go').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:130",
+  "kind": "localeLogic",
+  "detail": "The category title is lowercased with Fmt.locale (tr_TR İ/ı rules) for use mid-sentence; English should lowercase with the user's locale or use its own lowercase form.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:131",
+  "kind": "concatenation",
+  "detail": "The period phrase ('Son N ayda' / 'Geçen ay') is inserted at the start of the suggestion sentence (line 141). Split into the full-sentence variants budget.suggestion.message.months / .lastMonth.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:141",
+  "kind": "turkishSuffix",
+  "detail": "name + TurkishSuffix.dativeSuffix(name) builds 'markete'; English uses 'on groceries'.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:149",
+  "kind": "stringParam",
+  "detail": "Text(amountsHidden ? 'Uygula' : amount + ' yap') is a ternary of literals that may resolve to String and is not reliably extracted; use explicit localized keys.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:298",
+  "kind": "concatenation",
+  "detail": "Row VoiceOver value = percent, Fmt.money(spent) + ' / ' + Fmt.money(limit) and the status text, joined with ', ' (lines 298-303). VoiceOver reads the slash literally, and Fmt.money defaults to TRY. Use budget.row.spentOfLimitAccessibility.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:354",
+  "kind": "stringParam",
+  "detail": "navigationTitle(isNew ? 'Bütçe ekle' : 'Limiti düzenle') is a ternary of literals; it may not be extracted automatically.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanCelebration.swift:7",
+  "kind": "stringParam",
+  "detail": "PlanCelebrationScaffold.title and .message are plain String: shown with Text(String) (verbatim) and posted as-is in the VoiceOver announcement (line 64). Callers must pass already-localized text. primaryTitle / secondaryTitle are LocalizedStringKey and are fine.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtCharts.swift:33",
+  "kind": "other",
+  "detail": "Chart .value labels ('Başlangıç', 'Bitiş', 'Borç', 'Kapanış'; 'Ay', 'Faiz', 'Yöntem' at lines 156-180) are plain literals. Both charts are wrapped in .accessibilityElement(children: .ignore) with a custom label (line 80; PlanDebtsSection.swift:243), so Audio Graphs don't read them today, but they still need localizing if that changes.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtCharts.swift:90",
+  "kind": "dateFormat",
+  "detail": "X-axis month labels use Fmt.monthShort in tr_TR ('Eki', 'Kas'); also line 195 and the VoiceOver summary at line 100 (Fmt.monthYearShort).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtCharts.swift:99",
+  "kind": "concatenation",
+  "detail": "Timeline VoiceOver summary built with +: name + ' planda kapanmıyor', name + ' ' + date, then 'Borç kapanış planı: ' + parts.joined(', ') + '.' (lines 99-102). Use templates, and ListFormatter for the list.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtCharts.swift:223",
+  "kind": "currencySymbol",
+  "detail": "Y-axis labels hard-code ' bin ₺' (thousand + lira sign) and ' ₺' (line 225). US needs a compact currency format such as '$4K' / '$500' from the formatter.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtCharts.swift:223",
+  "kind": "numberFormat",
+  "detail": "The thousands abbreviation is built by hand (value / 1000 + ' bin'); use the compact number notation of the user's locale.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:65",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader(title: String, trailing: String?, actionTitle: String?) (ios/Yabidi/DesignSystem/Display.swift:216) shows its texts verbatim. Also PlanBudgetSection.swift:43, DebtDetailView.swift:341 and 410.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:75",
+  "kind": "stringParam",
+  "detail": "SimulationNote(text: String) (ios/Yabidi/DesignSystem/Display.swift:569) shows the text verbatim. This literal also embeds the shared sentence 'Simülasyondur, tavsiye değildir.'; split it into debts.estimatesNote + common.simulationNotAdvice.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:119",
+  "kind": "stringParam",
+  "detail": "YBEmptyState(title: String, message: String, actionTitle: String?) (ios/Yabidi/DesignSystem/Feedback.swift:67) shows texts verbatim. Also PlanGoalsSection.swift:11-14, AddMoneyView.swift:29, PaymentView.swift:43, DebtDetailView.swift:40, 333 and 412 (PlanBudgetSection.swift:19-22 already uses String(localized:)).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:146",
+  "kind": "numberFormat",
+  "detail": "Fmt.percent puts the percent sign first ('%35', ios/Shared/Model/Formatting.swift:112-114). Also DebtDetailView.swift:153 and 179, PlanBudgetSection.swift:289 and 298, AddMoneyView.swift:70.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:153",
+  "kind": "stringParam",
+  "detail": "KVItem(label: String, value: String) (ios/Yabidi/DesignSystem/Display.swift:454) shows label and value verbatim. Also PaidOffView.swift:30-31, GoalDoneView.swift:30-31, DebtDetailView.swift:194.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:156",
+  "kind": "concatenation",
+  "detail": "'≈ ' + money is glued in code for the total interest value; VoiceOver reads '≈' as 'almost equal to'. Consider a localized 'About %@' (or keep ≈ visually with an accessibility label).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:194",
+  "kind": "stringParam",
+  "detail": "YBBanner(text: String, actionTitle: String?) (ios/Yabidi/DesignSystem/Feedback.swift:38) shows texts verbatim. Also DebtDetailView.swift:83-85.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:254",
+  "kind": "currencySymbol",
+  "detail": "Chart VoiceOver summary uses Fmt.money(...) with the default currency 'TRY' (lines 254-255).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:257",
+  "kind": "numberFormat",
+  "detail": "Turkish ordinal written as number + period ('18. ayda') in the chart VoiceOver summary (also line 258); English uses 'month 18'.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:259",
+  "kind": "concatenation",
+  "detail": "Chart VoiceOver summary = 'Birikimli faiz: Çığ X, Kartopu Y. ' + end sentence chosen at lines 256-258.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:278",
+  "kind": "dateFormat",
+  "detail": "Fmt.monthYear / Fmt.monthName (lines 154, 278-279, 287) use the fixed tr_TR locale. Line 280 compares the two formatted strings to decide 'both finish in …', which only works while both come from the same formatter.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:281",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.locative(avEnd / sbEnd) adds a locative suffix to the month and year ('Mayıs 2027’de'), lines 281-282.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:287",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.locative(Fmt.monthName(date)) and PlanText.dative(account.name) (line 289) add Turkish case suffixes to the month and the person's name ('Ablam’a … Kasım’da').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:292",
+  "kind": "concatenation",
+  "detail": "Comparison footnote = first + ' ' + second: two sentences picked independently (lines 267-291) and joined with a space.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:306",
+  "kind": "stringParam",
+  "detail": "YBRow(title: String) (ios/Yabidi/DesignSystem/Display.swift:337): the payoff-order title 'N · name' is shown verbatim. Also DebtDetailView.swift:377 and 416.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:312",
+  "kind": "dateFormat",
+  "detail": "Due-date badge Fmt.dayMonth(due) formats in tr_TR ('10 Eki').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:336",
+  "kind": "localeLogic",
+  "detail": "The Avalanche payoff-order subtitle shows the MONTHLY rate via PlanText.rate ('%4,25'); US needs APR ('24.99% APR') once annual rates ship.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:345",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.locative(Fmt.monthShort(date)) + ' kapanır' (also line 350 with month or month-year) glues a locative suffix to the date and appends the verb.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanDebtsSection.swift:354",
+  "kind": "concatenation",
+  "detail": "Payoff-order subtitle = pieces joined with ' · ' (kind or institution · monthly rate · payoff month / loan payment n/total / 'sona koydum' / 'planda kapanmıyor'); each piece is a separate literal and the order and casing are fixed in code.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:44",
+  "kind": "currencySymbol",
+  "detail": "VoiceOver label uses Fmt.money(store.totalSaved) with the default currency 'TRY'.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:47",
+  "kind": "stringParam",
+  "detail": "YBStatusLine(symbol:text:color:) String init shows the text verbatim (ios/Yabidi/DesignSystem/Display.swift:519-523). Also PlanBudgetSection.swift:103-109 and 279.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:94",
+  "kind": "stringParam",
+  "detail": "YBBadge(text: String) (ios/Yabidi/DesignSystem/Display.swift:33): 'Tamamlandı' is not auto-localized. Also PlanBudgetSection.swift:139 ('Öneri'), PlanDebtsSection.swift:312, DebtDetailView.swift:133.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:134",
+  "kind": "stringParam",
+  "detail": "amountLine and detailLine are String computed properties shown with Text(String) (lines 80, 85), so the literals at lines 142-150 are not auto-extracted.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:142",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.locative(Fmt.monthYearShort(date)) glues a locative suffix to the date ('Eki 2026’da'); the English template 'Completed in %@' needs the plain date.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:142",
+  "kind": "concatenation",
+  "detail": "Completed-in line is built with + (suffixed date + ' tamamlandı').",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:148",
+  "kind": "other",
+  "detail": "Goal projection (monthly amount needed to reach the goal by its date) is shown on each goal card with no 'Simulation, not advice.' nearby; the Goals section has no SimulationNote. Voice rule: every projection sits next to common.simulationNotAdvice.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanGoalsSection.swift:148",
+  "kind": "dateFormat",
+  "detail": "Fmt.monthYearShort (also line 142) formats with the fixed tr_TR locale and the Europe/Istanbul app calendar (Fmt.date, ios/Shared/Model/Formatting.swift:117-123); the same applies to every Fmt date helper used in Plans.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:12",
+  "kind": "numberFormat",
+  "detail": "PlanText.number uses Fmt.number with the fixed tr_TR locale ('1.250,50', '4.210'); US needs '1,250.50'. Used by PlanText.pair and PlanText.inputString.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:17",
+  "kind": "currencySymbol",
+  "detail": "PlanText.money wraps store.money(...) without a currency, so it uses AppStore.money's default currency 'TRY' (ios/Shared/Model/AppStore.swift:297). The same applies to every direct store.money(...) call in the Plans files (PaidOffView, GoalDoneView, NewGoalView, PaymentView, PlanDebtsSection, PlanBudgetSection, DebtDetailView).",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:23",
+  "kind": "currencySymbol",
+  "detail": "PlanText.pair builds 'part / whole ₺' with Fmt.money(whole) (default currency 'TRY', symbol after the number) for goal and budget amounts ('4.210 / 6.000 ₺'). US: '$4,210 / $6,000' with the currency of the account/app.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:28",
+  "kind": "numberFormat",
+  "detail": "PlanText.rate hard-codes the Turkish percent prefix: '%' + number ('%4,25'); English is '4.25%'. Used in the Avalanche payoff-order subtitle, payment notes and debt detail.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:36",
+  "kind": "numberFormat",
+  "detail": "PlanText.parseAmount → AmountParser.parse is Turkish-first: ',' is the decimal separator and a lone '1,250' parses as 1.25 (ios/Shared/Model/Rules.swift:44-49). A US user typing '1,250' into any Plans amount field (Add money, New goal, payment, budget limit) gets 1.25.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:42",
+  "kind": "turkishSuffix",
+  "detail": "PlanText.locative / dative / possessive / ablative (lines 42, 45, 48, 51) wrap TurkishSuffix and glue case or possessive suffixes to dates, names and numbers. Callers: PlanGoalsSection.swift:142, PlanDebtsSection.swift:281-290, 345, 350, PaidOffView.swift:36, GoalDoneView.swift:36, PaymentView.swift:200, DebtDetailView.swift:465. English templates need the plain values.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:58",
+  "kind": "localeLogic",
+  "detail": "Debt interest is modeled as a MONTHLY rate (Account.monthlyInterestPercent, Turkey). US cards and loans quote APR (annual). All monthly-interest copy in Plans needs an APR variant once annual rates ship: PaymentView.swift:292, 295, 313, 317; DebtDetailView.swift:233, 464, 470, 500; PlanDebtsSection.swift:336.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:61",
+  "kind": "stringParam",
+  "detail": "PlanDebtInfo.dueBadge returns the badge text as a plain String ('Kapandı', 'Tarih yok' or DueRule.text) shown via YBBadge(text: String) (ios/Yabidi/DesignSystem/Display.swift:33), so it is not auto-localized.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:77",
+  "kind": "stringParam",
+  "detail": "PlanDebtInfo.closesText returns plain Strings ('Kart kapanır', 'Kredi kapanır', 'Borç kapanır') used as PaymentView option subtitles via Text(String), shown verbatim.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:86",
+  "kind": "concatenation",
+  "detail": "PlanDebtInfo.ownerPhrase returns Turkish sentence fragments ('Bu karttaki', 'Bu kredideki', 'Bu kişiye olan', 'Bu hesaptaki') that are glued into the paid-off message (PaidOffView.swift:49). Replace with full sentences per account kind.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:101",
+  "kind": "numberFormat",
+  "detail": "PlanAmountField placeholder is hard-coded '0,00' (Turkish decimal comma); US shows '0.00'. Generate it with the number formatter of the user's locale.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:103",
+  "kind": "stringParam",
+  "detail": "PlanAmountField.placeholder, .error and .accessibilityTitle are plain String: TextField(String), Label(String) and .accessibilityLabel(String) show them verbatim (lines 111, 117, 134). Call sites: AddMoneyView.swift:79-81, NewGoalView.swift:59, PaymentView.swift:82-86, PlanBudgetSection.swift:345-347.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:118",
+  "kind": "currencySymbol",
+  "detail": "Text('₺') is hard-coded after the amount field (always Turkish lira, always trailing). US needs '$' before the amount, and the symbol should follow the account/app currency.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanSupport.swift:146",
+  "kind": "numberFormat",
+  "detail": "On focus loss the field text is rewritten with Fmt.number(value, fraction: 2) in tr_TR ('150.000,00'), which AmountParser then re-reads Turkish-first.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlansView.swift:42",
+  "kind": "stringParam",
+  "detail": "primaryLabel returns plain Strings ('Yeni plan', 'Yeni hedef', 'Borç ekle', lines 44-46) passed to YBToolbarAddButton's StringProtocol init (ios/Yabidi/DesignSystem/Navigation.swift:15), so they are neither extracted nor localized automatically.",
+  "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:67",
+  "kind": "numberFormat",
+  "detail": "Amount parsing via AmountParser.parse is Turkish-first (single “,” = decimal: “1,250” → 1.25; “40.000” → 40000), and on focus change the field is rewritten in Turkish format (“1.250,50”) via TxAmountFormat (139-141). US users typing or pasting “1,250” get 1.25, and “12.50” is redisplayed as “12,50”.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:205",
+  "kind": "currencySymbol",
+  "detail": "The currency symbol is drawn after the amount (Turkish order); in the US “$” goes before the amount. Lay it out per the locale's currency format.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:217",
+  "kind": "currencySymbol",
+  "detail": "The “≈ …” conversion line appears only when form.currency != \"TRY\" and is formatted with Fmt.money's default TRY (218, including “1 USD = … ₺”): assumes TRY is the home currency. Use the profile's base currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:251",
+  "kind": "stringParam",
+  "detail": "titlePrompt returns a String shown with Text(titlePrompt) (260): the three placeholders (253-255) are not extracted; the expense example “Mahalle Market” is Turkish.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:303",
+  "kind": "stringParam",
+  "detail": "Nil-coalescing and ternaries produce Strings shown verbatim: form.category?.title ?? \"Kategori seç\" (303), destination ? \"Nereye\" : \"Nereden\" and ?? \"Hesap\" (332-334), account?.name ?? \"Hesap seç\" (354).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:320",
+  "kind": "concatenation",
+  "detail": "VoiceOver label built in a closure as \"Kategori: \\(title)\" + \", AI önerisi\" (a String, not extracted).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:371",
+  "kind": "concatenation",
+  "detail": "VoiceOver label \"\\(subtitle): \\(account?.name ?? \"seçilmedi\")\": the nested “seçilmedi” is a plain String and is not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:380",
+  "kind": "stringParam",
+  "detail": "YBChip(title: String): the date chips “Bugün”, “Dün”, “Tarih seç” (380-382) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:382",
+  "kind": "dateFormat",
+  "detail": "The custom date chip shows Fmt.dayMonth (tr_TR, “26 Eyl”).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:393",
+  "kind": "dateFormat",
+  "detail": "The DatePicker is forced to .environment(\\.locale, Fmt.locale) (tr_TR) and AppClock.calendar (394: tr_TR, Europe/Istanbul, Monday-first): Turkish month and weekday names and Monday-first weeks for US users.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:406",
+  "kind": "localeLogic",
+  "detail": "Installment options [2, 3, 6, 9, 12] and the whole “Taksit” section model Turkish credit-card installments. In the US, per-purchase card installments exist only as issuer plans (Amex Plan It, My Chase Plan, Citi Flex Pay) or BNPL (Affirm, Klarna, Afterpay); product decision whether to show this section per market.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:440",
+  "kind": "concatenation",
+  "detail": "installmentNote (440-449) assembles \"Tek çekim · \" + (Fmt.monthShort + \" ekstresinde\") (443, 454), \"\\(n) taksit · \" + \"toplam \\(money)\" (446-447) and \"\\(n) × \\(money) · \" + total (448); the String is shown with Text(String) (411). Needs format strings and a plural.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:454",
+  "kind": "dateFormat",
+  "detail": "Statement month via Fmt.monthShort (tr_TR, “Eki”).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:503",
+  "kind": "concatenation",
+  "detail": "Recurring subtitle \"Her ayın \" + Fmt.day(date) + TxTurkish.accusative(day) + \" tekrarlar\" (Turkish suffix); the ternary makes both branches String, so neither this nor \"Kira, fatura, abonelik gibi\" is extracted. Needs an ordinal-day format string.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:512",
+  "kind": "stringParam",
+  "detail": "saveHint returns a String (84-85) shown with Text(saveHint): not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:527",
+  "kind": "stringParam",
+  "detail": "Local helper fieldLabel(_ title: String) renders Text(title) verbatim: “Tarih” (378) and “Taksit” (403) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:536",
+  "kind": "stringParam",
+  "detail": "Category-suggestion reasons (536-538) are Strings passed to TxCategorySheet(suggestionReason: String) and shown verbatim.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:571",
+  "kind": "dateFormat",
+  "detail": "“Today / Yesterday”, the chosen day and the date picker's upper bound (endOfToday, 563-565) use AppClock (Europe/Istanbul time zone). For a US user in the evening Istanbul is already on the next day, so “Today” saves the wrong date. Use the device or profile time zone.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:597",
+  "kind": "serverText",
+  "detail": "An empty description is sent as \"\" and the server fills in a Turkish default title (api/internal/calc/balance.go:350-363, DefaultTransactionTitle): expense → Turkish category name, income → “Gelir”, transfer → “‹destination› ödemesi” when the destination is a card, loan or person (= “‹name› payment”), else “‹destination› transferi”, or “Transfer”. It is stored as data and shown in lists, details and the “Kaydedildi · …” toast (619-620). Needs the user's language on the server (or client-side defaults) and suffix-free templates such as “%@ payment” and “Transfer to %@”.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/AddTransactionView.swift:640",
+  "kind": "currencySymbol",
+  "detail": "New transactions default to currency \"TRY\" (AddForm.currency); should default to the user's base currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/FilterView.swift:152",
+  "kind": "stringParam",
+  "detail": "Source chip titles “AI”, “Ekstre”, “Fiş”, “Elle” (153-156) are Strings in a tuple array passed to YBChipLabel(title: String); not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/FilterView.swift:198",
+  "kind": "stringParam",
+  "detail": "Local helper field(_ title: String) renders Text(title) verbatim, so the section labels “Tür”, “Tarih”, “Kategori” / “Kategori · N”, “Hesap”, “Kaynak” (33-37) are not extracted. Change the parameter to LocalizedStringKey / LocalizedStringResource.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/FilterView.swift:208",
+  "kind": "stringParam",
+  "detail": "Local helper chip(_ title: String) passes to YBChipLabel(title: String) (ios/Yabidi/DesignSystem/Controls.swift:167-168; YBChip at :149-150 is String too): “Bu ay”, “Geçen ay” (84-85) and the ternary fallback “Özel” (99) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:61",
+  "kind": "currencySymbol",
+  "detail": "store.money(...) without a currency uses AppStore.money's default \"TRY\" (ios/Shared/Model/AppStore.swift:297). On Recurring this affects the paid total (61), monthly total (107), price-change amounts (160) and the increase badge (208). Use the profile's base currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:110",
+  "kind": "concatenation",
+  "detail": "summaryLine (119-124) builds \"\\(count) ödeme\" and \"Gelirinin \" + Fmt.percent(...) + TxTurkish.accusative(percent) + \" · \" + count as a String shown with Text(String): not extracted; needs a plural and format strings (recurring.summary.incomeShare, recurring.summary.paymentCount).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:123",
+  "kind": "numberFormat",
+  "detail": "Fmt.percent puts the percent sign before the number (Turkish “%35”); English needs “35%”. Use the locale's percent format.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:145",
+  "kind": "turkishSuffix",
+  "detail": "headline() appends \"n zamlandı\" (2nd-person possessive) when a multi-word title ends in ı/i/u/ü, otherwise \" zamlandı\"; the concatenated String is shown with Text(String) (154). Use one format string (recurring.priceIncrease.title).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:158",
+  "kind": "stringParam",
+  "detail": "YBBadge(text: String) (ios/Yabidi/DesignSystem/Display.swift:32-33): badge literals are not extracted. Here “Fark ettim”; also TxCategorySheet.swift:76, TransactionDetailView.swift:124 (badge texts at 146-156) and :242, AddTransactionView.swift:307.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:206",
+  "kind": "concatenation",
+  "detail": "scheduleText (236-255) builds the row subtitle with +: \"Değişken · \" + date (238), \"Her ayın \" + day + suffix (244), \"Her hafta · \" + weekday (246), \"Her yıl · \" + date (248), + \" · Duraklatıldı\" (250), + \" · \" + account label (252); shown with Text(String). Needs one format string per case.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:227",
+  "kind": "other",
+  "detail": "Due badge text comes from DueRule.text(daysLeft:) (ios/Shared/Model/Rules.swift:13-19): hard-coded Turkish “Gecikti / Bugün / Yarın / N gün” as a plain String (owned by the shared model area; needs localization and a plural there).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:244",
+  "kind": "numberFormat",
+  "detail": "Day of month is a bare number plus a Turkish suffix; English needs an ordinal (“Monthly on the 5th”) from a locale-aware ordinal formatter.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:246",
+  "kind": "dateFormat",
+  "detail": "Fmt.weekday / Fmt.dayMonth / Fmt.day are tr_TR (Turkish names such as “Pazartesi”, “26 Eyl”); also at 231 (due badge date), 238 and 248.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:251",
+  "kind": "other",
+  "detail": "YBTransactionRow.accountLabel (ios/Yabidi/DesignSystem/TransactionRow.swift:63-69) returns a hard-coded “Nakit” (cash) String for cash accounts; used in row subtitles here and in SearchView.swift:398.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/RecurringView.swift:261",
+  "kind": "localeLogic",
+  "detail": "isVariable() detects variable utility bills by Turkish title prefixes (“elektrik”, “doğalgaz”, “su”) after tr_TR lowercasing; English titles (Electric, Gas, Water) are never detected. Prefer a server flag or a category-based rule.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:9",
+  "kind": "other",
+  "detail": "The @AppStorage default seeds “Recent searches” with Turkish sample terms (\"market\", \"kira\", \"abone\", \"Garanti\") for every user, including real (non-demo) accounts. Default should be empty, or per-country sample terms in sample-data mode only.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:118",
+  "kind": "stringParam",
+  "detail": "YBSectionHeader(title: String, actionTitle: String?) (ios/Yabidi/DesignSystem/Display.swift:215-222): “Son aramalar” / “Temizle” and the other section headers in this area (SearchView.swift:166, RecurringView.swift:46, :61, :73) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:151",
+  "kind": "stringParam",
+  "detail": "summaryText() returns an interpolated String (\"\\(count) hareket · \\(period)\", 319) shown with Text(String): not extracted, and the count needs a plural (search.summary).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:175",
+  "kind": "concatenation",
+  "detail": "budgetText() (322-330): \"Bu ay \" + money (326), \"Bütçe \" + Fmt.hidden (328), \"Bütçe \" + Fmt.number(spent) + \" / \" + Fmt.money(limit) (329); shown with Text(String).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:188",
+  "kind": "stringParam",
+  "detail": "Empty-state message is built with String interpolation and passed to YBEmptyState(message: String): not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:191",
+  "kind": "dateFormat",
+  "detail": "Day section headers use Fmt.dayHeader (ios/Shared/Model/Formatting.swift:152-158): hard-coded “Bugün” / “Dün” and tr_TR “24 Eyl, Perşembe”.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:192",
+  "kind": "currencySymbol",
+  "detail": "Day totals use store.money(..., sign: .always) with the default TRY currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:214",
+  "kind": "stringParam",
+  "detail": "Scope chip titles are Strings: the \"Dönem\" / \"Hesap\" fallbacks (214-215) go to YBChipLabel(title: String) and YBChip(title: \"Tümü\") (218) is String too.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:241",
+  "kind": "other",
+  "detail": "VoiceOver label \"Dönem: \\(monthTitle)\" reads “Dönem: Dönem” when no month is selected (monthTitle falls back to the chip label); same for \"Hesap: \\(accountTitle)\" (261). Use a separate no-selection label (e.g. “Date: All time”, “Account: All accounts”).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:285",
+  "kind": "localeLogic",
+  "detail": "Query matching uses Fmt.locale (tr_TR) for case/diacritic-insensitive comparison (Turkish I/ı rules); the title highlight at 381 too.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:293",
+  "kind": "localeLogic",
+  "detail": "Income/transfer rows are matched against the literals “Gelir” / “Transfer” (293-294), which are also displayed (395-396); both must use the same localized strings so an English query such as “income” matches.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:299",
+  "kind": "numberFormat",
+  "detail": "Amount search assumes Turkish separators: it strips “.” from the query and from Fmt.number(tx.amount) (tr_TR “642,50”) as grouping, so an English query “642.50” becomes “64250” and never matches. Normalize with the user's locale separators.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:329",
+  "kind": "numberFormat",
+  "detail": "Spent is formatted with Fmt.number (tr_TR grouping “4.210”) and the limit with Fmt.money (default TRY, symbol after the amount); both need the user's locale and base currency. store.money default TRY at 326 too.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:392",
+  "kind": "stringParam",
+  "detail": "ResultRow.subtitle builds category text + \" · \" + account label as a String; the “Gelir” / “Transfer” literals (395-396) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SearchView.swift:405",
+  "kind": "stringParam",
+  "detail": "\"gizli tutar\" is a String literal in a ternary with a String (not extracted); the VoiceOver label is joined with \", \" (406) and includes Fmt.dayMonth (tr_TR).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:102",
+  "kind": "dateFormat",
+  "detail": "Header “title · date” uses Fmt.dayMonth (tr_TR, “26 Eyl”).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:140",
+  "kind": "turkishSuffix",
+  "detail": "Demo-only assistant note hard-codes the category with a Turkish dative suffix (“Ev’e”) instead of using Category.home.title. Make it one localized string (split.aiNote), ideally with the category title as an argument.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:205",
+  "kind": "numberFormat",
+  "detail": "Amount field placeholder \"0,00\" hard-codes the Turkish decimal comma; use a locale-formatted zero (0.00 in en_US).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:210",
+  "kind": "currencySymbol",
+  "detail": "The currency symbol is drawn after the amount (Turkish order, “642,50 ₺”) with fallback transaction?.currency ?? \"TRY\"; US order is “$642.50”. Same TRY fallback at 244.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:356",
+  "kind": "numberFormat",
+  "detail": "Demo split amounts are hard-coded as Turkish-formatted text (\"520,00\" and \"122,50\" at 357) and appear as-is in the amount fields.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/SplitView.swift:381",
+  "kind": "numberFormat",
+  "detail": "SplitRow.amount parses with AmountParser.parse (ios/Shared/Model/Rules.swift:32+), which is Turkish-first: a single “,” is a decimal (“1,250” → 1.25) and “.” followed by 3 digits is grouping. US users typing or pasting “1,250” get 1.25.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:51",
+  "kind": "stringParam",
+  "detail": "Delete confirmation message is shown with Text(verbatim:), so it is never localized (built by TxCopy.deleteMessage, see TxComponents.swift:167).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:71",
+  "kind": "stringParam",
+  "detail": "YBBanner(text: String, actionTitle: String?) (ios/Yabidi/DesignSystem/Feedback.swift:38-42): the banner text and its action title (72) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:111",
+  "kind": "currencySymbol",
+  "detail": "The “≈ amount” line appears only when tx.currency != \"TRY\" and formats approxTRY with store.money's default TRY (112): assumes TRY is the home currency. Use the profile's base currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:116",
+  "kind": "dateFormat",
+  "detail": "Date and time are concatenated (Fmt.dayMonthYear + \", \" + Fmt.time) and Fmt.time forces 24-hour “HH:mm” with tr_TR month names; US expects e.g. “Sep 26, 2026 at 2:32 PM”. Use one Date.FormatStyle (date + time) in the user's locale. Fmt.dayMonthYear also at 189.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:124",
+  "kind": "stringParam",
+  "detail": "BadgeInfo.text is a String passed to YBBadge(text:), so the badge literals at 146-156 (“Fişten”, “AI ile eklendi”, “Ekstreden”, “Kontrol et”, “Tekrarlayan”) are not extracted. The source titles also exist as TransactionSource.badgeTitle (ios/Shared/Model/Models.swift:171-177); use one localized source.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:157",
+  "kind": "other",
+  "detail": "Installment badge text comes from Transaction.installmentText (ios/Shared/Model/Models.swift:203-206, \"Taksit \\(c)/\\(t)\"), a plain String owned by the models area; suggested English “Installment 2 of 6”.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:233",
+  "kind": "other",
+  "detail": "Demo receipt card title hard-codes the item count (“Fiş · 12 kalem”); when real receipt reading ships it must become a plural format with the real count.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:276",
+  "kind": "concatenation",
+  "detail": "Action row title = tx.title + TxTurkish.locativeKi(tx.title) + \" diğer hareketler\" (Turkish locative suffix glued to user text), passed to linkRow(String). Use a format string (tx.detail.moreFrom).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionDetailView.swift:283",
+  "kind": "stringParam",
+  "detail": "Local helper linkRow(_ title: String) renders YBSettingsRow(title: Text(verbatim: title)): “Hareketi böl” (262) and “Tekrarlayan yap / kaldır” (269) are never localized.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:41",
+  "kind": "stringParam",
+  "detail": "Delete confirmation message shown with Text(verbatim:) (TxCopy.deleteMessage), never localized.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:113",
+  "kind": "dateFormat",
+  "detail": "Day section headers use Fmt.dayHeader: hard-coded “Bugün” / “Dün” and tr_TR “25 Eyl, Cuma” (ios/Shared/Model/Formatting.swift:152-158).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:228",
+  "kind": "stringParam",
+  "detail": "kindChip(_:title: String) passes to YBChip(title: String): “Tümü”, “Gider”, “Gelir” (209-211) and YBChip(title: \"Temizle\") (215) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:286",
+  "kind": "other",
+  "detail": "VoiceOver label \"Hesap: \\(title)\" reads “Hesap: Hesap” when no account is selected (title falls back to the chip label).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:289",
+  "kind": "stringParam",
+  "detail": "accountChipTitle returns \"Hesap\" or \"\\(n) hesap\" as a String for YBChipLabel: not extracted, and the count needs a plural (tx.filterChip.accountCount).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:347",
+  "kind": "currencySymbol",
+  "detail": "Day totals in the list header use store.money(..., sign: .always) with the default TRY currency.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TransactionsView.swift:425",
+  "kind": "stringParam",
+  "detail": "YBAIChip(title: String) (ios/Yabidi/DesignSystem/Controls.swift:207-208): “Fiş fotoğrafı gönder” and ““Kahve 85 lira” yaz” (429, a Turkish lira example) are not extracted.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxCategorySheet.swift:25",
+  "kind": "localeLogic",
+  "detail": "Category search compares case/diacritic-insensitively with Fmt.locale (tr_TR) against Turkish category titles. Under Turkish casing “I” and “i” do not fold together (“Internet” vs “internet”). Use the user's locale and the localized titles.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxCategorySheet.swift:36",
+  "kind": "stringParam",
+  "detail": "YBEmptyState(title:message:actionTitle:) takes String (ios/Yabidi/DesignSystem/Feedback.swift:67-72), so literals passed to it are not auto-extracted. Call sites in this area: TxCategorySheet.swift:36, TransactionDetailView.swift:33, SplitView.swift:60, TransactionsView.swift:98, RecurringView.swift:41, SearchView.swift:187.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxCategorySheet.swift:76",
+  "kind": "concatenation",
+  "detail": "\"AI önerisi: \" + category.title is glued and passed to YBBadge(text: String), so it is not extracted. Use one format string (categorySheet.aiSuggestion).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxCategorySheet.swift:83",
+  "kind": "stringParam",
+  "detail": "suggestionReason: String is shown with Text(String), verbatim. Callers pass Turkish literals: TransactionDetailView.swift:59 and AddTransactionView.swift:536-538.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:57",
+  "kind": "numberFormat",
+  "detail": "TxAmountFormat (Turkish amount entry): text(for:) and displayText (70) use Fmt.number with tr_TR (“1.250,50”), and editingText (63-64) strips every “.” assuming it is the grouping separator. In en_US “.” is the decimal mark, so once Fmt follows the user's locale this code would turn “12.50” into “1250”. Rewrite with the locale's grouping and decimal separators.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:76",
+  "kind": "currencySymbol",
+  "detail": "Currency choices are hard-coded to [\"TRY\", \"USD\", \"EUR\"] with TRY first, and the add flow assumes TRY is the home currency (approxTRY). Use the profile's base currency (FinanceProfile.baseCurrency) and a per-market list.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:82",
+  "kind": "localeLogic",
+  "detail": "TxFX.name returns hand-written Turkish currency names and falls back to “Türk lirası” for any other code (e.g. GBP). The String is shown via Text(\"\\(code) · \\(TxFX.name(code))\") (AddTransactionView.swift:230), so it is not localized. Prefer Locale.current.localizedString(forCurrencyCode:).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:90",
+  "kind": "localeLogic",
+  "detail": "TxText.key lowercases with Fmt.locale (tr_TR): “I” becomes “ı”, so English titles such as “IKEA” or “Internet” give keys that don't match lowercase input. Used for recent-search dedupe (SearchView.swift:335-336), category suggestion from history (AddTransactionView.swift:544-549) and variable-bill detection (RecurringView.swift:260).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:110",
+  "kind": "stringParam",
+  "detail": "router.showToast(_ message: String) (ios/Yabidi/Navigation/Router.swift:101) takes a plain String, so toast literals are not auto-extracted. Toasts in this area: TxComponents.swift:110, RecurringView.swift:189, SplitView.swift:339, TransactionDetailView.swift:299, :307, :323, TransactionsView.swift:304, :314, :325, AddTransactionView.swift:620.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:127",
+  "kind": "turkishSuffix",
+  "detail": "TxTurkish.accusative(number) returns Turkish accusative/possessive suffixes (’ı, ’i, ’si, ’ü, ’u, ’sı…) glued after numbers: “Her ayın 5’i” (RecurringView.swift:244, AddTransactionView.swift:503) and “Gelirinin %35’i” (RecurringView.swift:123). Remove; English needs ordinals (“5th”) from a locale-aware ordinal formatter.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:140",
+  "kind": "turkishSuffix",
+  "detail": "TxTurkish.locativeKi(word) builds “’deki/’daki/’teki/’taki” by vowel harmony and glues it to a transaction title (TransactionDetailView.swift:276). Replace with a format string that takes the title as an argument.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:167",
+  "kind": "concatenation",
+  "detail": "TxCopy.deleteMessage assembles the delete-confirmation body with + (title + \" · \" + amount + \" kalıcı olarak silinecek.\" + optional \" Bağlı fiş de kaldırılır.\" at 168); it is shown with Text(verbatim:) (TransactionDetailView.swift:51, TransactionsView.swift:41), so it is never localized. Use two format strings: tx.delete.message and tx.delete.messageWithReceipt.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:178",
+  "kind": "dateFormat",
+  "detail": "Filter month ranges come from AppClock.calendar (Europe/Istanbul time zone, firstWeekday = 2): “This month / Last month” and the month menus switch at Istanbul midnight, not the user's.",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Features/Transactions/TxComponents.swift:186",
+  "kind": "dateFormat",
+  "detail": "TxFilterOptions.monthTitle uses Fmt.monthName / Fmt.monthYear (tr_TR): Turkish month names in Filters, Search scope and the Transactions month chip and menus (returned as String and shown verbatim).",
+  "area": "transactions"
+ },
+ {
+  "location": "ios/Yabidi/Navigation/Router.swift:101",
+  "kind": "stringParam",
+  "detail": "showToast(_ message: String) / ToastData.message (Router.swift:62) is a String rendered with Text(toast.message) (Feedback.swift:16) and announced by VoiceOver (MainTabView.swift:170). Literal call sites are not extracted, e.g. DebtDetailView.swift:305 (\"Arşivden çıkarıldı\"), NewGoalView.swift:294 (\"Hedef oluşturuldu\"), TransactionsView.swift:304 (\"Silindi · \\(tx.title)\"). Change the parameter to LocalizedStringResource or require String(localized:).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Navigation/Router.swift:101",
+  "kind": "stringParam",
+  "detail": "Router.showToast(_ message: String): toast literals become plain Strings (interpolated or ternary literals are not extracted). Call sites here: AccountsShared.swift:270, AccountsView.swift:135, AccountDetailView.swift:320, 329, 340, 349, AddAccountView.swift:131, 575.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/Yabidi/Navigation/Router.swift:143",
+  "kind": "stringParam",
+  "detail": "PlansSection.title returns plain String literals ('Bütçe', 'Hedefler', 'Borçlar'); PlansView.swift:17 shows Text(section.title) verbatim. Return LocalizedStringResource instead.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/APIClient.swift:120",
+  "kind": "serverText",
+  "detail": "MemoryItem.text (assistant memory facts, GraphQL `memory`) is server/AI-generated text displayed as-is in the app; its language follows the chat language.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/APIError.swift:65",
+  "kind": "numberFormat",
+  "detail": "'En çok 4.000 karakter' hard-codes the limit with Turkish grouping inside the sentence; English needs '4,000'. Prefer a %@ placeholder filled with 4000.formatted().",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/AuthService.swift:314",
+  "kind": "localeLogic",
+  "detail": "VerificationError.waitText builds durations by hand ('\\(seconds) saniye', '\\(minutes) dakika', '\\(hours) saat', :316-319) and the result is inserted into sentences (AuthService.swift:304, CodeEntryView.swift:104). English needs singular/plural (auth.waitTime.* plural entries) or use Duration.formatted(.units(width: .wide)).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/ChatProtocol.swift:28",
+  "kind": "localeLogic",
+  "detail": "ChatRequest.init defaults locale to \"tr-TR\"; the server answers in English only if the locale starts with 'en'. Callers must pass the app's current language (e.g. Locale.current / Bundle.main.preferredLocalizations) or the assistant will reply in Turkish.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/ChatProtocol.swift:214",
+  "kind": "serverText",
+  "detail": "ChatStreamError.errorDescription returns the server's `message` as-is when present (written in the request's locale); the local fallbacks (:216-219) are used only when it is empty.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/PushService.swift:154",
+  "kind": "localeLogic",
+  "detail": "Device registration locale falls back to \"tr\" (:154-156) when no localization/language code is found; the server writes push notification text in this locale, so a fallback should be the development language (English) once the source language switches.",
+  "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/PushService.swift:190",
+  "kind": "serverText",
+  "detail": "Push notification banners (title/body) are composed on the server (APNs) and shown by iOS as-is; their language depends on the locale registered in syncRegistration (PushService.swift:78).",
+  "area": "shell"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:16",
+  "kind": "other",
+  "detail": "Widget gallery preview, placeholder and sample-data mode render FinanceView.demo (ios/Shared/Model/DemoData/mock-view.json: Turkish sample data, ₺ amounts, Turkish titles and categories). US users would see Turkish sample data in the widget gallery; needs a per-country sample view.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:70",
+  "kind": "stringParam",
+  "detail": "WidgetHeader(title: String) → Text(title) verbatim. Call sites: L141, L188, L246.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:93",
+  "kind": "numberFormat",
+  "detail": "Budget ring uses Fmt.percent → '%82' (Turkish % prefix). US: '82%'.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:130",
+  "kind": "other",
+  "detail": "Widget strings (configurationDisplayName, description, control titles, labels) are looked up in the widget extension's bundle, so the YabidiWidgets target needs its own String Catalog (or a shared framework table). Shared model strings compiled into the widget (category.title from Models.swift at L195, DueRule.text from Rules.swift at L305) must be present there too.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:143",
+  "kind": "currencySymbol",
+  "detail": "Fmt.money(...) without a currency defaults to TRY for every widget amount: L143, 214, 248, 256, 308, 315. The server's upcoming payment has its own currency (api/internal/calc/due.go:106) that the widget ignores.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:188",
+  "kind": "concatenation",
+  "detail": "Fmt.monthName(AppClock.today) + \" bütçesi\" (Turkish possessive glued to the month) → widget.budget.header.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:188",
+  "kind": "dateFormat",
+  "detail": "Month name from Fmt.monthName (tr_TR) and AppClock.today (Europe/Istanbul).",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:197",
+  "kind": "numberFormat",
+  "detail": "Category spent / limit use Fmt.number (tr_TR grouping, '1.250 / 2.000'). VoiceOver also reads the '/' literally; consider an accessibility label such as '$1,250 of $2,000'.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:298",
+  "kind": "numberFormat",
+  "detail": "Lock screen gauge value uses Fmt.percent → '%82'.",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:305",
+  "kind": "dateFormat",
+  "detail": "Next payment date uses Fmt.dayMonth (tr_TR, '26 Eyl').",
+  "area": "accounts"
+ },
+ {
+  "location": "ios/YabidiWidgets/YabidiWidgets.swift:305",
+  "kind": "stringParam",
+  "detail": "DueRule.text(daysLeft:) (ios/Shared/Model/Rules.swift:13) returns Turkish Strings ('Gecikti', 'Bugün', 'Yarın', '16 gün'), shown verbatim in the lock screen widget; it must be localized (with plural days) and available in the widget target.",
+  "area": "accounts"
+ }
+]
