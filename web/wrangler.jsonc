@@ -1,0 +1,12 @@
+// Cloudflare Workers (statik dosyalar): yabidi.com. Derleme `npm run build` ile dist/ üretir, `npx wrangler deploy`
+// bu klasörü yayınlar. Sunucu kodu yok; _headers (güvenlik başlıkları) ve 404.html dist/ içinden okunur.
+{
+  "name": "yabidi",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./dist",
+    // /privacy → privacy.html (Astro build.format 'preserve'), sondaki eğik çizgiye göre yönlendirir.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -148,6 +148,20 @@ Her sayfada başlık, açıklama, kanonik adres, hreflang (en, tr, x-default), O
     menüsü klavyeyle açılan `<details>`; yatay kayan galeri klavyeyle odaklanır; `prefers-reduced-motion`'da geçişler ve
     yumuşak kaydırma kapanır; dokunma alanları en az 44 px; renk tek başına anlam taşımaz.
 
+## Yayına alma: Cloudflare Workers (yeni arayüz, tercih edilen)
+
+Cloudflare'in "Import a repository" akışı artık Workers'a (statik dosyalar) kurar. Ayarlar `wrangler.jsonc`'de:
+dist/ yayınlanır, `/privacy` → `privacy.html`, bulunamayan sayfa → `404.html`, `_headers` geçerlidir.
+
+- Project name: `yabidi` (wrangler.jsonc'deki `name` ile aynı olmalı)
+- Advanced settings › Path (kök klasör): `web`
+- Build command: `npm ci && npm run build`
+- Deploy command: `npx wrangler deploy` (varsayılan); önizleme: `npx wrangler versions upload` (varsayılan)
+- Build variables: `NODE_VERSION` = `22`, `APP_STORE_LIVE` = `false`
+- API token: "Create new token" (otomatik)
+- Alan adı: Worker › Settings › Domains & Routes › Add › Custom domain › `yabidi.com` ve `www.yabidi.com`
+  (bölge Cloudflare'de olmalı, aşağıdaki DNS adımı).
+
 ## Yayına alma: Cloudflare Pages
 
 Hesap kurucu tarafından açılır; bu depo hiçbir şey dağıtmaz.
