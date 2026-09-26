@@ -1,0 +1,722 @@
+{
+  "$schema": "./schema.json",
+  "country": "PL",
+  "name": {"en": "Poland", "local": "Polska", "tr": "Polonya"},
+  "asOf": "2026-09-26",
+  "currency": "PLN",
+  "languages": ["pl-PL"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Warsaw",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "pl.pko-bp",
+      "name": "PKO Bank Polski",
+      "legalName": "Powszechna Kasa Oszczędności Bank Polski S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["PKO BP", "PKO BANK POLSKI"],
+      "domain": "pkobp.pl",
+      "sources": ["https://www.pkobp.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.pekao",
+      "name": "Bank Pekao",
+      "legalName": "Bank Polska Kasa Opieki S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["PEKAO", "BANK PEKAO", "PEKAO SA"],
+      "domain": "pekao.com.pl",
+      "sources": ["https://www.pekao.com.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.erste",
+      "name": "Erste Bank Polska",
+      "legalName": "Erste Bank Polska S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["ERSTE BANK POLSKA", "SANTANDER BANK POLSKA", "SANTANDER", "BZ WBK"],
+      "domain": "erste.pl",
+      "group": "Erste Group",
+      "note": "Formerly Santander Bank Polska: Erste Group bought 49% in 2025-2026 and the renaming was announced in January 2026; older statements show SANTANDER.",
+      "sources": ["https://www.erste.pl/", "https://pl.wikipedia.org/wiki/Erste_Bank_Polska"]
+    },
+    {
+      "id": "pl.mbank",
+      "name": "mBank",
+      "legalName": "mBank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["MBANK"],
+      "domain": "mbank.pl",
+      "sources": ["https://www.mbank.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.ing",
+      "name": "ING Bank Śląski",
+      "legalName": "ING Bank Śląski S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["ING BANK SLASKI", "ING"],
+      "domain": "ing.pl",
+      "sources": ["https://www.ing.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.bnp-paribas",
+      "name": "BNP Paribas Bank Polska",
+      "legalName": "BNP Paribas Bank Polska S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["BNP PARIBAS"],
+      "domain": "bnpparibas.pl",
+      "sources": ["https://www.bnpparibas.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.millennium",
+      "name": "Bank Millennium",
+      "legalName": "Bank Millennium S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["BANK MILLENNIUM", "MILLENNIUM"],
+      "domain": "bankmillennium.pl",
+      "sources": ["https://www.bankmillennium.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.alior",
+      "name": "Alior Bank",
+      "legalName": "Alior Bank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["ALIOR BANK", "ALIOR"],
+      "domain": "aliorbank.pl",
+      "sources": ["https://www.aliorbank.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.credit-agricole",
+      "name": "Credit Agricole",
+      "legalName": "Credit Agricole Bank Polska S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 9,
+      "aliases": ["CREDIT AGRICOLE"],
+      "domain": "credit-agricole.pl",
+      "sources": ["https://www.credit-agricole.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.velobank",
+      "name": "VeloBank",
+      "legalName": "VeloBank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 10,
+      "aliases": ["VELOBANK", "GETIN", "GETIN BANK"],
+      "domain": "velobank.pl",
+      "note": "Successor of Getin Noble Bank after the 2022 resolution; bought by a Cerberus fund in 2024; agreed in May 2025 to take over Citi Handlowy's retail banking.",
+      "sources": ["https://www.velobank.pl/", "https://pl.wikipedia.org/wiki/VeloBank"]
+    },
+    {
+      "id": "pl.citi-handlowy",
+      "name": "Citi Handlowy",
+      "legalName": "Bank Handlowy w Warszawie S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "investment"],
+      "rank": 11,
+      "aliases": ["CITI HANDLOWY", "CITIBANK", "BANK HANDLOWY"],
+      "domain": "citibank.pl",
+      "note": "Retail customers are being moved to VeloBank under the May 2025 agreement.",
+      "sources": ["https://www.citibank.pl/", "https://pl.wikipedia.org/wiki/Bank_Handlowy_w_Warszawie"]
+    },
+    {
+      "id": "pl.bos",
+      "name": "BOŚ Bank",
+      "legalName": "Bank Ochrony Środowiska S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 12,
+      "aliases": ["BOS BANK", "BANK OCHRONY SRODOWISKA"],
+      "domain": "bosbank.pl",
+      "sources": ["https://www.bosbank.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.bank-pocztowy",
+      "name": "Bank Pocztowy",
+      "legalName": "Bank Pocztowy S.A.",
+      "type": "postBank",
+      "kinds": ["bank", "loan"],
+      "rank": 13,
+      "aliases": ["BANK POCZTOWY", "POCZTOWY"],
+      "domain": "pocztowy.pl",
+      "group": "Poczta Polska",
+      "note": "Sells through post offices.",
+      "sources": ["https://www.pocztowy.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.banki-spoldzielcze",
+      "name": "Bank Spółdzielczy (BPS / SGB groups)",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 14,
+      "aliases": ["BANK SPOLDZIELCZY", "GRUPA BPS", "SGB"],
+      "note": "About 500 local co-operative banks in two associations (BPS and SGB); users may type their local bank's name.",
+      "sources": ["https://www.bankbps.pl/", "https://www.sgb.pl/"]
+    },
+    {
+      "id": "pl.skok-stefczyka",
+      "name": "Kasa Stefczyka (SKOK)",
+      "legalName": "Spółdzielcza Kasa Oszczędnościowo-Kredytowa im. Franciszka Stefczyka",
+      "type": "creditUnion",
+      "kinds": ["bank", "loan"],
+      "rank": 15,
+      "aliases": ["SKOK STEFCZYKA", "KASA STEFCZYKA", "SKOK"],
+      "domain": "kasastefczyka.pl",
+      "sources": ["https://www.kasastefczyka.pl/", "https://en.wikipedia.org/wiki/List_of_banks_in_Poland"]
+    },
+    {
+      "id": "pl.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB (Polish branch)",
+      "type": "neobank",
+      "kinds": ["bank", "investment", "creditCard", "loan"],
+      "rank": 16,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "pl.blik",
+      "name": "BLIK",
+      "legalName": "Polski Standard Płatności sp. z o.o.",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 17,
+      "aliases": ["BLIK"],
+      "domain": "blik.com",
+      "note": "Bank-app code and phone-number payments (P2P and shops); listed for statement matching.",
+      "sources": ["https://www.blik.com/"]
+    },
+    {
+      "id": "pl.paypo",
+      "name": "PayPo",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 18,
+      "aliases": ["PAYPO"],
+      "domain": "paypo.pl",
+      "sources": ["https://paypo.pl/"]
+    },
+    {
+      "id": "pl.allegro-pay",
+      "name": "Allegro Pay",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 19,
+      "aliases": ["ALLEGRO PAY"],
+      "domain": "allegro.pl",
+      "sources": ["https://allegro.pl/"]
+    },
+    {
+      "id": "pl.xtb",
+      "name": "XTB",
+      "legalName": "X-Trade Brokers Dom Maklerski S.A.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 20,
+      "aliases": ["XTB", "X TRADE BROKERS"],
+      "domain": "xtb.com",
+      "sources": ["https://www.xtb.com/pl"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "pl.ror",
+      "name": {"en": "Personal current account", "local": "Konto osobiste (ROR)"},
+      "note": "Everyday account with debit card and BLIK."
+    },
+    {
+      "kind": "bank",
+      "id": "pl.konto-oszczednosciowe",
+      "name": {"en": "Savings account", "local": "Konto oszczędnościowe"}
+    },
+    {"kind": "bank", "id": "pl.lokata", "name": {"en": "Term deposit", "local": "Lokata"}},
+    {
+      "kind": "investment",
+      "id": "pl.ike",
+      "name": {"en": "Individual retirement account", "local": "IKE (Indywidualne Konto Emerytalne)"},
+      "note": "Yearly deposit limit; gains are tax-free if withdrawn after retirement age.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "pl.ikze",
+      "name": {
+        "en": "Individual retirement security account",
+        "local": "IKZE (Indywidualne Konto Zabezpieczenia Emerytalnego)"
+      },
+      "note": "Deposits deduct from taxable income up to a yearly limit; a lump-sum 10% tax on withdrawal after 65.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "pl.ppk",
+      "name": {"en": "Employee capital plan", "local": "PPK (Pracownicze Plany Kapitałowe)"},
+      "note": "Workplace pension saving with employee, employer and state contributions; auto-enrolment with opt-out.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "pl.obligacje-skarbowe",
+      "name": {"en": "Retail treasury bonds", "local": "Obligacje skarbowe detaliczne"},
+      "note": "Savings bonds sold to individuals (e.g. inflation-linked EDO and COI) through PKO BP and Pekao."
+    },
+    {
+      "kind": "loan",
+      "id": "pl.kredyt-hipoteczny",
+      "name": {"en": "Mortgage", "local": "Kredyt hipoteczny"},
+      "note": "Mostly variable (WIBOR-based) or 5-year fixed; the WIBOR index is being replaced by a new benchmark."
+    },
+    {
+      "kind": "loan",
+      "id": "pl.kredyt-gotowkowy",
+      "name": {"en": "Cash loan", "local": "Kredyt gotówkowy"},
+      "note": "Unsecured consumer loan; interest is capped by the Civil Code maximum."
+    },
+    {
+      "kind": "creditCard",
+      "id": "pl.karta-kredytowa",
+      "name": {"en": "Credit card", "local": "Karta kredytowa"},
+      "note": "Monthly statement with an interest-free period if paid in full; balances can be split into instalments (3-60 months).",
+      "sources": ["https://pl.wikipedia.org/wiki/Karta_kredytowa"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Card interest is usually at the statutory maximum: twice the statutory interest (NBP reference rate + 3.5 pp), i.e. 15% a year while the reference rate is 4.00% (level from 4 Dec 2025; recompute if NBP changed it in 2026). Banks quote RRSO (APRC); mBank cards showed RRSO 15.74% in Sept 2026.",
+    "defaultRatePercent": "15",
+    "minimumPayment": {
+      "rule": "Each bank sets a minimum repayment as a percentage of the balance with a PLN floor (commonly a few percent; exact figures per issuer not verified here). Paying the full statement within the interest-free period (up to about 50-60 days) avoids interest.",
+      "defaultPercent": "5",
+      "floorCurrency": "PLN",
+      "sources": ["https://pl.wikipedia.org/wiki/Karta_kredytowa"]
+    },
+    "rateCaps": {
+      "effective": "2025-12-04",
+      "basis": "annual",
+      "tiers": [
+        {
+          "percent": "15",
+          "note": "Odsetki maksymalne = 2 x (NBP reference rate 4.00% + 3.5 pp). Moves with every NBP reference-rate change."
+        }
+      ],
+      "note": "Kodeks cywilny art. 359: maximum contractual interest is twice the statutory interest; a separate cap limits non-interest credit costs.",
+      "sources": [
+        "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640160093",
+        "https://pl.wikipedia.org/wiki/Podstawowe_stopy_procentowe_Narodowego_Banku_Polskiego"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Banks let cardholders split card purchases or the balance into instalments (3 to 60 months), often at 0% for promotions ('raty 0%'). BNPL is very common online: PayPo, Allegro Pay (Allegro 'Pay later') and Klarna. BLIK also offers pay-later through partner banks.",
+    "sources": [
+      "https://pl.wikipedia.org/wiki/Karta_kredytowa",
+      "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640160093",
+      "https://www.mbank.pl/indywidualny/karty/karty-kredytowe/"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "bnpl", "auto", "leasing", "overdraft", "payday"],
+    "notes": "Most mortgages are variable (WIBOR + margin) or fixed for 5 years; the WIBOR index is being replaced. Consumer loans are capped by the Civil Code maximum interest (2 x statutory interest) plus a separate cap on non-interest costs. Instalment buying ('raty') is very common in shops.",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "Mortgage", "local": "Kredyt hipoteczny"},
+        "note": "Instalments change when WIBOR resets (usually every 3 or 6 months) unless the rate is fixed.",
+        "appFit": "partial"
+      },
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Card instalment plan", "local": "Rozłożenie na raty"},
+        "note": "A card purchase or balance split into equal monthly instalments; close to the app's Turkish instalment fields.",
+        "appFit": "fits",
+        "sources": ["https://pl.wikipedia.org/wiki/Karta_kredytowa"]
+      }
+    ],
+    "sources": ["https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640160093"]
+  },
+  "merchants": [
+    {"pattern": "BIEDRONKA", "name": "Biedronka", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "ZABKA", "name": "Żabka", "category": "market"},
+    {"pattern": "KAUFLAND", "name": "Kaufland", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "AUCHAN", "name": "Auchan", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "CARREFOUR", "name": "Carrefour", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "DINO", "name": "Dino", "category": "market"},
+    {"pattern": "NETTO", "name": "Netto", "category": "market"},
+    {"pattern": "STOKROTKA", "name": "Stokrotka", "category": "market"},
+    {"pattern": "ALDI", "name": "Aldi", "category": "market"},
+    {"pattern": "ROSSMANN", "name": "Rossmann", "category": "market"},
+    {"pattern": "HEBE", "name": "Hebe", "category": "market"},
+    {"pattern": "SUPER PHARM", "name": "Super-Pharm", "category": "health", "altCategories": ["market"]},
+    {"pattern": "APTEKA", "name": "Apteka (pharmacy)", "category": "health"},
+    {"pattern": "ORLEN", "name": "Orlen", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "BP", "name": "BP", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "PKP INTERCITY", "name": "PKP Intercity", "category": "transport"},
+    {"pattern": "ZTM", "name": "ZTM (city public transport)", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "E TOLL", "name": "e-TOLL", "category": "transport"},
+    {"pattern": "PYSZNE PL", "name": "Pyszne.pl", "category": "food"},
+    {"pattern": "GLOVO", "name": "Glovo", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "UBER EATS", "name": "Uber Eats", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "ORANGE", "name": "Orange", "category": "bills"},
+    {"pattern": "PLAY", "aliases": ["P4 SP Z O O"], "name": "Play", "category": "bills"},
+    {"pattern": "PLUS", "aliases": ["POLKOMTEL"], "name": "Plus", "category": "bills"},
+    {"pattern": "T MOBILE", "name": "T-Mobile", "category": "bills"},
+    {"pattern": "PGE", "name": "PGE", "category": "bills"},
+    {"pattern": "TAURON", "name": "Tauron", "category": "bills"},
+    {"pattern": "ENEA", "name": "Enea", "category": "bills"},
+    {"pattern": "ENERGA", "name": "Energa", "category": "bills"},
+    {"pattern": "PGNIG", "name": "PGNiG Obrót Detaliczny", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "CANAL", "name": "Canal+", "category": "entertainment"},
+    {"pattern": "POLSAT BOX", "name": "Polsat Box", "category": "entertainment"},
+    {"pattern": "PLAYER PL", "name": "Player", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {
+      "pattern": "LOTTO",
+      "aliases": ["TOTALIZATOR SPORTOWY"],
+      "name": "Lotto (Totalizator Sportowy)",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "STS", "name": "STS", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "FORTUNA", "name": "Fortuna", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "ALLEGRO", "name": "Allegro", "category": "shopping", "altCategories": ["market", "home"]},
+    {"pattern": "OLX", "name": "OLX", "category": "shopping"},
+    {"pattern": "VINTED", "name": "Vinted", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "ALIEXPRESS", "name": "AliExpress", "category": "shopping"},
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {"pattern": "MEDIA EXPERT", "name": "Media Expert", "category": "shopping"},
+    {"pattern": "RTV EURO AGD", "aliases": ["EURO RTV AGD"], "name": "RTV Euro AGD", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "SINSAY", "name": "Sinsay", "category": "shopping"},
+    {"pattern": "CCC", "name": "CCC", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "EMPIK", "name": "Empik", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "CASTORAMA", "name": "Castorama", "category": "home"},
+    {"pattern": "LEROY MERLIN", "name": "Leroy Merlin", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "SMYK", "name": "Smyk", "category": "other", "proposedCategory": "kids"},
+    {"pattern": "MAXI ZOO", "name": "Maxi Zoo", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "MEDICOVER", "name": "Medicover", "category": "health"},
+    {"pattern": "LUX MED", "aliases": ["LUXMED"], "name": "Lux Med", "category": "health"},
+    {
+      "pattern": "MULTISPORT",
+      "aliases": ["BENEFIT SYSTEMS"],
+      "name": "MultiSport (Benefit Systems)",
+      "category": "health"
+    },
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "PLL LOT",
+      "aliases": ["LOT POLISH AIRLINES"],
+      "name": "LOT Polish Airlines",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "PZU", "name": "PZU", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "WARTA", "name": "Warta", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "ERGO HESTIA", "name": "Ergo Hestia", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "WOSP",
+      "aliases": ["WIELKA ORKIESTRA SWIATECZNEJ POMOCY"],
+      "name": "WOŚP",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "URZAD SKARBOWY",
+      "name": "Urząd Skarbowy",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Tax office; incoming lines are usually refunds."
+    },
+    {"pattern": "INPOST", "name": "InPost", "category": "other", "note": "Parcel lockers and shipping."},
+    {"pattern": "POCZTA POLSKA", "name": "Poczta Polska", "category": "other"},
+    {
+      "pattern": "ZUS",
+      "name": "ZUS",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Pensions and social insurance benefits."
+    },
+    {
+      "pattern": "KRUS",
+      "name": "KRUS",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Farmers' pensions and benefits."
+    },
+    {
+      "pattern": "BLIK",
+      "name": "BLIK",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "BLIK phone transfers; BLIK shop payments usually carry the merchant name."
+    },
+    {"pattern": "PAYPO", "name": "PayPo", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "ALLEGRO PAY", "name": "Allegro Pay", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "KLARNA", "name": "Klarna", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PAYU", "name": "PayU", "category": "other", "tags": ["processor"]},
+    {"pattern": "PRZELEWY24", "name": "Przelewy24", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (PGE, Tauron, Enea, Energa, E.ON Polska)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gas (PGNiG Obrót Detaliczny)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "PGNIG",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (municipal water company, MPWiK)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Waste fee (opłata za gospodarowanie odpadami)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Municipal fee; in flats often included in the housing charge."
+    },
+    {
+      "name": "Housing charge (czynsz administracyjny: spółdzielnia/wspólnota)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (najem)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "TV licence (abonament RTV)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Still collected by Poczta Polska; a reform to replace it with a fee linked to income tax has been planned since 2024 (check status)."
+    },
+    {"name": "Orange", "kind": "telecom", "category": "bills", "pattern": "ORANGE", "frequency": "monthly"},
+    {"name": "Play", "kind": "telecom", "category": "bills", "pattern": "PLAY", "frequency": "monthly"},
+    {"name": "Plus", "kind": "telecom", "category": "bills", "pattern": "PLUS", "frequency": "monthly"},
+    {
+      "name": "T-Mobile",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "T MOBILE",
+      "frequency": "monthly"
+    },
+    {"name": "Vectra", "kind": "telecom", "category": "bills", "pattern": "VECTRA", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Canal+",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "CANAL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Polsat Box",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "POLSAT BOX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Player",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "PLAYER PL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "MultiSport card",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "MULTISPORT",
+      "frequency": "monthly",
+      "note": "Often deducted from salary as an employee benefit."
+    },
+    {
+      "name": "Private medical plan (Medicover, Lux Med)",
+      "kind": "insurance",
+      "category": "health",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mandatory car insurance (OC)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly",
+      "note": "PZU, Warta, Ergo Hestia, Link4 and others."
+    },
+    {
+      "name": "Home insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Property tax (podatek od nieruchomości)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "quarterly",
+      "note": "Paid to the municipality, usually in instalments."
+    },
+    {
+      "name": "Kindergarten and nursery (przedszkole, żłobek)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Monthly transit pass (bilet miesięczny)",
+      "kind": "subscription",
+      "category": "transport",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mortgage instalment (rata kredytu)",
+      "kind": "other",
+      "category": "home",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.gov.pl/web/numer-alarmowy-112",
+        "verified": "2026-09-26",
+        "source": "https://www.gov.pl/web/numer-alarmowy-112"
+      },
+      {
+        "name": "Centrum Wsparcia (adults in mental crisis)",
+        "contact": "800 70 2222",
+        "channels": ["phone", "chat", "email"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://centrumwsparcia.pl/",
+        "verified": "2026-09-26",
+        "source": "https://centrumwsparcia.pl/",
+        "note": "Funded by the Minister of Health."
+      },
+      {
+        "name": "Telefon Zaufania dla Dzieci i Młodzieży",
+        "contact": "116 111",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://116111.pl/",
+        "verified": "2026-09-26",
+        "source": "https://116111.pl/",
+        "note": "Run by Fundacja Dajemy Dzieciom Siłę."
+      }
+    ],
+    "debt": [
+      {
+        "name": "Rzecznik Finansowy (Financial Ombudsman) advice line",
+        "contact": "22 333 73 26",
+        "channels": ["phone", "email"],
+        "url": "https://rf.gov.pl/",
+        "verified": "2026-09-26",
+        "source": "https://prawakonsumenta.uokik.gov.pl/pomoc-dla-konsumentow/",
+        "note": "For problems with banks, loans and insurance; also 22 333 73 27."
+      },
+      {
+        "name": "UOKiK consumer helpline (infolinia konsumencka)",
+        "contact": "801 440 220",
+        "channels": ["phone"],
+        "hours": "Business days 10-18",
+        "url": "https://prawakonsumenta.uokik.gov.pl/",
+        "verified": "2026-09-26",
+        "source": "https://prawakonsumenta.uokik.gov.pl/pomoc-dla-konsumentow/",
+        "note": "Also 222 66 76 76; charged at the operator's rate."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "Telefon Zaufania Uzależnienia Behawioralne (KCPU)",
+        "contact": "801 889 880",
+        "channels": ["phone"],
+        "hours": "Daily 17-22",
+        "url": "https://kcpu.gov.pl/",
+        "verified": "2026-09-26",
+        "source": "https://kcpu.gov.pl/",
+        "note": "State helpline of the National Centre for Counteracting Addictions; charged at the operator's rate."
+      }
+    ]
+  },
+  "notes": "Rank blends assets and customer numbers (PKO BP, Pekao and Erste Bank Polska are the three largest by assets). Brand changes: Santander Bank Polska became Erste Bank Polska (announced January 2026); Getin Noble became VeloBank (2022) and is taking over Citi Handlowy's retail business (agreement May 2025). BLIK is the dominant mobile payment method (phone transfers and shop codes); P2P BLIK lines are transfers. Card and loan interest is capped at twice the statutory interest, which moves with the NBP reference rate (4.00% since 4 Dec 2025 in the last confirmed table). Unverified and left out: the 116 123 crisis line (the operator's site now shows a hosting placeholder) and issuer-specific card minimum repayments. Merchant and recurring sources: chain and operator websites; UOKiK consumer help page; KCPU; gov.pl KRRiT page on abonament RTV (https://www.gov.pl/web/krrit/wydzial-abonamentu-rtv); Polish Wikipedia (Erste Bank Polska, VeloBank, Bank Handlowy, Karta kredytowa)."
+}

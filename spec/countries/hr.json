@@ -1,0 +1,577 @@
+{
+  "$schema": "./schema.json",
+  "country": "HR",
+  "name": {"en": "Croatia", "local": "Hrvatska", "tr": "Hırvatistan"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["hr-HR"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Zagreb",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "hr.zaba",
+      "name": "Zagrebačka banka",
+      "legalName": "Zagrebačka banka d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["ZAGREBACKA BANKA", "ZABA"],
+      "domain": "zaba.hr",
+      "group": "UniCredit",
+      "sources": ["https://www.zaba.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.pbz",
+      "name": "PBZ",
+      "legalName": "Privredna banka Zagreb d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["PBZ", "PRIVREDNA BANKA ZAGREB"],
+      "domain": "pbz.hr",
+      "group": "Intesa Sanpaolo",
+      "sources": ["https://www.pbz.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.erste",
+      "name": "Erste Bank",
+      "legalName": "Erste&Steiermärkische Bank d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["ERSTE", "ERSTE STEIERMARKISCHE", "ERSTE CARD CLUB", "DINERS"],
+      "domain": "erstebank.hr",
+      "group": "Erste Group",
+      "note": "Erste Card Club (Diners Club Croatia) now sits inside the bank; the old erstecardclub.hr address redirects to erstebank.hr.",
+      "sources": ["https://www.erstebank.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.otp",
+      "name": "OTP banka",
+      "legalName": "OTP banka d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["OTP BANKA", "OTP"],
+      "domain": "otpbanka.hr",
+      "group": "OTP Group",
+      "sources": ["https://www.otpbanka.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.rba",
+      "name": "Raiffeisenbank (RBA)",
+      "legalName": "Raiffeisenbank Austria d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["RBA", "RAIFFEISENBANK AUSTRIA"],
+      "domain": "rba.hr",
+      "sources": ["https://www.rba.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.addiko",
+      "name": "Addiko Bank",
+      "legalName": "Addiko Bank d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["ADDIKO"],
+      "domain": "addiko.hr",
+      "sources": ["https://www.addiko.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.hpb",
+      "name": "HPB",
+      "legalName": "Hrvatska poštanska banka d.d.",
+      "type": "postBank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 7,
+      "aliases": ["HPB", "HRVATSKA POSTANSKA BANKA"],
+      "domain": "hpb.hr",
+      "note": "State-controlled postal bank; services also at post offices.",
+      "sources": ["https://www.hpb.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.agram",
+      "name": "Agram banka",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["AGRAM BANKA"],
+      "domain": "agrambanka.hr",
+      "sources": ["https://www.agrambanka.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.kentbank",
+      "name": "KentBank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 9,
+      "aliases": ["KENTBANK"],
+      "domain": "kentbank.hr",
+      "sources": ["https://www.kentbank.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.ikb",
+      "name": "Istarska kreditna banka",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 10,
+      "aliases": ["ISTARSKA KREDITNA BANKA", "IKB"],
+      "domain": "ikb.hr",
+      "regions": ["HR-18"],
+      "sources": ["https://ikb.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.partner-banka",
+      "name": "Partner banka",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 11,
+      "aliases": ["PARTNER BANKA"],
+      "domain": "paba.hr",
+      "sources": ["https://www.paba.hr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Croatia"]
+    },
+    {
+      "id": "hr.pbz-card",
+      "name": "PBZ Card (American Express)",
+      "legalName": "PBZ Card d.o.o.",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 12,
+      "aliases": ["PBZ CARD", "AMERICAN EXPRESS"],
+      "domain": "pbzcard.hr",
+      "group": "Intesa Sanpaolo",
+      "note": "Issues American Express and premium Visa/Mastercard cards; purchases can be split into instalments in the MyWay app.",
+      "sources": ["https://www.pbzcard.hr/naslovnica/"]
+    },
+    {
+      "id": "hr.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 13,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "note": "Very widely used in Croatia.",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "hr.aircash",
+      "name": "Aircash",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 14,
+      "aliases": ["AIRCASH"],
+      "domain": "aircash.eu",
+      "note": "Croatian e-money wallet with cash top-ups and P2P transfers.",
+      "sources": ["https://aircash.eu/"]
+    },
+    {
+      "id": "hr.keks-pay",
+      "name": "KEKS Pay",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 15,
+      "aliases": ["KEKS PAY", "KEKSPAY"],
+      "domain": "kekspay.hr",
+      "group": "Erste Group",
+      "note": "P2P payment app; listed for statement matching.",
+      "sources": ["https://www.kekspay.hr/"]
+    },
+    {
+      "id": "hr.intercapital",
+      "name": "InterCapital",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 16,
+      "aliases": ["INTERCAPITAL"],
+      "domain": "inter.capital",
+      "sources": ["https://inter.capital/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "hr.tekuci-racun", "name": {"en": "Current account", "local": "Tekući račun"}},
+    {"kind": "bank", "id": "hr.stedni-racun", "name": {"en": "Savings account", "local": "Štedni račun"}},
+    {"kind": "bank", "id": "hr.orocena-stednja", "name": {"en": "Term deposit", "local": "Oročena štednja"}},
+    {
+      "kind": "bank",
+      "id": "hr.stambena-stednja",
+      "name": {"en": "Housing savings", "local": "Stambena štednja"},
+      "note": "Savings with a housing-savings bank that earn a state incentive and lead to a housing loan.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "hr.drugi-stup",
+      "name": {
+        "en": "Mandatory pension fund (second pillar)",
+        "local": "II. mirovinski stup (obvezni mirovinski fond)"
+      }
+    },
+    {
+      "kind": "investment",
+      "id": "hr.treci-stup",
+      "name": {
+        "en": "Voluntary pension fund (third pillar)",
+        "local": "III. mirovinski stup (dobrovoljni mirovinski fond)"
+      },
+      "note": "Voluntary pension saving with a yearly state incentive.",
+      "taxAdvantaged": true
+    },
+    {"kind": "loan", "id": "hr.stambeni-kredit", "name": {"en": "Housing loan", "local": "Stambeni kredit"}},
+    {"kind": "loan", "id": "hr.gotovinski-kredit", "name": {"en": "Cash loan", "local": "Gotovinski kredit"}},
+    {
+      "kind": "bank",
+      "id": "hr.dozvoljeni-minus",
+      "name": {"en": "Overdraft", "local": "Dozvoljeni minus"},
+      "note": "Very common overdraft on the current account."
+    },
+    {
+      "kind": "creditCard",
+      "id": "hr.kartica-odgodeno",
+      "name": {"en": "Charge card", "local": "Kartica s odgođenim plaćanjem"},
+      "note": "Spending is paid in full once a month; purchases can often be split into instalments."
+    },
+    {
+      "kind": "creditCard",
+      "id": "hr.revolving-kartica",
+      "name": {"en": "Revolving credit card", "local": "Revolving kartica"}
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Charge cards (paid in full monthly) are common; revolving cards typically cost about 10-15% a year nominal with EKS (APRC) as the comparison figure. Issuer rates and any statutory cap were not verified here.",
+    "defaultRatePercent": "12",
+    "minimumPayment": {
+      "rule": "Charge cards (odgođeno plaćanje: American Express, Diners and many bank cards) are paid in full each month; revolving cards require a minimum percentage of the balance. Instalment purchases are billed as monthly instalments.",
+      "defaultPercent": "100",
+      "floor": "0",
+      "floorCurrency": "EUR",
+      "sources": ["https://www.pbzcard.hr/naslovnica/"]
+    },
+    "chargeCardsCommon": true,
+    "installments": "Paying 'na rate' (in monthly instalments, often interest-free) with a card at shops is very common, and PBZ Card lets holders split a purchase into instalments afterwards in its MyWay app, much like Turkish card taksit.",
+    "sources": ["https://www.pbzcard.hr/naslovnica/"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "overdraft", "cardInstallment", "auto", "leasing", "housingSavings"],
+    "notes": "Croatia uses the euro since 1 January 2023 (7.53450 HRK per EUR), so older loans show kuna amounts. Overdrafts (dozvoljeni minus) and card instalments are everyday credit.",
+    "details": [
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Card instalments", "local": "Plaćanje na rate"},
+        "note": "A purchase split into monthly instalments on a card; fits the app's instalment fields.",
+        "appFit": "fits",
+        "sources": ["https://www.pbzcard.hr/naslovnica/"]
+      }
+    ]
+  },
+  "merchants": [
+    {"pattern": "KONZUM", "name": "Konzum", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "KAUFLAND", "name": "Kaufland", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "SPAR", "name": "Spar", "category": "market"},
+    {"pattern": "INTERSPAR", "name": "Interspar", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "PLODINE", "name": "Plodine", "category": "market"},
+    {"pattern": "TOMMY", "name": "Tommy", "category": "market"},
+    {"pattern": "STUDENAC", "name": "Studenac", "category": "market"},
+    {"pattern": "EUROSPIN", "name": "Eurospin", "category": "market"},
+    {"pattern": "RIBOLA", "name": "Ribola", "category": "market"},
+    {"pattern": "KTC", "name": "KTC", "category": "market"},
+    {"pattern": "NTL", "name": "NTL", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm", "category": "market"},
+    {"pattern": "MULLER", "name": "Müller", "category": "market"},
+    {"pattern": "BIPA", "name": "Bipa", "category": "market"},
+    {
+      "pattern": "LJEKARNA",
+      "aliases": ["GRADSKE LJEKARNE ZAGREB"],
+      "name": "Ljekarna (pharmacy)",
+      "category": "health"
+    },
+    {"pattern": "INA", "name": "INA", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "PETROL", "name": "Petrol", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "TIFON", "name": "Tifon", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "CRODUX", "name": "Crodux", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "HZPP", "name": "HŽ Putnički prijevoz", "category": "transport"},
+    {"pattern": "ZET", "name": "ZET (Zagreb transport)", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "CAMMEO", "name": "Cammeo", "category": "transport"},
+    {
+      "pattern": "HRVATSKE AUTOCESTE",
+      "aliases": ["HAC"],
+      "name": "Hrvatske autoceste (tolls)",
+      "category": "transport"
+    },
+    {
+      "pattern": "JADROLINIJA",
+      "name": "Jadrolinija",
+      "category": "transport",
+      "note": "Coastal and island ferries."
+    },
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "GLOVO", "name": "Glovo", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "HRVATSKI TELEKOM", "name": "Hrvatski Telekom", "category": "bills"},
+    {"pattern": "A1", "name": "A1", "category": "bills"},
+    {"pattern": "TELEMACH", "name": "Telemach", "category": "bills"},
+    {"pattern": "ISKON", "name": "Iskon", "category": "bills"},
+    {"pattern": "OPTIMA", "name": "Optima Telekom", "category": "bills"},
+    {"pattern": "HEP", "name": "HEP (electricity, heating)", "category": "bills"},
+    {"pattern": "GRADSKA PLINARA ZAGREB", "name": "Gradska plinara Zagreb", "category": "bills"},
+    {"pattern": "VODOOPSKRBA I ODVODNJA", "name": "Vodoopskrba i odvodnja", "category": "bills"},
+    {"pattern": "CISTOCA", "name": "Čistoća", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINESTAR", "name": "CineStar", "category": "entertainment"},
+    {
+      "pattern": "HRVATSKA LUTRIJA",
+      "name": "Hrvatska Lutrija",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "SUPERSPORT", "name": "SuperSport", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "GERMANIA", "name": "Germania", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "LINKS", "name": "Links", "category": "shopping"},
+    {"pattern": "EMMEZETA", "name": "Emmezeta", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "HARVEY NORMAN", "name": "Harvey Norman", "category": "shopping"},
+    {"pattern": "PEVEX", "name": "Pevex", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "LESNINA", "aliases": ["XXXLUTZ"], "name": "Lesnina XXXLutz", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "KIK", "name": "KiK", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "NJUSKALO", "name": "Njuškalo", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "ALGORITAM", "name": "Algoritam", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "DOUGLAS", "name": "Douglas", "category": "other", "proposedCategory": "personalCare"},
+    {
+      "pattern": "CROATIA AIRLINES",
+      "name": "Croatia Airlines",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "CROATIA OSIGURANJE",
+      "name": "Croatia osiguranje",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "ALLIANZ", "name": "Allianz", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GENERALI", "name": "Generali", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "WIENER OSIGURANJE",
+      "name": "Wiener osiguranje",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "CRVENI KRIZ",
+      "name": "Hrvatski Crveni križ",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {"pattern": "POREZNA UPRAVA", "name": "Porezna uprava", "category": "other", "proposedCategory": "taxes"},
+    {"pattern": "HZMO", "name": "HZMO (pensions)", "category": "income", "transactionKind": "income"},
+    {"pattern": "HZZ", "name": "HZZ (employment service)", "category": "income", "transactionKind": "income"},
+    {"pattern": "HRVATSKA POSTA", "name": "Hrvatska pošta", "category": "other"},
+    {"pattern": "AIRCASH", "name": "Aircash", "category": "other", "transactionKind": "transfer"},
+    {
+      "pattern": "KEKS PAY",
+      "aliases": ["KEKSPAY"],
+      "name": "KEKS Pay",
+      "category": "other",
+      "transactionKind": "transfer"
+    },
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (HEP)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "HEP",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gas (Gradska plinara Zagreb and local suppliers)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Vodoopskrba i odvodnja and local companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (HEP Toplinarstvo)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Waste collection (Čistoća and local companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HRT licence fee (HRT pristojba)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Public broadcaster fee per household with a TV set; amount not re-verified here."
+    },
+    {
+      "name": "Hrvatski Telekom",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "HRVATSKI TELEKOM",
+      "frequency": "monthly"
+    },
+    {"name": "A1", "kind": "telecom", "category": "bills", "pattern": "A1", "frequency": "monthly"},
+    {
+      "name": "Telemach",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "TELEMACH",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (najam)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Building reserve fund (pričuva)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Municipal utility fee (komunalna naknada)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Mandatory car insurance (obvezno autoosiguranje)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Kindergarten (vrtić)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "ZET monthly pass",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "ZET",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Housing savings deposit (stambena štednja)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voluntary pension contribution (III. stup)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Plavi telefon",
+        "contact": "00385 (1) 4833 888",
+        "channels": ["phone"],
+        "hours": "Mon-Fri 09:00-20:00",
+        "free": true,
+        "url": "https://www.plavi-telefon.hr/",
+        "verified": "2026-09-26",
+        "source": "https://www.plavi-telefon.hr/",
+        "note": "Counselling and emotional support."
+      },
+      {
+        "name": "Hrabri telefon (children)",
+        "contact": "116 111",
+        "channels": ["phone"],
+        "hours": "Weekdays 09-20",
+        "url": "https://www.hrabritelefon.hr/",
+        "verified": "2026-09-26",
+        "source": "https://www.hrabritelefon.hr/",
+        "note": "Anonymous; parents' advice line 0800 0800 on the same hours."
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2023 (7.53450 HRK = 1 EUR): older statements and loans show kuna. Rank blends assets and clients: Zagrebačka banka, PBZ, Erste, OTP and RBA hold most of the market. Revolut and the Aircash wallet are very popular. Charge cards and interest-free card instalments ('na rate') are everyday habits, close to Turkish card taksit. The HRT licence fee (pristojba) is a separate monthly bill for households with a TV. Unverified and left out: issuer card rates, the current HRT fee amount, a 116 123 line, and national debt-advice and gambling helplines. Merchant and recurring sources: chain and operator websites; PBZ Card; Plavi telefon; Hrabri telefon; European Commission 112 page."
+}

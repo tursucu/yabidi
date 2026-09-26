@@ -1,0 +1,589 @@
+{
+  "$schema": "./schema.json",
+  "country": "HU",
+  "name": {"en": "Hungary", "local": "Magyarország", "tr": "Macaristan"},
+  "asOf": "2026-09-26",
+  "currency": "HUF",
+  "languages": ["hu-HU"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Budapest",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "hu.otp",
+      "name": "OTP Bank",
+      "legalName": "OTP Bank Nyrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["OTP BANK", "OTP"],
+      "domain": "otpbank.hu",
+      "sources": ["https://www.otpbank.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.mbh",
+      "name": "MBH Bank",
+      "legalName": "MBH Bank Nyrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["MBH BANK", "MKB BANK", "BUDAPEST BANK", "TAKAREKBANK"],
+      "domain": "mbhbank.hu",
+      "note": "Began operating on 1 May 2023 after merging MKB Bank, Takarékbank and Budapest Bank; old statements show the former names.",
+      "sources": ["https://www.mbhbank.hu/", "https://en.wikipedia.org/wiki/MBH_Bank"]
+    },
+    {
+      "id": "hu.kh",
+      "name": "K&H Bank",
+      "legalName": "K&H Bank Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["K H BANK", "KH BANK"],
+      "domain": "kh.hu",
+      "group": "KBC Group",
+      "sources": ["https://www.kh.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.erste",
+      "name": "Erste Bank",
+      "legalName": "Erste Bank Hungary Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["ERSTE BANK", "ERSTE"],
+      "domain": "erstebank.hu",
+      "group": "Erste Group",
+      "sources": ["https://www.erstebank.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.raiffeisen",
+      "name": "Raiffeisen Bank",
+      "legalName": "Raiffeisen Bank Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["RAIFFEISEN"],
+      "domain": "raiffeisen.hu",
+      "sources": ["https://www.raiffeisen.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.unicredit",
+      "name": "UniCredit Bank",
+      "legalName": "UniCredit Bank Hungary Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["UNICREDIT"],
+      "domain": "unicreditbank.hu",
+      "sources": ["https://www.unicreditbank.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.cib",
+      "name": "CIB Bank",
+      "legalName": "CIB Bank Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["CIB BANK", "CIB"],
+      "domain": "cib.hu",
+      "group": "Intesa Sanpaolo",
+      "sources": ["https://www.cib.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.granit",
+      "name": "Gránit Bank",
+      "legalName": "Gránit Bank Zrt.",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["GRANIT BANK"],
+      "domain": "granitbank.hu",
+      "sources": ["https://granitbank.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.magnet",
+      "name": "Magnet Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 9,
+      "aliases": ["MAGNET BANK"],
+      "domain": "magnetbank.hu",
+      "sources": ["https://www.magnetbank.hu/", "https://en.wikipedia.org/wiki/List_of_banks_in_Hungary"]
+    },
+    {
+      "id": "hu.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "note": "Very widely used in Hungary for everyday spending and travel.",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "hu.wise",
+      "name": "Wise",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 11,
+      "aliases": ["WISE", "TRANSFERWISE"],
+      "domain": "wise.com",
+      "sources": ["https://wise.com/"]
+    },
+    {
+      "id": "hu.allamkincstar",
+      "name": "Magyar Államkincstár (retail government securities)",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 12,
+      "aliases": ["MAGYAR ALLAMKINCSTAR", "ALLAMKINCSTAR"],
+      "domain": "allampapir.hu",
+      "note": "State Treasury accounts for retail government securities (MÁP Plusz and similar), a very popular household saving.",
+      "sources": ["https://www.allamkincstar.gov.hu/", "https://www.allampapir.hu/"]
+    },
+    {
+      "id": "hu.fundamenta",
+      "name": "Fundamenta",
+      "legalName": "Fundamenta-Lakáskassza Zrt.",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 13,
+      "aliases": ["FUNDAMENTA"],
+      "domain": "fundamenta.hu",
+      "sources": ["https://fundamenta.hu/"]
+    },
+    {
+      "id": "hu.cofidis",
+      "name": "Cofidis",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 14,
+      "aliases": ["COFIDIS"],
+      "domain": "cofidis.hu",
+      "note": "Consumer and point-of-sale loans.",
+      "sources": ["https://www.cofidis.hu/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "hu.folyoszamla",
+      "name": {"en": "Current account", "local": "Bankszámla / folyószámla"}
+    },
+    {"kind": "bank", "id": "hu.lekotott-betet", "name": {"en": "Term deposit", "local": "Lekötött betét"}},
+    {
+      "kind": "investment",
+      "id": "hu.allampapir",
+      "name": {"en": "Retail government securities", "local": "Magyar Állampapír (MÁP Plusz and others)"},
+      "note": "Government bonds sold to households through the State Treasury and banks.",
+      "sources": ["https://www.allampapir.hu/"]
+    },
+    {
+      "kind": "investment",
+      "id": "hu.tbsz",
+      "name": {"en": "Long-term investment account", "local": "Tartós befektetési számla (TBSZ)"},
+      "note": "Gains are tax-free after a five-year holding period.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "hu.nyesz",
+      "name": {"en": "Pension savings account", "local": "Nyugdíj-előtakarékossági számla (NYESZ)"},
+      "note": "Pension saving with an income-tax credit.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "hu.onkentes-nyugdijpenztar",
+      "name": {"en": "Voluntary pension fund", "local": "Önkéntes nyugdíjpénztár"},
+      "note": "Pension fund with an income-tax credit and employer contributions.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "hu.szep-kartya",
+      "name": {"en": "Leisure benefit card", "local": "SZÉP-kártya"},
+      "note": "Employer-funded benefit card for catering, accommodation and leisure, issued by OTP, MBH and K&H."
+    },
+    {
+      "kind": "loan",
+      "id": "hu.babavaro",
+      "name": {"en": "Family 'baby-expecting' loan", "local": "Babaváró támogatás"},
+      "note": "State-subsidised family loan for married couples; part of it can be forgiven when children are born.",
+      "sources": ["https://csalad.hu/"]
+    },
+    {
+      "kind": "loan",
+      "id": "hu.csok-plusz",
+      "name": {"en": "Family home subsidy loan", "local": "CSOK Plusz"},
+      "note": "Subsidised home loan for families having children.",
+      "sources": ["https://csalad.hu/"]
+    },
+    {
+      "kind": "loan",
+      "id": "hu.otthon-start",
+      "name": {"en": "First-home fixed-rate loan", "local": "Otthon Start"},
+      "note": "State-subsidised fixed-rate home loan programme for first-time buyers.",
+      "sources": ["https://csalad.hu/"]
+    },
+    {"kind": "loan", "id": "hu.jelzaloghitel", "name": {"en": "Mortgage", "local": "Jelzáloghitel"}},
+    {
+      "kind": "creditCard",
+      "id": "hu.hitelkartya",
+      "name": {"en": "Credit card", "local": "Hitelkártya"},
+      "sources": ["https://www.otpbank.hu/portal/hu/hitelkartyak"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Credit cards are expensive: OTP Bonus THM 42.4% and Bonus Gold 44.9% (Sept 2026). THM (APRC) is the quoted figure. The MNB base rate is 5.5% since 26 Aug 2026. A statutory THM cap linked to the base rate exists for consumer credit; the exact card cap was not verified here.",
+    "defaultRatePercent": "35",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum (a percentage of the balance with a HUF floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "HUF",
+      "sources": ["https://www.otpbank.hu/portal/hu/hitelkartyak"]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Interest-free card instalments are common for device purchases (OTP Telekom credit card: 24-month interest-free instalments; OTP Otthon card: interest-free instalments in the first year). Point-of-sale loans (Cofidis) are also used.",
+    "sources": ["https://www.otpbank.hu/portal/hu/hitelkartyak", "https://www.mnb.hu/"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "auto", "overdraft"],
+    "notes": "State family programmes (Babaváró, CSOK Plusz, Otthon Start) shape home and family borrowing. Card instalment plans for electronics resemble Turkish taksit.",
+    "details": [
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Card instalment plan", "local": "Kamatmentes részletfizetés"},
+        "note": "Purchases split into interest-free monthly instalments on a credit card.",
+        "appFit": "fits",
+        "sources": ["https://www.otpbank.hu/portal/hu/hitelkartyak"]
+      }
+    ],
+    "sources": ["https://csalad.hu/"]
+  },
+  "merchants": [
+    {"pattern": "TESCO", "name": "Tesco", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "SPAR", "name": "Spar", "category": "market"},
+    {"pattern": "INTERSPAR", "name": "Interspar", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "ALDI", "name": "Aldi", "category": "market"},
+    {"pattern": "PENNY", "name": "Penny", "category": "market"},
+    {"pattern": "AUCHAN", "name": "Auchan", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "CBA", "name": "CBA", "category": "market"},
+    {"pattern": "COOP", "name": "Coop", "category": "market"},
+    {"pattern": "ROSSMANN", "name": "Rossmann", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm", "category": "market"},
+    {"pattern": "MULLER", "name": "Müller", "category": "market"},
+    {"pattern": "BENU", "name": "BENU gyógyszertár", "category": "health"},
+    {"pattern": "PATIKA", "aliases": ["GYOGYSZERTAR"], "name": "Patika (pharmacy)", "category": "health"},
+    {"pattern": "MOL", "name": "MOL", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ORLEN", "name": "Orlen", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "MAV",
+      "aliases": ["MAV START", "VOLANBUSZ"],
+      "name": "MÁV (rail and Volán buses)",
+      "category": "transport"
+    },
+    {"pattern": "BKK", "aliases": ["BKV"], "name": "BKK (Budapest transport)", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "FOTAXI", "name": "Főtaxi", "category": "transport"},
+    {"pattern": "CITY TAXI", "name": "City Taxi", "category": "transport"},
+    {
+      "pattern": "NEMZETI MOBILFIZETESI",
+      "name": "Nemzeti Mobilfizetési (parking, e-vignette)",
+      "category": "transport"
+    },
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "COSTA COFFEE", "name": "Costa Coffee", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "FOODORA", "name": "Foodora", "category": "food"},
+    {"pattern": "MAGYAR TELEKOM", "aliases": ["TELEKOM"], "name": "Magyar Telekom", "category": "bills"},
+    {"pattern": "YETTEL", "aliases": ["TELENOR"], "name": "Yettel", "category": "bills"},
+    {
+      "pattern": "ONE HUNGARY",
+      "aliases": ["VODAFONE"],
+      "name": "One (formerly Vodafone)",
+      "category": "bills"
+    },
+    {"pattern": "DIGI", "name": "Digi", "category": "bills"},
+    {"pattern": "MVM", "aliases": ["MVM NEXT"], "name": "MVM Next", "category": "bills"},
+    {"pattern": "E ON", "name": "E.ON", "category": "bills"},
+    {"pattern": "FOTAV", "name": "Főtáv", "category": "bills"},
+    {"pattern": "FOVAROSI VIZMUVEK", "name": "Fővárosi Vízművek", "category": "bills"},
+    {"pattern": "MOHU", "name": "MOHU (waste)", "category": "bills"},
+    {
+      "pattern": "DIJNET",
+      "name": "Díjnet",
+      "category": "bills",
+      "note": "Online bill-payment portal for utilities."
+    },
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "RTL", "name": "RTL+", "category": "entertainment"},
+    {"pattern": "SKYSHOWTIME", "name": "SkyShowtime", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {
+      "pattern": "SZERENCSEJATEK",
+      "aliases": ["TIPPMIX"],
+      "name": "Szerencsejáték Zrt.",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "EMAG", "name": "eMAG", "category": "shopping"},
+    {"pattern": "ALZA", "name": "Alza.hu", "category": "shopping"},
+    {"pattern": "MEDIA MARKT", "aliases": ["MEDIAMARKT"], "name": "MediaMarkt", "category": "shopping"},
+    {"pattern": "EURONICS", "name": "Euronics", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "TCHIBO", "name": "Tchibo", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "JOFOGAS", "name": "Jófogás", "category": "shopping"},
+    {"pattern": "VATERA", "name": "Vatera", "category": "shopping"},
+    {"pattern": "PRAKTIKER", "name": "Praktiker", "category": "home"},
+    {"pattern": "OBI", "name": "OBI", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "LIBRI", "name": "Libri", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "FRESSNAPF", "name": "Fressnapf", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "SZALLAS HU", "name": "Szállás.hu", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "ALLIANZ", "name": "Allianz Hungária", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GENERALI", "name": "Generali", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GROUPAMA", "name": "Groupama", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "UNION BIZTOSITO",
+      "name": "Union Biztosító",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "MAGYAR VOROSKERESZT",
+      "name": "Magyar Vöröskereszt",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "NAV",
+      "name": "NAV (tax and customs)",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually refunds."
+    },
+    {
+      "pattern": "MAGYAR ALLAMKINCSTAR",
+      "name": "Magyar Államkincstár",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Family benefits; the Treasury also runs retail government-securities accounts."
+    },
+    {
+      "pattern": "NYUGDIJFOLYOSITO",
+      "name": "Nyugdíjfolyósító",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "State pensions."
+    },
+    {"pattern": "MAGYAR POSTA", "name": "Magyar Posta", "category": "other"},
+    {"pattern": "FOXPOST", "name": "Foxpost", "category": "other"},
+    {"pattern": "SIMPLEPAY", "name": "SimplePay", "category": "other", "tags": ["processor"]},
+    {"pattern": "BARION", "name": "Barion", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity and gas (MVM Next)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "MVM",
+      "frequency": "monthly",
+      "note": "Household prices are regulated (rezsicsökkentés)."
+    },
+    {
+      "name": "District heating (Főtáv and local companies)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "FOTAV",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Fővárosi Vízművek and regional companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Waste (MOHU)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "MOHU",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Magyar Telekom",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "MAGYAR TELEKOM",
+      "frequency": "monthly"
+    },
+    {"name": "Yettel", "kind": "telecom", "category": "bills", "pattern": "YETTEL", "frequency": "monthly"},
+    {"name": "One", "kind": "telecom", "category": "bills", "pattern": "ONE HUNGARY", "frequency": "monthly"},
+    {"name": "Digi", "kind": "telecom", "category": "bills", "pattern": "DIGI", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "RTL+",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "RTL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Condominium fee (közös költség)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Rent (albérlet)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Mandatory car insurance (KGFB)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Home insurance (lakásbiztosítás)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Vehicle tax (gépjárműadó)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Local building tax (építményadó)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Motorway vignette (e-matrica)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "NEMZETI MOBILFIZETESI",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Public transport pass (BKK bérlet, vármegyebérlet)",
+      "kind": "subscription",
+      "category": "transport",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Nursery and kindergarten meals (bölcsőde, óvoda)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voluntary pension fund contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Lelki Elsősegély Telefonszolgálat",
+        "contact": "116-123",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://sos116-123.hu/",
+        "verified": "2026-09-26",
+        "source": "https://sos116-123.hu/"
+      },
+      {
+        "name": "Kék Vonal (children and young people)",
+        "contact": "116-111",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://kek-vonal.hu/",
+        "verified": "2026-09-26",
+        "source": "https://kek-vonal.hu/",
+        "note": "Anonymous."
+      }
+    ],
+    "debt": [
+      {
+        "name": "Családi Csődvédelmi Szolgálat (family bankruptcy protection)",
+        "contact": "https://csodvedelem.gov.hu/",
+        "channels": ["web"],
+        "url": "https://csodvedelem.gov.hu/",
+        "verified": "2026-09-26",
+        "source": "https://csodvedelem.gov.hu/",
+        "note": "State service for the private bankruptcy (magáncsőd) procedure; contact points listed on the site."
+      }
+    ],
+    "gambling": []
+  },
+  "notes": "Rank blends assets and clients: OTP is dominant, followed by MBH (merged 2023), K&H, Erste, Raiffeisen, UniCredit and CIB. Revolut is very popular. The forint is used without fillér: prices are whole forints and cash payments are rounded to 5 HUF. Household energy prices are state-regulated (rezsicsökkentés); MVM Next is the universal supplier. Credit cards carry high THM (around 42-45% at OTP), but interest-free card instalments for device purchases are common, similar to Turkish taksit. There is no separate TV licence bill. Unverified and left out: the exact statutory THM cap for cards, issuer minimum repayments, and a national gambling helpline. Merchant and recurring sources: chain and operator websites; OTP card page; MNB homepage (base rate); csalad.hu (family programmes)."
+}

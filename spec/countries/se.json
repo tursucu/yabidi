@@ -1,0 +1,875 @@
+{
+  "$schema": "./schema.json",
+  "country": "SE",
+  "name": {"en": "Sweden", "local": "Sverige", "tr": "İsveç"},
+  "asOf": "2026-09-26",
+  "currency": "SEK",
+  "languages": ["sv-SE"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Stockholm",
+  "payFrequency": {
+    "common": ["monthly"],
+    "note": "Most employers pay on the 25th (moved to the nearest weekday); many public employers pay on the 27th.",
+    "sources": ["https://www.unionen.se/rad-och-stod/utbetalningsdag-lon"]
+  },
+  "institutions": [
+    {
+      "id": "se.swedbank",
+      "name": "Swedbank",
+      "legalName": "Swedbank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["SWEDBANK", "SWEDBANK AB"],
+      "domain": "swedbank.se",
+      "note": "Largest bank by private customers; about 50 independent savings banks (sparbanker) sell Swedbank products under their own names.",
+      "sources": [
+        "https://www.swedbank.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.handelsbanken",
+      "name": "Handelsbanken",
+      "legalName": "Svenska Handelsbanken AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["HANDELSBANKEN", "SHB", "SVENSKA HANDELSBANKEN"],
+      "domain": "handelsbanken.se",
+      "sources": [
+        "https://www.handelsbanken.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.seb",
+      "name": "SEB",
+      "legalName": "Skandinaviska Enskilda Banken AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["SEB", "SKANDINAVISKA ENSKILDA BANKEN", "SEB KORT"],
+      "domain": "seb.se",
+      "sources": [
+        "https://seb.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.nordea",
+      "name": "Nordea",
+      "legalName": "Nordea Bank Abp, filial i Sverige",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["NORDEA", "NORDEA BANK"],
+      "domain": "nordea.se",
+      "group": "Nordea Bank Abp (Finland)",
+      "sources": [
+        "https://www.nordea.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.lansforsakringar",
+      "name": "Länsförsäkringar Bank",
+      "legalName": "Länsförsäkringar Bank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["LANSFORSAKRINGAR BANK", "LF BANK"],
+      "domain": "lansforsakringar.se",
+      "sources": [
+        "https://www.lansforsakringar.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.sbab",
+      "name": "SBAB",
+      "legalName": "SBAB Bank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 6,
+      "aliases": ["SBAB", "SBAB BANK"],
+      "domain": "sbab.se",
+      "note": "State-owned; mortgages and savings accounts.",
+      "sources": [
+        "https://www.sbab.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.ica-banken",
+      "name": "ICA Banken",
+      "legalName": "ICA Banken AB",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["ICA BANKEN"],
+      "domain": "icabanken.se",
+      "group": "ICA Gruppen",
+      "sources": [
+        "https://www.icabanken.se/",
+        "https://www.financesweden.se/media/zjbjqhsl/bank-och-finansstatistik_2024.pdf"
+      ]
+    },
+    {
+      "id": "se.skandia",
+      "name": "Skandia",
+      "legalName": "Skandiabanken Aktiebolag (publ)",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["SKANDIABANKEN", "SKANDIA"],
+      "domain": "skandia.se",
+      "group": "Skandia",
+      "sources": [
+        "https://www.skandia.se/",
+        "https://www.financesweden.se/media/zjbjqhsl/bank-och-finansstatistik_2024.pdf"
+      ]
+    },
+    {
+      "id": "se.danske-bank",
+      "name": "Danske Bank",
+      "legalName": "Danske Bank A/S, Danmark, Sverige Filial",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 9,
+      "aliases": ["DANSKE BANK"],
+      "domain": "danskebank.se",
+      "group": "Danske Bank A/S",
+      "sources": [
+        "https://danskebank.se/",
+        "https://www.financesweden.se/media/2ssnwvm2/2509-konkurrensen-i-den-svenska-banksektorn-2025-final.pdf"
+      ]
+    },
+    {
+      "id": "se.sparbanken-skane",
+      "name": "Sparbanken Skåne",
+      "legalName": "Sparbanken Skåne AB (publ)",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 10,
+      "aliases": ["SPARBANKEN SKANE"],
+      "domain": "sparbankenskane.se",
+      "regions": ["SE-M"],
+      "note": "Largest of the independent savings banks that cooperate with Swedbank; other sparbanker can be typed by hand.",
+      "sources": ["https://www.sparbankenskane.se/", "https://www.swedbank.se/"]
+    },
+    {
+      "id": "se.avanza",
+      "name": "Avanza",
+      "legalName": "Avanza Bank AB (publ)",
+      "type": "broker",
+      "kinds": ["investment", "bank", "loan"],
+      "rank": 11,
+      "aliases": ["AVANZA", "AVANZA BANK"],
+      "domain": "avanza.se",
+      "sources": ["https://www.avanza.se/"]
+    },
+    {
+      "id": "se.nordnet",
+      "name": "Nordnet",
+      "legalName": "Nordnet Bank AB",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 12,
+      "aliases": ["NORDNET", "NORDNET BANK"],
+      "domain": "nordnet.se",
+      "sources": ["https://www.nordnet.se/"]
+    },
+    {
+      "id": "se.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Bank AB (publ)",
+      "type": "bnpl",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 13,
+      "aliases": ["KLARNA", "KLARNA BANK"],
+      "domain": "klarna.com",
+      "note": "Licensed Swedish bank: pay-later invoices, instalments, Klarna Card and savings accounts.",
+      "sources": ["https://www.klarna.com/se/"]
+    },
+    {
+      "id": "se.swish",
+      "name": "Swish",
+      "legalName": "Getswish AB",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 14,
+      "aliases": ["SWISH"],
+      "domain": "swish.nu",
+      "note": "Bank-owned instant P2P and merchant payment rail between Swedish bank accounts (8+ million users); listed for statement matching, not as an account provider.",
+      "sources": [
+        "https://www.swish.nu/",
+        "https://www.swish.nu/newsroom/news/swish-har-natt-milstolpen-8-miljoner-anvandare"
+      ]
+    },
+    {
+      "id": "se.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 15,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "note": "Lithuanian-licensed bank operating in Sweden under EU passporting.",
+      "sources": ["https://www.revolut.com/sv-SE/"]
+    },
+    {
+      "id": "se.lunar",
+      "name": "Lunar",
+      "legalName": "Lunar Bank A/S",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 16,
+      "aliases": ["LUNAR"],
+      "domain": "lunar.se",
+      "note": "Danish digital bank with Swedish salary accounts via the Swedish clearing system.",
+      "sources": [
+        "https://www.lunar.se/privat",
+        "https://www.lunar.se/privat/lunar-lanserar-loenekonto-och-utmanar-storbankerna-om-svenskarnas-vardagsekonomi"
+      ]
+    },
+    {
+      "id": "se.resurs-bank",
+      "name": "Resurs Bank",
+      "legalName": "Resurs Bank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 17,
+      "aliases": ["RESURS BANK", "RESURS"],
+      "domain": "resursbank.se",
+      "note": "Retail finance: store cards, instalment credit and consumer loans.",
+      "sources": ["https://www.resursbank.se/"]
+    },
+    {
+      "id": "se.entercard",
+      "name": "re:member (Entercard)",
+      "legalName": "Entercard Group AB",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan"],
+      "rank": 18,
+      "aliases": ["ENTERCARD", "RE MEMBER", "REMEMBER"],
+      "domain": "remember.se",
+      "note": "Issues re:member and co-branded credit cards; minimum payment 3%, at least 200 SEK.",
+      "sources": [
+        "https://www.remember.se/",
+        "https://www.remember.se/globalassets/sverige/dokument/villkor/remember-mc_villkor.pdf"
+      ]
+    },
+    {
+      "id": "se.svea",
+      "name": "Svea Bank",
+      "legalName": "Svea Bank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 19,
+      "aliases": ["SVEA BANK", "SVEA EKONOMI"],
+      "domain": "svea.com",
+      "note": "Savings accounts, consumer loans and invoice/instalment payments at retailers.",
+      "sources": ["https://www.svea.com/sv-se/"]
+    },
+    {
+      "id": "se.ikano-bank",
+      "name": "Ikano Bank",
+      "legalName": "Ikano Bank AB (publ)",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 20,
+      "aliases": ["IKANO BANK", "IKANO"],
+      "domain": "ikanobank.se",
+      "note": "Consumer loans, savings and retail partner cards.",
+      "sources": ["https://ikanobank.se/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "investment",
+      "id": "se.isk",
+      "name": {"en": "Investment savings account", "local": "Investeringssparkonto (ISK)"},
+      "note": "Flat-rate tax on the account value instead of capital-gains tax; in 2026 the first 300,000 SEK across ISK, KF and PEPP is tax-free and the standard rate is about 1.065% of the value above it.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.skatteverket.se/privat/skatter/vardepapper/investeringssparkontoisk.4.5fc8c94513259a4ba1d800037851.html",
+        "https://www.skandia.se/artiklar/spara-placera/hojning-av-den-skattefria-grundnivan/"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "se.kf",
+      "name": {"en": "Endowment insurance", "local": "Kapitalförsäkring (KF)"},
+      "note": "Insurance wrapper taxed with the same flat-rate method as ISK; shares the 300,000 SEK tax-free level in 2026.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.skandia.se/artiklar/spara-placera/hojning-av-den-skattefria-grundnivan/"]
+    },
+    {
+      "kind": "investment",
+      "id": "se.premiepension",
+      "name": {"en": "Premium pension", "local": "Premiepension (PPM)"},
+      "note": "The funded part of the state pension, managed through Pensionsmyndigheten; shown for completeness, not withdrawable before retirement.",
+      "sources": ["https://www.pensionsmyndigheten.se/"]
+    },
+    {
+      "kind": "investment",
+      "id": "se.tjanstepension",
+      "name": {"en": "Occupational pension", "local": "Tjänstepension"},
+      "note": "Employer-paid pension under collective agreements (ITP, SAF-LO, KAP-KL/AKAP-KR, PA 16).",
+      "sources": ["https://www.minpension.se/"]
+    },
+    {
+      "kind": "investment",
+      "id": "se.ips",
+      "name": {"en": "Private pension savings", "local": "Privat pensionssparande (IPS)"},
+      "note": "Legacy private pension account; the general tax deduction was abolished in 2016 (kept only for savers without occupational pension), existing accounts continue.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "se.privatkonto",
+      "name": {"en": "Current account", "local": "Privatkonto / lönekonto"},
+      "note": "Everyday account that salary is paid into; card and Swish are linked to it."
+    },
+    {
+      "kind": "bank",
+      "id": "se.sparkonto",
+      "name": {"en": "Savings account", "local": "Sparkonto"},
+      "note": "Deposit account covered by the state deposit guarantee (Riksgälden).",
+      "sources": ["https://www.riksgalden.se/sv/insattningsgarantin/"]
+    },
+    {
+      "kind": "loan",
+      "id": "se.bolan",
+      "name": {"en": "Mortgage", "local": "Bolån"},
+      "note": "Since 1 April 2026 the loan-to-value cap is 90% and the extra amortisation rule for high debt-to-income is gone; loans above 70% LTV amortise 2% a year, above 50% 1% a year.",
+      "sources": [
+        "https://www.fi.se/sv/publicerat/nyheter/2026/fi-upphaver-foreskrifter-och-allmanna-rad-om-bolan--lag-tar-over/",
+        "https://www.handelsbanken.se/sv/ekonomi-i-livet/privatekonomi/boendeekonomi/for-hushall/nya-amorteringskrav"
+      ]
+    },
+    {
+      "kind": "loan",
+      "id": "se.csn-lan",
+      "name": {"en": "Student loan", "local": "Studielån (CSN)"},
+      "note": "State student loan repaid to CSN, usually over up to 25 years.",
+      "sources": ["https://www.csn.se/"]
+    },
+    {
+      "kind": "loan",
+      "id": "se.privatlan",
+      "name": {"en": "Unsecured personal loan", "local": "Privatlån / blancolån"},
+      "note": "Unsecured consumer loan; since 1 March 2025 the rate is capped at the reference rate + 20 percentage points.",
+      "sources": ["https://www.lanupplysningen.se/nya-regler-for-konsumentkrediter-sedan-1-mars-2025/"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "se.kreditkort",
+      "name": {"en": "Credit card", "local": "Kreditkort"},
+      "note": "Monthly invoice; pay in full interest-free (typically up to 50-55 days) or part-pay (delbetala) with interest."
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Nominal card rates are usually 15-22% a year (re:member 18.84% in its current price list); banks also quote the effektiv ränta (APRC). Since 1 March 2025 every consumer credit except mortgages, cards included, is capped at the Riksbank reference rate + 20 percentage points: 22% for 1 July-31 December 2026 (reference rate 2.00%).",
+    "defaultRatePercent": "18",
+    "minimumPayment": {
+      "rule": "Pay the whole invoice interest-free or part-pay: re:member 3% of the balance, at least 200 SEK; SEB Credit 1/20 (5%) of the balance within the limit plus anything above the limit, whole balance if under 150 SEK. Interest is charged on part-paid balances.",
+      "defaultPercent": "3",
+      "floor": "200",
+      "floorCurrency": "SEK",
+      "sources": [
+        "https://www.remember.se/globalassets/sverige/dokument/villkor/remember-mc_villkor.pdf",
+        "https://sebkort.com/doc/se/sebpi0w-villkor-temporary-se.pdf"
+      ]
+    },
+    "rateCaps": {
+      "effective": "2026-07-01",
+      "basis": "annual",
+      "tiers": [
+        {
+          "percent": "22",
+          "note": "Reference rate 2.00% (1 Jul-31 Dec 2026) + 20 percentage points; the same cap applies to default interest. Total costs may not exceed the amount borrowed."
+        }
+      ],
+      "note": "Konsumentkreditlagen as amended from 1 March 2025; the reference rate is reset on 1 January and 1 July.",
+      "sources": [
+        "https://www.riksbank.se/sv/press-och-publicerat/nyheter-och-pressmeddelanden/nyheter/2026/referensrantan-faststalld-till-200-procent/",
+        "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/ett-forstarkt-konsumentskydd-mot-riskfylld_hc0317/html/",
+        "https://www.lanupplysningen.se/nya-regler-for-konsumentkrediter-sedan-1-mars-2025/"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "No card instalment plans like Türkiye's; cards offer delbetalning (revolving). Pay-later is very common online through Klarna (30-day invoice, split into 3 interest-free payments, longer financing), Svea, Resurs, Walley and Qliro, and retailers sell on avbetalning through Resurs or Ikano.",
+    "sources": [
+      "https://www.remember.se/kreditkort/priser-och-villkor/",
+      "https://www.lanupplysningen.se/nya-regler-for-konsumentkrediter-sedan-1-mars-2025/"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "student", "personal", "auto", "lineOfCredit", "bnpl"],
+    "notes": "Mortgages are usually variable (3-month) or short fixed terms with amortisation set by law: 2% a year above 70% LTV and 1% above 50%; the cap is 90% LTV from 1 April 2026. Student loans come from CSN. Unsecured loans and credit lines are capped at the reference rate + 20 pp since March 2025.",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "Mortgage", "local": "Bolån"},
+        "note": "Payment = legally required amortisation plus interest on a variable rate; many households have several loan parts with different fixed periods.",
+        "appFit": "partial",
+        "sources": [
+          "https://www.fi.se/sv/publicerat/nyheter/2026/fi-upphaver-foreskrifter-och-allmanna-rad-om-bolan--lag-tar-over/"
+        ]
+      },
+      {
+        "type": "student",
+        "name": {"en": "Student loan", "local": "Studielån (CSN)"},
+        "note": "Annuity paid to CSN; interest rate set yearly by the government, repayment tied to income on request.",
+        "appFit": "partial",
+        "sources": ["https://www.csn.se/"]
+      },
+      {
+        "type": "bnpl",
+        "name": {"en": "Pay later", "local": "Faktura / delbetalning"},
+        "note": "Klarna and similar 30-day invoices and 3-part splits; longer financing becomes an ordinary consumer credit.",
+        "appFit": "partial",
+        "sources": ["https://www.klarna.com/se/"]
+      }
+    ],
+    "sources": [
+      "https://www.handelsbanken.se/sv/ekonomi-i-livet/privatekonomi/boendeekonomi/for-hushall/nya-amorteringskrav"
+    ]
+  },
+  "merchants": [
+    {
+      "pattern": "ICA SUPERMARKET",
+      "aliases": ["ICA NARA", "ICA KVANTUM", "MAXI ICA", "ICA MAXI", "ICA TO GO"],
+      "name": "ICA",
+      "category": "market"
+    },
+    {
+      "pattern": "COOP",
+      "aliases": ["STORA COOP", "COOP KONSUM", "COOP FORUM"],
+      "name": "Coop",
+      "category": "market"
+    },
+    {"pattern": "WILLYS", "name": "Willys", "category": "market"},
+    {"pattern": "HEMKOP", "name": "Hemköp", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "CITY GROSS", "name": "City Gross", "category": "market"},
+    {"pattern": "MATHEM", "name": "Mathem", "category": "market"},
+    {"pattern": "PRESSBYRAN", "name": "Pressbyrån", "category": "market"},
+    {"pattern": "7 ELEVEN", "name": "7-Eleven", "category": "market"},
+    {
+      "pattern": "SYSTEMBOLAGET",
+      "name": "Systembolaget",
+      "category": "market",
+      "note": "State alcohol retail monopoly."
+    },
+    {"pattern": "NORMAL", "name": "Normal", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "KICKS", "name": "KICKS", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "APOTEKET", "name": "Apoteket", "category": "health"},
+    {"pattern": "APOTEK HJARTAT", "name": "Apotek Hjärtat", "category": "health"},
+    {"pattern": "KRONANS APOTEK", "name": "Kronans Apotek", "category": "health"},
+    {"pattern": "SYNSAM", "name": "Synsam", "category": "health"},
+    {"pattern": "SATS", "name": "SATS", "category": "health"},
+    {"pattern": "FRISKIS SVETTIS", "name": "Friskis&Svettis", "category": "health"},
+    {"pattern": "NORDIC WELLNESS", "name": "Nordic Wellness", "category": "health"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OKQ8", "name": "OKQ8", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "PREEM", "name": "Preem", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ST1", "name": "St1", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "INGO", "name": "Ingo", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SJ", "name": "SJ", "category": "transport", "note": "Swedish state rail operator."},
+    {
+      "pattern": "SL",
+      "aliases": ["STORSTOCKHOLMS LOKALTRAFIK"],
+      "name": "SL (Stockholm public transport)",
+      "category": "transport"
+    },
+    {"pattern": "VASTTRAFIK", "name": "Västtrafik", "category": "transport"},
+    {"pattern": "SKANETRAFIKEN", "name": "Skånetrafiken", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "EASYPARK", "name": "EasyPark", "category": "transport"},
+    {
+      "pattern": "TRANSPORTSTYRELSEN",
+      "name": "Transportstyrelsen",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Vehicle tax, congestion tax and fees."
+    },
+    {
+      "pattern": "MAX BURGERS",
+      "aliases": ["MAX HAMBURGARE", "MAX HAMBURGERRESTAURANGER"],
+      "name": "Max",
+      "category": "food"
+    },
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "ESPRESSO HOUSE", "name": "Espresso House", "category": "food"},
+    {"pattern": "FOODORA", "name": "Foodora", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "UBER EATS", "name": "Uber Eats", "category": "food"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "TELE2", "name": "Tele2", "category": "bills"},
+    {"pattern": "TELENOR", "name": "Telenor", "category": "bills"},
+    {"pattern": "HI3G", "aliases": ["TRE SVERIGE"], "name": "Tre", "category": "bills"},
+    {"pattern": "COMVIQ", "name": "Comviq", "category": "bills"},
+    {"pattern": "VATTENFALL", "name": "Vattenfall", "category": "bills"},
+    {"pattern": "E ON", "name": "E.ON", "category": "bills"},
+    {"pattern": "ELLEVIO", "name": "Ellevio", "category": "bills"},
+    {"pattern": "TIBBER", "name": "Tibber", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "VIAPLAY", "name": "Viaplay", "category": "entertainment"},
+    {"pattern": "TV4 PLAY", "aliases": ["C MORE"], "name": "TV4 Play", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "STORYTEL", "name": "Storytel", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "FILMSTADEN", "name": "Filmstaden", "category": "entertainment"},
+    {"pattern": "SVENSKA SPEL", "name": "Svenska Spel", "category": "entertainment", "tags": ["gambling"]},
+    {
+      "pattern": "ATG",
+      "name": "ATG",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Horse betting."
+    },
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "CLAS OHLSON", "name": "Clas Ohlson", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "BILTEMA", "name": "Biltema", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "JULA", "name": "Jula", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "ELGIGANTEN", "name": "Elgiganten", "category": "shopping"},
+    {"pattern": "NETONNET", "name": "NetOnNet", "category": "shopping"},
+    {"pattern": "H M", "aliases": ["HENNES MAURITZ"], "name": "H&M", "category": "shopping"},
+    {"pattern": "LINDEX", "name": "Lindex", "category": "shopping"},
+    {"pattern": "AHLENS", "name": "Åhléns", "category": "shopping"},
+    {
+      "pattern": "AMAZON",
+      "name": "Amazon",
+      "category": "shopping",
+      "altCategories": ["market", "entertainment"]
+    },
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "VINTED", "name": "Vinted", "category": "shopping"},
+    {"pattern": "JOLLYROOM", "name": "Jollyroom", "category": "other", "proposedCategory": "kids"},
+    {"pattern": "ARKEN ZOO", "name": "Arken Zoo", "category": "other", "proposedCategory": "pets"},
+    {
+      "pattern": "AKADEMIBOKHANDELN",
+      "name": "Akademibokhandeln",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "SAS", "name": "SAS", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "VIKING LINE", "name": "Viking Line", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "TALLINK SILJA",
+      "aliases": ["SILJA LINE"],
+      "name": "Tallink Silja",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "FOLKSAM", "name": "Folksam", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "IF SKADEFORSAKRING", "name": "If", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "TRYGG HANSA", "name": "Trygg-Hansa", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "RADDA BARNEN",
+      "name": "Rädda Barnen",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "SKATTEVERKET",
+      "name": "Skatteverket",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming Skatteverket lines are usually tax refunds."
+    },
+    {
+      "pattern": "SWISH",
+      "name": "Swish",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Person-to-person and merchant payments; category depends on the counterparty."
+    },
+    {"pattern": "KLARNA", "name": "Klarna", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "QLIRO", "name": "Qliro", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "TRUSTLY", "name": "Trustly", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "BANKOMAT",
+      "name": "Bankomat",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"],
+      "note": "Shared cash-machine network of the Swedish banks."
+    },
+    {
+      "pattern": "FORSAKRINGSKASSAN",
+      "name": "Försäkringskassan",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Parental benefit, sickness benefit, child allowance."
+    },
+    {
+      "pattern": "PENSIONSMYNDIGHETEN",
+      "name": "Pensionsmyndigheten",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {
+      "pattern": "CSN",
+      "name": "CSN",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Student grants and loans paid out; outgoing CSN lines are student-loan repayments."
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Vattenfall (electricity)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "VATTENFALL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "E.ON (electricity, gas, heating)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "E ON",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Ellevio (electricity network)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ELLEVIO",
+      "frequency": "monthly",
+      "note": "Grid fee (elnät) is billed separately from the electricity contract."
+    },
+    {
+      "name": "Tibber (electricity)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "TIBBER",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Fortum (electricity)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "FORTUM",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Municipal water and waste (VA och avfall)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly",
+      "note": "Billed by the municipality to house owners; included in rent or housing fee for flats."
+    },
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "Tele2", "kind": "telecom", "category": "bills", "pattern": "TELE2", "frequency": "monthly"},
+    {"name": "Telenor", "kind": "telecom", "category": "bills", "pattern": "TELENOR", "frequency": "monthly"},
+    {"name": "Tre", "kind": "telecom", "category": "bills", "pattern": "HI3G", "frequency": "monthly"},
+    {"name": "Comviq", "kind": "telecom", "category": "bills", "pattern": "COMVIQ", "frequency": "monthly"},
+    {
+      "name": "Bahnhof (broadband)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "BAHNHOF",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Viaplay",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VIAPLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "TV4 Play",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "TV4 PLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Storytel",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "STORYTEL",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (hyra)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Housing co-operative fee (avgift till bostadsrättsförening)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Home insurance (hemförsäkring)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly",
+      "note": "Folksam, If, Länsförsäkringar, Trygg-Hansa; often paid monthly."
+    },
+    {
+      "name": "Car insurance (bilförsäkring)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Unemployment insurance fund (a-kassa)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Voluntary but very common; often paid together with union dues."
+    },
+    {"name": "Union dues (fackavgift)", "kind": "other", "category": "other", "frequency": "monthly"},
+    {
+      "name": "Vehicle tax (fordonsskatt)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "TRANSPORTSTYRELSEN",
+      "frequency": "yearly"
+    },
+    {
+      "name": "SL 30-day ticket",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "SL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Preschool fee (förskoleavgift)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly",
+      "note": "Income-based maxtaxa, billed by the municipality."
+    },
+    {
+      "name": "Gym membership (SATS, Nordic Wellness, Friskis&Svettis)",
+      "kind": "subscription",
+      "category": "health",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.sosalarm.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.1177.se/sjukdomar--besvar/psykiska-sjukdomar-och-besvar/sjalvmordstankar/till-dig-som-har-sjalvmordstankar/",
+        "note": "Police, ambulance, fire and acute psychiatric danger; the on-call priest (Jourhavande präst) is also reached through 112."
+      },
+      {
+        "name": "Mind Självmordslinjen",
+        "contact": "90101",
+        "channels": ["phone", "chat"],
+        "url": "https://mind.se/hitta-hjalp/sjalvmordslinjen/",
+        "verified": "2026-09-26",
+        "source": "https://www.1177.se/sjukdomar--besvar/psykiska-sjukdomar-och-besvar/sjalvmordstankar/till-dig-som-har-sjalvmordstankar/",
+        "note": "Suicide prevention line; chat on mind.se. Mind's own site blocked automated checks, so the number was verified on 1177.se."
+      },
+      {
+        "name": "Hjälplinjen",
+        "contact": "90390",
+        "channels": ["phone", "chat"],
+        "url": "https://hjalplinjen.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.1177.se/sjukdomar--besvar/psykiska-sjukdomar-och-besvar/sjalvmordstankar/till-dig-som-har-sjalvmordstankar/",
+        "note": "Support for adults with mental health problems."
+      },
+      {
+        "name": "Jourhavande medmänniska",
+        "contact": "08-702 16 80",
+        "channels": ["phone"],
+        "url": "https://jourhavande-medmanniska.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.1177.se/sjukdomar--besvar/psykiska-sjukdomar-och-besvar/sjalvmordstankar/till-dig-som-har-sjalvmordstankar/"
+      },
+      {
+        "name": "Bris (children and young people)",
+        "contact": "116 111",
+        "channels": ["phone", "chat", "email"],
+        "url": "https://www.bris.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.1177.se/sjukdomar--besvar/psykiska-sjukdomar-och-besvar/sjalvmordstankar/till-dig-som-har-sjalvmordstankar/"
+      }
+    ],
+    "debt": [
+      {
+        "name": "Municipal budget and debt advice (kommunal budget- och skuldrådgivning)",
+        "contact": "https://www.konsumentverket.se/kommunal-verksamhet/alla-bus/",
+        "channels": ["web"],
+        "free": true,
+        "url": "https://www.konsumentverket.se/ekonomi/budget-och-skuldradgivning/",
+        "verified": "2026-09-26",
+        "source": "https://www.konsumentverket.se/ekonomi/budget-och-skuldradgivning/",
+        "note": "Every municipality must offer free, confidential debt advice; the link lists each municipality's advisers."
+      },
+      {
+        "name": "Hallå konsument (Konsumentverket)",
+        "contact": "0771-525 525",
+        "channels": ["phone", "chat"],
+        "url": "https://www.konsumentverket.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.konsumentverket.se/kontakta-oss/",
+        "note": "National consumer guidance; refers to local debt advice."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "Stödlinjen",
+        "contact": "020-81 91 00",
+        "channels": ["phone", "chat"],
+        "free": true,
+        "url": "https://www.stodlinjen.se/",
+        "verified": "2026-09-26",
+        "source": "https://www.stodlinjen.se/",
+        "note": "Run by Stockholms läns sjukvårdsområde with support from Folkhälsomyndigheten; anonymous."
+      }
+    ]
+  },
+  "notes": "Rank blends private-customer reach and market share (Finance Sweden, Konkurrensen i den svenska banksektorn 2025; Bank- och finansstatistik 2024). Swedes pay by card and Swish; cash is rare (Riksbank payment statistics). Swish lines are transfers, not spending. Salaries are usually paid on the 25th; municipalities and regions often pay on the 27th. Public-service broadcasting (SVT, SR) has been financed through a public-service fee on income tax since 2019, so there is no separate licence bill. Merchant and recurring sources: company sites of the listed chains; 1177.se; Konsumentverket; Swish newsroom; Unionen (https://www.unionen.se/rad-och-stod/utbetalningsdag-lon). Statement descriptors often drop å/ä/ö; patterns are normalised (Å→A, Ö→O)."
+}
