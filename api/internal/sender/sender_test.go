@@ -57,16 +57,30 @@ func TestResendError(t *testing.T) {
 	}
 }
 
-func TestDevSendersLogCode(t *testing.T) {
+func TestDevMailerLogsCode(t *testing.T) {
 	var buf bytes.Buffer
 	l := slog.New(slog.NewJSONHandler(&buf, nil))
 	_ = DevMailer{Logger: l}.SendCode(context.Background(), "ayse@ornek.com", "654321")
-	_ = DevSMS{Logger: l}.SendSMS(context.Background(), "+905321234567", CodeSMS("112233"))
 	out := buf.String()
-	for _, want := range []string{"dev e-posta kodu", "ayse@ornek.com", "654321", "dev sms kodu", "+905321234567",
-		"yabidi doğrulama kodun: 112233. Kimseyle paylaşma."} {
+	for _, want := range []string{"dev e-posta kodu", "ayse@ornek.com", "654321"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("günlükte %q yok: %s", want, out)
+		}
+	}
+}
+
+func TestMask(t *testing.T) {
+	cases := map[string]string{
+		"ayse@ornek.com": "a***@ornek.com",
+		"a@ornek.com":    "a***@ornek.com",
+		"@ornek.com":     "***@ornek.com",
+		"abcdefgh":       "abc***gh",
+		"abcde":          "***",
+		"":               "***",
+	}
+	for in, want := range cases {
+		if got := Mask(in); got != want {
+			t.Errorf("Mask(%q) = %q, beklenen %q", in, got, want)
 		}
 	}
 }

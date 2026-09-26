@@ -1,12 +1,12 @@
-// Package otp e-postayla giriş ve telefon doğrulaması için tek kullanımlık
-// kodları üretir, saklar ve denetler (docs/decisions/auth-and-notifications.md).
+// Package otp e-postayla giriş için tek kullanımlık kodları üretir, saklar ve
+// denetler (docs/decisions/auth-and-notifications.md).
 //
 // Kurallar: 6 rakam (crypto/rand), 10 dakika geçerli, en çok 5 deneme (sonra
-// geçersiz). Yeni kod 60 saniyede bir istenebilir; hedef (adres ya da numara)
-// başına saatte en çok 5 kod. IP sınırı HTTP katmanındadır (httpx.RateLimiter).
+// geçersiz). Yeni kod 60 saniyede bir istenebilir; hedef (adres) başına
+// saatte en çok 5 kod. IP sınırı HTTP katmanındadır (httpx.RateLimiter).
 //
 // Kod düz saklanmaz: sunucu sırrından (JWT_SECRET) türetilen anahtarla
-// HMAC-SHA256 özeti tutulur. Özete amaç, hedef ve (telefonda) kodu isteyen
+// HMAC-SHA256 özeti tutulur. Özete amaç, hedef ve (verildiyse) kodu isteyen
 // kullanıcı da girer; kod başka hedefte ya da başka hesapta geçmez. Başarılı
 // doğrulamada kod silinir.
 //
@@ -64,12 +64,12 @@ type Service struct {
 	// TestMode). Yalnızca test sunucusu içindir: main, APP_ENV=staging ve
 	// OTP_TEST_CODE varken verir; config production'da açılmayı reddeder.
 	// Diğer kurallar (bekleme, saatlik sınır, deneme hakkı, süre, tek
-	// kullanım, telefonda kullanıcı bağı) aynen geçerlidir.
+	// kullanım, kullanıcı bağı) aynen geçerlidir.
 	TestCode string
 	key      []byte
 }
 
-// TestMode sabit test kodu açıksa true: e-posta ya da SMS gönderilmez.
+// TestMode sabit test kodu açıksa true: kod gönderilmez.
 func (s *Service) TestMode() bool { return s != nil && s.TestCode != "" }
 
 // NewService sunucu sırrından kod anahtarını türetir (HMAC-SHA256(sır, etiket)):
@@ -109,8 +109,8 @@ func newCode() (string, error) {
 
 // Issue hedefe yeni kod üretip saklar ve kodu döndürür; gönderim çağıranın
 // işidir. Önceki kod geçersiz olur, deneme sayısı sıfırlanır. Bekleme süresi
-// ya da saatlik sınır dolmuşsa *LimitError döner. userID telefon kodunda kodu
-// isteyen kullanıcıdır, e-postada nil.
+// ya da saatlik sınır dolmuşsa *LimitError döner. userID kodu isteyen
+// kullanıcıdır (kod ona bağlanır); e-postayla girişte nil.
 func (s *Service) Issue(ctx context.Context, purpose, target string, userID *store.ID) (string, error) {
 	now := s.now()
 	for try := 0; try < 3; try++ {

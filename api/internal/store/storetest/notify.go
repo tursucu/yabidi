@@ -107,58 +107,6 @@ func testCodes(t *testing.T, s store.Store) {
 	}
 }
 
-func testPhone(t *testing.T, s store.Store) {
-	ctx := context.Background()
-	a := mustUser(t, s, "phone-a")
-	b := mustUser(t, s, "phone-b")
-	if a.PhoneVerified || a.Phone != "" || a.PhoneVerifiedAt != nil || a.PhoneOK() {
-		t.Fatalf("yeni kullanıcının numarası olmamalı: %+v", a)
-	}
-	when := time.Date(2026, 9, 26, 14, 32, 5, 999999999, istanbul)
-	got, err := s.SetUserPhone(ctx, a.ID, "+905321234567", when)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.Phone != "+905321234567" || !got.PhoneVerified || got.PhoneVerifiedAt == nil || !got.PhoneOK() ||
-		!got.PhoneVerifiedAt.Equal(when.UTC().Truncate(time.Millisecond)) {
-		t.Fatalf("numara yazılmalı: %+v", got)
-	}
-	if read, _ := s.GetUser(ctx, a.ID); read.Phone != "+905321234567" || !read.PhoneVerified || read.PhoneVerifiedAt == nil {
-		t.Fatalf("okunan kayıt: %+v", read)
-	}
-	if _, err := s.SetUserPhone(ctx, b.ID, "+905321234567", when); !errors.Is(err, store.ErrPhoneInUse) {
-		t.Fatalf("doğrulanmış numara başka hesaba yazılmamalı: %v", err)
-	}
-	if u, _ := s.GetUser(ctx, b.ID); u.PhoneVerified || u.Phone != "" {
-		t.Fatalf("B değişmemeli: %+v", u)
-	}
-	if _, err := s.SetUserPhone(ctx, a.ID, "+905321234567", when); err != nil {
-		t.Fatalf("aynı kullanıcı aynı numarayı yeniden doğrulayabilmeli: %v", err)
-	}
-	// A numarasını değiştirince eskisi boşa çıkar.
-	if _, err := s.SetUserPhone(ctx, a.ID, "+905559876543", when); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.SetUserPhone(ctx, b.ID, "+905321234567", when); err != nil {
-		t.Fatalf("boşalan numara alınabilmeli: %v", err)
-	}
-	if _, err := s.SetUserPhone(ctx, store.NewID(), "+905550000000", when); !errors.Is(err, store.ErrNotFound) {
-		t.Fatalf("olmayan kullanıcı: %v", err)
-	}
-	// Silinen kullanıcının numarası boşa çıkar.
-	if err := s.DeleteUserData(ctx, b.ID); err != nil {
-		t.Fatal(err)
-	}
-	c := mustUser(t, s, "phone-c")
-	if _, err := s.SetUserPhone(ctx, c.ID, "+905321234567", when); err != nil {
-		t.Fatalf("silinen hesabın numarası alınabilmeli: %v", err)
-	}
-	dev, _ := s.UpsertUser(ctx, store.ProviderDev, "dev-user", store.Profile{}, t0)
-	if !dev.PhoneOK() || dev.PhoneVerified {
-		t.Fatalf("geliştirici kullanıcısı doğrulanmış sayılmalı: %+v", dev)
-	}
-}
-
 func testEmailUser(t *testing.T, s store.Store) {
 	ctx := context.Background()
 	u, err := s.UpsertUser(ctx, store.ProviderEmail, "ayse@ornek.com", store.Profile{Email: "ayse@ornek.com", EmailVerified: true}, t0)

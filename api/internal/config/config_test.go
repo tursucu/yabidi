@@ -115,7 +115,7 @@ func TestNotificationDefaults(t *testing.T) {
 		c.MailEnabled() || c.APNSEnabled() {
 		t.Fatalf("varsayılanlar: %+v", c)
 	}
-	if s := c.String(); !strings.Contains(s, "mail=dev-log") || !strings.Contains(s, "sms=dev-log") || !strings.Contains(s, "apns=dev-log") {
+	if s := c.String(); !strings.Contains(s, "mail=dev-log") || !strings.Contains(s, "apns=dev-log") {
 		t.Fatalf("dev özeti: %s", s)
 	}
 	m := base()
@@ -131,7 +131,7 @@ func TestNotificationDefaults(t *testing.T) {
 			t.Fatalf("prod uyarısı %q yok: %s", want, warned)
 		}
 	}
-	if s := c.String(); !strings.Contains(s, "mail=off") || !strings.Contains(s, "sms=off") || !strings.Contains(s, "apns=off") {
+	if s := c.String(); !strings.Contains(s, "mail=off") || !strings.Contains(s, "apns=off") {
 		t.Fatalf("prod özeti: %s", s)
 	}
 }
@@ -213,7 +213,7 @@ func TestStagingLikeProduction(t *testing.T) {
 			t.Fatalf("staging uyarısı %q yok: %s", want, warned)
 		}
 	}
-	if s := c.String(); !strings.Contains(s, "env=staging") || !strings.Contains(s, "mail=off") || !strings.Contains(s, "sms=off") ||
+	if s := c.String(); !strings.Contains(s, "env=staging") || !strings.Contains(s, "mail=off") ||
 		!strings.Contains(s, "otpTest=false") {
 		t.Fatalf("staging özeti: %s", s)
 	}
@@ -242,11 +242,11 @@ func TestOTPTestCode(t *testing.T) {
 		t.Fatalf("uyarı olmalı, kod yazılmamalı: %s", warned)
 	}
 	// Kod gönderilmediği için sağlayıcı eksikliği uyarılmaz.
-	if strings.Contains(warned, "RESEND_API_KEY") || strings.Contains(warned, "SMS sağlayıcısı") {
-		t.Fatalf("test kipinde e-posta/SMS uyarısı gereksiz: %s", warned)
+	if strings.Contains(warned, "RESEND_API_KEY") {
+		t.Fatalf("test kipinde e-posta uyarısı gereksiz: %s", warned)
 	}
 	if s := c.String(); strings.Contains(s, code) || !strings.Contains(s, "otpTest=true") ||
-		!strings.Contains(s, "mail=test") || !strings.Contains(s, "sms=test") {
+		!strings.Contains(s, "mail=test") {
 		t.Fatalf("özet: %s", s)
 	}
 
@@ -267,7 +267,7 @@ func TestOTPTestCode(t *testing.T) {
 	if c.OTPTestMode() || c.OTPTestCode != "" || !strings.Contains(strings.Join(c.Warnings, "\n"), "OTP_TEST_CODE yalnızca APP_ENV=staging") {
 		t.Fatalf("dev'de yok sayılmalı: %q %v", c.OTPTestCode, c.Warnings)
 	}
-	if s := c.String(); !strings.Contains(s, "mail=dev-log") || !strings.Contains(s, "sms=dev-log") {
+	if s := c.String(); !strings.Contains(s, "mail=dev-log") {
 		t.Fatalf("dev özeti değişmemeli: %s", s)
 	}
 
@@ -280,123 +280,6 @@ func TestOTPTestCode(t *testing.T) {
 	for _, ok := range []string{"000000", "123456", "999999"} {
 		if c, err := load("staging", ok); err != nil || c.OTPTestCode != ok {
 			t.Errorf("%q kabul edilmeli: %v", ok, err)
-		}
-	}
-}
-
-func TestTwilio(t *testing.T) {
-	var (
-		account = "AC" + strings.Repeat("0", 32)
-		key     = "SK" + strings.Repeat("1", 32)
-		service = "MG" + strings.Repeat("2", 32)
-	)
-	load := func(extra map[string]string) (Config, error) {
-		m := base()
-		m["APP_ENV"] = "production"
-		m["JWT_SECRET"] = strings.Repeat("w", 40)
-		for k, v := range extra {
-			m[k] = v
-		}
-		return Load(env(m))
-	}
-
-	// Tercih edilen: API anahtarı + Messaging Service.
-	c, err := load(map[string]string{"TWILIO_ACCOUNT_SID": account, "TWILIO_API_KEY_SID": key,
-		"TWILIO_API_KEY_SECRET": "key-secret-value", "TWILIO_MESSAGING_SERVICE_SID": service})
-	if err != nil {
-		t.Fatal(err)
-	}
-	s := c.String()
-	if !c.SMSEnabled() || !strings.Contains(s, "sms=twilio") || strings.Contains(s, "key-secret-value") {
-		t.Fatalf("twilio: %t %s", c.SMSEnabled(), s)
-	}
-	if strings.Contains(strings.Join(c.Warnings, "\n"), "SMS sağlayıcısı") {
-		t.Fatalf("sağlayıcı varken uyarı olmamalı: %v", c.Warnings)
-	}
-
-	// Yedek: hesap SID'i + Auth Token ve From.
-	for _, from := range []string{"YABIDI", "yabidi 2", "+905321234567"} {
-		c, err = load(map[string]string{"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": from})
-		if err != nil || !c.SMSEnabled() || c.TwilioFrom != from || strings.Contains(c.String(), "auth-token-value") {
-			t.Fatalf("From %q: %v", from, err)
-		}
-	}
-
-	// İkisi birden verilirse tercih edilen kullanılır, diğeri için uyarılır.
-	c, err = load(map[string]string{"TWILIO_ACCOUNT_SID": account, "TWILIO_API_KEY_SID": key, "TWILIO_API_KEY_SECRET": "key-secret-value",
-		"TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_MESSAGING_SERVICE_SID": service, "TWILIO_FROM": "YABIDI"})
-	warned := strings.Join(c.Warnings, "\n")
-	if err != nil || !strings.Contains(warned, "TWILIO_AUTH_TOKEN kullanılmıyor") || !strings.Contains(warned, "TWILIO_FROM yok sayıldı") {
-		t.Fatalf("uyarılar: %v %s", err, warned)
-	}
-
-	// Eksik ya da bozuk ayarla sunucu açılmaz.
-	bad := map[string]map[string]string{
-		"yalnızca hesap":         {"TWILIO_ACCOUNT_SID": account},
-		"hesap yok":              {"TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI"},
-		"anahtar sırrı yok":      {"TWILIO_ACCOUNT_SID": account, "TWILIO_API_KEY_SID": key, "TWILIO_FROM": "YABIDI"},
-		"anahtar SID'i yok":      {"TWILIO_ACCOUNT_SID": account, "TWILIO_API_KEY_SECRET": "key-secret-value", "TWILIO_FROM": "YABIDI"},
-		"gönderen yok":           {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value"},
-		"hesap yerine anahtar":   {"TWILIO_ACCOUNT_SID": key, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI"},
-		"kısa hesap":             {"TWILIO_ACCOUNT_SID": "AC123", "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI"},
-		"bozuk servis":           {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_MESSAGING_SERVICE_SID": "MGxyz"},
-		"uzun ad":                {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI FINANS"},
-		"yalnızca rakam":         {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "12345"},
-		"özel karakter":          {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YAB!DI"},
-		"Türkçe harf":            {"TWILIO_ACCOUNT_SID": account, "TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABİDİ"},
-		"yalnızca sır (yarım)":   {"TWILIO_API_KEY_SECRET": "key-secret-value"},
-		"yalnızca gönderen":      {"TWILIO_FROM": "YABIDI"},
-		"yalnızca servis":        {"TWILIO_MESSAGING_SERVICE_SID": service},
-		"yalnızca anahtar SID'i": {"TWILIO_API_KEY_SID": key},
-	}
-	for name, extra := range bad {
-		if _, err := load(extra); err == nil || !strings.Contains(err.Error(), "TWILIO") {
-			t.Errorf("%s: hata bekleniyordu: %v", name, err)
-		}
-	}
-
-	// Test sunucusunda sabit kod açıksa Twilio ayarlı olsa da SMS gitmez.
-	c, err = load(map[string]string{"APP_ENV": "staging", "OTP_TEST_CODE": "246810", "TWILIO_ACCOUNT_SID": account,
-		"TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI"})
-	if err != nil || !c.SMSEnabled() || !c.OTPTestMode() || !strings.Contains(c.String(), "sms=test") {
-		t.Fatalf("test kipi kazanır: %v %s", err, c.String())
-	}
-}
-
-func TestRequirePhoneVerification(t *testing.T) {
-	load := func(appEnv, value string) (Config, error) {
-		m := base()
-		m["APP_ENV"] = appEnv
-		m["JWT_SECRET"] = strings.Repeat("r", 40)
-		m["REQUIRE_PHONE_VERIFICATION"] = value
-		return Load(env(m))
-	}
-	// v1: her ortamda varsayılan kapalı; SMS sağlayıcısı yokluğu uyarılmaz.
-	for _, e := range []string{"dev", "staging", "production"} {
-		c, err := load(e, "")
-		if err != nil || c.RequirePhoneVerification || !strings.Contains(c.String(), "requirePhone=false") {
-			t.Fatalf("%s: varsayılan kapalı olmalı: %v %s", e, err, c.String())
-		}
-		if strings.Contains(strings.Join(c.Warnings, "\n"), "SMS") {
-			t.Fatalf("%s: telefon isteğe bağlıyken SMS uyarısı gereksiz: %v", e, c.Warnings)
-		}
-	}
-	c, err := load("production", "true")
-	if err != nil || !c.RequirePhoneVerification || !strings.Contains(c.String(), "requirePhone=true") {
-		t.Fatalf("açık: %v %s", err, c.String())
-	}
-	if !strings.Contains(strings.Join(c.Warnings, "\n"), "SMS sağlayıcısı yok") {
-		t.Fatalf("zorunluyken SMS sağlayıcısı yokluğu uyarılmalı: %v", c.Warnings)
-	}
-	// Test sunucusunda sabit kod varken SMS gerekmez.
-	m := base()
-	m["APP_ENV"], m["JWT_SECRET"], m["REQUIRE_PHONE_VERIFICATION"], m["OTP_TEST_CODE"] = "staging", strings.Repeat("r", 40), "1", "246810"
-	if c, err := Load(env(m)); err != nil || !c.RequirePhoneVerification || strings.Contains(strings.Join(c.Warnings, "\n"), "SMS sağlayıcısı") {
-		t.Fatalf("test kipi: %v %v", err, c.Warnings)
-	}
-	for _, bad := range []string{"evet", "yes", "2"} {
-		if _, err := load("production", bad); err == nil || !strings.Contains(err.Error(), "REQUIRE_PHONE_VERIFICATION") {
-			t.Errorf("%q reddedilmeli: %v", bad, err)
 		}
 	}
 }

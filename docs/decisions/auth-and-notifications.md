@@ -1,8 +1,8 @@
-# E-postayla giriş, zorunlu telefon doğrulaması ve otomatik bildirimler
+# E-postayla giriş, telefon doğrulaması (v1'den kaldırıldı) ve otomatik bildirimler
 
 **Karar (kurucu, 26 Eylül 2026):**
 - E-postayla kayıt ve giriş olacak. E-posta doğrulama koduyla doğrulanır; rastgele adres yazılamaz.
-- Her kullanıcı telefon numarası ekler ve SMS koduyla doğrular. Bu zorunludur.
+- ~~Her kullanıcı telefon numarası ekler ve SMS koduyla doğrular. Bu zorunludur.~~ **Kaldırıldı (kurucu, 26 Eylül 2026):** v1'de telefon doğrulaması yok; bkz. §2.
 - Bildirimler önemlidir. Ödeme hatırlatmaları ve uyarılar, uygulama açılmasa da sunucudan kendiliğinden gider.
 
 ## 1. E-postayla giriş (şifresiz, kodlu)
@@ -29,7 +29,12 @@
   - Canlıda Resend kullanılır: `RESEND_API_KEY`, `MAIL_FROM="yabidi <notify@yabidi.com>"`.
 - **Hesap birleştirme yok (v0 kuralı sürer):** aynı adresle Google'dan ve e-postadan giren iki ayrı hesap olur. Birleştirme ileride ayrıca karar verilecek.
 
-## 2. Telefon doğrulaması (zorunlu)
+## 2. Telefon doğrulaması — v1'den kaldırıldı (26 Eylül 2026)
+
+> **Kurucu kararı, 26 Eylül 2026:** telefon doğrulaması v1'den tamamen kaldırıldı; giriş e-posta kodu, Apple ya da Google ile yapılır.
+> Sunucudan `/v1/phone/start|verify`, telefon kapısı (`PHONE_VERIFICATION_REQUIRED`, `phone_verification_required`),
+> `User.phone` ve `User.phoneVerified`, kullanıcıdaki telefon alanlarının tekil indeksi, Twilio göndericisi ve SMS ayarları silindi.
+> Eski belgelerde kalan telefon alanları okunmaz. Aşağıdaki metin geçmiş kayıt olarak durur; telefon ileride yeniden gelirse yeni bir kararla açılır.
 
 - `POST /v1/phone/start` `{ "phone": "+905321234567" }` → **204**.
   - Oturum gerekir. Numara E.164 biçiminde olmalı.
@@ -105,5 +110,5 @@ Her hatırlatma kullanıcının yerel saatiyle hesaplanır.
 
 ## Canlı için gerekenler (kurucu)
 - **Resend hesabı + API anahtarı:** Namecheap'e DKIM/SPF kayıtları eklenir.
-- **SMS sağlayıcısı hesabı:** Türkiye'de gönderici adı ("başlık") kaydı gerekebilir.
+- ~~**SMS sağlayıcısı hesabı**~~: v1'de gerekmez (telefon doğrulaması kaldırıldı, 26 Eylül 2026).
 - **Apple Developer → Keys → .p8 anahtarı:** Apple Push Notifications ve Sign in with Apple (hesap silmede token iptali için) açık olmalı. Key ID ile Team ID de gerekir.

@@ -73,8 +73,7 @@ func pageInfo(next string) *model.PageInfo {
 	return &model.PageInfo{HasNextPage: next != "", EndCursor: optional(next)}
 }
 
-// toUser kullanıcı görünümüdür. phoneVerified telefon zorunluluğunun durumudur:
-// dev token kullanıcısı doğrulanmış sayılır (numarası yine null'dır).
+// toUser kullanıcı görünümüdür.
 func toUser(u store.User) *model.User {
 	provider := model.AuthProviderDev
 	switch u.Provider {
@@ -87,27 +86,20 @@ func toUser(u store.User) *model.User {
 	}
 	return &model.User{
 		ID: u.ID.Hex(), DisplayName: optional(u.DisplayName), Email: optional(u.Email), EmailVerified: u.EmailVerified,
-		Phone: optional(u.Phone), PhoneVerified: u.PhoneOK(), Provider: provider, CreatedAt: u.CreatedAt,
+		Provider: provider, CreatedAt: u.CreatedAt,
 	}
 }
 
-// requirePhone telefon zorunluluğunu uygular: numarası doğrulanmamış
-// kullanıcıya PHONE_VERIFICATION_REQUIRED döner (finance, syncFinance).
-// PhoneOptional ise hiçbir şey denetlemez.
-func (r *Resolver) requirePhone(ctx context.Context, p httpx.Principal) error {
-	if r.PhoneOptional {
-		return nil
-	}
-	u, err := r.Store.GetUser(ctx, p.UserID)
+// requireUser kullanıcının hâlâ var olduğunu denetler (finans okuma ve
+// yazmaları): silinmiş hesabın süresi dolmamış erişim token'ı UNAUTHENTICATED
+// alır, istemci oturumu kapatır.
+func (r *Resolver) requireUser(ctx context.Context, p httpx.Principal) error {
+	_, err := r.Store.GetUser(ctx, p.UserID)
 	if errors.Is(err, store.ErrNotFound) {
 		return &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Oturum gerekli.", Extensions: map[string]any{"code": "UNAUTHENTICATED"}}
 	}
 	if err != nil {
 		return internal(ctx, err)
-	}
-	if !u.PhoneOK() {
-		return &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Devam etmek için telefon numaranı doğrula.",
-			Extensions: map[string]any{"code": "PHONE_VERIFICATION_REQUIRED"}}
 	}
 	return nil
 }

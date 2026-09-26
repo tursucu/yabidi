@@ -9,7 +9,9 @@ import (
 const (
 	// CodeEmail e-postayla giriş kodu; hedef küçük harfli adrestir.
 	CodeEmail = "email"
-	// CodePhone telefon doğrulama kodu; hedef E.164 numaradır, kod isteyen kullanıcıya bağlıdır.
+	// CodePhone kullanıcıya bağlı kod amacıdır (hedef E.164 numara). Telefon
+	// doğrulaması v1'den kaldırıldı (26 Eylül 2026); API bu amacı kullanmaz.
+	// Kullanıcıya bağlı kodlar ve amaç ayrımı depo testlerinde bununla denenir.
 	CodePhone = "phone"
 )
 

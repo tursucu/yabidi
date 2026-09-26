@@ -233,7 +233,7 @@ func (r *Resolver) mutate(ctx context.Context, op func(b *book) (*change, error)
 	if err != nil {
 		return nil, err
 	}
-	if err := r.requirePhone(ctx, p); err != nil {
+	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
 	now := r.now()
@@ -265,7 +265,7 @@ func (r *Resolver) query(ctx context.Context) (*book, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := r.requirePhone(ctx, p); err != nil {
+	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
 	b, err := r.loadBook(ctx, p.UserID, r.now())

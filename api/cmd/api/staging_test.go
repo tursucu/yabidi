@@ -12,7 +12,6 @@ import (
 	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
-	"github.com/tursucu/yabidi/api/internal/phone"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
 )
@@ -20,8 +19,8 @@ import (
 const stagingCode = "246810"
 
 // newStagingServer test sunucusunu main'deki gibi kurar (APP_ENV=staging +
-// OTP_TEST_CODE): dev yüzeyi kapalı, dev token yok, SMS sağlayıcısı yok, kod
-// sabit. Resend bağlıymış gibi bir posta kutusu verilir; hiçbir şey gitmemeli.
+// OTP_TEST_CODE): dev yüzeyi kapalı, dev token yok, kod sabit. Resend
+// bağlıymış gibi bir posta kutusu verilir; hiçbir şey gitmemeli.
 func newStagingServer(t *testing.T) (http.Handler, *inbox) {
 	t.Helper()
 	st := memstore.New()
@@ -33,7 +32,6 @@ func newStagingServer(t *testing.T) (http.Handler, *inbox) {
 		Codes: codes, Mailer: box}
 	s := &server{
 		dev: false, store: st, auth: authSvc,
-		phone:     &phone.Service{Users: st, Codes: codes},
 		chat:      &chat.Handler{Store: st},
 		memory:    &memory.Service{Store: st},
 		graphql:   graph.NewHandler(&graph.Resolver{Store: st}, false),
@@ -78,29 +76,12 @@ func TestStagingOTPTestFlow(t *testing.T) {
 		t.Fatalf("bekleme süresi: %d %s", r.status, r.body)
 	}
 
-	// Telefon zorunluyken (REQUIRE_PHONE_VERIFICATION=true) SMS sağlayıcısı olmadan sabit kodla doğrulanır.
-	if code := gqlCode(gql(t, h, tok, `{ finance { serverTime } }`, nil)); code != "PHONE_VERIFICATION_REQUIRED" {
-		t.Fatalf("finance: %v", code)
-	}
-	if r := call(t, h, "/v1/phone/start", tok, map[string]any{"phone": "+905321234567"}); r.status != http.StatusNoContent {
-		t.Fatalf("phone/start: %d %s", r.status, r.body)
-	}
-	r = call(t, h, "/v1/phone/verify", tok, map[string]any{"phone": "+905321234567", "code": stagingCode})
-	if r.status != http.StatusOK || r.json(t)["phone"] != "+905321234567" {
-		t.Fatalf("phone/verify: %d %s", r.status, r.body)
-	}
+	// Sabit kodla açılan hesap finansa hemen girer; başka adres de aynı kodla girer.
 	if res := gql(t, h, tok, `{ finance { serverTime } }`, nil); gqlCode(res) != nil {
-		t.Fatalf("telefon doğrulanınca finans açılmalı: %v", res)
+		t.Fatalf("finance: %v", res)
 	}
-
-	// Numara tekliği sürer: ikinci hesap aynı numarayı sabit kodla da alamaz.
-	tok2 := signIn(t, h, "ikinci@ornek.com")
-	if r := call(t, h, "/v1/phone/start", tok2, map[string]any{"phone": "+905321234567"}); r.status != http.StatusNoContent {
-		t.Fatalf("phone/start: %d %s", r.status, r.body)
-	}
-	r = call(t, h, "/v1/phone/verify", tok2, map[string]any{"phone": "+905321234567", "code": stagingCode})
-	if r.status != http.StatusConflict || r.errCode(t) != "phone_in_use" {
-		t.Fatalf("phone_in_use: %d %s", r.status, r.body)
+	if tok2 := signIn(t, h, "ikinci@ornek.com"); tok2 == "" || tok2 == tok {
+		t.Fatal("ikinci hesap ayrı token almalı")
 	}
 
 	if len(box.codes) != 0 {

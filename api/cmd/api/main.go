@@ -5,8 +5,7 @@
 //	POST /v1/auth/apple|google         giriş
 //	POST /v1/auth/email/start|verify   e-postayla kodlu giriş
 //	POST /v1/auth/refresh|logout       token döndürme, çıkış
-//	POST /v1/phone/start|verify        telefon doğrulaması (SMS kodu)
-//	POST /v1/chat                      sohbet (application/x-ndjson akışı; telefon doğrulanmış olmalı)
+//	POST /v1/chat                      sohbet (application/x-ndjson akışı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
 //	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
@@ -40,7 +39,6 @@ import (
 	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
-	"github.com/tursucu/yabidi/api/internal/phone"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/sender"
@@ -140,9 +138,9 @@ func run() error {
 		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6
 	}
 
-	// Doğrulama kodları: e-postayla giriş ve telefon. Sağlayıcı yoksa dev'de
-	// kod günlüğe yazılır; dev dışında uçlar 503 döner (gönderici nil). Test
-	// sunucusunda (OTP_TEST_CODE) sağlayıcı olsa da hiçbir şey gönderilmez.
+	// E-postayla giriş kodları. Sağlayıcı yoksa dev'de kod günlüğe yazılır; dev
+	// dışında uç 503 döner (gönderici nil). Test sunucusunda (OTP_TEST_CODE)
+	// sağlayıcı olsa da hiçbir şey gönderilmez.
 	codes := otp.NewService(st, cfg.JWTSecret)
 	if cfg.OTPTestMode() {
 		codes.TestCode = cfg.OTPTestCode // yalnızca staging: kod gönderilmez, sabit kod geçer
@@ -154,14 +152,6 @@ func run() error {
 	case cfg.IsDev():
 		authSvc.Mailer = sender.DevMailer{Logger: logger}
 	}
-	phoneSvc := &phone.Service{Users: st, Codes: codes, Logger: logger}
-	switch {
-	case cfg.SMSEnabled():
-		phoneSvc.SMS = &sender.Twilio{AccountSID: cfg.TwilioAccountSID, APIKeySID: cfg.TwilioAPIKeySID, APIKeySecret: cfg.TwilioAPIKeySecret,
-			AuthToken: cfg.TwilioAuthToken, MessagingServiceSID: cfg.TwilioMessagingServiceSID, From: cfg.TwilioFrom, Logger: logger}
-	case cfg.IsDev():
-		phoneSvc.SMS = sender.DevSMS{Logger: logger}
-	}
 
 	pusher, err := newPusher(cfg, logger)
 	if err != nil {
@@ -171,11 +161,9 @@ func run() error {
 		Jobs: &jobs.Runner{Store: st, Logger: logger}}
 	scheduler.Start(ctx)
 
-	phoneOptional := !cfg.RequirePhoneVerification
 	mux := (&server{
-		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, phone: phoneSvc, chat: chatHandler,
-		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, PhoneOptional: phoneOptional}, cfg.IsDev()), reminders: scheduler,
-		phoneOptional: phoneOptional,
+		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
 	}).routes()
 
 	srv := &http.Server{
