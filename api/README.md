@@ -91,6 +91,7 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `DELETE /v1/me/photo` | Bearer | Fotoğrafı kaldırır, 204. |
 | `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
+| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7), 204. Aşağıda. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
@@ -313,6 +314,20 @@ Kullanıcı "Onayla" deyince istemci kaydı kendisi yazar, sonra olayı bildirir
 
 Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Eski sürümde başlamış, sonucu bekleyen bir `tool_request` varsa istemci sonucu `toolResults` ile yollayabilir; cevap vermeden yeni mesaj gönderilirse sunucu aracı "iptal edildi" sonucuyla kapatır.
 
+### Bildir (`POST /v1/chat/report`)
+
+Kullanıcı bir asistan cevabına uzun basıp "Bildir" der (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilmeli).
+
+```text
+→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi."}
+← 204
+```
+
+- `reason`: `wrong` (yanlış ya da uydurma bilgi), `advice` (tavsiye verdi), `harmful` (uygunsuz ya da zararlı), `other`.
+- `messageId` `done` olayındaki kimliktir; `note` isteğe bağlı, en çok 500 karakter. Mesajın metni gönderilmez, sunucudaki kayıttan okunur. Sunucuya ulaşılamayınca cihazdaki asistanın verdiği cevapta kimlik olmayabilir; o zaman ikisi de boş gelir.
+- `conversationId` başka kullanıcınınsa ya da yoksa 404 `not_found`; bozuk alan 400 `invalid_request`. Dakikada 10 bildirim.
+- Bildirim şimdilik yapılandırılmış günlüğe `"msg":"sohbet bildirimi"` satırı olarak yazılır (kullanıcı, sohbet ve mesaj kimliği, neden, not). Yönetim paneli gelince koleksiyona taşınır (açık konular).
+
 ### FinanceSnapshot
 
 Modelin finans bağlamını sunucu kurar (`chat.BuildSnapshot`): kullanıcının saklanan verisi GraphQL görünümleriyle aynı türetmeden geçer (`ledger.Derive`: bakiyeler, borç takvimleri, tekrarlayanın sonraki tarihi, bu ayki birikim), rakamlar `calc`'tan gelir, gün ve ay kullanıcının saat dilimindedir (`profile.timeZone`). Yalnızca son kullanıcı turuna konur, saklanmaz. Tam örnek: [`spec/fixtures/snapshot.json`](../spec/fixtures/snapshot.json) (`spec/mock-data.json`, 26 Eylül 2026, Europe/Istanbul: net değer 23.397,70, Eylül geliri 42.500, gideri 31.860,40, bütçe 37.500); altın test (`internal/chat/snapshot_test.go`) örnek veriyi depoya yazıp fikstürle alan alan karşılaştırır. Geçen ayın toplamları önce geçmiş özetinden, yoksa o ayın hareketlerinden gelir; hareket yoksa yazılmaz (örnek veride Ağustos hareketi olmadığı için gerçek yolda bu iki alan yoktur, fikstürdekiler örnek modun sabit geçmişindendir).
@@ -475,6 +490,7 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 ## Açık konular
 
 - Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
+- Sohbet bildirimleri (`/v1/chat/report`) yalnızca günlüğe yazılıyor; inceleme için bir koleksiyon ve yönetim paneli ekranı gerekli.
 - iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.

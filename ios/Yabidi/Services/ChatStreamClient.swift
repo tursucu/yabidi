@@ -23,7 +23,8 @@ nonisolated final class ChatStreamClient: Sendable {
     }
 
     /// Akış başlamadan gelen hatalar (`conversation_busy`, `rate_limited`, …) `APIError.server` olarak fırlatılır;
-    /// başladıktan sonraki hatalar `.error` olayıdır. 401'de token yenilenip bir kez tekrar denenir.
+    /// 402 `ai_quota_exceeded` `ChatQuotaExceeded` olur. Başladıktan sonraki hatalar `.error` olayıdır. 401'de token
+    /// yenilenip bir kez tekrar denenir.
     func send(_ request: ChatRequest) -> AsyncThrowingStream<ChatEvent, any Error> {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: ChatEvent.self, throwing: (any Error).self)
         let task = Task { [self] in
@@ -46,6 +47,8 @@ nonisolated final class ChatStreamClient: Sendable {
             }
             guard response.statusCode == 200 else {
                 let data = try await Self.readAll(bytes, limit: 64 << 10)
+                // Aylık ücretsiz mesaj hakkı doldu: sunucunun metni ve yenilenme tarihiyle.
+                if response.statusCode == 402, let quota = ChatQuotaExceeded(body: data) { throw quota }
                 throw HTTPTransport.serverError(status: response.statusCode, body: data)
             }
             try await Self.readEvents(bytes, into: continuation)
