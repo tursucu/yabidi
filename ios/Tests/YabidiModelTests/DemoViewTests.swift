@@ -68,6 +68,25 @@ struct DemoViewTests {
         #expect(store.unreadNotificationCount == 3)
         #expect(store.debtMonthlyBudget == 7_500)
         #expect(store.aiMessagesUsed == 7)
+        // Kurulumun bütçe adımı: son 3 ayın ortalaması ve seçenekler.
+        #expect(store.budgetStart?.averageExpense == (try dec("35200.00")))
+        #expect(store.budgetStart?.averageMonths == 3)
+        #expect(store.budgetStart?.suggestedTotal == 37_500)
+        #expect(store.budgetStart?.presets.map(\.value) == [30_000, 35_000, 37_500])
+    }
+
+    @Test("Dışa aktarımın sorgusu uygulamanın sorgusuyla aynı")
+    func exportQueryMatchesApp() throws {
+        let url = Fixture.directory.deletingLastPathComponent()
+            .appendingPathComponent("api/internal/calc/demoexport/testdata/financeview.graphql")
+        let export = try String(contentsOf: url, encoding: .utf8)
+        let words = { (text: String) in text.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        guard let start = export.range(of: "fragment View") else {
+            Issue.record("dışa aktarım belgesinde View parçası yok")
+            return
+        }
+        #expect(words(String(export[start.lowerBound...])) == words(FinanceDocuments.viewFragments),
+                "api/internal/calc/demoexport/testdata/financeview.graphql uygulamanın sorgusundan ayrıldı")
     }
 
     @Test("Süzgeçsiz gün toplamları liste başlıklarına gider")
@@ -87,8 +106,13 @@ struct DemoViewTests {
         await #expect(throws: FinanceOperationError.demoReadOnly) {
             try await store.perform(.deleteTransaction(MockData.ID.mahalleMarketToday))
         }
+        // Asistanın "ayda 1.000 ₺ fazla" simülasyonu dosyada; başka tutar yok.
+        let plus1000 = try await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: 1_000))
+        #expect(plus1000.monthlyBudget == 8_500)
+        #expect(plus1000.months == 7)
+        #expect(plus1000.totalInterest == (try dec("6543.21")))
         await #expect(throws: FinanceOperationError.demoReadOnly) {
-            _ = try await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: 1_000))
+            _ = try await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: 300))
         }
         let request = FinancePreviewRequest.payment(debtID: MockData.ID.garanti, amount: try dec("8742.30"), fromAccountID: MockData.ID.maas)
         guard case .payment(let preview) = try await store.preview(request) else {
