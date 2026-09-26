@@ -49,7 +49,7 @@ This folder is **data only**. No code was changed. The code refactor (English so
 | English (`en`, source) | launch | 1327/1327 | 143/143 | en-US, en-CA | machine (needs US copy review) |
 | Turkish (`tr`, current) | launch | 1327/1327 | 143/143 | tr | current app text; 15 `trCatalog` rewrites |
 | French (`fr`) | launch (Canada) | 1327/1327 | 143/143 | fr-CA, fr-FR | machine (complete) |
-| French, Canada (`fr-CA`) | launch (Canada) | 183 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
+| French, Canada (`fr-CA`) | launch (Canada) | 226 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
 | German (`de`) | 1 | 1327/1327 | 143/143 | de-DE | machine (complete) |
 | Italian (`it`) | 1 | 1327/1327 | 143/143 | it | machine (complete) |
 | Spanish (Spain) (`es`) | 1 | 1327/1327 | 143/143 | es-ES | machine (complete) |
