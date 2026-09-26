@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 // MARK: - Metin yardımcıları (Planlar grubu)
 
@@ -249,68 +248,5 @@ struct PlanAmountField: View {
                 text = Fmt.number(value, fraction: 2)
             }
         }
-    }
-}
-
-// MARK: - Sheet görünümü
-
-extension View {
-    /// Planlar sheet'leri: köşe 32, `surface` zemin, klavyede "Bitti".
-    func planSheetStyle(detents: Set<PresentationDetent> = [.large]) -> some View {
-        self
-            .presentationDetents(detents)
-            .presentationCornerRadius(YBRadius.sheet)
-            .presentationBackground(Color.ybSurface)
-            .presentationDragIndicator(.visible)
-    }
-
-    /// `.decimalPad` gibi dönüş tuşu olmayan klavyeler için "Bitti".
-    func planKeyboardDoneButton() -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Bitti") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                }
-                .fontWeight(.semibold)
-            }
-        }
-    }
-
-    /// Kaydedilmemiş veri varken aşağı çekmeyi kapatır ve "Vazgeç"te onay sorar.
-    func planDiscardGuard(isDirty: Bool, isAsking: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
-        self
-            .interactiveDismissDisabled(isDirty)
-            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: isAsking, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive, action: onDiscard)
-                Button("Düzenlemeye devam et", role: .cancel) {}
-            } message: {
-                Text("Çıkarsan girdiğin bilgiler silinir.")
-            }
-    }
-}
-
-// MARK: - Küçük parçalar
-
-/// İkonlu durum satırı (`yb-footnote` + 12 pt ikon): "Sabit gider, ödendi", "%82 · 540 ₺ kaldı".
-struct PlanStatusLine: View {
-    let symbol: String
-    let text: String
-    var color: Color = .ybTextSecondary
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: YBSpace.s1) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .bold))
-            Text(text)
-        }
-        .font(.footnote)
-        .foregroundStyle(color)
-    }
-}
-
-/// 1 pt ayraç (`yb-divider`).
-struct PlanDivider: View {
-    var body: some View {
-        Rectangle().fill(.ybBorder).frame(height: 1).accessibilityHidden(true)
     }
 }

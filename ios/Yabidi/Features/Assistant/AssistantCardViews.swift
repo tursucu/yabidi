@@ -74,27 +74,6 @@ extension AsstCardHead where Trailing == EmptyView {
     }
 }
 
-/// `yb-ai-inner`: `surface-2` kutu, satırlar arası 16 pt girintili ayraç.
-private struct AsstInnerList<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Group(subviews: content) { subviews in
-                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
-                    if index > 0 {
-                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, YBSpace.s4)
-                    }
-                    subview
-                }
-            }
-        }
-        .padding(.vertical, YBSpace.s1)
-        .background(.ybSurface2)
-        .clipShape(RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-    }
-}
-
 /// `yb-ai-inner .yb-row`: en az 48 pt, dikey 8 pt.
 private struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View {
     let title: String
@@ -140,22 +119,14 @@ private struct AsstBullet: Hashable {
     let text: String
 }
 
-/// `yb-benefits`: 32 pt ikon karosu + metin.
+/// `yb-benefits`: nötr 32 pt ikon karolu madde listesi.
 private struct AsstBulletList: View {
     let items: [AsstBullet]
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
             ForEach(items, id: \.self) { item in
-                HStack(alignment: .top, spacing: YBSpace.s3) {
-                    IconTile(systemImage: item.symbol, size: 32)
-                    Text(item.text)
-                        .font(.subheadline)
-                        .foregroundStyle(.ybText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                }
-                .accessibilityElement(children: .combine)
+                YBBenefitRow(systemImage: item.symbol, text: Text(item.text), primary: false)
             }
         }
         .padding(.top, YBSpace.s1)
@@ -274,14 +245,14 @@ private struct AsstSpendingSummaryCard: View {
                 KVItem(label: String(localized: "Bütçede kalan"), value: store.money(store.budgetRemaining))
             }
             if !topCategories.isEmpty {
-                AsstInnerList {
+                YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     ForEach(topCategories, id: \.category) { entry in
                         AsstInnerRow(title: entry.category.title) {
-                            CategoryBadge(category: entry.category)
+                            YBCategoryBadge(category: entry.category)
                         } subtitle: {
                             Text(shareText(entry.spent))
                         } trailing: {
-                            AmountText(value: entry.spent, sign: .never)
+                            YBAmount(value: entry.spent, sign: .never)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -318,7 +289,7 @@ private struct AsstReadingCard: View {
             AsstCardHead(title: reading == .receipt ? Text("Fiş okunuyor") : Text("Ekstre okunuyor")) {
                 ProgressView().controlSize(.small)
             }
-            AsstInnerList {
+            YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                 ForEach(0..<(reading == .receipt ? 1 : 3), id: \.self) { index in
                     HStack(spacing: YBSpace.s3) {
                         AsstSkeleton(width: 32, height: 32, radius: YBRadius.sm)
@@ -363,7 +334,7 @@ private struct AsstReceiptErrorCard: View {
                 AsstBullet(symbol: "bolt", text: String(localized: "Işığa dön, gölge düşürme")),
                 AsstBullet(symbol: "doc", text: String(localized: "Fişin tamamı çerçevede olsun")),
             ])
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button {
                     router.presentFullScreen(.camera)
                 } label: {
@@ -400,7 +371,7 @@ private struct AsstConfirmCard: View {
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
-            AsstInnerList {
+            YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                 ForEach(confirm.items) { item in
                     if confirm.isMulti {
                         let isOn = confirm.selected.contains(item.id)
@@ -430,7 +401,7 @@ private struct AsstConfirmCard: View {
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button {
                     model.confirm(messageID, store: store, router: router)
                 } label: {
@@ -493,9 +464,9 @@ private struct AsstItemRow: View {
             switch style {
             case .detail:
                 if item.kind == .income {
-                    IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+                    YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
                 } else {
-                    CategoryBadge(category: item.category)
+                    YBCategoryBadge(category: item.category)
                 }
             case .checkbox(let isOn):
                 YBCheckbox(isOn: isOn)
@@ -518,7 +489,7 @@ private struct AsstItemRow: View {
                 }
             }
         } trailing: {
-            AmountText(value: item.signedAmount, sign: .always, colorPositive: true)
+            YBAmount(value: item.signedAmount, sign: .always, colorPositive: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -681,10 +652,7 @@ private struct AsstCollapsedLine: View {
     @ViewBuilder
     private func chevronImage(_ visible: Bool) -> some View {
         if visible {
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.ybTextTertiary)
-                .accessibilityHidden(true)
+            YBChevron()
         }
     }
 }
@@ -716,7 +684,7 @@ private struct AsstSimulationCard: View {
     var body: some View {
         AsstCardBox {
             AsstCardHead(title: Text("Ayda \(store.money(simulation.extra, decimals: false)) fazla ödersen"))
-            AsstFlowLayout(spacing: 14, lineSpacing: 6) {
+            YBFlowLayout(spacing: 14, lineSpacing: 6) {
                 legendItem(dashed: false, text: String(localized: "\(store.money(simulation.baseBudget + simulation.extra, decimals: false))/ay"))
                 legendItem(dashed: true, text: String(localized: "Şu anki plan · \(store.money(simulation.baseBudget, decimals: false))/ay"))
             }
@@ -737,7 +705,7 @@ private struct AsstSimulationCard: View {
                         .frame(minHeight: YBSize.touchMin)
                 }
             } else {
-                AsstFlowLayout {
+                YBFlowLayout {
                     Button("Planı güncelle") { model.applyPlan(messageID, store: store, router: router) }
                         .buttonStyle(.yb(.secondary, size: .compact))
                     Button("Başka tutar dene") { model.tryOtherAmount(messageID) }
@@ -881,7 +849,7 @@ private struct AsstSuggestionCard: View {
             AsstCardHead(title: suggestion.reason == .over
                          ? Text("\(suggestion.category.title) bütçesi aşıldı")
                          : Text("\(suggestion.category.title) bütçesi")) {
-                CategoryBadge(category: suggestion.category)
+                YBCategoryBadge(category: suggestion.category)
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
@@ -900,7 +868,7 @@ private struct AsstSuggestionCard: View {
             }
             .accessibilityElement(children: .combine)
             AsstRichText(source: question, font: .callout)
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button("Uygula") { model.applySuggestion(messageID, store: store, router: router) }
                     .buttonStyle(.yb(.primary, size: .compact))
                 Button("Şimdi değil") { model.dismissSuggestion(messageID) }

@@ -34,12 +34,7 @@ struct PlansView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: primaryAction) {
-                    Image(systemName: "plus")
-                }
-                .buttonStyle(.glassProminent)
-                .tint(.ybPrimary)
-                .accessibilityLabel(primaryLabel)
+                YBToolbarAddButton(primaryLabel, action: primaryAction)
             }
         }
     }

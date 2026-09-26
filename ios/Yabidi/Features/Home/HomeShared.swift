@@ -1,15 +1,5 @@
 import SwiftUI
 
-/// Kart ve satır sonundaki ok (`yb-chev`).
-struct HomeChevron: View {
-    var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.ybTextTertiary)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Profil ve Premium ekranlarından açılan bilgi sayfaları.
 enum HomeInfoTopic: Hashable {
     case help, terms, privacy

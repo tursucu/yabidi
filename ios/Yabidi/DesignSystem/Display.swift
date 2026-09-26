@@ -52,21 +52,21 @@ struct YBBadge: View {
 // MARK: - İkon rozetleri
 
 /// Kategori rozeti: 32 pt (liste) ya da 44 pt (seçici, detay). Sembol + ad birlikte; rengi tek başına anlam taşımaz.
-struct CategoryBadge: View {
+struct YBCategoryBadge: View {
     let category: Category
     var large = false
 
     var body: some View {
-        IconBadge(systemImage: category.symbol,
-                  fg: category.tint?.fg ?? .ybPositive,
-                  bg: category.tint?.bg ?? .ybPositiveSoft,
-                  large: large)
+        YBIconBadge(systemImage: category.symbol,
+                    fg: category.tint?.fg ?? .ybPositive,
+                    bg: category.tint?.bg ?? .ybPositiveSoft,
+                    large: large)
             .accessibilityLabel(category.title)
     }
 }
 
 /// Genel ikon rozeti (kategori, hesap, transfer).
-struct IconBadge: View {
+struct YBIconBadge: View {
     let systemImage: String
     var fg: Color = .ybText
     var bg: Color = .ybSurface2
@@ -82,12 +82,12 @@ struct IconBadge: View {
 }
 
 /// Hesap türü rozeti (nötr).
-struct AccountBadge: View {
+struct YBAccountBadge: View {
     let kind: AccountKind
     var large = false
 
     var body: some View {
-        IconBadge(systemImage: kind.symbol, large: large).accessibilityLabel(kind.title)
+        YBIconBadge(systemImage: kind.symbol, large: large).accessibilityLabel(kind.title)
     }
 }
 
@@ -216,11 +216,13 @@ struct YBSectionHeader: View {
     let title: String
     var trailing: String?
     var trailingColor: Color = .ybTextSecondary
+    /// Öğeler arası yatay aralık (nil: sistem aralığı).
+    var spacing: CGFloat?
     var actionTitle: String?
     var action: (() -> Void)?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: spacing) {
             Text(title).font(.headline).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             Spacer(minLength: YBSpace.s3)
             if let trailing {
@@ -237,27 +239,96 @@ struct YBSectionHeader: View {
     }
 }
 
-/// Gruplu liste kartı (`yb-list`): satırlar arasına 60 pt girintili ayraç koyar.
+/// Gruplu liste (`yb-list`): satırlar arasına girintili 1 pt ayraç koyar, satırların basılı zeminini köşelere kırpar.
+/// `.card`: `surface` zemin + 1 pt `border` çerçeve, ayraç 60 pt girintili (rozetli satırlar).
+/// `.inset`: `surface-2` zemin, çerçevesiz, ayraç 16 pt girintili (sheet formları `is-inset-0`, AI kartı içi `yb-ai-inner`).
 struct YBList<Content: View>: View {
-    var separatorInset: CGFloat = 60
-    @ViewBuilder var content: Content
+    enum Style { case card, inset }
+
+    let style: Style
+    let separatorInset: CGFloat
+    let radius: CGFloat
+    let fill: Color
+    /// Liste içinde üst ve alt boşluk (AI kartı içi: 4 pt).
+    let verticalPadding: CGFloat
+    let content: Content
+
+    init(style: Style = .card, separatorInset: CGFloat? = nil, radius: CGFloat = YBRadius.lg, fill: Color? = nil,
+         verticalPadding: CGFloat = 0, @ViewBuilder content: () -> Content) {
+        self.style = style
+        self.separatorInset = separatorInset ?? (style == .card ? 60 : YBSpace.s4)
+        self.radius = radius
+        self.fill = fill ?? (style == .card ? .ybSurface : .ybSurface2)
+        self.verticalPadding = verticalPadding
+        self.content = content()
+    }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         VStack(spacing: 0) {
             Group(subviews: content) { subviews in
                 ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
                     if index > 0 {
-                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, separatorInset)
+                        YBDivider().padding(.leading, separatorInset)
                     }
                     subview
                 }
             }
         }
-        .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        .padding(.vertical, verticalPadding)
+        .background(fill, in: shape)
+        .clipShape(shape)
         .overlay {
-            RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous).strokeBorder(.ybBorder, lineWidth: 1)
+            if style == .card {
+                shape.strokeBorder(.ybBorder, lineWidth: 1)
+            }
         }
+    }
+}
+
+/// Satırın bölüm kartındaki yeri (native `List` satırları); köşe yuvarlaması ve çerçeve buna göre çizilir.
+enum YBListRowPosition {
+    case single, first, middle, last
+
+    init(index: Int, count: Int) {
+        if count <= 1 { self = .single }
+        else if index == 0 { self = .first }
+        else if index == count - 1 { self = .last }
+        else { self = .middle }
+    }
+
+    var hasTopEdge: Bool { self == .single || self == .first }
+    var hasBottomEdge: Bool { self == .single || self == .last }
+
+    var shape: UnevenRoundedRectangle {
+        let top: CGFloat = hasTopEdge ? YBRadius.lg : 0
+        let bottom: CGFloat = hasBottomEdge ? YBRadius.lg : 0
+        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+    }
+}
+
+/// Native `List` satırına `yb-list` kart görünümü veren `listRowBackground`: `surface` dolgu, 1 pt `border` çerçeve parçası
+/// ve 60 pt girintili ayraç. Kenarlarda 16 pt boşluk bırakır.
+struct YBListRowBackground: View {
+    var position: YBListRowPosition
+    var separatorInset: CGFloat = 60
+    var horizontalInset: CGFloat = YBSpace.s4
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            position.shape.fill(Color.ybSurface)
+            // Komşu satıra devam eden kenarın çizgisi kırpılarak gizlenir; tek bir kart çerçevesi oluşur.
+            position.shape
+                .strokeBorder(Color.ybBorder, lineWidth: 1)
+                .padding(.top, position.hasTopEdge ? 0 : -2)
+                .padding(.bottom, position.hasBottomEdge ? 0 : -2)
+            if !position.hasTopEdge {
+                YBDivider().padding(.leading, separatorInset)
+            }
+        }
+        .clipped()
+        .padding(.horizontal, horizontalInset)
     }
 }
 
@@ -308,14 +379,37 @@ struct YBValueRow: View {
             if let value {
                 Text(value).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.trailing)
             }
-            if chevron {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.ybTextTertiary)
-            }
+            if chevron { YBChevron() }
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
+    }
+}
+
+/// Satır ve kart sonundaki ok (`yb-chev`): `footnote` yarı kalın, `text-tertiary`. Süs olduğu için VoiceOver okumaz.
+/// `.menu`: seçim menüsü açan satırlardaki yukarı-aşağı ok.
+struct YBChevron: View {
+    enum Kind { case forward, menu }
+    var kind: Kind
+
+    init(_ kind: Kind = .forward) {
+        self.kind = kind
+    }
+
+    var body: some View {
+        Image(systemName: kind == .forward ? "chevron.right" : "chevron.up.chevron.down")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.ybTextTertiary)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 1 pt ayraç (`yb-divider`).
+struct YBDivider: View {
+    var body: some View {
+        Rectangle().fill(.ybBorder).frame(height: 1).accessibilityHidden(true)
     }
 }
 
@@ -326,7 +420,7 @@ enum AmountStyle {
 }
 
 /// Gizli moda saygılı tutar. Gelir `+` ve `positive`, gider `−` ve `text-primary`.
-struct AmountText: View {
+struct YBAmount: View {
     @Environment(AppStore.self) private var store
     let value: Decimal
     var currency: String = "TRY"
@@ -390,6 +484,63 @@ struct BarRow: View {
             }
             .frame(height: 20)
             Text(value).ybAmountSmall().foregroundStyle(.ybText).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Durum satırı, avantaj satırı
+
+/// İkonlu durum satırı (`yb-footnote` + 11 pt ikon): "Sabit gider, ödendi", "Kalan 5.639,60 ₺ · 4 gün".
+/// İkon süstür (anlamı metin taşır); VoiceOver okumaz.
+struct YBStatusLine: View {
+    let symbol: String?
+    let text: Text
+    var color: Color = .ybTextSecondary
+    /// İkon kalınlığı: Planlar'da kalın, Özet'in bütçe kartında yarı kalın.
+    var symbolWeight: Font.Weight = .bold
+    /// İkonun metne hizası: Planlar'da taban çizgisi, Özet'in bütçe kartında orta.
+    var alignment: VerticalAlignment = .firstTextBaseline
+
+    var body: some View {
+        HStack(alignment: alignment, spacing: YBSpace.s1) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 11, weight: symbolWeight))
+                    .accessibilityHidden(true)
+            }
+            text
+        }
+        .font(.footnote)
+        .foregroundStyle(color)
+    }
+}
+
+extension YBStatusLine {
+    /// Düz metinli durum satırı (metin olduğu gibi gösterilir).
+    init(symbol: String?, text: String, color: Color = .ybTextSecondary) {
+        self.init(symbol: symbol, text: Text(text), color: color)
+    }
+}
+
+/// Avantaj / ipucu satırı (`yb-benefits`): ikon karosu + `subheadline` metin, üstten hizalı.
+struct YBBenefitRow: View {
+    let systemImage: String
+    let text: Text
+    /// Karo `primary-soft` zeminde (Premium, izin ekranı); asistan kartlarında nötr.
+    var primary = true
+    /// Karo boyu; metnin üst boşluğu (6 pt) 32 pt karoya göre.
+    var tileSize: CGFloat = 32
+
+    var body: some View {
+        HStack(alignment: .top, spacing: YBSpace.s3) {
+            IconTile(systemImage: systemImage, primary: primary, size: tileSize)
+            text
+                .font(.subheadline)
+                .foregroundStyle(.ybText)
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

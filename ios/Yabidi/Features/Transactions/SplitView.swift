@@ -80,16 +80,11 @@ private struct SplitSheet: View {
                     Button("Bitti") { focusedPart = nil }
                 }
             }
-            .confirmationDialog("Bölme kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: "Bölme kaydedilmedi", message: nil) {
+                dismiss()
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
-        .interactiveDismissDisabled(isDirty)
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedFeedback)
         .onChange(of: parts) { old, new in reconcile(old: old, new: new) }
     }
@@ -108,13 +103,13 @@ private struct SplitSheet: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
 
-                TxInsetList(separatorInset: 60) {
+                YBList(style: .inset, separatorInset: 60) {
                     ForEach(parts) { part in
                         partRow(part)
                     }
                     Button(action: addPart) {
                         HStack(spacing: YBSpace.s3) {
-                            IconBadge(systemImage: "plus", bg: .ybSurface)
+                            YBIconBadge(systemImage: "plus", bg: .ybSurface)
                             Text("Parça ekle")
                                 .font(.body)
                                 .foregroundStyle(parts.count < Self.maxParts ? Color.ybPrimary : Color.ybTextDisabled)
@@ -178,7 +173,7 @@ private struct SplitSheet: View {
                 }
             } label: {
                 HStack(spacing: YBSpace.s3) {
-                    CategoryBadge(category: part.category)
+                    YBCategoryBadge(category: part.category)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(part.category.title)
                             .font(.body)

@@ -50,10 +50,10 @@ struct PaymentView: View {
                     }
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
-        .planSheetStyle()
+        .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedTick)
     }
 
@@ -154,12 +154,7 @@ struct PaymentView: View {
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 14)
-            .background(isSelected ? Color.ybPrimarySoft : Color.ybSurface,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous)
-                    .strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorder, lineWidth: isSelected ? 2 : 1)
-            }
+            .ybSelectable(isSelected: isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -187,7 +182,7 @@ struct PaymentView: View {
                     }
                 } label: {
                     HStack(spacing: YBSpace.s3) {
-                        IconBadge(systemImage: source.kind.symbol, bg: .ybSurface)
+                        YBIconBadge(systemImage: source.kind.symbol, bg: .ybSurface)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(PlanText.ablative(source.name))
                                 .font(.body)
@@ -195,9 +190,7 @@ struct PaymentView: View {
                             afterPaymentText(source: source, amount: amount)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.ybTextTertiary)
+                        YBChevron()
                     }
                     .padding(.horizontal, YBSpace.s4)
                     .padding(.vertical, 10)

@@ -78,10 +78,10 @@ struct NewGoalView: View {
                     }
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
-        .planSheetStyle()
+        .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedTick)
         .sensoryFeedback(.selection, trigger: symbol)
         .onAppear(perform: setDefaults)
@@ -103,12 +103,7 @@ struct NewGoalView: View {
                             .foregroundStyle(selected ? Color.ybPrimary : Color.ybText)
                             .frame(maxWidth: .infinity)
                             .frame(height: YBSize.controlMd)
-                            .background(selected ? Color.ybPrimarySoft : Color.ybSurface2,
-                                        in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous)
-                                    .strokeBorder(selected ? Color.ybPrimary : Color.clear, lineWidth: 2)
-                            }
+                            .ybSelectable(isSelected: selected, radius: YBRadius.md, fill: .ybSurface2, border: nil)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -172,9 +167,7 @@ struct NewGoalView: View {
                         .font(.body)
                         .foregroundStyle(.ybTextSecondary)
                         .lineLimit(1)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.ybTextTertiary)
+                    YBChevron()
                 }
                 .planRowPadding()
                 .contentShape(Rectangle())

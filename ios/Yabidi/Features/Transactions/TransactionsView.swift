@@ -68,14 +68,7 @@ struct TransactionsView: View {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                router.present(.addTransaction())
-            } label: {
-                Image(systemName: "plus")
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.ybPrimary)
-            .accessibilityLabel("Hareket ekle")
+            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
         }
     }
 
@@ -104,7 +97,7 @@ struct TransactionsView: View {
                     ForEach(sections) { section in
                         Section {
                             ForEach(Array(section.items.enumerated()), id: \.element.id) { index, tx in
-                                row(tx, position: TxRowPosition(index: index, count: section.items.count))
+                                row(tx, position: YBListRowPosition(index: index, count: section.items.count))
                             }
                         } header: {
                             DayHeader(title: Fmt.dayHeader(section.day), total: section.total)
@@ -127,18 +120,18 @@ struct TransactionsView: View {
         }
     }
 
-    private func row(_ tx: Transaction, position: TxRowPosition) -> some View {
+    private func row(_ tx: Transaction, position: YBListRowPosition) -> some View {
         Button {
             router.transactionsPath.append(Route.transactionDetail(tx.id))
         } label: {
-            TransactionRow(transaction: tx, showTime: true)
+            YBTransactionRow(transaction: tx, showTime: true)
         }
         .buttonStyle(.ybRow)
         .clipShape(position.shape)
         .contentShape(.contextMenuPreview, position.shape)
         .listRowInsets(EdgeInsets(top: 0, leading: YBSpace.s4, bottom: 0, trailing: YBSpace.s4))
         .listRowSeparator(.hidden)
-        .listRowBackground(TxCardRowBackground(position: position))
+        .listRowBackground(YBListRowBackground(position: position))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button {
                 pendingDelete = tx
@@ -232,7 +225,7 @@ struct TransactionsView: View {
                 }
             }
         } label: {
-            TxChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: filter.month != store.currentMonth)
+            YBChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: filter.month != store.currentMonth)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -264,7 +257,7 @@ struct TransactionsView: View {
                 }
             }
         } label: {
-            TxChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: !filter.accountIDs.isEmpty)
+            YBChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: !filter.accountIDs.isEmpty)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -318,31 +311,24 @@ struct TransactionsView: View {
 
 // MARK: - Parçalar
 
-/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (artıysa `positive`).
+/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (artıysa `positive`). Liste bölüm başlığı olduğu için
+/// `YBSectionHeader`'ın kendi boşluklarına (yatay 4, üst 8) sayfa kenarı ve satır aralığı eklenir: yatay 20, üst 16, alt 12.
 private struct DayHeader: View {
     @Environment(AppStore.self) private var store
     let title: String
     let total: Decimal
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(.ybText)
-            Spacer(minLength: YBSpace.s3)
-            Text(store.money(total, sign: .always))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(total > 0 ? Color.ybPositive : Color.ybTextSecondary)
-        }
-        .padding(.horizontal, YBSpace.s5)
-        .padding(.top, YBSpace.s4)
-        .padding(.bottom, YBSpace.s3)
-        .frame(maxWidth: .infinity)
-        .background(Color.ybBg)
-        .listRowInsets(EdgeInsets())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        YBSectionHeader(title: title, trailing: store.money(total, sign: .always),
+                        trailingColor: total > 0 ? .ybPositive : .ybTextSecondary, spacing: YBSpace.s3)
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.top, YBSpace.s2)
+            .padding(.bottom, YBSpace.s3)
+            .frame(maxWidth: .infinity)
+            .background(Color.ybBg)
+            .listRowInsets(EdgeInsets())
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -407,7 +393,7 @@ private struct TransactionsEmptyState: View {
                 .padding(.bottom, YBSpace.s8)
                 .padding(.horizontal, YBSpace.s6)
 
-                TxFlowLayout(centered: true) {
+                YBFlowLayout(centered: true) {
                     YBAIChip(title: "Fiş fotoğrafı gönder", systemImage: "camera") {
                         router.presentFullScreen(.camera)
                     }

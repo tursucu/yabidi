@@ -59,10 +59,7 @@ private struct FilterSheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
+        .ybSheet()
         .sensoryFeedback(.selection, trigger: draft)
     }
 
@@ -83,7 +80,7 @@ private struct FilterSheet: View {
         let previous = AppClock.addMonths(-1, to: current)
         let isCustom = draft.month != current && draft.month != previous
         let olderMonths = TxFilterOptions.recentMonths(12).dropFirst(2)
-        return TxFlowLayout {
+        return YBFlowLayout {
             chip("Bu ay", selected: draft.month == current) { draft.month = current }
             chip("Geçen ay", selected: draft.month == previous) { draft.month = previous }
             Menu {
@@ -99,7 +96,7 @@ private struct FilterSheet: View {
                     }
                 }
             } label: {
-                TxChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : "Özel",
+                YBChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : "Özel",
                             systemImage: "calendar", isSelected: isCustom)
             }
             .menuStyle(.button)
@@ -109,13 +106,13 @@ private struct FilterSheet: View {
     }
 
     private var categoryChips: some View {
-        TxFlowLayout {
+        YBFlowLayout {
             ForEach(Category.expenseCases) { category in
                 let selected = draft.categories.contains(category)
                 Button {
                     if selected { draft.categories.remove(category) } else { draft.categories.insert(category) }
                 } label: {
-                    TxChipLabel(title: category.title, isSelected: selected, category: category)
+                    YBChipLabel(title: category.title, isSelected: selected, category: category)
                 }
                 .buttonStyle(.plain)
             }
@@ -123,7 +120,7 @@ private struct FilterSheet: View {
     }
 
     private var accountList: some View {
-        TxInsetList {
+        YBList(style: .inset) {
             ForEach(TxFilterOptions.accounts(store, including: draft.accountIDs)) { account in
                 let isOn = draft.accountIDs.contains(account.id)
                 Button {
@@ -158,13 +155,13 @@ private struct FilterSheet: View {
             (.receipt, "Fiş", "receipt"),
             (.manual, "Elle", "hand.point.up"),
         ]
-        return TxFlowLayout {
+        return YBFlowLayout {
             ForEach(sources, id: \.0) { source, title, symbol in
                 let selected = draft.sources.contains(source)
                 Button {
                     if selected { draft.sources.remove(source) } else { draft.sources.insert(source) }
                 } label: {
-                    TxChipLabel(title: title, systemImage: selected ? "checkmark" : symbol, isSelected: selected)
+                    YBChipLabel(title: title, systemImage: selected ? "checkmark" : symbol, isSelected: selected)
                 }
                 .buttonStyle(.plain)
             }
@@ -172,21 +169,9 @@ private struct FilterSheet: View {
     }
 
     private var reviewToggle: some View {
-        Toggle(isOn: $draft.onlyNeedsReview) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Kontrol bekleyenler")
-                    .font(.body)
-                    .foregroundStyle(.ybText)
-                Text("Yalnızca “Kontrol et” rozetli hareketler")
-                    .font(.footnote)
-                    .foregroundStyle(.ybTextSecondary)
-            }
-        }
-        .tint(.ybPrimary)
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        YBSettingsRow("Kontrol bekleyenler", subtitle: "Yalnızca “Kontrol et” rozetli hareketler",
+                      accessory: .toggle($draft.onlyNeedsReview))
+            .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
 
     private var applyBar: some View {
@@ -222,7 +207,7 @@ private struct FilterSheet: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TxChipLabel(title: title, systemImage: selected ? "checkmark" : nil, isSelected: selected)
+            YBChipLabel(title: title, systemImage: selected ? "checkmark" : nil, isSelected: selected)
         }
         .buttonStyle(.plain)
     }

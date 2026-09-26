@@ -105,7 +105,7 @@ struct OnbAccountsStep: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.vertical, YBSpace.s3)
                 .padding(.horizontal, 14)
-                .modifier(OnbChoiceBackground(isSelected: isRecommended))
+                .ybSelectable(isSelected: isRecommended)
         }
         .buttonStyle(OnbPressStyle())
         .accessibilityElement(children: .combine)
@@ -120,14 +120,14 @@ struct OnbAccountsStep: View {
             toggleTick += 1
         } label: {
             YBRow(title: it.account.name) {
-                AccountBadge(kind: it.account.kind)
+                YBAccountBadge(kind: it.account.kind)
             } subtitle: {
                 subtitle(it)
             } trailing: {
                 HStack(spacing: YBSpace.s3) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        AmountText(value: it.account.balance, currency: it.account.currency,
-                                   color: it.isOn ? nil : .ybTextSecondary)
+                        YBAmount(value: it.account.balance, currency: it.account.currency,
+                                 color: it.isOn ? nil : .ybTextSecondary)
                         if it.account.isLiability {
                             Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
                         }

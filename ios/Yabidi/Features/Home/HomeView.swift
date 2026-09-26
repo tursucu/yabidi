@@ -41,13 +41,7 @@ struct HomeView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button {
-                store.amountsHidden.toggle()
-                visibilityToggles += 1
-            } label: {
-                Image(systemName: store.amountsHidden ? "eye" : "eye.slash")
-            }
-            .accessibilityLabel(store.amountsHidden ? Text("Tutarları göster") : Text("Tutarları gizle"))
+            YBHideAmountsButton { visibilityToggles += 1 }
 
             NavigationLink(value: Route.notifications) {
                 Image(systemName: "bell")
@@ -71,14 +65,7 @@ struct HomeView: View {
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
 
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                router.present(.addTransaction())
-            } label: {
-                Image(systemName: "plus")
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.ybPrimary)
-            .accessibilityLabel("Hareket ekle")
+            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
         }
     }
 
@@ -107,10 +94,10 @@ struct HomeView: View {
                         .font(.subheadline)
                         .foregroundStyle(.ybTextSecondary)
                     Spacer(minLength: YBSpace.s3)
-                    HomeChevron()
+                    YBChevron()
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    AmountText(value: store.netWorth, style: .large)
+                    YBAmount(value: store.netWorth, style: .large)
                     HStack(spacing: YBSpace.s1) {
                         Image(systemName: change < 0 ? "arrow.down.right" : "arrow.up.right")
                             .font(.system(size: 10, weight: .bold))
@@ -176,7 +163,7 @@ struct HomeView: View {
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HomeChevron()
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, YBSpace.s3)
@@ -200,7 +187,7 @@ struct HomeView: View {
                         .font(.ybTitle3)
                         .foregroundStyle(.ybText)
                     Spacer(minLength: YBSpace.s3)
-                    AmountText(value: store.monthNet, sign: .always, colorPositive: true)
+                    YBAmount(value: store.monthNet, sign: .always, colorPositive: true)
                 }
                 VStack(spacing: YBSpace.s2) {
                     BarRow(label: String(localized: "Gelir"), fraction: ratio(income, of: top),
@@ -249,7 +236,7 @@ struct HomeView: View {
                     budgetFootnote(state: state)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HomeChevron()
+                YBChevron()
             }
             .padding(YBSpace.s4)
             .contentShape(Rectangle())
@@ -273,20 +260,10 @@ struct HomeView: View {
         case .warning: .ybWarning
         default: .ybTextSecondary
         }
-        return HStack(spacing: YBSpace.s1) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.system(size: 11, weight: .semibold))
-                    .accessibilityHidden(true)
-            }
-            if remaining < 0 {
-                Text("\(store.money(-remaining)) aşıldı · \(days) gün")
-            } else {
-                Text("Kalan \(store.money(remaining)) · \(days) gün")
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(color)
+        let text = remaining < 0
+            ? Text("\(store.money(-remaining)) aşıldı · \(days) gün")
+            : Text("Kalan \(store.money(remaining)) · \(days) gün")
+        return YBStatusLine(symbol: symbol, text: text, color: color, symbolWeight: .semibold, alignment: .center)
     }
 
     // MARK: - Yaklaşan
@@ -306,7 +283,7 @@ struct HomeView: View {
                         } subtitle: {
                             upcomingSubtitle(payment)
                         } trailing: {
-                            AmountText(value: payment.amount)
+                            YBAmount(value: payment.amount)
                         }
                     }
                     .buttonStyle(.ybRow)
@@ -346,7 +323,7 @@ struct HomeView: View {
             } else {
                 ForEach(items) { transaction in
                     NavigationLink(value: Route.transactionDetail(transaction.id)) {
-                        TransactionRow(transaction: transaction)
+                        YBTransactionRow(transaction: transaction)
                     }
                     .buttonStyle(.ybRow)
                 }

@@ -287,22 +287,6 @@ struct OnbTitleBlock: View {
     }
 }
 
-/// Seçim kartı (`app-choice`): `surface` + 1 pt çizgi; seçiliyken `primary-soft` + 2 pt `primary`.
-struct OnbChoiceBackground: ViewModifier {
-    let isSelected: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .background(isSelected ? Color.ybPrimarySoft : Color.ybSurface,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous)
-                    .strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorder, lineWidth: isSelected ? 2 : 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-    }
-}
-
 /// Seçim kartlarının basılı hâli: hafif küçülme (Hareketi Azalt açıkken yalnızca opaklık).
 struct OnbPressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

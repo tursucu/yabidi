@@ -27,184 +27,6 @@ enum TxSearchSeed {
     }
 }
 
-// MARK: - Gruplu kart satırları (native `List` içinde `yb-list` görünümü)
-
-/// Satırın bölüm kartı içindeki yeri; köşe yuvarlaması ve çerçeve buna göre çizilir.
-enum TxRowPosition {
-    case single, first, middle, last
-
-    init(index: Int, count: Int) {
-        if count <= 1 { self = .single }
-        else if index == 0 { self = .first }
-        else if index == count - 1 { self = .last }
-        else { self = .middle }
-    }
-
-    var hasTopEdge: Bool { self == .single || self == .first }
-    var hasBottomEdge: Bool { self == .single || self == .last }
-
-    var shape: UnevenRoundedRectangle {
-        let top: CGFloat = hasTopEdge ? YBRadius.lg : 0
-        let bottom: CGFloat = hasBottomEdge ? YBRadius.lg : 0
-        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
-                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
-    }
-}
-
-/// `listRowBackground` için: `surface` dolgu, 1 pt `border` çerçeve parçası ve 60 pt girintili ayraç. Kenarlarda 16 pt boşluk bırakır.
-struct TxCardRowBackground: View {
-    var position: TxRowPosition
-    var separatorInset: CGFloat = 60
-    var horizontalInset: CGFloat = YBSpace.s4
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            position.shape.fill(Color.ybSurface)
-            // Komşu satıra devam eden kenarın çizgisi kırpılarak gizlenir; tek bir kart çerçevesi oluşur.
-            position.shape
-                .strokeBorder(Color.ybBorder, lineWidth: 1)
-                .padding(.top, position.hasTopEdge ? 0 : -2)
-                .padding(.bottom, position.hasBottomEdge ? 0 : -2)
-            if !position.hasTopEdge {
-                Rectangle().fill(Color.ybBorder).frame(height: 1).padding(.leading, separatorInset)
-            }
-        }
-        .clipped()
-        .padding(.horizontal, horizontalInset)
-    }
-}
-
-/// `surface-2` zeminli gruplu liste (sheet içi formlar, `yb-list is-inset-0`). Satırlar arasına ayraç koyar.
-struct TxInsetList<Content: View>: View {
-    var separatorInset: CGFloat = YBSpace.s4
-    var fill: Color = .ybSurface2
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Group(subviews: content) { subviews in
-                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
-                    if index > 0 {
-                        Rectangle().fill(Color.ybBorder).frame(height: 1).padding(.leading, separatorInset)
-                    }
-                    subview
-                }
-            }
-        }
-        .background(fill, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-    }
-}
-
-/// Dokunulabilir kart (`yb-card` + basılı `surface-pressed`).
-struct TxCardButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(YBSpace.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(configuration.isPressed ? Color.ybSurfacePressed : Color.ybSurface,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous).strokeBorder(Color.ybBorder, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-    }
-}
-
-// MARK: - Çip görünümü (Menu etiketi ve özel çipler için)
-
-/// `yb-chip` görünümü; `YBChip` bir buton olduğundan `Menu` etiketi ya da özel çip içinde bu kullanılır.
-struct TxChipLabel: View {
-    let title: String
-    var systemImage: String?
-    var trailingSymbol: String?
-    var isSelected = false
-    /// Kategori çipinde baştaki 22 pt mini rozet.
-    var category: Category?
-
-    var body: some View {
-        HStack(spacing: category == nil ? YBSpace.s1 : 6) {
-            if let category {
-                Image(systemName: category.symbol)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(category.tint?.fg ?? Color.ybPositive)
-                    .frame(width: 22, height: 22)
-                    .background(category.tint?.bg ?? Color.ybPositiveSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            } else if let systemImage {
-                Image(systemName: systemImage).font(.footnote.weight(.semibold))
-            }
-            Text(title)
-            if let trailingSymbol {
-                Image(systemName: trailingSymbol).font(.caption2.weight(.bold))
-            }
-        }
-        .font(.subheadline.weight(isSelected ? .semibold : .medium))
-        .lineLimit(1)
-        .foregroundStyle(isSelected ? Color.ybPrimary : Color.ybText)
-        .padding(.leading, category == nil ? 12 : 6)
-        .padding(.trailing, 12)
-        .frame(minHeight: YBSize.controlSm)
-        .background(isSelected ? Color.ybPrimarySoft : Color.clear, in: Capsule())
-        .overlay(Capsule().strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorderStrong, lineWidth: 1))
-        .frame(minHeight: YBSize.touchMin)
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// Satır sonuna sığmayan öğeleri alta kaydıran basit akış yerleşimi (çipler, rozetler).
-struct TxFlowLayout: Layout {
-    var spacing: CGFloat = YBSpace.s2
-    var lineSpacing: CGFloat = YBSpace.s2
-    var centered = false
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let lines = arrange(subviews, maxWidth: proposal.width ?? .infinity)
-        let width = lines.map(\.width).max() ?? 0
-        let height = lines.reduce(0) { $0 + $1.height } + lineSpacing * CGFloat(max(0, lines.count - 1))
-        return CGSize(width: proposal.width ?? width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let lines = arrange(subviews, maxWidth: bounds.width)
-        var y = bounds.minY
-        for line in lines {
-            var x = bounds.minX + (centered ? (bounds.width - line.width) / 2 : 0)
-            for item in line.items {
-                subviews[item.index].place(at: CGPoint(x: x, y: y + (line.height - item.size.height) / 2),
-                                           proposal: ProposedViewSize(item.size))
-                x += item.size.width + spacing
-            }
-            y += line.height + lineSpacing
-        }
-    }
-
-    private struct Line {
-        var items: [(index: Int, size: CGSize)] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func arrange(_ subviews: Subviews, maxWidth: CGFloat) -> [Line] {
-        var lines: [Line] = []
-        var current = Line()
-        for index in subviews.indices {
-            var size = subviews[index].sizeThatFits(.unspecified)
-            if size.width > maxWidth { size = subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil)) }
-            let needed = current.items.isEmpty ? size.width : current.width + spacing + size.width
-            if !current.items.isEmpty && needed > maxWidth {
-                lines.append(current)
-                current = Line()
-            }
-            current.width = current.items.isEmpty ? size.width : current.width + spacing + size.width
-            current.height = max(current.height, size.height)
-            current.items.append((index, size))
-        }
-        if !current.items.isEmpty { lines.append(current) }
-        return lines
-    }
-}
-
 // MARK: - Hareket rozeti
 
 /// Hareketin önündeki rozet: gider kategori rozeti, gelir `positive` ok, transfer nötr ok.
@@ -215,13 +37,13 @@ struct TxTransactionBadge: View {
     var body: some View {
         switch transaction.kind {
         case .income:
-            IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft, large: large)
+            YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft, large: large)
                 .accessibilityLabel("Gelir")
         case .transfer:
-            IconBadge(systemImage: "arrow.right", large: large)
+            YBIconBadge(systemImage: "arrow.right", large: large)
                 .accessibilityLabel("Transfer")
         case .expense:
-            CategoryBadge(category: transaction.category, large: large)
+            YBCategoryBadge(category: transaction.category, large: large)
         }
     }
 }

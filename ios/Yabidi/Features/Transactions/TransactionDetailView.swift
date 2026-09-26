@@ -102,11 +102,11 @@ struct TransactionDetailView: View {
                 .foregroundStyle(.ybText)
                 .multilineTextAlignment(.center)
                 .padding(.top, 6)
-            AmountText(value: tx.kind == .expense ? -tx.amount : tx.amount,
-                       currency: tx.currency,
-                       sign: tx.kind == .transfer ? .never : .always,
-                       style: .large,
-                       colorPositive: tx.kind == .income)
+            YBAmount(value: tx.kind == .expense ? -tx.amount : tx.amount,
+                     currency: tx.currency,
+                     sign: tx.kind == .transfer ? .never : .always,
+                     style: .large,
+                     colorPositive: tx.kind == .income)
             if tx.currency != "TRY", let approx = tx.approxTRY {
                 Text("≈ \(store.money(approx)) · \(TxFX.rateDateText)")
                     .font(.footnote)
@@ -118,7 +118,7 @@ struct TransactionDetailView: View {
                 .foregroundStyle(.ybTextSecondary)
             let badges = badges(for: tx)
             if !badges.isEmpty {
-                TxFlowLayout(spacing: 6, lineSpacing: 6, centered: true) {
+                YBFlowLayout(spacing: 6, lineSpacing: 6, centered: true) {
                     ForEach(badges, id: \.text) { badge in
                         YBBadge(text: badge.text, systemImage: badge.symbol, tone: badge.tone)
                     }
@@ -167,16 +167,16 @@ struct TransactionDetailView: View {
                     showCategorySheet = true
                 } label: {
                     DetailRow(title: "Kategori") {
-                        CategoryBadge(category: tx.category)
+                        YBCategoryBadge(category: tx.category)
                         Text(tx.category.title)
-                        Chevron()
+                        YBChevron()
                     }
                 }
                 .buttonStyle(.ybRow)
                 accountRow(title: "Hesap", accountID: tx.accountID)
             case .income:
                 DetailRow(title: "Kategori") {
-                    IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+                    YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
                     Text("Gelir")
                 }
                 accountRow(title: "Hesap", accountID: tx.accountID)
@@ -210,7 +210,7 @@ struct TransactionDetailView: View {
             NavigationLink(value: Route.accountDetail(account.id)) {
                 DetailRow(title: title) {
                     Text(account.name)
-                    Chevron()
+                    YBChevron()
                 }
             }
             .buttonStyle(.ybRow)
@@ -240,8 +240,11 @@ struct TransactionDetailView: View {
                     YBBadge(text: "Eşleşti", systemImage: "checkmark.circle", tone: .positive)
                 }
             }
+            .padding(YBSpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(TxCardButtonStyle())
+        .buttonStyle(.ybPressable(radius: YBRadius.lg))
+        .ybCard(padding: 0)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Asistanda fişi aç")
     }
@@ -254,24 +257,29 @@ struct TransactionDetailView: View {
                 Button {
                     router.present(.split(tx.id))
                 } label: {
-                    LinkRow(title: "Hareketi böl")
+                    linkRow("Hareketi böl")
                 }
                 .buttonStyle(.ybRow)
             }
             Button {
                 toggleRecurring(tx)
             } label: {
-                LinkRow(title: tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap")
+                linkRow(tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap")
             }
             .buttonStyle(.ybRow)
             Button {
                 TxSearchSeed.pending = tx.title
                 router.txPush(.search)
             } label: {
-                LinkRow(title: tx.title + TxTurkish.locativeKi(tx.title) + " diğer hareketler", chevron: true)
+                linkRow(tx.title + TxTurkish.locativeKi(tx.title) + " diğer hareketler", chevron: true)
             }
             .buttonStyle(.ybRow)
         }
+    }
+
+    /// Bağlantı renginde eylem satırı.
+    private func linkRow(_ title: String, chevron: Bool = false) -> some View {
+        YBSettingsRow(title: Text(verbatim: title), titleColor: .ybPrimary, accessory: chevron ? .chevron : .none)
     }
 
     private func toggleRecurring(_ tx: Transaction) {
@@ -330,35 +338,6 @@ private struct DetailRow<Value: View>: View {
         .frame(minHeight: 52)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Bağlantı renginde eylem satırı.
-private struct LinkRow: View {
-    let title: String
-    var chevron = false
-
-    var body: some View {
-        HStack(spacing: YBSpace.s3) {
-            Text(title)
-                .font(.body)
-                .foregroundStyle(.ybPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if chevron { Chevron() }
-        }
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .contentShape(Rectangle())
-    }
-}
-
-private struct Chevron: View {
-    var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.ybTextTertiary)
-            .accessibilityHidden(true)
     }
 }
 

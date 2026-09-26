@@ -170,92 +170,17 @@ enum AsstTurkish {
     }
 }
 
-// MARK: - Akış yerleşimi (`yb-chips`, `yb-actions`)
-
-/// Satıra sığmayan öğeleri alt satıra kaydıran yerleşim. Aynı satırdakiler dikeyde ortalanır.
-struct AsstFlowLayout: Layout {
-    var spacing: CGFloat = YBSpace.s2
-    var lineSpacing: CGFloat = YBSpace.s2
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(maxWidth: proposal.width ?? .infinity, subviews: subviews)
-        let height = rows.last.map { $0.y + $0.height } ?? 0
-        let widest = rows.map(\.width).max() ?? 0
-        if let width = proposal.width, width.isFinite { return CGSize(width: width, height: height) }
-        return CGSize(width: widest, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for row in arrange(maxWidth: bounds.width, subviews: subviews) {
-            for item in row.items {
-                let y = bounds.minY + row.y + (row.height - item.size.height) / 2
-                subviews[item.index].place(at: CGPoint(x: bounds.minX + item.x, y: y), anchor: .topLeading,
-                                           proposal: ProposedViewSize(item.size))
-            }
-        }
-    }
-
-    private struct Item {
-        let index: Int
-        let x: CGFloat
-        let size: CGSize
-    }
-
-    private struct Row {
-        var items: [Item] = []
-        var y: CGFloat = 0
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func arrange(maxWidth: CGFloat, subviews: Subviews) -> [Row] {
-        var rows: [Row] = []
-        var row = Row()
-        var y: CGFloat = 0
-        for (index, subview) in subviews.enumerated() {
-            var size = subview.sizeThatFits(.unspecified)
-            if size.width > maxWidth { size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil)) }
-            let x = row.items.isEmpty ? 0 : row.width + spacing
-            if !row.items.isEmpty && x + size.width > maxWidth {
-                row.y = y
-                rows.append(row)
-                y += row.height + lineSpacing
-                row = Row(items: [Item(index: index, x: 0, size: size)], width: size.width, height: size.height)
-            } else {
-                row.items.append(Item(index: index, x: x, size: size))
-                row.width = x + size.width
-                row.height = max(row.height, size.height)
-            }
-        }
-        if !row.items.isEmpty {
-            row.y = y
-            rows.append(row)
-        }
-        return rows
-    }
-}
-
 // MARK: - İskelet
 
-/// Yavaş nabızlı iskelet blok. `surface-2` kutunun içinde `border` rengiyle (`.yb-ai-inner .yb-skel`).
+/// AI kartındaki iskelet blok: `YBSkeleton`, `surface-2` kutunun içinde `border` rengiyle (`.yb-ai-inner .yb-skel`).
 struct AsstSkeleton: View {
     var width: CGFloat?
     var height: CGFloat = 12
     var radius: CGFloat = 6
     var fill: Color = .ybBorder
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dim = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(fill)
-            .frame(width: width, height: height)
-            .opacity(dim ? 0.55 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { dim = true }
-            }
-            .accessibilityHidden(true)
+        YBSkeleton(width: width, height: height, radius: radius, fill: fill)
     }
 }
 

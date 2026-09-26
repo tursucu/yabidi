@@ -39,9 +39,7 @@ struct PaywallView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { dock }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybBg)
+        .ybSheet(background: .ybBg)
         .interactiveDismissDisabled(isPurchasing)
         .sensoryFeedback(.selection, trigger: plan)
         .sensoryFeedback(.success, trigger: purchaseFeedback)
@@ -81,23 +79,12 @@ struct PaywallView: View {
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
-            benefit("doc.text", "Sınırsız fiş, fatura ve ekstre okuma")
-            benefit("globe", "Çoklu para birimi ve güncel kur")
-            benefit("chart.line.uptrend.xyaxis", "Gelişmiş simülasyon ve raporlar")
-            benefit("lock", "iCloud yedekleme")
+            YBBenefitRow(systemImage: "doc.text", text: Text("Sınırsız fiş, fatura ve ekstre okuma"))
+            YBBenefitRow(systemImage: "globe", text: Text("Çoklu para birimi ve güncel kur"))
+            YBBenefitRow(systemImage: "chart.line.uptrend.xyaxis", text: Text("Gelişmiş simülasyon ve raporlar"))
+            YBBenefitRow(systemImage: "lock", text: Text("iCloud yedekleme"))
         }
         .padding(.top, YBSpace.s1)
-    }
-
-    private func benefit(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: YBSpace.s3) {
-            IconTile(systemImage: symbol, primary: true, size: 32)
-            Text(text)
-                .font(.subheadline)
-                .foregroundStyle(.ybText)
-                .padding(.top, 6)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     // MARK: - Planlar
@@ -133,12 +120,7 @@ struct PaywallView: View {
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 14)
-            .background(isSelected ? Color.ybPrimarySoft : Color.ybSurface,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous)
-                    .strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorder, lineWidth: isSelected ? 2 : 1)
-            }
+            .ybSelectable(isSelected: isSelected)
             .overlay(alignment: .topTrailing) {
                 if option == .yearly {
                     YBBadge(text: String(localized: "\(Fmt.percent(HomePaywallPlan.yearlyDiscount * 100)) indirim"), tone: .premium)

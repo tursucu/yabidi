@@ -106,18 +106,10 @@ private struct AddTransactionSheet: View {
             .navigationTitle(editingID != nil ? "Hareketi düzenle" : "Hareket ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
-            } message: {
-                Text("Kaydetmeden çıkarsan girdiğin bilgiler silinir.")
-            }
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard,
+                            message: "Kaydetmeden çıkarsan girdiğin bilgiler silinir.") { dismiss() }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
-        .interactiveDismissDisabled(isDirty)
+        .ybSheet()
         .sheet(isPresented: $showCategorySheet) {
             let suggestion = categorySuggestion
             TxCategorySheet(selected: form.category, suggestion: suggestion?.category, suggestionReason: suggestion?.reason) { category in
@@ -269,7 +261,7 @@ private struct AddTransactionSheet: View {
     // MARK: Kategori ve hesap
 
     private var detailsList: some View {
-        TxInsetList {
+        YBList(style: .inset) {
             switch form.kind {
             case .expense:
                 categoryRow
@@ -290,9 +282,9 @@ private struct AddTransactionSheet: View {
         } label: {
             HStack(spacing: YBSpace.s3) {
                 if let category = form.category {
-                    CategoryBadge(category: category)
+                    YBCategoryBadge(category: category)
                 } else {
-                    IconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
+                    YBIconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(form.category?.title ?? "Kategori seç")
@@ -303,9 +295,7 @@ private struct AddTransactionSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 10)
@@ -346,7 +336,7 @@ private struct AddTransactionSheet: View {
             }
         } label: {
             HStack(spacing: YBSpace.s3) {
-                IconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
+                YBIconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(account?.name ?? "Hesap seç")
                         .font(.body)
@@ -356,9 +346,7 @@ private struct AddTransactionSheet: View {
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 10)
@@ -476,20 +464,11 @@ private struct AddTransactionSheet: View {
     private var recurringToggle: some View {
         let date = finalDate
         let day = AppClock.calendar.component(.day, from: date)
-        return Toggle(isOn: $form.isRecurring) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Tekrarlayan")
-                    .font(.body)
-                    .foregroundStyle(.ybText)
-                Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi")
-                    .font(.footnote)
-                    .foregroundStyle(.ybTextSecondary)
-            }
-        }
-        .tint(.ybPrimary)
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
+        return YBSettingsRow(
+            title: Text("Tekrarlayan"),
+            subtitle: Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi"),
+            accessory: .toggle($form.isRecurring)
+        )
         .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
 

@@ -114,13 +114,13 @@ struct SearchView: View {
     private var recentSection: some View {
         if !recents.isEmpty {
             YBSectionHeader(title: "Son aramalar", actionTitle: "Temizle") { recentRaw = "" }
-            TxFlowLayout {
+            YBFlowLayout {
                 ForEach(recents, id: \.self) { term in
                     Button {
                         query = term
                         fieldFocused = false
                     } label: {
-                        TxChipLabel(title: term, systemImage: "clock.arrow.circlepath")
+                        YBChipLabel(title: term, systemImage: "clock.arrow.circlepath")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Son arama: \(term)")
@@ -148,7 +148,7 @@ struct SearchView: View {
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Spacer(minLength: YBSpace.s3)
-            AmountText(value: all.reduce(Decimal(0)) { $0 + $1.signedAmount }, colorPositive: true)
+            YBAmount(value: all.reduce(Decimal(0)) { $0 + $1.signedAmount }, colorPositive: true)
         }
         .ybCard()
         .accessibilityElement(children: .combine)
@@ -161,13 +161,11 @@ struct SearchView: View {
                         router.openPlans(.budget)
                     } label: {
                         YBRow(title: category.title) {
-                            CategoryBadge(category: category)
+                            YBCategoryBadge(category: category)
                         } subtitle: {
                             Text(budgetText(for: category))
                         } trailing: {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.ybTextTertiary)
+                            YBChevron()
                         }
                     }
                     .buttonStyle(.ybRow)
@@ -227,7 +225,7 @@ struct SearchView: View {
                         }
                     }
                 } label: {
-                    TxChipLabel(title: monthTitle, trailingSymbol: "chevron.down", isSelected: monthScope != nil)
+                    YBChipLabel(title: monthTitle, trailingSymbol: "chevron.down", isSelected: monthScope != nil)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
@@ -247,7 +245,7 @@ struct SearchView: View {
                         }
                     }
                 } label: {
-                    TxChipLabel(title: accountTitle, trailingSymbol: "chevron.down", isSelected: accountScope != nil)
+                    YBChipLabel(title: accountTitle, trailingSymbol: "chevron.down", isSelected: accountScope != nil)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
@@ -351,7 +349,7 @@ private struct ResultRow: View {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            AmountText(value: displayValue, currency: transaction.currency, colorPositive: true)
+            YBAmount(value: displayValue, currency: transaction.currency, colorPositive: true)
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
@@ -380,7 +378,7 @@ private struct ResultRow: View {
         case .income: categoryText = "Gelir"
         case .transfer: categoryText = "Transfer"
         }
-        if let label = TransactionRow.accountLabel(store.account(transaction.accountID)) {
+        if let label = YBTransactionRow.accountLabel(store.account(transaction.accountID)) {
             return categoryText + " · " + label
         }
         return categoryText

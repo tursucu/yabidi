@@ -84,13 +84,13 @@ struct PlanBudgetSection: View {
         let dayText = days > 0 ? "\(days) gün" : "son gün"
         switch ringState {
         case .over:
-            PlanStatusLine(symbol: "exclamationmark.circle.fill",
-                           text: "\(store.money(-store.budgetRemaining)) aşıldı · \(dayText)",
-                           color: .ybNegative)
+            YBStatusLine(symbol: "exclamationmark.circle.fill",
+                         text: "\(store.money(-store.budgetRemaining)) aşıldı · \(dayText)",
+                         color: .ybNegative)
         case .warning:
-            PlanStatusLine(symbol: "exclamationmark.triangle.fill",
-                           text: "Kalan \(store.money(store.budgetRemaining)) · \(dayText)",
-                           color: .ybWarning)
+            YBStatusLine(symbol: "exclamationmark.triangle.fill",
+                         text: "Kalan \(store.money(store.budgetRemaining)) · \(dayText)",
+                         color: .ybWarning)
         default:
             Text("Kalan \(store.money(store.budgetRemaining)) · \(dayText)")
                 .font(.footnote)
@@ -188,7 +188,7 @@ struct PlanBudgetSection: View {
             }
         } label: {
             HStack(spacing: YBSpace.s3) {
-                IconBadge(systemImage: "plus", fg: .ybPrimary, bg: .ybPrimarySoft)
+                YBIconBadge(systemImage: "plus", fg: .ybPrimary, bg: .ybPrimarySoft)
                 Text("Kategori bütçesi ekle")
                     .font(.body)
                     .foregroundStyle(.ybPrimary)
@@ -211,7 +211,7 @@ private struct PlanBudgetRow: View {
 
     var body: some View {
         HStack(spacing: YBSpace.s3) {
-            CategoryBadge(category: status.category)
+            YBCategoryBadge(category: status.category)
             VStack(alignment: .leading, spacing: 6) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
@@ -261,7 +261,7 @@ private struct PlanBudgetRow: View {
     @ViewBuilder
     private var statusLine: some View {
         if let info = statusInfo {
-            PlanStatusLine(symbol: info.symbol, text: info.text, color: info.color)
+            YBStatusLine(symbol: info.symbol, text: info.text, color: info.color)
         }
     }
 
@@ -316,7 +316,7 @@ private struct PlanBudgetLimitEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: YBSpace.s4) {
                     HStack(spacing: YBSpace.s3) {
-                        CategoryBadge(category: target.category, large: true)
+                        YBCategoryBadge(category: target.category, large: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(target.category.title).font(.headline).foregroundStyle(.ybText)
                             Text("Bu ay \(PlanText.money(store.spent(target.category), in: store)) harcandı")
@@ -345,9 +345,9 @@ private struct PlanBudgetLimitEditor: View {
                     Button("Kaydet", action: save).disabled(!isValid)
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planSheetStyle(detents: [.medium, .large])
+        .ybSheet(detents: [.medium, .large])
         .sensoryFeedback(.success, trigger: savedTick)
         .onAppear {
             guard !didLoad else { return }

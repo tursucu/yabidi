@@ -50,7 +50,7 @@ struct OnbGoalsStep: View {
             }
             .padding(.vertical, YBSpace.s3)
             .padding(.horizontal, 14)
-            .modifier(OnbChoiceBackground(isSelected: isOn))
+            .ybSelectable(isSelected: isOn)
         }
         .buttonStyle(OnbPressStyle())
         .accessibilityElement(children: .combine)

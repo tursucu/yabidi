@@ -114,7 +114,7 @@ struct AccountDetailView: View {
             .accessibilityElement(children: .combine)
 
             VStack(alignment: .leading, spacing: 2) {
-                AmountText(value: account.balance, currency: account.currency, style: .large)
+                YBAmount(value: account.balance, currency: account.currency, style: .large)
                 if account.isLiability {
                     Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
                 } else if account.kind == .investment, let pct = account.monthChangePercent {
@@ -297,7 +297,7 @@ struct AccountDetailView: View {
             YBList {
                 ForEach(related.prefix(5)) { tx in
                     NavigationLink(value: Route.transactionDetail(tx.id)) {
-                        TransactionRow(transaction: tx, showDate: true, perspectiveAccountID: account.id)
+                        YBTransactionRow(transaction: tx, showDate: true, perspectiveAccountID: account.id)
                     }
                     .buttonStyle(.ybRow)
                 }

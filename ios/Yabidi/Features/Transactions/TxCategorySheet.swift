@@ -52,10 +52,7 @@ struct TxCategorySheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
+        .ybSheet()
         .sensoryFeedback(.selection, trigger: picked)
     }
 
@@ -98,10 +95,9 @@ struct TxCategorySheet: View {
 
     private func cell(_ category: Category) -> some View {
         let isSelected = category == (picked ?? selected)
-        let shape = RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous)
         return Button { choose(category) } label: {
             VStack(spacing: 6) {
-                CategoryBadge(category: category, large: true)
+                YBCategoryBadge(category: category, large: true)
                 Text(category.title)
                     .font(.caption.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(.ybText)
@@ -112,11 +108,7 @@ struct TxCategorySheet: View {
             .padding(.vertical, YBSpace.s2)
             .padding(.horizontal, 2)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.ybPrimarySoft : Color.clear, in: shape)
-            .overlay {
-                if isSelected { shape.strokeBorder(Color.ybPrimary, lineWidth: 2) }
-            }
-            .contentShape(shape)
+            .ybSelectable(isSelected: isSelected, radius: YBRadius.md, fill: .clear, border: nil)
         }
         .buttonStyle(.ybPressable(radius: YBRadius.md))
         .accessibilityLabel(category.title)

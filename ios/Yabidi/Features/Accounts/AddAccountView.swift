@@ -59,13 +59,11 @@ struct AddAccountView: View {
                 ForEach(Self.options) { option in
                     Button { select(option.kind) } label: {
                         YBRow(title: option.title) {
-                            IconBadge(systemImage: option.symbol)
+                            YBIconBadge(systemImage: option.symbol)
                         } subtitle: {
                             Text(option.subtitle)
                         } trailing: {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.ybTextTertiary)
+                            YBChevron()
                         }
                     }
                     .buttonStyle(.ybRow)
@@ -94,9 +92,7 @@ struct AddAccountView: View {
                         .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(YBSpace.s4)
         }
@@ -304,33 +300,12 @@ struct AcctAccountForm: View {
 
     /// Ayın günü seçici ("Ayın 12’si").
     private func dayPicker(_ label: String, selection: Binding<Int>) -> some View {
-        VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text(label).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
-            Menu {
-                Picker(label, selection: selection) {
-                    ForEach(1...31, id: \.self) { day in
-                        Text(acctDayOfMonthText(day)).tag(day)
-                    }
+        YBFieldBox(label: label, value: acctDayOfMonthText(selection.wrappedValue)) {
+            Picker(label, selection: selection) {
+                ForEach(1...31, id: \.self) { day in
+                    Text(acctDayOfMonthText(day)).tag(day)
                 }
-            } label: {
-                HStack(spacing: YBSpace.s2) {
-                    Text(acctDayOfMonthText(selection.wrappedValue))
-                        .font(.body)
-                        .foregroundStyle(.ybText)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.ybTextTertiary)
-                }
-                .padding(.horizontal, YBSpace.s4)
-                .frame(minHeight: YBSize.controlMd)
-                .frame(maxWidth: .infinity)
-                .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-                .contentShape(Rectangle())
             }
-            .accessibilityLabel(label)
-            .accessibilityValue(acctDayOfMonthText(selection.wrappedValue))
         }
     }
 
@@ -590,12 +565,9 @@ struct AcctEditAccountSheet: View {
                     Button("Bitti", action: acctHideKeyboard)
                 }
             }
-            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
-            }
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, message: nil) { dismiss() }
         }
-        .interactiveDismissDisabled(isDirty)
+        // Sürükleme tutamağı yok (ybSheet görünür tutamak ekler); bu yüzden sunum ayarları burada.
         .presentationCornerRadius(YBRadius.sheet)
         .presentationBackground(Color.ybBg)
     }
