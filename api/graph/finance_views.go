@@ -23,6 +23,7 @@ import (
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/ledger"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -92,25 +93,8 @@ func derivedID(parts ...string) string {
 
 // ---- Hâl ----
 
-func (b *book) accountIndex(id string) int {
-	for i, a := range b.state.Accounts {
-		if a.ID == id {
-			return i
-		}
-	}
-	return -1
-}
-
-func (b *book) account(id string) *store.Account {
-	if i := b.accountIndex(id); i >= 0 {
-		a := b.state.Accounts[i]
-		return &a
-	}
-	return nil
-}
-
 func (b *book) transaction(id string) *store.Transaction {
-	for _, t := range b.state.Transactions {
+	for _, t := range b.State.Transactions {
 		if t.ID == id {
 			return &t
 		}
@@ -119,7 +103,7 @@ func (b *book) transaction(id string) *store.Transaction {
 }
 
 func (b *book) goalIndex(id string) int {
-	for i, g := range b.raw.Goals {
+	for i, g := range b.Raw.Goals {
 		if g.ID == id {
 			return i
 		}
@@ -128,7 +112,7 @@ func (b *book) goalIndex(id string) int {
 }
 
 func (b *book) recurring(id string) *store.RecurringPayment {
-	for _, r := range b.state.Recurring {
+	for _, r := range b.State.Recurring {
 		if r.ID == id {
 			return &r
 		}
@@ -137,7 +121,7 @@ func (b *book) recurring(id string) *store.RecurringPayment {
 }
 
 func (b *book) budgetFor(category string) *store.Budget {
-	for _, x := range b.state.Budgets {
+	for _, x := range b.State.Budgets {
 		if x.Category == category {
 			return &x
 		}
@@ -146,7 +130,7 @@ func (b *book) budgetFor(category string) *store.Budget {
 }
 
 func (b *book) notification(id string) *store.Notification {
-	for _, n := range b.state.Notifications {
+	for _, n := range b.State.Notifications {
 		if n.ID == id {
 			return &n
 		}
@@ -176,77 +160,69 @@ func finEmpty(f store.FinanceChanges) bool {
 		len(f.DeleteRecurring) == 0 && len(f.DeleteNotifications) == 0
 }
 
+// book kullanıcının türetilmiş hâli (ledger.Book) ve işlemlerin yardımcıları.
+type book struct{ *ledger.Book }
+
 func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time) (*book, error) {
 	raw, err := r.Store.LedgerState(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	return newBook(userID, raw, now, r.Rates), nil
+	return &book{ledger.Derive(userID, raw, now, r.Rates)}, nil
 }
 
 // write değişikliği yazar: önce bu okumada kurulan tabanlar (değişiklikten önce;
 // yoksa yeni hareket tabana karışırdı), sonra hesaplar, hareketler, silmeler ve
 // diğer kayıtlar, tekrarlayanlar, hedefler. Her adım tekrarlanabilir.
 func (r *Resolver) write(ctx context.Context, b *book, ch *change) error {
-	accounts, recurring := b.missingBases()
-	if err := r.Store.PutLedgerAccounts(ctx, b.userID, accounts, b.now); err != nil {
+	accounts, recurring := b.MissingBases()
+	if err := r.Store.PutLedgerAccounts(ctx, b.UserID, accounts, b.Now); err != nil {
 		return err
 	}
-	if err := r.Store.PutLedgerRecurring(ctx, b.userID, recurring, b.now); err != nil {
+	if err := r.Store.PutLedgerRecurring(ctx, b.UserID, recurring, b.Now); err != nil {
 		return err
 	}
-	if err := r.Store.PutLedgerAccounts(ctx, b.userID, ch.accounts, b.now); err != nil {
+	if err := r.Store.PutLedgerAccounts(ctx, b.UserID, ch.accounts, b.Now); err != nil {
 		return err
 	}
-	if err := r.Store.PutLedgerTransactions(ctx, b.userID, ch.txs, b.now); err != nil {
+	if err := r.Store.PutLedgerTransactions(ctx, b.UserID, ch.txs, b.Now); err != nil {
 		return err
 	}
 	if !finEmpty(ch.fin) {
-		if _, _, err := r.Store.ApplyFinanceChanges(ctx, b.userID, ch.fin, b.now); err != nil {
+		if _, _, err := r.Store.ApplyFinanceChanges(ctx, b.UserID, ch.fin, b.Now); err != nil {
 			return err
 		}
 	}
-	if err := r.Store.PutLedgerRecurring(ctx, b.userID, ch.recurring, b.now); err != nil {
+	if err := r.Store.PutLedgerRecurring(ctx, b.UserID, ch.recurring, b.Now); err != nil {
 		return err
 	}
-	return r.Store.PutLedgerGoals(ctx, b.userID, ch.goals, b.now)
+	return r.Store.PutLedgerGoals(ctx, b.UserID, ch.goals, b.Now)
 }
 
 // settle türetilen hâli depoya işler: tabanı olmayan ya da saklanan değeri
 // (bakiye, borç takvimi, sonraki tarih) farklı kayıtlar (eski okuyucular ve
 // hatırlatmalar için) ve bu ayın net değer kaydı.
 func (r *Resolver) settle(ctx context.Context, b *book) error {
-	var accounts []store.LedgerAccount
-	for i := range b.raw.Accounts {
-		if b.staleAccount(i) {
-			accounts = append(accounts, b.materialAccount(i))
-		}
-	}
-	if err := r.Store.PutLedgerAccounts(ctx, b.userID, accounts, b.now); err != nil {
+	accounts, recurring := b.Stale()
+	if err := r.Store.PutLedgerAccounts(ctx, b.UserID, accounts, b.Now); err != nil {
 		return err
 	}
-	var recurring []store.LedgerRecurring
-	for i := range b.raw.Recurring {
-		if b.staleRecurring(i) {
-			recurring = append(recurring, b.materialRecurring(i))
-		}
-	}
-	if err := r.Store.PutLedgerRecurring(ctx, b.userID, recurring, b.now); err != nil {
+	if err := r.Store.PutLedgerRecurring(ctx, b.UserID, recurring, b.Now); err != nil {
 		return err
 	}
-	if len(b.state.Accounts) == 0 {
+	if len(b.State.Accounts) == 0 {
 		return nil
 	}
-	net := calc.NetWorthOf(b.state.Accounts, b.rates).Net
-	snaps, changed := calc.RecordNetWorthSnapshot(b.state.Profile.NetWorthSnapshots, b.clk, net)
+	net := calc.NetWorthOf(b.State.Accounts, b.Rates).Net
+	snaps, changed := calc.RecordNetWorthSnapshot(b.State.Profile.NetWorthSnapshots, b.Clock, net)
 	if !changed {
 		return nil
 	}
 	patch := store.FinanceChanges{Profile: &store.FinanceProfilePatch{NetWorthSnapshots: &snaps}}
-	if _, _, err := r.Store.ApplyFinanceChanges(ctx, b.userID, patch, b.now); err != nil {
+	if _, _, err := r.Store.ApplyFinanceChanges(ctx, b.UserID, patch, b.Now); err != nil {
 		return err
 	}
-	b.state.Profile.NetWorthSnapshots = snaps
+	b.State.Profile.NetWorthSnapshots = snaps
 	return nil
 }
 
@@ -302,20 +278,20 @@ func (r *Resolver) query(ctx context.Context) (*book, error) {
 // ---- Görünüm ----
 
 func (r *Resolver) financeView(b *book) *model.FinanceView {
-	fs := toFinanceState(b.state, b.now)
-	for i, t := range b.state.Transactions {
+	fs := toFinanceState(b.State, b.Now)
+	for i, t := range b.State.Transactions {
 		if t.InstallmentTotal != nil && *t.InstallmentTotal > 1 {
 			v := mulInt(t.Amount, *t.InstallmentTotal)
 			fs.Transactions[i].InstallmentTotalAmount = &v
 		}
 	}
-	state := b.state
+	state := b.State
 	return &model.FinanceView{
 		ServerTime:      fs.ServerTime,
-		TimeZone:        b.clk.Location().String(),
-		Today:           dayKey(b.clk, b.clk.Today()),
-		CurrentMonth:    b.clk.MonthKey(b.now),
-		DaysLeftInMonth: calc.DaysLeftInMonth(b.clk),
+		TimeZone:        b.Clock.Location().String(),
+		Today:           dayKey(b.Clock, b.Clock.Today()),
+		CurrentMonth:    b.Clock.MonthKey(b.Now),
+		DaysLeftInMonth: calc.DaysLeftInMonth(b.Clock),
 		Profile:         fs.Profile,
 		Accounts:        fs.Accounts,
 		Transactions:    fs.Transactions,
@@ -324,9 +300,9 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		Recurring:       fs.Recurring,
 		Notifications:   fs.Notifications,
 		State:           &state,
-		Now:             b.now,
+		Now:             b.Now,
 		Fixed:           r.DemoFixed,
-		Rates:           b.rates,
+		Rates:           b.Rates,
 	}
 }
 
