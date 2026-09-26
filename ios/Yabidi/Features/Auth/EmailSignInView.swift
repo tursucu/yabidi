@@ -3,7 +3,7 @@ import UIKit
 
 /// E-postayla giriş (gerçek veri; docs/decisions/auth-and-notifications.md §1): adres → 6 haneli kod → oturum.
 /// Şifre yoktur; aynı akış hem kayıt hem giriştir. Açılış ekranından sheet olarak açılır. Kod doğrulanınca oturum
-/// Apple ve Google'daki gibi açılır; RootView açılış ekranını (ve bu sheet'i) kaldırıp telefon ya da yükleme adımına geçer.
+/// Apple ve Google'daki gibi açılır; RootView açılış ekranını (ve bu sheet'i) kaldırıp yükleme adımına geçer.
 struct EmailSignInView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -58,7 +58,7 @@ struct EmailSignInView: View {
                 }
             }
             .navigationDestination(item: $codeStep) { step in
-                CodeEntryView(channel: .email, destination: step.email, resendAt: step.resendAt) { code in
+                CodeEntryView(email: step.email, resendAt: step.resendAt) { code in
                     try await AuthService.shared.verifyEmailCode(email: step.email, code: code)
                 } resend: {
                     try await AuthService.shared.startEmailSignIn(email: step.email)

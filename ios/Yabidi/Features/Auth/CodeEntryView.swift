@@ -1,21 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// Kod adımı (e-postayla giriş ve telefon doğrulaması): 6 haneli kod, altı hane dolunca kendiliğinden gönderilir.
-/// Kod klavyenin önerisinden (Mail, Mesajlar; `.oneTimeCode`) ya da yapıştırılarak da gelir. Yeni kod 60 saniyede bir
-/// (ya da sunucunun `Retry-After` süresinden sonra) istenebilir. Başarıda üst akış ekranı değiştirir.
+/// E-postayla girişin kod adımı: 6 haneli kod, altı hane dolunca kendiliğinden gönderilir. Kod klavyenin önerisinden
+/// (Mail; `.oneTimeCode`) ya da yapıştırılarak da gelir. Yeni kod 60 saniyede bir (ya da sunucunun `Retry-After`
+/// süresinden sonra) istenebilir. Başarıda üst akış ekranı değiştirir.
 struct CodeEntryView: View {
-    enum Channel {
-        case email, sms
-    }
-
-    let channel: Channel
-    /// Kodun gittiği adres ya da numara, gösterim biçiminde.
-    let destination: String
+    /// Kodun gönderildiği e-posta adresi.
+    let email: String
     let verify: (String) async throws -> Void
     let resend: () async throws -> Void
-    /// Kod tüketildi ve baştan başlanmalı (numara başka hesapta): önceki adıma hata metniyle dönülür.
-    var onRestart: ((String) -> Void)?
 
     @State private var code = ""
     @State private var verifying = false
@@ -32,13 +25,11 @@ struct CodeEntryView: View {
     private static let codeLength = 6
     private static let resendInterval: TimeInterval = 60
 
-    init(channel: Channel, destination: String, resendAt: Date, verify: @escaping (String) async throws -> Void,
-         resend: @escaping () async throws -> Void, onRestart: ((String) -> Void)? = nil) {
-        self.channel = channel
-        self.destination = destination
+    init(email: String, resendAt: Date, verify: @escaping (String) async throws -> Void,
+         resend: @escaping () async throws -> Void) {
+        self.email = email
         self.verify = verify
         self.resend = resend
-        self.onRestart = onRestart
         _resendAt = State(initialValue: resendAt)
     }
 
@@ -53,11 +44,9 @@ struct CodeEntryView: View {
                 status
             }
             resendRow
-            if channel == .email {
-                Text("Kod birkaç dakika içinde gelmezse gereksiz (spam) klasörüne de bak.")
-                    .font(.footnote)
-                    .foregroundStyle(.ybTextSecondary)
-            }
+            Text("Kod birkaç dakika içinde gelmezse gereksiz (spam) klasörüne de bak.")
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
         } dock: {
             Button("Doğrula", action: submit)
                 .buttonStyle(.yb(.primary, size: .block))
@@ -81,11 +70,8 @@ struct CodeEntryView: View {
     }
 
     private var message: Text {
-        let target = Text(verbatim: destination).fontWeight(.semibold).foregroundStyle(.ybText)
-        switch channel {
-        case .email: return Text("\(target) adresine gönderdiğimiz 6 haneli kodu yaz.")
-        case .sms: return Text("\(target) numarasına SMS ile gönderdiğimiz 6 haneli kodu yaz.")
-        }
+        let target = Text(verbatim: email).fontWeight(.semibold).foregroundStyle(.ybText)
+        return Text("\(target) adresine gönderdiğimiz 6 haneli kodu yaz.")
     }
 
     /// Hata, kontrol ya da bilgi satırı.
@@ -146,7 +132,7 @@ struct CodeEntryView: View {
         Task {
             do {
                 try await verify(entered)
-                // Oturum açıldı ya da telefon doğrulandı; üst akış ekranı değiştirir. Gösterge o ana kadar döner.
+                // Oturum açıldı; üst akış ekranı değiştirir. Gösterge o ana kadar döner.
                 successTick += 1
             } catch {
                 verifying = false
@@ -185,11 +171,6 @@ struct CodeEntryView: View {
         if case APIError.cancelled = failure { return }
         let text = (failure as? LocalizedError)?.errorDescription ?? String(localized: "Doğrulama tamamlanamadı. Tekrar dene.")
         switch failure {
-        case VerificationError.phoneInUse:
-            if let onRestart {
-                onRestart(text)
-                return
-            }
         case VerificationError.attemptsExceeded:
             locked = true
             code = ""
@@ -265,8 +246,18 @@ struct VerificationCodeField: View {
             code
         } set: { text in
             guard acceptsInput else { return }
-            code = Self.merged(PhoneNumber.asciiDigits(text), previous: code, length: length)
+            code = Self.merged(Self.asciiDigits(text), previous: code, length: length)
         }
+    }
+
+    /// Yalnızca rakamlar, ASCII'ye çevrilerek (Arapça-Hint ve Farsça rakamlar da).
+    private static func asciiDigits(_ text: String) -> String {
+        var result = ""
+        for character in text {
+            guard let value = character.wholeNumberValue, (0...9).contains(value) else { continue }
+            result.append(String(value))
+        }
+        return result
     }
 
     /// Yarım yazılmış kodun önüne ya da arkasına tam kod yapıştırılırsa (ya da öneri eklenirse) yalnızca eklenen kod
@@ -286,7 +277,7 @@ struct VerificationCodeField: View {
 
 #Preview {
     NavigationStack {
-        CodeEntryView(channel: .email, destination: "ad@ornek.com", resendAt: Date().addingTimeInterval(42),
+        CodeEntryView(email: "ad@ornek.com", resendAt: Date().addingTimeInterval(42),
                       verify: { _ in throw VerificationError.codeInvalid }, resend: {})
     }
     .background(Color.ybSurface)

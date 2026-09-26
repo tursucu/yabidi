@@ -2,8 +2,7 @@ import SwiftUI
 
 /// İlk açılış: üç katman alttan üste düşüp istiflenir, işaret logoya dönüşür, logo karşılama ekranındaki yerine
 /// kayar, giriş butonları alttan gelir, tanıtım belirir (toplam 2,9 sn). Handoff zaman çizelgesi birebir uygulanır.
-/// Gerçek veride giriş burada yapılır (Apple, Google, e-postayla kod); oturum açılınca RootView telefon doğrulamasına
-/// ya da yüklemeye geçer.
+/// Gerçek veride giriş burada yapılır (Apple, Google, e-postayla kod); oturum açılınca RootView yüklemeye geçer.
 struct LaunchView: View {
     /// Örnek veride giriş seçildiğinde (Apple, Google, e-posta).
     var onContinue: () -> Void

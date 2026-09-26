@@ -10,7 +10,6 @@ import os
 /// - Ağ ya da geçici sunucu hatası: işlem bellekte bekler, 1, 2, 5, 10 sn arayla ve bağlantı gelince hemen yeniden denenir;
 ///   bu sırada bağlantı ekranı görünür. Oluşturma işlemleri istemci kimliği taşıdığı için tekrar göndermek güvenlidir.
 /// - Sunucu reddi (INVALID_INPUT, NOT_FOUND…): işlem düşer, ekranda "Değişiklik kaydedilemedi", görünüm yenilenir.
-/// - Telefon doğrulanmamış (PHONE_VERIFICATION_REQUIRED): yeniden denenmez; `yb.phoneVerificationRequired` bildirimi gider.
 /// - Oturum yenilenemezse çıkış yapılır; RootView açılış ekranına döner.
 @Observable
 final class FinanceSync: FinanceBackend {
@@ -35,8 +34,6 @@ final class FinanceSync: FinanceBackend {
         case serverUnreachable
     }
 
-    /// Telefon doğrulaması isteyen hata gelince gönderilen bildirim (RootView telefon adımını açar).
-    static let phoneVerificationRequired = Notification.Name.ybPhoneVerificationRequired
     /// Uygulama öndeyken bildirim geldi (PushService gönderir); görünüm sessizce yenilenir.
     static let remoteNotificationReceived = Notification.Name.ybRemoteNotificationReceived
 
@@ -186,8 +183,7 @@ final class FinanceSync: FinanceBackend {
     // MARK: - İşlemler (FinanceBackend)
 
     /// Bir kullanıcı eylemini sunucuda yapar ve yeniden hesaplanan görünümü döndürür (çağıran `AppStore` belleğe yazar).
-    /// Geçici hatada bağlantı gelene kadar bekler; sunucu reddinde, oturum kapanınca ya da telefon doğrulaması
-    /// istenince hata fırlatır.
+    /// Geçici hatada bağlantı gelene kadar bekler; sunucu reddinde ya da oturum kapanınca hata fırlatır.
     func perform(_ operation: FinanceOperation) async throws -> FinanceView {
         guard store.mode == .live, auth.isSignedIn, loaded else { throw FinanceOperationError.unavailable }
         let generation = self.generation
@@ -225,9 +221,6 @@ final class FinanceSync: FinanceBackend {
                     rejectionCount += 1
                     scheduleRefresh()
                     throw error
-                case .phoneVerificationRequired:
-                    NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
-                    throw error
                 case .signedOut:
                     Task { await signOut() }
                     throw error
@@ -254,9 +247,6 @@ final class FinanceSync: FinanceBackend {
             return value
         } catch {
             if case .signedOut = Self.classify(error) { Task { await signOut() } }
-            if case .phoneVerificationRequired = Self.classify(error) {
-                NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
-            }
             throw error
         }
     }
@@ -332,10 +322,6 @@ final class FinanceSync: FinanceBackend {
             switch Self.classify(error) {
             case .signedOut:
                 Task { await signOut() }
-                return
-            case .phoneVerificationRequired:
-                NotificationCenter.default.post(name: Self.phoneVerificationRequired, object: nil)
-                if !loaded { status = .loadFailed }
                 return
             case .transient(let problem):
                 self.problem = problem
@@ -472,8 +458,6 @@ final class FinanceSync: FinanceBackend {
         /// Sunucu isteği reddetti ve hiçbir şey yazmadı: INVALID_INPUT, NOT_FOUND, GRAPHQL_VALIDATION_FAILED
         /// (eksik alan, yanlış tür, bilinmeyen enum) ya da başka bir 4xx.
         case rejected
-        /// Telefon numarası doğrulanmadı; doğrulanana kadar finans verisi açılmaz.
-        case phoneVerificationRequired
         /// Oturum yenilenemedi.
         case signedOut
     }
@@ -491,7 +475,6 @@ final class FinanceSync: FinanceBackend {
         case .signedOut:
             return .signedOut
         case .server(let code, let status):
-            if code == "PHONE_VERIFICATION_REQUIRED" || code == "phone_verification_required" { return .phoneVerificationRequired }
             if status == 401 || code == "UNAUTHENTICATED" { return .signedOut }
             if status == 408 || status == 429 || status >= 500 || code == "INTERNAL" { return .transient(.serverUnreachable) }
             return .rejected
