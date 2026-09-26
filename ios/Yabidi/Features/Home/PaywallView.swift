@@ -39,9 +39,7 @@ struct PaywallView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { dock }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybBg)
+        .ybSheet(background: .ybBg)
         .interactiveDismissDisabled(isPurchasing)
         .sensoryFeedback(.selection, trigger: plan)
         .sensoryFeedback(.success, trigger: purchaseFeedback)

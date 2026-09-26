@@ -78,10 +78,10 @@ struct NewGoalView: View {
                     }
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
-        .planSheetStyle()
+        .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedTick)
         .sensoryFeedback(.selection, trigger: symbol)
         .onAppear(perform: setDefaults)

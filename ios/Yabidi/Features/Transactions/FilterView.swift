@@ -59,10 +59,7 @@ private struct FilterSheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
+        .ybSheet()
         .sensoryFeedback(.selection, trigger: draft)
     }
 

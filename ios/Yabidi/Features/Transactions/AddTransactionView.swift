@@ -106,18 +106,10 @@ private struct AddTransactionSheet: View {
             .navigationTitle(editingID != nil ? "Hareketi düzenle" : "Hareket ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
-            } message: {
-                Text("Kaydetmeden çıkarsan girdiğin bilgiler silinir.")
-            }
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard,
+                            message: "Kaydetmeden çıkarsan girdiğin bilgiler silinir.") { dismiss() }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
-        .interactiveDismissDisabled(isDirty)
+        .ybSheet()
         .sheet(isPresented: $showCategorySheet) {
             let suggestion = categorySuggestion
             TxCategorySheet(selected: form.category, suggestion: suggestion?.category, suggestionReason: suggestion?.reason) { category in

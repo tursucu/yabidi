@@ -345,9 +345,9 @@ private struct PlanBudgetLimitEditor: View {
                     Button("Kaydet", action: save).disabled(!isValid)
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planSheetStyle(detents: [.medium, .large])
+        .ybSheet(detents: [.medium, .large])
         .sensoryFeedback(.success, trigger: savedTick)
         .onAppear {
             guard !didLoad else { return }

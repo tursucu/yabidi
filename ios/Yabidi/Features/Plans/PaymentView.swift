@@ -50,10 +50,10 @@ struct PaymentView: View {
                     }
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
-        .planSheetStyle()
+        .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedTick)
     }
 

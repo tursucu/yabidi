@@ -584,12 +584,9 @@ struct AcctEditAccountSheet: View {
                     Button("Bitti", action: acctHideKeyboard)
                 }
             }
-            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
-            }
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, message: nil) { dismiss() }
         }
-        .interactiveDismissDisabled(isDirty)
+        // Sürükleme tutamağı yok (ybSheet görünür tutamak ekler); bu yüzden sunum ayarları burada.
         .presentationCornerRadius(YBRadius.sheet)
         .presentationBackground(Color.ybBg)
     }

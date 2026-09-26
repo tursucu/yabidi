@@ -52,10 +52,7 @@ struct TxCategorySheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
+        .ybSheet()
         .sensoryFeedback(.selection, trigger: picked)
     }
 

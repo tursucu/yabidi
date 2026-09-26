@@ -80,16 +80,11 @@ private struct SplitSheet: View {
                     Button("Bitti") { focusedPart = nil }
                 }
             }
-            .confirmationDialog("Bölme kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Değişiklikleri at", role: .destructive) { dismiss() }
-                Button("Düzenlemeye devam et", role: .cancel) {}
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: "Bölme kaydedilmedi", message: nil) {
+                dismiss()
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(YBRadius.sheet)
-        .presentationBackground(Color.ybSurface)
-        .interactiveDismissDisabled(isDirty)
+        .ybSheet()
         .sensoryFeedback(.success, trigger: savedFeedback)
         .onChange(of: parts) { old, new in reconcile(old: old, new: new) }
     }

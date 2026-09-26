@@ -38,10 +38,10 @@ struct AddMoneyView: View {
                     }
                 }
             }
-            .planKeyboardDoneButton()
+            .ybKeyboardDone()
         }
-        .planDiscardGuard(isDirty: !text.isEmpty, isAsking: $askDiscard) { dismiss() }
-        .planSheetStyle(detents: [.medium, .large])
+        .ybDiscardGuard(isDirty: !text.isEmpty, isAsking: $askDiscard) { dismiss() }
+        .ybSheet(detents: [.medium, .large])
         .sensoryFeedback(.success, trigger: savedTick)
     }
 
