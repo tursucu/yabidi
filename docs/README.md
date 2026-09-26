@@ -7,6 +7,8 @@ Ekip ve ajanlar (tasarım, iOS, Android, API, test, pazarlama, yazım) buradan v
 | Konu | Kaynak |
 |---|---|
 | Teknoloji kararları | [`decisions/tech-stack.md`](decisions/tech-stack.md) |
+| Pazarlar, ülkeye göre deneyim, diller (ABD birincil) | [`decisions/markets-and-localization.md`](decisions/markets-and-localization.md) |
+| Diğer kararlar (veri ve hesaplar sunucuda, giriş ve bildirimler, aile planı) | [`decisions/`](decisions/) |
 | Tasarım sistemi (marka, ses, renk, 56 bileşen) | [`../design/system/README.md`](../design/system/README.md) ve [`../design/README.md`](../design/README.md) |
 | Bileşen kaydı (iOS ↔ Android) | [`../design/registry.json`](../design/registry.json) |
 | Ortak test örnekleri (biçim, borç planı, kurallar) | [`../spec/`](../spec/) |
