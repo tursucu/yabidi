@@ -3,8 +3,9 @@ import Foundation
 import Observation
 import os
 
-/// Oturumu yönetir: Apple ve Google ile giriş, token yenileme, çıkış. Uygulamada tek örnek kullanılır (`shared`);
-/// iki örnek aynı yenileme token'ını ayrı ayrı yenilerse sunucu bunu tekrar kullanım sayar ve oturum ailesini kapatır.
+/// Oturumu yönetir: Apple, Google ve e-postayla (kodlu) giriş, zorunlu telefon doğrulaması, token yenileme, çıkış.
+/// Uygulamada tek örnek kullanılır (`shared`); iki örnek aynı yenileme token'ını ayrı ayrı yenilerse sunucu bunu tekrar
+/// kullanım sayar ve oturum ailesini kapatır.
 ///
 /// Erişim token'ı yalnızca bellekte durur. Keychain'de (`com.yabidi.app.auth`) yenileme token'ı ve kullanıcı özeti durur.
 /// Ekran durumu (`yb.session`) kurulum akışınındır; servis yalnızca çıkışta ve oturum düştüğünde onu `signedOut` yapar.
@@ -12,8 +13,15 @@ import os
 final class AuthService {
     static let shared = AuthService()
 
+    /// Telefon doğrulaması (docs/decisions/auth-and-notifications.md §2). Her oturum `unknown` başlar; RootView `me`
+    /// ile öğrenir. `required` iken telefon ekranı açılır ve finans verisi yüklenmez (sunucu zaten reddeder).
+    enum PhoneStatus: Equatable {
+        case unknown, required, verified
+    }
+
     /// nil ise çıkış yapılmış.
     private(set) var session: AuthSession?
+    private(set) var phoneStatus: PhoneStatus = .unknown
 
     var user: AuthUser? { session?.user }
     var isSignedIn: Bool { session != nil }
@@ -23,6 +31,8 @@ final class AuthService {
     @ObservationIgnored private let transport: HTTPTransport
     /// Süren yenileme; aynı anda çağıranlar bunu bekler.
     @ObservationIgnored private var refreshTask: Task<AuthSession, any Error>?
+    /// Giriş ve çıkışta artar; önceki oturuma ait geç gelen yanıtlar (`me`, telefon doğrulaması) yok sayılır.
+    @ObservationIgnored private var sessionEpoch = 0
 
     private static let sessionAccount = "session"
     private static let installedKey = "yb.auth.installed"
@@ -53,7 +63,7 @@ final class AuthService {
                                    authorizationCode: credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) },
                                    fullName: fullName, email: credential.email)
         let response = try await transport.post("v1/auth/apple", body: body, decoding: TokenResponse.self)
-        return adopt(response).user
+        return beginSession(response).user
     }
 
     /// Google ile giriş: `ASWebAuthenticationSession` + PKCE (S256), kod Google'da ID token'a çevrilir, sonra
@@ -72,7 +82,84 @@ final class AuthService {
         let idToken = try await GoogleOAuth.exchange(code: code, clientID: clientID, redirectURI: redirectURI,
                                                      verifier: verifier, transport: transport)
         let response = try await transport.post("v1/auth/google", body: GoogleSignInBody(idToken: idToken), decoding: TokenResponse.self)
-        return adopt(response).user
+        return beginSession(response).user
+    }
+
+    // MARK: - E-postayla giriş (şifresiz, kodlu)
+
+    /// Adrese 6 haneli giriş kodu gönderir (`POST /v1/auth/email/start` → 204). Kayıt ve giriş aynı akıştır; adres
+    /// kayıtlı olsun olmasın yanıt aynıdır. Hatalar `VerificationError` (geçersiz adres, bekleme süresi, gönderilemiyor)
+    /// ya da `APIError` (ağ) olarak gelir.
+    func startEmailSignIn(email: String) async throws {
+        _ = try await codeRequest("v1/auth/email/start", body: EmailStartBody(email: email), authorized: false)
+    }
+
+    /// Kodu doğrular; oturum Apple ve Google girişindeki gibi açılır (`POST /v1/auth/email/verify` → `TokenResponse`).
+    /// Yanlış ya da süresi dolmuş kod 400 `code_invalid`'dir (401 değil; yenileme tetiklenmez).
+    @discardableResult
+    func verifyEmailCode(email: String, code: String) async throws -> AuthUser {
+        let data = try await codeRequest("v1/auth/email/verify", body: EmailVerifyBody(email: email, code: code),
+                                         authorized: false)
+        let response: TokenResponse
+        do { response = try JSONDecoder().decode(TokenResponse.self, from: data) } catch { throw APIError.invalidResponse }
+        return beginSession(response).user
+    }
+
+    // MARK: - Telefon doğrulaması (zorunlu)
+
+    /// `me` ile telefonun doğrulanıp doğrulanmadığını öğrenir (girişten sonra ve açılışta). Sunucuya ulaşılamazsa durum
+    /// değişmez; sunucu zorunluluğu kendisi uyguladığı için finans yüklemesi PHONE_VERIFICATION_REQUIRED ile yine
+    /// telefon ekranına döner.
+    @discardableResult
+    func refreshPhoneStatus() async -> PhoneStatus {
+        guard isSignedIn else { return .unknown }
+        let epoch = sessionEpoch
+        do {
+            let profile = try await APIClient(auth: self, transport: transport).me()
+            if epoch == sessionEpoch { phoneStatus = profile.phoneVerified ? .verified : .required }
+        } catch {
+            Self.log.notice("telefon durumu okunamadı: \(String(describing: error), privacy: .public)")
+        }
+        return phoneStatus
+    }
+
+    /// Sunucu PHONE_VERIFICATION_REQUIRED döndürdü: telefon ekranı açılır.
+    func markPhoneVerificationRequired() {
+        guard isSignedIn else { return }
+        phoneStatus = .required
+    }
+
+    /// Numaraya SMS ile 6 haneli kod gönderir (`POST /v1/phone/start` → 204). Numara E.164 ("+905321234567").
+    /// Numaranın başka hesapta olup olmadığı burada söylenmez; doğrulamada ortaya çıkar.
+    func startPhoneVerification(phone: String) async throws {
+        _ = try await codeRequest("v1/phone/start", body: PhoneStartBody(phone: phone), authorized: true)
+    }
+
+    /// SMS kodunu doğrular; numara hesaba yazılır ve telefon ekranı kapanır (`POST /v1/phone/verify`). Numara başka
+    /// hesapta doğrulanmışsa `VerificationError.phoneInUse` (kod tüketilmiştir; yeni numarayla baştan başlanır).
+    func verifyPhone(phone: String, code: String) async throws {
+        let epoch = sessionEpoch
+        _ = try await codeRequest("v1/phone/verify", body: PhoneVerifyBody(phone: phone, code: code), authorized: true)
+        if epoch == sessionEpoch { phoneStatus = .verified }
+    }
+
+    /// Kod uçları (e-posta, telefon): JSON POST, 2xx dışı yanıt `VerificationError` ya da `APIError` olur; 429'da
+    /// `Retry-After` okunur. Oturumlu uçta 401 gelirse token yenilenip bir kez tekrar denenir.
+    private func codeRequest(_ path: String, body: some Encodable, authorized: Bool) async throws -> Data {
+        let payload: Data
+        do { payload = try JSONEncoder().encode(body) } catch { throw APIError.invalidResponse }
+        var bearer: String?
+        if authorized { bearer = try await refreshIfNeeded() }
+        var (data, response) = try await transport.data(for: transport.request(path, json: payload, bearer: bearer))
+        if response.statusCode == 401, let bearer {
+            let fresh = try await accessTokenAfterUnauthorized(bearer)
+            (data, response) = try await transport.data(for: transport.request(path, json: payload, bearer: fresh))
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            throw VerificationError.from(status: response.statusCode, body: data,
+                                         retryAfter: response.value(forHTTPHeaderField: "Retry-After"))
+        }
+        return data
     }
 
     #if DEBUG
@@ -97,6 +184,8 @@ final class AuthService {
         devTokenConsumed = true
         let user = AuthUser(id: "dev", displayName: "Geliştirici", email: nil, provider: .dev)
         refreshTask = nil
+        sessionEpoch += 1
+        phoneStatus = .unknown
         session = AuthSession(accessToken: value, accessTokenExpiresAt: .distantFuture, refreshToken: nil, user: user)
         persist(StoredSession(refreshToken: nil, devToken: value, user: user))
         return user
@@ -150,14 +239,28 @@ final class AuthService {
 
     // MARK: - Çıkış
 
-    /// Yerel oturumu hemen kapatır, Keychain'i temizler, sonra sunucuda oturum ailesini kapatır (`POST /v1/auth/logout`).
-    /// Sunucuya ulaşılamasa da yerel çıkış tamamdır.
+    /// Yerel oturumu hemen kapatır ve Keychain'i temizler. Sonra biten oturumun token'ıyla bu cihazın bildirim kaydı
+    /// silinir (`unregisterDevice`) ve sunucuda oturum ailesi kapatılır (`POST /v1/auth/logout`). Sunucuya
+    /// ulaşılamasa da yerel çıkış tamamdır.
     func signOut() async {
-        let refreshToken = session?.refreshToken
+        let ending = session
         #if DEBUG
         devTokenConsumed = true
         #endif
         endSession()
+        guard let ending else { return }
+        var refreshToken = ending.refreshToken
+        if PushService.shared.deviceToken != nil {
+            // Erişim token'ının süresi dolmuşsa bir kez yenilenir (yeni oturum açılmaz; çıkış yeni yenileme token'ıyla yapılır).
+            var bearer: String? = ending.needsRefresh() ? nil : ending.accessToken
+            if bearer == nil, let token = refreshToken,
+               let fresh = try? await transport.post("v1/auth/refresh", body: RefreshTokenBody(refreshToken: token),
+                                                     decoding: TokenResponse.self) {
+                bearer = fresh.accessToken
+                refreshToken = fresh.refreshToken
+            }
+            if let bearer { await PushService.shared.unregisterDevice(bearer: bearer) }
+        }
         guard let refreshToken else { return }
         do {
             try await transport.post("v1/auth/logout", body: RefreshTokenBody(refreshToken: refreshToken))
@@ -195,6 +298,13 @@ final class AuthService {
         #endif
     }
 
+    /// Yeni giriş (Apple, Google, e-posta): oturum kaydedilir, oturuma bağlı durum (telefon) sıfırlanır.
+    private func beginSession(_ response: TokenResponse) -> AuthSession {
+        sessionEpoch += 1
+        phoneStatus = .unknown
+        return adopt(response)
+    }
+
     @discardableResult
     private func adopt(_ response: TokenResponse) -> AuthSession {
         let adopted = AuthSession(accessToken: response.accessToken,
@@ -218,6 +328,8 @@ final class AuthService {
     /// Oturumu kapatır ve kurulum akışını başa döndürür (`RootView` › `yb.session`).
     private func endSession() {
         refreshTask = nil
+        sessionEpoch += 1
+        phoneStatus = .unknown
         session = nil
         do {
             try keychain.delete(account: Self.sessionAccount)
@@ -226,4 +338,102 @@ final class AuthService {
         }
         UserDefaults.standard.set(SessionState.signedOut.rawValue, forKey: "yb.session")
     }
+}
+
+extension Notification.Name {
+    /// Sunucu PHONE_VERIFICATION_REQUIRED döndürdü (FinanceSync yayınlar); RootView telefon ekranını açar.
+    static let ybPhoneVerificationRequired = Notification.Name("yb.phoneVerificationRequired")
+}
+
+// MARK: - Kodlu doğrulama
+
+/// E-posta ve telefon kodu uçlarının hataları (docs/decisions/auth-and-notifications.md). `errorDescription`
+/// kullanıcıya gösterilebilir Türkçe metindir; bunların dışındaki hatalar `APIError` olarak gelir.
+nonisolated enum VerificationError: LocalizedError, Sendable, Equatable {
+    /// `invalid_email` (400).
+    case invalidEmail
+    /// `invalid_phone` (400): numara E.164 değil.
+    case invalidPhone
+    /// `code_invalid` (400): kod yanlış, süresi dolmuş ya da kullanılmış.
+    case codeInvalid
+    /// `code_attempts_exceeded` (400): beşinci yanlış denemeden sonra; yeni kod istenmeli.
+    case attemptsExceeded
+    /// `too_many_requests` (429): `Retry-After` saniye sonra yeniden denenebilir (başlık yoksa nil).
+    case tooManyRequests(retryAfter: Int?)
+    /// `phone_in_use` (409): numara başka bir hesapta doğrulanmış; kod tüketildi.
+    case phoneInUse
+    /// `unavailable` (503): e-posta ya da SMS şu an gönderilemiyor.
+    case unavailable
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidEmail:
+            String(localized: "Geçerli bir e-posta adresi yaz. Örn. ad@ornek.com")
+        case .invalidPhone:
+            String(localized: "Bu numara geçerli görünmüyor. Ülke kodunu ve numarayı kontrol et.")
+        case .codeInvalid:
+            String(localized: "Kod yanlış ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.")
+        case .attemptsExceeded:
+            String(localized: "Çok fazla yanlış deneme yapıldı. Yeni kod iste.")
+        case .tooManyRequests(let seconds):
+            if let seconds {
+                String(localized: "Çok fazla deneme yapıldı. \(Self.waitText(seconds)) sonra tekrar dene.")
+            } else {
+                String(localized: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.")
+            }
+        case .phoneInUse:
+            String(localized: "Bu numara başka bir hesapta doğrulanmış. Başka bir numara dene.")
+        case .unavailable:
+            String(localized: "Kod şu an gönderilemiyor. Biraz sonra tekrar dene.")
+        }
+    }
+
+    /// Bekleme süresi: "45 saniye", "3 dakika", "1 saat" (yukarı yuvarlanır).
+    static func waitText(_ seconds: Int) -> String {
+        let seconds = max(1, seconds)
+        if seconds < 60 { return String(localized: "\(seconds) saniye") }
+        let minutes = (seconds + 59) / 60
+        if minutes < 60 { return String(localized: "\(minutes) dakika") }
+        return String(localized: "\((minutes + 59) / 60) saat")
+    }
+
+    /// 2xx dışı yanıttan hata: bilinen kodlar `VerificationError`, diğerleri `APIError` (`HTTPTransport.serverError`).
+    static func from(status: Int, body: Data, retryAfter: String?) -> any Error {
+        let error = HTTPTransport.serverError(status: status, body: body)
+        guard case .server(let code, _) = error else { return error }
+        switch code {
+        case "invalid_email": return VerificationError.invalidEmail
+        case "invalid_phone": return VerificationError.invalidPhone
+        case "code_invalid": return VerificationError.codeInvalid
+        case "code_attempts_exceeded": return VerificationError.attemptsExceeded
+        case "too_many_requests", "rate_limited":
+            let seconds = retryAfter.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }.flatMap { $0 > 0 ? $0 : nil }
+            return VerificationError.tooManyRequests(retryAfter: seconds)
+        case "phone_in_use": return VerificationError.phoneInUse
+        case "unavailable": return VerificationError.unavailable
+        default: return error
+        }
+    }
+}
+
+/// `POST /v1/auth/email/start` gövdesi.
+private nonisolated struct EmailStartBody: Encodable, Sendable {
+    var email: String
+}
+
+/// `POST /v1/auth/email/verify` gövdesi.
+private nonisolated struct EmailVerifyBody: Encodable, Sendable {
+    var email: String
+    var code: String
+}
+
+/// `POST /v1/phone/start` gövdesi.
+private nonisolated struct PhoneStartBody: Encodable, Sendable {
+    var phone: String
+}
+
+/// `POST /v1/phone/verify` gövdesi. Yanıt `{phone, phoneVerifiedAt}`; telefon durumu yanıttan değil başarıdan okunur.
+private nonisolated struct PhoneVerifyBody: Encodable, Sendable {
+    var phone: String
+    var code: String
 }
