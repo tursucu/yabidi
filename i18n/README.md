@@ -30,6 +30,8 @@ This folder is **data only**. No code was changed. The code refactor (English so
 | `tools/validate.py` | Checks `strings.json` (ids, placeholders, plural categories, style). |
 | `tools/check_appstore.py` | Checks the App Store drafts against Apple's limits. |
 | `tools/to_xcstrings.py` | Converter sketch: `strings.json` → `Localizable.xcstrings`, `InfoPlist.xcstrings`, `AppShortcuts.xcstrings`. Not wired into the build. |
+| `tools/translation-brief.md`, `tools/languages.json` | Kit for the deferred languages: steps, hard rules, lessons from wave 1, and per-language address, plural categories, local apps and APR term hints. |
+| `tools/make_translation_input.py`, `tools/check_translation.py`, `tools/check_glossary.py`, `tools/merge_translation.py` | Make translator inputs, check a translation or glossary, merge a finished language. |
 
 ## Status
 
@@ -54,31 +56,36 @@ This folder is **data only**. No code was changed. The code refactor (English so
 | Italian (`it`) | 1 | 1327/1327 | 143/143 | it | machine (complete) |
 | Spanish (Spain) (`es`) | 1 | 1327/1327 | 143/143 | es-ES | machine (complete) |
 | Dutch (`nl`) | 1 | 1327/1327 | 143/143 | nl-NL | machine (complete) |
-| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1327 | 0/143 | – | not started |
-| Polish (`pl`) | 2 | 0/1327 | 0/143 | – | not started |
-| Swedish (`sv`) | 2 | 0/1327 | 0/143 | – | not started |
-| Danish (`da`) | 2 | 0/1327 | 0/143 | – | not started |
-| Norwegian Bokmål (`nb`) | 2 | 0/1327 | 0/143 | – | not started |
-| Finnish (`fi`) | 2 | 0/1327 | 0/143 | – | not started |
-| Czech (`cs`) | 2 | 0/1327 | 0/143 | – | not started |
-| Slovak (`sk`) | 2 | 0/1327 | 0/143 | – | not started |
-| Hungarian (`hu`) | 2 | 0/1327 | 0/143 | – | not started |
-| Romanian (`ro`) | 2 | 0/1327 | 0/143 | – | not started |
-| Bulgarian (`bg`) | 2 | 0/1327 | 0/143 | – | not started |
-| Greek (`el`) | 2 | 0/1327 | 0/143 | – | not started |
-| Croatian (`hr`) | 2 | 0/1327 | 0/143 | – | not started |
-| Slovenian (`sl`) | 2 | 0/1327 | 0/143 | – | not started |
-| Estonian (`et`) | 2 | 0/1327 | 0/143 | – | not started |
-| Latvian (`lv`) | 2 | 0/1327 | 0/143 | – | not started |
-| Lithuanian (`lt`) | 2 | 0/1327 | 0/143 | – | not started |
-| Icelandic (`is`) | 3 | 0/1327 | 0/143 | – | not started |
-| Irish (`ga`) | 3 | 0/1327 | 0/143 | – | not started |
-| Maltese (`mt`) | 3 | 0/1327 | 0/143 | – | not started |
-| Ukrainian (`uk`) | 3 | 0/1327 | 0/143 | – | not started |
-| Serbian (Cyrillic) (`sr`) | 3 | 0/1327 | 0/143 | – | not started |
-| Albanian (`sq`) | 3 | 0/1327 | 0/143 | – | not started |
-| Macedonian (`mk`) | 3 | 0/1327 | 0/143 | – | not started |
-| Bosnian (`bs`) | 3 | 0/1327 | 0/143 | – | not started |
+| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Polish (`pl`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Swedish (`sv`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Danish (`da`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Norwegian Bokmål (`nb`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Finnish (`fi`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Czech (`cs`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Slovak (`sk`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Hungarian (`hu`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Romanian (`ro`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Bulgarian (`bg`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
+| Greek (`el`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Croatian (`hr`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Slovenian (`sl`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Estonian (`et`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Latvian (`lv`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Lithuanian (`lt`) | 2 | 0/1327 | 0/143 | – | deferred |
+| Icelandic (`is`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Irish (`ga`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Maltese (`mt`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Ukrainian (`uk`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Serbian (Cyrillic) (`sr`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Albanian (`sq`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Macedonian (`mk`) | 3 | 0/1327 | 0/143 | – | deferred |
+| Bosnian (`bs`) | 3 | 0/1327 | 0/143 | – | deferred |
+
+**Deferred (waves 2–3).** Europe launches after the US, Canada and Turkey, so the remaining languages are deferred (lead, 27 Sep 2026).
+- Glossaries are done and merged for pt-PT, pl, sv, da, nb, cs, sk, ro and bg.
+- String translations for the deferred languages are not in `strings.json`. Unmerged part-1 drafts (about half the strings, 0 checker errors) exist for cs, da, pl, pt-PT and ro in the session scratchpad.
+- To resume, follow `tools/translation-brief.md`.
 
 ## File formats
 
@@ -154,7 +161,7 @@ Reviewers change only `value`/`plural`/`short` and `state`. Changing `en` after 
 `tools/to_xcstrings.py` shows the conversion; it is **not** wired into the build.
 
 ```
-python3 i18n/tools/to_xcstrings.py --out /tmp/catalogs --langs tr,de,fr,it,es,nl
+python3 i18n/tools/to_xcstrings.py --out /tmp/catalogs --langs tr,fr,fr-CA   # launch set; add de,it,es,nl for Europe
 # → Localizable.xcstrings (ios + widget), InfoPlist.xcstrings, AppShortcuts.xcstrings
 ```
 
@@ -175,7 +182,7 @@ for each catalog (Localizable: ios+widget, InfoPlist: infoPlist, AppShortcuts: i
     catalog = {sourceLanguage: "en", version: "1.0", strings: {}}
     for entry in catalog entries:
         loc = {"en": unit(entry.en) or plural(entry.en)}
-        loc["tr"] = unit(entry.tr)                      # Turkish: one form
+        loc["tr"] = unit(entry.trCatalog or entry.tr)   # Turkish: one form, suffix-free where needed
         for lang in selected languages with state >= --min-state:
             loc[lang] = unit(value, state) or plural(forms, state)   # one placeholder: variations.plural
                                                                      # several: substitutions (%#@count@)
@@ -291,13 +298,19 @@ for each catalog (Localizable: ios+widget, InfoPlist: infoPlist, AppShortcuts: i
 10. **Legal texts** need legal review per market, not just translation:
     - terms, the privacy summary in Settings, subscription and cancellation wording, and account deletion;
     - the relevant laws: US state laws (CCPA/CPRA), GDPR, and Québec's Law 25.
-11. **App Store names.**
-    - The launch set follows the new positioning ("AI-powered personal finance manager"):
+11. **App Store names.** Every locale now follows the positioning "AI-powered personal finance manager".
+    - Launch set:
       - en-US and en-CA: "yabidi: AI Money Manager"
       - fr-CA: "yabidi : gestion financière IA"
       - tr: "yabidi: yapay zeka ile bütçe"
-    - The European drafts (de-DE, fr-FR, it, es-ES, nl-NL) were written before the repositioning. They lead with budgeting and still need the AI-first rewrite before the European launch.
+    - European drafts, which keep each market's main search term next to AI:
+      - de-DE: "yabidi: KI-Haushaltsbuch"
+      - fr-FR: "yabidi : gestion de budget IA"
+      - it: "yabidi: spese e budget con IA"
+      - es-ES: "yabidi: presupuesto con IA"
+      - nl-NL: "yabidi: huishoudboekje met AI"
     - Approve the names, or use "yabidi" alone everywhere.
+    - "AI" vs "IA": decide per language once, everywhere (it, es, fr, ro wrote "IA", as the local AI Act texts do).
 12. **Canada.** The proposal is one `fr` translation plus `fr-CA` overrides only where a Québec reader would find the word foreign; the glossary lists about 20. `en-CA` is the same as `en-US` apart from spelling. Is that enough, or do you want full fr-CA strings?
 13. **Wave 3** (is, ga, mt, uk, sr, sq, mk, bs):
     - Iceland, Ireland and Malta mostly use English apps. Ukrainian, Serbian and the Balkan languages matter more for the diaspora.
