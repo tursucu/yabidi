@@ -124,6 +124,10 @@ func TestRunUserWritesPushesAndDedupes(t *testing.T) {
 	if ns[1].Kind != "budget" || ns[1].Tone != "warning" || ns[1].Title != "Yeme-içme bütçesinin %82’si doldu" {
 		t.Fatalf("bütçe bildirimi: %+v", ns[1])
 	}
+	// Uygulama içi bildirim de dokununca aynı yere gider.
+	if n.Link == nil || !strings.HasPrefix(*n.Link, "yabidi://debt/") || ns[1].Link == nil || *ns[1].Link != "yabidi://budget" {
+		t.Fatalf("bildirim bağlantısı: %v %v", n.Link, ns[1].Link)
+	}
 
 	// Aynı hatırlatma bir kez gider: sonraki turlar boş.
 	for _, at := range []time.Time{runAt, runAt.Add(5 * time.Minute), runAt.Add(3 * time.Hour)} {

@@ -12,8 +12,8 @@
 #
 # Kablo biçimi finance.graphqls ile aynıdır: Decimal ondalık metin ("8742.30"), Time RFC 3339 (sunucu UTC
 # döndürür), kimlik istemcinin ürettiği UUID (sunucu büyük harfe çevirir), enum değerleri iOS rawValue'ları.
-# Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihler (borçsuz olma, kapanış, taksit
-# günleri) o günün 00:00'ıdır (kullanıcının saat diliminde).
+# Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihlerde (borçsuz olma, kapanış, taksit,
+# ekstre kesimi) yalnızca gün anlamlıdır (kullanıcının saat diliminde); telefon saati göstermez.
 #
 # Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta Pazartesi başlar.
 # Ay "YYYY-MM", gün "YYYY-MM-DD" metnidir. Ay argümanı boşsa içinde bulunulan ay.
@@ -45,7 +45,9 @@ extend type Transaction {
 "Kullanıcının finans görünümü: ham kayıtlar ve sunucunun hesapladığı bloklar."
 type FinanceView
   @goExtraField(name: "State", type: "*github.com/tursucu/yabidi/api/internal/store.FinanceState", overrideTags: "json:\"-\"", description: "Görünümün kurulduğu hâl (bakiyeler hesaplanmış).")
-  @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.") {
+  @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.")
+  @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).")
+  @goExtraField(name: "Rates", type: "github.com/tursucu/yabidi/api/internal/calc.Rates", overrideTags: "json:\"-\"", description: "TRY dışı tutarların kurları (nil: calc.PhoneRates).") {
   "Sunucu saati (UTC, milisaniye)."
   serverTime: Time!
   "Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul)."
@@ -80,6 +82,8 @@ type FinanceView
   spending(month: String): [CategorySpend!]! @goField(forceResolver: true)
   "Bütçe durumu."
   budget(month: String): BudgetOverview! @goField(forceResolver: true)
+  "Kurulumun bütçe adımı: geçmiş ortalaması ve başlangıç seçenekleri."
+  budgetStart: BudgetStart! @goField(forceResolver: true)
   "Hedefler."
   goalsOverview: GoalsOverview! @goField(forceResolver: true)
   "Borçlar ve borç planı (profildeki yöntem ve aylık bütçeyle)."
@@ -206,6 +210,18 @@ type BudgetSuggestion {
   average: Decimal!
   limit: Decimal!
   suggestedLimit: Decimal!
+}
+
+"Kurulumun bütçe adımı (OnbBudgetStep)."
+type BudgetStart {
+  "Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null."
+  averageExpense: Decimal
+  "Ortalamaya giren ay sayısı (0–3)."
+  averageMonths: Int!
+  "Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0."
+  suggestedTotal: Decimal!
+  "Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar)."
+  presets: [Decimal!]!
 }
 
 type UpcomingPayment {
@@ -627,7 +643,7 @@ input TransactionFormInput {
   note: String
   "Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur."
   source: TransactionSource
-  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir."
+  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
   isRecurring: Boolean
   "Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir."
   recurringID: ID
@@ -636,7 +652,7 @@ input TransactionFormInput {
   "Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez."
   installmentCurrent: Int
   installmentTotal: Int
-  "Para birimi (3 büyük harf, varsayılan TRY)."
+  "Para birimi (3 büyük harf); yeni harekette varsayılan TRY, düzenlemede verilmezse eski değer. TRY dışında approxTRY sunucu kuruyla yazılır."
   currency: String
 }
 

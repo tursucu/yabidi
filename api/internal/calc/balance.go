@@ -117,6 +117,19 @@ func (b *Balances) amountFor(tx store.Transaction, currency string) (*apd.Decima
 	return b.rates.convert(amount, tx.Currency, currency)
 }
 
+// EffectAmount hareket tutarının hesabın para birimindeki karşılığıdır; Apply
+// bunu kullanır. Aynı birimse tutar; TRY hesapta kayıtlı approxTRY; değilse
+// kurla çevrilir (kuruşa). Kur yoksa false. Türetilmiş bakiyelerde kur
+// değişince bakiye kaymasın diye yazarken saklanabilir.
+func EffectAmount(tx store.Transaction, account store.Account, rates Rates) (decimal.Decimal, bool) {
+	b := Balances{rates: rates}
+	v, ok := b.amountFor(tx, account.Currency)
+	if !ok {
+		return "", false
+	}
+	return wire(v), true
+}
+
 // Balance hesabın güncel bakiyesidir; hesap yoksa false.
 func (b *Balances) Balance(id string) (decimal.Decimal, bool) {
 	i := b.index(id)

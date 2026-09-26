@@ -38,6 +38,16 @@ Kaynak: `ios/Shared/Model/AppStore.swift`, `DebtPlanner.swift`, `Rules.swift`.
 - **Örnek veri modu:** yalnızca geliştiricinin önizleme ve ekran görüntüsü testleri içindir. Sabit, önceden hesaplanmış değerlerle çalışır; kullanıcıya açık yolda telefonda hesap yoktur.
 - **Eşitleme:** `syncFinance` fark eşitlemesi işlem mutasyonlarına dönüşür. Ham kayıt yazan uçlar kaldırılır ya da yalnızca içe aktarma için kalır.
 
+## Düzenli kurallar (varsayılan kararlar, 26 Eylül; değiştirilebilir)
+- **Ay başı:** kullanıcının saatiyle her ayın 1'inde hedeflerin "bu ay biriktirilen" tutarı ve ücretsiz sohbet sayacı sıfırlanır. Ücretsiz sohbet sınırı ayda 10 mesajdır ve sunucu sayar.
+- **Tekrarlayan ödeme:** eşleşen bir hareket girilince sonraki tarihe geçer (haftalık +7 gün, aylık +1 ay ay sonuna sıkıştırılarak, yıllık +1 yıl). Ödenmeden tarihi geçerse gün bitiminde yine bir sonraki tarihe geçer.
+- **Borç ödemesi:**
+  - Kredide taksit tutarı kadar ödeme yapılınca ödenen taksit sayısı bir artar, sonraki ödeme tarihi bir ay ileri gider.
+  - Kartta dönem ödemesi tamamlanınca son ödeme tarihi gelecek aya geçer, sonraki ödeme tutarı kalan borç olur, asgari ödeme yeniden hesaplanır.
+  - Borç biterse takvim temizlenir.
+- **Ay sonu net değer kaydı:** her işlemden sonra ve ay sonunda sunucu yazar.
+- **Kurlar:** toplamlar TL'ye çevrilir. Şimdilik uygulamadaki sabit kurlar kullanılır (USD 46,20, EUR 50,10); canlıdan önce TCMB günlük kurlarına geçilir. Hareketin bakiyeye etkisi yazıldığı anda saklanır, sonradan kur değişince bakiye kaymaz.
+
 ## Sıra
 1. Bildirim ve e-posta/telefon işi biter. O iş bütçe ve ödeme hesaplarını zaten sunucuda, ortak bir pakette (`internal/finance/calc`) kuruyor.
 2. Hesaplar API'ye taşınır. `spec/` örnekleriyle testleri yazılır.

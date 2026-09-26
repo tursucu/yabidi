@@ -1,16 +1,19 @@
 // Package calc finans hesaplarının sunucudaki tek kopyasıdır. iOS'taki
-// AppStore, DebtPlanner, Rules ve Formatting hesaplarını birebir taşır
-// (docs/decisions/server-calculations.md, server-calculations-inventory.md).
-// Telefon yalnızca gösterir; bakiye, toplam, bütçe durumu, borç planı gibi
-// bütün rakamlar buradan gelir. Türkçe metin biçimleri (tutar, tarih, ekler)
-// alt paket calc/tr'dedir.
+// AppStore, DebtPlanner, Rules, Formatting ve ekranlardaki satır içi hesapları
+// birebir taşır (docs/decisions/server-calculations.md,
+// server-calculations-inventory.md). Telefon yalnızca gösterir; bakiye,
+// toplam, bütçe durumu, borç planı, rapor gibi bütün rakamlar buradan gelir.
+// Türkçe metin biçimleri (tutar, sayı, yüzde, tarih, ekler, eksen etiketi)
+// alt paket calc/tr'dedir; örnek veri modunun görünümünü (spec/mock-view.json)
+// calc/demoexport gerçek GraphQL sunucusundan üretir.
 //
 // Girdiler depo modelleridir (store.Account, store.Transaction, store.Budget,
 // store.Goal, store.RecurringPayment, store.FinanceState). Referans an ve
 // kullanıcının saat dilimi Clock ile verilir (varsayılan Europe/Istanbul).
 // Fonksiyonlar saftır: girdiye dokunmaz, depoya yazmaz, aynı girdiye aynı
 // sonucu verir. Book aynı hesapları tek kullanıcının verisi üzerinde bir arada
-// sunar (GraphQL görünümleri için).
+// sunar (GraphQL görünümleri); işlemler (AddTransaction, SplitTransaction,
+// AddMoneyToGoal…) yalnızca değişen kayıtları döndürür.
 //
 // # Ondalık
 //
@@ -19,32 +22,54 @@
 // Swift Decimal taban-10'dur, en çok 38 anlamlı basamak tutar ve
 // NSDecimalRound(.plain) yarımı sıfırdan uzağa yuvarlar. apd aynı modeli
 // kurar: bağlam hassasiyeti 38 basamak, yuvarlama RoundHalfUp (yarım sıfırdan
-// uzağa), bölme sabit ondalık basamakla değil anlamlı basamakla sınırlanır ve
-// Swift gibi 38. basamaktan sonrasını atar (2/3 = 0.666…66). shopspring/decimal
-// bölmeyi sabit 16 ondalık basamakla yapar, bu yüzden seçilmedi. Toplama,
-// çıkarma ve çarpma kesindir; float hiçbir tutar hesabına girmez.
+// uzağa), büyük tamsayı katsayıyla kesin toplama, çıkarma ve çarpma.
+// shopspring/decimal bölmeyi sabit 16 ondalık basamakla yapar ve bağlam
+// (hassasiyet, yuvarlama kipi) tutmaz, bu yüzden seçilmedi. Float hiçbir tutar
+// hesabına girmez.
+//
+// Bölme Swift'in kendi algoritmasıyla yapılır (swiftQuo): bölünen 10^38'le
+// çarpılıp tam bölünür, 128 bitlik mantise sığana kadar kesilir, hiç
+// yuvarlanmaz (2/3 = 0.666…66). Oranlar (bütçe ilerlemesi, birikim oranı,
+// geçen aya göre değişim, ödenen oran) Swift'teki gibi float64'tür ve
+// NSDecimalNumber.doubleValue'nun yöntemiyle çevrilir (swiftDouble); böylece
+// son bitine kadar uygulamanın bugünkü değeriyle aynıdır.
 //
 // Çıkan tutarlar Swift WireFormat.decimalString biçimindedir: en çok 8
 // ondalığa yarım yukarı yuvarlanır, sondaki sıfırlar atılır, en az 2 ondalık
-// yazılır ("8742.30", "17080.00", "0.33333333"). Oranlar (bütçe ilerlemesi,
-// birikim oranı, geçen aya göre değişim) Swift'teki gibi float64'tür; kesin
-// ondalık bölümün en yakın float64 değeridir. Tam sayı yüzdeler (Percent)
-// kesin ondalıkla yarım yukarı yuvarlanır.
-//
-// Geçersiz ondalık metin 0 sayılır; depo yalnızca doğrulanmış değer yazar.
+// yazılır ("8742.30", "17080.00", "0.33333333"). Tam sayı yüzdeler (Percent)
+// kesin ondalıkla yarım yukarı yuvarlanır. Geçersiz ondalık metin 0 sayılır;
+// depo yalnızca doğrulanmış değer yazar.
 //
 // # Takvim
 //
 // Clock iOS AppClock'un karşılığıdır: Gregoryen takvim, kullanıcının saat
-// dilimi. Gün farkı takvim günüdür (saat farkı sayılmaz), ay eklemek ayın son
-// gününe kırpar (31 Ocak + 1 ay = 28 Şubat), ay farkı Foundation Calendar'ın
-// .month farkıyla aynıdır.
+// dilimi, hafta Pazartesi başlar. Gün farkı takvim günüdür (saat farkı
+// sayılmaz), ay eklemek ayın son gününe kırpar (31 Ocak + 1 ay = 28 Şubat), ay
+// farkı Foundation Calendar'ın .month farkıyla aynıdır.
 //
 // # Para birimi
 //
 // Toplamlar taban para birimindedir (TRY). TRY dışı tutar Rates ile çevrilir:
 // hareketin kayıtlı approxTRY değeri varsa o, yoksa tutar × kur (kuruşa
 // yuvarlanır). Kuru bilinmeyen tutar toplama girmez ve MissingRates'te
-// listelenir. iOS bugün para birimini yok sayıyor (her tutarı olduğu gibi
-// topluyor); örnek veri yalnızca TRY olduğu için sonuçlar aynıdır.
+// listelenir; bakiye etkisinde kur yoksa işlem MissingRateError ile reddedilir.
+// nil Rates telefondaki sabit kurlardır (PhoneRates). iOS bugün para birimini
+// yok sayıyor (her tutarı olduğu gibi topluyor); örnek veri yalnızca TRY
+// olduğu için sonuçlar aynıdır.
+//
+// # Örnek veri modu
+//
+// Book.Fixed doluysa (DemoFixed) geçmiş, geçen ayın kategori harcaması ve
+// birikimli serisi, bütçe önerisinin ortalaması ve tekrarlayan ödemenin önceki
+// fiyatı iOS MockData'nın sabit değerlerinden gelir; gerçek kullanıcıda nil.
+//
+// # Swift'ten bilinçli farklar
+//
+//   - Para birimi çevrimi (yukarıda).
+//   - Yıllık rapor 1 Ocak'tan (ilk hareketin ayından) başlar; iOS gerçek
+//     modda 6 aylık geçmişle sınırlıydı.
+//   - RemoveMoneyFromGoal hedef tamamlanmıyorsa tamamlanma tarihini siler
+//     (iOS geri almada silmiyordu).
+//   - Üsleri 19 ve daha çok farklı iki sayının bölümünde Swift önce
+//     NSDecimalNormalize yapar; tutarlarda bu durum oluşmadığı için taşınmadı.
 package calc
