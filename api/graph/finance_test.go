@@ -174,6 +174,7 @@ func TestFinanceRoundTripsMockDataMongo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	verifyPhone(t, st, u.ID, "+905321234567")
 	roundTripMockData(t, NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false), u.ID)
 }
 
@@ -272,6 +273,7 @@ func TestSyncFinanceProfilePatch(t *testing.T) {
 func TestFinanceIsolatedBetweenUsers(t *testing.T) {
 	h, st, a, _ := setup(t, false)
 	b, _ := st.UpsertUser(context.Background(), store.ProviderGoogle, "other", store.Profile{}, now)
+	verifyPhone(t, st, b.ID, "+905559876543")
 	fx, changes := mockChanges(t)
 	if res := sync(t, h, a.ID, changes); len(res.Errors) > 0 {
 		t.Fatal(res.Errors)
@@ -434,6 +436,7 @@ func TestDeleteMyAccount(t *testing.T) {
 	h, st, a, conv := setup(t, false)
 	ctx := context.Background()
 	b, _ := st.UpsertUser(ctx, store.ProviderGoogle, "other", store.Profile{DisplayName: "Can"}, now)
+	verifyPhone(t, st, b.ID, "+905559876543")
 	bConv, _ := st.CreateConversation(ctx, b.ID, "B", now)
 	_, changes := mockChanges(t)
 	for _, u := range []store.ID{a.ID, b.ID} {
@@ -449,10 +452,19 @@ func TestDeleteMyAccount(t *testing.T) {
 	if len(res.Errors) > 0 || res.Data["deleteMyAccount"] != true {
 		t.Fatalf("deleteMyAccount: %+v", res)
 	}
-	finA := finance(t, h, a.ID)
-	emptyLists(t, finA)
-	if p := finA["profile"].(map[string]any); p["userName"] != "" || len(p["netWorthSnapshots"].([]any)) != 0 {
-		t.Fatalf("A'nın profili silinmeli: %v", p)
+	// Kullanıcı kaydı silindi: aynı kimlikle finance artık oturum ister.
+	if res := query(t, h, a.ID, financeQuery, nil); len(res.Errors) == 0 || res.Errors[0].Extensions["code"] != "UNAUTHENTICATED" {
+		t.Fatalf("silinen kullanıcı: %+v", res)
+	}
+	stA, err := st.FinanceState(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(stA.Accounts) + len(stA.Transactions) + len(stA.Budgets) + len(stA.Goals) + len(stA.Recurring) + len(stA.Notifications); n != 0 {
+		t.Fatalf("A'nın finans verisi silinmeli: %d", n)
+	}
+	if p := stA.Profile; p.UserName != "" || len(p.NetWorthSnapshots) != 0 {
+		t.Fatalf("A'nın profili silinmeli: %+v", p)
 	}
 	if _, err := st.GetUser(ctx, a.ID); !errors.Is(err, store.ErrNotFound) {
 		t.Fatalf("A'nın kaydı silinmeli: %v", err)

@@ -208,6 +208,16 @@ type FinanceProfile {
   aiMessagesUsed: Int!
   amountsHidden: Boolean!
   netWorthSnapshots: [NetWorthSnapshot!]!
+  "Kart son ödeme, kredi taksiti ve tekrarlayan ödeme hatırlatmaları. Varsayılan true."
+  notifyPayments: Boolean!
+  "Ödemeden kaç gün önce hatırlatılsın (0–7; 0 yalnızca son gün). Varsayılan 3."
+  paymentReminderDays: Int!
+  "Bütçenin %80'i ve aşımı. Varsayılan true."
+  notifyBudget: Boolean!
+  "Haftalık özet (Pazar 19:00). Varsayılan false."
+  notifyWeekly: Boolean!
+  "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
+  timeZone: String!
 }
 
 "Kullanıcının tüm finans verisi."
@@ -224,7 +234,10 @@ type FinanceState {
 }
 
 extend type Query {
-  "Oturumdaki kullanıcının tüm finans verisi; uygulama girişten sonra bir kez çağırır."
+  """
+  Oturumdaki kullanıcının tüm finans verisi; uygulama girişten sonra bir kez çağırır.
+  Telefonu doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED döner.
+  """
   finance: FinanceState!
 }
 
@@ -329,6 +342,13 @@ input FinanceProfileInput {
   aiMessagesUsed: Int
   amountsHidden: Boolean
   netWorthSnapshots: [NetWorthSnapshotInput!]
+  notifyPayments: Boolean
+  "0–7"
+  paymentReminderDays: Int
+  notifyBudget: Boolean
+  notifyWeekly: Boolean
+  "IANA adı (ör. \"Europe/Istanbul\"); tanınmayan ad INVALID_INPUT."
+  timeZone: String
 }
 
 "Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar."
@@ -360,7 +380,8 @@ extend type Mutation {
   """
   Değişiklikleri uygular. İdempotenttir: aynı parti tekrar gelirse sonuç değişmez, bu yüzden istemci ağ
   hatasında aynı partiyi yeniden gönderir. Bir partide en çok 500 kayıt (upsert + delete); fazlası
-  TOO_MANY_CHANGES. Geçersiz alan INVALID_INPUT döner ve partiden hiçbir şey yazılmaz.
+  TOO_MANY_CHANGES. Geçersiz alan INVALID_INPUT döner ve partiden hiçbir şey yazılmaz. Telefonu
+  doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED döner.
   """
   syncFinance(changes: FinanceChanges!): SyncResult!
   "Kullanıcının tüm verisini (finans, sohbet, hafıza, oturumlar) ve kullanıcı kaydını siler."

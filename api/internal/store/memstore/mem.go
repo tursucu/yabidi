@@ -23,6 +23,9 @@ type Store struct {
 	memory     map[store.ID][]store.MemoryItem
 	tombstones map[store.ID]map[string]bool
 	finance    map[store.ID]financeData
+	codes      map[string]store.VerificationCode // codeKey(amaç, hedef) → kayıt
+	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
+	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
 }
 
 var _ store.Store = (*Store)(nil)
@@ -37,6 +40,9 @@ func New() *Store {
 		memory:     map[store.ID][]store.MemoryItem{},
 		tombstones: map[store.ID]map[string]bool{},
 		finance:    map[store.ID]financeData{},
+		codes:      map[string]store.VerificationCode{},
+		devices:    map[store.ID][]store.Device{},
+		reminders:  map[store.ID]map[string]time.Time{},
 	}
 }
 
@@ -55,19 +61,22 @@ func (s *Store) UpsertUser(_ context.Context, provider, sub string, p store.Prof
 		if u.Provider == provider && u.ProviderSub == sub {
 			u.UpdatedAt, u.LastLoginAt = now, now
 			if p.Email != "" {
-				u.Email = p.Email
+				u.Email, u.EmailVerified = p.Email, p.EmailVerified
 			}
 			if p.DisplayName != "" && u.DisplayName == "" {
 				u.DisplayName = p.DisplayName
 			}
 			s.users[id] = u
-			return u, nil
+			return cloneUser(u), nil
 		}
 	}
 	u := store.User{ID: store.NewID(), Provider: provider, ProviderSub: sub, Email: p.Email, DisplayName: p.DisplayName,
 		CreatedAt: now, UpdatedAt: now, LastLoginAt: now}
+	if p.Email != "" {
+		u.EmailVerified = p.EmailVerified
+	}
 	s.users[u.ID] = u
-	return u, nil
+	return cloneUser(u), nil
 }
 
 func (s *Store) GetUser(_ context.Context, userID store.ID) (store.User, error) {
@@ -77,7 +86,34 @@ func (s *Store) GetUser(_ context.Context, userID store.ID) (store.User, error) 
 	if !ok {
 		return store.User{}, store.ErrNotFound
 	}
-	return u, nil
+	return cloneUser(u), nil
+}
+
+func (s *Store) SetUserPhone(_ context.Context, userID store.ID, phone string, now time.Time) (store.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.users[userID]
+	if !ok {
+		return store.User{}, store.ErrNotFound
+	}
+	for id, other := range s.users {
+		if id != userID && other.PhoneVerified && other.Phone == phone {
+			return store.User{}, store.ErrPhoneInUse
+		}
+	}
+	t := ms(now)
+	u.Phone, u.PhoneVerified, u.PhoneVerifiedAt, u.UpdatedAt = phone, true, &t, t
+	s.users[userID] = u
+	return cloneUser(u), nil
+}
+
+// cloneUser dönen kaydın işaretçisini depodakinden ayırır.
+func cloneUser(u store.User) store.User {
+	if u.PhoneVerifiedAt != nil {
+		t := *u.PhoneVerifiedAt
+		u.PhoneVerifiedAt = &t
+	}
+	return u
 }
 
 func (s *Store) CreateSession(_ context.Context, sess store.Session) error {
