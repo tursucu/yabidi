@@ -241,9 +241,12 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 	}
 }
 
-// Resolve eksik alanları varsayılanla doldurur. Ad yazılmamışsa girişte gelen
-// adın (displayName) ilk kelimesi kullanılır, o da yoksa boş kalır.
-func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
+// Resolve eksik alanları varsayılanla doldurur. Selamlama adı (userName) ayrıca
+// yazılmamışsa kişinin adıdır (firstName = User.FirstName: kaydın adı; eski
+// kayıtta tam adın son kelimesi dışındaki kısmı), o da yoksa boş kalır. Kişi
+// adını uygulamada değiştirince (SetUserName) yazılmış selamlama adı silinir;
+// böylece selamlama her zaman tek kaynaktan, kullanıcı kaydındaki addan gelir.
+func (p FinanceProfilePatch) Resolve(firstName string) FinanceProfile {
 	out := FinanceProfile{
 		DebtStrategy:        DefaultDebtStrategy,
 		DebtMonthlyBudget:   DefaultDebtMonthlyBudget,
@@ -257,8 +260,8 @@ func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
 	}
 	if p.UserName != nil {
 		out.UserName = *p.UserName
-	} else if words := strings.Fields(displayName); len(words) > 0 {
-		out.UserName = words[0]
+	} else {
+		out.UserName = firstName
 	}
 	if p.Onboarded != nil {
 		out.Onboarded = *p.Onboarded
@@ -427,8 +430,9 @@ type Finance interface {
 	ApplyFinanceChanges(ctx context.Context, userID ID, changes FinanceChanges, now time.Time) (upserted, deleted int, err error)
 	// DeleteUserData kullanıcının finans verisini, profilini, sohbetlerini ve
 	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını, cihazlarını,
-	// doğrulama kodlarını (telefon kodları ve e-posta kullanıcısının adresine
-	// giden giriş kodu), gönderilmiş hatırlatma kayıtlarını ve en son kullanıcı
-	// kaydını siler. Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
+	// profil fotoğrafını, doğrulama kodlarını (kullanıcıya bağlı kodlar ve
+	// e-posta kullanıcısının adresine giden giriş kodu), gönderilmiş hatırlatma
+	// kayıtlarını ve en son kullanıcı kaydını siler. Başka kullanıcıya
+	// dokunmaz; tekrar çağrılabilir.
 	DeleteUserData(ctx context.Context, userID ID) error
 }

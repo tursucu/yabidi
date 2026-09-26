@@ -9,6 +9,10 @@ import (
 const (
 	// CodeEmail e-postayla giriş kodu; hedef küçük harfli adrestir.
 	CodeEmail = "email"
+	// CodeEmailChange oturumdaki kullanıcının yeni e-posta adresini doğrulama
+	// kodudur (auth.StartEmailChange). Hedef küçük harfli yeni adres; kod
+	// isteyen kullanıcıya bağlıdır, başka hesapta geçmez.
+	CodeEmailChange = "emailChange"
 	// CodePhone kullanıcıya bağlı kod amacıdır (hedef E.164 numara). Telefon
 	// doğrulaması v1'den kaldırıldı (26 Eylül 2026); API bu amacı kullanmaz.
 	// Kullanıcıya bağlı kodlar ve amaç ayrımı depo testlerinde bununla denenir.
@@ -40,7 +44,8 @@ type VerificationCode struct {
 
 // Codes doğrulama kodu deposu. Kodlar kullanıcı verisi değil, kimlik doğrulama
 // ilkelidir: amaç + hedefle bulunur ve yalnızca otp paketinden çağrılır.
-// Telefon kodları UserID taşır; DeleteUserData onları da siler.
+// Kullanıcıya bağlı kodlar (e-posta değişikliği, eski telefon kodları) UserID
+// taşır; DeleteUserData onları da siler.
 type Codes interface {
 	// VerificationCode amaç ve hedefin kaydını döndürür; yoksa ErrNotFound.
 	VerificationCode(ctx context.Context, purpose, target string) (VerificationCode, error)

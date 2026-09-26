@@ -10,6 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"go.mongodb.org/mongo-driver/v2/bson"
+
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -26,6 +28,7 @@ type Store struct {
 	codes      map[string]store.VerificationCode // codeKey(amaç, hedef) → kayıt
 	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
 	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
+	photos     map[store.ID]store.Photo          // kullanıcı → profil fotoğrafı
 }
 
 var _ store.Store = (*Store)(nil)
@@ -43,6 +46,7 @@ func New() *Store {
 		codes:      map[string]store.VerificationCode{},
 		devices:    map[store.ID][]store.Device{},
 		reminders:  map[store.ID]map[string]time.Time{},
+		photos:     map[store.ID]store.Photo{},
 	}
 }
 
@@ -60,22 +64,68 @@ func (s *Store) UpsertUser(_ context.Context, provider, sub string, p store.Prof
 	for id, u := range s.users {
 		if u.Provider == provider && u.ProviderSub == sub {
 			u.UpdatedAt, u.LastLoginAt = now, now
-			if p.Email != "" {
-				u.Email, u.EmailVerified = p.Email, p.EmailVerified
-			}
-			if p.DisplayName != "" && u.DisplayName == "" {
-				u.DisplayName = p.DisplayName
-			}
+			store.ApplyProfile(&u, p)
 			s.users[id] = u
 			return cloneUser(u), nil
 		}
 	}
-	u := store.User{ID: store.NewID(), Provider: provider, ProviderSub: sub, Email: p.Email, DisplayName: p.DisplayName,
-		CreatedAt: now, UpdatedAt: now, LastLoginAt: now}
-	if p.Email != "" {
-		u.EmailVerified = p.EmailVerified
-	}
+	u := store.User{ID: store.NewID(), Provider: provider, ProviderSub: sub, CreatedAt: now, UpdatedAt: now, LastLoginAt: now}
+	store.ApplyProfile(&u, p)
 	s.users[u.ID] = u
+	return cloneUser(u), nil
+}
+
+func (s *Store) SetUserName(_ context.Context, userID store.ID, given, family string, now time.Time) (store.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.users[userID]
+	if !ok {
+		return store.User{}, store.ErrNotFound
+	}
+	u.GivenName, u.FamilyName = store.CleanName(given), store.CleanName(family)
+	u.DisplayName = store.JoinName(u.GivenName, u.FamilyName)
+	u.NameSetByUser = true
+	u.UpdatedAt = ms(now)
+	s.users[userID] = u
+	// Yazılmış selamlama adı silinir: selamlama yeniden adı izler.
+	if f, ok := s.finance[userID]; ok && f.profile != nil {
+		var p store.FinanceProfilePatch
+		if err := bson.Unmarshal(f.profile, &p); err != nil {
+			return store.User{}, err
+		}
+		if p.UserName != nil {
+			p.UserName = nil
+			raw, err := bson.Marshal(p)
+			if err != nil {
+				return store.User{}, err
+			}
+			f.profile = raw
+			s.finance[userID] = f
+		}
+	}
+	return cloneUser(u), nil
+}
+
+func (s *Store) SetUserEmail(_ context.Context, userID store.ID, email string, now time.Time) (store.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.users[userID]
+	if !ok {
+		return store.User{}, store.ErrNotFound
+	}
+	if u.Provider == store.ProviderEmail {
+		for id, other := range s.users {
+			if id != userID && other.Provider == store.ProviderEmail && other.ProviderSub == email {
+				return store.User{}, store.ErrTaken
+			}
+		}
+		u.ProviderSub = email
+	} else {
+		u.EmailSetByUser = true
+	}
+	u.Email, u.EmailVerified = email, true
+	u.UpdatedAt = ms(now)
+	s.users[userID] = u
 	return cloneUser(u), nil
 }
 

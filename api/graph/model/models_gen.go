@@ -1043,13 +1043,23 @@ type UpcomingPayment struct {
 }
 
 type User struct {
-	ID          string  `json:"id"`
+	ID string `json:"id"`
+	// Ad Soyad (givenName + familyName); ad yoksa null.
 	DisplayName *string `json:"displayName,omitempty"`
-	Email       *string `json:"email,omitempty"`
-	// E-posta doğrulandı mı: e-postayla girişte true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false.
+	// Ad. Google'dan (given_name) ya da Apple'dan (yalnızca uygulamanın ilk yetkilendirmesinde) gelir; kullanıcı
+	// updateMyName ile değiştirir. Eski kayıtta yalnızca tam ad varsa ondan türetilir (son kelime soyadı). Yoksa null.
+	GivenName *string `json:"givenName,omitempty"`
+	// Soyadı; yoksa null.
+	FamilyName *string `json:"familyName,omitempty"`
+	// E-postayla girişte giriş adresi; Apple ve Google'da iletişim adresi (POST /v1/me/email/start|verify ile değişir).
+	Email *string `json:"email,omitempty"`
+	// E-posta doğrulandı mı: e-postayla girişte ve kodla değiştirilen adreste true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false.
 	EmailVerified bool         `json:"emailVerified"`
 	Provider      AuthProvider `json:"provider"`
 	CreatedAt     time.Time    `json:"createdAt"`
+	// Profil fotoğrafının sürümü; fotoğraf yoksa null. Resim GET /v1/me/photo'dan (Bearer) iner; sürüm değişince yeniden
+	// indirilir. Google'daki resim girişte bizim veritabanımıza alınır; uygulama Google'dan resim yüklemez.
+	PhotoVersion *string `json:"photoVersion,omitempty"`
 }
 
 type AccountKind string

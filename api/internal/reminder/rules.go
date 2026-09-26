@@ -117,14 +117,14 @@ func paymentReminders(in Input, clk calc.Clock, now time.Time) []Reminder {
 		for _, off := range offsets {
 			at := atHour(clk.AddDays(-off, d.day), PaymentHour, clk)
 			if isDue(at, now) {
-				out = append(out, debtReminder(d, off, at, loc))
+				out = append(out, debtReminder(d, off, at, loc, in.Profile.UserName))
 			}
 		}
 	}
 	for _, d := range recurringDues(in.Recurring, in.Accounts, loc) {
 		at := atHour(clk.AddDays(-1, d.day), PaymentHour, clk)
 		if isDue(at, now) {
-			out = append(out, recurringReminder(d, at))
+			out = append(out, recurringReminder(d, at, in.Profile.UserName))
 		}
 	}
 	return out
@@ -148,7 +148,7 @@ func budgetReminders(in Input, clk calc.Clock, now time.Time) []Reminder {
 		default:
 			continue
 		}
-		r := budgetReminder(st, calc.DaysLeftInMonth(clk))
+		r := budgetReminder(st, calc.DaysLeftInMonth(clk), in.Profile.UserName)
 		r.Key = fmt.Sprintf("budget:%s:%s:%d", st.category, month, threshold)
 		r.At = now
 		out = append(out, r)
@@ -167,7 +167,7 @@ func weeklyReminder(in Input, clk calc.Clock, now time.Time) (Reminder, bool) {
 	if !isDue(at, now) {
 		return Reminder{}, false
 	}
-	r := weeklySummary(weekSpending(in.Transactions, at, clk.Location()))
+	r := weeklySummary(weekSpending(in.Transactions, at, clk.Location()), in.Profile.UserName)
 	r.Key = "weekly:" + at.Format("2006-01-02")
 	r.At = at
 	return r, true

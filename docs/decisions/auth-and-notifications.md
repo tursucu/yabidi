@@ -29,6 +29,53 @@
   - Canlıda Resend kullanılır: `RESEND_API_KEY`, `MAIL_FROM="yabidi <notify@yabidi.com>"`.
 - **Hesap birleştirme yok (v0 kuralı sürer):** aynı adresle Google'dan ve e-postadan giren iki ayrı hesap olur. Birleştirme ileride ayrıca karar verilecek.
 
+### Profil: ad, soyadı, fotoğraf ve e-posta (kurucu, 26 Eylül 2026)
+
+> "Kendi veritabanımıza kaydetmeliyiz; kullanıcı profilini (e-posta, resim, ad soyad) girip düzenleyebilmeli, bildirimler de 'Mehmet, ödemen bugün' diyebilsin."
+> Telefon, doğum tarihi ve cinsiyet kurucunun kararını bekliyor; eklenmedi (telefon v1'de yok, bkz. §2).
+
+**Ad ve soyadı**
+- Kullanıcı kaydında ayrı durur (`givenName`, `familyName`); `displayName` ikisinin birleşimidir ("Ad Soyad"). GraphQL `me` üçünü de verir.
+- **Google:** kapsam `openid email profile`. ID token'daki `given_name` ve `family_name` okunur; ikisi de yoksa `name` son kelimesi soyadı olacak şekilde ayrılır.
+- **Apple:** ad yalnızca uygulamanın ilk yetkilendirmesinde gelir (istek gövdesindeki `fullName`). Apple fotoğraf vermez.
+- **Girişte yazma kuralları:**
+  - Yeni kullanıcı her şeyi alır.
+  - Var olan kullanıcıda ad yalnızca boş parçaya yazılır; Google'da değişen ad dolu adı ezmez.
+  - Kullanıcı adını uygulamada değiştirdiyse girişler adı bir daha hiç yazmaz.
+  - Eski kayıtta yalnızca tam ad varsa ad ve soyadı ondan türetilir (son kelime soyadı).
+  - Mevcut Google kullanıcıları adlarını ve fotoğraflarını bir sonraki Google girişinde alır; göç gerekmez.
+- **Uygulamada değiştirme:** `updateMyName(givenName, familyName)`. Boşluklar kırpılır, içteki boşluklar teke iner. Her biri en çok 50 karakter; ikisi birden boş olamaz (`INVALID_INPUT`).
+- **Tek kaynak:** kişinin adı kullanıcı kaydındadır.
+  - Selamlama adı (`FinanceProfile.userName`: sohbet selamı, bildirimler) ayrıca yazılmadıysa `givenName`'dir.
+  - Uygulama selamlama adını ayrıca yazmaz. Eski istemcilerin `updateProfile(userName:)` ile yazdığı ad, `updateMyName` çağrılınca silinir; selamlama yeniden adı izler.
+- **Apple'da ad boş kaldıysa** (ikinci yetkilendirme): kullanıcı adını Profil'den yazar. Apple'ın adı yeniden göndermesi için: iPhone Ayarlar › Apple Hesabı › Apple ile Giriş › yabidi › Kullanmayı Durdur, sonra uygulamada yeniden "Apple ile giriş".
+
+**Profil fotoğrafı**
+- Fotoğraf bizim veritabanımızda durur (`userPhotos`, kullanıcı başına bir belge). Uygulama Google'dan resim yüklemez.
+- Her resim sunucuda kare, en çok 512 px JPEG olarak yeniden kodlanır. Bu, EXIF ve konum bilgisini de atar.
+- **Google girişinde** sunucu `picture` adresindeki resmi indirir:
+  - Yalnızca https ve `…googleusercontent.com` adresleri; yönlendirmeler de. En çok 5 sn ve 1 MB.
+  - Kullanıcı kendi fotoğrafını seçtiyse ya da kaldırdıysa indirilmez.
+  - Aynı adres yeniden indirilmez; Google'daki resim değişince sonraki girişte yenilenir.
+  - İndirme ya da okuma hatası girişi hiçbir zaman bozmaz; yalnızca günlüğe yazılır.
+- **Uçlar** (Bearer; yalnızca oturumdaki kullanıcının fotoğrafı):
+  - `PUT /v1/me/photo`: gövde JPEG ya da PNG (`Content-Type` ve içerik uyuşmalı), en çok 1 MB, kenar 32–4096 px → **200** `{ "photoVersion" }`. Caddy'nin gövde sınırı 2 MiB.
+  - `DELETE /v1/me/photo` → **204**. Karar saklanır; Google'ın resmi bir daha yazılmaz.
+  - `GET /v1/me/photo` → **200** `image/jpeg`, `ETag: "<sürüm>"`, `Cache-Control: private, no-store`. `If-None-Match` eşleşirse **304**; fotoğraf yoksa **404** `not_found`.
+  - Hatalar: 415 `unsupported_image`, 413 `too_large`, 400 `invalid_image`.
+- `me.photoVersion` fotoğraf yoksa null. Uygulama resmi Bearer ile indirir, yalnızca bellekte tutar; sürüm değişince yeniden indirir.
+- Uygulamada fotoğraf galeriden seçilir (PhotosPicker, galeri izni gerekmez; kamera yok). Kare kırpılır ve yüklemeden önce telefonda küçültülür.
+- Hesap silinince (`deleteMyAccount`) fotoğraf da silinir.
+
+**E-posta adresini değiştirme**
+- `POST /v1/me/email/start` `{ "email" }` (Bearer) → **204**: yeni adrese 6 haneli kod gider.
+  - Kod kuralları, gönderici ve sınırlar e-postayla girişteki gibidir; istek sınırı kullanıcı başınadır. Test sunucusunda `OTP_TEST_CODE` burada da geçer.
+  - Kod isteyen hesaba bağlıdır; başka hesapta ve girişte geçmez.
+  - Adres zaten hesabın doğrulanmış adresiyse 400 `email_unchanged`.
+- `POST /v1/me/email/verify` `{ "email", "code" }` → **200** `{ "email", "emailVerified": true }`.
+- **E-postayla giren kullanıcı:** yeni adres giriş adresi olur. Adres başka bir e-posta hesabının girişiyse, kod doğrulandıktan sonra **409** `email_taken` döner. Böylece hesap varlığını yalnızca adresin sahibi öğrenir.
+- **Apple ve Google kullanıcısı:** yalnızca bildirim ve e-postaların gittiği iletişim adresi değişir. Giriş değişmez; sonraki girişler seçilen adresi ezmez.
+
 ## 2. Telefon doğrulaması — v1'den kaldırıldı (26 Eylül 2026)
 
 > **Kurucu kararı, 26 Eylül 2026:** telefon doğrulaması v1'den tamamen kaldırıldı; giriş e-posta kodu, Apple ya da Google ile yapılır.
@@ -93,6 +140,11 @@ Her hatırlatma kullanıcının yerel saatiyle hesaplanır.
 2. **Tekrarlayan gider:** duraklatılmamış, gelir olmayan kayıtlar için `nextDate`'ten 1 gün önce 09:00'da. Bağlantı `yabidi://recurring`.
 3. **Bütçe:** bu ay bir kategori %80'i ve %100'ü geçince, en geç 5 dakika içinde. Her eşik ayda bir kez gider. Bağlantı `yabidi://budget`.
 4. **Haftalık özet:** Pazar 19:00'da, bu haftanın harcaması ve en çok harcanan kategori. Bağlantı `yabidi://report`.
+
+**Adla hitap (kurucu, 26 Eylül 2026):** kişinin adı varsa metin adla başlar: "Mehmet, Garanti Bonus son ödeme bugün".
+- Ad selamlama adıdır (§1 "Tek kaynak").
+- Ödeme ve bütçede başlık, haftalık özette gövde adla başlar ("Mehmet, bu hafta 3.240 ₺ harcadın; …").
+- Ad yoksa metin bugünkü gibi adsızdır.
 
 **Nasıl gider:**
 - Her hatırlatma iki yerde görünür: uygulamanın bildirim listesinde (`notifications` koleksiyonuna sunucunun yazdığı kayıt) ve anlık bildirim olarak (APNs).

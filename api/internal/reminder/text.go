@@ -13,10 +13,19 @@ import (
 
 // Türkçe metinler. Ses kuralları: kısa, rakamlı; ünlem ve emoji yok. Tutar,
 // tarih ve ekler uygulamanın biçimleridir (calc/tr: iOS Fmt, TurkishSuffix).
+//
+// Kişinin adı varsa metin adla başlar (docs/decisions/auth-and-notifications.md
+// §3): "Mehmet, Garanti Bonus son ödeme bugün". Ad selamlama adıdır
+// (FinanceProfile.userName: ayrıca yazılmadıysa kullanıcı kaydındaki ad); ad
+// yoksa metin adsız kalır. Ödeme ve bütçede başlık, haftalık özette (başlığı
+// sabit etiket) gövde adla başlar.
 
 // maxName metne giren hesap ve kayıt adının en çok uzunluğu: bildirim başlığı
 // eşitlemedeki 200 karakter sınırını hiçbir zaman aşmaz.
 const maxName = 60
+
+// maxGreeting metnin başındaki kişi adının en çok uzunluğu (başlık 200 karakteri aşmaz).
+const maxGreeting = 30
 
 func clipName(s string) string {
 	s = strings.Join(strings.Fields(s), " ")
@@ -25,6 +34,18 @@ func clipName(s string) string {
 	}
 	r := []rune(s)
 	return strings.TrimSpace(string(r[:maxName-1])) + "…"
+}
+
+// greet metni kişinin adıyla başlatır: "Mehmet, " + text. Ad boşsa text olduğu gibi kalır.
+func greet(name, text string) string {
+	name = strings.Join(strings.Fields(name), " ")
+	if name == "" {
+		return text
+	}
+	if r := []rune(name); len(r) > maxGreeting {
+		name = strings.TrimSpace(string(r[:maxGreeting]))
+	}
+	return name + ", " + text
 }
 
 // moneyText tutarı Türkçe yazar (tr.Money, iOS Fmt.money): "1.748,46 ₺",
@@ -59,12 +80,14 @@ func inDays(n int) string {
 	}
 }
 
-// debtReminder: "Garanti Bonus son ödeme 3 gün sonra" / "Asgari 1.748,46 ₺ · son gün 12 Eki".
-func debtReminder(d due, off int, at time.Time, loc *time.Location) Reminder {
+// debtReminder: "Garanti Bonus son ödeme 3 gün sonra" / "Asgari 1.748,46 ₺ · son gün 12 Eki";
+// adla: "Mehmet, Garanti Bonus son ödeme 3 gün sonra".
+func debtReminder(d due, off int, at time.Time, loc *time.Location, name string) Reminder {
 	title := clipName(d.title) + " son ödeme " + inDays(off)
 	if d.kind == dueLoan {
 		title = clipName(d.title) + " taksiti " + inDays(off)
 	}
+	title = greet(name, title)
 	label := "Borç"
 	switch d.amountKind {
 	case amountMinimum:
@@ -91,8 +114,8 @@ func debtReminder(d due, off int, at time.Time, loc *time.Location) Reminder {
 
 var frequencies = map[string]string{calc.FrequencyWeekly: "haftalık", calc.FrequencyMonthly: "aylık", calc.FrequencyYearly: "yıllık"}
 
-// recurringReminder: "Kira ödemesi yarın" / "12.500,00 ₺ · aylık ödeme".
-func recurringReminder(d due, at time.Time) Reminder {
+// recurringReminder: "Kira ödemesi yarın" / "12.500,00 ₺ · aylık ödeme"; adla: "Mehmet, Kira ödemesi yarın".
+func recurringReminder(d due, at time.Time, name string) Reminder {
 	what := "ödeme"
 	if d.isSubscription {
 		what = "abonelik"
@@ -105,19 +128,19 @@ func recurringReminder(d due, at time.Time) Reminder {
 		At:    at,
 		Kind:  KindPayment,
 		Tone:  ToneWarning,
-		Title: clipName(d.title) + " ödemesi yarın",
+		Title: greet(name, clipName(d.title)+" ödemesi yarın"),
 		Body:  moneyText(d.amount, d.currency, true) + " · " + what,
 		Link:  "yabidi://recurring",
 	}
 }
 
 // budgetReminder: "Yeme-içme bütçesinin %82’si doldu" / "Ay sonuna 4 gün var, 540 ₺ kaldı."
-// ya da "Eğlence bütçesi aşıldı" / "1.720 / 1.500 ₺".
-func budgetReminder(st budgetStatus, daysLeft int) Reminder {
+// ya da "Eğlence bütçesi aşıldı" / "1.720 / 1.500 ₺"; adla başlık "Mehmet, Eğlence bütçesi aşıldı".
+func budgetReminder(st budgetStatus, daysLeft int, name string) Reminder {
 	category := calc.CategoryTitle(st.category)
 	if st.state == stateOver {
 		return Reminder{Kind: KindBudget, Tone: ToneOver, Link: "yabidi://budget",
-			Title: category + " bütçesi aşıldı",
+			Title: greet(name, category+" bütçesi aşıldı"),
 			Body:  roundNumber(st.spent) + " / " + roundMoney(st.limit)}
 	}
 	lead := fmt.Sprintf("Ay sonuna %d gün var", daysLeft)
@@ -129,15 +152,20 @@ func budgetReminder(st budgetStatus, daysLeft int) Reminder {
 		body = lead + ", " + roundMoney(st.remaining) + " kaldı."
 	}
 	return Reminder{Kind: KindBudget, Tone: ToneWarning, Link: "yabidi://budget",
-		Title: category + " bütçesinin " + possessivePercent(st.usedPercent) + " doldu",
+		Title: greet(name, category+" bütçesinin "+possessivePercent(st.usedPercent)+" doldu"),
 		Body:  body}
 }
 
-// weeklySummary: "Haftalık özet" / "Bu hafta 3.240 ₺ harcadın; en çok Market (1.200 ₺)."
-func weeklySummary(s spending) Reminder {
-	body := "Bu hafta harcama kaydın yok."
+// weeklySummary: "Haftalık özet" / "Bu hafta 3.240 ₺ harcadın; en çok Market (1.200 ₺).";
+// adla gövde "Mehmet, bu hafta 3.240 ₺ harcadın; …".
+func weeklySummary(s spending, name string) Reminder {
+	lead := "Bu hafta"
+	if n := greet(name, "bu hafta"); n != "bu hafta" {
+		lead = n
+	}
+	body := lead + " harcama kaydın yok."
 	if s.top != "" && calc.Sign(s.total) > 0 {
-		body = "Bu hafta " + roundMoney(s.total) + " harcadın; en çok " + calc.CategoryTitle(s.top) +
+		body = lead + " " + roundMoney(s.total) + " harcadın; en çok " + calc.CategoryTitle(s.top) +
 			" (" + roundMoney(s.topAmount) + ")."
 	}
 	return Reminder{Kind: KindAssistant, Tone: ToneNormal, Link: "yabidi://report", Title: "Haftalık özet", Body: body}

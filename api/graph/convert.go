@@ -3,6 +3,7 @@ package graph
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
 
@@ -73,8 +74,10 @@ func pageInfo(next string) *model.PageInfo {
 	return &model.PageInfo{HasNextPage: next != "", EndCursor: optional(next)}
 }
 
-// toUser kullanıcı görünümüdür.
-func toUser(u store.User) *model.User {
+// toUser kullanıcı görünümüdür. Eski kayıtta yalnızca tam ad varsa ad ve
+// soyadı ondan türetilir (store.User.NameParts). photo kaydın fotoğrafıdır
+// (yoksa sıfır değer); resim yoksa photoVersion null.
+func toUser(u store.User, photo store.Photo) *model.User {
 	provider := model.AuthProviderDev
 	switch u.Provider {
 	case store.ProviderApple:
@@ -84,10 +87,47 @@ func toUser(u store.User) *model.User {
 	case store.ProviderEmail:
 		provider = model.AuthProviderEmail
 	}
+	given, family := u.NameParts()
 	return &model.User{
-		ID: u.ID.Hex(), DisplayName: optional(u.DisplayName), Email: optional(u.Email), EmailVerified: u.EmailVerified,
-		Provider: provider, CreatedAt: u.CreatedAt,
+		ID: u.ID.Hex(), DisplayName: optional(u.DisplayName), GivenName: optional(given), FamilyName: optional(family),
+		Email: optional(u.Email), EmailVerified: u.EmailVerified, Provider: provider, CreatedAt: u.CreatedAt,
+		PhotoVersion: optional(photo.Version),
 	}
+}
+
+// userView oturumdaki kullanıcının görünümüdür; fotoğraf sürümü userPhotos'tan
+// okunur. Kayıt silinmişse UNAUTHENTICATED (istemci oturumu kapatır).
+func (r *Resolver) userView(ctx context.Context, userID store.ID) (*model.User, error) {
+	u, err := r.Store.GetUser(ctx, userID)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Oturum gerekli.", Extensions: map[string]any{"code": "UNAUTHENTICATED"}}
+	}
+	if err != nil {
+		return nil, internal(ctx, err)
+	}
+	photo, err := r.Store.Photo(ctx, userID, false)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return nil, internal(ctx, err)
+	}
+	return toUser(u, photo), nil
+}
+
+// checkName updateMyName kuralları: boşluklar kırpılır (içteki boşluklar teke
+// iner, kontrol karakterleri atılır), her biri en çok store.MaxNameLen
+// karakter, ikisi birden boş olamaz.
+func checkName(ctx context.Context, given, family string) (string, string, error) {
+	tooLong := fmt.Sprintf("en çok %d karakter olabilir", store.MaxNameLen)
+	if store.NameTooLong(given) {
+		return "", "", invalidInput(ctx, "givenName", tooLong)
+	}
+	if store.NameTooLong(family) {
+		return "", "", invalidInput(ctx, "familyName", tooLong)
+	}
+	given, family = store.CleanName(given), store.CleanName(family)
+	if given == "" && family == "" {
+		return "", "", invalidInput(ctx, "givenName", "ad ve soyadı birden boş olamaz")
+	}
+	return given, family, nil
 }
 
 // requireUser kullanıcının hâlâ var olduğunu denetler (finans okuma ve

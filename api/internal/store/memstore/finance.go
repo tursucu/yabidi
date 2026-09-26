@@ -59,7 +59,7 @@ func (s *Store) FinanceState(_ context.Context, userID store.ID) (store.FinanceS
 			return store.FinanceState{}, err
 		}
 	}
-	st.Profile = p.Resolve(s.users[userID].DisplayName)
+	st.Profile = p.Resolve(s.users[userID].FirstName())
 	return st, nil
 }
 
@@ -131,6 +131,7 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 	}
 	delete(s.devices, userID)
 	delete(s.reminders, userID)
+	delete(s.photos, userID)
 	s.deleteUserCodes(s.users[userID], userID)
 	delete(s.users, userID)
 	return nil
