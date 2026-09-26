@@ -1,0 +1,526 @@
+{
+  "$schema": "./schema.json",
+  "country": "IS",
+  "name": {"en": "Iceland", "local": "Ísland", "tr": "İzlanda"},
+  "asOf": "2026-09-26",
+  "currency": "ISK",
+  "languages": ["is-IS"],
+  "weekStart": "sunday",
+  "timeZone": "Atlantic/Reykjavik",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "is.landsbankinn",
+      "name": "Landsbankinn",
+      "legalName": "Landsbankinn hf.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["LANDSBANKINN", "LANDSBANKI"],
+      "domain": "landsbankinn.is",
+      "note": "State-owned; bought the insurer TM from Kvika (completed February 2025).",
+      "sources": ["https://www.landsbankinn.is/", "https://en.wikipedia.org/wiki/List_of_banks_in_Iceland"]
+    },
+    {
+      "id": "is.arion",
+      "name": "Arion banki",
+      "legalName": "Arion banki hf.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["ARION BANKI", "ARION"],
+      "domain": "arionbanki.is",
+      "note": "Merger talks with Kvika (from July 2025) were called off in April 2026.",
+      "sources": ["https://www.arionbanki.is/", "https://en.wikipedia.org/wiki/List_of_banks_in_Iceland"]
+    },
+    {
+      "id": "is.islandsbanki",
+      "name": "Íslandsbanki",
+      "legalName": "Íslandsbanki hf.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["ISLANDSBANKI"],
+      "domain": "islandsbanki.is",
+      "sources": ["https://www.islandsbanki.is/", "https://en.wikipedia.org/wiki/List_of_banks_in_Iceland"]
+    },
+    {
+      "id": "is.kvika",
+      "name": "Kvika / Auður",
+      "legalName": "Kvika banki hf.",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["KVIKA", "KVIKA BANKI", "AUDUR"],
+      "domain": "audur.is",
+      "note": "Auður is Kvika's online savings brand (also non-indexed mortgages since 2025); Kvika also owns Aur and Netgíró.",
+      "sources": ["https://kvika.is/", "https://www.audur.is/", "https://is.wikipedia.org/wiki/Kvika_banki"]
+    },
+    {
+      "id": "is.indo",
+      "name": "indó",
+      "legalName": "indó sparisjóður hf.",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 5,
+      "aliases": ["INDO"],
+      "domain": "indo.is",
+      "note": "App-only savings bank with current accounts and debit cards.",
+      "sources": ["https://indo.is/"]
+    },
+    {
+      "id": "is.aur",
+      "name": "Aur",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 6,
+      "aliases": ["AUR"],
+      "domain": "aur.is",
+      "group": "Kvika banki",
+      "note": "P2P payment app between Icelandic bank accounts; listed for statement matching.",
+      "sources": ["https://www.aur.is/", "https://is.wikipedia.org/wiki/Kvika_banki"]
+    },
+    {
+      "id": "is.netgiro",
+      "name": "Netgíró",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 7,
+      "aliases": ["NETGIRO"],
+      "domain": "netgiro.is",
+      "group": "Kvika banki",
+      "sources": ["https://www.netgiro.is/", "https://is.wikipedia.org/wiki/Kvika_banki"]
+    },
+    {
+      "id": "is.pei",
+      "name": "Pei",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 8,
+      "aliases": ["PEI"],
+      "domain": "pei.is",
+      "sources": ["https://pei.is/"]
+    },
+    {
+      "id": "is.siminn-pay",
+      "name": "Síminn Pay",
+      "type": "bnpl",
+      "kinds": ["loan", "creditCard"],
+      "rank": 9,
+      "aliases": ["SIMINN PAY"],
+      "domain": "siminnpay.is",
+      "sources": ["https://www.siminnpay.is/"]
+    },
+    {
+      "id": "is.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "loan",
+      "id": "is.verdtryggt-lan",
+      "name": {"en": "CPI-indexed mortgage", "local": "Verðtryggt íbúðalán"},
+      "note": "The principal is indexed to consumer prices, so the balance can rise even while paying; nominal rates are low (Landsbankinn fixed for the loan's life from 4.45% in Sept 2026).",
+      "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+    },
+    {
+      "kind": "loan",
+      "id": "is.overdtryggt-lan",
+      "name": {"en": "Non-indexed mortgage", "local": "Óverðtryggt íbúðalán"},
+      "note": "Ordinary nominal-rate mortgage; rates around 8.35-9.35% fixed for 1-3 years at Landsbankinn in Sept 2026.",
+      "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+    },
+    {
+      "kind": "bank",
+      "id": "is.yfirdrattur",
+      "name": {"en": "Overdraft", "local": "Yfirdráttarheimild"},
+      "note": "Very common revolving overdraft on the current account; 15.75% at Landsbankinn in Sept 2026.",
+      "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+    },
+    {
+      "kind": "investment",
+      "id": "is.sereignarsparnadur",
+      "name": {"en": "Voluntary private pension", "local": "Séreignarsparnaður"},
+      "note": "Voluntary top-up pension savings with an employer contribution, held with a bank or pension fund.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "is.lifeyrissjodur",
+      "name": {"en": "Mandatory pension fund", "local": "Lífeyrissjóður"},
+      "note": "Occupational pension fund chosen by trade or union; contributions are deducted from pay."
+    },
+    {
+      "kind": "creditCard",
+      "id": "is.kreditkort",
+      "name": {"en": "Credit card", "local": "Kreditkort"},
+      "note": "Monthly bill paid in full by default; can be spread (greiðsludreifing) over up to 36 months at an interest rate.",
+      "sources": ["https://www.landsbankinn.is/einstaklingar/greidslukort"]
+    },
+    {
+      "kind": "bank",
+      "id": "is.sparireikningur",
+      "name": {"en": "Savings account", "local": "Sparireikningur"},
+      "note": "Includes CPI-indexed (verðtryggður) savings accounts with lock-in periods.",
+      "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Cards are billed monthly and usually paid in full. Spread balances (greiðsludreifing) and revolving cards (veltikort) cost 15.70% a year at Landsbankinn (rate table from 1 Sept 2026); penalty interest follows the Central Bank's dráttarvextir (15.50%).",
+    "defaultRatePercent": "15.7",
+    "minimumPayment": {
+      "rule": "The whole monthly card bill is due; the holder can choose to spread it over up to 36 months in online banking, with interest.",
+      "defaultPercent": "100",
+      "floor": "0",
+      "floorCurrency": "ISK",
+      "sources": ["https://www.landsbankinn.is/einstaklingar/greidslukort"]
+    },
+    "chargeCardsCommon": true,
+    "installments": "Merchant instalments (raðgreiðslur) on credit cards are common for larger purchases, and bills can be spread (greiðsludreifing). BNPL: Netgíró, Pei and Síminn Pay.",
+    "sources": [
+      "https://www.landsbankinn.is/einstaklingar/greidslukort",
+      "https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "overdraft", "auto", "cardInstallment", "bnpl", "student"],
+    "notes": "Mortgages come in two forms: CPI-indexed (verðtryggð, low nominal rate, principal grows with inflation) and non-indexed (óverðtryggð, high nominal rate). Overdrafts are widely used. Student loans come from Menntasjóður námsmanna.",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "CPI-indexed mortgage", "local": "Verðtryggt íbúðalán"},
+        "note": "Each month the remaining principal is multiplied by the CPI change before the payment is computed; a fixed-instalment loan account cannot show this.",
+        "appFit": "missing",
+        "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+      },
+      {
+        "type": "overdraft",
+        "name": {"en": "Overdraft", "local": "Yfirdráttur"},
+        "note": "Revolving limit on the current account.",
+        "appFit": "partial",
+        "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+      }
+    ],
+    "sources": ["https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"]
+  },
+  "merchants": [
+    {"pattern": "BONUS", "name": "Bónus", "category": "market"},
+    {"pattern": "KRONAN", "name": "Krónan", "category": "market"},
+    {"pattern": "NETTO", "name": "Nettó", "category": "market"},
+    {"pattern": "HAGKAUP", "name": "Hagkaup", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "FJARDARKAUP", "name": "Fjarðarkaup", "category": "market"},
+    {"pattern": "KRAMBUDIN", "name": "Krambúðin", "category": "market"},
+    {"pattern": "KJORBUDIN", "name": "Kjörbúðin", "category": "market"},
+    {"pattern": "COSTCO", "name": "Costco", "category": "market", "altCategories": ["shopping"]},
+    {
+      "pattern": "VINBUDIN",
+      "aliases": ["ATVR"],
+      "name": "Vínbúðin",
+      "category": "market",
+      "note": "State alcohol retail monopoly."
+    },
+    {"pattern": "N1", "name": "N1", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OLIS", "name": "Olís", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ORKAN", "name": "Orkan", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ATLANTSOLIA", "name": "Atlantsolía", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "STRAETO", "name": "Strætó", "category": "transport"},
+    {"pattern": "HOPP", "name": "Hopp", "category": "transport", "note": "E-scooters and taxis."},
+    {"pattern": "HREYFILL", "name": "Hreyfill", "category": "transport"},
+    {"pattern": "PARKA", "name": "Parka", "category": "transport"},
+    {"pattern": "BILASTAEDASJODUR", "name": "Bílastæðasjóður Reykjavíkur", "category": "transport"},
+    {"pattern": "ISAVIA", "name": "Isavia (airport parking)", "category": "transport"},
+    {"pattern": "ICELANDAIR", "name": "Icelandair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "DOMINOS", "name": "Domino's", "category": "food"},
+    {"pattern": "SUBWAY", "name": "Subway", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "SERRANO", "name": "Serrano", "category": "food"},
+    {"pattern": "TE OG KAFFI", "name": "Te & Kaffi", "category": "food"},
+    {"pattern": "KAFFITAR", "name": "Kaffitár", "category": "food"},
+    {
+      "pattern": "BAEJARINS BESTU",
+      "aliases": ["BAEJARINS BEZTU"],
+      "name": "Bæjarins beztu",
+      "category": "food"
+    },
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "AHA", "name": "Aha", "category": "food", "note": "Food and grocery delivery."},
+    {"pattern": "SIMINN", "name": "Síminn", "category": "bills"},
+    {"pattern": "VODAFONE", "aliases": ["SYN HF"], "name": "Vodafone (Sýn)", "category": "bills"},
+    {"pattern": "NOVA", "name": "Nova", "category": "bills"},
+    {"pattern": "HRINGDU", "name": "Hringdu", "category": "bills"},
+    {"pattern": "ORKA NATTURUNNAR", "name": "Orka náttúrunnar", "category": "bills"},
+    {"pattern": "VEITUR", "name": "Veitur", "category": "bills"},
+    {"pattern": "HS ORKA", "name": "HS Orka", "category": "bills"},
+    {"pattern": "HS VEITUR", "name": "HS Veitur", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "STOD 2", "name": "Stöð 2", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "STORYTEL", "name": "Storytel", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {
+      "pattern": "HAPPDRAETTI HASKOLANS",
+      "name": "Happdrætti Háskóla Íslands",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {
+      "pattern": "ISLENSK GETSPA",
+      "name": "Íslensk getspá (Lottó)",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {
+      "pattern": "HAPPDRAETTI DAS",
+      "name": "Happdrætti DAS",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "ELKO", "name": "Elko", "category": "shopping"},
+    {"pattern": "ORMSSON", "name": "Ormsson", "category": "shopping"},
+    {"pattern": "HEIMKAUP", "name": "Heimkaup", "category": "shopping"},
+    {"pattern": "66 NORDUR", "name": "66°North", "category": "shopping"},
+    {"pattern": "H M", "aliases": ["HENNES MAURITZ"], "name": "H&M", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "ALIEXPRESS", "name": "AliExpress", "category": "shopping"},
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {"pattern": "HUSASMIDJAN", "name": "Húsasmiðjan", "category": "home"},
+    {"pattern": "BYKO", "name": "Byko", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "RUMFATALAGERINN", "aliases": ["JYSK"], "name": "Rúmfatalagerinn / JYSK", "category": "home"},
+    {
+      "pattern": "PENNINN EYMUNDSSON",
+      "name": "Penninn Eymundsson",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "LYFJA", "name": "Lyfja", "category": "health"},
+    {"pattern": "LYF OG HEILSA", "name": "Lyf og heilsa", "category": "health"},
+    {"pattern": "APOTEKARINN", "name": "Apótekarinn", "category": "health"},
+    {"pattern": "WORLD CLASS", "name": "World Class", "category": "health"},
+    {"pattern": "SJOVA", "name": "Sjóvá", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "VIS", "name": "VÍS", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "TM TRYGGINGAR", "name": "TM", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "VORDUR", "name": "Vörður", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "RAUDI KROSSINN",
+      "name": "Rauði krossinn",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "SKATTURINN",
+      "name": "Skatturinn",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually tax refunds."
+    },
+    {
+      "pattern": "TRYGGINGASTOFNUN",
+      "name": "Tryggingastofnun",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Pensions and disability benefits."
+    },
+    {
+      "pattern": "VINNUMALASTOFNUN",
+      "name": "Vinnumálastofnun",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Unemployment benefits."
+    },
+    {
+      "pattern": "FAEDINGARORLOFSSJODUR",
+      "name": "Fæðingarorlofssjóður",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Parental leave payments."
+    },
+    {"pattern": "AUR", "name": "Aur", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "NETGIRO", "name": "Netgíró", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PEI", "name": "Pei", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "SIMINN PAY", "name": "Síminn Pay", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "HRADBANKI",
+      "name": "Cash withdrawal (hraðbanki)",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity and hot water (Orka náttúrunnar, Veitur, HS Orka, HS Veitur)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Geothermal hot water for heating is billed like a utility."
+    },
+    {"name": "Síminn", "kind": "telecom", "category": "bills", "pattern": "SIMINN", "frequency": "monthly"},
+    {
+      "name": "Vodafone (Sýn)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VODAFONE",
+      "frequency": "monthly"
+    },
+    {"name": "Nova", "kind": "telecom", "category": "bills", "pattern": "NOVA", "frequency": "monthly"},
+    {"name": "Hringdu", "kind": "telecom", "category": "bills", "pattern": "HRINGDU", "frequency": "monthly"},
+    {
+      "name": "Stöð 2 subscription",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "STOD 2",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Storytel",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "STORYTEL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Property tax and municipal fees (fasteignagjöld)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "monthly",
+      "note": "Municipal property charges usually spread over several monthly instalments."
+    },
+    {
+      "name": "Vehicle tax (bifreiðagjald)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "semiannual"
+    },
+    {"name": "Rent (húsaleiga)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Housing association fee (húsfélagsgjöld)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Home and car insurance (Sjóvá, VÍS, TM, Vörður)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Kindergarten fee (leikskólagjöld)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gym (World Class)",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "WORLD CLASS",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Strætó bus pass",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "STRAETO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mortgage payment (afborgun íbúðaláns)",
+      "kind": "other",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "For CPI-indexed loans the payment changes with inflation every month."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number (Neyðarlínan)",
+        "contact": "112",
+        "channels": ["phone", "chat"],
+        "url": "https://www.112.is/",
+        "verified": "2026-09-26",
+        "source": "https://www.112.is/",
+        "note": "Web chat 'Netspjall 112' on 112.is."
+      },
+      {
+        "name": "Red Cross helpline (Hjálparsími Rauða krossins)",
+        "contact": "1717",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.raudikrossinn.is/",
+        "verified": "2026-09-26",
+        "source": "https://www.raudikrossinn.is/verkefni/innanlandsverkefni/heilbrigdi-og-velferd/hjalparsiminn-1717-og-netspjallid/",
+        "note": "From abroad +354 580 1710."
+      },
+      {
+        "name": "Píeta samtökin (suicide prevention)",
+        "contact": "1799",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://pieta.is/",
+        "verified": "2026-09-26",
+        "source": "https://pieta.is/"
+      }
+    ],
+    "debt": [
+      {
+        "name": "Umboðsmaður skuldara (Debtors' Ombudsman)",
+        "contact": "512 6600",
+        "channels": ["phone"],
+        "hours": "Weekdays 10-15",
+        "url": "https://island.is/s/umbodsmadur-skuldara",
+        "verified": "2026-09-26",
+        "source": "https://island.is/s/umbodsmadur-skuldara",
+        "note": "State office for financial counselling, payment adjustment and bankruptcy help."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "SÁÁ (gambling and addiction treatment)",
+        "contact": "530 7600",
+        "channels": ["phone"],
+        "url": "https://saa.is/",
+        "verified": "2026-09-26",
+        "source": "https://saa.is/",
+        "note": "Counselling and support groups for gambling problems and their families."
+      }
+    ]
+  },
+  "notes": "ISK has no minor unit in ISO 4217 (exponent 0): amounts should be shown without decimals. Rank blends size and consumer reach: the three large banks (Landsbankinn, Arion, Íslandsbanki) dominate; Kvika/Auður, indó and the payment apps follow. CPI-indexed mortgages and savings are a distinct Icelandic product; the app's loan model cannot yet represent a principal that grows with inflation. Credit cards behave like charge cards with an optional spread; merchant raðgreiðslur resemble Turkish card instalments. The RÚV broadcasting fee (útvarpsgjald) is collected with income tax, not billed separately. McDonald's does not operate in Iceland. CLDR weekData lists Iceland (IS) with Sunday as the first day of the week (https://github.com/unicode-org/cldr/blob/main/common/supplemental/supplementalData.xml). Merchant and recurring sources: chain and operator websites; Landsbankinn rate table (1 Sept 2026); Icelandic Wikipedia on Kvika banki."
+}
