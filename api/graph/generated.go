@@ -90,13 +90,18 @@ type ComplexityRoot struct {
 	}
 
 	FinanceProfile struct {
-		AiMessagesUsed    func(childComplexity int) int
-		AmountsHidden     func(childComplexity int) int
-		DebtMonthlyBudget func(childComplexity int) int
-		DebtStrategy      func(childComplexity int) int
-		NetWorthSnapshots func(childComplexity int) int
-		Onboarded         func(childComplexity int) int
-		UserName          func(childComplexity int) int
+		AiMessagesUsed      func(childComplexity int) int
+		AmountsHidden       func(childComplexity int) int
+		DebtMonthlyBudget   func(childComplexity int) int
+		DebtStrategy        func(childComplexity int) int
+		NetWorthSnapshots   func(childComplexity int) int
+		NotifyBudget        func(childComplexity int) int
+		NotifyPayments      func(childComplexity int) int
+		NotifyWeekly        func(childComplexity int) int
+		Onboarded           func(childComplexity int) int
+		PaymentReminderDays func(childComplexity int) int
+		TimeZone            func(childComplexity int) int
+		UserName            func(childComplexity int) int
 	}
 
 	FinanceState struct {
@@ -151,7 +156,9 @@ type ComplexityRoot struct {
 		DeleteChatHistory func(childComplexity int) int
 		DeleteMemoryItem  func(childComplexity int, id string) int
 		DeleteMyAccount   func(childComplexity int) int
+		RegisterDevice    func(childComplexity int, input model.DeviceInput) int
 		SyncFinance       func(childComplexity int, changes model.FinanceChanges) int
+		UnregisterDevice  func(childComplexity int, token string) int
 	}
 
 	NetWorthSnapshot struct {
@@ -229,11 +236,14 @@ type ComplexityRoot struct {
 	}
 
 	User struct {
-		CreatedAt   func(childComplexity int) int
-		DisplayName func(childComplexity int) int
-		Email       func(childComplexity int) int
-		ID          func(childComplexity int) int
-		Provider    func(childComplexity int) int
+		CreatedAt     func(childComplexity int) int
+		DisplayName   func(childComplexity int) int
+		Email         func(childComplexity int) int
+		EmailVerified func(childComplexity int) int
+		ID            func(childComplexity int) int
+		Phone         func(childComplexity int) int
+		PhoneVerified func(childComplexity int) int
+		Provider      func(childComplexity int) int
 	}
 }
 
@@ -245,6 +255,8 @@ type MutationResolver interface {
 	DeleteMemoryItem(ctx context.Context, id string) (bool, error)
 	DeleteAllMemory(ctx context.Context) (int, error)
 	DeleteChatHistory(ctx context.Context) (int, error)
+	RegisterDevice(ctx context.Context, input model.DeviceInput) (bool, error)
+	UnregisterDevice(ctx context.Context, token string) (bool, error)
 	SyncFinance(ctx context.Context, changes model.FinanceChanges) (*model.SyncResult, error)
 	DeleteMyAccount(ctx context.Context) (bool, error)
 }
@@ -519,12 +531,42 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceProfile.NetWorthSnapshots(childComplexity), true
+	case "FinanceProfile.notifyBudget":
+		if e.ComplexityRoot.FinanceProfile.NotifyBudget == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyBudget(childComplexity), true
+	case "FinanceProfile.notifyPayments":
+		if e.ComplexityRoot.FinanceProfile.NotifyPayments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyPayments(childComplexity), true
+	case "FinanceProfile.notifyWeekly":
+		if e.ComplexityRoot.FinanceProfile.NotifyWeekly == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyWeekly(childComplexity), true
 	case "FinanceProfile.onboarded":
 		if e.ComplexityRoot.FinanceProfile.Onboarded == nil {
 			break
 		}
 
 		return e.ComplexityRoot.FinanceProfile.Onboarded(childComplexity), true
+	case "FinanceProfile.paymentReminderDays":
+		if e.ComplexityRoot.FinanceProfile.PaymentReminderDays == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.PaymentReminderDays(childComplexity), true
+	case "FinanceProfile.timeZone":
+		if e.ComplexityRoot.FinanceProfile.TimeZone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.TimeZone(childComplexity), true
 	case "FinanceProfile.userName":
 		if e.ComplexityRoot.FinanceProfile.UserName == nil {
 			break
@@ -741,6 +783,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteMyAccount(childComplexity), true
+	case "Mutation.registerDevice":
+		if e.ComplexityRoot.Mutation.RegisterDevice == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_registerDevice_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RegisterDevice(childComplexity, args["input"].(model.DeviceInput)), true
 	case "Mutation.syncFinance":
 		if e.ComplexityRoot.Mutation.SyncFinance == nil {
 			break
@@ -752,6 +805,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SyncFinance(childComplexity, args["changes"].(model.FinanceChanges)), true
+	case "Mutation.unregisterDevice":
+		if e.ComplexityRoot.Mutation.UnregisterDevice == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_unregisterDevice_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UnregisterDevice(childComplexity, args["token"].(string)), true
 
 	case "NetWorthSnapshot.month":
 		if e.ComplexityRoot.NetWorthSnapshot.Month == nil {
@@ -1090,12 +1154,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.User.Email(childComplexity), true
+	case "User.emailVerified":
+		if e.ComplexityRoot.User.EmailVerified == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.EmailVerified(childComplexity), true
 	case "User.id":
 		if e.ComplexityRoot.User.ID == nil {
 			break
 		}
 
 		return e.ComplexityRoot.User.ID(childComplexity), true
+	case "User.phone":
+		if e.ComplexityRoot.User.Phone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Phone(childComplexity), true
+	case "User.phoneVerified":
+		if e.ComplexityRoot.User.PhoneVerified == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.PhoneVerified(childComplexity), true
 	case "User.provider":
 		if e.ComplexityRoot.User.Provider == nil {
 			break
@@ -1113,6 +1195,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
 		ec.unmarshalInputAccountInput,
 		ec.unmarshalInputBudgetInput,
+		ec.unmarshalInputDeviceInput,
 		ec.unmarshalInputFinanceChanges,
 		ec.unmarshalInputFinanceProfileInput,
 		ec.unmarshalInputGoalInput,
@@ -1194,7 +1277,7 @@ func newExecutionContext(
 	}
 }
 
-//go:embed "schema/finance.graphqls" "schema/schema.graphqls"
+//go:embed "schema/devices.graphqls" "schema/finance.graphqls" "schema/schema.graphqls"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -1206,6 +1289,7 @@ func sourceData(filename string) string {
 }
 
 var sources = []*ast.Source{
+	{Name: "schema/devices.graphqls", Input: sourceData("schema/devices.graphqls"), BuiltIn: false},
 	{Name: "schema/finance.graphqls", Input: sourceData("schema/finance.graphqls"), BuiltIn: false},
 	{Name: "schema/schema.graphqls", Input: sourceData("schema/schema.graphqls"), BuiltIn: false},
 }
@@ -1331,6 +1415,16 @@ func (ec *executionContext) childFields_FinanceProfile(ctx context.Context, fiel
 		return ec.fieldContext_FinanceProfile_amountsHidden(ctx, field)
 	case "netWorthSnapshots":
 		return ec.fieldContext_FinanceProfile_netWorthSnapshots(ctx, field)
+	case "notifyPayments":
+		return ec.fieldContext_FinanceProfile_notifyPayments(ctx, field)
+	case "paymentReminderDays":
+		return ec.fieldContext_FinanceProfile_paymentReminderDays(ctx, field)
+	case "notifyBudget":
+		return ec.fieldContext_FinanceProfile_notifyBudget(ctx, field)
+	case "notifyWeekly":
+		return ec.fieldContext_FinanceProfile_notifyWeekly(ctx, field)
+	case "timeZone":
+		return ec.fieldContext_FinanceProfile_timeZone(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type FinanceProfile", field.Name)
 }
@@ -1569,6 +1663,12 @@ func (ec *executionContext) childFields_User(ctx context.Context, field graphql.
 		return ec.fieldContext_User_displayName(ctx, field)
 	case "email":
 		return ec.fieldContext_User_email(ctx, field)
+	case "emailVerified":
+		return ec.fieldContext_User_emailVerified(ctx, field)
+	case "phone":
+		return ec.fieldContext_User_phone(ctx, field)
+	case "phoneVerified":
+		return ec.fieldContext_User_phoneVerified(ctx, field)
 	case "provider":
 		return ec.fieldContext_User_provider(ctx, field)
 	case "createdAt":
@@ -1707,6 +1807,20 @@ func (ec *executionContext) field_Mutation_deleteMemoryItem_args(ctx context.Con
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_registerDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.DeviceInput, error) {
+			return ec.unmarshalNDeviceInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDeviceInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_syncFinance_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -1718,6 +1832,20 @@ func (ec *executionContext) field_Mutation_syncFinance_args(ctx context.Context,
 		return nil, err
 	}
 	args["changes"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_unregisterDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "token",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["token"] = arg0
 	return args, nil
 }
 
@@ -2849,6 +2977,121 @@ func (ec *executionContext) fieldContext_FinanceProfile_netWorthSnapshots(_ cont
 	return fc, nil
 }
 
+func (ec *executionContext) _FinanceProfile_notifyPayments(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyPayments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyPayments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyPayments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_paymentReminderDays(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_paymentReminderDays(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaymentReminderDays, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_paymentReminderDays(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_notifyBudget(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyBudget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyBudget, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyBudget(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_notifyWeekly(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyWeekly(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyWeekly, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyWeekly(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_timeZone(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_timeZone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TimeZone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_timeZone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
 func (ec *executionContext) _FinanceState_profile(ctx context.Context, field graphql.CollectedField, obj *model.FinanceState) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3703,6 +3946,94 @@ func (ec *executionContext) _Mutation_deleteChatHistory(ctx context.Context, fie
 }
 func (ec *executionContext) fieldContext_Mutation_deleteChatHistory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _Mutation_registerDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_registerDevice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RegisterDevice(ctx, fc.Args["input"].(model.DeviceInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_registerDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_registerDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_unregisterDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_unregisterDevice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UnregisterDevice(ctx, fc.Args["token"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_unregisterDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_unregisterDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Mutation_syncFinance(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -5136,6 +5467,75 @@ func (ec *executionContext) fieldContext_User_email(_ context.Context, field gra
 	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
+func (ec *executionContext) _User_emailVerified(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_emailVerified(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EmailVerified, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_emailVerified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _User_phone(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_phone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Phone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_User_phone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _User_phoneVerified(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_phoneVerified(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PhoneVerified, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_phoneVerified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
 func (ec *executionContext) _User_provider(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -6469,6 +6869,57 @@ func (ec *executionContext) unmarshalInputBudgetInput(ctx context.Context, obj a
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputDeviceInput(ctx context.Context, obj any) (model.DeviceInput, error) {
+	var it model.DeviceInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"token", "platform", "environment", "locale"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "token":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("token"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Token = data
+		case "platform":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("platform"))
+			data, err := ec.unmarshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Platform = data
+		case "environment":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("environment"))
+			data, err := ec.unmarshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Environment = data
+		case "locale":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("locale"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Locale = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputFinanceChanges(ctx context.Context, obj any) (model.FinanceChanges, error) {
 	var it model.FinanceChanges
 	if obj == nil {
@@ -6594,7 +7045,7 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots"}
+	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -6650,6 +7101,41 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 				return it, err
 			}
 			it.NetWorthSnapshots = data
+		case "notifyPayments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyPayments"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyPayments = data
+		case "paymentReminderDays":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("paymentReminderDays"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PaymentReminderDays = data
+		case "notifyBudget":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyBudget"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyBudget = data
+		case "notifyWeekly":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyWeekly"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyWeekly = data
+		case "timeZone":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("timeZone"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TimeZone = data
 		}
 	}
 	return it, nil
@@ -7480,6 +7966,31 @@ func (ec *executionContext) _FinanceProfile(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "notifyPayments":
+			out.Values[i] = ec._FinanceProfile_notifyPayments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paymentReminderDays":
+			out.Values[i] = ec._FinanceProfile_paymentReminderDays(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notifyBudget":
+			out.Values[i] = ec._FinanceProfile_notifyBudget(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notifyWeekly":
+			out.Values[i] = ec._FinanceProfile_notifyWeekly(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "timeZone":
+			out.Values[i] = ec._FinanceProfile_timeZone(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -7881,6 +8392,20 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "deleteChatHistory":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_deleteChatHistory(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "registerDevice":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_registerDevice(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unregisterDevice":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_unregisterDevice(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -8568,6 +9093,21 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "emailVerified":
+			out.Values[i] = ec._User_emailVerified(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "phone":
+			out.Values[i] = ec._User_phone(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "phoneVerified":
+			out.Values[i] = ec._User_phoneVerified(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "provider":
 			out.Values[i] = ec._User_provider(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -9151,6 +9691,21 @@ func (ec *executionContext) marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋap
 	return v
 }
 
+func (ec *executionContext) unmarshalNDeviceInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDeviceInput(ctx context.Context, v any) (model.DeviceInput, error) {
+	res, err := ec.unmarshalInputDeviceInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx context.Context, v any) (model.DevicePlatform, error) {
+	var res model.DevicePlatform
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx context.Context, sel ast.SelectionSet, v model.DevicePlatform) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNFinanceChanges2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceChanges(ctx context.Context, v any) (model.FinanceChanges, error) {
 	res, err := ec.unmarshalInputFinanceChanges(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -9388,6 +9943,16 @@ func (ec *executionContext) unmarshalNPayoffStrategy2githubᚗcomᚋtursucuᚋya
 }
 
 func (ec *executionContext) marshalNPayoffStrategy2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx context.Context, sel ast.SelectionSet, v model.PayoffStrategy) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx context.Context, v any) (model.PushEnvironment, error) {
+	var res model.PushEnvironment
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx context.Context, sel ast.SelectionSet, v model.PushEnvironment) graphql.Marshaler {
 	return v
 }
 

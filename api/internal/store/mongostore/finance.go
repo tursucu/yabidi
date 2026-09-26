@@ -43,9 +43,8 @@ func (s *Store) FinanceState(ctx context.Context, userID store.ID) (store.Financ
 	if st.Notifications, err = findAll[store.Notification](ctx, s.notifications, userID); err != nil {
 		return store.FinanceState{}, err
 	}
-	var p store.FinanceProfilePatch
-	err = s.profiles.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&p)
-	if err != nil && !errors.Is(err, mongo.ErrNoDocuments) {
+	p, err := s.profilePatch(ctx, userID)
+	if err != nil {
 		return store.FinanceState{}, err
 	}
 	displayName := ""
@@ -58,6 +57,16 @@ func (s *Store) FinanceState(ctx context.Context, userID store.ID) (store.Financ
 	}
 	st.Profile = p.Resolve(displayName)
 	return st, nil
+}
+
+// profilePatch saklanan profil belgesidir; yoksa boş (her alan varsayılan).
+func (s *Store) profilePatch(ctx context.Context, userID store.ID) (store.FinanceProfilePatch, error) {
+	var p store.FinanceProfilePatch
+	err := s.profiles.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&p)
+	if err != nil && !errors.Is(err, mongo.ErrNoDocuments) {
+		return store.FinanceProfilePatch{}, err
+	}
+	return p, nil
 }
 
 // findAll kullanıcının kayıtlarını eklenme sırasıyla (_id) döndürür. Upsert
@@ -165,10 +174,21 @@ func (s *Store) patchProfile(ctx context.Context, userID store.ID, p store.Finan
 
 func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	byUser := bson.D{{Key: "userId", Value: userID}}
-	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions)
+	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions,
+		s.devices, s.sentReminders, s.codes)
 	for _, coll := range colls {
 		if _, err := coll.DeleteMany(ctx, byUser); err != nil {
 			return fmt.Errorf("%s: %w", coll.Name(), err)
+		}
+	}
+	// E-posta kullanıcısının adresine giden, henüz kullanılmamış giriş kodu.
+	u, err := s.GetUser(ctx, userID)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return fmt.Errorf("%s: %w", colUsers, err)
+	}
+	if err == nil && u.Provider == store.ProviderEmail {
+		if _, err := s.codes.DeleteMany(ctx, bson.D{{Key: "purpose", Value: store.CodeEmail}, {Key: "target", Value: u.ProviderSub}}); err != nil {
+			return fmt.Errorf("%s: %w", colCodes, err)
 		}
 	}
 	byID := bson.D{{Key: "_id", Value: userID}}
@@ -250,6 +270,12 @@ func financeValidators() map[string]bson.M {
 				"debtMonthlyBudget": dec,
 				"aiMessagesUsed":    bson.M{"bsonType": bson.A{"int", "long"}, "minimum": 0},
 				"amountsHidden":     boolean,
+				"notifyPayments":    boolean,
+				"paymentReminderDays": bson.M{"bsonType": bson.A{"int", "long"}, "minimum": 0,
+					"maximum": store.MaxPaymentReminderDays},
+				"notifyBudget": boolean,
+				"notifyWeekly": boolean,
+				"timeZone":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 64},
 				"netWorthSnapshots": bson.M{
 					"bsonType": "array",
 					"maxItems": 120,

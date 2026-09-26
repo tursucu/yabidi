@@ -129,20 +129,38 @@ type NetWorthSnapshot struct {
 }
 
 // FinanceProfile kullanıcının uygulama ayarları ve sayaçları (varsayılanlar dolu).
+//
+// Bildirim tercihleri (docs/decisions/auth-and-notifications.md §3):
+// NotifyPayments kart, kredi ve tekrarlayan ödeme hatırlatmaları;
+// PaymentReminderDays kaç gün önce (0–7); NotifyBudget bütçe %80 ve aşım;
+// NotifyWeekly haftalık özet; TimeZone IANA saat dilimi (hatırlatmalar bu
+// saatle hesaplanır, uygulama her açılışta yazar).
 type FinanceProfile struct {
-	UserName          string
-	Onboarded         bool
-	DebtStrategy      string
-	DebtMonthlyBudget decimal.Decimal
-	AIMessagesUsed    int
-	AmountsHidden     bool
-	NetWorthSnapshots []NetWorthSnapshot
+	UserName            string
+	Onboarded           bool
+	DebtStrategy        string
+	DebtMonthlyBudget   decimal.Decimal
+	AIMessagesUsed      int
+	AmountsHidden       bool
+	NetWorthSnapshots   []NetWorthSnapshot
+	NotifyPayments      bool
+	PaymentReminderDays int
+	NotifyBudget        bool
+	NotifyWeekly        bool
+	TimeZone            string
 }
 
 // Profil varsayılanları.
 const (
-	DefaultDebtStrategy      = "avalanche"
-	DefaultDebtMonthlyBudget = decimal.Decimal("0")
+	DefaultDebtStrategy        = "avalanche"
+	DefaultDebtMonthlyBudget   = decimal.Decimal("0")
+	DefaultNotifyPayments      = true
+	DefaultPaymentReminderDays = 3
+	DefaultNotifyBudget        = true
+	DefaultNotifyWeekly        = false
+	DefaultTimeZone            = "Europe/Istanbul"
+	// MaxPaymentReminderDays paymentReminderDays üst sınırı (alt sınır 0: yalnızca son gün).
+	MaxPaymentReminderDays = 7
 )
 
 // FinanceProfilePatch profilin yazılacak alanlarıdır; nil alana dokunulmaz.
@@ -150,19 +168,26 @@ const (
 // listeyi boşaltır). Saklanan profil belgesi de bu biçimdedir: hiç yazılmamış
 // alan belgede yoktur ve okurken varsayılanı kullanılır.
 type FinanceProfilePatch struct {
-	UserName          *string             `bson:"userName,omitempty"`
-	Onboarded         *bool               `bson:"onboarded,omitempty"`
-	DebtStrategy      *string             `bson:"debtStrategy,omitempty"`
-	DebtMonthlyBudget *decimal.Decimal    `bson:"debtMonthlyBudget,omitempty"`
-	AIMessagesUsed    *int                `bson:"aiMessagesUsed,omitempty"`
-	AmountsHidden     *bool               `bson:"amountsHidden,omitempty"`
-	NetWorthSnapshots *[]NetWorthSnapshot `bson:"netWorthSnapshots,omitempty"`
+	UserName            *string             `bson:"userName,omitempty"`
+	Onboarded           *bool               `bson:"onboarded,omitempty"`
+	DebtStrategy        *string             `bson:"debtStrategy,omitempty"`
+	DebtMonthlyBudget   *decimal.Decimal    `bson:"debtMonthlyBudget,omitempty"`
+	AIMessagesUsed      *int                `bson:"aiMessagesUsed,omitempty"`
+	AmountsHidden       *bool               `bson:"amountsHidden,omitempty"`
+	NetWorthSnapshots   *[]NetWorthSnapshot `bson:"netWorthSnapshots,omitempty"`
+	NotifyPayments      *bool               `bson:"notifyPayments,omitempty"`
+	PaymentReminderDays *int                `bson:"paymentReminderDays,omitempty"`
+	NotifyBudget        *bool               `bson:"notifyBudget,omitempty"`
+	NotifyWeekly        *bool               `bson:"notifyWeekly,omitempty"`
+	TimeZone            *string             `bson:"timeZone,omitempty"`
 }
 
 // Empty hiçbir alan dolu değilse true.
 func (p FinanceProfilePatch) Empty() bool {
 	return p.UserName == nil && p.Onboarded == nil && p.DebtStrategy == nil && p.DebtMonthlyBudget == nil &&
-		p.AIMessagesUsed == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil
+		p.AIMessagesUsed == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil &&
+		p.NotifyPayments == nil && p.PaymentReminderDays == nil && p.NotifyBudget == nil &&
+		p.NotifyWeekly == nil && p.TimeZone == nil
 }
 
 // Apply patch'in dolu alanlarını p'ye yazar.
@@ -188,15 +213,35 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 	if patch.NetWorthSnapshots != nil {
 		p.NetWorthSnapshots = patch.NetWorthSnapshots
 	}
+	if patch.NotifyPayments != nil {
+		p.NotifyPayments = patch.NotifyPayments
+	}
+	if patch.PaymentReminderDays != nil {
+		p.PaymentReminderDays = patch.PaymentReminderDays
+	}
+	if patch.NotifyBudget != nil {
+		p.NotifyBudget = patch.NotifyBudget
+	}
+	if patch.NotifyWeekly != nil {
+		p.NotifyWeekly = patch.NotifyWeekly
+	}
+	if patch.TimeZone != nil {
+		p.TimeZone = patch.TimeZone
+	}
 }
 
 // Resolve eksik alanları varsayılanla doldurur. Ad yazılmamışsa girişte gelen
 // adın (displayName) ilk kelimesi kullanılır, o da yoksa boş kalır.
 func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
 	out := FinanceProfile{
-		DebtStrategy:      DefaultDebtStrategy,
-		DebtMonthlyBudget: DefaultDebtMonthlyBudget,
-		NetWorthSnapshots: []NetWorthSnapshot{},
+		DebtStrategy:        DefaultDebtStrategy,
+		DebtMonthlyBudget:   DefaultDebtMonthlyBudget,
+		NetWorthSnapshots:   []NetWorthSnapshot{},
+		NotifyPayments:      DefaultNotifyPayments,
+		PaymentReminderDays: DefaultPaymentReminderDays,
+		NotifyBudget:        DefaultNotifyBudget,
+		NotifyWeekly:        DefaultNotifyWeekly,
+		TimeZone:            DefaultTimeZone,
 	}
 	if p.UserName != nil {
 		out.UserName = *p.UserName
@@ -220,6 +265,21 @@ func (p FinanceProfilePatch) Resolve(displayName string) FinanceProfile {
 	}
 	if p.NetWorthSnapshots != nil {
 		out.NetWorthSnapshots = append(out.NetWorthSnapshots, *p.NetWorthSnapshots...)
+	}
+	if p.NotifyPayments != nil {
+		out.NotifyPayments = *p.NotifyPayments
+	}
+	if p.PaymentReminderDays != nil {
+		out.PaymentReminderDays = *p.PaymentReminderDays
+	}
+	if p.NotifyBudget != nil {
+		out.NotifyBudget = *p.NotifyBudget
+	}
+	if p.NotifyWeekly != nil {
+		out.NotifyWeekly = *p.NotifyWeekly
+	}
+	if p.TimeZone != nil {
+		out.TimeZone = *p.TimeZone
 	}
 	return out
 }
@@ -351,7 +411,9 @@ type Finance interface {
 	// deleted gerçekten silinen kayıt sayısıdır.
 	ApplyFinanceChanges(ctx context.Context, userID ID, changes FinanceChanges, now time.Time) (upserted, deleted int, err error)
 	// DeleteUserData kullanıcının finans verisini, profilini, sohbetlerini ve
-	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını ve en son
-	// kullanıcı kaydını siler. Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
+	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını, cihazlarını,
+	// doğrulama kodlarını (telefon kodları ve e-posta kullanıcısının adresine
+	// giden giriş kodu), gönderilmiş hatırlatma kayıtlarını ve en son kullanıcı
+	// kaydını siler. Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
 	DeleteUserData(ctx context.Context, userID ID) error
 }

@@ -102,6 +102,15 @@ type ConversationEdge struct {
 	Node   *Conversation `json:"node"`
 }
 
+type DeviceInput struct {
+	// iOS'ta APNs cihaz token'ının hex yazımı; Android'de FCM token'ı.
+	Token       string          `json:"token"`
+	Platform    DevicePlatform  `json:"platform"`
+	Environment PushEnvironment `json:"environment"`
+	// Cihaz dili, BCP 47 (ör. tr-TR).
+	Locale string `json:"locale"`
+}
+
 // Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar.
 type FinanceChanges struct {
 	Profile             *FinanceProfileInput    `json:"profile,omitempty"`
@@ -131,6 +140,16 @@ type FinanceProfile struct {
 	AiMessagesUsed    int                `json:"aiMessagesUsed"`
 	AmountsHidden     bool               `json:"amountsHidden"`
 	NetWorthSnapshots []NetWorthSnapshot `json:"netWorthSnapshots"`
+	// Kart son ödeme, kredi taksiti ve tekrarlayan ödeme hatırlatmaları. Varsayılan true.
+	NotifyPayments bool `json:"notifyPayments"`
+	// Ödemeden kaç gün önce hatırlatılsın (0–7; 0 yalnızca son gün). Varsayılan 3.
+	PaymentReminderDays int `json:"paymentReminderDays"`
+	// Bütçenin %80'i ve aşımı. Varsayılan true.
+	NotifyBudget bool `json:"notifyBudget"`
+	// Haftalık özet (Pazar 19:00). Varsayılan false.
+	NotifyWeekly bool `json:"notifyWeekly"`
+	// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan "Europe/Istanbul".
+	TimeZone string `json:"timeZone"`
 }
 
 // Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer.
@@ -142,6 +161,13 @@ type FinanceProfileInput struct {
 	AiMessagesUsed    *int                    `json:"aiMessagesUsed,omitempty"`
 	AmountsHidden     *bool                   `json:"amountsHidden,omitempty"`
 	NetWorthSnapshots []NetWorthSnapshotInput `json:"netWorthSnapshots,omitempty"`
+	NotifyPayments    *bool                   `json:"notifyPayments,omitempty"`
+	// 0–7
+	PaymentReminderDays *int  `json:"paymentReminderDays,omitempty"`
+	NotifyBudget        *bool `json:"notifyBudget,omitempty"`
+	NotifyWeekly        *bool `json:"notifyWeekly,omitempty"`
+	// IANA adı (ör. "Europe/Istanbul"); tanınmayan ad INVALID_INPUT.
+	TimeZone *string `json:"timeZone,omitempty"`
 }
 
 // Kullanıcının tüm finans verisi.
@@ -339,11 +365,18 @@ type TransactionInput struct {
 }
 
 type User struct {
-	ID          string       `json:"id"`
-	DisplayName *string      `json:"displayName,omitempty"`
-	Email       *string      `json:"email,omitempty"`
-	Provider    AuthProvider `json:"provider"`
-	CreatedAt   time.Time    `json:"createdAt"`
+	ID          string  `json:"id"`
+	DisplayName *string `json:"displayName,omitempty"`
+	Email       *string `json:"email,omitempty"`
+	// E-posta doğrulandı mı: e-postayla girişte true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false.
+	EmailVerified bool `json:"emailVerified"`
+	// SMS koduyla doğrulanmış numara (E.164); doğrulanmadıysa null.
+	Phone *string `json:"phone,omitempty"`
+	// Telefon doğrulandı mı. Doğrulanmamış kullanıcıda finance, syncFinance ve /v1/chat
+	// PHONE_VERIFICATION_REQUIRED döner. Dev token kullanıcısı doğrulanmış sayılır.
+	PhoneVerified bool         `json:"phoneVerified"`
+	Provider      AuthProvider `json:"provider"`
+	CreatedAt     time.Time    `json:"createdAt"`
 }
 
 type AccountKind string
@@ -415,18 +448,21 @@ type AuthProvider string
 const (
 	AuthProviderApple  AuthProvider = "APPLE"
 	AuthProviderGoogle AuthProvider = "GOOGLE"
-	AuthProviderDev    AuthProvider = "DEV"
+	// E-postayla kodlu giriş.
+	AuthProviderEmail AuthProvider = "EMAIL"
+	AuthProviderDev   AuthProvider = "DEV"
 )
 
 var AllAuthProvider = []AuthProvider{
 	AuthProviderApple,
 	AuthProviderGoogle,
+	AuthProviderEmail,
 	AuthProviderDev,
 }
 
 func (e AuthProvider) IsValid() bool {
 	switch e {
-	case AuthProviderApple, AuthProviderGoogle, AuthProviderDev:
+	case AuthProviderApple, AuthProviderGoogle, AuthProviderEmail, AuthProviderDev:
 		return true
 	}
 	return false
@@ -596,6 +632,61 @@ func (e *CategoryKey) UnmarshalJSON(b []byte) error {
 }
 
 func (e CategoryKey) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type DevicePlatform string
+
+const (
+	DevicePlatformIos     DevicePlatform = "ios"
+	DevicePlatformAndroid DevicePlatform = "android"
+)
+
+var AllDevicePlatform = []DevicePlatform{
+	DevicePlatformIos,
+	DevicePlatformAndroid,
+}
+
+func (e DevicePlatform) IsValid() bool {
+	switch e {
+	case DevicePlatformIos, DevicePlatformAndroid:
+		return true
+	}
+	return false
+}
+
+func (e DevicePlatform) String() string {
+	return string(e)
+}
+
+func (e *DevicePlatform) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = DevicePlatform(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid DevicePlatform", str)
+	}
+	return nil
+}
+
+func (e DevicePlatform) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *DevicePlatform) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e DevicePlatform) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -771,6 +862,62 @@ func (e *PayoffStrategy) UnmarshalJSON(b []byte) error {
 }
 
 func (e PayoffStrategy) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// APNs ortamı: geliştirme derlemesi sandbox, TestFlight ve App Store production.
+type PushEnvironment string
+
+const (
+	PushEnvironmentSandbox    PushEnvironment = "sandbox"
+	PushEnvironmentProduction PushEnvironment = "production"
+)
+
+var AllPushEnvironment = []PushEnvironment{
+	PushEnvironmentSandbox,
+	PushEnvironmentProduction,
+}
+
+func (e PushEnvironment) IsValid() bool {
+	switch e {
+	case PushEnvironmentSandbox, PushEnvironmentProduction:
+		return true
+	}
+	return false
+}
+
+func (e PushEnvironment) String() string {
+	return string(e)
+}
+
+func (e *PushEnvironment) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PushEnvironment(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PushEnvironment", str)
+	}
+	return nil
+}
+
+func (e PushEnvironment) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *PushEnvironment) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e PushEnvironment) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

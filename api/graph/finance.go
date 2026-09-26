@@ -226,6 +226,8 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 	p := store.FinanceProfilePatch{
 		UserName: in.UserName, Onboarded: in.Onboarded, DebtMonthlyBudget: in.DebtMonthlyBudget,
 		AIMessagesUsed: in.AiMessagesUsed, AmountsHidden: in.AmountsHidden,
+		NotifyPayments: in.NotifyPayments, PaymentReminderDays: in.PaymentReminderDays,
+		NotifyBudget: in.NotifyBudget, NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone,
 	}
 	if in.DebtStrategy != nil {
 		s := string(*in.DebtStrategy)
@@ -250,7 +252,23 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 		}
 		p.NetWorthSnapshots = &snaps
 	}
+	if d := in.PaymentReminderDays; d != nil && (*d < 0 || *d > store.MaxPaymentReminderDays) {
+		c.fail("profile.paymentReminderDays", fmt.Sprintf("0 ile %d arasında olmalı", store.MaxPaymentReminderDays))
+	}
+	if tz := in.TimeZone; tz != nil && !validTimeZone(*tz) {
+		c.fail("profile.timeZone", "IANA saat dilimi olmalı (ör. Europe/Istanbul)")
+	}
 	return p
+}
+
+// validTimeZone adı tanınan bir IANA saat dilimiyse true. Boş ad ve "Local"
+// (sunucunun saati) kabul edilmez.
+func validTimeZone(name string) bool {
+	if name == "" || name == "Local" || len(name) > 64 {
+		return false
+	}
+	_, err := time.LoadLocation(name)
+	return err == nil
 }
 
 func (c *checker) account(f string, in model.AccountInput) store.Account {
@@ -403,7 +421,8 @@ func toFinanceProfile(p store.FinanceProfile) *model.FinanceProfile {
 	return &model.FinanceProfile{
 		UserName: p.UserName, Onboarded: p.Onboarded, DebtStrategy: model.PayoffStrategy(p.DebtStrategy),
 		DebtMonthlyBudget: p.DebtMonthlyBudget, AiMessagesUsed: p.AIMessagesUsed, AmountsHidden: p.AmountsHidden,
-		NetWorthSnapshots: snaps,
+		NetWorthSnapshots: snaps, NotifyPayments: p.NotifyPayments, PaymentReminderDays: p.PaymentReminderDays,
+		NotifyBudget: p.NotifyBudget, NotifyWeekly: p.NotifyWeekly, TimeZone: p.TimeZone,
 	}
 }
 

@@ -34,6 +34,17 @@ func NewRateLimiter(perMinute, burst int) *RateLimiter {
 	}
 }
 
+// NewRateLimiterPer per süresinde n istek (kova n'den başlar ve per'de bir dolar):
+// NewRateLimiterPer(20, time.Hour) IP başına saatte 20 kod isteği içindir.
+func NewRateLimiterPer(n int, per time.Duration) *RateLimiter {
+	return &RateLimiter{
+		rate:    float64(n) / per.Seconds(),
+		burst:   float64(n),
+		buckets: map[string]*bucket{},
+		now:     time.Now,
+	}
+}
+
 // Allow jeton varsa harcar ve true döner; yoksa kaç saniye sonra dolacağını verir.
 func (l *RateLimiter) Allow(key string) (bool, time.Duration) {
 	l.mu.Lock()
@@ -58,17 +69,24 @@ func (l *RateLimiter) Allow(key string) (bool, time.Duration) {
 	return false, wait
 }
 
-// sweep dolu ve uzun süre boşta kalan kovaları siler.
+// sweep boşta kalıp yeniden dolmuş kovaları siler. Dolmamış kova silinmez:
+// yeni kova dolu başladığı için silmek yavaş dolan sınırı (saatte 20) sıfırlardı.
 func (l *RateLimiter) sweep(now time.Time) {
 	for k, b := range l.buckets {
-		if now.Sub(b.last) > 10*time.Minute {
+		if idle := now.Sub(b.last); idle > 10*time.Minute && b.tokens+idle.Seconds()*l.rate >= l.burst {
 			delete(l.buckets, k)
 		}
 	}
 }
 
-// RateLimit anahtarı kullanıcıya (varsa) ya da IP'ye göre seçer.
+// RateLimit anahtarı kullanıcıya (varsa) ya da IP'ye göre seçer; aşımda 429 rate_limited.
+// RequireAuth'tan önce bağlanırsa anahtar her zaman IP'dir.
 func RateLimit(l *RateLimiter, scope string) func(http.Handler) http.Handler {
+	return RateLimitCode(l, scope, "rate_limited")
+}
+
+// RateLimitCode RateLimit gibidir; aşımda verilen hata kodunu yazar (kod uçlarında too_many_requests).
+func RateLimitCode(l *RateLimiter, scope, code string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			key := scope + ":ip:" + ClientIP(r)
@@ -77,7 +95,7 @@ func RateLimit(l *RateLimiter, scope string) func(http.Handler) http.Handler {
 			}
 			if ok, wait := l.Allow(key); !ok {
 				w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
-				WriteError(w, http.StatusTooManyRequests, "rate_limited", "Çok fazla istek. Biraz sonra tekrar dene.")
+				WriteError(w, http.StatusTooManyRequests, code, "Çok fazla istek. Biraz sonra tekrar dene.")
 				return
 			}
 			next.ServeHTTP(w, r)
