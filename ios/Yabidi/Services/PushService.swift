@@ -71,7 +71,7 @@ final class PushService {
         Self.log.error("APNs kaydı başarısız: \(String(describing: error), privacy: .public)")
     }
 
-    /// Oturum açıksa ve token biliniyorsa cihazı hesaba kaydeder (`registerDevice`; telefon doğrulaması gerekmez).
+    /// Oturum açıksa ve token biliniyorsa cihazı hesaba kaydeder (`registerDevice`).
     /// Aynı kullanıcı, token, ortam ve dil bu süreçte bir kez gider; başarısız olursa sonraki öne gelişte yeniden denenir.
     func syncRegistration() {
         guard isLive, let token = deviceToken, let user = AuthService.shared.user else { return }
