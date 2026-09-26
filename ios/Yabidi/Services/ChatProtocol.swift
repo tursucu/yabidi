@@ -1,0 +1,232 @@
+import Foundation
+
+// `POST /v1/chat` sözleşmesi (api/internal/chat/protocol.go, api/README.md › Sohbet protokolü).
+// İstek JSON'dur; cevap application/x-ndjson: her satır bir olay, hepsinde "v":1. Akış `done` ya da `error` ile biter.
+
+nonisolated enum ChatProtocol {
+    static let version = 1
+}
+
+// MARK: - İstek
+
+/// `POST /v1/chat` gövdesi. `message`, `toolResults`, `events` alanlarından en az biri gerekir;
+/// model çağrılacaksa (mesaj ya da araç sonucu) `snapshot` zorunludur.
+nonisolated struct ChatRequest: Codable, Sendable, Equatable {
+    var v: Int
+    var appVersion: String
+    /// Yoksa yeni sohbet açılır; kimlik `done` olayında gelir.
+    var conversationId: String?
+    var message: ChatMessageIn?
+    var toolResults: [ChatToolResult]?
+    var events: [ChatAppEvent]?
+    var snapshot: FinanceSnapshot?
+    /// "en" ile başlarsa İngilizce, yoksa Türkçe.
+    var locale: String
+    /// İstemcinin çizebildiği araçlar; boşsa hepsi. `show_support_resources` her zaman açıktır.
+    var tools: [String]
+
+    init(conversationId: String? = nil, message: String? = nil, toolResults: [ChatToolResult]? = nil,
+         events: [ChatAppEvent]? = nil, snapshot: FinanceSnapshot? = nil, locale: String = "tr-TR",
+         tools: [String] = ChatToolName.allCases.map(\.rawValue), appVersion: String = APIConfig.current.appVersion) {
+        self.v = ChatProtocol.version
+        self.appVersion = appVersion
+        self.conversationId = conversationId
+        self.message = message.map(ChatMessageIn.init(text:))
+        self.toolResults = toolResults
+        self.events = events
+        self.snapshot = snapshot
+        self.locale = locale
+        self.tools = tools
+    }
+}
+
+nonisolated struct ChatMessageIn: Codable, Sendable, Equatable {
+    var text: String
+}
+
+/// Veri aracının (`tool_request`) istemcide hesaplanan sonucu.
+nonisolated struct ChatToolResult: Codable, Sendable, Equatable {
+    var toolUseId: String
+    var content: JSONValue
+    var isError: Bool?
+
+    init(toolUseId: String, content: JSONValue, isError: Bool = false) {
+        self.toolUseId = toolUseId
+        self.content = content
+        self.isError = isError ? true : nil
+    }
+}
+
+/// Kullanıcının kartla yaptığı işlem. Yalnızca olay gönderilirse model çağrılmaz (`done.stopReason = recorded`).
+nonisolated struct ChatAppEvent: Codable, Sendable, Equatable {
+    enum Kind: String, Codable, Sendable {
+        case cardConfirmed = "card_confirmed"
+        case cardCancelled = "card_cancelled"
+        case undo
+    }
+
+    var type: Kind
+    var toolUseId: String?
+    /// Ör. `{"savedCount": 2}`.
+    var detail: JSONValue?
+}
+
+/// Sunucunun tanıdığı araçlar (api/internal/chat/tools.go). Bilinmeyen araç olayları yok sayılmalı.
+nonisolated enum ChatToolName: String, CaseIterable, Sendable {
+    // Öneri kartları: kullanıcı onaylamadan hiçbir şey yazılmaz.
+    case proposeTransactions = "propose_transactions"
+    case proposeBudget = "propose_budget"
+    case goalDeposit = "goal_deposit"
+    case debtPayment = "debt_payment"
+    case proposeAccountUpdate = "propose_account_update"
+    // Kart, çip ya da ekran.
+    case showSummary = "show_summary"
+    case showBudget = "show_budget"
+    case showDebts = "show_debts"
+    case showGoals = "show_goals"
+    case showPortfolio = "show_portfolio"
+    case suggestChips = "suggest_chips"
+    case openScreen = "open_screen"
+    case limit
+    case showSupportResources = "show_support_resources"
+    // Veri araçları: akış `tool_request` ile durur, sonuç `toolResults` ile gider.
+    case queryTransactions = "query_transactions"
+    case simulateDebtExtra = "simulate_debt_extra"
+
+    var isDataTool: Bool { self == .queryTransactions || self == .simulateDebtExtra }
+}
+
+// MARK: - Olaylar
+
+/// NDJSON akışındaki tek olay.
+nonisolated enum ChatEvent: Decodable, Sendable, Equatable {
+    /// Metin parçası. Tutarlar `AsstText.money` belirtecindedir (`⟪1748.46|n|1⟫`); yeni blok "\n\n" ile başlar.
+    case text(delta: String)
+    /// Arayüz aracı (kart, çip, ekran); model beklemez.
+    case tool(ChatToolCall)
+    /// Veri aracı: istemci hesaplar, sonucu yeni istekte `toolResults` ile yollar.
+    case toolRequest(ChatToolCall)
+    /// Hafıza güncellendi (GraphQL `memory` yeniden okunabilir).
+    case memory(updated: Bool)
+    case usage(ChatUsage)
+    /// Bağlantı canlı (10 sn sessizlikte).
+    case ping
+    case done(ChatDone)
+    /// Tur kaydedilmedi.
+    case error(ChatStreamError)
+    /// Bu sürümün tanımadığı olay (ileri uyumluluk); yok sayılabilir.
+    case unknown(type: String)
+
+    /// `done` ya da `error`: akış biter.
+    var isTerminal: Bool {
+        switch self {
+        case .done, .error: true
+        default: false
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case type, delta, updated
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let type = try container.decode(String.self, forKey: .type)
+        switch type {
+        case "text": self = .text(delta: try container.decode(String.self, forKey: .delta))
+        case "tool": self = .tool(try ChatToolCall(from: decoder))
+        case "tool_request": self = .toolRequest(try ChatToolCall(from: decoder))
+        case "memory": self = .memory(updated: try container.decodeIfPresent(Bool.self, forKey: .updated) ?? true)
+        case "usage": self = .usage(try ChatUsage(from: decoder))
+        case "ping": self = .ping
+        case "done": self = .done(try ChatDone(from: decoder))
+        case "error": self = .error(try ChatStreamError(from: decoder))
+        default: self = .unknown(type: type)
+        }
+    }
+}
+
+/// `tool` ve `tool_request` olaylarının gövdesi. `input` kanonik JSON'dur; tutarlar ondalık metin ("85.00").
+nonisolated struct ChatToolCall: Decodable, Sendable, Equatable {
+    let id: String
+    /// Araç adı; bilinenler `ChatToolName`.
+    let name: String
+    let input: JSONValue
+
+    var tool: ChatToolName? { ChatToolName(rawValue: name) }
+
+    private enum CodingKeys: String, CodingKey { case id, name, input }
+
+    init(id: String, name: String, input: JSONValue) {
+        self.id = id
+        self.name = name
+        self.input = input
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        input = try container.decodeIfPresent(JSONValue.self, forKey: .input) ?? .object([:])
+    }
+}
+
+/// Bu isteğin token toplamı.
+nonisolated struct ChatUsage: Decodable, Sendable, Equatable {
+    let input: Int
+    let output: Int
+    let cacheRead: Int
+    let cacheWrite: Int
+}
+
+nonisolated struct ChatDone: Decodable, Sendable, Equatable {
+    let messageId: String
+    let stopReason: ChatStopReason
+    let conversationId: String
+}
+
+/// `done.stopReason`. Bilinmeyen değer `other` olur.
+nonisolated enum ChatStopReason: Decodable, Sendable, Equatable {
+    case endTurn, toolRequest, maxTokens, refusal, maxSteps
+    /// Yalnızca olay kaydedildi, model çağrılmadı.
+    case recorded
+    case other(String)
+
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = switch raw {
+        case "end_turn": .endTurn
+        case "tool_request": .toolRequest
+        case "max_tokens": .maxTokens
+        case "refusal": .refusal
+        case "max_steps": .maxSteps
+        case "recorded": .recorded
+        default: .other(raw)
+        }
+    }
+}
+
+/// `error` olayı. Kodlar: `ai_unavailable`, `ai_rate_limited`, `ai_overloaded`, `ai_error`, `timeout`, `internal`.
+/// `message` sunucunun isteğin diline göre yazdığı kullanıcı metnidir.
+nonisolated struct ChatStreamError: Decodable, Sendable, Equatable, LocalizedError {
+    let code: String
+    let message: String
+
+    var errorDescription: String? {
+        if !message.isEmpty { return message }
+        return switch code {
+        case "ai_unavailable": String(localized: "Asistan şu an kullanılamıyor.")
+        case "ai_rate_limited", "ai_overloaded": String(localized: "Asistan şu an çok yoğun. Biraz sonra tekrar dene.")
+        case "timeout": String(localized: "Cevap zamanında tamamlanamadı. Tekrar dene.")
+        default: String(localized: "Asistan şu an cevap veremiyor. Biraz sonra tekrar dene.")
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case code, message }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        code = try container.decode(String.self, forKey: .code)
+        message = try container.decodeIfPresent(String.self, forKey: .message) ?? ""
+    }
+}
