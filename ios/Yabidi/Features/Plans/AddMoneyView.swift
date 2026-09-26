@@ -36,12 +36,11 @@ struct AddMoneyView: View {
                     Button("Vazgeç") {
                         if text.isEmpty { dismiss() } else { askDiscard = true }
                     }
-                    .ybDiscardDialog(isPresented: $askDiscard) { dismiss() }
                 }
             }
             .ybKeyboardDone()
         }
-        .ybDiscardGuard(isDirty: !text.isEmpty)
+        .ybDiscardGuard(isDirty: !text.isEmpty, isAsking: $askDiscard) { dismiss() }
         .ybSheet(detents: [.medium, .large])
         .sensoryFeedback(.success, trigger: savedTick)
     }

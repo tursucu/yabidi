@@ -9,6 +9,7 @@ struct YBConfirmDialog: View {
     let title: Text
     let message: Text
     let confirmTitle: LocalizedStringKey
+    var cancelTitle: LocalizedStringKey = "Vazgeç"
     var systemImage: String = "exclamationmark.triangle"
     let onConfirm: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -34,7 +35,7 @@ struct YBConfirmDialog: View {
             VStack(spacing: YBSpace.s3) {
                 Button(confirmTitle, role: .destructive, action: onConfirm)
                     .buttonStyle(.yb(.destructive, size: .block))
-                Button("Vazgeç") { dismiss() }
+                Button(cancelTitle) { dismiss() }
                     .buttonStyle(.yb(.neutral, size: .block))
             }
             .padding(.top, YBSpace.s1)
@@ -50,10 +51,12 @@ extension View {
     /// Onaylanan işlem sayfa kapandıktan sonra çalışır: çıkış kök görünümü değiştirir, arşiv ekranı kapatır; sayfa açıkken
     /// yapılırsa sunumlar çakışır. İşlem, kapanırken temizlenen bir duruma bağlı olmamalı.
     func ybConfirmDialog(_ title: Text, isPresented: Binding<Bool>, message: Text,
-                         confirmTitle: LocalizedStringKey, systemImage: String = "exclamationmark.triangle",
+                         confirmTitle: LocalizedStringKey, cancelTitle: LocalizedStringKey = "Vazgeç",
+                         systemImage: String = "exclamationmark.triangle",
                          action: @escaping () -> Void) -> some View {
         modifier(YBConfirmDialogPresenter(title: title, isPresented: isPresented, message: message,
-                                          confirmTitle: confirmTitle, systemImage: systemImage, action: action))
+                                          confirmTitle: confirmTitle, cancelTitle: cancelTitle,
+                                          systemImage: systemImage, action: action))
     }
 }
 
@@ -62,6 +65,7 @@ private struct YBConfirmDialogPresenter: ViewModifier {
     @Binding var isPresented: Bool
     let message: Text
     let confirmTitle: LocalizedStringKey
+    let cancelTitle: LocalizedStringKey
     let systemImage: String
     let action: () -> Void
     @State private var confirmed = false
@@ -74,7 +78,8 @@ private struct YBConfirmDialogPresenter: ViewModifier {
             action()
         }) {
             ScrollView {
-                YBConfirmDialog(title: title, message: message, confirmTitle: confirmTitle, systemImage: systemImage) {
+                YBConfirmDialog(title: title, message: message, confirmTitle: confirmTitle, cancelTitle: cancelTitle,
+                                systemImage: systemImage) {
                     confirmed = true
                     isPresented = false
                 }

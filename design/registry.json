@@ -107,7 +107,7 @@
       },
       "ios": {
         "status": "consolidate",
-        "target": ".ybSheet(detents:), .ybDiscardGuard, .ybDiscardDialog, .ybKeyboardDone",
+        "target": ".ybSheet(detents:), .ybDiscardGuard, .ybKeyboardDone",
         "file": "ios/Yabidi/DesignSystem/Sheet.swift",
         "current": [
           "PlanSupport.swift:259 planSheetStyle",
@@ -168,7 +168,8 @@
         "current": [
           "SettingsView.swift çıkış ve hesap silme",
           "AccountsShared.swift acctArchiveDialog",
-          "TransactionsView.swift ve TransactionDetailView.swift silme onayı"
+          "TransactionsView.swift ve TransactionDetailView.swift silme onayı",
+          "Sheet.swift .ybDiscardGuard (6 form: Değişiklikleri at)"
         ]
       },
       "android": {
@@ -176,7 +177,7 @@
         "name": "YbConfirmDialog",
         "base": "Material 3 ModalBottomSheet"
       },
-      "notes": "26 Eylül kurucu kararı: onay popover ya da ortada uyarı kutusu değil, alttan açılan sayfa (ikon, soru başlığı, gövde, yıkıcı fiil + Vazgeç). Tasarım önizlemesi hâlâ ortada diyalog; Claude Design'da güncellenmeli (open-questions 31). Sheet içindeki 'Değişiklikleri at' onayı .ybDiscardDialog ile Vazgeç düğmesinden açılır."
+      "notes": "26 Eylül kurucu kararı: onay popover ya da ortada uyarı kutusu değil, alttan açılan sayfa (ikon, soru başlığı, gövde, yıkıcı fiil + Vazgeç). Tasarım önizlemesi hâlâ ortada diyalog; Claude Design'da güncellenmeli (open-questions 31). Formlardaki 'Değişiklikleri at' onayı da bu sayfa (.ybDiscardGuard)."
     },
     {
       "id": "Surfaces",

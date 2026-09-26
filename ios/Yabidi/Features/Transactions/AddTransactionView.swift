@@ -106,7 +106,8 @@ private struct AddTransactionSheet: View {
             .navigationTitle(editingID != nil ? "Hareketi düzenle" : "Hareket ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .ybDiscardGuard(isDirty: isDirty)
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard,
+                            message: "Kaydetmeden çıkarsan girdiğin bilgiler silinir.") { dismiss() }
         }
         .ybSheet()
         .sheet(isPresented: $showCategorySheet) {
@@ -144,8 +145,6 @@ private struct AddTransactionSheet: View {
                 Image(systemName: "xmark")
             }
             .accessibilityLabel("Vazgeç")
-            .ybDiscardDialog(isPresented: $confirmDiscard,
-                             message: "Kaydetmeden çıkarsan girdiğin bilgiler silinir.") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(action: save) {

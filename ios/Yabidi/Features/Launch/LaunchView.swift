@@ -80,7 +80,7 @@ struct LaunchView: View {
             Image("wordmark")
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(.ybText)
+                .foregroundStyle(.ybPrimary)
                 .frame(width: 172.37, height: 54.6)
                 .offset(x: 79.76 + (formed ? 0 : 24), y: 4.7)
                 .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)

@@ -48,12 +48,11 @@ struct PaymentView: View {
                     Button("Vazgeç") {
                         if isDirty { askDiscard = true } else { dismiss() }
                     }
-                    .ybDiscardDialog(isPresented: $askDiscard) { dismiss() }
                 }
             }
             .ybKeyboardDone()
         }
-        .ybDiscardGuard(isDirty: isDirty)
+        .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
         .ybSheet()
         .sensoryFeedback(.success, trigger: savedTick)
     }

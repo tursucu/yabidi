@@ -560,14 +560,13 @@ struct AcctEditAccountSheet: View {
                     Button("Vazgeç") {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
-                    .ybDiscardDialog(isPresented: $confirmDiscard, message: nil) { dismiss() }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Bitti", action: acctHideKeyboard)
                 }
             }
-            .ybDiscardGuard(isDirty: isDirty)
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard) { dismiss() }
         }
         // Sürükleme tutamağı yok (ybSheet görünür tutamak ekler); bu yüzden sunum ayarları burada.
         .presentationCornerRadius(YBRadius.sheet)

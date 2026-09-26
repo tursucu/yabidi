@@ -236,4 +236,4 @@ Her başlıkta soru, nerede görüldüğü, seçenekler ve öneri var. Karar ver
 - **Karar (kurucu, 26 Eylül):** Onaylar popover ya da ortada uyarı kutusu olarak değil, alttan açılan sayfa olarak sorulur. iOS'ta `YBConfirmDialog` bu şekilde yapıldı; çıkış, hesap silme, arşivleme ve hareket silme bunu kullanıyor.
 - **Nerede:** `design/system/components/ConfirmDialog/preview.html` hâlâ ortada `yb-alert` gösteriyor.
 - **Yapılacak:** Claude Design'da ConfirmDialog önizlemesi sayfa olarak güncellenir: üstte 56 pt `negative-soft` daire içinde ikon, `title-3` soru başlığı, `subheadline` gövde, tam genişlik yıkıcı fiil düğmesi ve altında nötr "Vazgeç". Android'de `ModalBottomSheet`.
-- **Açık kalan:** Form sheet'lerindeki "Değişiklikleri at" onayı şimdilik "Vazgeç" düğmesinden açılan sistem onayı; o da sayfaya dönsün mü?
+- **Formlar:** "Değişiklikleri at" onayı da sayfa (kurucu, 26 Eylül: "popup değil"); iptal düğmesi "Düzenlemeye devam et".
