@@ -1,0 +1,487 @@
+{
+  "$schema": "./schema.json",
+  "country": "EE",
+  "name": {"en": "Estonia", "local": "Eesti", "tr": "Estonya"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["et-EE"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Tallinn",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "ee.swedbank",
+      "name": "Swedbank",
+      "legalName": "Swedbank AS",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["SWEDBANK"],
+      "domain": "swedbank.ee",
+      "sources": ["https://www.swedbank.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.seb",
+      "name": "SEB",
+      "legalName": "AS SEB Pank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["SEB", "SEB PANK"],
+      "domain": "seb.ee",
+      "sources": ["https://www.seb.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.lhv",
+      "name": "LHV",
+      "legalName": "AS LHV Pank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["LHV", "LHV PANK"],
+      "domain": "lhv.ee",
+      "sources": ["https://www.lhv.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.luminor",
+      "name": "Luminor",
+      "legalName": "Luminor Bank AS",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["LUMINOR"],
+      "domain": "luminor.ee",
+      "sources": ["https://luminor.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.coop-pank",
+      "name": "Coop Pank",
+      "legalName": "Coop Pank AS",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["COOP PANK"],
+      "domain": "cooppank.ee",
+      "sources": ["https://www.cooppank.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.bigbank",
+      "name": "Bigbank",
+      "legalName": "Bigbank AS",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 6,
+      "aliases": ["BIGBANK"],
+      "domain": "bigbank.ee",
+      "sources": ["https://www.bigbank.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.citadele",
+      "name": "Citadele",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 7,
+      "aliases": ["CITADELE"],
+      "domain": "citadele.ee",
+      "sources": ["https://www.citadele.ee/", "https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+    },
+    {
+      "id": "ee.inbank",
+      "name": "Inbank",
+      "legalName": "Inbank AS",
+      "type": "bnpl",
+      "kinds": ["loan", "bank"],
+      "rank": 8,
+      "aliases": ["INBANK"],
+      "domain": "inbank.ee",
+      "note": "Hire purchase (järelmaks) at shops, car finance and deposits.",
+      "sources": ["https://inbank.ee/"]
+    },
+    {
+      "id": "ee.esto",
+      "name": "ESTO",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 9,
+      "aliases": ["ESTO"],
+      "domain": "esto.ee",
+      "sources": ["https://esto.ee/"]
+    },
+    {
+      "id": "ee.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "ee.wise",
+      "name": "Wise",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 11,
+      "aliases": ["WISE", "TRANSFERWISE"],
+      "domain": "wise.com",
+      "note": "Founded in Estonia; widely used for multi-currency accounts.",
+      "sources": ["https://wise.com/"]
+    },
+    {
+      "id": "ee.lightyear",
+      "name": "Lightyear",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 12,
+      "aliases": ["LIGHTYEAR"],
+      "domain": "lightyear.com",
+      "sources": ["https://lightyear.com/"]
+    },
+    {
+      "id": "ee.tuleva",
+      "name": "Tuleva",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 13,
+      "aliases": ["TULEVA"],
+      "domain": "tuleva.ee",
+      "note": "Low-cost second- and third-pillar pension funds.",
+      "sources": ["https://tuleva.ee/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "ee.arvelduskonto", "name": {"en": "Current account", "local": "Arvelduskonto"}},
+    {
+      "kind": "bank",
+      "id": "ee.hoius",
+      "name": {"en": "Savings or term deposit", "local": "Hoius / tähtajaline hoius"}
+    },
+    {
+      "kind": "investment",
+      "id": "ee.investeerimiskonto",
+      "name": {"en": "Investment account", "local": "Investeerimiskonto"},
+      "note": "Tax on gains is deferred until money is withdrawn from the account.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "ee.teine-sammas",
+      "name": {"en": "Second-pillar pension", "local": "II sammas"},
+      "note": "Funded pension; joining and leaving became voluntary after the 2021 reform."
+    },
+    {
+      "kind": "investment",
+      "id": "ee.kolmas-sammas",
+      "name": {"en": "Third-pillar pension", "local": "III sammas"},
+      "note": "Voluntary pension saving with an income-tax deduction.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "ee.pik",
+      "name": {"en": "Pension investment account", "local": "Pensioni investeerimiskonto (PIK)"},
+      "note": "Lets second-pillar savers pick their own investments."
+    },
+    {
+      "kind": "loan",
+      "id": "ee.kodulaen",
+      "name": {"en": "Home loan", "local": "Kodulaen"},
+      "note": "Usually variable, tied to 6-month Euribor."
+    },
+    {
+      "kind": "loan",
+      "id": "ee.jarelmaks",
+      "name": {"en": "Hire purchase", "local": "Järelmaks"},
+      "note": "Instalment purchase at shops, very common for electronics and furniture."
+    },
+    {"kind": "loan", "id": "ee.liising", "name": {"en": "Car leasing", "local": "Liising"}}
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "typicalRate": "Card and small-loan rates vary widely; the APRC (krediidi kulukuse määr) is the quoted comparison figure and is capped by law relative to the average consumer-credit rate. Issuer rates were not verified here.",
+    "installments": "Hire purchase (järelmaks) through Inbank, ESTO and banks is the usual way to spread purchases; BNPL is common online.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Estonia"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "leasing", "bnpl", "personal", "auto"],
+    "notes": "Home loans are mostly Euribor-linked. Car leasing and hire purchase (järelmaks) are very common. Euro since 1 January 2011 (15.6466 EEK = 1 EUR)."
+  },
+  "merchants": [
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "GO3", "name": "Go3", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "HESBURGER", "name": "Hesburger", "category": "food"},
+    {"pattern": "CAFFEINE", "name": "Caffeine", "category": "food"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "NESTE", "name": "Neste", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "RIMI", "name": "Rimi", "category": "market"},
+    {"pattern": "MAXIMA", "name": "Maxima", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "BENU", "name": "BENU", "category": "health"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBALTIC", "name": "airBaltic", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "ERGO", "name": "ERGO", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {"pattern": "PRISMA", "name": "Prisma", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "SELVER", "name": "Selver", "category": "market"},
+    {"pattern": "COOP KONSUM", "aliases": ["COOP EESTI"], "name": "Coop Konsum", "category": "market"},
+    {"pattern": "GROSSI", "name": "Grossi", "category": "market"},
+    {"pattern": "R KIOSK", "name": "R-Kiosk", "category": "market"},
+    {"pattern": "ALKO1000", "name": "Alko1000", "category": "market"},
+    {"pattern": "APOTHEKA", "name": "Apotheka", "category": "health"},
+    {"pattern": "SUDAMEAPTEEK", "name": "Südameapteek", "category": "health"},
+    {"pattern": "EUROAPTEEK", "name": "Euroapteek", "category": "health"},
+    {"pattern": "MYFITNESS", "name": "MyFitness", "category": "health"},
+    {"pattern": "ALEXELA", "name": "Alexela", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OLEREX", "name": "Olerex", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ELRON", "name": "Elron", "category": "transport"},
+    {"pattern": "FORUS TAKSO", "name": "Forus Takso", "category": "transport"},
+    {"pattern": "EUROPARK", "name": "Europark", "category": "transport"},
+    {"pattern": "UHISTEENUSED", "name": "Ühisteenused (parking)", "category": "transport"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "ELISA", "name": "Elisa", "category": "bills"},
+    {"pattern": "TELE2", "name": "Tele2", "category": "bills"},
+    {"pattern": "EESTI ENERGIA", "aliases": ["ENEFIT"], "name": "Eesti Energia / Enefit", "category": "bills"},
+    {"pattern": "ELEKTRUM", "name": "Elektrum", "category": "bills"},
+    {"pattern": "220 ENERGIA", "name": "220 Energia", "category": "bills"},
+    {"pattern": "ELENGER", "name": "Elenger", "category": "bills"},
+    {"pattern": "TALLINNA VESI", "name": "Tallinna Vesi", "category": "bills"},
+    {"pattern": "UTILITAS", "name": "Utilitas", "category": "bills"},
+    {"pattern": "ELISA ELAMUS", "name": "Elisa Elamus", "category": "entertainment"},
+    {
+      "pattern": "APOLLO",
+      "name": "Apollo (books and cinema)",
+      "category": "entertainment",
+      "altCategories": ["education"]
+    },
+    {
+      "pattern": "RAHVA RAAMAT",
+      "name": "Rahva Raamat",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "EESTI LOTO", "name": "Eesti Loto", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "OLYBET", "name": "Olybet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "PAF", "name": "Paf", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "KAUP24", "name": "Kaup24", "category": "shopping"},
+    {"pattern": "ON24", "aliases": ["HANSAPOST"], "name": "ON24", "category": "shopping"},
+    {"pattern": "EURONICS", "name": "Euronics", "category": "shopping"},
+    {"pattern": "KLICK", "name": "Klick", "category": "shopping"},
+    {"pattern": "ARVUTITARK", "name": "Arvutitark", "category": "shopping"},
+    {"pattern": "SPORTLAND", "name": "Sportland", "category": "shopping"},
+    {"pattern": "OKIDOKI", "name": "Okidoki", "category": "shopping"},
+    {"pattern": "BAUHOF", "name": "Bauhof", "category": "home"},
+    {"pattern": "EHITUSE ABC", "name": "Ehituse ABC", "category": "home"},
+    {"pattern": "ESPAK", "name": "Espak", "category": "home"},
+    {"pattern": "TALLINK", "name": "Tallink", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "VIKING LINE", "name": "Viking Line", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "IF KINDLUSTUS",
+      "name": "If Kindlustus",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "SALVA", "name": "Salva Kindlustus", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "MAKSU JA TOLLIAMET",
+      "aliases": ["EMTA"],
+      "name": "Maksu- ja Tolliamet (EMTA)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "SOTSIAALKINDLUSTUSAMET",
+      "name": "Sotsiaalkindlustusamet",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {"pattern": "TOOTUKASSA", "name": "Töötukassa", "category": "income", "transactionKind": "income"},
+    {"pattern": "OMNIVA", "name": "Omniva", "category": "other"},
+    {"pattern": "SMARTPOST", "name": "SmartPOST", "category": "other"},
+    {"pattern": "ESTO", "name": "ESTO", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "INBANK", "name": "Inbank", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "MAKSEKESKUS", "name": "Maksekeskus", "category": "other", "tags": ["processor"]},
+    {"pattern": "MONTONIO", "name": "Montonio", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Eesti Energia/Enefit, Elektrum, 220 Energia)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gas (Elenger)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ELENGER",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Tallinna Vesi and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (Utilitas and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Apartment association fee (korteriühistu)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (üür)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "Elisa", "kind": "telecom", "category": "bills", "pattern": "ELISA", "frequency": "monthly"},
+    {"name": "Tele2", "kind": "telecom", "category": "bills", "pattern": "TELE2", "frequency": "monthly"},
+    {
+      "name": "Go3",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "GO3",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Motor third-party insurance (liikluskindlustus)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Home insurance (kodukindlustus)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Land tax (maamaks)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Kindergarten (lasteaed)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Third-pillar pension contribution (III sammas)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Hire-purchase instalment (järelmaks)",
+      "kind": "other",
+      "category": "other",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gym (MyFitness)",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "MYFITNESS",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number (Häirekeskus)",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.112.ee/",
+        "verified": "2026-09-26",
+        "source": "https://www.112.ee/"
+      },
+      {
+        "name": "Eluliin (suicide prevention, Estonian)",
+        "contact": "655 8088",
+        "channels": ["phone"],
+        "languages": ["et"],
+        "url": "https://eluliin.ee/",
+        "verified": "2026-09-26",
+        "source": "https://eluliin.ee/"
+      },
+      {
+        "name": "Eluliin (Russian line)",
+        "contact": "655 5688",
+        "channels": ["phone"],
+        "hours": "19:00-07:00",
+        "languages": ["ru"],
+        "url": "https://eluliin.ee/",
+        "verified": "2026-09-26",
+        "source": "https://eluliin.ee/"
+      },
+      {
+        "name": "Hingehoiutelefon (pastoral care line)",
+        "contact": "126",
+        "channels": ["phone"],
+        "hours": "Every day from 19:00",
+        "url": "https://www.hingehoid.ee/",
+        "verified": "2026-09-26",
+        "source": "https://www.hingehoid.ee/"
+      },
+      {
+        "name": "Lasteabi (children)",
+        "contact": "116 111",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.lasteabi.ee/",
+        "verified": "2026-09-26",
+        "source": "https://www.lasteabi.ee/"
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2011 (15.6466 EEK = 1 EUR). About a quarter of residents speak Russian at home; Eluliin runs a separate Russian line, so a Russian UI may matter here. Rank blends assets and clients: Swedbank, SEB, LHV and Luminor dominate; Revolut and Wise are widely used. Tallinn's public transport is free for registered residents. There is no broadcast licence fee. Hire purchase (järelmaks) and car leasing are everyday credit. Unverified and left out: issuer card terms, the statutory APRC cap level, national debt-advice and gambling helplines (the financial-literacy portal domain rahatarkus.ee did not resolve). Merchant and recurring sources: chain and operator websites; 112.ee; Eluliin; Lasteabi."
+}
