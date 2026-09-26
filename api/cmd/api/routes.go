@@ -26,6 +26,8 @@ type server struct {
 	memory    *memory.Service
 	graphql   http.Handler
 	reminders *reminder.Scheduler
+	// phoneOptional true ise /v1/chat telefon doğrulaması istemez (REQUIRE_PHONE_VERIFICATION=false).
+	phoneOptional bool
 }
 
 // routes uçları ve sınırlarını bağlar. Sınırlar bellek içidir (tek örnek).
@@ -51,6 +53,9 @@ func (s *server) routes() *http.ServeMux {
 
 	requireAuth := httpx.RequireAuth(s.auth)
 	requirePhone := phone.Require(s.store)
+	if s.phoneOptional {
+		requirePhone = func(next http.Handler) http.Handler { return next }
+	}
 
 	// Telefon: IP sınırı oturumdan önce (IP'ye göre), kullanıcı sınırı sonra
 	// (tek hesabın farklı IP ve numaralarla SMS göndertmesini de keser).

@@ -166,9 +166,11 @@ func run() error {
 	scheduler := &reminder.Scheduler{Store: st, Push: pusher, Interval: cfg.ReminderInterval, Logger: logger}
 	scheduler.Start(ctx)
 
+	phoneOptional := !cfg.RequirePhoneVerification
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, phone: phoneSvc, chat: chatHandler,
-		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, PhoneOptional: phoneOptional}, cfg.IsDev()), reminders: scheduler,
+		phoneOptional: phoneOptional,
 	}).routes()
 
 	srv := &http.Server{
