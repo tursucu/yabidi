@@ -348,7 +348,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z][A-Za-z]*$" },
-          "description": "camelCase loan type keys, most common first. Shared vocabulary (README): mortgage, auto, student, personal, heloc, overdraft, lineOfCredit, cardInstallment, bnpl, payday, business."
+          "description": "camelCase loan type keys, most common first. Shared vocabulary (README): mortgage, auto, student, personal, heloc, overdraft, lineOfCredit, cardInstallment, bnpl, payday, business, leasing, salaryAssignment, housingSavings."
         },
         "details": {
           "type": "array",
