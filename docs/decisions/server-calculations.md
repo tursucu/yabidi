@@ -42,4 +42,4 @@ Kaynak: `ios/Shared/Model/AppStore.swift`, `DebtPlanner.swift`, `Rules.swift`.
 1. Bildirim ve e-posta/telefon işi biter. O iş bütçe ve ödeme hesaplarını zaten sunucuda, ortak bir pakette (`internal/finance/calc`) kuruyor.
 2. Hesaplar API'ye taşınır. `spec/` örnekleriyle testleri yazılır.
 3. iOS yalnızca gösterir hale gelir.
-4. Aile planı (`family-plan.md`) bunun üstüne kurulur; ortak hesap bakiyesini zaten sunucu hesaplar.
+4. Aile planı v2'de (`family-plan.md`) bunun üstüne kurulur; ortak hesap bakiyesini zaten sunucu hesaplar.

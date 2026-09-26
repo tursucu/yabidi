@@ -1,5 +1,7 @@
 # Planlar ve aile planı
 
+**Durum: v2'ye ertelendi (kurucu, 26 Eylül 2026).** v1'de iki plan olacak: Ücretsiz ve Bireysel. Aşağıdaki tasarım v2 için saklanıyor.
+
 **Karar (kurucu, 26 Eylül 2026):**
 - Üç plan olacak: Ücretsiz, Bireysel, Aile.
 - Aile planı 2 kişiliktir; örneğin eşler evi birlikte yönetir.
