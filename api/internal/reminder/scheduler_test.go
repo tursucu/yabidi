@@ -150,6 +150,56 @@ func TestRunUserWritesPushesAndDedupes(t *testing.T) {
 	}
 }
 
+// Bildirim metni kullanıcı kaydındaki adla başlar (Google'dan gelen ad; uygulamada
+// değiştirilen ad; ayrıca yazılmış selamlama adı), ad yoksa adsızdır.
+func TestRunUserGreetsByName(t *testing.T) {
+	st := memstore.New()
+	ctx := context.Background()
+	s := &Scheduler{Store: st}
+	title := func(sub string, name store.Profile, change func(store.User)) string {
+		t.Helper()
+		u, err := st.UpsertUser(ctx, store.ProviderGoogle, sub, name, runAt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, store.FinanceChanges{
+			UpsertAccounts: []store.Account{card(time.Date(2026, 10, 2, 12, 0, 0, 0, istanbul))}}, runAt); err != nil {
+			t.Fatal(err)
+		}
+		if change != nil {
+			change(u)
+		}
+		res, err := s.RunUser(ctx, u.ID, runAt)
+		if err != nil || len(res) != 1 {
+			t.Fatalf("%s: %+v %v", sub, res, err)
+		}
+		return notifications(t, st, u.ID)[0].Title
+	}
+	if got := title("adli", store.Profile{GivenName: "Ayşe", FamilyName: "Yılmaz"}, nil); got != "Ayşe, Garanti Bonus son ödeme 3 gün sonra" {
+		t.Fatalf("Google adı: %q", got)
+	}
+	if got := title("adsiz", store.Profile{}, nil); got != "Garanti Bonus son ödeme 3 gün sonra" {
+		t.Fatalf("adsız: %q", got)
+	}
+	renamed := title("degisti", store.Profile{GivenName: "Ayşe"}, func(u store.User) {
+		if _, err := st.SetUserName(ctx, u.ID, "Mehmet", "Tursucu", runAt); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if renamed != "Mehmet, Garanti Bonus son ödeme 3 gün sonra" {
+		t.Fatalf("uygulamada değişen ad: %q", renamed)
+	}
+	custom := title("hitap", store.Profile{GivenName: "Mehmet"}, func(u store.User) {
+		name := "Memo"
+		if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{UserName: &name}}, runAt); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if custom != "Memo, Garanti Bonus son ödeme 3 gün sonra" {
+		t.Fatalf("ayrıca yazılmış selamlama adı: %q", custom)
+	}
+}
+
 func resultsToReminders(rs []Result) []Reminder {
 	out := make([]Reminder, 0, len(rs))
 	for _, r := range rs {

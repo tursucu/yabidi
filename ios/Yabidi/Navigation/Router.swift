@@ -10,6 +10,8 @@ enum Route: Hashable {
     case notifications
     case report
     case settings
+    /// Profil bilgileri: fotoğraf, ad, soyadı, e-posta (Ayarlar › profil başlığı).
+    case profile
     case transactionDetail(UUID)
     case search
     case recurring

@@ -6,8 +6,9 @@ import (
 )
 
 // ReminderData zamanlayıcının bir kullanıcı için okuduğu veridir: profil
-// (bildirim tercihleri, saat dilimi), hesaplar, bütçeler, tekrarlayanlar ve
-// yalnızca [from, to) aralığındaki hareketler. Listeler eklenme sırasındadır.
+// (bildirim tercihleri, saat dilimi, selamlama adı; FinanceState'teki gibi
+// çözülür), hesaplar, bütçeler, tekrarlayanlar ve yalnızca [from, to)
+// aralığındaki hareketler. Listeler eklenme sırasındadır.
 type ReminderData struct {
 	Profile      FinanceProfile
 	Accounts     []Account

@@ -36,11 +36,21 @@ type resendEmail struct {
 
 // SendCode giriş kodu e-postasını gönderir.
 func (r *Resend) SendCode(ctx context.Context, to, code string) error {
+	subject, text, html := CodeEmail(code)
+	return r.send(ctx, to, subject, text, html)
+}
+
+// SendEmailChangeCode e-posta değişikliği doğrulama kodunu gönderir.
+func (r *Resend) SendEmailChangeCode(ctx context.Context, to, code string) error {
+	subject, text, html := EmailChangeEmail(code)
+	return r.send(ctx, to, subject, text, html)
+}
+
+func (r *Resend) send(ctx context.Context, to, subject, text, html string) error {
 	from := r.From
 	if from == "" {
 		from = DefaultMailFrom
 	}
-	subject, text, html := CodeEmail(code)
 	body, err := json.Marshal(resendEmail{From: from, To: []string{to}, Subject: subject, Text: text, HTML: html})
 	if err != nil {
 		return err
@@ -79,17 +89,28 @@ func (r *Resend) SendCode(ctx context.Context, to, code string) error {
 
 // CodeEmail giriş kodu e-postasının konusu, düz metni ve HTML'idir. Kod yalnızca rakamdır.
 func CodeEmail(code string) (subject, text, html string) {
-	subject = "yabidi giriş kodun: " + code
-	text = "Merhaba,\n\n" +
-		"yabidi giriş kodun: " + code + "\n\n" +
+	return codeEmail("yabidi giriş kodun: "+code, "yabidi giriş kodun:", code,
+		"Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.")
+}
+
+// EmailChangeEmail e-posta değişikliği doğrulama e-postasıdır: oturumdaki
+// kullanıcı bu adresi hesabına eklemek istiyor. Kod yalnızca rakamdır.
+func EmailChangeEmail(code string) (subject, text, html string) {
+	return codeEmail("yabidi doğrulama kodun: "+code, "Bu adresi yabidi hesabına eklemek için doğrulama kodun:", code,
+		"Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.")
+}
+
+func codeEmail(subject, lead, code, ignore string) (string, string, string) {
+	text := "Merhaba,\n\n" +
+		lead + " " + code + "\n\n" +
 		"Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\n" +
-		"Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.\n"
-	html = `<!doctype html><html lang="tr"><body style="margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e">` +
+		ignore + "\n"
+	html := `<!doctype html><html lang="tr"><body style="margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e">` +
 		`<p style="margin:0 0 16px">Merhaba,</p>` +
-		`<p style="margin:0 0 8px">yabidi giriş kodun:</p>` +
+		`<p style="margin:0 0 8px">` + lead + `</p>` +
 		`<p style="margin:0 0 16px;font-size:32px;font-weight:600;letter-spacing:6px;font-family:Menlo,Consolas,monospace">` + code + `</p>` +
 		`<p style="margin:0 0 16px">Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.</p>` +
-		`<p style="margin:0;color:#6e6e73;font-size:13px">Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.</p>` +
+		`<p style="margin:0;color:#6e6e73;font-size:13px">` + ignore + `</p>` +
 		`</body></html>`
 	return subject, text, html
 }

@@ -84,6 +84,11 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `POST /v1/auth/email/verify` | yok | Kodu doğrular, `TokenResponse` döner. |
 | `POST /v1/auth/refresh` | yok | Yenileme token'ını döndürür. |
 | `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
+| `POST /v1/me/email/start` | Bearer | Yeni e-posta adresine doğrulama kodu gönderir, 204. |
+| `POST /v1/me/email/verify` | Bearer | Kodu doğrular, adresi yazar; `{email, emailVerified}`. Başka e-posta hesabının adresiyse 409. |
+| `GET /v1/me/photo` | Bearer | Profil fotoğrafı (`image/jpeg`, `ETag`); yoksa 404. |
+| `PUT /v1/me/photo` | Bearer | Fotoğraf yükler (JPEG ya da PNG, en çok 1 MB); `{photoVersion}`. |
+| `DELETE /v1/me/photo` | Bearer | Fotoğrafı kaldırır, 204. |
 | `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
@@ -92,17 +97,17 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
 
-- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`, `email_unchanged`, `invalid_image`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
-- 404 `not_found`, 409 `conversation_busy`, 413 `too_large`
+- 404 `not_found`, 409 `conversation_busy`, 409 `email_taken` (e-posta değişikliği), 413 `too_large`, 415 `unsupported_image`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
 - 503 `unavailable` (e-posta gönderilemiyor)
 - Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
 
 Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
 
-Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, fotoğraf indirme 120/dk/kullanıcı, fotoğraf yükleme ve silme 20/dk/kullanıcı. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. E-posta değişikliğinde (`/v1/me/email/*`) aynı sayılar kullanıcı başınadır. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -122,7 +127,7 @@ Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kulla
 }
 ```
 
-Sunucu imzayı Apple JWKS ile (RS256, önbellekli, bilinmeyen `kid`'de yeniden çekerek), `iss = https://appleid.apple.com`, `aud = APPLE_BUNDLE_ID`, `exp` ve `nonce = hex(SHA256(rawNonce))` ile doğrular. Ad yalnızca ilk girişte gelir; sunucu bir kez saklar. `authorizationCode` v0'da kullanılmaz (Apple token iptali .p8 anahtar ister; v1).
+Sunucu imzayı Apple JWKS ile (RS256, önbellekli, bilinmeyen `kid`'de yeniden çekerek), `iss = https://appleid.apple.com`, `aud = APPLE_BUNDLE_ID`, `exp` ve `nonce = hex(SHA256(rawNonce))` ile doğrular. Ad yalnızca uygulamanın ilk yetkilendirmesinde gelir; sunucu ad ve soyadını ayrı saklar ve sonraki girişlerde silmez. Apple fotoğraf vermez. `authorizationCode` v0'da kullanılmaz (Apple token iptali .p8 anahtar ister; v1).
 
 **Google**
 
@@ -133,6 +138,8 @@ GoogleSignIn iOS SDK'sı PKCE'li OAuth akışını yürütür. Girişten sonra `
 ```
 
 Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://accounts.google.com`), `aud ∈ GOOGLE_CLIENT_IDS`, `exp` ve `email_verified = true` alanlarını doğrular. Uygulamada `serverClientID` ayarlanırsa token'ın `aud` değeri o olur; o kimliği de listeye ekle.
+
+Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu `given_name` ve `family_name`'i (yoksa `name`) yalnızca kayıtta boş olan ada yazar. `picture` yalnızca `https://…googleusercontent.com` adresiyse kabul edilir: sunucu resmi girişte indirir (5 sn, 1 MB), kare 512 px JPEG'e çevirip kendi veritabanına yazar. Kullanıcı kendi fotoğrafını seçtiyse ya da kaldırdıysa bu yapılmaz; indirme hatası girişi bozmaz. Kurallar: [`docs/decisions/auth-and-notifications.md`](../docs/decisions/auth-and-notifications.md) §1.
 
 **E-posta (şifresiz, kodlu)**
 
@@ -342,7 +349,8 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 
 - `me`, `conversations(first, after)`, `messages(conversationId, first, after)`, `memory`
 - `deleteMemoryItem(id)`, `deleteAllMemory`, `deleteChatHistory`
-- `User`: `emailVerified` alanı; `AuthProvider`'da `EMAIL`.
+- `updateMyName(givenName, familyName)`: kırpılır, her biri en çok 50 karakter, ikisi birden boş olamaz (`INVALID_INPUT`). Kullanıcının seçimidir; sonraki girişler adı değiştirmez. Ayrıca yazılmış selamlama adı (`userName`) silinir.
+- `User`: `displayName` ("Ad Soyad"), `givenName`, `familyName`, `emailVerified`, `photoVersion` (fotoğraf yoksa null; resim `GET /v1/me/photo`'dan); `AuthProvider`'da `EMAIL`.
 
 `graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı.
 
@@ -352,10 +360,10 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 
 `graph/schema/finance.graphqls`. Sunucu tek kaynaktır; uygulama telefonda finans verisi tutmaz. Karar ve istemci akışı: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md). Biçim `spec/mock-data.json` ile birebir aynıdır.
 
-- `finance`: tüm veri (profil, hesaplar, hareketler, bütçeler, hedefler, tekrarlayanlar, bildirimler) ve `serverTime`. Listeler eklenme sırasıyla gelir: yeni kimlik sona eklenir, upsert kaydın yerini değiştirmez. Yazılmamış profil alanı varsayılanla gelir; `userName` girişteki adın ilk kelimesidir. Sunucunun yazdığı hatırlatmalar `notifications` listesinde gelir.
+- `finance`: tüm veri (profil, hesaplar, hareketler, bütçeler, hedefler, tekrarlayanlar, bildirimler) ve `serverTime`. Listeler eklenme sırasıyla gelir: yeni kimlik sona eklenir, upsert kaydın yerini değiştirmez. Yazılmamış profil alanı varsayılanla gelir; `userName` (selamlama adı) ayrıca yazılmadıysa kullanıcı kaydındaki addır (`givenName`). Sunucunun yazdığı hatırlatmalar `notifications` listesinde gelir.
 - Profilde bildirim tercihleri (uygulamanın Ayarlar anahtarları; girdide hepsi isteğe bağlı, eski istemciler için geriye uyumlu): `notifyPayments` (varsayılan true), `paymentReminderDays` (3; 0–7), `notifyBudget` (true), `notifyWeekly` (false), `timeZone` ("Europe/Istanbul"; IANA adı, `time.LoadLocation` ile denetlenir; uygulama her açılışta yazar).
 - `syncFinance(changes)`: toplu upsert ve delete. Upsert kaydı kimliğe göre ekler ya da tamamen değiştirir (gönderilmeyen isteğe bağlı alan silinir). Delete olmayan kimliği yok sayar. Profilde yalnızca gönderilen alanlar yazılır; `netWorthSnapshots` listenin tamamının yerine geçer. İdempotenttir: ağ hatasında aynı parti yeniden gönderilir. Dönüş `{upserted, deleted, serverTime}`; profil sayılmaz.
-- `deleteMyAccount`: finans verisini, profili, sohbetleri, hafızayı, oturumları ve en son kullanıcı kaydını siler.
+- `deleteMyAccount`: finans verisini, profili, profil fotoğrafını, sohbetleri, hafızayı, oturumları ve en son kullanıcı kaydını siler.
 
 `Decimal` ondalık metindir (`"8742.30"`; en çok 40 karakter, 34 anlamlı basamak) ve yazıldığı gibi geri döner; sayı olarak gelen tutar reddedilir. `Time` RFC 3339'dur; sunucu UTC ve milisaniye döndürür. Kimlikler UUID'dir, büyük harfe çevrilir.
 
@@ -417,9 +425,10 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 ## Veri
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
+- Profil fotoğrafı: `userPhotos` (`_id = userId`; sunucunun kodladığı kare JPEG, sürüm ve kaynak: `google` ya da `user`). Kullanıcı kaydı sık okunduğu için resim ayrı koleksiyondadır.
 - Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada).
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, kullanıcıya bağlı kodlar, e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
+- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.

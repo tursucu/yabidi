@@ -5,6 +5,8 @@
 //	POST /v1/auth/apple|google         giriş
 //	POST /v1/auth/email/start|verify   e-postayla kodlu giriş
 //	POST /v1/auth/refresh|logout       token döndürme, çıkış
+//	POST /v1/me/email/start|verify     e-posta adresini kodla değiştirme
+//	GET|PUT|DELETE /v1/me/photo        profil fotoğrafı
 //	POST /v1/chat                      sohbet (application/x-ndjson akışı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
@@ -39,6 +41,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/sender"
@@ -122,7 +125,9 @@ func run() error {
 		Secret:     cfg.JWTSecret,
 		AccessTTL:  cfg.AccessTTL,
 		RefreshTTL: cfg.RefreshTTL,
-		Logger:     logger,
+		// Google girişinde profil resmi bizim veritabanımıza alınır (yalnızca …googleusercontent.com, 5 sn, 1 MB).
+		Photos: &photo.Fetcher{},
+		Logger: logger,
 	}
 	if cfg.DevTokenEnabled() {
 		authSvc.DevToken = cfg.DevToken

@@ -24,10 +24,17 @@ nonisolated struct HTTPTransport: Sendable {
 
     func request(_ path: String, method: String = "POST", json body: Data? = nil, bearer token: String? = nil,
                  accept: String = "application/json") -> URLRequest {
+        request(path, method: method, body: body, contentType: body == nil ? nil : "application/json", bearer: token,
+                accept: accept)
+    }
+
+    /// Gövdesi JSON olmayan istek (profil fotoğrafı: `image/jpeg`).
+    func request(_ path: String, method: String, body: Data?, contentType: String?, bearer token: String? = nil,
+                 accept: String) -> URLRequest {
         var request = URLRequest(url: config.url(path))
         request.httpMethod = method
         request.httpBody = body
-        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        if let contentType { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         request.setValue(accept, forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         if let key = config.clientKey { request.setValue(key, forHTTPHeaderField: "X-Yabidi-Key") }

@@ -384,7 +384,7 @@
         "trash",
         "warn"
       ],
-      "notes": "Profil, Premium bandı, Genel (dil, ana para birimi, görünüm, kategoriler), Bildirimler, Güvenlik ve gizlilik, Veri, Çıkış yap. Çıkış ve hesap silme onay ister, sonra açılış animasyonu yeniden oynar. Kodda ek sayfalar: Kategoriler, Yardım, Koşullar, Gizlilik."
+      "notes": "Profil, Premium bandı, Genel (dil, ana para birimi, görünüm, kategoriler), Bildirimler, Güvenlik ve gizlilik, Veri, Çıkış yap. Çıkış ve hesap silme onay ister, sonra açılış animasyonu yeniden oynar. Profil başlığı: avatar (fotoğraf ya da baş harfler, YBAvatar), ad soyad, e-posta, 'Profili düzenle' (ProfileView). Kodda ek sayfalar: Profil bilgileri, Kategoriler, Yardım, Koşullar, Gizlilik."
     },
     {
       "id": "YbPaywall",
@@ -1690,6 +1690,42 @@
       "deepLink": null,
       "designPattern": null,
       "notes": "Ayarlar ve Premium'dan açılan metin sayfaları."
+    },
+    {
+      "iosView": "ProfileView",
+      "iosFile": "ios/Yabidi/Features/Home/ProfileView.swift",
+      "presentation": "push",
+      "route": "Route.profile",
+      "deepLink": "yabidi://profile",
+      "designPattern": "YbSettings profil başlığı",
+      "notes": "Profil bilgileri: fotoğraf (galeriden seç, değiştir, kaldır; onay alttan sayfa), ad, soyadı, e-posta. Ayarlar'daki profil başlığından açılır. Tasarım bekleniyor (open-questions 32)."
+    },
+    {
+      "iosView": "ProfileNameSheet",
+      "iosFile": "ios/Yabidi/Features/Home/ProfileView.swift",
+      "presentation": "sheet",
+      "route": "yerel .sheet (Profil bilgileri › Ad, Soyadı)",
+      "deepLink": null,
+      "designPattern": "PlanBudgetLimitEditor",
+      "notes": "Ad ve soyadı (.medium/.large); kaydedilmemiş değişiklikte onay."
+    },
+    {
+      "iosView": "EmailChangeView",
+      "iosFile": "ios/Yabidi/Features/Home/EmailChangeView.swift",
+      "presentation": "fullSheet",
+      "route": "yerel .sheet (Profil bilgileri › E-posta)",
+      "deepLink": null,
+      "designPattern": "EmailSignInView + CodeEntryView",
+      "notes": "Yeni e-posta adresi → 6 haneli kod (e-postayla girişteki kod adımı)."
+    },
+    {
+      "iosView": "OnbNameStep",
+      "iosFile": "ios/Yabidi/Features/Onboarding/OnbNameStep.swift",
+      "presentation": "push",
+      "route": "SessionState.onboarding · OnbStep.name",
+      "deepLink": null,
+      "designPattern": "YbOnbGoals",
+      "notes": "Kurulum · ad (YbOnbName). Yalnızca sunucuda ad yoksa ilk adım (Apple'ın ikinci yetkilendirmesi, e-postayla giriş); ilerleme 5 parça. Tasarım bekleniyor (open-questions 32)."
     },
     {
       "iosView": "PlaceholderScreen",

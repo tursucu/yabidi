@@ -4,12 +4,15 @@ import UniformTypeIdentifiers
 
 /// `YbSettings`: profil ve ayarlar — Premium, görünüm, dil, bildirimler, güvenlik, veri dışa aktarma,
 /// çıkış ve hesap silme (ikisi de oturumu kapatıp açılış animasyonunu yeniden oynatır). Gerçek veride çıkış token'ları
-/// ve belleği siler; hesap silme sunucuda yapılır (`deleteMyAccount`).
+/// ve belleği siler; hesap silme sunucuda yapılır (`deleteMyAccount`). Profil başlığı (fotoğraf ya da baş harfler, ad
+/// soyad, e-posta) profil bilgilerine (`ProfileView`) gider.
 struct SettingsView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     /// Gerçek veride oturum ve sunucu işlemleri (önizlemelerde yok).
     @Environment(FinanceSync.self) private var sync: FinanceSync?
+    /// Kişinin profili (önizlemelerde örnek profil).
+    @Environment(ProfileService.self) private var profileService: ProfileService?
     @Environment(\.openURL) private var openURL
 
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
@@ -25,8 +28,7 @@ struct SettingsView: View {
     /// Hesap sunucuda siliniyor.
     @State private var deleting = false
 
-    private static let profileSurname = "Yılmaz"
-    private static let profileEmail = "ad@ornek.com"
+    private var profile: ProfileService { profileService ?? .preview }
 
     var body: some View {
         YBPage {
@@ -61,37 +63,47 @@ struct SettingsView: View {
 
     // MARK: - Profil ve Premium
 
+    /// Fotoğraf (yoksa baş harfler), ad soyad ve e-posta; dokununca profil bilgileri açılır. Ad ve fotoğraf sunucudan
+    /// (`me`) gelir: Google'dan ve Apple'ın ilk yetkilendirmesinden, ya da kullanıcının Profil'de yazdığı.
     private var profileHeader: some View {
-        VStack(spacing: 6) {
-            // Ad henüz yoksa (gerçek veride giriş öncesi) baş harf yerine kişi ikonu.
-            Group {
-                if let initial = store.userName.first {
-                    Text(verbatim: String(initial).uppercased(with: Fmt.locale))
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                } else {
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 24, weight: .semibold))
+        NavigationLink(value: Route.profile) {
+            VStack(spacing: 6) {
+                YBAvatar(photo: profile.photo.map { Image(uiImage: $0) }, initials: headerInitials, size: 64)
+                Text(verbatim: headerName ?? (profile.state == .loaded ? String(localized: "Adını ekle") : String(localized: "Profil")))
+                    .font(.ybTitle3)
+                    .foregroundStyle(headerName == nil && profile.state == .loaded ? Color.ybPrimary : Color.ybText)
+                    .multilineTextAlignment(.center)
+                if let email = profile.email {
+                    Text(verbatim: email)
+                        .font(.subheadline)
+                        .foregroundStyle(.ybTextSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
+                Text("Profili düzenle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.ybPrimary)
+                    .padding(.top, 2)
             }
-            .foregroundStyle(.ybPrimary)
-            .frame(width: 64, height: 64)
-            .background(.ybPrimarySoft, in: Circle())
-            .accessibilityHidden(true)
-            // Örnek veride sahte profil; gerçek veride ad giriş yapılınca (Apple/Google) gelir.
-            Text(verbatim: store.mode == .demo ? store.userName + " " + Self.profileSurname
-                                               : (store.userName.isEmpty ? String(localized: "Profil") : store.userName))
-                .font(.ybTitle3)
-                .foregroundStyle(.ybText)
-            if store.mode == .demo {
-                Text(verbatim: Self.profileEmail)
-                    .font(.subheadline)
-                    .foregroundStyle(.ybTextSecondary)
-            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
         .padding(.top, YBSpace.s2)
         .padding(.bottom, YBSpace.s1)
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Profil bilgilerini açar")
+    }
+
+    /// Ad soyad; profil henüz gelmediyse (ya da gelemediyse) finans görünümündeki selamlama adı.
+    private var headerName: String? {
+        if let name = profile.fullName { return name }
+        guard profile.state != .loaded else { return nil }
+        return store.userName.isEmpty ? nil : store.userName
+    }
+
+    private var headerInitials: String? {
+        profile.initials ?? (profile.state == .loaded ? nil : PersonName.initials(given: store.userName, family: nil, email: nil))
     }
 
     @ViewBuilder
@@ -536,7 +548,8 @@ private nonisolated struct HomeTransactionsCSV: Transferable {
 }
 
 #Preview {
-    NavigationStack { SettingsView() }
+    NavigationStack { SettingsView().ybRouteDestinations() }
         .environment(AppStore(mode: .demo))
         .environment(Router())
+        .environment(ProfileService.preview)
 }

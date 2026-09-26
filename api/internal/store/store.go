@@ -29,6 +29,8 @@ var (
 	ErrNotFound = errors.New("store: kayıt bulunamadı")
 	// ErrBusy konuşmada başka bir istek sürüyor.
 	ErrBusy = errors.New("store: konuşma meşgul")
+	// ErrTaken e-posta adresi başka bir e-posta hesabının giriş adresi.
+	ErrTaken = errors.New("store: adres başka hesapta")
 )
 
 // ID Mongo ObjectID'sidir; bellek deposu da aynısını kullanır.
@@ -59,26 +61,43 @@ const (
 // birleştirme yoktur: aynı adresle Google'dan ve e-postadan giren iki ayrı
 // kullanıcıdır.
 //
+// Ad (docs/decisions/auth-and-notifications.md §1): GivenName ve FamilyName
+// Apple'dan (yalnızca ilk yetkilendirmede) ya da Google'dan gelir;
+// DisplayName ikisinin birleşimidir ("Ayşe Yılmaz"). Eski kayıtlarda yalnızca
+// DisplayName olabilir (bkz. NameParts). NameSetByUser: kullanıcı adını
+// uygulamada değiştirdi; girişler adı bir daha yazmaz. EmailSetByUser: Apple
+// ya da Google kullanıcısı iletişim adresini kodla doğrulayıp değiştirdi;
+// girişteki adres bir daha yazılmaz.
+//
 // Telefon doğrulaması v1'den kaldırıldı (26 Eylül 2026): eski belgelerde kalan
 // phone, phoneVerified ve phoneVerifiedAt alanları okunmaz.
 type User struct {
-	ID            ID        `bson:"_id"`
-	Provider      string    `bson:"provider"`
-	ProviderSub   string    `bson:"providerSub"`
-	Email         string    `bson:"email,omitempty"`
-	EmailVerified bool      `bson:"emailVerified,omitempty"`
-	DisplayName   string    `bson:"displayName,omitempty"`
-	CreatedAt     time.Time `bson:"createdAt"`
-	UpdatedAt     time.Time `bson:"updatedAt"`
-	LastLoginAt   time.Time `bson:"lastLoginAt"`
+	ID             ID        `bson:"_id"`
+	Provider       string    `bson:"provider"`
+	ProviderSub    string    `bson:"providerSub"`
+	Email          string    `bson:"email,omitempty"`
+	EmailVerified  bool      `bson:"emailVerified,omitempty"`
+	EmailSetByUser bool      `bson:"emailSetByUser,omitempty"`
+	DisplayName    string    `bson:"displayName,omitempty"`
+	GivenName      string    `bson:"givenName,omitempty"`
+	FamilyName     string    `bson:"familyName,omitempty"`
+	NameSetByUser  bool      `bson:"nameSetByUser,omitempty"`
+	CreatedAt      time.Time `bson:"createdAt"`
+	UpdatedAt      time.Time `bson:"updatedAt"`
+	LastLoginAt    time.Time `bson:"lastLoginAt"`
 }
 
-// Profile girişte gelen isteğe bağlı bilgiler. Boş alanlar yazılmaz;
-// DisplayName yalnızca daha önce boşsa yazılır (Apple adı bir kez verir).
-// EmailVerified yalnızca Email doluyken, onunla birlikte yazılır.
+// Profile girişte gelen isteğe bağlı bilgiler; kurallar ApplyProfile'dadır.
+// Boş alanlar yazılmaz. Adlar yalnızca kayıtta boşsa ve kullanıcı adını
+// uygulamada değiştirmediyse yazılır (Apple adı yalnızca ilk yetkilendirmede
+// verir). DisplayName yalnızca ad parçaları bilinmiyorsa kullanılır (tam ad).
+// EmailVerified yalnızca Email doluyken, onunla birlikte yazılır; kullanıcı
+// iletişim adresini kendisi seçtiyse girişteki adres yazılmaz.
 type Profile struct {
 	Email         string
 	EmailVerified bool
+	GivenName     string
+	FamilyName    string
 	DisplayName   string
 }
 
@@ -214,9 +233,20 @@ const MaxMemoryItems = 15
 
 // Identity kimlik doğrulama ilkeleri.
 type Identity interface {
-	// UpsertUser sağlayıcı + sub ile kullanıcıyı bulur ya da açar.
+	// UpsertUser sağlayıcı + sub ile kullanıcıyı bulur ya da açar; girişte
+	// gelen bilgiler ApplyProfile kurallarıyla yazılır.
 	UpsertUser(ctx context.Context, provider, sub string, p Profile, now time.Time) (User, error)
 	GetUser(ctx context.Context, userID ID) (User, error)
+	// SetUserName kullanıcının uygulamada yazdığı adı saklar (temizlenmiş,
+	// CleanName) ve NameSetByUser'ı işaretler: girişler adı bir daha
+	// değiştirmez. Selamlama adı ayrıca yazılmışsa (financeProfiles.userName)
+	// silinir; selamlama yeniden adı izler (FinanceProfilePatch.Resolve).
+	SetUserName(ctx context.Context, userID ID, given, family string, now time.Time) (User, error)
+	// SetUserEmail kodla doğrulanmış yeni adresi yazar (emailVerified true).
+	// E-posta kullanıcısında adres giriş kimliğidir: sub da değişir; adres
+	// başka bir e-posta hesabının girişiyse ErrTaken döner. Apple ve Google
+	// kullanıcısında yalnızca iletişim adresidir (EmailSetByUser); giriş değişmez.
+	SetUserEmail(ctx context.Context, userID ID, email string, now time.Time) (User, error)
 	CreateSession(ctx context.Context, s Session) error
 	// SessionByTokenHash yenileme akışının giriş noktasıdır; sonraki her
 	// işlem dönen oturumun UserID'siyle yapılır.
@@ -267,6 +297,7 @@ type Memory interface {
 // Store tüm depo arayüzü.
 type Store interface {
 	Identity
+	Photos
 	Codes
 	Chats
 	Memory

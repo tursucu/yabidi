@@ -8,6 +8,8 @@ struct YabidiApp: App {
     @State private var router = Router()
     @State private var connectivity: Connectivity
     @State private var sync: FinanceSync
+    /// Kişinin profili (ad, e-posta, fotoğraf); yalnızca bellekte, `FinanceSync` yükler.
+    @State private var profile: ProfileService
 
     init() {
         // Büyük başlık: SF Pro Rounded 34 / bold (large-title tokenı).
@@ -20,9 +22,11 @@ struct YabidiApp: App {
         }
         let store = AppStore()
         let connectivity = Connectivity()
+        let profile = ProfileService(mode: store.mode)
         _store = State(initialValue: store)
         _connectivity = State(initialValue: connectivity)
-        _sync = State(initialValue: FinanceSync(store: store, connectivity: connectivity))
+        _profile = State(initialValue: profile)
+        _sync = State(initialValue: FinanceSync(store: store, connectivity: connectivity, profile: profile))
         // Finans verisi telefonda tutulmaz: önceki sürümün dosyası silinir.
         if store.mode == .live { LegacyLocalData.erase() }
     }
@@ -34,6 +38,7 @@ struct YabidiApp: App {
                 .environment(router)
                 .environment(sync)
                 .environment(connectivity)
+                .environment(profile)
         }
     }
 }

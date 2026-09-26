@@ -32,6 +32,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("EpostaKullanicisi", func(t *testing.T) { testEmailUser(t, newStore(t)) })
 	t.Run("Cihazlar", func(t *testing.T) { testDevices(t, newStore(t)) })
 	t.Run("Hatirlatmalar", func(t *testing.T) { testReminders(t, newStore(t)) })
+	runIdentity(t, newStore)   // identity.go: ad, e-posta değişikliği ve profil fotoğrafı
 	runFinanceOps(t, newStore) // finance_ops.go: işlem katmanı
 	runJobs(t, newStore)       // finance_jobs.go: zamanlı işler ve sohbet kotası
 }
