@@ -35,7 +35,9 @@ struct AsstMessageView: View {
         switch message.body {
         case .greeting:
             AsstAssistantBubble {
-                Text("Merhaba \(store.userName). Bugün ne yapmak istersin?")
+                Text(store.userName.isEmpty
+                     ? "Merhaba. Bugün ne yapmak istersin?"
+                     : "Merhaba \(store.userName). Bugün ne yapmak istersin?")
             }
         case .legal:
             Text("Finansal tavsiye vermem; rakamları gösterir, seçenek sunarım. Hiçbir şeyi onayın olmadan kaydetmem.")

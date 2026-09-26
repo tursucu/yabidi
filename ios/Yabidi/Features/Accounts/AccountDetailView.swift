@@ -261,10 +261,14 @@ struct AccountDetailView: View {
                 actionButton("Hareket ekle", systemImage: "plus", kind: .secondary) { addTransaction() }
             case .investment:
                 actionButton("Değeri güncelle", systemImage: "square.and.pencil", kind: .primary) { ask(.updateValue, account) }
-                actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                if Capabilities.documentReading {
+                    actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                }
             default:
                 actionButton("Hareket ekle", systemImage: "plus", kind: .secondary) { addTransaction() }
-                actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                if Capabilities.documentReading {
+                    actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                }
             }
         }
     }

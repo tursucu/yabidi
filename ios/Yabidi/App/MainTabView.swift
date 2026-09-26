@@ -52,6 +52,8 @@ struct MainTabView: View {
                 .environment(store)
                 .environment(router)
                 .environment(assistant)
+                .onAppear { router.sheetOnScreen = true }
+                .onDisappear { router.sheetOnScreen = false }
         }
         .fullScreenCover(item: $router.fullScreen) { route in
             fullScreenContent(route)
@@ -93,7 +95,8 @@ struct MainTabView: View {
         let action = parts.dropFirst().first
         switch url.host() {
         case "add": router.present(.addTransaction())
-        case "scan": router.presentFullScreen(.camera)
+        case "scan":
+            if AssistantModel.documentReadingAvailable { router.presentFullScreen(.camera) } else { router.tab = .assistant }
         case "assistant": router.tab = .assistant
         case "budget": router.openPlans(.budget)
         case "goals": router.openPlans(.goals)

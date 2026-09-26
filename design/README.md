@@ -37,9 +37,9 @@ yabidi'nin tasarım dili ve bileşenleri burada tek yerde durur. iOS, Android, w
 | Gezinme | [TabBar](system/components/TabBar/README.md) | `TabView + Tab (MainTabView)` | ✓ | `YbTabBar` ⏳ |
 | Gezinme | [NavigationBar](system/components/NavigationBar/README.md) | `YBToolbarAddButton, YBHideAmountsButton` | ◐ tekleştirilecek | `YbTopBar` ⏳ |
 | Gezinme | [SegmentedControl](system/components/SegmentedControl/README.md) | `Picker(.segmented)` | ✓ | `YbSegmented` ⏳ |
-| Gezinme | [Sheet](system/components/Sheet/README.md) | `.ybSheet(detents:), .ybDiscardGuard, .ybKeyboardDone` | ◐ tekleştirilecek | `YbSheet` ⏳ |
+| Gezinme | [Sheet](system/components/Sheet/README.md) | `.ybSheet(detents:), .ybDiscardGuard, .ybDiscardDialog, .ybKeyboardDone` | ◐ tekleştirilecek | `YbSheet` ⏳ |
 | Gezinme | [ContextMenu](system/components/ContextMenu/README.md) | `.contextMenu / Menu` | ✓ | `YbContextMenu` ⏳ |
-| Gezinme | [ConfirmDialog](system/components/ConfirmDialog/README.md) | `.confirmationDialog / .alert` | ✓ | `YbConfirmDialog` ⏳ |
+| Gezinme | [ConfirmDialog](system/components/ConfirmDialog/README.md) | `YBConfirmDialog` (alttan açılan sayfa) | ✓ | `YbConfirmDialog` ⏳ |
 | Temel | [Surfaces](system/components/Surfaces/README.md) | `.ybCard, .ybInset, YBList(style:), YBPage, .ybPressable` | ◐ tekleştirilecek | `YbSurface` ⏳ |
 | Temel | [Button](system/components/Button/README.md) | `YBButtonStyle (.yb(kind, size:))` | ✓ | `YbButton` ⏳ |
 | Temel | [Badge](system/components/Badge/README.md) | `YBBadge, YBDueBadge` | ◐ tekleştirilecek | `YbBadge` ⏳ |

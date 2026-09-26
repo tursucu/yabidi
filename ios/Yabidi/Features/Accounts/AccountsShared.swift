@@ -255,21 +255,16 @@ extension View {
     /// Onaydan sonra `onArchived` çağrılır (detay ekranı geri döner), bant "Geri al" ile arşivden çıkarır.
     func acctArchiveDialog(_ account: Account, isPresented: Binding<Bool>, store: AppStore, router: Router,
                            onArchived: @escaping () -> Void) -> some View {
-        confirmationDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented, titleVisibility: .visible) {
-            Button("Arşivle", role: .destructive) {
-                let id = account.id
-                store.setArchived(id, true)
-                onArchived()
-                router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi") { [store] in
-                    store.setArchived(id, false)
-                }
-            }
-            Button("Vazgeç", role: .cancel) {}
-        } message: {
-            if account.isLiability && account.balance > 0 {
-                Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
-            } else {
-                Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez.")
+        ybConfirmDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented,
+                        message: account.isLiability && account.balance > 0
+                            ? Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
+                            : Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez."),
+                        confirmTitle: "Arşivle", systemImage: "archivebox") {
+            let id = account.id
+            store.setArchived(id, true)
+            onArchived()
+            router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi") { [store] in
+                store.setArchived(id, false)
             }
         }
     }

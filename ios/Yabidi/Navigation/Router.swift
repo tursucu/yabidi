@@ -69,6 +69,8 @@ struct ToastData: Identifiable {
 final class Router {
     var tab: AppTab = .home
     var sheet: SheetRoute?
+    /// Sheet içeriği gerçekten ekranda mı; `MainTabView` sheet'in onAppear/onDisappear'ında yazar.
+    @ObservationIgnored var sheetOnScreen = false
     var fullScreen: FullScreenRoute?
     var toast: ToastData?
 
@@ -83,7 +85,17 @@ final class Router {
     /// Hareketler listesinin filtresi (Filtrele sheet'i ile paylaşılır).
     var transactionFilter = TransactionFilter()
 
-    func present(_ route: SheetRoute) { sheet = route }
+    /// Bir onay penceresi kapanırken istenen sunum ekrana gelmeyebilir; `sheet` o zaman dolu kalır ve aynı rota
+    /// yeniden yazılınca SwiftUI bir şey yapmaz ("Hareket ekle" ve "+" ölü kalır). Ekranda olmayan böyle bir değer
+    /// önce boşaltılır, sunum bir sonraki turda yeniden istenir.
+    func present(_ route: SheetRoute) {
+        guard sheet != nil, !sheetOnScreen else {
+            sheet = route
+            return
+        }
+        sheet = nil
+        Task { self.sheet = route }
+    }
     func presentFullScreen(_ route: FullScreenRoute) { fullScreen = route }
 
     func showToast(_ message: String, systemImage: String? = "checkmark.circle.fill", undo: (() -> Void)? = nil) {

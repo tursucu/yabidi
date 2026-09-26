@@ -124,7 +124,10 @@ struct AssistantView: View {
         let hasText = !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return GlassEffectContainer(spacing: YBSpace.s2) {
             HStack(alignment: .bottom, spacing: YBSpace.s2) {
-                attachMenu(enabled: enabled)
+                // Belge okuma yalnızca örnek verilerde; gerçek modda ek menüsü gösterilmez.
+                if AssistantModel.documentReadingAvailable {
+                    attachMenu(enabled: enabled)
+                }
                 HStack(alignment: .bottom, spacing: YBSpace.s1) {
                     TextField("Asistana yaz", text: $model.draft,
                               prompt: Text("Asistana yaz").foregroundStyle(.ybTextTertiary), axis: .vertical)

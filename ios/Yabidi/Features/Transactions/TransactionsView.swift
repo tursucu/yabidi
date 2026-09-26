@@ -8,6 +8,7 @@ struct TransactionsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var pendingDelete: Transaction?
+    @State private var confirmDelete = false
     @State private var categoryTarget: Transaction?
     @State private var deleteFeedback = 0
 
@@ -29,11 +30,11 @@ struct TransactionsView: View {
         .navigationTitle("Hareketler")
         .navigationBarTitleDisplayMode(.large)
         .toolbar { toolbarContent }
-        .alert("Hareket silinsin mi?", isPresented: deleteAlertShown, presenting: pendingDelete) { tx in
-            Button("Vazgeç", role: .cancel) {}
-            Button("Sil", role: .destructive) { delete(tx) }
-        } message: { tx in
-            Text(TxCopy.deleteMessage(tx, store: store))
+        .ybConfirmDialog(Text("Hareket silinsin mi?"), isPresented: $confirmDelete,
+                         message: Text(verbatim: pendingDelete.map { TxCopy.deleteMessage($0, store: store) } ?? ""),
+                         confirmTitle: "Sil", systemImage: "trash") {
+            if let tx = pendingDelete { delete(tx) }
+            pendingDelete = nil
         }
         .sheet(item: $categoryTarget) { tx in
             TxCategorySheet(selected: tx.category) { category in
@@ -135,6 +136,7 @@ struct TransactionsView: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button {
                 pendingDelete = tx
+                confirmDelete = true
             } label: {
                 Label("Sil", systemImage: "trash")
             }
@@ -165,6 +167,7 @@ struct TransactionsView: View {
         Divider()
         Button(role: .destructive) {
             pendingDelete = tx
+            confirmDelete = true
         } label: {
             Label("Sil", systemImage: "trash")
         }
@@ -274,10 +277,6 @@ struct TransactionsView: View {
 
     // MARK: Eylemler
 
-    private var deleteAlertShown: Binding<Bool> {
-        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
-    }
-
     private func delete(_ tx: Transaction) {
         guard let removed = store.delete(tx.id) else { return }
         deleteFeedback += 1
@@ -384,8 +383,10 @@ private struct TransactionsEmptyState: View {
                             Label("Hareket ekle", systemImage: "plus")
                         }
                         .buttonStyle(.yb(.primary, size: .compact))
-                        Button("Ekstre yükle") { router.tab = .assistant }
-                            .buttonStyle(.yb(.text, size: .compact))
+                        if Capabilities.documentReading {
+                            Button("Ekstre yükle") { router.tab = .assistant }
+                                .buttonStyle(.yb(.text, size: .compact))
+                        }
                     }
                     .padding(.top, YBSpace.s1)
                 }
@@ -394,8 +395,10 @@ private struct TransactionsEmptyState: View {
                 .padding(.horizontal, YBSpace.s6)
 
                 YBFlowLayout(centered: true) {
-                    YBAIChip(title: "Fiş fotoğrafı gönder", systemImage: "camera") {
-                        router.presentFullScreen(.camera)
+                    if Capabilities.documentReading {
+                        YBAIChip(title: "Fiş fotoğrafı gönder", systemImage: "camera") {
+                            router.presentFullScreen(.camera)
+                        }
                     }
                     YBAIChip(title: "“Kahve 85 lira” yaz", systemImage: "sparkles") {
                         router.tab = .assistant

@@ -31,7 +31,9 @@ struct OnbBudgetStep: View {
             }
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 InsightIcon(systemImage: "sparkles")
-                Text("Kategori bütçelerini geçmiş harcamalarına göre ben dağıtırım; sonra her birini değiştirebilirsin.")
+                Text(store.history.isEmpty
+                     ? "Kategorilere genel bir başlangıç dağılımıyla bölerim; sonra her birini değiştirebilirsin."
+                     : "Kategori bütçelerini geçmiş harcamalarına göre ben dağıtırım; sonra her birini değiştirebilirsin.")
                     .font(.callout)
                     .foregroundStyle(.ybText)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,7 +147,9 @@ struct OnbBudgetStep: View {
     private var message: Text {
         let recent = store.history.suffix(3)
         guard !recent.isEmpty else {
-            return Text("Kategori bütçelerinin toplamıyla başlayabilir, sonra değiştirebilirsin.")
+            return store.budgets.isEmpty
+                ? Text("Ayda ne kadar harcamayı planladığını yaz. İstediğin zaman değiştirebilirsin.")
+                : Text("Kategori bütçelerinin toplamıyla başlayabilir, sonra değiştirebilirsin.")
         }
         let average = (recent.reduce(Decimal(0)) { $0 + $1.expense } / Decimal(recent.count) / 100).rounded(0) * 100
         return Text("Son \(recent.count) ayda ortalama \(Fmt.money(average, decimals: false)) harcamışsın. Buna göre bir başlangıç seçebilirsin.")

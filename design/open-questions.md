@@ -230,3 +230,10 @@ Her başlıkta soru, nerede görüldüğü, seçenekler ve öneri var. Karar ver
 - **Nerede:** `design/system/README.md:65` ve Handoff.md:311 (en az 44 × 44 pt); Material'de en az 48 × 48 dp. Liquid Glass Android'de yok (`TabBar/README.md`).
 - **Seçenekler:** Dokunma: A) `touch-min` platforma göre: iOS 44 pt, Android 48 dp. B) Her yerde 48. Sekme çubuğu: A) Material 3 gezinme çubuğu, opak `surface` / `glass-tinted`. B) Yüzen kapsül taklidi.
 - **Öneri:** İkisinde de A. Görünür boyutlar (32 / 44 / 50) değişmez, yalnız dokunma alanı büyür. Seçili sekmede `primary-soft` gösterge ve FILL=1 ikon.
+
+### 31. ConfirmDialog: ortada diyalog mu, alttan sayfa mı
+
+- **Karar (kurucu, 26 Eylül):** Onaylar popover ya da ortada uyarı kutusu olarak değil, alttan açılan sayfa olarak sorulur. iOS'ta `YBConfirmDialog` bu şekilde yapıldı; çıkış, hesap silme, arşivleme ve hareket silme bunu kullanıyor.
+- **Nerede:** `design/system/components/ConfirmDialog/preview.html` hâlâ ortada `yb-alert` gösteriyor.
+- **Yapılacak:** Claude Design'da ConfirmDialog önizlemesi sayfa olarak güncellenir: üstte 56 pt `negative-soft` daire içinde ikon, `title-3` soru başlığı, `subheadline` gövde, tam genişlik yıkıcı fiil düğmesi ve altında nötr "Vazgeç". Android'de `ModalBottomSheet`.
+- **Açık kalan:** Form sheet'lerindeki "Değişiklikleri at" onayı şimdilik "Vazgeç" düğmesinden açılan sistem onayı; o da sayfaya dönsün mü?

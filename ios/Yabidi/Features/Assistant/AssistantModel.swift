@@ -287,8 +287,23 @@ final class AssistantModel {
 
     // MARK: Belge okuma
 
+    /// Fiş, ekstre ve belge okuma bugün yalnızca örnek verilerde (sahte sonuçlarla) çalışır. Gerçek veride
+    /// sahte hareket eklenmesin diye kapalıdır; gerçek okuma API'deki yapay zekayla gelecek.
+    static var documentReadingAvailable: Bool { Capabilities.documentReading }
+
+    /// Gerçek modda belge istenince: kotadan düşmez, ne yapılabileceğini söyler.
+    private func explainDocumentReadingLater() {
+        reply { [weak self] in
+            self?.append(.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”.")))
+            self?.append(.chips(AsstChipSet(chips: [
+                AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction),
+            ])))
+        }
+    }
+
     /// Fiş fotoğrafı (kamera ya da galeri). Her üçüncü okuma "okunamadı" kartıyla biter.
     func receiveReceipt(image: UIImage? = nil, store: AppStore) {
+        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
         countMessage(store)
         receiptReads += 1
         let fails = receiptReads % 3 == 0
@@ -312,6 +327,7 @@ final class AssistantModel {
 
     /// PDF ekstre / fatura (Dosya seç ya da "Ekstre yükle").
     func receiveStatement(_ file: AsstFile, store: AppStore) {
+        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
         countMessage(store)
         append(.userFile(file))
         readStatement(store: store)
@@ -319,6 +335,7 @@ final class AssistantModel {
 
     /// Kamerada "Belge" modunda çekilen ya da seçilen belge fotoğrafı.
     func receiveDocumentPhoto(image: UIImage? = nil, store: AppStore) {
+        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
         countMessage(store)
         append(.userPhoto(AsstPhoto(image: image, kind: .document)))
         readStatement(store: store)
@@ -519,6 +536,8 @@ final class AssistantModel {
             respondPortfolio(store)
         case .limit(let topic):
             respondLimit(topic)
+        case .receiptHelp where !Self.documentReadingAvailable, .statementHelp where !Self.documentReadingAvailable:
+            append(.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”.")))
         case .receiptHelp:
             append(.text(String(localized: "Fişin fotoğrafını çek ya da galeriden seç; tutarı, yeri ve tarihi okuyup onayına sunarım.")))
             append(.chips(AsstChipSet(chips: [
@@ -535,7 +554,9 @@ final class AssistantModel {
                 AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction),
             ])))
         case .greeting:
-            append(.text(String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")))
+            append(.text(Self.documentReadingAvailable
+                ? String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")
+                : String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")))
             append(.chips(AsstChipSet(chips: Self.questionChips())))
         case .thanks:
             append(.text(String(localized: "Rica ederim. Başka bir şey olursa buradayım.")))
@@ -803,15 +824,21 @@ final class AssistantModel {
         [
             AsstMessage(body: .greeting),
             AsstMessage(body: .legal),
-            AsstMessage(body: .chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction),
-                AsstChip(title: String(localized: "Fiş gönder"), systemImage: "camera", action: .camera),
-                AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo),
-                AsstChip(title: String(localized: "Bu ay nereye harcadım?")),
-                AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")),
-            ], persistent: true))),
+            AsstMessage(body: .chips(AsstChipSet(chips: openingChips(), persistent: true))),
             AsstMessage(body: .card(AsstCard(kind: .monthOverview))),
         ]
+    }
+
+    /// Belge okuma yalnızca örnek verilerde açık olduğu için fiş ve ekstre çipleri gerçek modda gösterilmez.
+    private static func openingChips() -> [AsstChip] {
+        var chips = [AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction)]
+        if documentReadingAvailable {
+            chips.append(AsstChip(title: String(localized: "Fiş gönder"), systemImage: "camera", action: .camera))
+            chips.append(AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo))
+        }
+        chips.append(AsstChip(title: String(localized: "Bu ay nereye harcadım?")))
+        chips.append(AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")))
+        return chips
     }
 
     private static func questionChips() -> [AsstChip] {

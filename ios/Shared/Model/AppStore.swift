@@ -285,6 +285,21 @@ final class AppStore {
         return (over, warning)
     }
 
+    /// Hiç kategori bütçesi yokken (yeni kullanıcı) toplamı genel bir başlangıç dağılımıyla kategorilere böler.
+    /// Tavsiye değil, başlangıç noktasıdır; kullanıcı Planlar'dan her birini değiştirir. 50'nin katlarına yuvarlanır,
+    /// kalan en büyük paya eklenir.
+    func createDefaultBudgets(total: Decimal) {
+        guard budgets.isEmpty, total > 0 else { return }
+        let shares: [(Category, Decimal)] = [
+            (.home, 30), (.market, 18), (.food, 10), (.bills, 10), (.transport, 8),
+            (.shopping, 8), (.entertainment, 5), (.health, 4), (.other, 4), (.education, 3),
+        ]
+        var limits = shares.map { category, percent in (category, (total * percent / 100 / 50).rounded(0) * 50) }
+        let remainder = total - limits.reduce(Decimal(0)) { $0 + $1.1 }
+        limits[0].1 += remainder
+        budgets = limits.filter { $0.1 > 0 }.map { Budget(id: UUID(), category: $0.0, limit: $0.1) }
+    }
+
     func setBudget(_ category: Category, limit: Decimal) {
         if let i = budgets.firstIndex(where: { $0.category == category }) {
             budgets[i].limit = limit

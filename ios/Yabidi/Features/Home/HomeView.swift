@@ -19,7 +19,10 @@ struct HomeView: View {
                 budgetCard
                 upcomingSection
                 todaySection
-                insightCard
+                // Karşılaştıracak geçen ay verisi yoksa (yeni kullanıcı) içgörü gösterilmez.
+                if store.lastMonthByCategory[.market] ?? 0 > 0, store.spent(.market) > 0 {
+                    insightCard
+                }
             }
         }
         .refreshable { await sync() }
@@ -335,7 +338,7 @@ struct HomeView: View {
 
     private var insightCard: some View {
         let current = store.spent(.market)
-        let last = MockData.lastMonthByCategory[.market] ?? 0
+        let last = store.lastMonthByCategory[.market] ?? 0
         let change = last > 0 ? ((current - last) / last).doubleValue : 0
         return Button {
             router.tab = .assistant
@@ -394,13 +397,17 @@ struct HomeView: View {
         VStack(spacing: YBSpace.s2) {
             YBEmptyState(systemImage: "chart.pie",
                          title: String(localized: "Özetin burada oluşacak"),
-                         message: String(localized: "Bir hesap ekle ya da ekstreni yükle; net değerin, bütçen ve yaklaşan ödemelerin burada görünür."),
+                         message: Capabilities.documentReading
+                            ? String(localized: "Bir hesap ekle ya da ekstreni yükle; net değerin, bütçen ve yaklaşan ödemelerin burada görünür.")
+                            : String(localized: "Bir hesap ekle; net değerin, bütçen ve yaklaşan ödemelerin burada görünür."),
                          actionTitle: String(localized: "Hesap ekle")) {
                 router.open(.addAccount, in: .accounts)
             }
-            Button("Ekstre yükle") { router.tab = .assistant }
-                .buttonStyle(.yb(.secondary))
-                .padding(.bottom, YBSpace.s6)
+            if Capabilities.documentReading {
+                Button("Ekstre yükle") { router.tab = .assistant }
+                    .buttonStyle(.yb(.secondary))
+                    .padding(.bottom, YBSpace.s6)
+            }
         }
         .ybCard(large: true, padding: 0)
     }

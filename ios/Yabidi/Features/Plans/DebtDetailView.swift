@@ -59,7 +59,7 @@ struct DebtDetailView: View {
         .modifier(ArchiveDialog(accountID: accountID, isPresented: $confirmArchive) { dismiss() })
     }
 
-    /// Onay diyaloğu yalnızca hesap varken bağlanır.
+    /// Onay yalnızca hesap varken bağlanır.
     private struct ArchiveDialog: ViewModifier {
         let accountID: UUID
         @Binding var isPresented: Bool
@@ -265,7 +265,7 @@ struct DebtDetailView: View {
             .buttonStyle(.yb(.primary))
             .disabled(account.balance <= 0)
 
-            if account.kind != .person {
+            if account.kind != .person && Capabilities.documentReading {
                 Button {
                     router.tab = .assistant
                 } label: {
@@ -284,7 +284,7 @@ struct DebtDetailView: View {
                 router.present(.payment(account.id))
             }
             .disabled(account.balance <= 0)
-            if account.kind != .person {
+            if account.kind != .person && Capabilities.documentReading {
                 Button(uploadTitle(account)) {
                     router.tab = .assistant
                 }

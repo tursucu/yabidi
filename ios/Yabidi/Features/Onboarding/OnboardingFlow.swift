@@ -171,6 +171,10 @@ struct OnboardingFlow: View {
     /// Toplam değişirse kategori bütçeleri eski paylarına göre yeniden dağıtılır (kira gibi sabitler korunur).
     private func applyBudget(_ total: Int) {
         let target = Decimal(total)
+        if store.budgets.isEmpty {
+            store.createDefaultBudgets(total: target)
+            return
+        }
         let current = store.budgetLimitTotal
         guard target > 0, current > 0, target != current else { return }
         let fixedTotal = store.budgets.filter(\.isFixed).reduce(Decimal(0)) { $0 + $1.limit }

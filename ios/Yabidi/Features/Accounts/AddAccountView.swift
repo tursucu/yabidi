@@ -51,10 +51,11 @@ struct AddAccountView: View {
 
     private var chooser: some View {
         YBPage {
-            if onSave == nil {
+            let showsDocument = onSave == nil && Capabilities.documentReading
+            if showsDocument {
                 documentCard
             }
-            YBSectionHeader(title: onSave == nil ? "Ya da türünü seç" : "Türünü seç")
+            YBSectionHeader(title: showsDocument ? "Ya da türünü seç" : "Türünü seç")
             YBList {
                 ForEach(Self.options) { option in
                     Button { select(option.kind) } label: {
@@ -559,13 +560,14 @@ struct AcctEditAccountSheet: View {
                     Button("Vazgeç") {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
+                    .ybDiscardDialog(isPresented: $confirmDiscard, message: nil) { dismiss() }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Bitti", action: acctHideKeyboard)
                 }
             }
-            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, message: nil) { dismiss() }
+            .ybDiscardGuard(isDirty: isDirty)
         }
         // Sürükleme tutamağı yok (ybSheet görünür tutamak ekler); bu yüzden sunum ayarları burada.
         .presentationCornerRadius(YBRadius.sheet)

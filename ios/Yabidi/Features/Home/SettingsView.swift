@@ -46,36 +46,42 @@ struct SettingsView: View {
         .sensoryFeedback(.selection, trigger: appearanceRaw)
         .sensoryFeedback(.selection, trigger: baseCurrency)
         .sensoryFeedback(.warning, trigger: deleteFeedback)
-        .confirmationDialog("Çıkış yapılsın mı?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Çıkış yap", role: .destructive) { signOut() }
-            Button("Vazgeç", role: .cancel) {}
-        } message: {
-            Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin.")
-        }
-        .alert("Hesabın ve verilerin silinsin mi?", isPresented: $confirmDelete) {
-            Button("Vazgeç", role: .cancel) {}
-            Button("Hesabı sil", role: .destructive) { deleteAccount() }
-        } message: {
-            Text("Hesapların, hareketlerin, bütçe, hedef ve borç planların kalıcı olarak silinir. Bu işlem geri alınamaz. Premium aboneliğin varsa App Store’dan ayrıca iptal etmen gerekir.")
-        }
+        .ybConfirmDialog(Text("Çıkış yapılsın mı?"), isPresented: $confirmSignOut,
+                         message: Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
+                         confirmTitle: "Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right") { signOut() }
+        .ybConfirmDialog(Text("Hesabın ve verilerin silinsin mi?"), isPresented: $confirmDelete,
+                         message: Text("Hesapların, hareketlerin, bütçe, hedef ve borç planların kalıcı olarak silinir. Bu işlem geri alınamaz. Premium aboneliğin varsa App Store’dan ayrıca iptal etmen gerekir."),
+                         confirmTitle: "Hesabı sil", systemImage: "trash") { deleteAccount() }
     }
 
     // MARK: - Profil ve Premium
 
     private var profileHeader: some View {
         VStack(spacing: 6) {
-            Text(verbatim: String(store.userName.prefix(1)).uppercased(with: Fmt.locale))
-                .font(.system(size: 26, weight: .bold, design: .rounded))
-                .foregroundStyle(.ybPrimary)
-                .frame(width: 64, height: 64)
-                .background(.ybPrimarySoft, in: Circle())
-                .accessibilityHidden(true)
-            Text(verbatim: store.userName + " " + Self.profileSurname)
+            // Ad henüz yoksa (gerçek veride giriş öncesi) baş harf yerine kişi ikonu.
+            Group {
+                if let initial = store.userName.first {
+                    Text(verbatim: String(initial).uppercased(with: Fmt.locale))
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 24, weight: .semibold))
+                }
+            }
+            .foregroundStyle(.ybPrimary)
+            .frame(width: 64, height: 64)
+            .background(.ybPrimarySoft, in: Circle())
+            .accessibilityHidden(true)
+            // Örnek veride sahte profil; gerçek veride ad giriş yapılınca (Apple/Google) gelir.
+            Text(verbatim: store.mode == .demo ? store.userName + " " + Self.profileSurname
+                                               : (store.userName.isEmpty ? String(localized: "Profil") : store.userName))
                 .font(.ybTitle3)
                 .foregroundStyle(.ybText)
-            Text(verbatim: Self.profileEmail)
-                .font(.subheadline)
-                .foregroundStyle(.ybTextSecondary)
+            if store.mode == .demo {
+                Text(verbatim: Self.profileEmail)
+                    .font(.subheadline)
+                    .foregroundStyle(.ybTextSecondary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, YBSpace.s2)
@@ -372,8 +378,8 @@ struct SettingsView: View {
         }
     }
 
-    /// Hesabı siler (mock): Premium, Face ID ve yedekleme kapanır, oturum kapanır.
-    /// Uyarı haptiği ve diyalog kapanışı görünsün diye oturum kısa bir gecikmeyle kapanır.
+    /// Hesabı siler: Premium, Face ID ve yedekleme kapanır, gerçek veride telefondaki veri silinir, oturum kapanır.
+    /// Uyarı haptiği hissedilsin diye oturum kısa bir gecikmeyle kapanır.
     private func deleteAccount() {
         deleteFeedback += 1
         let store = store
@@ -382,6 +388,8 @@ struct SettingsView: View {
             faceIDEnabled = false
             iCloudBackup = false
             store.isPremium = false
+            // Gerçek veride telefondaki tüm kullanıcı verisi silinir.
+            if store.mode == .live { store.eraseAll() }
             signOut()
         }
     }

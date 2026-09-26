@@ -522,13 +522,15 @@ private struct HomeReportSnapshot {
         categoryScope = String(localized: "\(monthName) giderleri")
 
         let elapsedDays = calendar.component(.day, from: AppClock.today)
-        let lastMonth = MockData.lastMonthCumulative.enumerated().map { HomeReportPoint(x: $0.offset + 1, value: $0.element) }
+        // Geçen ayın çizgisi yalnızca o ay harcama varsa çizilir (yeni kullanıcıda boş kalır).
+        let lastMonthValues = store.lastMonthCumulative
+        let lastMonth = lastMonthValues.contains { $0 > 0 }
+            ? lastMonthValues.enumerated().map { HomeReportPoint(x: $0.offset + 1, value: $0.element) }
+            : []
         trendTitle = String(localized: "Birikimli harcama")
-        series = [
-            HomeReportSeries(id: "alt", name: Fmt.monthName(previous), points: lastMonth, isMain: false),
-            HomeReportSeries(id: "main", name: monthName,
-                         points: Self.cumulative(store.transactions, from: month, days: elapsedDays), isMain: true),
-        ]
+        series = (lastMonth.isEmpty ? [] : [HomeReportSeries(id: "alt", name: Fmt.monthName(previous), points: lastMonth, isMain: false)])
+            + [HomeReportSeries(id: "main", name: monthName,
+                                points: Self.cumulative(store.transactions, from: month, days: elapsedDays), isMain: true)]
         let daysInMonth = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
         let lastDay = max(daysInMonth, lastMonth.count)
         xDomain = 1...lastDay
@@ -556,14 +558,21 @@ private struct HomeReportSnapshot {
                               income: store.monthIncome.doubleValue, expense: store.monthExpense.doubleValue, isCurrent: true))
         barCaption = yearText
 
-        // Kategori kırılımı bilinen aylar: geçen ay + bu ay.
+        // Kategori kırılımı: gerçek veride yılın tüm giderleri; örnek veride yalnızca bilinen aylar (geçen ay + bu ay).
         let previous = AppClock.addMonths(-1, to: month)
-        var amounts = Self.byCategory(store.transactions(in: month).filter { $0.kind == .expense })
-        if calendar.component(.year, from: previous) == year {
-            for (category, value) in MockData.lastMonthByCategory { amounts[category, default: 0] += value }
-            categoryCaption = Fmt.monthShort(previous) + "–" + Fmt.monthShort(month)
+        var amounts: [Category: Decimal]
+        if store.mode == .live {
+            let yearStart = AppClock.date(year, 1, 1)
+            amounts = Self.byCategory(store.transactions.filter { $0.kind == .expense && $0.date >= yearStart && $0.date < AppClock.addMonths(1, to: month) })
+            categoryCaption = yearText
         } else {
-            categoryCaption = Fmt.monthShort(month)
+            amounts = Self.byCategory(store.transactions(in: month).filter { $0.kind == .expense })
+            if calendar.component(.year, from: previous) == year {
+                for (category, value) in store.lastMonthByCategory { amounts[category, default: 0] += value }
+                categoryCaption = Fmt.monthShort(previous) + "–" + Fmt.monthShort(month)
+            } else {
+                categoryCaption = Fmt.monthShort(month)
+            }
         }
         setCategories(amounts)
         categoryScope = String(localized: "\(categoryCaption ?? yearText) giderleri")

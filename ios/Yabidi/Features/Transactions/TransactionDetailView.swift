@@ -47,11 +47,10 @@ struct TransactionDetailView: View {
                 }
             }
         }
-        .alert("Hareket silinsin mi?", isPresented: $confirmDelete, presenting: transaction) { tx in
-            Button("Vazgeç", role: .cancel) {}
-            Button("Sil", role: .destructive) { delete(tx) }
-        } message: { tx in
-            Text(TxCopy.deleteMessage(tx, store: store))
+        .ybConfirmDialog(Text("Hareket silinsin mi?"), isPresented: $confirmDelete,
+                         message: Text(verbatim: transaction.map { TxCopy.deleteMessage($0, store: store) } ?? ""),
+                         confirmTitle: "Sil", systemImage: "trash") {
+            if let tx = transaction { delete(tx) }
         }
         .sheet(isPresented: $showCategorySheet) {
             if let tx = transaction {

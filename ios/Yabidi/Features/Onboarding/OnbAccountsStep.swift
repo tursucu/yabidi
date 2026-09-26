@@ -16,9 +16,14 @@ struct OnbAccountsStep: View {
     var body: some View {
         OnbStepPage {
             OnbTitleBlock(title: Text("Hesaplarını ekle"),
-                          message: Text("En hızlısı ekstre ya da hesap dökümü göndermek. Okuyup alanları ben dolduruyorum."))
+                          message: Capabilities.documentReading
+                            ? Text("En hızlısı ekstre ya da hesap dökümü göndermek. Okuyup alanları ben dolduruyorum.")
+                            : Text("Banka hesabını, kartını ya da nakdini ekle; bakiyeyi sen yazarsın."))
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                documentCard
+                // Belge okuma yalnızca örnek verilerde; gerçek veride hesaplar elle eklenir.
+                if Capabilities.documentReading {
+                    documentCard
+                }
                 manualCard
             }
             .fixedSize(horizontal: false, vertical: true)

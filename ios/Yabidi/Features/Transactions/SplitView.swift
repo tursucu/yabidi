@@ -65,6 +65,7 @@ private struct SplitSheet: View {
                     Button("Vazgeç") {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
+                    .ybDiscardDialog(isPresented: $confirmDiscard, title: "Bölme kaydedilmedi", message: nil) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) {
@@ -80,9 +81,7 @@ private struct SplitSheet: View {
                     Button("Bitti") { focusedPart = nil }
                 }
             }
-            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: "Bölme kaydedilmedi", message: nil) {
-                dismiss()
-            }
+            .ybDiscardGuard(isDirty: isDirty)
         }
         .ybSheet()
         .sensoryFeedback(.success, trigger: savedFeedback)

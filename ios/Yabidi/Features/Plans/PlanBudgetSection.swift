@@ -12,6 +12,24 @@ struct PlanBudgetSection: View {
     @State private var appliedTick = 0
 
     var body: some View {
+        if store.budgets.isEmpty {
+            // Yeni kullanıcı: bütçe yokken halka "%0 · 0 / 0 ₺" göstermek yerine ilk bütçeye davet.
+            YBEmptyState(systemImage: "chart.pie",
+                         title: String(localized: "Henüz bütçe yok"),
+                         message: String(localized: "Bir kategoriye aylık limit koy; harcadıkça ne kadar kaldığını burada görürsün."),
+                         actionTitle: String(localized: "Bütçe koy")) {
+                editing = PlanBudgetEditTarget(category: .market, isNew: true)
+            }
+            .ybCard(large: true, padding: 0)
+            .sheet(item: $editing) { target in
+                PlanBudgetLimitEditor(target: target)
+            }
+        } else {
+            budgetContent
+        }
+    }
+
+    private var budgetContent: some View {
         VStack(alignment: .leading, spacing: YBSpace.s4) {
             summaryCard
 
