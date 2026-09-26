@@ -14,10 +14,23 @@ enum AppClock {
     static let referenceDay: Date = date(2026, 9, 26)
 
     static var now: Date {
+        #if DEBUG
+        if let fixedTime { return fixedTime }
+        #endif
         let real = Date()
         let t = calendar.dateComponents([.hour, .minute, .second], from: real)
         return calendar.date(bySettingHour: t.hour ?? 12, minute: t.minute ?? 0, second: t.second ?? 0, of: referenceDay) ?? referenceDay
     }
+
+    #if DEBUG
+    /// Ekran görüntüleri için saati sabitler: `-ybClockTime 09:41`.
+    private static let fixedTime: Date? = {
+        guard let raw = UserDefaults.standard.string(forKey: "ybClockTime") else { return nil }
+        let parts = raw.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        return calendar.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: referenceDay)
+    }()
+    #endif
 
     static var today: Date { calendar.startOfDay(for: referenceDay) }
 

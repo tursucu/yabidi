@@ -1,0 +1,18 @@
+<!-- @dsCard group="Formlar" height=760 width=920 subtitle="Büyük tutar girişi, para birimli, yerel ondalık ayracı" -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>AmountField — yabidi</title></head>
+<body>
+<template data-duo>
+<div class="ds-group"><div class="ds-label">Boş</div><div class="yb-amount-input"><span class="yb-currency-btn">TRY <svg class="yb-i yb-i-xs" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><div class="yb-amount-lg"><span class="is-placeholder">0,00</span><span class="yb-amount-cur">₺</span></div></div></div>
+<div class="ds-group"><div class="ds-label">Giriliyor · TR</div><div class="yb-amount-input"><span class="yb-currency-btn">TRY <svg class="yb-i yb-i-xs" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><div class="yb-amount-lg"><span>1.250,50<span class="yb-caret" style="height:40px"></span></span><span class="yb-amount-cur">₺</span></div><span class="yb-approx">≈ 26,05 € · kur 26 Eyl</span></div></div>
+<div class="ds-grid-2">
+<div class="ds-group"><div class="ds-label">EN</div><div class="yb-amount-input" style="padding:16px 8px"><div class="yb-amount-md">₺1,250.50</div></div></div>
+<div class="ds-group"><div class="ds-label">DE · FR</div><div class="yb-amount-input" style="padding:16px 8px"><div class="yb-amount-md">1.250,50 €</div><div class="yb-amount-md">1 250,50 €</div></div></div>
+</div>
+<div class="ds-group"><div class="ds-label">Hata</div><div class="yb-amount-input is-error"><div class="yb-amount-lg"><span>0,00</span><span class="yb-amount-cur">₺</span></div></div><p class="yb-inline-error"><svg class="yb-i yb-i-sm" aria-hidden="true"><use href="#i-exclamation-circle-fill"/></svg>Tutar 0’dan büyük olmalı.</p></div>
+<div class="ds-group"><div class="ds-label">Pasif</div><div class="yb-amount-input is-disabled" aria-disabled="true"><div class="yb-amount-lg"><span>8.742,30</span><span class="yb-amount-cur">₺</span></div><span class="yb-approx">Ekstreden geldi, düzenlenemez</span></div></div>
+</template>
+<script>window.Yabidi && window.Yabidi.boot();</script>
+</body>
+</html>

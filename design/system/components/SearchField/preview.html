@@ -1,0 +1,15 @@
+<!-- @dsCard group="Formlar" height=480 width=920 subtitle="Arama alanı" -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>SearchField — yabidi</title></head>
+<body>
+<template data-duo>
+<div class="ds-group"><div class="ds-label">Boş</div><div class="yb-search"><svg class="yb-i" aria-hidden="true"><use href="#i-search"/></svg><span class="yb-field-value is-placeholder">Hareketlerde ara</span><svg class="yb-i" aria-hidden="true"><use href="#i-mic"/></svg></div></div>
+<div class="ds-group"><div class="ds-label">Odakta, yazılmış</div><div class="yb-search-wrap"><div class="yb-search is-focused"><svg class="yb-i" aria-hidden="true"><use href="#i-search"/></svg><span class="yb-field-value">market<span class="yb-caret"></span></span><svg class="yb-i yb-i-sm yb-tertiary" aria-hidden="true"><use href="#i-xmark-circle-fill"/></svg></div><span class="yb-btn yb-btn-text yb-btn-compact">Vazgeç</span></div></div>
+<div class="ds-group"><div class="ds-label">Aranıyor</div><div class="yb-search"><span class="yb-spinner yb-spinner-sm" role="status" aria-label="Yükleniyor"></span><span class="yb-field-value">kira</span></div></div>
+<div class="ds-group"><div class="ds-label">Hata</div><div class="yb-search"><svg class="yb-i" aria-hidden="true"><use href="#i-search"/></svg><span class="yb-field-value">kira</span></div><p class="yb-inline-error"><svg class="yb-i yb-i-sm" aria-hidden="true"><use href="#i-exclamation-circle-fill"/></svg>Arama yapılamadı. İnternet bağlantını kontrol et.</p></div>
+<div class="ds-group"><div class="ds-label">Pasif</div><div class="yb-search" aria-disabled="true" style="color:var(--text-disabled)"><svg class="yb-i" aria-hidden="true"><use href="#i-search"/></svg><span class="yb-field-value" style="color:var(--text-disabled)">Hareketlerde ara</span></div></div>
+</template>
+<script>window.Yabidi && window.Yabidi.boot();</script>
+</body>
+</html>

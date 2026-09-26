@@ -60,6 +60,14 @@ struct MainTabView: View {
                 .environment(assistant)
         }
         .onOpenURL(perform: handleDeepLink)
+        #if DEBUG
+        // Ekran görüntüleri için açılışta bir ekranı açar: `-ybOpen yabidi://paywall`.
+        .task {
+            guard let raw = UserDefaults.standard.string(forKey: "ybOpen"), let url = URL(string: raw) else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            handleDeepLink(url)
+        }
+        #endif
         .onChange(of: IntentBridge.shared.pendingDraft, initial: true) { _, draft in
             guard let draft else { return }
             router.present(.addTransaction(draft: draft))
@@ -74,11 +82,15 @@ struct MainTabView: View {
         }
     }
 
-    /// Widget, bildirim ve kısayol dokunuşları: `yabidi://add`, `scan`, `assistant`, `budget`, `goals`, `debts`,
-    /// `transactions`, `accounts`, `report`, `debt/<uuid>`, `account/<uuid>`.
+    /// Widget, bildirim, kısayol ve web sitesi bağlantıları. Ekranlar (`<id>` UUID):
+    /// `add`, `scan`, `assistant`, `budget`, `goals`, `debts`, `transactions`, `accounts`, `report`, `notifications`,
+    /// `settings`, `search`, `recurring`, `filter`, `paywall`, `account/new`, `account/<id>`, `debt/<id>`,
+    /// `debt/<id>/pay`, `goal/new`, `goal/<id>/add`, `tx/<id>`, `tx/<id>/split`.
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "yabidi" else { return }
-        let idArg = UUID(uuidString: url.lastPathComponent)
+        let parts = url.pathComponents.filter { $0 != "/" }
+        let idArg = parts.first.flatMap(UUID.init(uuidString:))
+        let action = parts.dropFirst().first
         switch url.host() {
         case "add": router.present(.addTransaction())
         case "scan": router.presentFullScreen(.camera)
@@ -89,8 +101,30 @@ struct MainTabView: View {
         case "transactions": router.tab = .transactions
         case "accounts": router.tab = .accounts
         case "report": router.open(.report, in: .home)
-        case "debt": if let idArg { router.open(.debtDetail(idArg), in: .plans) }
-        case "account": if let idArg { router.open(.accountDetail(idArg), in: .accounts) }
+        case "notifications": router.open(.notifications, in: .home)
+        case "settings": router.open(.settings, in: .home)
+        case "search": router.open(.search, in: .transactions)
+        case "recurring": router.open(.recurring, in: .transactions)
+        case "filter":
+            router.tab = .transactions
+            router.present(.filter)
+        case "paywall": router.present(.paywall)
+        case "account":
+            if parts.first == "new" { router.open(.addAccount, in: .accounts) }
+            else if let idArg { router.open(.accountDetail(idArg), in: .accounts) }
+        case "debt":
+            guard let idArg else { break }
+            if action == "pay" { router.present(.payment(idArg)) } else { router.open(.debtDetail(idArg), in: .plans) }
+        case "goal":
+            if parts.first == "new" {
+                router.openPlans(.goals)
+                router.present(.newGoal)
+            } else if let idArg, action == "add" {
+                router.present(.addMoney(idArg))
+            }
+        case "tx":
+            guard let idArg else { break }
+            if action == "split" { router.present(.split(idArg)) } else { router.open(.transactionDetail(idArg), in: .transactions) }
         default: break
         }
     }

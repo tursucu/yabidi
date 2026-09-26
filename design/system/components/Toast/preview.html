@@ -1,0 +1,14 @@
+<!-- @dsCard group="Katmanlar" height=480 width=920 subtitle="Bildirim bantları" -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Toast — yabidi</title></head>
+<body>
+<template data-duo>
+<div class="ds-group"><div class="ds-label">Kaydedildi · Geri al</div><div class="yb-toast" role="status"><svg class="yb-i is-positive" aria-hidden="true"><use href="#i-check-circle-fill"/></svg><span>Kaydedildi</span><span class="yb-toast-action">Geri al</span></div></div>
+<div class="ds-group"><div class="ds-label">Hata</div><div class="yb-toast" role="alert"><svg class="yb-i" aria-hidden="true"><use href="#i-exclamation-circle-fill"/></svg><span>Kaydedilemedi</span><span class="yb-toast-action">Tekrar dene</span></div></div>
+<div class="ds-group"><div class="ds-label">Çevrimdışı</div><div class="yb-banner is-warning" role="status"><svg class="yb-i" aria-hidden="true"><use href="#i-wifi-slash"/></svg><span>Çevrimdışısın. Değişiklikler bağlanınca eşitlenecek.</span></div></div>
+<div class="ds-group"><div class="ds-label">Bağlantı hatası</div><div class="yb-banner is-negative" role="alert"><svg class="yb-i" aria-hidden="true"><use href="#i-exclamation-circle-fill"/></svg><span>Akbank bağlantısı koptu. <span class="yb-link">Yeniden bağlan</span></span></div></div>
+</template>
+<script>window.Yabidi && window.Yabidi.boot();</script>
+</body>
+</html>

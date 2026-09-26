@@ -1,0 +1,179 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "design": {
+      "files": {
+        "yabidi_icon_black.svg": {
+          "blob": "754e89fe1c8d2812257d44248f6dc6dd",
+          "name": "yabidi_icon_black.svg",
+          "sha256": "8243017c833ec92d58bd07426a51ff12a5f3bc49094263601648545596ad5d57",
+          "size": 975,
+          "type": "image/svg+xml"
+        },
+        "yabidi_logo_black.svg": {
+          "blob": "d9f7398574c2ad417518001abc1aa14c",
+          "name": "yabidi_logo_black.svg",
+          "sha256": "e046406fd9344bcf2f9363d068b887a6053ed1ffbfbd0a53ef31dcefa8115ce0",
+          "size": 2688,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "design",
+      "order": []
+    },
+    "Logo": {
+      "name": "Logo",
+      "tile": "l",
+      "order": [
+        "yabidi-logo-dark.svg",
+        "yabidi-logo-light.svg",
+        "yabidi-logo-mono-ink.svg",
+        "yabidi-logo-mono-white.svg"
+      ],
+      "files": {
+        "yabidi-logo-dark.svg": {
+          "name": "yabidi-logo-dark.svg",
+          "blob": "ddce7ee650059f6b17f9010ebe1729ca",
+          "size": 2030,
+          "type": "image/svg+xml"
+        },
+        "yabidi-logo-light.svg": {
+          "name": "yabidi-logo-light.svg",
+          "blob": "0bce4e0e299cbd19c11b946799b6b182",
+          "size": 2030,
+          "type": "image/svg+xml"
+        },
+        "yabidi-logo-mono-ink.svg": {
+          "name": "yabidi-logo-mono-ink.svg",
+          "blob": "e0bc6ab060a1028f92667038c69a6527",
+          "size": 2030,
+          "type": "image/svg+xml"
+        },
+        "yabidi-logo-mono-white.svg": {
+          "name": "yabidi-logo-mono-white.svg",
+          "blob": "f72d5145e0cd4fc1f6e5d18afd0241b7",
+          "size": 2030,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Icon": {
+      "name": "Icon",
+      "tile": "m",
+      "order": [
+        "yabidi-mark-primary.svg",
+        "yabidi-mark-primary-dark.svg",
+        "yabidi-mark-white.svg",
+        "yabidi-mark-ink.svg"
+      ],
+      "files": {
+        "yabidi-mark-primary.svg": {
+          "name": "yabidi-mark-primary.svg",
+          "blob": "636b49c39c9955b4febf9e82989b7fbf",
+          "size": 794,
+          "type": "image/svg+xml"
+        },
+        "yabidi-mark-primary-dark.svg": {
+          "name": "yabidi-mark-primary-dark.svg",
+          "blob": "98159629b526313d76207b3f7672cfc6",
+          "size": 794,
+          "type": "image/svg+xml"
+        },
+        "yabidi-mark-white.svg": {
+          "name": "yabidi-mark-white.svg",
+          "blob": "9684bfe1097c6c272a607f30b0a1a27c",
+          "size": 794,
+          "type": "image/svg+xml"
+        },
+        "yabidi-mark-ink.svg": {
+          "name": "yabidi-mark-ink.svg",
+          "blob": "ff54b3cf08a1e12ec484c120c94e5198",
+          "size": 794,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "AppIcon": {
+      "name": "AppIcon",
+      "tile": "m",
+      "order": [
+        "app-icon-default.svg",
+        "app-icon-dark.svg",
+        "app-icon-clear.svg",
+        "app-icon-tinted.svg",
+        "icon-layer-1-top.svg",
+        "icon-layer-2-middle.svg",
+        "icon-layer-3-bottom.svg"
+      ],
+      "files": {
+        "app-icon-default.svg": {
+          "name": "app-icon-default.svg",
+          "blob": "54c4d8a8c507b448e24284ca2660731b",
+          "size": 1007,
+          "type": "image/svg+xml"
+        },
+        "app-icon-dark.svg": {
+          "name": "app-icon-dark.svg",
+          "blob": "0d1affe63c77be935c333d9145ca684f",
+          "size": 1005,
+          "type": "image/svg+xml"
+        },
+        "app-icon-clear.svg": {
+          "name": "app-icon-clear.svg",
+          "blob": "46a15c48481cb737b6175041417cdc27",
+          "size": 978,
+          "type": "image/svg+xml"
+        },
+        "app-icon-tinted.svg": {
+          "name": "app-icon-tinted.svg",
+          "blob": "7dc9b885544701130bf4fe2861ae237e",
+          "size": 1007,
+          "type": "image/svg+xml"
+        },
+        "icon-layer-1-top.svg": {
+          "name": "icon-layer-1-top.svg",
+          "blob": "54c26dfce28ef9c47a60f093af33db1a",
+          "size": 364,
+          "type": "image/svg+xml"
+        },
+        "icon-layer-2-middle.svg": {
+          "name": "icon-layer-2-middle.svg",
+          "blob": "a66109fb59fa0b6824008ebb2c26821b",
+          "size": 433,
+          "type": "image/svg+xml"
+        },
+        "icon-layer-3-bottom.svg": {
+          "name": "icon-layer-3-bottom.svg",
+          "blob": "c262a19db8f37188bd18f4567ac05ab2",
+          "size": 435,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-09-25T11:39:18.162Z",
+    "v": 1
+  },
+  "docs": {
+    "sections": []
+  },
+  "groups": [
+    "Logo",
+    "Icon",
+    "AppIcon",
+    "design"
+  ],
+  "layout": "files",
+  "libraries": [],
+  "sections": {},
+  "title": "yabidi",
+  "namespace": "Yabidi",
+  "lastChange": {
+    "by": "Mehmet",
+    "at": "2026-09-25T22:33:38Z",
+    "via": "Claude (Cowork)",
+    "note": "Sample data aligned with the app screens (net worth 23.397,70 ₺, category split), strategy chart shows cumulative interest, paywall close button, skeleton contrast fix."
+  }
+}

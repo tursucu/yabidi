@@ -1,0 +1,21 @@
+<!-- @dsCard group="Katmanlar" height=600 width=920 subtitle="Bağlam menüsü · iOS 27: ikon yalnızca ana eylemlerde" -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>ContextMenu — yabidi</title></head>
+<body>
+<template data-duo>
+<div class="ds-backdrop" style="background:var(--scrim);padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+<div class="yb-list" style="width:100%;box-shadow:var(--shadow-floating)"><div class="yb-row"><span class="yb-badge-cat cat-green" role="img" aria-label="Market"><svg class="yb-i" aria-hidden="true"><use href="#i-cart"/></svg></span><div class="yb-row-main"><span class="yb-row-title">Mahalle Market</span><span class="yb-row-sub">Market · Garanti Bonus</span></div><div class="yb-row-trail"><span class="yb-amount-sm">−642,50 ₺</span></div></div></div>
+<div class="yb-menu" role="menu">
+<div class="yb-menu-item" role="menuitem">Düzenle <svg class="yb-i" aria-hidden="true"><use href="#i-pencil"/></svg></div>
+<div class="yb-menu-item is-pressed" role="menuitem">Kategoriyi değiştir</div>
+<div class="yb-menu-item" role="menuitem">Böl</div>
+<div class="yb-menu-item" role="menuitem">Tekrarlayan yap</div>
+<div class="yb-menu-item is-disabled" role="menuitem" aria-disabled="true">Fişi göster</div>
+<div class="yb-menu-sep" role="separator"></div>
+<div class="yb-menu-item is-destructive" role="menuitem">Sil <svg class="yb-i" aria-hidden="true"><use href="#i-trash"/></svg></div>
+</div></div>
+</template>
+<script>window.Yabidi && window.Yabidi.boot();</script>
+</body>
+</html>
