@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/tursucu/yabidi/api/internal/aitest"
+	"github.com/tursucu/yabidi/api/internal/calc"
+	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
@@ -44,6 +46,9 @@ type env struct {
 	snap  map[string]any
 }
 
+// newEnv bellek deposunda spec/mock-data.json'la (örnek modun profiliyle)
+// dolu bir kullanıcı ve sahte model sunucusu kurar; sunucunun kurduğu anlık
+// görüntü spec/fixtures/snapshot.json'dur (geçmişe bağlı iki alan hariç).
 func newEnv(t *testing.T, responses ...aitest.Response) *env {
 	t.Helper()
 	st := memstore.New()
@@ -51,12 +56,48 @@ func newEnv(t *testing.T, responses ...aitest.Response) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	seedMock(t, st, u.ID, "Europe/Istanbul")
 	ai := aitest.New(t, responses...)
 	h := &Handler{
 		Store: st, AI: ai.Client(), Model: "claude-sonnet-5", Effort: "low",
 		Now: func() time.Time { return fixedNow }, PingEvery: time.Hour,
 	}
 	return &env{t: t, h: h, store: st, ai: ai, user: u, snap: fixture(t)}
+}
+
+// mockData spec/mock-data.json (iOS MockData); JSON alan adları depo modelleriyle aynı.
+type mockData struct {
+	UserName      string                   `json:"userName"`
+	Accounts      []store.Account          `json:"accounts"`
+	Transactions  []store.Transaction      `json:"transactions"`
+	Budgets       []store.Budget           `json:"budgets"`
+	Goals         []store.Goal             `json:"goals"`
+	Recurring     []store.RecurringPayment `json:"recurring"`
+	Notifications []store.Notification     `json:"notifications"`
+}
+
+// seedMock örnek veriyi eşitleme yoluyla (ApplyFinanceChanges) depoya yazar;
+// profil örnek modunkidir (AppStore(mode: .demo)): çığ, aylık 7.500 ₺.
+func seedMock(t *testing.T, st store.Finance, userID store.ID, timeZone string) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "spec", "mock-data.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m mockData
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatal(err)
+	}
+	onboarded, strategy, budget := true, "avalanche", decimal.Decimal("7500.00")
+	ch := store.FinanceChanges{
+		UpsertAccounts: m.Accounts, UpsertTransactions: m.Transactions, UpsertBudgets: m.Budgets,
+		UpsertGoals: m.Goals, UpsertRecurring: m.Recurring, UpsertNotifications: m.Notifications,
+		Profile: &store.FinanceProfilePatch{UserName: &m.UserName, Onboarded: &onboarded, DebtStrategy: &strategy,
+			DebtMonthlyBudget: &budget, TimeZone: &timeZone},
+	}
+	if _, _, err := st.ApplyFinanceChanges(context.Background(), userID, ch, fixedNow); err != nil {
+		t.Fatal(err)
+	}
 }
 
 type result struct {
@@ -69,9 +110,6 @@ func (e *env) post(userID store.ID, body map[string]any) result {
 	e.t.Helper()
 	if _, ok := body["v"]; !ok {
 		body["v"] = 1
-	}
-	if _, ok := body["snapshot"]; !ok {
-		body["snapshot"] = e.snap
 	}
 	if _, ok := body["locale"]; !ok {
 		body["locale"] = "tr-TR"
@@ -96,6 +134,16 @@ func (e *env) post(userID store.ID, body map[string]any) result {
 		}
 	}
 	return res
+}
+
+// book test kullanıcısının sunucudaki hâli (sohbet ucunun kurduğu gibi).
+func (e *env) book() *calc.Book {
+	e.t.Helper()
+	b, err := e.h.loadBook(context.Background(), e.user.ID, fixedNow)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	return b
 }
 
 func (r result) ofType(typ string) []map[string]any {
@@ -274,91 +322,105 @@ func TestProposalToolRound(t *testing.T) {
 	}
 }
 
-func TestToolRequestRoundTrip(t *testing.T) {
-	e := newEnv(t, aitest.Message("tool_use",
-		aitest.Thinking("sig-abc"),
-		aitest.Text("Hesaplatıyorum."),
-		aitest.ToolUse("toolu_sim", "simulate_debt_extra", `{"extraMonthly":"1000"}`)))
-	first := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "Borçlarıma ayda 1.000 TL fazla ayırsam?"}})
-	reqEv := first.ofType(EventToolRequest)
-	if len(reqEv) != 1 || reqEv[0]["id"] != "toolu_sim" || reqEv[0]["name"] != "simulate_debt_extra" {
-		t.Fatalf("tool_request: %v", first.events)
+// Veri aracı sunucuda hesaplanır: akış durmaz, model sonucu aynı istekte alır,
+// istemci simülasyon kartını tool olayıyla çizer.
+func TestSimulationComputedOnServer(t *testing.T) {
+	e := newEnv(t,
+		aitest.Message("tool_use",
+			aitest.Thinking("sig-abc"),
+			aitest.Text("Hesaplıyorum."),
+			aitest.ToolUse("toolu_sim", "simulate_debt_extra", `{"extraMonthly":"1000"}`)),
+		aitest.Message("end_turn", aitest.Text("Ayda {{m:1000}} fazla ödersen borçların daha erken kapanır.")),
+	)
+	res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "Borçlarıma ayda 1.000 TL fazla ayırsam?"}})
+	types := []string{}
+	for _, ev := range res.events {
+		types = append(types, ev["type"].(string))
 	}
-	if in := reqEv[0]["input"].(map[string]any); in["extraMonthly"] != "1000.00" || in["currency"] != "TRY" {
-		t.Fatalf("tool_request girdisi: %v", in)
+	if strings.Join(types, ",") != "text,tool,text,text,usage,done" || len(res.ofType(EventToolRequest)) != 0 { // son metin: uyarı eki
+		t.Fatalf("olay sırası: %v", types)
 	}
-	done := first.last()
-	if done["type"] != EventDone || done["stopReason"] != StopToolRequest {
-		t.Fatalf("done tool_request olmalı: %v", done)
+	card := res.ofType(EventTool)[0]
+	if card["id"] != "toolu_sim" || card["name"] != "simulate_debt_extra" {
+		t.Fatalf("kart: %v", card)
 	}
-	convID := done["conversationId"].(string)
-
-	e.ai.Push(aitest.Message("end_turn", aitest.Text("Ayda {{m:1000}} fazla ödersen borçların 7 ayda kapanır, toplam faiz {{m:6543.21}} olur.")))
-	second := e.post(e.user.ID, map[string]any{
-		"conversationId": convID,
-		"toolResults": []any{map[string]any{"toolUseId": "toolu_sim", "content": map[string]any{
-			"current":  map[string]any{"months": 9, "debtFreeDate": "2027-06-26", "totalInterest": "7442.76"},
-			"proposed": map[string]any{"months": 7, "debtFreeDate": "2027-04-26", "totalInterest": "6543.21"},
-		}}},
-	})
-	wantText := "Ayda ⟪1000|n|0⟫ fazla ödersen borçların 7 ayda kapanır, toplam faiz ⟪6543.21|n|1⟫ olur.\n\nSimülasyondur, tavsiye değildir."
-	if got := second.text(); got != wantText {
+	in := card["input"].(map[string]any)
+	current, proposed := in["current"].(map[string]any), in["proposed"].(map[string]any)
+	// Bugünkü plan spec/fixtures/snapshot.json'daki borç planıdır.
+	if in["extraMonthly"] != "1000.00" || in["strategy"] != "avalanche" || current["months"] != float64(9) ||
+		current["debtFreeDate"] != "2027-06-26" || current["totalInterest"] != "7442.76" || current["monthlyBudget"] != "7500.00" {
+		t.Fatalf("bugünkü plan: %v", in)
+	}
+	book := e.book()
+	want := calc.SimulateDebtPlan(book.DebtInputs(), "8500.00", calc.Avalanche)
+	if proposed["monthlyBudget"] != "8500.00" || proposed["months"] != float64(want.Months) ||
+		proposed["totalInterest"] != string(want.TotalInterest) || proposed["debtFreeDate"] != want.DebtFreeDate(book.Clock).Format("2006-01-02") {
+		t.Fatalf("ek ödemeli plan: %v, beklenen %+v", proposed, want)
+	}
+	if in["monthsSaved"] != float64(9-want.Months) || in["interestSaved"] != string(calc.Sub("7442.76", want.TotalInterest)) {
+		t.Fatalf("kazanç: %v", in)
+	}
+	balances := in["balances"].(map[string]any)
+	if len(balances["current"].([]any)) != 10 || balances["current"].([]any)[0] != "52922.30" {
+		t.Fatalf("bakiye serisi: %v", balances)
+	}
+	wantText := "Hesaplıyorum.\n\nAyda ⟪1000|n|0⟫ fazla ödersen borçların daha erken kapanır.\n\nSimülasyondur, tavsiye değildir."
+	if got := res.text(); got != wantText {
 		t.Fatalf("metin:\n%q\nbeklenen:\n%q", got, wantText)
 	}
-	if second.last()["stopReason"] != StopEndTurn || second.last()["conversationId"] != convID {
-		t.Fatalf("done: %v", second.last())
+	if res.last()["stopReason"] != StopEndTurn {
+		t.Fatalf("done: %v", res.last())
 	}
+	// Model sonucu aynı istekte alır; seriler modele gitmez.
 	reqs := e.ai.Requests()
+	if len(reqs) != 2 {
+		t.Fatalf("iki model çağrısı bekleniyordu: %d", len(reqs))
+	}
 	msgs := aitest.Messages(reqs[1])
-	if len(msgs) != 3 {
-		t.Fatalf("mesaj sayısı: %d", len(msgs))
-	}
-	if strings.Contains(aitest.AllText(msgs[0]), "<finance_snapshot>") {
-		t.Fatal("anlık görüntü yalnızca son kullanıcı turunda olmalı")
-	}
 	ab := aitest.Blocks(msgs[1])
 	if ab[0]["type"] != "thinking" || ab[0]["signature"] != "sig-abc" {
 		t.Fatalf("düşünme bloğu imzasıyla geri gönderilmeli: %v", ab[0])
 	}
-	if ab[2]["type"] != "tool_use" || ab[2]["id"] != "toolu_sim" {
-		t.Fatalf("tool_use: %v", ab[2])
-	}
 	ub := aitest.Blocks(msgs[2])
-	if ub[0]["type"] != "tool_result" || ub[0]["tool_use_id"] != "toolu_sim" {
-		t.Fatalf("ilk blok araç sonucu olmalı: %v", ub[0])
+	if ub[0]["type"] != "tool_result" || ub[0]["tool_use_id"] != "toolu_sim" || ub[0]["is_error"] == true {
+		t.Fatalf("araç sonucu: %v", ub[0])
 	}
-	if c, _ := json.Marshal(ub[0]["content"]); !strings.Contains(string(c), "6543.21") {
-		t.Fatalf("istemci sonucu modele gitmeli: %s", c)
+	content, _ := json.Marshal(ub[0]["content"])
+	if !strings.Contains(string(content), "7442.76") || !strings.Contains(string(content), string(want.TotalInterest)) ||
+		strings.Contains(string(content), "balances") {
+		t.Fatalf("modele giden sonuç: %s", content)
 	}
-	if !strings.Contains(aitest.AllText(msgs[2]), "<finance_snapshot>") {
-		t.Fatal("devam turu da bağlam taşımalı")
+	// Saklanan: aracın sonucu ve kartın girdisi (geçmişte kart yeniden çizilir).
+	convID, _ := store.ParseID(res.last()["conversationId"].(string))
+	stored, _ := e.store.RecentMessages(context.Background(), e.user.ID, convID, 10)
+	var tu store.Block
+	for _, b := range stored[1].Blocks {
+		if b.Type == store.BlockToolUse {
+			tu = b
+		}
 	}
-	// Uyarı cümlesi saklanan mesajın ekinde durur, modelin bloklarında değil.
-	id, _ := store.ParseID(convID)
-	stored, _ := e.store.RecentMessages(context.Background(), e.user.ID, id, 10)
-	lastMsg := stored[len(stored)-1]
-	if lastMsg.Appendix != "Simülasyondur, tavsiye değildir." || strings.Contains(lastMsg.Blocks[0].Text, "Simülasyondur") {
-		t.Fatalf("ek: %q / %q", lastMsg.Appendix, lastMsg.Blocks[0].Text)
+	if tu.ToolKind != KindData || !strings.Contains(tu.AutoResult, "7442.76") || !strings.Contains(tu.ClientInput, "balances") {
+		t.Fatalf("saklanan araç: %+v", tu)
+	}
+	if last := stored[len(stored)-1]; last.Appendix != "Simülasyondur, tavsiye değildir." {
+		t.Fatalf("uyarı eki: %q", last.Appendix)
 	}
 }
 
 func TestMixedUIAndDataTools(t *testing.T) {
-	e := newEnv(t, aitest.Message("tool_use",
-		aitest.Text("Borçların burada."),
-		aitest.ToolUse("toolu_ui", "show_debts", `{}`),
-		aitest.ToolUse("toolu_data", "simulate_debt_extra", `{"extraMonthly":"500.00"}`)))
-	first := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "Borçlarım ve 500 fazla ödesem?"}})
-	if len(first.ofType(EventTool)) != 1 || len(first.ofType(EventToolRequest)) != 1 {
-		t.Fatalf("bir kart ve bir istek bekleniyordu: %v", first.events)
+	e := newEnv(t,
+		aitest.Message("tool_use",
+			aitest.Text("Borçların burada."),
+			aitest.ToolUse("toolu_ui", "show_debts", `{}`),
+			aitest.ToolUse("toolu_data", "simulate_debt_extra", `{"extraMonthly":"500.00"}`)),
+		aitest.Message("end_turn", aitest.Text("Tamam. Simülasyondur, tavsiye değildir.")),
+	)
+	res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "Borçlarım ve 500 fazla ödesem?"}})
+	if len(res.ofType(EventTool)) != 2 || len(res.ofType(EventToolRequest)) != 0 || res.last()["stopReason"] != StopEndTurn {
+		t.Fatalf("iki kart, istek yok: %v", res.events)
 	}
-	convID := first.last()["conversationId"].(string)
-	e.ai.Push(aitest.Message("end_turn", aitest.Text("Tamam. Simülasyondur, tavsiye değildir.")))
-	second := e.post(e.user.ID, map[string]any{
-		"conversationId": convID,
-		"toolResults":    []any{map[string]any{"toolUseId": "toolu_data", "content": map[string]any{"months": 8}}},
-	})
-	if strings.Count(second.text(), "Simülasyondur") != 1 {
-		t.Fatalf("model yazdıysa sunucu tekrar eklememeli: %q", second.text())
+	if strings.Count(res.text(), "Simülasyondur") != 1 {
+		t.Fatalf("model yazdıysa sunucu tekrar eklememeli: %q", res.text())
 	}
 	msgs := aitest.Messages(e.ai.Requests()[1])
 	ub := aitest.Blocks(msgs[len(msgs)-1])
@@ -367,6 +429,9 @@ func TestMixedUIAndDataTools(t *testing.T) {
 	}
 	if c, _ := json.Marshal(ub[0]["content"]); !strings.Contains(string(c), `\"status\":\"shown\"`) {
 		t.Fatalf("arayüz aracının sonucu sunucudan gelmeli: %s", c)
+	}
+	if c, _ := json.Marshal(ub[1]["content"]); !strings.Contains(string(c), `\"proposed\"`) {
+		t.Fatalf("veri aracının sonucu sunucuda hesaplanmalı: %s", c)
 	}
 }
 
@@ -407,18 +472,80 @@ func TestUnsupportedToolIsNotEmitted(t *testing.T) {
 	for _, tl := range r["tools"].([]any) {
 		names = append(names, tl.(map[string]any)["name"].(string))
 	}
-	if strings.Join(names, ",") != "show_summary,suggest_chips,show_support_resources" {
-		t.Fatalf("araç listesi sabit sırada süzülmeli, destek kaynakları her zaman olmalı: %v", names)
+	// Destek kaynakları ve sunucunun hesapladığı veri araçları her zaman sunulur.
+	if strings.Join(names, ",") != "show_summary,suggest_chips,show_support_resources,query_transactions,simulate_debt_extra" {
+		t.Fatalf("araç listesi sabit sırada süzülmeli: %v", names)
 	}
 }
 
-func TestAbandonedToolRequest(t *testing.T) {
-	e := newEnv(t, aitest.Message("tool_use", aitest.ToolUse("toolu_q", "query_transactions", `{"text":"Mahalle Market"}`)))
-	first := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "Mahalle Market'e ne kadar verdim?"}})
-	convID := first.last()["conversationId"].(string)
-	e.ai.Push(aitest.Message("end_turn", aitest.Text("Merhaba.")))
-	e.post(e.user.ID, map[string]any{"conversationId": convID, "message": map[string]any{"text": "Boşver, selam"}})
+// Kartını çizemeyen istemcide simülasyon yine hesaplanır, kart gitmez.
+func TestDataToolWithoutCardSupport(t *testing.T) {
+	e := newEnv(t,
+		aitest.Message("tool_use", aitest.ToolUse("toolu_s", "simulate_debt_extra", `{"extraMonthly":"1000"}`)),
+		aitest.Message("end_turn", aitest.Text("Borçların daha erken kapanır.")),
+	)
+	res := e.post(e.user.ID, map[string]any{
+		"message": map[string]any{"text": "Ayda 1000 fazla?"},
+		"tools":   []any{"show_summary"},
+	})
+	if len(res.ofType(EventTool)) != 0 || len(res.ofType(EventToolRequest)) != 0 || res.last()["stopReason"] != StopEndTurn {
+		t.Fatalf("kart gitmemeli, akış durmamalı: %v", res.events)
+	}
 	msgs := aitest.Messages(e.ai.Requests()[1])
+	if c, _ := json.Marshal(aitest.Blocks(msgs[len(msgs)-1])[0]["content"]); !strings.Contains(string(c), "7442.76") {
+		t.Fatalf("sonuç modele gitmeli: %s", c)
+	}
+	if !strings.HasSuffix(res.text(), "Simülasyondur, tavsiye değildir.") {
+		t.Fatalf("uyarı: %q", res.text())
+	}
+}
+
+// pendingDataTool eski sürümün bıraktığı bekleyen veri aracını (tool_request)
+// kurar: sonucu gelmemiş query_transactions.
+func pendingDataTool(t *testing.T, e *env) string {
+	t.Helper()
+	ctx := context.Background()
+	conv, err := e.store.CreateConversation(ctx, e.user.ID, "eski", fixedNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := []store.Message{
+		{Role: store.RoleUser, Visible: true, Blocks: []store.Block{{Type: store.BlockText, Text: "Mahalle Market'e ne kadar verdim?", Origin: store.OriginMessage}}},
+		{Role: store.RoleAssistant, Visible: true, StopReason: "tool_use", Blocks: []store.Block{
+			{Type: store.BlockToolUse, ID: "toolu_q", Name: "query_transactions", Input: `{"text":"Mahalle Market"}`,
+				ToolKind: KindData, ClientInput: `{"text":"Mahalle Market","groupBy":"none","limit":20,"currency":"TRY"}`}}},
+	}
+	if _, err := e.store.AppendMessages(ctx, e.user.ID, conv.ID, old, fixedNow); err != nil {
+		t.Fatal(err)
+	}
+	return conv.ID.Hex()
+}
+
+// Eski sürümde başlamış tur: istemci sonucu yollarsa tur sürer.
+func TestPendingToolRequestFromOldVersion(t *testing.T) {
+	e := newEnv(t, aitest.Message("end_turn", aitest.Text("Toplam {{m:1940}}.")))
+	convID := pendingDataTool(t, e)
+	res := e.post(e.user.ID, map[string]any{"conversationId": convID,
+		"toolResults": []any{map[string]any{"toolUseId": "toolu_q", "content": map[string]any{"total": "1940.00", "count": 7}}}})
+	if res.last()["stopReason"] != StopEndTurn {
+		t.Fatalf("eski tur sürmeli: %v", res.events)
+	}
+	msgs := aitest.Messages(e.ai.Requests()[0])
+	ub := aitest.Blocks(msgs[len(msgs)-1])
+	if ub[0]["type"] != "tool_result" || ub[0]["tool_use_id"] != "toolu_q" {
+		t.Fatalf("istemcinin sonucu: %v", ub[0])
+	}
+	if c, _ := json.Marshal(ub[0]["content"]); !strings.Contains(string(c), "1940.00") {
+		t.Fatalf("sonuç: %s", c)
+	}
+}
+
+// Bekleyen araca cevap vermeden yeni mesaj gelirse araç iptal sonucuyla kapanır.
+func TestAbandonedToolRequest(t *testing.T) {
+	e := newEnv(t, aitest.Message("end_turn", aitest.Text("Merhaba.")))
+	convID := pendingDataTool(t, e)
+	e.post(e.user.ID, map[string]any{"conversationId": convID, "message": map[string]any{"text": "Boşver, selam"}})
+	msgs := aitest.Messages(e.ai.Requests()[0])
 	lastUser := aitest.Blocks(msgs[len(msgs)-1])
 	if lastUser[0]["type"] != "tool_result" || lastUser[0]["tool_use_id"] != "toolu_q" {
 		t.Fatalf("bekleyen araç iptal sonucuyla kapanmalı: %v", lastUser[0])
@@ -536,28 +663,19 @@ func TestConversationBusy(t *testing.T) {
 	}
 }
 
-func TestSnapshotValidation(t *testing.T) {
-	e := newEnv(t)
-	snap := fixture(t)
-	snap["totals"].(map[string]any)["netWorth"] = "23.397,70"
-	res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "özet"}, "snapshot": snap})
-	if res.status != http.StatusBadRequest || !strings.Contains(res.body, "totals.netWorth") {
-		t.Fatalf("biçimsiz tutar reddedilmeli: %d %s", res.status, res.body)
-	}
-	res = e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "özet"}, "snapshot": nil})
-	if res.status != http.StatusBadRequest {
-		t.Fatalf("anlık görüntüsüz mesaj reddedilmeli: %d", res.status)
-	}
-}
-
-func TestSpecFixtureIsValid(t *testing.T) {
-	raw, _ := json.Marshal(fixture(t))
-	var s Snapshot
-	if err := json.Unmarshal(raw, &s); err != nil {
-		t.Fatal(err)
-	}
-	if errs := s.Normalize(); len(errs) > 0 {
-		t.Fatalf("spec/fixtures/snapshot.json sözleşmeye uymuyor: %v", errs)
+// Eski istemcinin gönderdiği snapshot (bozuk da olsa) yok sayılır; bağlam
+// sunucudaki veriden kurulur.
+func TestClientSnapshotIsIgnored(t *testing.T) {
+	for _, snap := range []any{nil, map[string]any{"totals": map[string]any{"netWorth": "23.397,70"}}, "bozuk", 42} {
+		e := newEnv(t, aitest.Message("end_turn", aitest.Text("Tamam.")))
+		res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "özet"}, "snapshot": snap})
+		if res.status != http.StatusOK || res.last()["stopReason"] != StopEndTurn {
+			t.Fatalf("%v: %d %s", snap, res.status, res.body)
+		}
+		userText := aitest.AllText(aitest.Messages(e.ai.Requests()[0])[0])
+		if !strings.Contains(userText, `"netWorth":"23397.70"`) || strings.Contains(userText, "23.397,70") {
+			t.Fatalf("%v: sunucunun anlık görüntüsü gitmeli: %q", snap, userText)
+		}
 	}
 }
 

@@ -8,8 +8,12 @@
 // (query_transactions, simulate_debt_extra) akışı "tool_request" ile durdurur;
 // istemci hesaplar ve toolResults ile yeniden çağırır.
 //
-// Kota: kapsam dışı mesajlar da kotadan düşer. Kota denetimi v0'da yok
-// (istemci sayar); v1'de bu uçta yapılacak.
+// Finans bağlamı (anlık görüntü) sunucuda, kullanıcının saklanan verisinden
+// ve saat diliminden kurulur (snapshot.go); istemcinin gönderdiği snapshot yok
+// sayılır. Veri araçları da sunucuda hesaplanır (data_tools.go).
+//
+// Kota: kullanıcının yazdığı her mesaj sayılır, ücretsiz planda aylık sınır
+// vardır (quota.go); kapsam dışı mesajlar da kotadan düşer.
 package chat
 
 import (
@@ -27,15 +31,19 @@ import (
 
 	"github.com/anthropics/anthropic-sdk-go"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/textfmt"
 )
 
-// Store sohbetin ihtiyaç duyduğu depo yöntemleri.
+// Store sohbetin ihtiyaç duyduğu depo yöntemleri: sohbetler, hafıza, finans
+// verisi (bağlam ve veri araçları için) ve kota sayacı.
 type Store interface {
 	store.Chats
 	ListMemory(ctx context.Context, userID store.ID) ([]store.MemoryItem, error)
+	LedgerState(ctx context.Context, userID store.ID) (store.LedgerState, error)
+	quotaStore
 }
 
 // MemoryExtractor konuşmadan kısa bilgiler çıkarır (internal/memory).
@@ -60,6 +68,10 @@ type Handler struct {
 	HistoryLimit int
 	LockTTL      time.Duration
 	TurnTimeout  time.Duration
+	// Rates TRY dışı tutarların çevrimi; nil ise calc.PhoneRates (GraphQL görünümleriyle aynı).
+	Rates calc.Rates
+	// Quota ücretsiz planın aylık mesaj sınırı; nil ise sayılmaz (testler, eval).
+	Quota *Quota
 }
 
 const (
@@ -128,27 +140,31 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	locale := normalizeLocale(req.Locale)
 	tx := textsFor(locale)
 	needsModel := req.Message != nil || len(req.ToolResults) > 0
-	if needsModel {
-		if req.Snapshot == nil {
-			httpx.WriteError(w, http.StatusBadRequest, "invalid_snapshot", "snapshot gerekli.")
-			return
-		}
-		if errs := req.Snapshot.Normalize(); len(errs) > 0 {
-			if len(errs) > 5 {
-				errs = errs[:5]
-			}
-			httpx.WriteError(w, http.StatusBadRequest, "invalid_snapshot", strings.Join(errs, "; "))
-			return
-		}
-		if h.AI == nil {
-			st := startStream(w)
-			st.error("ai_unavailable", tx.AIUnavailable)
-			return
-		}
+	if needsModel && h.AI == nil {
+		st := startStream(w)
+		st.error("ai_unavailable", tx.AIUnavailable)
+		return
 	}
 
 	ctx := r.Context()
 	now := h.now()
+	// Model çağrılacaksa bağlam kullanıcının saklanan verisinden kurulur; mesaj
+	// sayılır (sınır dolduysa akış başlamadan 402).
+	var book *calc.Book
+	var charge *quotaCharge
+	if needsModel {
+		var err error
+		if book, err = h.loadBook(ctx, p.UserID, now); err != nil {
+			h.internal(w, r, "finans verisi okunamadı", err)
+			return
+		}
+		if req.Message != nil && h.Quota != nil {
+			if charge, ok = h.charge(w, r, p.UserID, book.Clock, locale); !ok {
+				return
+			}
+			defer func() { charge.settle(ctx, h) }()
+		}
+	}
 	var conv store.Conversation
 	if req.ConversationID != "" {
 		id, err := store.ParseID(req.ConversationID)
@@ -225,11 +241,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.log().Warn("hafıza okunamadı", "err", err)
 		memory = nil
 	}
+	snap := BuildSnapshot(book)
 	specs := allowedTools(req.Tools)
 	run := &turnRun{
 		h: h, st: st, userID: p.UserID, conv: conv, locale: locale, tx: tx,
 		allowed: map[string]bool{},
-		vc:      vctx{Currency: req.Snapshot.Currency, Locale: locale},
+		cards:   cardTools(req.Tools),
+		book:    book,
+		vc:      vctx{Currency: snap.Currency, Locale: locale},
 		system:  []anthropic.TextBlockParam{{Text: tx.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}},
 		tools:   toolParams(specs),
 	}
@@ -247,7 +266,32 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	h.log().Info("sohbet turu", "userId", p.UserID.Hex(), "conversationId", conv.ID.Hex(),
 		"appVersion", req.AppVersion, "toolResults", len(req.ToolResults), "events", len(req.Events))
-	run.execute(runCtx, history, turn, req.Snapshot, memory)
+	run.execute(runCtx, history, turn, &snap, memory)
+	// Model hiç cevap veremediyse (hiçbir şey kaydedilmedi) sayım geri alınır.
+	if !run.failed || !run.lastID.IsZero() {
+		charge.keep()
+	}
+}
+
+// loadBook kullanıcının türetilmiş finans hâlini ve takvimini kurar. Saklanan
+// değerler işlem katmanının her işlemden sonra yazdığı türetilmiş değerlerdir
+// (bakiye, borç takvimi, tekrarlayanın sonraki tarihi); yalnızca "bu ay
+// biriktirilen" ana bağlıdır: başka aya ait birikim bu ay 0 sayılır
+// (graph/finance_views_ledger.go ile aynı kural).
+func (h *Handler) loadBook(ctx context.Context, userID store.ID, now time.Time) (*calc.Book, error) {
+	raw, err := h.Store.LedgerState(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
+	state := raw.Finance()
+	month := clk.MonthKey(now)
+	for i, g := range raw.Goals {
+		if g.SavedMonth != "" && g.SavedMonth != month {
+			state.Goals[i].SavedThisMonth = "0.00"
+		}
+	}
+	return calc.NewBook(state, clk, h.Rates), nil
 }
 
 func (h *Handler) internal(w http.ResponseWriter, r *http.Request, what string, err error) {
@@ -314,13 +358,19 @@ func isEnglish(locale string) bool {
 
 // turnRun bir isteğin model döngüsüdür.
 type turnRun struct {
-	h          *Handler
-	st         *stream
-	userID     store.ID
-	conv       store.Conversation
-	locale     string
-	tx         texts
-	allowed    map[string]bool
+	h       *Handler
+	st      *stream
+	userID  store.ID
+	conv    store.Conversation
+	locale  string
+	tx      texts
+	allowed map[string]bool
+	// cards istemcinin kartını çizebildiği araçlar (veri aracının kartı yalnızca bunlara gider).
+	cards map[string]bool
+	// book kullanıcının finans hâli: veri araçları sunucuda bununla hesaplanır.
+	book *calc.Book
+	// failed tur bir hatayla bitti (istemcinin ayrılması sayılmaz).
+	failed     bool
 	vc         vctx
 	system     []anthropic.TextBlockParam
 	tools      []anthropic.ToolUnionParam
@@ -364,14 +414,13 @@ func (t *turnRun) execute(ctx context.Context, history []store.Message, turn sto
 			Usage:      &u,
 		}
 		var results []store.Block
-		requested := 0
 		// max_tokens ya da refusal ile kesilen turda araç çalıştırılmaz.
 		if msg.StopReason == anthropic.StopReasonToolUse {
-			results, requested = t.handleTools(&assistant)
+			results = t.handleTools(&assistant)
 		}
-		final := msg.StopReason != anthropic.StopReasonToolUse || requested > 0 || len(results) == 0
+		final := msg.StopReason != anthropic.StopReasonToolUse || len(results) == 0
 		if final {
-			t.finishText(&assistant, msg.StopReason, requested)
+			t.finishText(&assistant, msg.StopReason)
 		}
 		assistant.Visible = hasText(assistant) || assistant.Appendix != "" || hasUITool(assistant)
 		saved, err := t.h.Store.AppendMessages(ctx, t.userID, t.conv.ID, append(t.toSave, assistant), t.h.now())
@@ -382,7 +431,7 @@ func (t *turnRun) execute(ctx context.Context, history []store.Message, turn sto
 		t.lastID = saved[len(saved)-1].ID
 		t.toSave = nil
 		if final {
-			t.finish(ctx, stopReason(msg.StopReason, requested))
+			t.finish(ctx, stopReason(msg.StopReason))
 			return
 		}
 		resultMsg := store.Message{Role: store.RoleUser, Blocks: results}
@@ -392,10 +441,8 @@ func (t *turnRun) execute(ctx context.Context, history []store.Message, turn sto
 	t.finish(ctx, StopMaxSteps)
 }
 
-func stopReason(r anthropic.StopReason, requested int) string {
+func stopReason(r anthropic.StopReason) string {
 	switch {
-	case requested > 0:
-		return StopToolRequest
 	case r == anthropic.StopReasonMaxTokens:
 		return StopMaxTokens
 	case r == anthropic.StopReasonRefusal:
@@ -484,11 +531,10 @@ func endsWithSpace(s string) bool {
 	return unicode.IsSpace(r)
 }
 
-// handleTools araç çağrılarını doğrular: arayüz araçlarını istemciye yollar
-// ve sonuçlarını hazırlar; veri araçları için tool_request yollar.
-func (t *turnRun) handleTools(assistant *store.Message) ([]store.Block, int) {
+// handleTools araç çağrılarını doğrular: arayüz araçlarını istemciye yollar,
+// veri araçlarını sunucuda hesaplar ve modele gidecek sonuçları hazırlar.
+func (t *turnRun) handleTools(assistant *store.Message) []store.Block {
 	var results []store.Block
-	requested := 0
 	for i := range assistant.Blocks {
 		b := &assistant.Blocks[i]
 		if b.Type != store.BlockToolUse {
@@ -515,8 +561,20 @@ func (t *turnRun) handleTools(assistant *store.Message) ([]store.Block, int) {
 		}
 		b.ClientInput = string(payload)
 		if spec.Kind == KindData {
-			t.st.tool(EventToolRequest, b.ID, b.Name, payload)
-			requested++
+			// Veri aracı sunucuda hesaplanır; sonuç modele hemen gider. Kartı
+			// olan araç (simülasyon) istemci destekliyorsa tool olayıyla çizilir.
+			result, card := runDataTool(t.book, b.Name, payload)
+			b.AutoResult = result
+			if card != nil && t.cards[b.Name] {
+				if cardJSON, err := json.Marshal(card); err == nil {
+					b.ClientInput = string(cardJSON)
+					t.st.tool(EventTool, b.ID, b.Name, cardJSON)
+				}
+			}
+			results = append(results, resultFor(*b))
+			if projectionTools[b.Name] {
+				t.projection = true
+			}
 			continue
 		}
 		t.st.tool(EventTool, b.ID, b.Name, payload)
@@ -529,7 +587,7 @@ func (t *turnRun) handleTools(assistant *store.Message) ([]store.Block, int) {
 			t.projection = true
 		}
 	}
-	return results, requested
+	return results
 }
 
 func resultFor(b store.Block) store.Block {
@@ -539,14 +597,14 @@ func resultFor(b store.Block) store.Block {
 // finishText son adımda sunucunun sabit eklerini yazar: kesilen (refusal)
 // turda kısa bir yönlendirme, projeksiyon içeren turda uyarı cümlesi.
 // Ekler modelin bloklarını değiştirmez; Appendix alanında saklanır.
-func (t *turnRun) finishText(assistant *store.Message, reason anthropic.StopReason, requested int) {
+func (t *turnRun) finishText(assistant *store.Message, reason anthropic.StopReason) {
 	var appendix []string
 	if reason == anthropic.StopReasonRefusal && strings.TrimSpace(t.emitted.String()) == "" {
 		t.needSep = true
 		t.emit(t.tx.Refusal)
 		appendix = append(appendix, t.tx.Refusal)
 	}
-	if t.projection && requested == 0 && reason != anthropic.StopReasonRefusal && !strings.Contains(t.emitted.String(), t.tx.Disclaimer) {
+	if t.projection && reason != anthropic.StopReasonRefusal && !strings.Contains(t.emitted.String(), t.tx.Disclaimer) {
 		t.needSep = true
 		t.emit(t.tx.Disclaimer)
 		appendix = append(appendix, t.tx.Disclaimer)
@@ -555,9 +613,7 @@ func (t *turnRun) finishText(assistant *store.Message, reason anthropic.StopReas
 }
 
 func (t *turnRun) finish(ctx context.Context, reason string) {
-	if reason != StopToolRequest {
-		t.maybeExtractMemory(ctx)
-	}
+	t.maybeExtractMemory(ctx)
 	t.st.usage(usageEvent{Input: t.usage.Input, Output: t.usage.Output, CacheRead: t.usage.CacheRead, CacheWrite: t.usage.CacheWrite})
 	t.st.done(t.lastID.Hex(), reason, t.conv.ID.Hex())
 }
@@ -587,6 +643,7 @@ func (t *turnRun) fail(ctx context.Context, err error) {
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil && !errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return
 	}
+	t.failed = true
 	code, msg := classify(err, t.locale)
 	t.h.log().Error("sohbet hatası", "code", code, "err", err, "userId", t.userID.Hex())
 	t.st.error(code, msg)

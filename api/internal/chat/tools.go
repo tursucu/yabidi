@@ -20,8 +20,9 @@ const (
 	KindProposal = "proposal"
 	// KindDisplay kart, çip ya da ekran açar; veri değiştirmez.
 	KindDisplay = "display"
-	// KindData istemcinin hesapladığı veri aracıdır: sunucu akışı tool_request
-	// ile durdurur, istemci sonucu toolResults ile geri yollar.
+	// KindData sunucunun hesapladığı veri aracıdır (data_tools.go): sonuç
+	// modele hemen gider, akış durmaz. İstemcinin desteklemesi gerekmez;
+	// kartı olan araç (simülasyon) yalnızca istemci listelediyse çizilir.
 	KindData = "data"
 )
 
@@ -290,22 +291,35 @@ func ToolNames() []string {
 	return out
 }
 
-// allowedTools istemcinin desteklediği araçları sabit sırayla döndürür.
+// allowedTools modele sunulan araçlar, sabit sırayla: istemcinin çizebildikleri,
+// her zaman açık olanlar ve sunucunun hesapladığı veri araçları.
 func allowedTools(client []string) []toolSpec {
 	if len(client) == 0 {
 		return toolSpecs
 	}
-	want := map[string]bool{}
-	for _, n := range client {
-		want[n] = true
-	}
+	want := cardTools(client)
 	var out []toolSpec
 	for _, t := range toolSpecs {
-		if want[t.Name] || mandatoryTools[t.Name] {
+		if want[t.Name] || mandatoryTools[t.Name] || t.Kind == KindData {
 			out = append(out, t)
 		}
 	}
 	return out
+}
+
+// cardTools istemcinin kartını çizebildiği araçlar; liste boşsa hepsi.
+func cardTools(client []string) map[string]bool {
+	want := map[string]bool{}
+	if len(client) == 0 {
+		for _, t := range toolSpecs {
+			want[t.Name] = true
+		}
+		return want
+	}
+	for _, n := range client {
+		want[n] = true
+	}
+	return want
 }
 
 // toolParams SDK araç tanımlarını üretir; sonuncusuna önbellek işareti konur
