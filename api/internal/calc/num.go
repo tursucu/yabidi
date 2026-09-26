@@ -156,6 +156,24 @@ func Add(a, b decimal.Decimal) decimal.Decimal { return wire(add(num(a), num(b))
 // Sub a − b.
 func Sub(a, b decimal.Decimal) decimal.Decimal { return wire(sub(num(a), num(b))) }
 
+// Mul a × b, kesin (38 basamak): 30.00 × 12 = 360.00.
+func Mul(a, b decimal.Decimal) decimal.Decimal { return wire(mul(num(a), num(b))) }
+
+// Quo a / b, scale ondalığa yarım yukarı yuvarlanır (Swift: (a / b).rounded(scale)).
+// b sıfırsa 0.00.
+func Quo(a, b decimal.Decimal, scale int) decimal.Decimal {
+	return wire(roundTo(quo(num(a), num(b)), int32(scale)))
+}
+
+// Neg −a.
+func Neg(a decimal.Decimal) decimal.Decimal { return wire(neg(num(a))) }
+
+// Max iki tutarın büyüğü; Min küçüğü.
+func Max(a, b decimal.Decimal) decimal.Decimal { return wire(maxNum(num(a), num(b))) }
+
+// Min iki tutarın küçüğü.
+func Min(a, b decimal.Decimal) decimal.Decimal { return wire(minNum(num(a), num(b))) }
+
 // Sum tutarların toplamı; boş liste 0.00.
 func Sum(values ...decimal.Decimal) decimal.Decimal {
 	total := zero()
