@@ -1,6 +1,6 @@
 import Foundation
 
-enum PayoffStrategy: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum PayoffStrategy: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     /// Çığ: önce en yüksek faizli borç.
     case avalanche
     /// Kartopu: önce en küçük borç.

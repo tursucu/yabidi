@@ -1,7 +1,7 @@
 import Foundation
 
-/// Uygulamanın "şimdi"si. Mock veri 26 Eylül 2026 Cumartesi'ye göre kurulu; ekranlar her gün aynı görünsün diye
-/// tarih bu güne sabitlenir, saat gerçek saatten gelir.
+/// Uygulamanın "şimdi"si. Gerçek modda gerçek tarih ve saattir. Örnek veriler 26 Eylül 2026 Cumartesi'ye göre
+/// kurulu olduğundan örnek modda tarih bu güne sabitlenir, saat gerçek saatten gelir.
 enum AppClock {
     static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian)
@@ -11,15 +11,21 @@ enum AppClock {
         return c
     }()
 
-    static let referenceDay: Date = date(2026, 9, 26)
+    /// Örnek verilerin günü.
+    static let demoDay: Date = date(2026, 9, 26)
+    static let isDemo = DataMode.current == .demo
+
+    /// "Bugün": örnek modda sabit, gerçek modda gerçek gün (gece yarısını geçince ilerler).
+    static var referenceDay: Date { isDemo ? demoDay : calendar.startOfDay(for: Date()) }
 
     static var now: Date {
         #if DEBUG
         if let fixedTime { return fixedTime }
         #endif
         let real = Date()
+        guard isDemo else { return real }
         let t = calendar.dateComponents([.hour, .minute, .second], from: real)
-        return calendar.date(bySettingHour: t.hour ?? 12, minute: t.minute ?? 0, second: t.second ?? 0, of: referenceDay) ?? referenceDay
+        return calendar.date(bySettingHour: t.hour ?? 12, minute: t.minute ?? 0, second: t.second ?? 0, of: demoDay) ?? demoDay
     }
 
     #if DEBUG

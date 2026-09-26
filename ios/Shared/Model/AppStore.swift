@@ -34,28 +34,172 @@ struct DaySection: Identifiable, Hashable {
     var total: Decimal { items.reduce(0) { $0 + $1.signedAmount } }
 }
 
-/// Uygulamanın tek veri kaynağı (mock). Tüm ekranlar buradan okur ve buraya yazar.
+/// Uygulamanın tek veri kaynağı. Tüm ekranlar buradan okur ve buraya yazar.
+/// Gerçek modda veri telefonda kalıcıdır (`DataStore`); örnek modda bellekteki örnek verilerle çalışır.
 @Observable
 final class AppStore {
-    var userName: String = MockData.userName
-    var accounts: [Account] = MockData.accounts
-    var transactions: [Transaction] = MockData.transactions
-    var budgets: [Budget] = MockData.budgets
-    var goals: [Goal] = MockData.goals
-    var recurring: [RecurringPayment] = MockData.recurring
-    var notifications: [AppNotification] = MockData.notifications
-    var history: [MonthSummary] = MockData.history
+    /// Verinin kaynağı: kullanıcının kendi verisi ya da örnek veriler.
+    let mode: DataMode
+    var userName = ""
+    var accounts: [Account] = []
+    var transactions: [Transaction] = []
+    var budgets: [Budget] = []
+    var goals: [Goal] = []
+    var recurring: [RecurringPayment] = []
+    var notifications: [AppNotification] = []
+    /// Ay sonlarında kaydedilen net değer ("2026-08" → tutar); gerçek modda geçmiş grafiği için.
+    var netWorthSnapshots: [String: Decimal] = [:]
 
     /// Gizli mod: tüm tutarlar "••••".
     var amountsHidden = false
     var isPremium = false
     var debtStrategy: PayoffStrategy = .avalanche
-    var debtMonthlyBudget: Decimal = 7_500
+    var debtMonthlyBudget: Decimal = 0
     /// Ücretsiz planda aylık asistan mesaj kotası.
-    var aiMessagesUsed = 7
+    var aiMessagesUsed = 0
     var aiMessagesLimit = 10
     /// Kaydedilen satır listede 1,5 sn vurgulanır.
     var highlightedTransactionID: UUID?
+
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var autosaveStarted = false
+
+    init(mode: DataMode = .current) {
+        self.mode = mode
+        switch mode {
+        case .demo:
+            userName = MockData.userName
+            accounts = MockData.accounts
+            transactions = MockData.transactions
+            budgets = MockData.budgets
+            goals = MockData.goals
+            recurring = MockData.recurring
+            notifications = MockData.notifications
+            debtMonthlyBudget = 7_500
+            aiMessagesUsed = 7
+        case .live:
+            let state = DataStore.load() ?? PersistentState()
+            userName = state.userName
+            accounts = state.accounts
+            transactions = state.transactions
+            budgets = state.budgets
+            goals = state.goals
+            recurring = state.recurring
+            notifications = state.notifications
+            debtStrategy = state.debtStrategy
+            debtMonthlyBudget = state.debtMonthlyBudget
+            aiMessagesUsed = state.aiMessagesUsed
+            amountsHidden = state.amountsHidden
+            netWorthSnapshots = state.netWorthSnapshots
+        }
+    }
+
+    // MARK: - Kalıcılık (yalnızca gerçek mod)
+
+    /// Kalıcı alanlardaki her değişiklikten ~0,5 sn sonra diske yazar. Uygulama açılışında bir kez çağrılır.
+    func startAutosave() {
+        guard mode == .live, !autosaveStarted else { return }
+        autosaveStarted = true
+        observePersistentFields()
+    }
+
+    private func observePersistentFields() {
+        withObservationTracking {
+            _ = (userName, accounts, transactions, budgets, goals, recurring, notifications)
+            _ = (debtStrategy, debtMonthlyBudget, aiMessagesUsed, amountsHidden)
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.scheduleSave()
+                self?.observePersistentFields()
+            }
+        }
+    }
+
+    private func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    /// Bekleyen kaydı hemen yazar (uygulama arka plana geçerken).
+    func saveNow() {
+        guard mode == .live else { return }
+        saveTask?.cancel()
+        netWorthSnapshots[Self.monthKey(AppClock.today)] = netWorth
+        let state = PersistentState(
+            userName: userName, accounts: accounts, transactions: transactions, budgets: budgets, goals: goals,
+            recurring: recurring, notifications: notifications, debtStrategy: debtStrategy,
+            debtMonthlyBudget: debtMonthlyBudget, aiMessagesUsed: aiMessagesUsed, amountsHidden: amountsHidden,
+            netWorthSnapshots: netWorthSnapshots)
+        try? DataStore.save(state)
+    }
+
+    /// Gerçek moddaki tüm veriyi siler (hesabı sil / verileri sıfırla).
+    func eraseAll() {
+        saveTask?.cancel()
+        DataStore.erase()
+        userName = ""
+        accounts = []
+        transactions = []
+        budgets = []
+        goals = []
+        recurring = []
+        notifications = []
+        netWorthSnapshots = [:]
+        debtMonthlyBudget = 0
+        aiMessagesUsed = 0
+    }
+
+    static func monthKey(_ date: Date) -> String {
+        let c = AppClock.calendar.dateComponents([.year, .month], from: date)
+        return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
+    }
+
+    // MARK: - Geçmiş aylar
+
+    /// Önceki aylar (en fazla 6). Örnek veride sabit; gerçek veride hareketlerden hesaplanır.
+    /// Geçmiş net değer: kayıtlı ay sonu değeri, yoksa bugünkü net değerden o aydan sonraki net akış çıkarılarak.
+    var history: [MonthSummary] {
+        if mode == .demo { return MockData.history }
+        let current = currentMonth
+        guard let first = transactions.map(\.date).min() else { return [] }
+        let firstMonth = AppClock.startOfMonth(first)
+        var result: [MonthSummary] = []
+        for back in stride(from: 6, through: 1, by: -1) {
+            let month = AppClock.addMonths(-back, to: current)
+            guard month >= firstMonth else { continue }
+            let end = AppClock.addMonths(1, to: month)
+            let flowAfter = transactions.filter { $0.date >= end }.reduce(Decimal(0)) { $0 + $1.signedAmount }
+            let worth = netWorthSnapshots[Self.monthKey(month)] ?? (netWorth - flowAfter)
+            result.append(MonthSummary(month: month, income: income(in: month), expense: expense(in: month), netWorth: worth))
+        }
+        return result
+    }
+
+    /// Geçen ayın kategori harcamaları (içgörü ve rapor karşılaştırması).
+    var lastMonthByCategory: [Category: Decimal] {
+        if mode == .demo { return MockData.lastMonthByCategory }
+        let last = AppClock.addMonths(-1, to: currentMonth)
+        var result: [Category: Decimal] = [:]
+        for tx in transactions(in: last) where tx.kind == .expense { result[tx.category, default: 0] += tx.amount }
+        return result
+    }
+
+    /// Geçen ay günlük birikimli harcama (rapor çizgisi).
+    var lastMonthCumulative: [Decimal] {
+        if mode == .demo { return MockData.lastMonthCumulative }
+        let last = AppClock.addMonths(-1, to: currentMonth)
+        let days = AppClock.calendar.range(of: .day, in: .month, for: last)?.count ?? 30
+        let expenses = transactions(in: last).filter { $0.kind == .expense }
+        var total: Decimal = 0
+        return (1...days).map { day in
+            total += expenses.filter { AppClock.calendar.component(.day, from: $0.date) == day }.reduce(0) { $0 + $1.amount }
+            return total
+        }
+    }
 
     // MARK: - Arama
 

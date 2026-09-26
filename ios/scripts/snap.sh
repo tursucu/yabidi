@@ -52,7 +52,7 @@ for theme in $THEMES; do
   for entry in $SCREENS; do
     name=${entry%%|*}; url=${entry#*|}
     xcrun simctl terminate "$UDID" com.yabidi.app 2>/dev/null || true
-    args=(-yb.session active -yb.faceID NO -yb.appearance $theme -ybClockTime 09:41)
+    args=(-ybDemoData YES -yb.session active -yb.faceID NO -yb.appearance $theme -ybClockTime 09:41)
     [[ -n "$url" ]] && args+=(-ybOpen "$url")
     xcrun simctl launch "$UDID" com.yabidi.app $args >/dev/null
     sleep 3.5

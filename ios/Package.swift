@@ -11,7 +11,8 @@ let package = Package(
         .library(name: "YabidiModel", targets: ["YabidiModel"]),
     ],
     targets: [
-        .target(name: "YabidiModel", path: "Shared/Model"),
+        // Testler örnek verilerle çalışır (26 Eylül 2026); uygulama varsayılan olarak kullanıcının verisiyle açılır.
+        .target(name: "YabidiModel", path: "Shared/Model", swiftSettings: [.define("YB_DEMO_DEFAULT")]),
         .testTarget(name: "YabidiModelTests", dependencies: ["YabidiModel"], path: "Tests/YabidiModelTests"),
     ],
     swiftLanguageModes: [.v5]

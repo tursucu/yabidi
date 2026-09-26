@@ -32,6 +32,7 @@ struct RootView: View {
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
     @AppStorage("yb.faceID") private var faceIDEnabled = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppStore.self) private var store
     @State private var locked = false
     @State private var backgroundedAt: Date?
 
@@ -73,9 +74,12 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(appearance.colorScheme)
+        // Gerçek modda veriler telefonda kalıcıdır: her değişiklikten kısa süre sonra, arka plana geçerken hemen yazılır.
+        .task { store.startAutosave() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
+                store.saveNow()
                 backgroundedAt = Date()
             case .active:
                 if faceIDEnabled, let at = backgroundedAt, Date().timeIntervalSince(at) > 300 { locked = true }
