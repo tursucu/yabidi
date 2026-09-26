@@ -515,12 +515,12 @@ struct DebtDetailView: View {
 
 #Preview("Kart") {
     NavigationStack { DebtDetailView(accountID: MockData.ID.garanti) }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }
 
 #Preview("Kredi") {
     NavigationStack { DebtDetailView(accountID: MockData.ID.akbank) }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

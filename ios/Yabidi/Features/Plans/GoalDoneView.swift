@@ -58,7 +58,7 @@ struct GoalDoneView: View {
 }
 
 #Preview {
-    let store = AppStore()
+    let store = AppStore(mode: .demo)
     store.addMoney(to: MockData.ID.yazTatili, amount: 12_000)
     return GoalDoneView(goalID: MockData.ID.yazTatili)
         .environment(store)

@@ -589,7 +589,7 @@ func acctHideKeyboard() {
     NavigationStack {
         AddAccountView()
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }
 
@@ -599,6 +599,6 @@ func acctHideKeyboard() {
             .navigationTitle("Kredi kartı")
             .navigationBarTitleDisplayMode(.inline)
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

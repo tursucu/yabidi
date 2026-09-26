@@ -260,6 +260,6 @@ private struct AddRequest: Identifiable {
 
 #Preview {
     NavigationStack { RecurringView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

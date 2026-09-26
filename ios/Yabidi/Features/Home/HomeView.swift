@@ -472,6 +472,6 @@ enum HomeSuffix {
 
 #Preview {
     NavigationStack { HomeView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

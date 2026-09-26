@@ -217,6 +217,6 @@ private struct FilterSheet: View {
     Color.ybBg.sheet(isPresented: .constant(true)) {
         FilterView()
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

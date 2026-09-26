@@ -668,6 +668,6 @@ private enum HomeReportAxis {
 
 #Preview {
     NavigationStack { ReportView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

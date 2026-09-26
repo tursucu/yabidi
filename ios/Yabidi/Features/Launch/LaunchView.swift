@@ -317,5 +317,5 @@ private struct IntroSlideView: View {
 }
 
 #Preview {
-    LaunchView(onContinue: {}).environment(AppStore())
+    LaunchView(onContinue: {}).environment(AppStore(mode: .demo))
 }

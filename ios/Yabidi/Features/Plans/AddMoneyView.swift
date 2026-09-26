@@ -146,6 +146,6 @@ struct AddMoneyView: View {
 #Preview {
     Color.ybBg
         .sheet(isPresented: .constant(true)) { AddMoneyView(goalID: MockData.ID.acilFon) }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

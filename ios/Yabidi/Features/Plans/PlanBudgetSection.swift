@@ -378,6 +378,6 @@ private struct PlanBudgetLimitEditor: View {
     NavigationStack {
         YBPage { PlanBudgetSection(suggestionDismissed: .constant(false)) }
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

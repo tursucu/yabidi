@@ -59,7 +59,7 @@ struct PlansView: View {
 
 #Preview("Bütçe") {
     NavigationStack { PlansView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }
 
@@ -67,6 +67,6 @@ struct PlansView: View {
     let router = Router()
     router.plansSection = .debts
     return NavigationStack { PlansView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(router)
 }

@@ -345,6 +345,6 @@ private struct DetailRow<Value: View>: View {
     NavigationStack {
         TransactionDetailView(transactionID: MockData.ID.mahalleMarketToday)
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

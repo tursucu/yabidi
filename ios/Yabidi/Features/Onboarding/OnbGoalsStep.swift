@@ -76,6 +76,6 @@ struct OnbGoalsStep: View {
     @Previewable @State var selection: Set<Int> = [0, 1, 3]
     OnbGoalsStep(selection: $selection, onContinue: {})
         .background(Color.ybBg)
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

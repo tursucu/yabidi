@@ -64,7 +64,7 @@ struct PaidOffView: View {
 }
 
 #Preview {
-    let store = AppStore()
+    let store = AppStore(mode: .demo)
     store.recordPayment(debtID: MockData.ID.garanti, amount: store.account(MockData.ID.garanti)?.balance ?? 0, from: MockData.ID.maas)
     return PaidOffView(debtID: MockData.ID.garanti)
         .environment(store)

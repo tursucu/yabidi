@@ -188,6 +188,6 @@ struct OnbAccountsStep: View {
     @Previewable @State var items: [OnbAccountItem] = []
     OnbAccountsStep(items: $items, onAddManually: {}, onContinue: {})
         .background(Color.ybBg)
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

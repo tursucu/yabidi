@@ -325,6 +325,6 @@ struct PlanDebtsSection: View {
     NavigationStack {
         YBPage { PlanDebtsSection() }
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

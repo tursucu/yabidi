@@ -383,6 +383,6 @@ struct AccountDetailView: View {
     NavigationStack {
         AccountDetailView(accountID: MockData.ID.maas)
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

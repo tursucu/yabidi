@@ -282,13 +282,13 @@ extension FinanceSnapshotBuilder {
     static func mockSnapshotJSON() -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(build(from: AppStore())) else { return "{}" }
+        guard let data = try? encoder.encode(build(from: AppStore(mode: .demo))) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
 
     /// Fikstürle (spec/fixtures/snapshot.json) alan alan karşılaştırır. Boş dizi: birebir aynı;
     /// değilse "yol: fikstür ≠ uygulama" satırları.
-    static func differences(fromFixture fixture: Data, store: AppStore = AppStore()) throws -> [String] {
+    static func differences(fromFixture fixture: Data, store: AppStore = AppStore(mode: .demo)) throws -> [String] {
         let expected = try JSONDecoder().decode(JSONValue.self, from: fixture)
         let actual = try JSONValue(encoding: build(from: store))
         var out: [String] = []

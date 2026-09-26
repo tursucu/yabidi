@@ -332,6 +332,6 @@ struct PaymentView: View {
 #Preview {
     Color.ybBg
         .sheet(isPresented: .constant(true)) { PaymentView(debtID: MockData.ID.garanti) }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

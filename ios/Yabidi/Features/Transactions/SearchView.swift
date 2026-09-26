@@ -392,6 +392,6 @@ private struct ResultRow: View {
 
 #Preview {
     NavigationStack { SearchView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

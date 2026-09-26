@@ -411,12 +411,12 @@ private struct TransactionsEmptyState: View {
 
 #Preview("Liste") {
     NavigationStack { TransactionsView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }
 
 #Preview("Boş") {
-    let store = AppStore()
+    let store = AppStore(mode: .demo)
     store.transactions = []
     return NavigationStack { TransactionsView() }
         .environment(store)

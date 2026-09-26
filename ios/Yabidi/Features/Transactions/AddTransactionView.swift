@@ -743,7 +743,7 @@ private enum AddRules {
     Color.ybBg.sheet(isPresented: .constant(true)) {
         AddTransactionView()
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }
 
@@ -751,6 +751,6 @@ private enum AddRules {
     Color.ybBg.sheet(isPresented: .constant(true)) {
         AddTransactionView(draft: TransactionDraft(title: "Kahve", amount: 85, kind: .expense, category: .food))
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

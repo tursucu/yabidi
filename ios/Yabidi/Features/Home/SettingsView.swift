@@ -450,6 +450,6 @@ private nonisolated struct HomeTransactionsCSV: Transferable {
 
 #Preview {
     NavigationStack { SettingsView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

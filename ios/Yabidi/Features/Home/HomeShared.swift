@@ -74,6 +74,6 @@ struct HomeInfoPage: View {
 
 #Preview {
     NavigationStack { HomeInfoPage(topic: .terms) }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

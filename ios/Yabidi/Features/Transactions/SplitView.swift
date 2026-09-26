@@ -367,6 +367,6 @@ private struct SplitPart: Identifiable, Equatable {
     Color.ybBg.sheet(isPresented: .constant(true)) {
         SplitView(transactionID: MockData.ID.mahalleMarketToday)
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

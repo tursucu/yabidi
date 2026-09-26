@@ -227,7 +227,7 @@ struct AssistantView: View {
     NavigationStack {
         AssistantView()
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
     .environment(AssistantModel())
 }

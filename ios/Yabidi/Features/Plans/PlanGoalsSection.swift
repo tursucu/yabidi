@@ -150,6 +150,6 @@ private struct PlanGoalCard: View {
     NavigationStack {
         YBPage { PlanGoalsSection() }
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }

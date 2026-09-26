@@ -323,7 +323,7 @@ private enum HomeRestoreResult {
     Color.ybBg
         .sheet(isPresented: .constant(true)) {
             PaywallView()
-                .environment(AppStore())
+                .environment(AppStore(mode: .demo))
                 .environment(Router())
         }
 }

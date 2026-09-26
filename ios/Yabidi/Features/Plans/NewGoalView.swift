@@ -264,6 +264,6 @@ private extension View {
 #Preview {
     Color.ybBg
         .sheet(isPresented: .constant(true)) { NewGoalView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

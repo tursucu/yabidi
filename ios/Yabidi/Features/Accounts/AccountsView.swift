@@ -288,7 +288,7 @@ private struct AccountListRow: View {
         AccountsView()
             .ybRoutePreviewDestinations()
     }
-    .environment(AppStore())
+    .environment(AppStore(mode: .demo))
     .environment(Router())
 }
 

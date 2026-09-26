@@ -179,6 +179,6 @@ struct OnbBudgetStep: View {
     @Previewable @State var amount = 37_500
     OnbBudgetStep(amount: $amount, onContinue: {})
         .background(Color.ybBg)
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

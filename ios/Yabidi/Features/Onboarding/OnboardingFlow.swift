@@ -301,6 +301,6 @@ struct OnbPressStyle: ButtonStyle {
 
 #Preview {
     OnboardingFlow(onFinish: {})
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }

@@ -170,6 +170,6 @@ private struct HomeNotificationStyle {
 
 #Preview {
     NavigationStack { NotificationsView() }
-        .environment(AppStore())
+        .environment(AppStore(mode: .demo))
         .environment(Router())
 }
