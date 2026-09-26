@@ -10,6 +10,8 @@ struct PlanBudgetSection: View {
     @State private var isEditing = false
     @State private var editing: PlanBudgetEditTarget?
     @State private var appliedTick = 0
+    /// Öneri sunucuda uygulanıyor.
+    @State private var applying = false
 
     var body: some View {
         if store.budgets.isEmpty {
@@ -69,12 +71,8 @@ struct PlanBudgetSection: View {
 
     // MARK: Ay özeti
 
-    private var ringState: BudgetState {
-        let p = store.budgetProgress
-        if p > 1 { return .over }
-        if p >= 0.8 { return .warning }
-        return .normal
-    }
+    /// Halkanın durumu (sunucu).
+    private var ringState: BudgetState { store.budgetState }
 
     private var summaryCard: some View {
         HStack(spacing: YBSpace.s4) {
@@ -118,45 +116,40 @@ struct PlanBudgetSection: View {
 
     // MARK: Asistan önerisi (`yb-ai`)
 
-    private struct Suggestion {
-        let status: BudgetStatus
-        let average: Decimal
-        let suggested: Decimal
+    /// Sunucunun önerisi: son ayların ortalaması bütçenin üstündeyse (yoksa kart görünmez).
+    private var suggestion: BudgetSuggestion? {
+        guard !suggestionDismissed else { return nil }
+        return store.budgetSuggestion
     }
 
-    /// Asistanın örnek içgörüsü: yeme-içmede son 3 ayın ortalaması (mock; geçmiş kategori verisi uygulamada yok).
-    private static let foodThreeMonthAverage: Decimal = 3_240
-
-    private var suggestion: Suggestion? {
-        guard !suggestionDismissed,
-              let status = store.budgetStatuses.first(where: { $0.category == .food }) else { return nil }
-        let average = Self.foodThreeMonthAverage
-        let suggested = PlanText.roundUp(average, step: 500)
-        guard status.limit < suggested else { return nil }
-        return Suggestion(status: status, average: average, suggested: suggested)
-    }
-
-    private func suggestionCard(_ s: Suggestion) -> some View {
+    private func suggestionCard(_ s: BudgetSuggestion) -> some View {
         let nextMonth = Fmt.monthName(AppClock.addMonths(1, to: store.currentMonth))
         let average = PlanText.money(s.average, in: store)
-        let limit = PlanText.money(s.status.limit, in: store)
-        let suggested = PlanText.money(s.suggested, in: store)
+        let limit = PlanText.money(s.limit, in: store)
+        let suggested = PlanText.money(s.suggestedLimit, in: store)
+        let name = s.category.title.lowercased(with: Fmt.locale)
+        let period = s.months > 1 ? "Son \(s.months) ayda" : "Geçen ay"
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(spacing: YBSpace.s2) {
                 AssistantAvatar()
-                Text("\(s.status.category.title) bütçesi")
+                Text("\(s.category.title) bütçesi")
                     .font(.headline)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: YBSpace.s2)
                 YBBadge(text: "Öneri", tone: .ai)
             }
-            Text("Son 3 ayda yeme-içmeye ortalama \(average) harcadın; bütçen \(limit). \(nextMonth) için \(suggested) yapmamı ister misin?")
+            Text("\(period) \(name + TurkishSuffix.dativeSuffix(name)) ortalama \(average) harcadın; bütçen \(limit). \(nextMonth) için \(suggested) yapmamı ister misin?")
                 .font(.callout)
                 .foregroundStyle(.ybText)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: YBSpace.s2) {
-                Button(store.amountsHidden ? "Uygula" : "\(suggested) yap") { apply(s) }
+                Button {
+                    apply(s)
+                } label: {
+                    Text(store.amountsHidden ? "Uygula" : "\(suggested) yap").ybBusy(applying)
+                }
                     .buttonStyle(.yb(.primary, size: .compact))
+                    .disabled(applying)
                 Button("Şimdi değil") {
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { suggestionDismissed = true }
                 }
@@ -171,15 +164,19 @@ struct PlanBudgetSection: View {
         }
     }
 
-    private func apply(_ s: Suggestion) {
-        let category = s.status.category
-        let oldLimit = s.status.limit
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
-            store.setBudget(category, limit: s.suggested)
-        }
-        appliedTick += 1
-        router.showToast("\(category.title) bütçesi \(PlanText.money(s.suggested, in: store)) oldu") { [store] in
-            store.setBudget(category, limit: oldLimit)
+    private func apply(_ s: BudgetSuggestion) {
+        let category = s.category
+        let oldLimit = s.limit
+        let store = store
+        applying = true
+        Task {
+            let done = await router.perform { try await store.perform(.setBudget(category: category, limit: s.suggestedLimit)) }
+            applying = false
+            guard done else { return }
+            appliedTick += 1
+            router.showToast("\(category.title) bütçesi \(PlanText.money(s.suggestedLimit, in: store)) oldu", undo: router.undo {
+                try await store.perform(.setBudget(category: category, limit: oldLimit))
+            })
         }
     }
 
@@ -324,6 +321,7 @@ private struct PlanBudgetLimitEditor: View {
     @State private var text = ""
     @State private var didLoad = false
     @State private var savedTick = 0
+    @State private var saving = false
 
     private var currentLimit: Decimal? { store.budgets.first { $0.category == target.category }?.limit }
     private var amount: Decimal? { PlanText.parseAmount(text) }
@@ -360,12 +358,16 @@ private struct PlanBudgetLimitEditor: View {
                     Button("Vazgeç") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet", action: save).disabled(!isValid)
+                    Button(action: save) {
+                        Text("Kaydet").ybBusy(saving, tint: .ybPrimary)
+                    }
+                    .disabled(!isValid || saving)
                 }
             }
             .ybKeyboardDone()
         }
         .ybSheet(detents: [.medium, .large])
+        .interactiveDismissDisabled(saving)
         .sensoryFeedback(.success, trigger: savedTick)
         .onAppear {
             guard !didLoad else { return }
@@ -375,20 +377,27 @@ private struct PlanBudgetLimitEditor: View {
     }
 
     private func save() {
-        guard let amount, amount > 0 else { return }
+        guard let amount, amount > 0, !saving else { return }
         let category = target.category
         let old = currentLimit
-        store.setBudget(category, limit: amount)
-        savedTick += 1
         let message = target.isNew ? "\(category.title) bütçesi eklendi" : "\(category.title) bütçesi güncellendi"
-        router.showToast(message) { [store] in
-            if let old {
-                store.setBudget(category, limit: old)
-            } else {
-                store.budgets.removeAll { $0.category == category }
-            }
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let done = await router.perform { try await store.perform(.setBudget(category: category, limit: amount)) }
+            saving = false
+            guard done else { return }
+            savedTick += 1
+            router.showToast(message, undo: router.undo {
+                if let old {
+                    try await store.perform(.setBudget(category: category, limit: old))
+                } else {
+                    try await store.perform(.deleteBudget(category))
+                }
+            })
+            dismiss()
         }
-        dismiss()
     }
 }
 

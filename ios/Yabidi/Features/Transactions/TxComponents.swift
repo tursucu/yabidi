@@ -50,71 +50,30 @@ struct TxTransactionBadge: View {
 
 // MARK: - Tutar girişi
 
-/// Türkçe tutar girişi: "1.250,50" gibi yazılır, `Decimal`'a çevrilir.
+/// Türkçe tutar girişi: yazılan metin `AmountParser` ile okunur ("1250", "1.250,50", "1250.5"). Alan yazarken yeniden
+/// yazılmaz (hızlı yazışta tuş kaybolmasın); odağa girince gruplama kalkar, odak kalkınca "1.250,50" biçimi gelir.
 enum TxAmountFormat {
-    /// Yazılan metni Türkçe gruplamaya çevirir (binlik ".", ondalık ","; en fazla 2 kuruş hanesi).
-    /// Nokta ondalık tuşu olan klavyede sona yazılan "." virgül sayılır.
-    static func normalize(_ new: String, previous: String) -> String {
-        var s = new
-        if s.count == previous.count + 1, s.hasSuffix("."), s.hasPrefix(previous), !previous.contains(",") {
-            s = String(s.dropLast()) + ","
-        }
-        s = s.filter { $0.isASCII && ($0.isNumber || $0 == "," || $0 == ".") }
-        var intPart: String
-        var fracPart: String?
-        if let comma = s.firstIndex(of: ",") {
-            intPart = String(s[..<comma]).replacingOccurrences(of: ".", with: "")
-            fracPart = String(String(s[s.index(after: comma)...]).filter(\.isNumber).prefix(2))
-        } else {
-            intPart = s.replacingOccurrences(of: ".", with: "")
-        }
-        while intPart.count > 1 && intPart.hasPrefix("0") { intPart.removeFirst() }
-        if intPart.isEmpty && fracPart != nil { intPart = "0" }
-        intPart = String(intPart.prefix(9))
-        let grouped = group(intPart)
-        if let fracPart { return grouped + "," + fracPart }
-        return grouped
-    }
-
-    /// "1.250,50" → 1250.50
-    static func parse(_ text: String) -> Decimal? {
-        let plain = text.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        guard !plain.isEmpty, plain != "." else { return nil }
-        return Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX"))
-    }
-
     /// Kayıtlı tutarın düzenleme metni ("642,50").
     static func text(for value: Decimal) -> String { Fmt.number(value) }
 
-    private static func group(_ digits: String) -> String {
-        guard digits.count > 3 else { return digits }
-        var out = ""
-        for (i, c) in digits.enumerated() {
-            if i > 0 && (digits.count - i) % 3 == 0 { out.append(".") }
-            out.append(c)
-        }
-        return out
+    /// Odaktaki alanın metni: binlik noktaları kalkar ("1.250,50" → "1250,50"); yazarken metin yeniden yazılmaz.
+    /// Okunamayan metin olduğu gibi kalır.
+    static func editingText(_ text: String) -> String {
+        guard let value = AmountParser.parse(text) else { return text }
+        return value.rounded(0) == value ? Fmt.number(value, fraction: 0).replacingOccurrences(of: ".", with: "")
+                                         : Fmt.number(value, fraction: 2).replacingOccurrences(of: ".", with: "")
+    }
+
+    /// Odak kalkınca Türkçe biçim: "1250" → "1.250", "12.5" → "12,50". Okunamayan metin olduğu gibi kalır.
+    static func displayText(_ text: String) -> String {
+        guard !text.isEmpty, let value = AmountParser.parse(text) else { return text }
+        return Fmt.number(value, fraction: value.rounded(0) == value ? 0 : 2)
     }
 }
 
-/// Döviz hareketleri için sabit (mock) kur: 26 Eyl kuru.
+/// Döviz seçenekleri (TL karşılığını ve kuru sunucu verir).
 enum TxFX {
     static let currencies = ["TRY", "USD", "EUR"]
-
-    static func rate(_ currency: String) -> Decimal? {
-        switch currency {
-        case "USD": Decimal(4620) / 100
-        case "EUR": Decimal(5010) / 100
-        default: nil
-        }
-    }
-
-    static func approxTRY(_ amount: Decimal, currency: String) -> Decimal? {
-        rate(currency).map { (amount * $0).rounded(2) }
-    }
-
-    /// "26 Eyl kuru"
-    static var rateDateText: String { Fmt.dayMonth(AppClock.today) + " kuru" }
 
     static func name(_ currency: String) -> String {
         switch currency {
@@ -125,66 +84,39 @@ enum TxFX {
     }
 }
 
-// MARK: - Tekrarlayan bağlantısı
-
-/// Hareketlerle `store.recurring` kayıtlarını eşler: "Elektrik faturası" ↔ "Elektrik", "Kira" ↔ "Kira".
-enum TxRecurring {
+/// Metin karşılaştırma anahtarı (arama geçmişi, kategori önerisi): küçük harf, baş ve son boşluksuz.
+enum TxText {
     static func key(_ s: String) -> String {
         s.lowercased(with: Fmt.locale).trimmingCharacters(in: .whitespacesAndNewlines)
     }
+}
 
-    static func matches(_ r: RecurringPayment, _ tx: Transaction) -> Bool {
-        guard tx.kind != .transfer, (tx.kind == .income) == r.isIncome else { return false }
-        if !r.isIncome && tx.category != r.category { return false }
-        let a = key(r.title), b = key(tx.title)
-        guard a.count >= 3, b.count >= 3 else { return a == b && !a.isEmpty }
-        return b.hasPrefix(a) || a.hasPrefix(b)
-    }
+// MARK: - Tekrarlayan bağlantısı
 
-    static func payment(for tx: Transaction, in store: AppStore) -> RecurringPayment? {
-        store.recurring.first { matches($0, tx) }
-    }
-
-    /// Bu ay (ya da verilen ayda) ödemeye karşılık gelen en son hareket.
-    static func latestTransaction(for r: RecurringPayment, in month: Date?, store: AppStore) -> Transaction? {
-        let pool = month.map { store.transactions(in: $0) } ?? store.transactions
-        return pool.filter { matches(r, $0) }.max { $0.date < $1.date }
-    }
-
-    /// Hareketin `isRecurring` durumuna göre tekrarlayan listesini günceller (ekler ya da kaldırır).
-    /// `original`: düzenlemeden önceki hali; adı değişse de aynı seri bulunur, kopya seri açılmaz.
-    static func sync(_ tx: Transaction, original: Transaction?, in store: AppStore) {
-        guard tx.kind != .transfer else { return }
-        let existing = payment(for: tx, in: store) ?? original.flatMap { payment(for: $0, in: store) }
-        if tx.isRecurring {
-            guard existing == nil else { return }
-            store.recurring.append(RecurringPayment(id: UUID(), title: tx.title, amount: tx.amount, category: tx.category,
-                                                    accountID: tx.accountID, frequency: .monthly,
-                                                    nextDate: nextMonthly(after: tx.date), isIncome: tx.kind == .income))
-        } else if original?.isRecurring == true, let existing {
-            store.recurring.removeAll { $0.id == existing.id }
+/// "Tekrarlayan yap / kaldır": sunucu tekrarlayan ödemeyi açar ya da eşleşen seriyi siler.
+enum TxRecurring {
+    /// Hareketin tekrarlayan durumunu sunucuda değiştirir; başarılıysa bant gösterilir, "Geri al" eski hâline döndürür.
+    static func set(_ isOn: Bool, for transaction: Transaction, store: AppStore, router: Router) async {
+        guard transaction.isRecurring != isOn else { return }
+        let id = transaction.id
+        let seriesID = UUID()
+        // Kapatırken silinecek seri: bu ay bu harekete eşleşen tekrarlayan ödeme (geri almada aynen geri gelir).
+        let oldSeries = store.recurringOverview.items.first { $0.paidTransactionID == id }
+            .flatMap { store.recurringPayment($0.recurringID) }
+        let done = await router.perform {
+            try await store.perform(.setTransactionRecurring(id: id, isRecurring: isOn, recurringID: isOn ? seriesID : nil))
         }
-    }
-
-    /// "Tekrarlayan yap / kaldır". Geri alma kapanışını döner.
-    @discardableResult
-    static func set(_ isOn: Bool, for id: UUID, in store: AppStore) -> (() -> Void)? {
-        guard let original = store.transaction(id), original.isRecurring != isOn else { return nil }
-        let recurringBefore = store.recurring
-        var tx = original
-        tx.isRecurring = isOn
-        store.update(tx)
-        sync(tx, original: original, in: store)
-        return {
-            store.update(original)
-            store.recurring = recurringBefore
-        }
-    }
-
-    private static func nextMonthly(after date: Date) -> Date {
-        var next = AppClock.addMonths(1, to: date)
-        while next <= AppClock.today { next = AppClock.addMonths(1, to: next) }
-        return next
+        guard done else { return }
+        router.showToast(isOn ? "Tekrarlayan yapıldı" : "Tekrarlayanlardan çıkarıldı", undo: router.undo {
+            if isOn {
+                try await store.perform(.setTransactionRecurring(id: id, isRecurring: false, recurringID: nil))
+            } else if let oldSeries {
+                try await store.perform(.restoreTransaction(transaction))
+                try await store.perform(.restoreRecurring(oldSeries))
+            } else {
+                try await store.perform(.setTransactionRecurring(id: id, isRecurring: true, recurringID: nil))
+            }
+        })
     }
 }
 

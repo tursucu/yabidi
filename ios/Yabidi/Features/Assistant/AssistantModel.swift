@@ -164,20 +164,24 @@ struct AsstConfirm {
     var selectedItems: [AsstItem] { items.filter { selected.contains($0.id) } }
 }
 
+/// "Ayda X fazla ödersen": kayıtlı plan ve ek ödemeli plan (ikisi de sunucunun borç planı).
 struct AsstSimulation {
     var extra: Decimal
-    var baseBudget: Decimal
-    var current: DebtPlanResult
-    var proposed: DebtPlanResult
+    var current: DebtPlan
+    var proposed: DebtPlan
     var askedOther = false
 }
 
+/// Bütçe önerisi: kategorinin bu ayki durumu (sunucu) ve önerilen limit (aşımda sunucunun önerisi, istekte yazılan).
 struct AsstSuggestion {
     enum Reason { case over, requested }
     var reason: Reason
     var category: Category
     var limit: Decimal
     var spent: Decimal
+    /// Harcama / limit ve durum (sunucu); bütçe yoksa 0 ve normal.
+    var progress: Double = 0
+    var state: BudgetState = .normal
     var newLimit: Decimal
 }
 
@@ -199,6 +203,10 @@ final class AssistantModel {
     private(set) var successTick = 0
     /// Sohbete yeni öğe eklendiğinde artar (en alta kaydırma; kart içi değişikliklerde artmaz).
     private(set) var scrollTick = 0
+    /// İşlemi sunucuda süren kartlar (düğmede bekleme göstergesi).
+    private(set) var busyCards: Set<UUID> = []
+
+    func isBusy(_ messageID: UUID) -> Bool { busyCards.contains(messageID) }
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
@@ -351,28 +359,29 @@ final class AssistantModel {
 
     // MARK: Kart eylemleri
 
-    /// "Onayla" / "2 hareketi kaydet".
+    /// "Onayla" / "2 hareketi kaydet": hareketler tek sunucu işlemiyle eklenir (fiş eşleştiyse kayıtlı harekete bağlanır).
     func confirm(_ messageID: UUID, store: AppStore, router: Router) {
-        guard isPending(messageID), let confirm = confirmData(messageID) else { return }
+        guard isPending(messageID), !isBusy(messageID), let confirm = confirmData(messageID) else { return }
         let chosen = confirm.selectedItems
         guard !chosen.isEmpty else { return }
         editing = nil
 
         // Fiş eşleşti: yeni kayıt açılmaz, fiş mevcut harekete bağlanır.
-        if let matchID = confirm.matchedTransactionID, var tx = store.transaction(matchID) {
+        if let matchID = confirm.matchedTransactionID, let tx = store.transaction(matchID) {
             let previous = tx.receiptMatched
-            tx.receiptMatched = true
-            store.update(tx)
-            store.highlightedTransactionID = matchID
-            setStatus(messageID, .matched(matchID))
-            successTick += 1
-            router.showToast(String(localized: "Kaydedildi")) { [weak self] in
-                if var original = store.transaction(matchID) {
-                    original.receiptMatched = previous
-                    store.update(original)
+            run(messageID, router: router, work: {
+                try await store.perform(.setReceiptMatched(id: matchID, matched: true))
+            }, then: { [weak self] in
+                store.highlightedTransactionID = matchID
+                self?.setStatus(messageID, .matched(matchID))
+                self?.successTick += 1
+                router.showToast(String(localized: "Kaydedildi")) { [weak self] in
+                    router.performInBackground(announceDemo: true) {
+                        try await store.perform(.setReceiptMatched(id: matchID, matched: previous))
+                        self?.setStatus(messageID, .pending)
+                    }
                 }
-                self?.setStatus(messageID, .pending)
-            }
+            })
             return
         }
 
@@ -381,30 +390,40 @@ final class AssistantModel {
         case .receipt: .receipt
         case .statement: .statement
         }
-        let transactions = chosen.map { item in
-            Transaction(id: UUID(), title: item.title, amount: item.amount, kind: item.kind, category: item.category,
-                        accountID: item.accountID, date: item.date, note: item.note, source: source,
-                        installmentCurrent: item.installmentCurrent, installmentTotal: item.installmentTotal)
+        let forms = chosen.map { item in
+            TransactionForm(id: UUID(), title: item.title, amount: item.amount, kind: item.kind,
+                            category: item.kind == .expense ? item.category : nil, accountID: item.accountID,
+                            date: item.date, note: item.note, source: source,
+                            installmentCurrent: item.installmentCurrent, installmentTotal: item.installmentTotal)
         }
-        for tx in transactions { store.add(tx) }
-        setStatus(messageID, .saved(transactions.map(\.id)))
-        successTick += 1
-        let toast = transactions.count == 1 ? String(localized: "Kaydedildi") : String(localized: "\(transactions.count) hareket kaydedildi")
-        router.showToast(toast) { [weak self] in
-            for tx in transactions { store.delete(tx.id) }
-            self?.setStatus(messageID, .pending)
-        }
-
-        // Ekstre: kart bakiyesi ekstreden farklıysa tek soru.
-        if confirm.origin == .statement, let debt = confirm.statementDebt, let accountID = confirm.statementAccountID,
-           let account = store.account(accountID), account.balance != debt {
-            reply { [weak self] in
-                self?.append(.text(String(localized: "Kart bakiyesini ekstreye göre **\(AsstText.money(debt))** olarak güncelleyeyim mi?")))
-                self?.append(.chips(AsstChipSet(chips: [
-                    AsstChip(title: String(localized: "Güncelle"), systemImage: nil, action: .updateBalance(account: accountID, amount: debt)),
-                    AsstChip(title: String(localized: "Şimdi değil"), systemImage: nil, action: .keepBalance),
-                ])))
+        let ids = forms.map(\.id)
+        run(messageID, router: router, work: {
+            try await store.perform(.addTransactions(forms))
+        }, then: { [weak self] in
+            guard let self else { return }
+            self.setStatus(messageID, .saved(ids))
+            self.successTick += 1
+            let toast = ids.count == 1 ? String(localized: "Kaydedildi") : String(localized: "\(ids.count) hareket kaydedildi")
+            router.showToast(toast) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    try await store.perform(.deleteTransactions(ids))
+                    self?.setStatus(messageID, .pending)
+                }
             }
+            self.askStatementBalance(confirm, store: store)
+        })
+    }
+
+    /// Ekstre: kart bakiyesi ekstredeki dönem borcundan farklıysa tek soru.
+    private func askStatementBalance(_ confirm: AsstConfirm, store: AppStore) {
+        guard confirm.origin == .statement, let debt = confirm.statementDebt, let accountID = confirm.statementAccountID,
+              let account = store.account(accountID), account.balance != debt else { return }
+        reply { [weak self] in
+            self?.append(.text(String(localized: "Kart bakiyesini ekstreye göre **\(AsstText.money(debt))** olarak güncelleyeyim mi?")))
+            self?.append(.chips(AsstChipSet(chips: [
+                AsstChip(title: String(localized: "Güncelle"), systemImage: nil, action: .updateBalance(account: accountID, amount: debt)),
+                AsstChip(title: String(localized: "Şimdi değil"), systemImage: nil, action: .keepBalance),
+            ])))
         }
     }
 
@@ -461,17 +480,22 @@ final class AssistantModel {
         }
     }
 
-    /// Simülasyon: "Planı güncelle" — aylık borç bütçesini yazar (geri alınabilir).
+    /// Simülasyon: "Planı güncelle" — aylık borç bütçesi sunucuda ek ödemeli plandakine çekilir (geri alınabilir).
     func applyPlan(_ messageID: UUID, store: AppStore, router: Router) {
-        guard isPending(messageID), case .simulation(let sim)? = cardKind(messageID) else { return }
+        guard isPending(messageID), !isBusy(messageID), case .simulation(let sim)? = cardKind(messageID) else { return }
         let previous = store.debtMonthlyBudget
-        store.debtMonthlyBudget = sim.baseBudget + sim.extra
-        setStatus(messageID, .applied)
-        successTick += 1
-        router.showToast(String(localized: "Plan güncellendi")) { [weak self] in
-            store.debtMonthlyBudget = previous
-            self?.setStatus(messageID, .pending)
-        }
+        run(messageID, router: router, work: {
+            try await store.perform(.setDebtPlan(strategy: nil, monthlyBudget: sim.proposed.monthlyBudget))
+        }, then: { [weak self] in
+            self?.setStatus(messageID, .applied)
+            self?.successTick += 1
+            router.showToast(String(localized: "Plan güncellendi")) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    try await store.perform(.setDebtPlan(strategy: nil, monthlyBudget: previous))
+                    self?.setStatus(messageID, .pending)
+                }
+            }
+        })
     }
 
     /// Simülasyon: "Başka tutar dene" — tutar çipleri.
@@ -490,21 +514,39 @@ final class AssistantModel {
         }
     }
 
-    /// Öneri kartı: "Uygula" — bütçe limitini yazar (geri alınabilir).
+    /// Öneri kartı: "Uygula" — bütçe limiti sunucuda yazılır (geri alınabilir: eski limit ya da bütçesiz).
     func applySuggestion(_ messageID: UUID, store: AppStore, router: Router) {
-        guard isPending(messageID), case .suggestion(let suggestion)? = cardKind(messageID) else { return }
-        let hadBudget = store.budgets.contains { $0.category == suggestion.category }
+        guard isPending(messageID), !isBusy(messageID), case .suggestion(let suggestion)? = cardKind(messageID) else { return }
         let previous = store.budgets.first { $0.category == suggestion.category }?.limit
-        store.setBudget(suggestion.category, limit: suggestion.newLimit)
-        setStatus(messageID, .applied)
-        successTick += 1
-        router.showToast(String(localized: "Bütçe güncellendi")) { [weak self] in
-            if hadBudget, let previous {
-                store.setBudget(suggestion.category, limit: previous)
-            } else {
-                store.budgets.removeAll { $0.category == suggestion.category }
+        run(messageID, router: router, work: {
+            try await store.perform(.setBudget(category: suggestion.category, limit: suggestion.newLimit))
+        }, then: { [weak self] in
+            self?.setStatus(messageID, .applied)
+            self?.successTick += 1
+            router.showToast(String(localized: "Bütçe güncellendi")) { [weak self] in
+                router.performInBackground(announceDemo: true) {
+                    if let previous {
+                        try await store.perform(.setBudget(category: suggestion.category, limit: previous))
+                    } else {
+                        try await store.perform(.deleteBudget(suggestion.category))
+                    }
+                    self?.setStatus(messageID, .pending)
+                }
             }
-            self?.setStatus(messageID, .pending)
+        })
+    }
+
+    /// Kartın sunucu işlemi: sürerken kart meşgul (düğmede bekleme göstergesi); başarılıysa `then`.
+    private func run(_ messageID: UUID, router: Router, work: @escaping () async throws -> Void,
+                     then: @escaping () -> Void) {
+        busyCards.insert(messageID)
+        bump()
+        Task { [weak self] in
+            let done = await router.perform(work)
+            guard let self else { return }
+            self.busyCards.remove(messageID)
+            self.bump()
+            if done { then() }
         }
     }
 
@@ -574,9 +616,8 @@ final class AssistantModel {
         }
         guard !items.isEmpty else { return }
         if items.count > 1 {
-            let total = items.filter { $0.kind == .expense }.reduce(Decimal(0)) { $0 + $1.amount }
             if items.allSatisfy({ $0.kind == .expense }) {
-                append(.text(String(localized: "**\(items.count)** harcama buldum, toplam **\(AsstText.money(total))**.")))
+                append(.text(String(localized: "**\(items.count)** harcama buldum.")))
             } else {
                 append(.text(String(localized: "**\(items.count)** hareket buldum.")))
             }
@@ -585,20 +626,31 @@ final class AssistantModel {
                                                          isMulti: items.count > 1)))))
     }
 
+    /// "Ayda X fazla ödesem?": kayıtlı plan görünümde, ek ödemeli planı sunucu hesaplar (`debtPlan(extraMonthly:)`).
     private func respondSimulation(_ extra: Decimal, store: AppStore) {
-        guard !store.debtPlanInputs.isEmpty else {
+        guard !store.openDebts.isEmpty, let current = store.debtPlan else {
             append(.text(String(localized: "Kayıtlı bir borcun görünmüyor. Borç eklersen ödeme planını birlikte hesaplayabiliriz.")))
             return
         }
-        let base = store.debtMonthlyBudget
-        let sim = AsstSimulation(extra: extra, baseBudget: base,
-                                 current: store.debtPlan(monthlyBudget: base),
-                                 proposed: store.debtPlan(monthlyBudget: base + extra))
-        append(.card(AsstCard(kind: .simulation(sim))))
+        let gen = generation
+        pendingReplies += 1
+        bump()
+        Task { [weak self] in
+            let proposed = try? await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: extra))
+            guard let self, gen == self.generation else { return }
+            self.pendingReplies = max(0, self.pendingReplies - 1)
+            if let proposed {
+                self.append(.card(AsstCard(kind: .simulation(AsstSimulation(extra: extra, current: current, proposed: proposed)))))
+            } else {
+                self.append(.text(String(localized: "Planı şu an hesaplayamadım. Biraz sonra tekrar dener misin?")))
+            }
+            self.bump()
+            self.announceLatest()
+        }
     }
 
     private func respondDebtPayment(_ hint: AsstAccountHint?, store: AppStore) {
-        let debts = store.debtAccounts.filter { $0.balance > 0 }
+        let debts = store.openDebts
         var target: Account?
         switch hint {
         case .card: target = debts.first { $0.kind == .creditCard }
@@ -631,12 +683,11 @@ final class AssistantModel {
     }
 
     private func respondDebts(_ store: AppStore) {
-        guard store.liabilitiesTotal > 0 else {
+        guard store.liabilitiesTotal > 0, let plan = store.debtPlan else {
             append(.text(String(localized: "Kayıtlı bir borcun görünmüyor.")))
             return
         }
-        let plan = store.debtPlan()
-        var lines = [String(localized: "Toplam borcun **\(AsstText.money(store.liabilitiesTotal))**. Ayda **\(AsstText.money(store.debtMonthlyBudget, decimals: false))** ödemeyle borçsuz olma tarihi **\(Fmt.monthYear(plan.debtFreeDate()))**.")]
+        var lines = [String(localized: "Toplam borcun **\(AsstText.money(store.liabilitiesTotal))**. Ayda **\(AsstText.money(store.debtMonthlyBudget, decimals: false))** ödemeyle borçsuz olma tarihi **\(Fmt.monthYear(plan.debtFreeDate))**.")]
         if let next = store.upcomingPayments.first {
             lines.append("- " + String(localized: "Sıradaki ödeme: \(next.title), \(Fmt.dayMonth(next.date)), **\(AsstText.money(next.amount))**"))
         }
@@ -654,28 +705,32 @@ final class AssistantModel {
         var lines = [String(localized: "\(month) bütçen **\(AsstText.money(store.budgetLimitTotal, decimals: false))**; **\(AsstText.money(store.budgetSpentTotal))** harcandı, **\(AsstText.money(store.budgetRemaining))** kaldı.")]
         let statuses = store.budgetStatuses
         for s in statuses.filter({ $0.state == .over }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
-            lines.append("- " + String(localized: "\(s.category.title) **\(AsstText.money(s.spent - s.limit, decimals: false))** aştı"))
+            // Aşım: sunucunun kalan tutarı (eksi) işaretsiz gösterilir.
+            lines.append("- " + String(localized: "\(s.category.title) **\(AsstText.money(s.remaining, decimals: false))** aştı"))
         }
         for s in statuses.filter({ $0.state == .warning }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
             lines.append("- " + String(localized: "\(s.category.title) \(Fmt.percent(s.progress * 100)) doldu, **\(AsstText.money(s.remaining, decimals: false))** kaldı"))
         }
         append(.text(lines.joined(separator: "\n")))
-        if let over = store.topBudgetAlert.over {
+        if let over = store.topBudgetAlert.over, let suggested = over.suggestedLimit {
             append(.card(AsstCard(kind: .suggestion(AsstSuggestion(reason: .over, category: over.category, limit: over.limit,
-                                                                   spent: over.spent, newLimit: Self.roundUp(over.spent, step: 250))))))
+                                                                   spent: over.spent, progress: over.progress, state: over.state,
+                                                                   newLimit: suggested)))))
         }
     }
 
     private func respondBudgetSet(_ category: Category, amount: Decimal, store: AppStore) {
         let spent = store.spent(category)
         let current = store.budgets.first { $0.category == category }?.limit
+        let status = store.budgetStatuses.first { $0.category == category }
         if let current {
             append(.text(String(localized: "\(category.title) bütçen **\(AsstText.money(current, decimals: false))**; bu ay **\(AsstText.money(spent))** harcandı.")))
         } else {
             append(.text(String(localized: "\(category.title) için bütçe yok; bu ay **\(AsstText.money(spent))** harcandı.")))
         }
         append(.card(AsstCard(kind: .suggestion(AsstSuggestion(reason: .requested, category: category, limit: current ?? 0,
-                                                               spent: spent, newLimit: amount)))))
+                                                               spent: spent, progress: status?.progress ?? 0,
+                                                               state: status?.state ?? .normal, newLimit: amount)))))
     }
 
     private func respondGoalDeposit(_ amount: Decimal, text: String, store: AppStore) {
@@ -704,7 +759,8 @@ final class AssistantModel {
         }
         var lines = [String(localized: "Aktif **\(goals.count)** hedefin var; bu ay **\(AsstText.money(store.savedThisMonth, decimals: false))** ayırdın.")]
         for g in goals {
-            lines.append("- " + String(localized: "\(g.name): **\(AsstText.money(g.saved, decimals: false)) / \(AsstText.money(g.target, decimals: false))** (\(Fmt.percent(g.progress * 100)))"))
+            let progress = store.goalStatus(g.id)?.progress ?? 0
+            lines.append("- " + String(localized: "\(g.name): **\(AsstText.money(g.saved, decimals: false)) / \(AsstText.money(g.target, decimals: false))** (\(Fmt.percent(progress * 100)))"))
         }
         append(.text(lines.joined(separator: "\n")))
         append(.chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target", action: .openGoals)])))
@@ -719,7 +775,8 @@ final class AssistantModel {
         }
         var lines = [String(localized: "Varlıklarının toplamı **\(AsstText.money(total))**.")]
         for a in assets {
-            let share = (a.balance / total).doubleValue * 100
+            // Varlıklar toplamındaki pay sunucudan.
+            let share = (store.accountStat(a.id)?.assetShare ?? 0) * 100
             lines.append("- " + String(localized: "\(a.name): **\(AsstText.money(a.balance, decimals: false))** (\(Fmt.percent(share)))"))
         }
         if let investment = assets.first(where: { $0.kind == .investment }), let change = investment.monthChangePercent {
@@ -776,8 +833,9 @@ final class AssistantModel {
                      installmentCurrent: 3, installmentTotal: 6),
             AsstItem(title: "Nakit avans", amount: 2_000, category: .other, accountID: card?.id, date: day(18), needsReview: true),
         ]
+        // Örnek ekstrenin içeriği: 14 hareketin 11'i kayıtlı, 3'ü yeni.
         let total = 14
-        let known = total - items.count
+        let known = 11
         let cardName = card?.name ?? "Kart"
         var lines = [
             String(localized: "\(cardName) \(Fmt.monthName(month)) ekstresini okudum."),
@@ -798,23 +856,23 @@ final class AssistantModel {
         return [.text(lines.joined(separator: "\n")), .card(AsstCard(kind: .confirm(confirm)))]
     }
 
+    /// Ekstreye göre kart bakiyesi sunucuda düzeltilir (fark hareket olarak eklenmez); "Geri al" önceki kaydı koyar.
     private func updateBalance(_ accountID: UUID, to amount: Decimal, store: AppStore, router: Router) {
-        guard var account = store.account(accountID) else { return }
-        let previous = account.balance
-        account.balance = amount
-        store.updateAccount(account)
-        successTick += 1
-        router.showToast(String(localized: "Bakiye güncellendi")) {
-            guard var original = store.account(accountID) else { return }
-            original.balance = previous
-            store.updateAccount(original)
-        }
-        let name = account.name
-        reply(delay: 0.8) { [weak self] in
-            self?.append(.text(String(localized: "\(name) bakiyesini **\(AsstText.money(amount))** olarak güncelledim.")))
-            self?.append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Borç detayını aç"), systemImage: "creditcard", action: .openDebtDetail(accountID)),
-            ])))
+        guard let original = store.account(accountID) else { return }
+        let name = original.name
+        Task { [weak self] in
+            guard await router.perform({ try await store.perform(.adjustBalance(id: accountID, balance: amount)) }) else { return }
+            guard let self else { return }
+            self.successTick += 1
+            router.showToast(String(localized: "Bakiye güncellendi"), undo: router.undo {
+                try await store.perform(.restoreAccount(original))
+            })
+            self.reply(delay: 0.8) { [weak self] in
+                self?.append(.text(String(localized: "\(name) bakiyesini **\(AsstText.money(amount))** olarak güncelledim.")))
+                self?.append(.chips(AsstChipSet(chips: [
+                    AsstChip(title: String(localized: "Borç detayını aç"), systemImage: "creditcard", action: .openDebtDetail(accountID)),
+                ])))
+            }
         }
     }
 
@@ -866,17 +924,10 @@ final class AssistantModel {
         return (card ?? banks.first ?? cash)?.id
     }
 
-    private static func roundUp(_ value: Decimal, step: Decimal) -> Decimal {
-        var ratio = value / step
-        var result = Decimal()
-        NSDecimalRound(&result, &ratio, 0, .up)
-        return result * step
-    }
-
+    /// Kotadan bir mesaj düşer (sayaç yerel; sohbet sunucusu bağlanınca sunucu sayar).
     private func countMessage(_ store: AppStore) {
         lastStore = store
-        guard !store.isPremium, store.aiMessagesUsed < store.aiMessagesLimit else { return }
-        store.aiMessagesUsed += 1
+        store.countAssistantMessage()
     }
 
     /// Asistan cevabı: sırayla, 0,8–1,5 sn "yazıyor" sonrası.

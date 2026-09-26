@@ -13,7 +13,8 @@ struct SplitView: View {
 
     var body: some View {
         // Parçalar ilk karede hazır olsun diye başlangıç önerisi burada hesaplanır (yalnızca ilk oluşturmada kullanılır).
-        SplitSheet(transactionID: transactionID, seed: SplitSeed(transaction: store.transaction(transactionID)))
+        SplitSheet(transactionID: transactionID,
+                   seed: SplitSeed(transaction: store.transaction(transactionID), isDemo: store.mode == .demo))
     }
 }
 
@@ -24,13 +25,15 @@ private struct SplitSheet: View {
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
 
-    @State private var parts: [SplitPart]
-    @State private var initialParts: [SplitPart]
+    @State private var parts: [SplitRow]
+    @State private var initialParts: [SplitRow]
     /// Kullanıcı ilk parçanın tutarını elle yazdıysa otomatik denkleştirme durur.
     @State private var firstPartLocked = false
     @State private var aiSuggested: Bool
     @State private var confirmDiscard = false
     @State private var savedFeedback = 0
+    /// Bölme sunucuda sürüyor.
+    @State private var saving = false
     @FocusState private var focusedPart: UUID?
 
     private static let maxParts = 6
@@ -68,11 +71,11 @@ private struct SplitSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) {
-                        Image(systemName: "checkmark")
+                        YBToolbarBusyIcon(systemImage: "checkmark", busy: saving)
                     }
                     .buttonStyle(.glassProminent)
                     .tint(.ybPrimary)
-                    .disabled(!isValid)
+                    .disabled(!isValid || saving)
                     .accessibilityLabel("Kaydet")
                 }
                 ToolbarItemGroup(placement: .keyboard) {
@@ -83,8 +86,13 @@ private struct SplitSheet: View {
             .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: "Bölme kaydedilmedi") { dismiss() }
         }
         .ybSheet()
+        .interactiveDismissDisabled(saving)
         .sensoryFeedback(.success, trigger: savedFeedback)
         .onChange(of: parts) { old, new in reconcile(old: old, new: new) }
+        .onChange(of: focusedPart) { old, new in
+            if let old { formatPart(old, editing: false) }
+            if let new { formatPart(new, editing: true) }
+        }
     }
 
     private func content(_ tx: Transaction) -> some View {
@@ -144,16 +152,18 @@ private struct SplitSheet: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
-            Button("Böl ve kaydet", action: save)
+            Button(action: save) {
+                Text("Böl ve kaydet").ybBusy(saving)
+            }
                 .buttonStyle(.yb(.primary, size: .block))
-                .disabled(!isValid)
+                .disabled(!isValid || saving)
                 .padding(.horizontal, YBSpace.s4)
                 .padding(.vertical, YBSpace.s2)
                 .background(Color.ybSurface.ignoresSafeArea(edges: .bottom))
         }
     }
 
-    private func partRow(_ part: SplitPart) -> some View {
+    private func partRow(_ part: SplitRow) -> some View {
         HStack(spacing: YBSpace.s3) {
             Menu {
                 Picker("Kategori", selection: categoryBinding(part.id)) {
@@ -263,17 +273,11 @@ private struct SplitSheet: View {
     // MARK: Mantık
 
     /// Tutarları Türkçe biçime çevirir ve ilk parçayı kalan tutarla denkleştirir.
-    private func reconcile(old: [SplitPart], new: [SplitPart]) {
+    /// İlk parçayı kalan tutarla denkleştirir (kullanıcının yazdığı tutarlardan; sunucu kayıtta doğrular). Yazılan
+    /// alan yeniden yazılmaz: hızlı yazışta tuş kaybolmasın; biçim odak kalkınca uygulanır (`formatPart`).
+    private func reconcile(old: [SplitRow], new: [SplitRow]) {
         var updated = new
         var changed = false
-        for index in updated.indices {
-            let previous = old.first { $0.id == updated[index].id }?.amountText ?? ""
-            let normalized = TxAmountFormat.normalize(updated[index].amountText, previous: previous)
-            if normalized != updated[index].amountText {
-                updated[index].amountText = normalized
-                changed = true
-            }
-        }
         if !firstPartLocked, let first = updated.first, updated.count >= 2 {
             let oldFirst = old.first { $0.id == first.id }
             if focusedPart == first.id, let oldFirst, oldFirst.amountText != new[0].amountText {
@@ -293,10 +297,18 @@ private struct SplitSheet: View {
         if changed { parts = updated }
     }
 
+    /// Odağa giren parçanın gruplaması kalkar, odaktan çıkan Türkçe biçime döner.
+    private func formatPart(_ id: UUID, editing: Bool) {
+        guard let index = parts.firstIndex(where: { $0.id == id }) else { return }
+        let text = parts[index].amountText
+        let formatted = editing ? TxAmountFormat.editingText(text) : TxAmountFormat.displayText(text)
+        if formatted != text { parts[index].amountText = formatted }
+    }
+
     private func addPart() {
         guard parts.count < Self.maxParts else { return }
         let prefill = remaining > 0 ? TxAmountFormat.text(for: remaining) : ""
-        let part = SplitPart(category: SplitSeed.nextCategory(excluding: parts.map(\.category)), amountText: prefill)
+        let part = SplitRow(category: SplitSeed.nextCategory(excluding: parts.map(\.category)), amountText: prefill)
         parts.append(part)
         focusedPart = part.id
     }
@@ -306,42 +318,50 @@ private struct SplitSheet: View {
         parts.removeAll { $0.id == id }
     }
 
+    /// Bölme sunucuda yapılır: ilk parça hareketi günceller, diğerleri yeni hareket olur. "Geri al" bölmeyi geri alır.
     private func save() {
-        guard isValid, let original = transaction else { return }
+        guard isValid, !saving, let original = transaction else { return }
         focusedPart = nil
-        let before = Set(store.transactions.map(\.id))
-        store.split(original.id, parts: parts.map { (category: $0.category, amount: $0.amount) })
-        let added = store.transactions.filter { !before.contains($0.id) }.map(\.id)
+        let split = parts.enumerated().map { index, part in
+            SplitPart(id: index == 0 ? original.id : UUID(), category: part.category, amount: part.amount)
+        }
+        let added = split.dropFirst().map(\.id)
         let count = parts.count
-        savedFeedback += 1
-        dismiss()
-        router.showToast("Bölündü · \(count) parça", undo: {
-            for id in added { store.delete(id) }
-            store.update(original)
-        })
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let done = await router.perform { try await store.perform(.splitTransaction(id: original.id, parts: split)) }
+            saving = false
+            guard done else { return }
+            savedFeedback += 1
+            dismiss()
+            router.showToast("Bölündü · \(count) parça", undo: router.undo {
+                try await store.perform(.revertSplit(original: original, partIDs: Array(added)))
+            })
+        }
     }
 }
 
 /// Başlangıç parçaları: fişli örnek harekette asistanın önerisi, diğerlerinde tüm tutar + boş ikinci parça.
 private struct SplitSeed {
-    var parts: [SplitPart] = []
+    var parts: [SplitRow] = []
     var aiSuggested = false
 
-    init(transaction tx: Transaction?) {
+    init(transaction tx: Transaction?, isDemo: Bool) {
         guard let tx else { return }
-        let householdShare = Decimal(12250) / 100
-        if tx.id == MockData.ID.mahalleMarketToday, tx.source == .receipt, tx.category == .market, tx.amount > householdShare {
-            // Asistanın fiş kalemlerinden önerdiği bölme (örnek veri): gıda Market'te, temizlik Ev'de.
+        if isDemo, tx.id == MockData.ID.mahalleMarketToday, tx.source == .receipt, tx.amount == Decimal(64250) / 100 {
+            // Asistanın fiş kalemlerinden önerdiği bölme (örnek fiş): gıda Market'te, temizlik Ev'de.
             parts = [
-                SplitPart(category: .market, amountText: TxAmountFormat.text(for: tx.amount - householdShare), note: "Gıda, 9 kalem"),
-                SplitPart(category: .home, amountText: TxAmountFormat.text(for: householdShare), note: "Deterjan, kâğıt havlu"),
+                SplitRow(category: .market, amountText: "520,00", note: "Gıda, 9 kalem"),
+                SplitRow(category: .home, amountText: "122,50", note: "Deterjan, kâğıt havlu"),
             ]
             aiSuggested = true
         } else {
             let first: Category = Category.expenseCases.contains(tx.category) ? tx.category : .other
             parts = [
-                SplitPart(category: first, amountText: TxAmountFormat.text(for: tx.amount)),
-                SplitPart(category: Self.nextCategory(excluding: [first]), amountText: ""),
+                SplitRow(category: first, amountText: TxAmountFormat.text(for: tx.amount)),
+                SplitRow(category: Self.nextCategory(excluding: [first]), amountText: ""),
             ]
         }
     }
@@ -352,13 +372,13 @@ private struct SplitSeed {
     }
 }
 
-private struct SplitPart: Identifiable, Equatable {
+private struct SplitRow: Identifiable, Equatable {
     let id = UUID()
     var category: Category
     var amountText: String
     var note: String?
 
-    var amount: Decimal { TxAmountFormat.parse(amountText) ?? 0 }
+    var amount: Decimal { AmountParser.parse(amountText).map { max($0, 0) } ?? 0 }
 }
 
 #Preview {

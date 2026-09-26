@@ -9,6 +9,8 @@ struct MockSnapshot: Codable, Equatable {
     var referenceDay: String
     var timeZone: String
     var userName: String
+    /// Profil (borç planı ayarı, asistan sayacı, bildirim tercihleri); sunucu örnek görünümü bununla kurar.
+    var profile: FinanceProfile
     var accounts: [Account]
     var transactions: [Transaction]
     var budgets: [Budget]
@@ -19,6 +21,7 @@ struct MockSnapshot: Codable, Equatable {
 
     static let about = "MockData'nın JSON dışa aktarımı (iOS modellerinin Codable biçimi). Tutarlar ondalık metin, tarihler İstanbul saatiyle ISO 8601. " +
         "MockData'da her açılışta üretilen kimlikler sıraya göre sabitlenir: 0B… hareket, 0D… bütçe, 0E… tekrarlayan ödeme, 0F… bildirim. " +
+        "Sunucu örnek görünümü (spec/mock-view.json) bu veriden hesaplar. " +
         "Üretmek için: cd ios && YB_WRITE_SPEC=1 swift test --filter MockData"
 
     /// MockData'dan kararlı bir görüntü. Sabit kimlikler (MockData.ID, sürüm hanesi 0) korunur;
@@ -26,6 +29,7 @@ struct MockSnapshot: Codable, Equatable {
     static func fromMockData() throws -> MockSnapshot {
         MockSnapshot(about: about, referenceDay: String(WireFormat.dateString(AppClock.today).prefix(10)),
                      timeZone: AppClock.calendar.timeZone.identifier, userName: MockData.userName,
+                     profile: MockData.profile,
                      accounts: try stable(MockData.accounts, prefix: "0A000000"),
                      transactions: try stable(MockData.transactions, prefix: "0B000000"),
                      budgets: try stable(MockData.budgets, prefix: "0D000000"),

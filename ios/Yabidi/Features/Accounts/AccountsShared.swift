@@ -1,19 +1,34 @@
 import SwiftUI
 import Charts
 
-// MARK: - Eşitleme durumu (mock)
+// MARK: - Eşitleme saati (yalnızca örnek veri)
 
-/// Hesapların son eşitlenme ve elle değerlenme zamanı. Mağazada bu bilgi yok; Hesaplar ekranları paylaşır.
-@Observable
-final class AcctSyncState {
-    static let shared = AcctSyncState()
+/// Banka bağlantısı ve otomatik eşitleme henüz yok; gerçek modda saat gösterilmez. Örnek veride tasarımdaki son
+/// eşitleme saati (09:41; gerçek saat daha erkense şimdi).
+func acctSyncTime(_ store: AppStore) -> Date? {
+    guard store.mode == .demo else { return nil }
+    return min(AppClock.now, AppClock.date(2026, 9, 26, 9, 41))
+}
 
-    /// Son banka eşitlemesi (tasarımda 09:41; gerçek saat daha erkense şimdi).
-    var lastSync: Date = min(AppClock.now, AppClock.date(2026, 9, 26, 9, 41))
-    /// Değeri elle güncellenen hesaplar (yatırım).
-    var valuedAt: [UUID: Date] = [:]
+// MARK: - Yatırım değer geçmişi (yalnızca örnek veri)
 
-    func valuationTime(for id: UUID) -> Date { valuedAt[id] ?? lastSync }
+/// Hesap bazında değer geçmişi sunucuda tutulmuyor; gerçek modda grafik gösterilmez. Örnek veride tasarımdaki yatırım
+/// hesabının hazır değerleri: Nisan–Temmuz 2026 sabit, son iki nokta sunucunun ay başı değeri ve bugünkü bakiye.
+enum AcctDemoValueHistory {
+    private static let earlierMonths: [UUID: [String]] = [
+        MockData.ID.yatirim: ["30541.47", "31091.22", "30811.40", "31458.44"],
+    ]
+
+    static func points(for account: Account, in store: AppStore) -> [AcctTrendPoint]? {
+        guard store.mode == .demo, let earlier = earlierMonths[account.id],
+              let monthStart = store.accountStat(account.id)?.monthStartValue else { return nil }
+        let posix = Locale(identifier: "en_US_POSIX")
+        let values = earlier.compactMap { Decimal(string: $0, locale: posix) } + [monthStart, account.balance]
+        let first = AppClock.addMonths(-(values.count - 1), to: store.currentMonth)
+        return values.enumerated().map { i, value in
+            AcctTrendPoint(index: i, month: AppClock.addMonths(i, to: first), value: value)
+        }
+    }
 }
 
 // MARK: - Net değer / değer geçmişi grafiği
@@ -180,20 +195,6 @@ func acctDayOfMonthText(_ day: Int) -> String {
     "Ayın \(day)" + acctPossessiveSuffix(day)
 }
 
-/// Ayın verilen gününün bugünden sonraki (bugün dahil) ilk tarihi; kısa aylarda ayın son günü.
-func acctNextDate(day: Int) -> Date {
-    let cal = AppClock.calendar
-    let today = AppClock.today
-    for offset in 0..<3 {
-        let monthStart = AppClock.addMonths(offset, to: AppClock.startOfMonth(today))
-        let comps = cal.dateComponents([.year, .month], from: monthStart)
-        let length = cal.range(of: .day, in: .month, for: monthStart)?.count ?? 28
-        let date = AppClock.date(comps.year ?? 2026, comps.month ?? 1, min(max(day, 1), length))
-        if cal.startOfDay(for: date) >= today { return date }
-    }
-    return AppClock.addMonths(1, to: today)
-}
-
 // MARK: - Banka hesabı bilgileri
 
 /// "Vadesiz", "Birikim" ya da "Döviz" (modelde alt tür yok; ad ve para biriminden çıkarılır).
@@ -208,7 +209,8 @@ func acctMaskedIBAN(_ lastFour: String) -> String {
     "TR•• •••• •••• " + lastFour
 }
 
-/// Hesaba özgü, sağlama basamakları doğru örnek IBAN (mock; son 4 hane hesabınki).
+/// Hesaba özgü, sağlama basamakları doğru örnek IBAN (yalnızca örnek veri; gerçek modda IBAN tutulmaz, son 4 hane
+/// hesabınki).
 func acctMockIBAN(for account: Account) -> String {
     let bankCodes = ["ziraat": "00010", "halkbank": "00012", "vakıf": "00015", "akbank": "00046", "garanti": "00062",
                      "iş": "00064", "yapı kredi": "00067", "enpara": "00111", "qnb": "00111", "deniz": "00134"]
@@ -251,20 +253,23 @@ func acctUpdatedToast(_ kind: AccountKind) -> String {
 }
 
 extension View {
-    /// "Arşivle" onayı. Hesap silinmez, `isArchived` olur; listelerden, toplamlardan ve borç planından çıkar.
-    /// Onaydan sonra `onArchived` çağrılır (detay ekranı geri döner), bant "Geri al" ile arşivden çıkarır.
+    /// "Arşivle" onayı. Hesap silinmez, sunucuda arşivlenir; listelerden, toplamlardan ve borç planından çıkar.
+    /// Sunucu onaylayınca `onArchived` çağrılır (detay ekranı geri döner), bant "Geri al" ile arşivden çıkarır.
     func acctArchiveDialog(_ account: Account, isPresented: Binding<Bool>, store: AppStore, router: Router,
                            onArchived: @escaping () -> Void) -> some View {
-        ybConfirmDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented,
-                        message: account.isLiability && account.balance > 0
-                            ? Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
-                            : Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez."),
-                        confirmTitle: "Arşivle", systemImage: "archivebox") {
+        let isOpenDebt = account.isLiability && !(store.debtStatus(account.id)?.isClosed ?? true)
+        return ybConfirmDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented,
+                               message: isOpenDebt
+                                   ? Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
+                                   : Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez."),
+                               confirmTitle: "Arşivle", systemImage: "archivebox") {
             let id = account.id
-            store.setArchived(id, true)
-            onArchived()
-            router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi") { [store] in
-                store.setArchived(id, false)
+            Task {
+                guard await router.perform({ try await store.perform(.setAccountArchived(id: id, archived: true)) }) else { return }
+                onArchived()
+                router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi", undo: router.undo {
+                    try await store.perform(.setAccountArchived(id: id, archived: false))
+                })
             }
         }
     }

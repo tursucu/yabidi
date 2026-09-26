@@ -132,7 +132,7 @@ struct Account: Identifiable, Hashable, Sendable, Codable {
     // Borç bilgileri (kart, kredi, kişi) — borç planı aynı kaydı kullanır.
     /// Aylık faiz oranı yüzdesi (ör. 4.25). Faizsizse nil.
     var monthlyInterestPercent: Decimal? = nil
-    /// Kartta asgari tutar; kayıt anında borç × `minimumPaymentPercent` ile hesaplanıp saklanır. Kredide taksit tutarı.
+    /// Kartta asgari tutar; sunucu kayıt anında borç × `minimumPaymentPercent` ile hesaplayıp saklar. Kredide taksit tutarı.
     var minimumPayment: Decimal? = nil
     /// Kredi kartının asgari ödeme oranı (ör. 20). Ülkeye göre değiştiği için kullanıcı girer.
     var minimumPaymentPercent: Decimal? = nil
@@ -200,15 +200,6 @@ struct Transaction: Identifiable, Hashable, Sendable, Codable {
     /// Döviz hareketlerinde TL karşılığı.
     var approxTRY: Decimal? = nil
 
-    /// Gelir +, gider −, transfer 0 (net değeri değiştirmez).
-    var signedAmount: Decimal {
-        switch kind {
-        case .income: amount
-        case .expense: -amount
-        case .transfer: 0
-        }
-    }
-
     var installmentText: String? {
         guard let c = installmentCurrent, let t = installmentTotal else { return nil }
         return "Taksit \(c)/\(t)"
@@ -250,16 +241,6 @@ struct Goal: Identifiable, Hashable, Sendable, Codable {
     var savedThisMonth: Decimal = 0
     var completedAt: Date? = nil
     var accountID: UUID? = nil
-
-    var progress: Double { target > 0 ? min(1, (saved / target).doubleValue) : 0 }
-    var isCompleted: Bool { completedAt != nil || saved >= target }
-
-    /// Hedef tarihe kadar gereken aylık birikim.
-    var monthlyNeeded: Decimal? {
-        guard let deadline, !isCompleted else { return nil }
-        let months = max(1, AppClock.calendar.dateComponents([.month], from: AppClock.today, to: deadline).month ?? 1)
-        return ((target - saved) / Decimal(months)).rounded(0)
-    }
 }
 
 enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable, Codable {
@@ -312,6 +293,8 @@ struct AppNotification: Identifiable, Hashable, Sendable, Codable {
     var kind: NotificationKind
     var isRead: Bool = false
     var tone: BudgetState = .normal
+    /// Dokununca açılacak yer ("yabidi://debt/<hesap>", "yabidi://budget"…); yoksa nil.
+    var link: String? = nil
 }
 
 struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
@@ -330,7 +313,8 @@ struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
 // - Date alan İstanbul saatiyle ISO 8601'dir: "2026-09-26T14:32:00+03:00" (milisaniyeye yuvarlanır; kesir yalnızca varsa).
 // Aşağıdaki kap eklemeleri bu modüldeki sentezlenen Codable uygulamalarında tekil Decimal ve Date alanlarına uygulanır;
 // dateEncodingStrategy bu alanları etkilemez. Dizi ve sözlük içindeki değerler Foundation'ın varsayılanıyla kodlanır.
-// Çözerken sayı olarak gelen tutar ve başka ISO 8601 yazımları ("Z", "+0300", kesirli saniye) da kabul edilir.
+// Çözerken sayı olarak gelen tutar ve başka ISO 8601 yazımları ("Z", "+0300", kesirli saniye) da kabul edilir; sunucunun
+// gün ve ay alanları ("2026-09-26", "2026-09") İstanbul takvimiyle günün ya da ayın başı olur.
 
 enum WireFormat {
     /// AppClock ile aynı saat dilimi (AppClock uygulamada ana aktöre bağlı olduğu için burada ayrıca tutulur).
@@ -383,6 +367,19 @@ enum WireFormat {
     nonisolated static func date(from text: String) -> Date? {
         try? fractionalDateStyle.parse(text)
     }
+
+    /// Takvim günü ya da ayı (İstanbul): "2026-09-26" → o günün başı, "2026-09" → ayın ilk günü. Sunucunun gün ve ay
+    /// alanları (plan tarihleri, rapor çubukları) bu biçimde gelir.
+    nonisolated static func calendarDate(from text: String) -> Date? {
+        let parts = text.split(separator: "-", omittingEmptySubsequences: false)
+        guard (2...3).contains(parts.count), parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+              parts[0].count == 4, let year = Int(parts[0]), let month = Int(parts[1]), (1...12).contains(month) else { return nil }
+        let day = parts.count == 3 ? Int(parts[2]) ?? 0 : 1
+        guard (1...31).contains(day) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
 }
 
 extension KeyedEncodingContainer {
@@ -421,7 +418,7 @@ extension KeyedDecodingContainer {
 
     nonisolated func decode(_ type: Date.Type, forKey key: Key) throws -> Date {
         guard let text = try? decode(String.self, forKey: key) else { return try decodeFoundationDefault(type, forKey: key) }
-        guard let value = WireFormat.date(from: text) else {
+        guard let value = WireFormat.date(from: text) ?? WireFormat.calendarDate(from: text) else {
             throw DecodingError.dataCorruptedError(forKey: key, in: self, debugDescription: "ISO 8601 tarih bekleniyordu: \(text)")
         }
         return value

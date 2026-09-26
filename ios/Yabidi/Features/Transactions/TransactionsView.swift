@@ -11,8 +11,15 @@ struct TransactionsView: View {
     @State private var confirmDelete = false
     @State private var categoryTarget: Transaction?
     @State private var deleteFeedback = 0
+    /// Süzülmüş listenin gün toplamları (sunucu): hangi hareketler için alındığıyla birlikte.
+    @State private var filteredTotals: (ids: [UUID], days: [Date: Decimal])?
 
     private var filter: TransactionFilter { router.transactionFilter }
+
+    /// Tür, hesap, kategori, kaynak ya da kontrol süzgeci varsa gün toplamı süzgeçsiz toplamdan farklıdır; sunucudan istenir.
+    private var needsFilteredTotals: Bool {
+        filter.kind != .all || filter.activeCount > 0
+    }
 
     /// Tür ve ay dahil etkin filtre sayısı (araç çubuğu rozeti).
     private var activeFilterCount: Int {
@@ -77,7 +84,9 @@ struct TransactionsView: View {
 
     private var list: some View {
         let filtered = store.transactions.filter { filter.matches($0) }
-        let sections = store.daySections(filtered)
+        let ids = filtered.map(\.id)
+        let totals: [Date: Decimal]? = needsFilteredTotals ? (filteredTotals?.ids == ids ? filteredTotals?.days ?? [:] : [:]) : nil
+        let sections = store.daySections(filtered, totals: totals)
         return ScrollViewReader { proxy in
             List {
                 controls
@@ -118,7 +127,17 @@ struct TransactionsView: View {
                     proxy.scrollTo(id, anchor: .center)
                 }
             }
+            .task(id: needsFilteredTotals ? ids : []) { await loadTotals(ids) }
         }
+    }
+
+    /// Süzülmüş listenin gün toplamlarını sunucudan ister (kısa bekleme: süzgeç art arda değişince tek istek).
+    private func loadTotals(_ ids: [UUID]) async {
+        guard needsFilteredTotals, !ids.isEmpty, filteredTotals?.ids != ids else { return }
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled,
+              case .transactionTotals(let result)? = try? await store.preview(.transactionTotals(ids: ids)) else { return }
+        filteredTotals = (ids, AppStore.dayLookup(result.days))
     }
 
     private func row(_ tx: Transaction, position: YBListRowPosition) -> some View {
@@ -278,48 +297,55 @@ struct TransactionsView: View {
     // MARK: Eylemler
 
     private func delete(_ tx: Transaction) {
-        guard let removed = store.delete(tx.id) else { return }
-        deleteFeedback += 1
-        router.showToast("Silindi · \(removed.title)", undo: { store.restore(removed) })
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.deleteTransaction(tx.id)) }) else { return }
+            deleteFeedback += 1
+            router.showToast("Silindi · \(tx.title)", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
+        }
     }
 
     private func changeCategory(of id: UUID, to category: Category) {
         guard let original = store.transaction(id), original.category != category else { return }
-        var updated = original
-        updated.category = category
-        store.update(updated)
-        store.highlightedTransactionID = id
-        router.showToast("Kategori: \(category.title)", undo: { store.update(original) })
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.setTransactionCategory(id: id, category: category)) }) else { return }
+            store.highlightedTransactionID = id
+            router.showToast("Kategori: \(category.title)", undo: router.undo { try await store.perform(.restoreTransaction(original)) })
+        }
     }
 
-    /// Bugünün tarihiyle kopya.
+    /// Bugünün tarihiyle kopya (sunucu kopyalar).
     private func duplicate(_ tx: Transaction) {
-        let copy = Transaction(id: UUID(), title: tx.title, amount: tx.amount, kind: tx.kind, category: tx.category,
-                               accountID: tx.accountID, toAccountID: tx.toAccountID, date: AppClock.now, note: tx.note,
-                               currency: tx.currency, approxTRY: tx.approxTRY)
-        store.add(copy)
-        router.showToast("Kopyalandı · \(copy.title)", undo: { store.delete(copy.id) })
+        let copyID = UUID()
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.duplicateTransaction(id: tx.id, newID: copyID)) }) else { return }
+            store.highlightedTransactionID = copyID
+            router.showToast("Kopyalandı · \(tx.title)", undo: router.undo { try await store.perform(.deleteTransaction(copyID)) })
+        }
     }
 
     private func toggleRecurring(_ tx: Transaction) {
-        let isOn = !tx.isRecurring
-        let undo = TxRecurring.set(isOn, for: tx.id, in: store)
-        router.showToast(isOn ? "Tekrarlayan yapıldı" : "Tekrarlayanlardan çıkarıldı", undo: undo)
+        let store = store
+        let router = router
+        Task { await TxRecurring.set(!tx.isRecurring, for: tx, store: store, router: router) }
     }
 }
 
 // MARK: - Parçalar
 
-/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (artıysa `positive`). Liste bölüm başlığı olduğu için
-/// `YBSectionHeader`'ın kendi boşluklarına (yatay 4, üst 8) sayfa kenarı ve satır aralığı eklenir: yatay 20, üst 16, alt 12.
+/// Gün başlığı: "Bugün" / "25 Eyl, Cuma" ve sağda günün net toplamı (sunucu; artıysa `positive`). Liste bölüm başlığı
+/// olduğu için `YBSectionHeader`'ın kendi boşluklarına (yatay 4, üst 8) sayfa kenarı ve satır aralığı eklenir: yatay 20,
+/// üst 16, alt 12. Süzülmüş listenin toplamı henüz gelmediyse boş kalır.
 private struct DayHeader: View {
     @Environment(AppStore.self) private var store
     let title: String
-    let total: Decimal
+    let total: Decimal?
 
     var body: some View {
-        YBSectionHeader(title: title, trailing: store.money(total, sign: .always),
-                        trailingColor: total > 0 ? .ybPositive : .ybTextSecondary, spacing: YBSpace.s3)
+        YBSectionHeader(title: title, trailing: total.map { store.money($0, sign: .always) },
+                        trailingColor: (total ?? 0) > 0 ? .ybPositive : .ybTextSecondary, spacing: YBSpace.s3)
             .padding(.horizontal, YBSpace.s4)
             .padding(.top, YBSpace.s2)
             .padding(.bottom, YBSpace.s3)
@@ -420,7 +446,7 @@ private struct TransactionsEmptyState: View {
 
 #Preview("Boş") {
     let store = AppStore(mode: .demo)
-    store.transactions = []
+    store.replaceViewForPreview { $0.transactions = [] }
     return NavigationStack { TransactionsView() }
         .environment(store)
         .environment(Router())

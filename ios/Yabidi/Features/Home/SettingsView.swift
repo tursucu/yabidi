@@ -15,11 +15,9 @@ struct SettingsView: View {
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
     @AppStorage("yb.faceID") private var faceIDEnabled = false
     @AppStorage("yb.session") private var sessionRaw = SessionState.active.rawValue
-    @AppStorage("yb.home.baseCurrency") private var baseCurrency = "TRY"
-    @AppStorage("yb.home.notifyPayments") private var notifyPayments = true
-    @AppStorage("yb.home.notifyBudget") private var notifyBudget = true
-    @AppStorage("yb.home.notifyWeekly") private var notifyWeekly = false
     @AppStorage("yb.home.iCloudBackup") private var iCloudBackup = false
+    /// Sunucuya giden profil değişikliği sürerken gösterilen değerler (bildirim tercihleri, ana para birimi).
+    @State private var pendingProfile = ProfileChange()
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
@@ -161,7 +159,7 @@ struct SettingsView: View {
             .accessibilityHint("iOS Ayarlar’da uygulama dilini değiştirirsin")
 
             Menu {
-                Picker("Ana para birimi", selection: $baseCurrency) {
+                Picker("Ana para birimi", selection: baseCurrencyBinding) {
                     Text("Türk lirası (₺)").tag("TRY")
                     Text("ABD doları ($)").tag("USD")
                     Text("Euro (€)").tag("EUR")
@@ -205,16 +203,66 @@ struct SettingsView: View {
 
     // MARK: - Bildirimler
 
+    /// Hatırlatmaları sunucu gönderir; tercihler profilde tutulur (docs/decisions/auth-and-notifications.md).
     @ViewBuilder
     private var notificationSection: some View {
+        let profile = store.profile
         YBSectionHeader(title: String(localized: "Bildirimler"))
         YBList {
-            YBSettingsRow("Son ödeme hatırlatmaları", subtitle: "3 gün önce",
-                          systemImage: "calendar", accessory: .toggle($notifyPayments))
+            YBSettingsRow(title: Text("Son ödeme hatırlatmaları"), subtitle: Text(reminderText(profile.paymentReminderDays)),
+                          systemImage: "calendar",
+                          accessory: .toggle(notifyBinding(\.notifyPayments, profile.notifyPayments)))
             YBSettingsRow("Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",
-                          systemImage: "exclamationmark.triangle", accessory: .toggle($notifyBudget))
+                          systemImage: "exclamationmark.triangle",
+                          accessory: .toggle(notifyBinding(\.notifyBudget, profile.notifyBudget)))
             YBSettingsRow("Haftalık özet", subtitle: "Pazar 19.00",
-                          systemImage: "sparkles", accessory: .toggle($notifyWeekly))
+                          systemImage: "sparkles",
+                          accessory: .toggle(notifyBinding(\.notifyWeekly, profile.notifyWeekly)))
+        }
+    }
+
+    /// "3 gün önce", son gün için "Son gün".
+    private func reminderText(_ days: Int) -> String {
+        days > 0 ? String(localized: "\(days) gün önce") : String(localized: "Son gün")
+    }
+
+    /// Ana para birimi (profil).
+    private var baseCurrency: String { pendingProfile.baseCurrency ?? store.profile.baseCurrency }
+
+    private var baseCurrencyBinding: Binding<String> {
+        Binding(get: { baseCurrency }, set: { value in
+            guard value != store.profile.baseCurrency else { return }
+            update(ProfileChange(baseCurrency: value)) { $0.baseCurrency = $1.baseCurrency }
+        })
+    }
+
+    /// Profil anahtarı: değişiklik hemen görünür, sunucuya gider; kaydedilemezse eski değere döner.
+    private func profileBinding(_ key: WritableKeyPath<ProfileChange, Bool?>, _ current: Bool) -> Binding<Bool> {
+        Binding(get: { pendingProfile[keyPath: key] ?? current }, set: { value in
+            var change = ProfileChange()
+            change[keyPath: key] = value
+            update(change) { pending, change in pending[keyPath: key] = change[keyPath: key] }
+        })
+    }
+
+    /// Bildirim anahtarı: açılınca (gerçek veride) sistem bildirim izni de istenir. İzin daha önce verildiyse ya da
+    /// reddedildiyse pencere açılmaz; hatırlatmaları sunucu gönderir.
+    private func notifyBinding(_ key: WritableKeyPath<ProfileChange, Bool?>, _ current: Bool) -> Binding<Bool> {
+        let base = profileBinding(key, current)
+        let isLive = store.mode == .live
+        return Binding(get: { base.wrappedValue }, set: { value in
+            base.wrappedValue = value
+            guard value, isLive else { return }
+            Task { await PushService.shared.requestAuthorization() }
+        })
+    }
+
+    private func update(_ change: ProfileChange, pending apply: @escaping (inout ProfileChange, ProfileChange) -> Void) {
+        apply(&pendingProfile, change)
+        let store = store
+        Task {
+            await router.perform { try await store.updateProfile(change) }
+            apply(&pendingProfile, ProfileChange())
         }
     }
 

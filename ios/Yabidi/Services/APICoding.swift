@@ -1,7 +1,7 @@
 import Foundation
 
 // Kablo biçimleri. Tutarlar her yerde ondalık metindir ("1748.46"); Double'a hiç uğramaz.
-// Yalnızca Foundation kullanır; FinanceSnapshotBuilder ile birlikte UIKit'siz derlenebilir.
+// Yalnızca Foundation kullanır; UIKit'siz derlenebilir.
 
 // MARK: - Ondalık metin
 
