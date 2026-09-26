@@ -237,27 +237,96 @@ struct YBSectionHeader: View {
     }
 }
 
-/// Gruplu liste kartı (`yb-list`): satırlar arasına 60 pt girintili ayraç koyar.
+/// Gruplu liste (`yb-list`): satırlar arasına girintili 1 pt ayraç koyar, satırların basılı zeminini köşelere kırpar.
+/// `.card`: `surface` zemin + 1 pt `border` çerçeve, ayraç 60 pt girintili (rozetli satırlar).
+/// `.inset`: `surface-2` zemin, çerçevesiz, ayraç 16 pt girintili (sheet formları `is-inset-0`, AI kartı içi `yb-ai-inner`).
 struct YBList<Content: View>: View {
-    var separatorInset: CGFloat = 60
-    @ViewBuilder var content: Content
+    enum Style { case card, inset }
+
+    let style: Style
+    let separatorInset: CGFloat
+    let radius: CGFloat
+    let fill: Color
+    /// Liste içinde üst ve alt boşluk (AI kartı içi: 4 pt).
+    let verticalPadding: CGFloat
+    let content: Content
+
+    init(style: Style = .card, separatorInset: CGFloat? = nil, radius: CGFloat = YBRadius.lg, fill: Color? = nil,
+         verticalPadding: CGFloat = 0, @ViewBuilder content: () -> Content) {
+        self.style = style
+        self.separatorInset = separatorInset ?? (style == .card ? 60 : YBSpace.s4)
+        self.radius = radius
+        self.fill = fill ?? (style == .card ? .ybSurface : .ybSurface2)
+        self.verticalPadding = verticalPadding
+        self.content = content()
+    }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         VStack(spacing: 0) {
             Group(subviews: content) { subviews in
                 ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
                     if index > 0 {
-                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, separatorInset)
+                        YBDivider().padding(.leading, separatorInset)
                     }
                     subview
                 }
             }
         }
-        .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        .padding(.vertical, verticalPadding)
+        .background(fill, in: shape)
+        .clipShape(shape)
         .overlay {
-            RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous).strokeBorder(.ybBorder, lineWidth: 1)
+            if style == .card {
+                shape.strokeBorder(.ybBorder, lineWidth: 1)
+            }
         }
+    }
+}
+
+/// Satırın bölüm kartındaki yeri (native `List` satırları); köşe yuvarlaması ve çerçeve buna göre çizilir.
+enum YBListRowPosition {
+    case single, first, middle, last
+
+    init(index: Int, count: Int) {
+        if count <= 1 { self = .single }
+        else if index == 0 { self = .first }
+        else if index == count - 1 { self = .last }
+        else { self = .middle }
+    }
+
+    var hasTopEdge: Bool { self == .single || self == .first }
+    var hasBottomEdge: Bool { self == .single || self == .last }
+
+    var shape: UnevenRoundedRectangle {
+        let top: CGFloat = hasTopEdge ? YBRadius.lg : 0
+        let bottom: CGFloat = hasBottomEdge ? YBRadius.lg : 0
+        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+    }
+}
+
+/// Native `List` satırına `yb-list` kart görünümü veren `listRowBackground`: `surface` dolgu, 1 pt `border` çerçeve parçası
+/// ve 60 pt girintili ayraç. Kenarlarda 16 pt boşluk bırakır.
+struct YBListRowBackground: View {
+    var position: YBListRowPosition
+    var separatorInset: CGFloat = 60
+    var horizontalInset: CGFloat = YBSpace.s4
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            position.shape.fill(Color.ybSurface)
+            // Komşu satıra devam eden kenarın çizgisi kırpılarak gizlenir; tek bir kart çerçevesi oluşur.
+            position.shape
+                .strokeBorder(Color.ybBorder, lineWidth: 1)
+                .padding(.top, position.hasTopEdge ? 0 : -2)
+                .padding(.bottom, position.hasBottomEdge ? 0 : -2)
+            if !position.hasTopEdge {
+                YBDivider().padding(.leading, separatorInset)
+            }
+        }
+        .clipped()
+        .padding(.horizontal, horizontalInset)
     }
 }
 

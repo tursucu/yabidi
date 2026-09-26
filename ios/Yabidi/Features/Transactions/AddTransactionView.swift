@@ -269,7 +269,7 @@ private struct AddTransactionSheet: View {
     // MARK: Kategori ve hesap
 
     private var detailsList: some View {
-        TxInsetList {
+        YBList(style: .inset) {
             switch form.kind {
             case .expense:
                 categoryRow

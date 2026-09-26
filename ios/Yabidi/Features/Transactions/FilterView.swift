@@ -123,7 +123,7 @@ private struct FilterSheet: View {
     }
 
     private var accountList: some View {
-        TxInsetList {
+        YBList(style: .inset) {
             ForEach(TxFilterOptions.accounts(store, including: draft.accountIDs)) { account in
                 let isOn = draft.accountIDs.contains(account.id)
                 Button {

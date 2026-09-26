@@ -240,8 +240,11 @@ struct TransactionDetailView: View {
                     YBBadge(text: "Eşleşti", systemImage: "checkmark.circle", tone: .positive)
                 }
             }
+            .padding(YBSpace.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(TxCardButtonStyle())
+        .buttonStyle(.ybPressable(radius: YBRadius.lg))
+        .ybCard(padding: 0)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Asistanda fişi aç")
     }

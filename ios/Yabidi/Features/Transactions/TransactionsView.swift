@@ -104,7 +104,7 @@ struct TransactionsView: View {
                     ForEach(sections) { section in
                         Section {
                             ForEach(Array(section.items.enumerated()), id: \.element.id) { index, tx in
-                                row(tx, position: TxRowPosition(index: index, count: section.items.count))
+                                row(tx, position: YBListRowPosition(index: index, count: section.items.count))
                             }
                         } header: {
                             DayHeader(title: Fmt.dayHeader(section.day), total: section.total)
@@ -127,7 +127,7 @@ struct TransactionsView: View {
         }
     }
 
-    private func row(_ tx: Transaction, position: TxRowPosition) -> some View {
+    private func row(_ tx: Transaction, position: YBListRowPosition) -> some View {
         Button {
             router.transactionsPath.append(Route.transactionDetail(tx.id))
         } label: {
@@ -138,7 +138,7 @@ struct TransactionsView: View {
         .contentShape(.contextMenuPreview, position.shape)
         .listRowInsets(EdgeInsets(top: 0, leading: YBSpace.s4, bottom: 0, trailing: YBSpace.s4))
         .listRowSeparator(.hidden)
-        .listRowBackground(TxCardRowBackground(position: position))
+        .listRowBackground(YBListRowBackground(position: position))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button {
                 pendingDelete = tx

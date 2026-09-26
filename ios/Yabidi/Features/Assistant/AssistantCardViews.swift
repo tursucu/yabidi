@@ -74,27 +74,6 @@ extension AsstCardHead where Trailing == EmptyView {
     }
 }
 
-/// `yb-ai-inner`: `surface-2` kutu, satırlar arası 16 pt girintili ayraç.
-private struct AsstInnerList<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Group(subviews: content) { subviews in
-                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
-                    if index > 0 {
-                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, YBSpace.s4)
-                    }
-                    subview
-                }
-            }
-        }
-        .padding(.vertical, YBSpace.s1)
-        .background(.ybSurface2)
-        .clipShape(RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-    }
-}
-
 /// `yb-ai-inner .yb-row`: en az 48 pt, dikey 8 pt.
 private struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View {
     let title: String
@@ -266,7 +245,7 @@ private struct AsstSpendingSummaryCard: View {
                 KVItem(label: String(localized: "Bütçede kalan"), value: store.money(store.budgetRemaining))
             }
             if !topCategories.isEmpty {
-                AsstInnerList {
+                YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     ForEach(topCategories, id: \.category) { entry in
                         AsstInnerRow(title: entry.category.title) {
                             CategoryBadge(category: entry.category)
@@ -310,7 +289,7 @@ private struct AsstReadingCard: View {
             AsstCardHead(title: reading == .receipt ? Text("Fiş okunuyor") : Text("Ekstre okunuyor")) {
                 ProgressView().controlSize(.small)
             }
-            AsstInnerList {
+            YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                 ForEach(0..<(reading == .receipt ? 1 : 3), id: \.self) { index in
                     HStack(spacing: YBSpace.s3) {
                         AsstSkeleton(width: 32, height: 32, radius: YBRadius.sm)
@@ -392,7 +371,7 @@ private struct AsstConfirmCard: View {
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
-            AsstInnerList {
+            YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                 ForEach(confirm.items) { item in
                     if confirm.isMulti {
                         let isOn = confirm.selected.contains(item.id)

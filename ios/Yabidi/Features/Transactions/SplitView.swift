@@ -108,7 +108,7 @@ private struct SplitSheet: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
 
-                TxInsetList(separatorInset: 60) {
+                YBList(style: .inset, separatorInset: 60) {
                     ForEach(parts) { part in
                         partRow(part)
                     }
