@@ -107,7 +107,7 @@ struct HomeView: View {
                         .font(.subheadline)
                         .foregroundStyle(.ybTextSecondary)
                     Spacer(minLength: YBSpace.s3)
-                    HomeChevron()
+                    YBChevron()
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     AmountText(value: store.netWorth, style: .large)
@@ -176,7 +176,7 @@ struct HomeView: View {
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HomeChevron()
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, YBSpace.s3)
@@ -249,7 +249,7 @@ struct HomeView: View {
                     budgetFootnote(state: state)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HomeChevron()
+                YBChevron()
             }
             .padding(YBSpace.s4)
             .contentShape(Rectangle())
@@ -273,20 +273,10 @@ struct HomeView: View {
         case .warning: .ybWarning
         default: .ybTextSecondary
         }
-        return HStack(spacing: YBSpace.s1) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.system(size: 11, weight: .semibold))
-                    .accessibilityHidden(true)
-            }
-            if remaining < 0 {
-                Text("\(store.money(-remaining)) aşıldı · \(days) gün")
-            } else {
-                Text("Kalan \(store.money(remaining)) · \(days) gün")
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(color)
+        let text = remaining < 0
+            ? Text("\(store.money(-remaining)) aşıldı · \(days) gün")
+            : Text("Kalan \(store.money(remaining)) · \(days) gün")
+        return YBStatusLine(symbol: symbol, text: text, color: color, symbolWeight: .semibold, alignment: .center)
     }
 
     // MARK: - Yaklaşan

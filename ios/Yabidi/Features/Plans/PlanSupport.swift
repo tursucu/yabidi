@@ -289,28 +289,3 @@ extension View {
             }
     }
 }
-
-// MARK: - Küçük parçalar
-
-/// İkonlu durum satırı (`yb-footnote` + 12 pt ikon): "Sabit gider, ödendi", "%82 · 540 ₺ kaldı".
-struct PlanStatusLine: View {
-    let symbol: String
-    let text: String
-    var color: Color = .ybTextSecondary
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: YBSpace.s1) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .bold))
-            Text(text)
-        }
-        .font(.footnote)
-        .foregroundStyle(color)
-    }
-}
-
-/// 1 pt ayraç (`yb-divider`).
-struct PlanDivider: View {
-    var body: some View {
-        Rectangle().fill(.ybBorder).frame(height: 1).accessibilityHidden(true)
-    }
-}

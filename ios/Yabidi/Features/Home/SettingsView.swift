@@ -422,12 +422,9 @@ private struct HomeSettingsRow: View {
             }
             switch accessory {
             case .chevron:
-                HomeChevron()
+                YBChevron()
             case .menu:
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
-                    .accessibilityHidden(true)
+                YBChevron(.menu)
             case .none:
                 EmptyView()
             }

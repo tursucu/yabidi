@@ -114,7 +114,7 @@ struct SearchView: View {
     private var recentSection: some View {
         if !recents.isEmpty {
             YBSectionHeader(title: "Son aramalar", actionTitle: "Temizle") { recentRaw = "" }
-            TxFlowLayout {
+            YBFlowLayout {
                 ForEach(recents, id: \.self) { term in
                     Button {
                         query = term
@@ -165,9 +165,7 @@ struct SearchView: View {
                         } subtitle: {
                             Text(budgetText(for: category))
                         } trailing: {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.ybTextTertiary)
+                            YBChevron()
                         }
                     }
                     .buttonStyle(.ybRow)

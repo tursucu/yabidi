@@ -238,7 +238,7 @@ struct AsstChipRow: View {
     @Environment(AssistantModel.self) private var model
 
     var body: some View {
-        AsstFlowLayout {
+        YBFlowLayout {
             ForEach(set.chips) { chip in
                 if chip.action.needsQuota && !model.canSend(store) {
                     AsstDisabledChip(title: chip.title, systemImage: chip.systemImage)

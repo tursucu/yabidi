@@ -63,9 +63,7 @@ struct AddAccountView: View {
                         } subtitle: {
                             Text(option.subtitle)
                         } trailing: {
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.ybTextTertiary)
+                            YBChevron()
                         }
                     }
                     .buttonStyle(.ybRow)
@@ -94,9 +92,7 @@ struct AddAccountView: View {
                         .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(YBSpace.s4)
         }
@@ -319,9 +315,7 @@ struct AcctAccountForm: View {
                         .foregroundStyle(.ybText)
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.ybTextTertiary)
+                    YBChevron(.menu)
                 }
                 .padding(.horizontal, YBSpace.s4)
                 .frame(minHeight: YBSize.controlMd)

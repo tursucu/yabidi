@@ -308,14 +308,37 @@ struct YBValueRow: View {
             if let value {
                 Text(value).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.trailing)
             }
-            if chevron {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.ybTextTertiary)
-            }
+            if chevron { YBChevron() }
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
+    }
+}
+
+/// Satır ve kart sonundaki ok (`yb-chev`): `footnote` yarı kalın, `text-tertiary`. Süs olduğu için VoiceOver okumaz.
+/// `.menu`: seçim menüsü açan satırlardaki yukarı-aşağı ok.
+struct YBChevron: View {
+    enum Kind { case forward, menu }
+    var kind: Kind
+
+    init(_ kind: Kind = .forward) {
+        self.kind = kind
+    }
+
+    var body: some View {
+        Image(systemName: kind == .forward ? "chevron.right" : "chevron.up.chevron.down")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.ybTextTertiary)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 1 pt ayraç (`yb-divider`).
+struct YBDivider: View {
+    var body: some View {
+        Rectangle().fill(.ybBorder).frame(height: 1).accessibilityHidden(true)
     }
 }
 
@@ -390,6 +413,63 @@ struct BarRow: View {
             }
             .frame(height: 20)
             Text(value).ybAmountSmall().foregroundStyle(.ybText).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Durum satırı, avantaj satırı
+
+/// İkonlu durum satırı (`yb-footnote` + 11 pt ikon): "Sabit gider, ödendi", "Kalan 5.639,60 ₺ · 4 gün".
+/// İkon süstür (anlamı metin taşır); VoiceOver okumaz.
+struct YBStatusLine: View {
+    let symbol: String?
+    let text: Text
+    var color: Color = .ybTextSecondary
+    /// İkon kalınlığı: Planlar'da kalın, Özet'in bütçe kartında yarı kalın.
+    var symbolWeight: Font.Weight = .bold
+    /// İkonun metne hizası: Planlar'da taban çizgisi, Özet'in bütçe kartında orta.
+    var alignment: VerticalAlignment = .firstTextBaseline
+
+    var body: some View {
+        HStack(alignment: alignment, spacing: YBSpace.s1) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 11, weight: symbolWeight))
+                    .accessibilityHidden(true)
+            }
+            text
+        }
+        .font(.footnote)
+        .foregroundStyle(color)
+    }
+}
+
+extension YBStatusLine {
+    /// Düz metinli durum satırı (metin olduğu gibi gösterilir).
+    init(symbol: String?, text: String, color: Color = .ybTextSecondary) {
+        self.init(symbol: symbol, text: Text(text), color: color)
+    }
+}
+
+/// Avantaj / ipucu satırı (`yb-benefits`): ikon karosu + `subheadline` metin, üstten hizalı.
+struct YBBenefitRow: View {
+    let systemImage: String
+    let text: Text
+    /// Karo `primary-soft` zeminde (Premium, izin ekranı); asistan kartlarında nötr.
+    var primary = true
+    /// Karo boyu; metnin üst boşluğu (6 pt) 32 pt karoya göre.
+    var tileSize: CGFloat = 32
+
+    var body: some View {
+        HStack(alignment: .top, spacing: YBSpace.s3) {
+            IconTile(systemImage: systemImage, primary: primary, size: tileSize)
+            text
+                .font(.subheadline)
+                .foregroundStyle(.ybText)
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }

@@ -29,9 +29,9 @@ struct OnbNotifyStep: View {
             .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: YBSpace.s3) {
-                benefit("calendar", Text("Son ödeme gününden 3 gün önce hatırlatma"))
-                benefit("exclamationmark.triangle", Text("Bütçe %80’e gelince kısa bir not"))
-                benefit("doc.text", Text("Ekstre kesildiğinde özet"))
+                YBBenefitRow(systemImage: "calendar", text: Text("Son ödeme gününden 3 gün önce hatırlatma"))
+                YBBenefitRow(systemImage: "exclamationmark.triangle", text: Text("Bütçe %80’e gelince kısa bir not"))
+                YBBenefitRow(systemImage: "doc.text", text: Text("Ekstre kesildiğinde özet"))
             }
             .padding(.top, YBSpace.s1)
         } dock: {
@@ -57,18 +57,6 @@ struct OnbNotifyStep: View {
                 .foregroundStyle(.ybTextSecondary)
                 .multilineTextAlignment(.center)
         }
-    }
-
-    private func benefit(_ symbol: String, _ text: Text) -> some View {
-        HStack(alignment: .top, spacing: YBSpace.s3) {
-            IconTile(systemImage: symbol, primary: true, size: 32)
-            text
-                .font(.subheadline)
-                .foregroundStyle(.ybText)
-                .padding(.top, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     /// Sistem izin penceresi; sonuç ne olursa olsun kurulum biter.

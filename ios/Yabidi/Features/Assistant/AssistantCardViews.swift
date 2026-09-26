@@ -140,22 +140,14 @@ private struct AsstBullet: Hashable {
     let text: String
 }
 
-/// `yb-benefits`: 32 pt ikon karosu + metin.
+/// `yb-benefits`: nötr 32 pt ikon karolu madde listesi.
 private struct AsstBulletList: View {
     let items: [AsstBullet]
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
             ForEach(items, id: \.self) { item in
-                HStack(alignment: .top, spacing: YBSpace.s3) {
-                    IconTile(systemImage: item.symbol, size: 32)
-                    Text(item.text)
-                        .font(.subheadline)
-                        .foregroundStyle(.ybText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                }
-                .accessibilityElement(children: .combine)
+                YBBenefitRow(systemImage: item.symbol, text: Text(item.text), primary: false)
             }
         }
         .padding(.top, YBSpace.s1)
@@ -363,7 +355,7 @@ private struct AsstReceiptErrorCard: View {
                 AsstBullet(symbol: "bolt", text: String(localized: "Işığa dön, gölge düşürme")),
                 AsstBullet(symbol: "doc", text: String(localized: "Fişin tamamı çerçevede olsun")),
             ])
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button {
                     router.presentFullScreen(.camera)
                 } label: {
@@ -430,7 +422,7 @@ private struct AsstConfirmCard: View {
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button {
                     model.confirm(messageID, store: store, router: router)
                 } label: {
@@ -681,10 +673,7 @@ private struct AsstCollapsedLine: View {
     @ViewBuilder
     private func chevronImage(_ visible: Bool) -> some View {
         if visible {
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.ybTextTertiary)
-                .accessibilityHidden(true)
+            YBChevron()
         }
     }
 }
@@ -716,7 +705,7 @@ private struct AsstSimulationCard: View {
     var body: some View {
         AsstCardBox {
             AsstCardHead(title: Text("Ayda \(store.money(simulation.extra, decimals: false)) fazla ödersen"))
-            AsstFlowLayout(spacing: 14, lineSpacing: 6) {
+            YBFlowLayout(spacing: 14, lineSpacing: 6) {
                 legendItem(dashed: false, text: String(localized: "\(store.money(simulation.baseBudget + simulation.extra, decimals: false))/ay"))
                 legendItem(dashed: true, text: String(localized: "Şu anki plan · \(store.money(simulation.baseBudget, decimals: false))/ay"))
             }
@@ -737,7 +726,7 @@ private struct AsstSimulationCard: View {
                         .frame(minHeight: YBSize.touchMin)
                 }
             } else {
-                AsstFlowLayout {
+                YBFlowLayout {
                     Button("Planı güncelle") { model.applyPlan(messageID, store: store, router: router) }
                         .buttonStyle(.yb(.secondary, size: .compact))
                     Button("Başka tutar dene") { model.tryOtherAmount(messageID) }
@@ -900,7 +889,7 @@ private struct AsstSuggestionCard: View {
             }
             .accessibilityElement(children: .combine)
             AsstRichText(source: question, font: .callout)
-            AsstFlowLayout {
+            YBFlowLayout {
                 Button("Uygula") { model.applySuggestion(messageID, store: store, router: router) }
                     .buttonStyle(.yb(.primary, size: .compact))
                 Button("Şimdi değil") { model.dismissSuggestion(messageID) }

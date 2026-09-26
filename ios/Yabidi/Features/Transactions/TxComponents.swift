@@ -152,59 +152,6 @@ struct TxChipLabel: View {
     }
 }
 
-/// Satır sonuna sığmayan öğeleri alta kaydıran basit akış yerleşimi (çipler, rozetler).
-struct TxFlowLayout: Layout {
-    var spacing: CGFloat = YBSpace.s2
-    var lineSpacing: CGFloat = YBSpace.s2
-    var centered = false
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let lines = arrange(subviews, maxWidth: proposal.width ?? .infinity)
-        let width = lines.map(\.width).max() ?? 0
-        let height = lines.reduce(0) { $0 + $1.height } + lineSpacing * CGFloat(max(0, lines.count - 1))
-        return CGSize(width: proposal.width ?? width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let lines = arrange(subviews, maxWidth: bounds.width)
-        var y = bounds.minY
-        for line in lines {
-            var x = bounds.minX + (centered ? (bounds.width - line.width) / 2 : 0)
-            for item in line.items {
-                subviews[item.index].place(at: CGPoint(x: x, y: y + (line.height - item.size.height) / 2),
-                                           proposal: ProposedViewSize(item.size))
-                x += item.size.width + spacing
-            }
-            y += line.height + lineSpacing
-        }
-    }
-
-    private struct Line {
-        var items: [(index: Int, size: CGSize)] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func arrange(_ subviews: Subviews, maxWidth: CGFloat) -> [Line] {
-        var lines: [Line] = []
-        var current = Line()
-        for index in subviews.indices {
-            var size = subviews[index].sizeThatFits(.unspecified)
-            if size.width > maxWidth { size = subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil)) }
-            let needed = current.items.isEmpty ? size.width : current.width + spacing + size.width
-            if !current.items.isEmpty && needed > maxWidth {
-                lines.append(current)
-                current = Line()
-            }
-            current.width = current.items.isEmpty ? size.width : current.width + spacing + size.width
-            current.height = max(current.height, size.height)
-            current.items.append((index, size))
-        }
-        if !current.items.isEmpty { lines.append(current) }
-        return lines
-    }
-}
-
 // MARK: - Hareket rozeti
 
 /// Hareketin önündeki rozet: gider kategori rozeti, gelir `positive` ok, transfer nötr ok.

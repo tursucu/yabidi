@@ -83,7 +83,7 @@ private struct FilterSheet: View {
         let previous = AppClock.addMonths(-1, to: current)
         let isCustom = draft.month != current && draft.month != previous
         let olderMonths = TxFilterOptions.recentMonths(12).dropFirst(2)
-        return TxFlowLayout {
+        return YBFlowLayout {
             chip("Bu ay", selected: draft.month == current) { draft.month = current }
             chip("Geçen ay", selected: draft.month == previous) { draft.month = previous }
             Menu {
@@ -109,7 +109,7 @@ private struct FilterSheet: View {
     }
 
     private var categoryChips: some View {
-        TxFlowLayout {
+        YBFlowLayout {
             ForEach(Category.expenseCases) { category in
                 let selected = draft.categories.contains(category)
                 Button {
@@ -158,7 +158,7 @@ private struct FilterSheet: View {
             (.receipt, "Fiş", "receipt"),
             (.manual, "Elle", "hand.point.up"),
         ]
-        return TxFlowLayout {
+        return YBFlowLayout {
             ForEach(sources, id: \.0) { source, title, symbol in
                 let selected = draft.sources.contains(source)
                 Button {

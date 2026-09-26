@@ -105,7 +105,7 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: store.debtPaidRatio, state: .done)
             }
-            PlanDivider()
+            YBDivider()
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 KVItem(label: "Borçsuz tahmini",
                        value: plan.isFeasible ? Fmt.monthYear(plan.debtFreeDate()) : "Hesaplanamadı")

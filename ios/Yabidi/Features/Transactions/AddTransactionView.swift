@@ -303,9 +303,7 @@ private struct AddTransactionSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 10)
@@ -356,9 +354,7 @@ private struct AddTransactionSheet: View {
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.ybTextTertiary)
+                YBChevron()
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 10)

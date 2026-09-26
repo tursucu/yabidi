@@ -172,9 +172,7 @@ struct NewGoalView: View {
                         .font(.body)
                         .foregroundStyle(.ybTextSecondary)
                         .lineLimit(1)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.ybTextTertiary)
+                    YBChevron()
                 }
                 .planRowPadding()
                 .contentShape(Rectangle())

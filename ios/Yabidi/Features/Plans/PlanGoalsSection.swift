@@ -43,9 +43,9 @@ struct PlanGoalsSection: View {
                 .foregroundStyle(.ybText)
                 .accessibilityLabel(store.amountsHidden ? "gizli tutar" : Fmt.money(store.totalSaved))
             if store.savedThisMonth > 0 {
-                PlanStatusLine(symbol: "arrow.up.right",
-                               text: "Bu ay \(PlanText.money(store.savedThisMonth, in: store, sign: .always))",
-                               color: .ybPositive)
+                YBStatusLine(symbol: "arrow.up.right",
+                             text: "Bu ay \(PlanText.money(store.savedThisMonth, in: store, sign: .always))",
+                             color: .ybPositive)
             } else {
                 Text("Bu ay henüz para eklenmedi")
                     .font(.footnote)
@@ -89,7 +89,7 @@ private struct PlanGoalCard: View {
             if goal.isCompleted {
                 YBBadge(text: "Tamamlandı", systemImage: "checkmark.circle.fill", tone: .positive)
             } else {
-                PlanDivider()
+                YBDivider()
                 HStack(spacing: YBSpace.s3) {
                     if goal.savedThisMonth > 0 {
                         Text("Bu ay \(PlanText.money(goal.savedThisMonth, in: store, sign: .always))")

@@ -118,7 +118,7 @@ struct TransactionDetailView: View {
                 .foregroundStyle(.ybTextSecondary)
             let badges = badges(for: tx)
             if !badges.isEmpty {
-                TxFlowLayout(spacing: 6, lineSpacing: 6, centered: true) {
+                YBFlowLayout(spacing: 6, lineSpacing: 6, centered: true) {
                     ForEach(badges, id: \.text) { badge in
                         YBBadge(text: badge.text, systemImage: badge.symbol, tone: badge.tone)
                     }
@@ -169,7 +169,7 @@ struct TransactionDetailView: View {
                     DetailRow(title: "Kategori") {
                         CategoryBadge(category: tx.category)
                         Text(tx.category.title)
-                        Chevron()
+                        YBChevron()
                     }
                 }
                 .buttonStyle(.ybRow)
@@ -210,7 +210,7 @@ struct TransactionDetailView: View {
             NavigationLink(value: Route.accountDetail(account.id)) {
                 DetailRow(title: title) {
                     Text(account.name)
-                    Chevron()
+                    YBChevron()
                 }
             }
             .buttonStyle(.ybRow)
@@ -344,21 +344,12 @@ private struct LinkRow: View {
                 .font(.body)
                 .foregroundStyle(.ybPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if chevron { Chevron() }
+            if chevron { YBChevron() }
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
-    }
-}
-
-private struct Chevron: View {
-    var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.ybTextTertiary)
-            .accessibilityHidden(true)
     }
 }
 

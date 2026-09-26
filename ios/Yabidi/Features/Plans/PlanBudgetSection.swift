@@ -84,13 +84,13 @@ struct PlanBudgetSection: View {
         let dayText = days > 0 ? "\(days) gün" : "son gün"
         switch ringState {
         case .over:
-            PlanStatusLine(symbol: "exclamationmark.circle.fill",
-                           text: "\(store.money(-store.budgetRemaining)) aşıldı · \(dayText)",
-                           color: .ybNegative)
+            YBStatusLine(symbol: "exclamationmark.circle.fill",
+                         text: "\(store.money(-store.budgetRemaining)) aşıldı · \(dayText)",
+                         color: .ybNegative)
         case .warning:
-            PlanStatusLine(symbol: "exclamationmark.triangle.fill",
-                           text: "Kalan \(store.money(store.budgetRemaining)) · \(dayText)",
-                           color: .ybWarning)
+            YBStatusLine(symbol: "exclamationmark.triangle.fill",
+                         text: "Kalan \(store.money(store.budgetRemaining)) · \(dayText)",
+                         color: .ybWarning)
         default:
             Text("Kalan \(store.money(store.budgetRemaining)) · \(dayText)")
                 .font(.footnote)
@@ -261,7 +261,7 @@ private struct PlanBudgetRow: View {
     @ViewBuilder
     private var statusLine: some View {
         if let info = statusInfo {
-            PlanStatusLine(symbol: info.symbol, text: info.text, color: info.color)
+            YBStatusLine(symbol: info.symbol, text: info.text, color: info.color)
         }
     }
 

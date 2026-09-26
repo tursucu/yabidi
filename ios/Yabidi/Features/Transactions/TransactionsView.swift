@@ -407,7 +407,7 @@ private struct TransactionsEmptyState: View {
                 .padding(.bottom, YBSpace.s8)
                 .padding(.horizontal, YBSpace.s6)
 
-                TxFlowLayout(centered: true) {
+                YBFlowLayout(centered: true) {
                     YBAIChip(title: "Fiş fotoğrafı gönder", systemImage: "camera") {
                         router.presentFullScreen(.camera)
                     }
