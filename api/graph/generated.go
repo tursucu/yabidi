@@ -122,6 +122,13 @@ type ComplexityRoot struct {
 		TopAlert   func(childComplexity int) int
 	}
 
+	BudgetStart struct {
+		AverageExpense func(childComplexity int) int
+		AverageMonths  func(childComplexity int) int
+		Presets        func(childComplexity int) int
+		SuggestedTotal func(childComplexity int) int
+	}
+
 	BudgetSuggestion struct {
 		Average        func(childComplexity int) int
 		Category       func(childComplexity int) int
@@ -273,6 +280,7 @@ type ComplexityRoot struct {
 		AccountStats      func(childComplexity int) int
 		Accounts          func(childComplexity int) int
 		Budget            func(childComplexity int, month *string) int
+		BudgetStart       func(childComplexity int) int
 		Budgets           func(childComplexity int) int
 		CurrentMonth      func(childComplexity int) int
 		Dashboard         func(childComplexity int) int
@@ -643,6 +651,7 @@ type FinanceViewResolver interface {
 	MonthSummary(ctx context.Context, obj *model.FinanceView, month *string) (*model.MonthSummary, error)
 	Spending(ctx context.Context, obj *model.FinanceView, month *string) ([]model.CategorySpend, error)
 	Budget(ctx context.Context, obj *model.FinanceView, month *string) (*model.BudgetOverview, error)
+	BudgetStart(ctx context.Context, obj *model.FinanceView) (*model.BudgetStart, error)
 	GoalsOverview(ctx context.Context, obj *model.FinanceView) (*model.GoalsOverview, error)
 	Debts(ctx context.Context, obj *model.FinanceView) (*model.DebtsOverview, error)
 	AccountStats(ctx context.Context, obj *model.FinanceView) ([]model.AccountStat, error)
@@ -1104,6 +1113,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.BudgetOverview.TopAlert(childComplexity), true
+
+	case "BudgetStart.averageExpense":
+		if e.ComplexityRoot.BudgetStart.AverageExpense == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetStart.AverageExpense(childComplexity), true
+	case "BudgetStart.averageMonths":
+		if e.ComplexityRoot.BudgetStart.AverageMonths == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetStart.AverageMonths(childComplexity), true
+	case "BudgetStart.presets":
+		if e.ComplexityRoot.BudgetStart.Presets == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetStart.Presets(childComplexity), true
+	case "BudgetStart.suggestedTotal":
+		if e.ComplexityRoot.BudgetStart.SuggestedTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetStart.SuggestedTotal(childComplexity), true
 
 	case "BudgetSuggestion.average":
 		if e.ComplexityRoot.BudgetSuggestion.Average == nil {
@@ -1755,6 +1789,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceView.Budget(childComplexity, args["month"].(*string)), true
+	case "FinanceView.budgetStart":
+		if e.ComplexityRoot.FinanceView.BudgetStart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.BudgetStart(childComplexity), true
 	case "FinanceView.budgets":
 		if e.ComplexityRoot.FinanceView.Budgets == nil {
 			break
@@ -3867,6 +3907,20 @@ func (ec *executionContext) childFields_BudgetOverview(ctx context.Context, fiel
 	return nil, fmt.Errorf("no field named %q was found under type BudgetOverview", field.Name)
 }
 
+func (ec *executionContext) childFields_BudgetStart(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "averageExpense":
+		return ec.fieldContext_BudgetStart_averageExpense(ctx, field)
+	case "averageMonths":
+		return ec.fieldContext_BudgetStart_averageMonths(ctx, field)
+	case "suggestedTotal":
+		return ec.fieldContext_BudgetStart_suggestedTotal(ctx, field)
+	case "presets":
+		return ec.fieldContext_BudgetStart_presets(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BudgetStart", field.Name)
+}
+
 func (ec *executionContext) childFields_BudgetSuggestion(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "category":
@@ -4197,6 +4251,8 @@ func (ec *executionContext) childFields_FinanceView(ctx context.Context, field g
 		return ec.fieldContext_FinanceView_spending(ctx, field)
 	case "budget":
 		return ec.fieldContext_FinanceView_budget(ctx, field)
+	case "budgetStart":
+		return ec.fieldContext_FinanceView_budgetStart(ctx, field)
 	case "goalsOverview":
 		return ec.fieldContext_FinanceView_goalsOverview(ctx, field)
 	case "debts":
@@ -7353,6 +7409,98 @@ func (ec *executionContext) fieldContext_BudgetOverview_suggestion(_ context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _BudgetStart_averageExpense(ctx context.Context, field graphql.CollectedField, obj *model.BudgetStart) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetStart_averageExpense(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AverageExpense, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetStart_averageExpense(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetStart", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetStart_averageMonths(ctx context.Context, field graphql.CollectedField, obj *model.BudgetStart) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetStart_averageMonths(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AverageMonths, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetStart_averageMonths(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetStart", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetStart_suggestedTotal(ctx context.Context, field graphql.CollectedField, obj *model.BudgetStart) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetStart_suggestedTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SuggestedTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetStart_suggestedTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetStart", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetStart_presets(ctx context.Context, field graphql.CollectedField, obj *model.BudgetStart) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetStart_presets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Presets, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetStart_presets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetStart", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
 func (ec *executionContext) _BudgetSuggestion_category(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -10446,6 +10594,38 @@ func (ec *executionContext) fieldContext_FinanceView_budget(ctx context.Context,
 	if fc.Args, err = ec.field_FinanceView_budget_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_budgetStart(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_budgetStart(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().BudgetStart(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetStart) graphql.Marshaler {
+			return ec.marshalNBudgetStart2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetStart(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_budgetStart(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetStart(ctx, field)
+		},
 	}
 	return fc, nil
 }
@@ -20547,6 +20727,59 @@ func (ec *executionContext) _BudgetOverview(ctx context.Context, sel ast.Selecti
 	return out
 }
 
+var budgetStartImplementors = []string{"BudgetStart"}
+
+func (ec *executionContext) _BudgetStart(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetStart) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, budgetStartImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BudgetStart")
+		case "averageExpense":
+			out.Values[i] = ec._BudgetStart_averageExpense(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "averageMonths":
+			out.Values[i] = ec._BudgetStart_averageMonths(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "suggestedTotal":
+			out.Values[i] = ec._BudgetStart_suggestedTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "presets":
+			out.Values[i] = ec._BudgetStart_presets(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var budgetSuggestionImplementors = []string{"BudgetSuggestion"}
 
 func (ec *executionContext) _BudgetSuggestion(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetSuggestion) graphql.Marshaler {
@@ -21819,6 +22052,44 @@ func (ec *executionContext) _FinanceView(ctx context.Context, sel ast.SelectionS
 					}
 				}()
 				res = ec._FinanceView_budget(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "budgetStart":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_budgetStart(ctx, field, obj)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -25343,6 +25614,20 @@ func (ec *executionContext) marshalNBudgetOverview2ᚖgithubᚗcomᚋtursucuᚋy
 		return graphql.Null
 	}
 	return ec._BudgetOverview(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNBudgetStart2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetStart(ctx context.Context, sel ast.SelectionSet, v model.BudgetStart) graphql.Marshaler {
+	return ec._BudgetStart(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBudgetStart2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetStart(ctx context.Context, sel ast.SelectionSet, v *model.BudgetStart) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._BudgetStart(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNBudgetState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetState(ctx context.Context, v any) (model.BudgetState, error) {

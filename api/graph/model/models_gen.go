@@ -193,6 +193,18 @@ type BudgetOverview struct {
 	Suggestion *BudgetSuggestion `json:"suggestion,omitempty"`
 }
 
+// Kurulumun bütçe adımı (OnbBudgetStep).
+type BudgetStart struct {
+	// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null.
+	AverageExpense *decimal.Decimal `json:"averageExpense,omitempty"`
+	// Ortalamaya giren ay sayısı (0–3).
+	AverageMonths int `json:"averageMonths"`
+	// Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0.
+	SuggestedTotal decimal.Decimal `json:"suggestedTotal"`
+	// Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar).
+	Presets []decimal.Decimal `json:"presets"`
+}
+
 // Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
 type BudgetSuggestion struct {
 	Category CategoryKey `json:"category"`
@@ -498,6 +510,8 @@ type FinanceView struct {
 	Spending []CategorySpend `json:"spending"`
 	// Bütçe durumu.
 	Budget *BudgetOverview `json:"budget"`
+	// Kurulumun bütçe adımı: geçmiş ortalaması ve başlangıç seçenekleri.
+	BudgetStart *BudgetStart `json:"budgetStart"`
 	// Hedefler.
 	GoalsOverview *GoalsOverview `json:"goalsOverview"`
 	// Borçlar ve borç planı (profildeki yöntem ve aylık bütçeyle).

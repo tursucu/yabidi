@@ -82,6 +82,8 @@ type FinanceView
   spending(month: String): [CategorySpend!]! @goField(forceResolver: true)
   "Bütçe durumu."
   budget(month: String): BudgetOverview! @goField(forceResolver: true)
+  "Kurulumun bütçe adımı: geçmiş ortalaması ve başlangıç seçenekleri."
+  budgetStart: BudgetStart! @goField(forceResolver: true)
   "Hedefler."
   goalsOverview: GoalsOverview! @goField(forceResolver: true)
   "Borçlar ve borç planı (profildeki yöntem ve aylık bütçeyle)."
@@ -208,6 +210,18 @@ type BudgetSuggestion {
   average: Decimal!
   limit: Decimal!
   suggestedLimit: Decimal!
+}
+
+"Kurulumun bütçe adımı (OnbBudgetStep)."
+type BudgetStart {
+  "Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null."
+  averageExpense: Decimal
+  "Ortalamaya giren ay sayısı (0–3)."
+  averageMonths: Int!
+  "Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0."
+  suggestedTotal: Decimal!
+  "Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar)."
+  presets: [Decimal!]!
 }
 
 type UpcomingPayment {

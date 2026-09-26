@@ -7,6 +7,8 @@
 # İş kuralları (bakiye etkisi, bütçe durumu, borç planı) şimdilik uygulamadadır; sunucu kayıtları doğrular ve
 # kullanıcıya kilitli saklar. Hesaplanan alanlar (bütçe harcaması, borç planı) graph/draft/finance.graphqls'te
 # ileri sürüm olarak durur.
+# Yeni yol (server-calculations.md): sunucuda hesaplanan görünüm (financeView) ve her kullanıcı işlemi için bir
+# mutasyon graph/schema/finance_views.graphqls'tedir; telefon ona geçince bu dosyadaki yazma yolu emekliye ayrılır.
 #
 # Biçim spec/mock-data.json ile birebir aynıdır (iOS modellerinin Codable çıktısı):
 # - Alan adları iOS özellik adlarıdır (accountID, toAccountID, approxTRY…).

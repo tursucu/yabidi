@@ -531,6 +531,63 @@ func TestFinanceViewReplaysMockData(t *testing.T) {
 	expect(t, y, "23397.70", "series", 0, "points", 0, "value")
 }
 
+// Hiç verisi olmayan yeni kullanıcıda bütün bloklar boş ya da sıfırdır (kurulum ekranı öncesi).
+func TestFinanceViewEmptyUser(t *testing.T) {
+	st := memstore.New()
+	u, _ := st.UpsertUser(context.Background(), store.ProviderDev, "dev", store.Profile{}, now)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
+	v := view(t, h, u.ID)
+	expect(t, v, "0.00", "dashboard", "netWorth", "value")
+	expect(t, v, "[]", "dashboard", "upcomingPayments")
+	expect(t, v, "0.00", "dashboard", "todayTotal")
+	expect(t, v, "normal", "budget", "state")
+	expect(t, v, 0, "debts", "plan", "months")
+	expect(t, v, "[]", "debts", "items")
+	expect(t, v, "[]", "accountGroups")
+	expect(t, v, "0.00", "recurringOverview", "monthlyTotal")
+	expect(t, v, nil, "recurringOverview", "incomeSharePercent")
+	expect(t, v, false, "profile", "onboarded")
+	for _, p := range []string{"week", "month", "year"} {
+		r := report(t, h, u.ID, p)
+		expect(t, r, "0.00", "expense")
+		expect(t, r, nil, "savingsRate")
+	}
+	// Salt okuma: görünüm hiçbir şey yazmaz.
+	if ls, _ := st.LedgerState(context.Background(), u.ID); len(ls.Profile.NetWorthSnapshots) != 0 {
+		t.Fatalf("görünüm yazmamalı: %+v", ls.Profile)
+	}
+}
+
+// Telefonun tek belgede isteyebileceği her şey (bütün bloklar, üç rapor, başka ayın bütçesi, toplamlar,
+// önizlemeler) karmaşıklık ve derinlik sınırlarının içinde kalır.
+func TestFinanceViewFullDocumentWithinLimits(t *testing.T) {
+	h, st, u, _ := setup(t, false)
+	replayMockData(t, h, st, u.ID)
+	doc := viewFragment + `
+fragment R on Report { period from to income expense net savingsRate xMax categoryTotal
+	bars { key income expense isCurrent } categories { category amount share }
+	series { id points { x key value } } merchants { title category count total latestTransactionID } }
+query($ids: [ID!]!) {
+	financeView { ...V
+		reportWeek: report(period: week) { ...R } reportMonth: report(period: month) { ...R } reportYear: report(period: year) { ...R }
+		budgetAug: budget(month: "2026-08") { ...Budget } augSummary: monthSummary(month: "2026-08") { ...Month }
+		augSpending: spending(month: "2026-08") { category amount }
+		transactionTotals(ids: $ids) { count total income expense days { day total count } }
+	}
+	debtPlan(extraMonthly: "1000") { ...Plan }
+	goalPreview(target: "1000", deadline: "2027-06-30T12:00:00+03:00") { months monthlyNeeded }
+}`
+	res := query(t, h, u.ID, doc, map[string]any{"ids": []any{"0B000000-0000-0000-0000-000000000001"}})
+	if len(res.Errors) > 0 {
+		t.Fatalf("%+v", res.Errors)
+	}
+	// Asistanın "ayda 1.000 fazla" kartı: 8.500 ile 7 ay (calc/testdata/swift-golden.json debtPlanAvalanchePlus1000).
+	expect(t, res.Data, 7, "debtPlan", "months")
+	expect(t, res.Data, "8500.00", "debtPlan", "monthlyBudget")
+	expect(t, res.Data, "6543.21", "debtPlan", "totalInterest")
+	expect(t, res.Data, "-642.50", "financeView", "transactionTotals", "total")
+}
+
 // Örnek veri modu (Resolver.DemoFixed): geçmişten gelen rakamlar bugünkü uygulamanın örnek görünümüyle aynı.
 func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	st := memstore.New()
