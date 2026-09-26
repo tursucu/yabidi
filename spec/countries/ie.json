@@ -1,0 +1,1322 @@
+{
+  "$schema": "./schema.json",
+  "country": "IE",
+  "name": { "en": "Ireland", "local": "Ireland", "ga": "Éire", "tr": "İrlanda" },
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["en-IE", "ga-IE"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Dublin",
+  "payFrequency": {
+    "common": ["monthly", "weekly", "biweekly"],
+    "note": "Salaried staff are mostly paid monthly; hourly work (retail, hospitality, construction, agency) is often paid weekly; the civil service payroll (NSSO) also runs fortnightly pay groups. Revenue's PAYE guidance covers weekly, fortnightly, four-weekly and monthly pay periods. Biweekly and four-weekly are not app recurrences yet. Citizens Information: your written terms of employment should state how often you are paid, 'for example, weekly or monthly'. Child Benefit (income) is paid on the first Tuesday of every month.",
+    "sources": [
+      "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/pay-and-employment/regularly-getting-paid-late/",
+      "https://www.citizensinformation.ie/en/social-welfare/families-and-children/child-benefit/",
+      "https://www.revenue.ie/en/employing-people/paying-an-employee/employee-pay-day-calculating-income-tax-and-usc/weekly-fortnightly-four-weekly-and-monthly-pay-periods.aspx"
+    ]
+  },
+  "categoryOrder": [
+    "market", "home", "bills", "transport", "fuel", "food", "shopping", "health", "insurance", "kids", "entertainment", "education", "personalCare", "pets", "travel",
+    "giftsDonations", "fees", "taxes", "savings", "other"
+  ],
+  "institutions": [
+    {
+      "id": "ie.aib",
+      "name": "AIB",
+      "legalName": "Allied Irish Banks, p.l.c.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 1,
+      "aliases": ["AIB", "ALLIED IRISH BANKS", "AIB BANK", "AIB GROUP", "EBS", "EBS DAC", "EBS BUILDING SOCIETY", "HAVEN MORTGAGES"],
+      "domain": "aib.ie",
+      "group": "AIB Group",
+      "note": "One of the two main retail banks. Includes the EBS brand (EBS d.a.c.: mortgages and savings) and Haven (Haven Mortgages Limited: broker-only mortgages), which RTÉ calls 'AIB units'. Took Ulster Bank's tracker mortgages when Ulster Bank left. Zippay participant since March 2026. The State has sold its AIB shares (RTÉ, April 2026).",
+      "sources": [
+        "https://www.aib.ie/our-products/credit-cards", "https://www.rte.ie/news/business/2025/0723/1524910-ebs-and-haven-cut-some-mortgage-rates-extend-cash-backs/",
+        "https://www.zippay.ie/", "https://www.rte.ie/news/business/2026/0414/1568156-ptsb-be-sold-to-austrias-bawag/"
+      ]
+    },
+    {
+      "id": "ie.bank-of-ireland",
+      "name": "Bank of Ireland",
+      "legalName": "The Governor and Company of the Bank of Ireland",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 2,
+      "aliases": ["BANK OF IRELAND", "BOI", "BANKOFIRELAND", "BOI 365", "365 ONLINE", "KBC", "KBC BANK", "KBC BANK IRELAND"],
+      "domain": "bankofireland.com",
+      "group": "Bank of Ireland Group plc",
+      "note": "One of the two main retail banks ('365 online' banking). Took over KBC Bank Ireland's performing mortgages and deposits when KBC left the Irish market (2023), so KBC aliases are kept for old mortgage and transfer lines. Owns Davy and New Ireland Assurance. Zippay participant. Offers a credit card instalment plan.",
+      "sources": [
+        "https://www.bankofireland.com/", "https://personalbanking.bankofireland.com/borrow/credit-cards/compare-credit-cards/", "https://www.davy.ie/",
+        "https://www.zippay.ie/"
+      ]
+    },
+    {
+      "id": "ie.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["REVOLUT", "REVOLUT BANK", "REVOLUT BANK UAB"],
+      "domain": "revolut.com",
+      "group": "Revolut Group",
+      "note": "Lithuanian-licensed bank serving Ireland through its Irish branch in Dublin, with Irish (IE) IBANs. 3.3 million customers in the Republic at the end of 2025 (Irish Times, March 2026), one of the most widely held accounts in the country. Cards, credit products, savings and trading in the app. An Irish mortgage was planned for late 2025 but had not launched by March 2026 and no date was given. Gambling and ATM blocks in the app. Not part of Zippay.",
+      "sources": [
+        "https://www.irishtimes.com/business/2026/03/24/revolut-declines-to-give-irish-mortgages-timing-as-group-profit-hits-record-17bn/",
+        "https://www.rte.ie/news/2026/0309/1562269-zippay-questions-answers/", "https://www.bunq.com/en-ie/discover/bunq-in-ireland", "https://www.problemgambling.ie/"
+      ]
+    },
+    {
+      "id": "ie.ptsb",
+      "name": "PTSB",
+      "legalName": "Permanent TSB plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 4,
+      "aliases": ["PTSB", "PERMANENT TSB", "IRISH PERMANENT", "ULSTER BANK", "ULSTER BANK IRELAND"],
+      "domain": "ptsb.ie",
+      "group": "PTSB Group Holdings plc",
+      "note": "Third domestic bank. Being sold to Austria's BAWAG Group: agreed 14 April 2026 (the State sells its 57.5% stake), shareholder approval reported July 2026, completion expected Q4 2026 or Q1 2027 subject to regulatory approval - re-check name, group and brand after completion (BAWAG already owns MoCo). Bought €6.8bn of Ulster Bank loans plus branches, so ULSTER BANK aliases are kept here (Ulster Bank's tracker mortgages went to AIB). Zippay participant; gambling block in its app.",
+      "sources": ["https://www.rte.ie/news/business/2026/0414/1568156-ptsb-be-sold-to-austrias-bawag/", "https://www.zippay.ie/", "https://www.problemgambling.ie/"]
+    },
+    {
+      "id": "ie.credit-union",
+      "name": "Credit union",
+      "type": "creditUnion",
+      "kinds": ["bank", "loan"],
+      "rank": 5,
+      "aliases": ["CREDIT UNION"],
+      "domain": "creditunion.ie",
+      "note": "One generic entry for the local credit unions: each is a separate co-operative registered with the Central Bank ('<Town> Credit Union Limited'); most are affiliated to the Irish League of Credit Unions (creditunion.ie). Share (savings) accounts paying a dividend, loans with interest capped at 1% a month (about 12.68% APR), and at many credit unions current accounts, debit cards and mortgages. Deposits covered by the Deposit Guarantee Scheme up to €100,000. Statement lines show the credit union's own name.",
+      "sources": ["https://www.citizensinformation.ie/en/money-and-tax/personal-finance/banking/credit-unions/"]
+    },
+    {
+      "id": "ie.an-post-money",
+      "name": "An Post Money",
+      "legalName": "An Post",
+      "type": "postBank",
+      "kinds": ["bank"],
+      "rank": 6,
+      "aliases": ["AN POST MONEY", "AN POST"],
+      "domain": "anpost.com",
+      "note": "Current account and Debit Mastercard provided by An Post itself (a designated activity company regulated by the Central Bank for this service), not by a partner bank. An Post is not a credit institution: customer money is safeguarded in segregated accounts with approved banks and is not covered by the Deposit Guarantee Scheme. Post offices also sell Ireland State Savings (separate entry) and collect the TV licence.",
+      "sources": ["https://www.anpost.com/Money/Current-Account/Current-Account-Terms-Conditions", "https://www.tvlicence.ie/home/tv-licence-home.html"]
+    },
+    {
+      "id": "ie.irish-life",
+      "name": "Irish Life",
+      "legalName": "Irish Life Assurance plc",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 7,
+      "aliases": ["IRISH LIFE", "IRISH LIFE ASSURANCE"],
+      "domain": "irishlife.ie",
+      "group": "Great-West Lifeco",
+      "note": "Major life and pensions company (1.2 million customers, 2025): PRSAs, personal and company pensions, investments and life cover. Irish Life Health (health insurance) is a sister company - see merchants and recurring.",
+      "sources": ["https://www.irishlife.ie/"]
+    },
+    {
+      "id": "ie.avant-money",
+      "name": "Avant Money",
+      "legalName": "Bankinter S.A.",
+      "type": "bank",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 8,
+      "aliases": ["AVANT MONEY", "AVANTCARD", "BANKINTER"],
+      "domain": "avantmoney.ie",
+      "group": "Bankinter",
+      "note": "'Bankinter S.A., trading as Avant Money' - the Irish branch of Spain's Bankinter since April 2025 (formerly Avantcard, a non-bank lender). Major credit card issuer (One Card, Reward+, Everyday+), personal loans and mortgages; online only.",
+      "sources": ["https://www.avantmoney.ie/about-us", "https://www.avantmoney.ie/credit-cards"]
+    },
+    {
+      "id": "ie.state-savings",
+      "name": "Ireland State Savings",
+      "legalName": "National Treasury Management Agency",
+      "type": "postBank",
+      "kinds": ["bank"],
+      "rank": 9,
+      "aliases": ["STATE SAVINGS", "IRELAND STATE SAVINGS", "PRIZE BONDS", "POST OFFICE SAVINGS BANK", "POSB", "NTMA"],
+      "domain": "statesavings.ie",
+      "note": "Government savings from the NTMA, sold through An Post (post offices, statesavings.ie, 0818 20 50 60): Prize Bonds, 3-Year Savings Bond, 5-Year Savings Certificate, 6-Year Instalment Savings and 10-Year National Solidarity Bond (returns tax free), plus Post Office Savings Bank deposit accounts (DIRT applies). Rates rose for new issues from 30 August 2026.",
+      "sources": ["https://www.ntma.ie/news/ntma-to-increase-ireland-state-savings-rates"]
+    },
+    {
+      "id": "ie.myfuturefund",
+      "name": "MyFutureFund",
+      "legalName": "National Automatic Enrolment Retirement Savings Authority",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 10,
+      "aliases": ["MYFUTUREFUND", "MY FUTURE FUND", "NAERSA"],
+      "domain": "myfuturefund.ie",
+      "note": "State auto-enrolment pension, live since 1 January 2026 and run by NAERSA. Employees aged 23-60 earning €20,000+ a year with no payroll pension are enrolled. Years 1-3: employee 1.5% + employer 1.5% + State 0.5% of gross pay (employer and State stop at €80,000 salary), rising to 6% + 6% + 2% by year 10. Collected through payroll, so it rarely shows on bank statements; balance on the MyFutureFund portal (MyGovID). Opt-out only in months 7-8.",
+      "sources": ["https://www.citizensinformation.ie/en/money-and-tax/personal-finance/pensions/auto-enrolment/"]
+    },
+    {
+      "id": "ie.n26",
+      "name": "N26",
+      "legalName": "N26 Bank SE",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 11,
+      "aliases": ["N26", "N26 BANK"],
+      "domain": "n26.com",
+      "note": "German mobile bank (BaFin licence) operating in Ireland on an EU passport. Accounts have German (DE) IBANs, which are SEPA-valid for Irish salaries and direct debits. Deposits covered by the German scheme up to €100,000.",
+      "sources": ["https://n26.com/en-eu", "https://www.bunq.com/en-ie/discover/bunq-in-ireland"]
+    },
+    {
+      "id": "ie.bunq",
+      "name": "bunq",
+      "legalName": "bunq B.V.",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 12,
+      "aliases": ["BUNQ", "BUNQ BV"],
+      "domain": "bunq.com",
+      "note": "Dutch bank (DNB licence) that gives Irish (IE) IBANs to customers with an Irish address. Deposits covered by the Dutch Deposit Guarantee Scheme up to €100,000.",
+      "sources": ["https://www.bunq.com/en-ie/discover/bunq-in-ireland"]
+    },
+    {
+      "id": "ie.trade-republic",
+      "name": "Trade Republic",
+      "legalName": "Trade Republic Bank GmbH",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 13,
+      "aliases": ["TRADE REPUBLIC", "TRADE REPUBLIC BANK"],
+      "domain": "traderepublic.com",
+      "note": "German broker-bank popular for ETF savings plans; interest-paying cash balance and a Visa debit card with 1% 'Saveback' into investments. Not a current account: per its Irish customer agreement (cards.ie, August 2026) the IBAN is only for paying money in - no direct debits, standing orders or bill payments out.",
+      "sources": ["https://traderepublic.com/en-ie", "https://cards.ie/debit-cards/trade-republic/"]
+    },
+    {
+      "id": "ie.paypal",
+      "name": "PayPal",
+      "legalName": "PayPal (Europe) S.à r.l. et Cie, S.C.A.",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 14,
+      "aliases": ["PAYPAL", "PAYPAL EUROPE"],
+      "domain": "paypal.com",
+      "note": "Luxembourg-authorised wallet, regulated by the Central Bank of Ireland for consumer protection rules. Card lines read 'PAYPAL *<merchant>' (processor prefix in merchants). Pay Later availability in Ireland not verified.",
+      "sources": ["https://www.paypal.com/ie/home"]
+    },
+    {
+      "id": "ie.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Bank AB (publ)",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 15,
+      "aliases": ["KLARNA", "KLARNA BANK"],
+      "domain": "klarna.com",
+      "note": "Buy now, pay later: pay in 3 interest-free instalments or in full, online and in shops via the Klarna Card. The Consumer Protection Code 2025 counts BNPL agreements as credit (no unsolicited pre-approved offers).",
+      "sources": [
+        "https://www.klarna.com/ie/",
+        "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code/section-48-regulations/part-3-consumer-banking--credit--arrears-and-certain-other-financial-arrangements"
+      ]
+    },
+    {
+      "id": "ie.zurich-life",
+      "name": "Zurich Life",
+      "legalName": "Zurich Life Assurance plc",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 16,
+      "aliases": ["ZURICH LIFE", "ZURICH LIFE ASSURANCE"],
+      "domain": "zurich.ie",
+      "group": "Zurich Insurance Group",
+      "note": "Pensions (PRSA, personal and company), investments and life cover. Zurich's car and home insurance is a different entity (Zurich Insurance Europe AG) - see merchants.",
+      "sources": ["https://www.zurich.ie/"]
+    },
+    {
+      "id": "ie.new-ireland",
+      "name": "New Ireland Assurance",
+      "legalName": "New Ireland Assurance Company plc",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 17,
+      "aliases": ["NEW IRELAND", "NEW IRELAND ASSURANCE"],
+      "domain": "newireland.ie",
+      "group": "Bank of Ireland Group",
+      "note": "Bank of Ireland Group's life and pensions company: pensions, investments and life cover.",
+      "sources": ["https://www.newireland.ie/"]
+    },
+    {
+      "id": "ie.aviva-life",
+      "name": "Aviva Life & Pensions",
+      "legalName": "Aviva Life & Pensions Ireland Designated Activity Company",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 18,
+      "aliases": ["AVIVA LIFE", "AVIVA LIFE & PENSIONS", "FRIENDS FIRST"],
+      "domain": "aviva.ie",
+      "group": "Aviva",
+      "note": "Pensions, investments and life cover; absorbed Friends First. Aviva's car and home insurance is a separate company - see merchants. Legal name not checked on the register or site (aviva.ie blocked automated access).",
+      "sources": ["https://en.wikipedia.org/wiki/Aviva_Ireland"]
+    },
+    {
+      "id": "ie.davy",
+      "name": "Davy",
+      "legalName": "J & E Davy Unlimited Company",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 19,
+      "aliases": ["DAVY", "DAVY SELECT", "J & E DAVY", "J E DAVY"],
+      "domain": "davy.ie",
+      "group": "Bank of Ireland Group",
+      "note": "Irish stockbroker and wealth manager ('trading as Davy ... Davy Select'); Davy Select is the online execution-only service. Member of the Bank of Ireland Group.",
+      "sources": ["https://www.davy.ie/"]
+    },
+    {
+      "id": "ie.trading-212",
+      "name": "Trading 212",
+      "legalName": "Trading 212 Markets Ltd",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 20,
+      "aliases": ["TRADING 212", "TRADING212"],
+      "domain": "trading212.com",
+      "note": "Commission-free share and ETF app. EU residents are onboarded through its Cyprus (CySEC) entity per Wikipedia; not confirmed on trading212.com (certificate error when fetching).",
+      "sources": ["https://en.wikipedia.org/wiki/Trading_212"]
+    },
+    {
+      "id": "ie.degiro",
+      "name": "DEGIRO",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 21,
+      "aliases": ["DEGIRO", "FLATEXDEGIRO"],
+      "domain": "degiro.ie",
+      "group": "flatexDEGIRO",
+      "note": "Low-cost online broker; since 2021 a branch of the German flatexDEGIRO bank (Wikipedia). legalName left out: degiro.ie was unavailable (HTTP 503) when checked.",
+      "sources": ["https://en.wikipedia.org/wiki/Degiro"]
+    },
+    {
+      "id": "ie.etoro",
+      "name": "eToro",
+      "legalName": "eToro (Europe) Ltd",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 22,
+      "aliases": ["ETORO", "ETORO EUROPE"],
+      "domain": "etoro.com",
+      "note": "Share, ETF, CFD and crypto trading app; European clients are served by its Cyprus-regulated entity (Wikipedia; site not reachable for checking).",
+      "sources": ["https://en.wikipedia.org/wiki/EToro"]
+    },
+    {
+      "id": "ie.moco",
+      "name": "MoCo",
+      "legalName": "BAWAG P.S.K. Bank für Arbeit und Wirtschaft und Österreichische Postsparkasse Aktiengesellschaft",
+      "type": "bank",
+      "kinds": ["loan", "bank"],
+      "rank": 23,
+      "aliases": ["MOCO", "BAWAG", "BAWAG PSK"],
+      "domain": "moco.ie",
+      "group": "BAWAG Group",
+      "note": "Online mortgage and savings brand of BAWAG's Irish operation ('BAWAG P.S.K. ... trading as MoCo'). BAWAG is buying PTSB (completion expected Q4 2026 or Q1 2027): check afterwards whether MoCo stays a separate brand.",
+      "sources": ["https://www.moco.ie/moco", "https://www.rte.ie/news/business/2026/0414/1568156-ptsb-be-sold-to-austrias-bawag/"]
+    },
+    {
+      "id": "ie.ics-mortgages",
+      "name": "ICS Mortgages",
+      "legalName": "Dilosk DAC",
+      "type": "bank",
+      "kinds": ["loan"],
+      "rank": 24,
+      "aliases": ["ICS MORTGAGES", "DILOSK"],
+      "domain": "icsmortgages.ie",
+      "note": "Non-bank mortgage lender ('Dilosk DAC trading as Dilosk and ICS Mortgages'): owner-occupier, buy-to-let and bridging loans. Pepper Advantage (JC Flowers) agreed to buy Dilosk on 17 July 2026; ICS Mortgages brand to continue. Type bank only because the schema has no non-bank lender type.",
+      "sources": ["https://www.icsmortgages.ie/", "https://www.rte.ie/news/business/2026/0717/1583798-pepper-advantage-agrees-deal-for-dilosk/"]
+    },
+    {
+      "id": "ie.finance-ireland",
+      "name": "Finance Ireland",
+      "legalName": "Finance Ireland Credit Solutions Designated Activity Company",
+      "type": "bank",
+      "kinds": ["loan"],
+      "rank": 25,
+      "aliases": ["FINANCE IRELAND", "FINANCE IRELAND MOTOR"],
+      "domain": "financeireland.ie",
+      "note": "Non-bank lender: car finance through dealers (Finance Ireland Motor and Leasing), agri and SME lending, insurance premium finance. Exited new home loans in 2025; its older mortgages are serviced by Pepper Advantage Ireland. Type bank only because the schema has no non-bank lender type.",
+      "sources": [
+        "https://www.financeireland.ie/",
+        "https://www.irishtimes.com/business/2025/08/01/goldman-sachs-buys-key-interests-in-over-1bn-of-mortgages-issued-by-finance-ireland/"
+      ]
+    },
+    {
+      "id": "ie.humm",
+      "name": "humm",
+      "legalName": "Flexifi Europe Limited",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 26,
+      "aliases": ["HUMM", "FLEXIFI", "FLEXI FI"],
+      "domain": "shophumm.com",
+      "note": "'Flexifi Europe Limited, trading as humm' - Central Bank-regulated retail instalment finance at Harvey Norman, DID Electrical, DFS, EZ Living, B&Q and others.",
+      "sources": ["https://www.shophumm.com/ie/"]
+    },
+    {
+      "id": "ie.wise",
+      "name": "Wise",
+      "legalName": "Wise Europe SA",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 27,
+      "aliases": ["WISE", "WISE EUROPE", "TRANSFERWISE"],
+      "domain": "wise.com",
+      "note": "Belgian payment institution (National Bank of Belgium), regulated by the Central Bank of Ireland for consumer protection rules; multi-currency account used for transfers abroad.",
+      "sources": ["https://wise.com/ie/"]
+    },
+    {
+      "id": "ie.zippay",
+      "name": "Zippay",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 28,
+      "aliases": ["ZIPPAY"],
+      "domain": "zippay.ie",
+      "group": "AIB, Bank of Ireland and PTSB (Nexi as technology provider)",
+      "note": "Person-to-person payments by mobile number inside the AIB, Bank of Ireland and PTSB apps, phased launch from 10 March 2026: send up to €1,000 a day, request up to €500. Not an account provider - listed so statement lines are recognised as transfers. Successor to the shelved Synch Payments project.",
+      "sources": ["https://www.zippay.ie/", "https://www.rte.ie/news/2026/0309/1562269-zippay-questions-answers/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "ie.current",
+      "name": { "en": "Current account", "local": "Current account", "ga": "Cuntas reatha", "tr": "Vadesiz hesap" },
+      "note": "Everyday account with debit card, direct debits and standing orders; the overdraft sits on it. Government stamp duty of €0.12 per ATM withdrawal in the State, capped at €2.50 or €5 a card a year.",
+      "sources": ["https://www.revenue.ie/en/property/stamp-duty/other-stamp-duty/financial-cards/atm-and-debit-cards.aspx"]
+    },
+    {
+      "kind": "bank",
+      "id": "ie.demand-deposit",
+      "name": { "en": "Demand deposit (instant access savings)", "local": "Demand deposit account", "ga": "Cuntas coigiltis", "tr": "Anında erişimli tasarruf hesabı" },
+      "note": "Instant-access savings; interest has DIRT (Deposit Interest Retention Tax) deducted at source.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "ie.notice",
+      "name": { "en": "Notice account", "local": "Notice deposit account", "tr": "İhbarlı mevduat hesabı" },
+      "note": "Withdrawals need notice (typically 30-90 days) for a higher rate; DIRT applies.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "ie.fixed-term",
+      "name": { "en": "Fixed-term deposit", "local": "Fixed-term deposit", "tr": "Vadeli mevduat" },
+      "note": "Money locked for a set term at a fixed rate; DIRT applies.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "ie.regular-saver",
+      "name": { "en": "Regular saver", "local": "Regular saver account", "tr": "Düzenli birikim hesabı" },
+      "note": "Fixed monthly lodgements (capped) for a higher rate, often tied to a current account with the same bank; DIRT applies.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "ie.credit-union-shares",
+      "name": { "en": "Credit union share account", "local": "Credit union savings (shares)", "tr": "Kredi birliği birikim (pay) hesabı" },
+      "note": "Savings held as shares in a credit union; the return is an annual dividend rather than interest. Covered by the Deposit Guarantee Scheme up to €100,000.",
+      "sources": ["https://www.citizensinformation.ie/en/money-and-tax/personal-finance/banking/credit-unions/"]
+    },
+    {
+      "kind": "bank",
+      "id": "ie.prize-bonds",
+      "name": { "en": "Prize Bonds", "local": "Prize Bonds", "ga": "Bannaí Duaise", "tr": "İkramiyeli tahvil (Prize Bonds)" },
+      "note": "Ireland State Savings product (NTMA, sold by An Post): no interest; bonds enter weekly prize draws, with a €500,000 top prize in the last weekly draw of each month. Winnings are tax free.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.ntma.ie/news/ntma-to-increase-ireland-state-savings-rates"]
+    },
+    {
+      "kind": "bank",
+      "id": "ie.state-savings-fixed-term",
+      "name": { "en": "State Savings bond or certificate", "local": "Ireland State Savings fixed-term product", "tr": "Devlet tasarruf tahvili / sertifikası" },
+      "note": "3-Year Savings Bond, 5-Year Savings Certificate, 6-Year Instalment Savings and 10-Year National Solidarity Bond (NTMA via An Post): fixed total return, tax free. New issues from 30 August 2026, e.g. 5-Year Savings Certificate 12% total (2.29% AER), 10-Year National Solidarity Bond 30% total (2.66% AER).",
+      "taxAdvantaged": true,
+      "sources": ["https://www.ntma.ie/news/ntma-to-increase-ireland-state-savings-rates"]
+    },
+    {
+      "kind": "bank",
+      "id": "ie.posb-deposit",
+      "name": { "en": "Post Office Savings Bank deposit account", "local": "POSB deposit account", "tr": "Postane tasarruf mevduatı (POSB)" },
+      "note": "Ireland State Savings variable-rate deposit account at the post office: 1.25% from 30 August 2026; DIRT applies.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.ntma.ie/news/ntma-to-increase-ireland-state-savings-rates"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.brokerage",
+      "name": { "en": "Investment (share dealing) account", "local": "Share dealing account", "tr": "Yatırım (aracı kurum) hesabı" },
+      "note": "Shares and ETFs with a broker (Davy Select, DEGIRO, Trading 212, Trade Republic, eToro). Shares pay capital gains tax; Irish and EU funds/ETFs fall under exit tax (up to 38% on gains from 2026) with a deemed disposal every 8 years. A State-backed Personal Investment Account with a flat tax is expected in early 2027; rates and limits to be set in Budget 2027.",
+      "sources": ["https://www.rte.ie/news/business/2026/0831/1589781-personal-investment-account-scheme-launched/"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.unit-linked",
+      "name": { "en": "Unit-linked investment or savings policy", "local": "Unit-linked fund (life assurance)", "tr": "Birim bağlantılı yatırım poliçesi" },
+      "note": "Investment bonds and regular-premium savings plans from life companies (Irish Life, Zurich Life, New Ireland, Aviva). Exit tax on gains is deducted by the insurer, including the 8-year deemed disposal.",
+      "sources": ["https://www.rte.ie/news/business/2026/0831/1589781-personal-investment-account-scheme-launched/"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.prsa",
+      "name": { "en": "PRSA (Personal Retirement Savings Account)", "local": "PRSA", "tr": "Bireysel emeklilik tasarruf hesabı (PRSA)" },
+      "note": "Portable personal pension contract from life companies and banks; employee and employer contributions allowed. Income tax relief at the marginal rate (20% or 40%) within age-related limits; no USC or PRSI relief.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.revenue.ie/en/jobs-and-pensions/pension/relief/index.aspx",
+        "https://www.citizensinformation.ie/en/money-and-tax/personal-finance/pensions/auto-enrolment/"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.occupational-pension",
+      "name": { "en": "Occupational pension (company scheme)", "local": "Occupational pension scheme", "ga": "Scéim pinsin cheirde", "tr": "İşyeri emeklilik planı" },
+      "note": "Employer defined-contribution or defined-benefit scheme; contributions (and AVCs) come out of payroll with tax relief. Employees paying into a payroll pension are not auto-enrolled into MyFutureFund.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.revenue.ie/en/jobs-and-pensions/pension/relief/index.aspx"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.personal-pension",
+      "name": { "en": "Personal pension (RAC) or PEPP", "local": "Retirement Annuity Contract / PEPP", "tr": "Bireysel emeklilik (RAC / PEPP)" },
+      "note": "Personal pension for the self-employed and people without a company scheme; Revenue also gives relief on Pan-European Personal Pension Products (PEPPs).",
+      "taxAdvantaged": true,
+      "sources": ["https://www.revenue.ie/en/jobs-and-pensions/pension/relief/index.aspx"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.auto-enrolment",
+      "name": { "en": "MyFutureFund (auto-enrolment pension)", "local": "MyFutureFund", "tr": "Otomatik katılımlı emeklilik (MyFutureFund)" },
+      "note": "State auto-enrolment pension since 1 January 2026 (NAERSA): employee 1.5% + employer 1.5% + State 0.5% of gross pay in years 1-3, rising to 6% + 6% + 2% by year 10. No income tax relief - the State top-up replaces it. Balance on the MyFutureFund portal.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.citizensinformation.ie/en/money-and-tax/personal-finance/pensions/auto-enrolment/"]
+    },
+    {
+      "kind": "investment",
+      "id": "ie.arf",
+      "name": { "en": "Approved Retirement Fund (ARF)", "local": "ARF", "tr": "Onaylı emeklilik fonu (ARF)" },
+      "note": "Post-retirement drawdown fund; withdrawals are taxed as income and minimum annual drawdowns apply.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "creditCard",
+      "id": "ie.credit-card",
+      "name": { "en": "Credit card", "local": "Credit card", "ga": "Cárta creidmheasa", "tr": "Kredi kartı" },
+      "note": "€30 Government stamp duty per account per calendar year, charged in arrears. Minimum payment set by the issuer (AIB 3% or €6.35; BOI 2.5%).",
+      "sources": ["https://www.revenue.ie/en/property/stamp-duty/other-stamp-duty/financial-cards/credit-cards-charge-cards.aspx"]
+    },
+    {
+      "kind": "loan",
+      "id": "ie.mortgage",
+      "name": { "en": "Mortgage", "local": "Mortgage", "ga": "Morgáiste", "tr": "Konut kredisi" },
+      "note": "Usually fixed for 1-10 years, then the lender's variable rate; older tracker mortgages follow the ECB rate plus a margin. See loans.details."
+    },
+    {
+      "kind": "loan",
+      "id": "ie.personal-loan",
+      "name": { "en": "Personal loan", "local": "Personal loan", "ga": "Iasacht phearsanta", "tr": "İhtiyaç kredisi" },
+      "note": "Bank or online lender loan with monthly repayments; car, home improvement and student loans are usually personal loans."
+    },
+    {
+      "kind": "loan",
+      "id": "ie.credit-union-loan",
+      "name": { "en": "Credit union loan", "local": "Credit union loan", "tr": "Kredi birliği kredisi" },
+      "note": "Interest may not exceed 1% a month; unsecured terms up to 10 years, secured up to 35 years. Repayment frequency is agreed with the credit union (weekly and fortnightly are common).",
+      "sources": ["https://www.citizensinformation.ie/en/money-and-tax/personal-finance/banking/credit-unions/"]
+    },
+    {
+      "kind": "loan",
+      "id": "ie.pcp",
+      "name": { "en": "Car finance - PCP", "local": "Personal contract plan (PCP)", "tr": "Balon ödemeli taşıt finansmanı (PCP)" },
+      "note": "Deposit, monthly repayments, then an optional final balloon payment to keep the car (or hand it back / trade in). You do not own the car until the final payment.",
+      "sources": ["https://www.ccpc.ie/manage-your-money/borrowing-money/car-loans-and-car-finance"]
+    },
+    {
+      "kind": "loan",
+      "id": "ie.hire-purchase",
+      "name": { "en": "Hire purchase (HP)", "local": "Hire purchase", "tr": "Kiralama yoluyla satın alma (HP)" },
+      "note": "Agreed amount paid usually in monthly repayments; the finance company owns the car until the end of the agreement.",
+      "sources": [
+        "https://www.ccpc.ie/manage-your-money/borrowing-money/car-loans-and-car-finance",
+        "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code/section-48-regulations/schedules"
+      ]
+    },
+    {
+      "kind": "loan",
+      "id": "ie.overdraft",
+      "name": { "en": "Overdraft", "local": "Overdraft", "ga": "Rótharraingt", "tr": "Kredili mevduat (ek hesap)" },
+      "note": "Revolving limit on a current account with no fixed instalments; does not fit the app's loan model."
+    }
+  ],
+  "cards": {
+    "interestBasis": "apr",
+    "typicalRate": "Standard bank cards charge about 14-21% variable interest, shown as APRs of about 20-23% (September 2026): Bank of Ireland Classic 16.12% (22.1% APR), Platinum 13.79% (19.6% APR), Aer Credit 14% (22.7% APR; €6.50 monthly fee); Avant Money One Card and Reward+ 16.8%, Everyday+ 20.8% (APR up to 22.9%). Cheapest: AIB Click 9.11% (13.8% APR; 'lowest APR' per the CCPC comparison of 8 January 2025). Irish APRs include the €30 Government stamp duty, so they sit well above the nominal rate. The Central Bank/ECB only publish a blended rate for revolving loans, overdrafts and card credit to households: 8.51% (new business, July 2026).",
+    "defaultRatePercent": "22",
+    "minimumPayment": {
+      "rule": "No statutory formula; each issuer sets it in its terms. AIB: 3% of the statement balance or €6.35, whichever is greater (terms effective 25 August 2025; direct debit can be set at 3-100%). Bank of Ireland: 2.5% of the balance (its own worked example; direct debits cannot be set below 2.5%). The percentage is of the whole balance, which already includes interest and fees.",
+      "defaultPercent": "3",
+      "plusInterestAndFees": false,
+      "flatEquivalentPercent": "3",
+      "floor": "6.35",
+      "floorCurrency": "EUR",
+      "sources": [
+        "https://www.aib.ie/content/dam/aib/personal/docs/our-products/credit-cards/aib-personal-credit-card-terms-and-conditions.pdf",
+        "https://www.bankofireland.com/help-centre/faq/can-i-amend-the-direct-debit-to-my-credit-card/",
+        "https://www.bankofireland.com/about-bank-of-ireland/press-releases/2021/bank-of-ireland-launches-initiative-to-help-customers-reduce-their-credit-card-debt/"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "No checkout 'taksit'. Bank of Ireland offers a credit card instalment plan (fixed monthly payments for a purchase) and suggests an instalment plan or loan for purchases of €250 or more. BNPL: Klarna (pay in 3 interest-free instalments or in full, online and in shops) and humm (Flexifi Europe Limited; retail finance at Harvey Norman, DID Electrical, DFS, EZ Living, B&Q). The Consumer Protection Code 2025 treats BNPL, hire-purchase and consumer-hire agreements as credit that may not be offered pre-approved. PayPal Pay Later in Ireland not verified.",
+    "notes": "Government stamp duty: €30 per credit card account per calendar year (charge cards: €30 per card), collected in arrears, usually in January; some cards absorb it (Avant Money Everyday+). Debit/ATM cards: €0.12 per ATM withdrawal in the State, capped at €2.50 a year (ATM use only) or €5 (ATM and purchases), charged in January for the previous year. Map both to fees. Consumer Protection Code 2025 (in force 24 March 2026): no unsolicited pre-approved credit (Regulation 161) and no credit-limit increase without the consumer's prior written consent (Regulation 162); no statutory minimum-repayment formula or UK-style persistent-debt rule was found - Bank of Ireland contacts long-term minimum payers voluntarily (2021 initiative). Gambling: under the Gambling Regulation Act (GRAI) licensed operators may not accept credit-card-funded bets, applied as operators become licensed (licensing started 2026). App gap: Irish APRs include stamp duty, so APR/12 overstates monthly interest (BOI Classic: 16.12%/12 = 1.34% a month vs 22.1%/12 = 1.84%); ask for the purchase interest rate or convert with (1+APR)^(1/12)-1.",
+    "sources": [
+      "https://personalbanking.bankofireland.com/borrow/credit-cards/compare-credit-cards/", "https://www.avantmoney.ie/credit-cards",
+      "https://www.aib.ie/our-products/credit-cards/click-visa-card",
+      "https://www.revenue.ie/en/property/stamp-duty/other-stamp-duty/financial-cards/credit-cards-charge-cards.aspx",
+      "https://www.revenue.ie/en/property/stamp-duty/other-stamp-duty/financial-cards/atm-and-debit-cards.aspx",
+      "https://www.aib.ie/Fees-and-Charges/government-fees-and-charges",
+      "https://personalbanking.bankofireland.com/financial-wellbeing/money-worries/credit-card-support/", "https://www.klarna.com/ie/", "https://www.shophumm.com/ie/",
+      "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code",
+      "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code/section-48-regulations/part-3-consumer-banking--credit--arrears-and-certain-other-financial-arrangements",
+      "https://www.grai.ie/gambling-safety/protecting-the-public/players-safety", "https://data-api.ecb.europa.eu/service/data/MIR/M.IE.B.A2Z.A.R.A.2250.EUR.N"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "auto", "overdraft", "bnpl", "cardInstallment", "student", "payday"],
+    "details": [
+      {
+        "type": "mortgage",
+        "name": { "en": "Mortgage", "local": "Mortgage", "ga": "Morgáiste", "tr": "Konut kredisi" },
+        "appFit": "partial",
+        "note": "Most new mortgages are fixed for 1-10 years (94% of new lending by volume in July 2026; average new rate 3.48%) and then move to the lender's variable rate; legacy tracker mortgages follow the ECB rate plus a fixed margin. Lenders typically cap loans at 4 times income and 90% of value for homes (70% buy-to-let). EBS, Haven and switcher cash-back offers are common. App gap: one monthly rate for the whole term cannot show the fixed-to-variable switch or ECB-driven tracker changes; the user must edit the rate at each change.",
+        "sources": [
+          "https://www.centralbank.ie/statistics/data-and-analysis/credit-and-banking-statistics/retail-interest-rates", "https://www.icsmortgages.ie/",
+          "https://www.rte.ie/news/business/2025/0723/1524910-ebs-and-haven-cut-some-mortgage-rates-extend-cash-backs/"
+        ]
+      },
+      {
+        "type": "personal",
+        "name": { "en": "Personal or credit union loan", "local": "Personal loan", "ga": "Iasacht phearsanta", "tr": "İhtiyaç kredisi / kredi birliği kredisi" },
+        "appFit": "fits",
+        "note": "Bank, online and credit union loans with fixed repayments. Credit union interest may not exceed 1% a month; unsecured terms up to 10 years. Monthly loans fit; credit union loans repaid weekly or fortnightly need a weekly schedule the loan model lacks. Average new consumer loan rate 6.72% (July 2026).",
+        "sources": [
+          "https://www.citizensinformation.ie/en/money-and-tax/personal-finance/banking/credit-unions/",
+          "https://www.centralbank.ie/statistics/data-and-analysis/credit-and-banking-statistics/retail-interest-rates"
+        ]
+      },
+      {
+        "type": "auto",
+        "name": { "en": "Car finance (PCP or hire purchase)", "local": "Car finance", "tr": "Taşıt finansmanı (PCP / HP)" },
+        "appFit": "partial",
+        "note": "Hire purchase: fixed monthly repayments, the finance company owns the car until the end - fits. PCP: deposit, lower monthly repayments, then an optional balloon (guaranteed minimum future value) to keep the car, or return/trade in - the balloon does not fit fixed instalments.",
+        "sources": [
+          "https://www.ccpc.ie/manage-your-money/borrowing-money/car-loans-and-car-finance",
+          "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code/section-48-regulations/schedules"
+        ]
+      },
+      {
+        "type": "overdraft",
+        "name": { "en": "Overdraft", "local": "Overdraft", "ga": "Rótharraingt", "tr": "Kredili mevduat (ek hesap)" },
+        "appFit": "missing",
+        "note": "Revolving limit on a current account; interest on the drawn balance, no instalments.",
+        "sources": ["https://www.ccpc.ie/manage-your-money/borrowing-money/types-of-loans"]
+      },
+      {
+        "type": "bnpl",
+        "name": { "en": "Buy now, pay later", "local": "Buy now, pay later", "tr": "Şimdi al sonra öde (BNPL)" },
+        "appFit": "fits",
+        "note": "Klarna pay in 3: three interest-free instalments - fits as a 0% loan. humm retail finance: instalments over longer terms. Treat repayments as transfers when the BNPL balance is tracked as a loan.",
+        "sources": ["https://www.klarna.com/ie/", "https://www.shophumm.com/ie/"]
+      },
+      {
+        "type": "cardInstallment",
+        "name": { "en": "Credit card instalment plan", "local": "Credit card instalment plan", "tr": "Kredi kartı taksit planı" },
+        "appFit": "partial",
+        "note": "Bank of Ireland lets card holders move a purchase into fixed monthly payments inside the card account; the app's card model has no instalment sub-balance, so it has to be added as a separate loan.",
+        "sources": ["https://personalbanking.bankofireland.com/financial-wellbeing/money-worries/credit-card-support/"]
+      },
+      {
+        "type": "student",
+        "name": { "en": "Student loan", "local": "Student loan", "tr": "Öğrenci kredisi" },
+        "appFit": "fits",
+        "note": "Ireland has no State student-loan scheme: the SUSI grant (maintenance and fee grants) is the main support. Banks and credit unions offer ordinary student loans, which fit as personal loans.",
+        "sources": [
+          "https://www.citizensinformation.ie/en/education/third-level-education/fees-and-supports-for-third-level-education/student-grant-scheme/",
+          "https://www.ccpc.ie/manage-your-money/planning-for-the-future/student-finances"
+        ]
+      },
+      {
+        "type": "payday",
+        "name": { "en": "Licensed moneylender (high-cost credit)", "local": "High-cost credit loan", "tr": "Yüksek maliyetli kredi (lisanslı borç veren)" },
+        "appFit": "partial",
+        "note": "No payday loans as such: licensed high-cost credit providers (moneylenders) lend about €100-€1,500, usually repaid weekly in cash. Simple interest is capped at 48% a year, but APRs are far higher (CCPC example: €1,000 over 25 weeks at 1% a week = 152.3% APR, €250 cost). APR of 23%+ means high-cost credit; only lenders on the Central Bank register may lend. App gap: weekly schedule.",
+        "sources": ["https://www.ccpc.ie/manage-your-money/borrowing-money/types-of-loans/high-cost-credit-loans"]
+      }
+    ],
+    "notes": "The app's loan (fixed monthly instalment, one monthly rate) fits personal loans, monthly credit union loans, hire purchase and Klarna pay in 3. Gaps: mortgages that change rate (fixed to variable, trackers), PCP balloons, weekly moneylender and credit union schedules, overdrafts and card instalment plans. Consumer Protection Code 2025 (from 24 March 2026) bans unsolicited pre-approved credit including BNPL and hire purchase. Mortgage arrears are handled under the Code's MARP rules; MABS runs the free Abhaile mortgage-arrears scheme.",
+    "sources": [
+      "https://www.ccpc.ie/manage-your-money/borrowing-money/types-of-loans",
+      "https://www.centralbank.ie/statistics/data-and-analysis/credit-and-banking-statistics/retail-interest-rates",
+      "https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code/section-48-regulations/part-3-consumer-banking--credit--arrears-and-certain-other-financial-arrangements"
+    ]
+  },
+  "merchants": [
+    {
+      "pattern": "TESCO",
+      "aliases": ["TESCO STORES", "TESCO IRELAND"],
+      "name": "Tesco",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Supermarket that also sells clothing and homeware; Tesco Mobile is a separate merchant."
+    },
+    {
+      "pattern": "DUNNES STORES",
+      "aliases": ["DUNNES"],
+      "name": "Dunnes Stores",
+      "category": "market",
+      "altCategories": ["shopping", "home"],
+      "note": "Groceries plus clothing and homeware. Iceland returned to Ireland in October 2024 through a partnership with Dunnes (Iceland's own Irish stores closed in 2023), so there is no separate ICELAND pattern."
+    },
+    { "pattern": "SUPERVALU", "aliases": ["SUPER VALU"], "name": "SuperValu", "category": "market" },
+    { "pattern": "LIDL", "name": "Lidl", "category": "market", "altCategories": ["shopping"] },
+    { "pattern": "ALDI", "name": "Aldi", "category": "market", "altCategories": ["shopping"] },
+    { "pattern": "CENTRA", "name": "Centra", "category": "market", "altCategories": ["food"], "note": "Convenience stores with deli counters." },
+    { "pattern": "SPAR", "aliases": ["EUROSPAR"], "name": "Spar / Eurospar", "category": "market", "altCategories": ["food"] },
+    { "pattern": "LONDIS", "name": "Londis", "category": "market" },
+    { "pattern": "MACE", "name": "Mace", "category": "market" },
+    { "pattern": "COSTCUTTER", "name": "Costcutter", "category": "market" },
+    {
+      "pattern": "MARKS SPENCER",
+      "aliases": ["MARKS AND SPENCER", "M S SIMPLY FOOD", "M S FOOD"],
+      "name": "Marks & Spencer",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Food hall and clothing."
+    },
+    { "pattern": "TESCO MOBILE", "name": "Tesco Mobile", "category": "bills", "note": "Mobile bills; listed so the TESCO grocery pattern does not claim them." },
+    {
+      "pattern": "CIRCLE K",
+      "aliases": ["CIRCLEK"],
+      "name": "Circle K",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food"],
+      "note": "Forecourts also sell food and coffee."
+    },
+    { "pattern": "APPLEGREEN", "name": "Applegreen", "category": "other", "proposedCategory": "fuel", "altCategories": ["food"] },
+    { "pattern": "MAXOL", "name": "Maxol", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "TEXACO", "name": "Texaco", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "EMO OIL",
+      "aliases": ["EMO"],
+      "name": "Emo",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Emo forecourts are mostly independent dealers; the card line may show the station's own name."
+    },
+    {
+      "pattern": "TOP OIL",
+      "aliases": ["TOPOIL"],
+      "name": "Top Oil",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Forecourts and home heating oil deliveries."
+    },
+    {
+      "pattern": "LEAP CARD",
+      "aliases": ["TFI LEAP", "LEAPCARD"],
+      "name": "TFI Leap Card",
+      "category": "transport",
+      "note": "Public transport top-ups (Dublin Bus, Luas, DART, Irish Rail, Bus Éireann)."
+    },
+    { "pattern": "DUBLIN BUS", "aliases": ["DUBLINBUS"], "name": "Dublin Bus", "category": "transport", "regions": ["IE-D"] },
+    { "pattern": "IARNROD EIREANN", "aliases": ["IRISH RAIL", "IRISHRAIL"], "name": "Iarnród Éireann / Irish Rail", "category": "transport" },
+    { "pattern": "LUAS", "name": "Luas", "category": "transport", "regions": ["IE-D"] },
+    { "pattern": "BUS EIREANN", "aliases": ["BUSEIREANN"], "name": "Bus Éireann", "category": "transport" },
+    { "pattern": "FREENOW", "aliases": ["FREE NOW", "MYTAXI"], "name": "FREENOW", "category": "transport", "note": "Taxi app." },
+    { "pattern": "UBER", "aliases": ["UBER TRIP"], "name": "Uber", "category": "transport", "note": "Taxi bookings; Uber Eats is a separate merchant." },
+    { "pattern": "BOLT EU", "aliases": ["BOLT"], "name": "Bolt", "category": "transport" },
+    { "pattern": "EFLOW", "aliases": ["M50 TOLL"], "name": "eFlow (M50 toll)", "category": "transport", "regions": ["IE-D"] },
+    {
+      "pattern": "PAYZONE PARKING",
+      "aliases": ["PARKINGTAG", "PARKING TAG", "PAYBYPHONE", "APCOA"],
+      "name": "Parking apps (Payzone Parking, PayByPhone, APCOA)",
+      "category": "transport",
+      "note": "parkingtag.ie now redirects to Payzone Parking. Plain PAYZONE lines are in-shop bill payments and top-ups and are not matched here."
+    },
+    {
+      "pattern": "NATIONAL CAR TESTING",
+      "aliases": ["NCTS", "NCT"],
+      "name": "NCT (National Car Test)",
+      "category": "transport",
+      "note": "Roadworthiness test, every one or two years depending on the car's age."
+    },
+    { "pattern": "MCDONALDS", "aliases": ["MC DONALDS"], "name": "McDonald's", "category": "food" },
+    { "pattern": "SUPERMACS", "name": "Supermac's", "category": "food" },
+    { "pattern": "INSOMNIA", "aliases": ["INSOMNIA COFFEE"], "name": "Insomnia Coffee", "category": "food" },
+    { "pattern": "COSTA COFFEE", "aliases": ["COSTA"], "name": "Costa Coffee", "category": "food" },
+    { "pattern": "STARBUCKS", "name": "Starbucks", "category": "food" },
+    { "pattern": "BUTLERS CHOCOLATE", "aliases": ["BUTLERS CHOCOLATES", "BUTLERS CAFE"], "name": "Butlers Chocolate Café", "category": "food" },
+    { "pattern": "APACHE PIZZA", "aliases": ["APACHE"], "name": "Apache Pizza", "category": "food" },
+    { "pattern": "DOMINOS", "aliases": ["DOMINOS PIZZA"], "name": "Domino's", "category": "food" },
+    { "pattern": "FOUR STAR PIZZA", "aliases": ["4 STAR PIZZA"], "name": "Four Star Pizza", "category": "food" },
+    { "pattern": "EDDIE ROCKETS", "name": "Eddie Rocket's", "category": "food" },
+    { "pattern": "JUST EAT", "aliases": ["JUSTEAT"], "name": "Just Eat", "category": "food" },
+    { "pattern": "DELIVEROO", "name": "Deliveroo", "category": "food" },
+    { "pattern": "UBER EATS", "aliases": ["UBEREATS"], "name": "Uber Eats", "category": "food" },
+    {
+      "pattern": "BOOTS",
+      "aliases": ["BOOTS RETAIL", "BOOTS IRELAND"],
+      "name": "Boots",
+      "category": "health",
+      "altCategories": ["personalCare", "shopping"],
+      "note": "Pharmacy plus beauty and toiletries."
+    },
+    { "pattern": "MCCABES PHARMACY", "aliases": ["MCCABES"], "name": "McCabes Pharmacy", "category": "health" },
+    { "pattern": "HICKEYS PHARMACY", "aliases": ["HICKEYS"], "name": "Hickey's Pharmacy", "category": "health" },
+    { "pattern": "LIFE PHARMACY", "name": "Life Pharmacy", "category": "health" },
+    { "pattern": "UNICARE", "aliases": ["UNICARE PHARMACY"], "name": "Unicare Pharmacy", "category": "health" },
+    { "pattern": "SPECSAVERS", "name": "Specsavers", "category": "health" },
+    {
+      "pattern": "PHARMACY",
+      "aliases": ["CHEMIST", "MEDICAL CENTRE", "MEDICAL PRACTICE"],
+      "name": "Pharmacy or GP (generic)",
+      "category": "health",
+      "note": "Fallback for independent pharmacies and GP practices; the chain patterns above are longer and win."
+    },
+    { "pattern": "PENNEYS", "aliases": ["PRIMARK"], "name": "Penneys (Primark)", "category": "shopping" },
+    { "pattern": "BROWN THOMAS", "name": "Brown Thomas", "category": "shopping" },
+    { "pattern": "ARNOTTS", "name": "Arnotts", "category": "shopping" },
+    { "pattern": "HARVEY NORMAN", "name": "Harvey Norman", "category": "shopping", "altCategories": ["home"] },
+    { "pattern": "CURRYS", "aliases": ["CURRYS PC WORLD"], "name": "Currys", "category": "shopping" },
+    { "pattern": "SMYTHS", "aliases": ["SMYTHS TOYS"], "name": "Smyths Toys", "category": "other", "proposedCategory": "kids", "altCategories": ["shopping"] },
+    { "pattern": "WOODIES", "aliases": ["WOODIES DIY"], "name": "Woodie's", "category": "home", "altCategories": ["shopping"], "note": "DIY, garden and home." },
+    { "pattern": "TK MAXX", "aliases": ["TKMAXX"], "name": "TK Maxx", "category": "shopping" },
+    { "pattern": "EUROGIANT", "aliases": ["EURO GIANT"], "name": "EuroGiant", "category": "shopping", "altCategories": ["home"] },
+    { "pattern": "DEALZ", "name": "Dealz", "category": "shopping", "altCategories": ["market"], "note": "Discount variety chain (Poundland's Irish brand)." },
+    { "pattern": "MR PRICE", "aliases": ["MRPRICE"], "name": "Mr Price", "category": "shopping", "altCategories": ["home"] },
+    {
+      "pattern": "SPORTS DIRECT",
+      "aliases": ["SPORTSDIRECT", "HEATONS"],
+      "name": "Sports Direct (formerly Heatons)",
+      "category": "shopping",
+      "note": "Heatons stores were converted to Sports Direct (Frasers Group)."
+    },
+    {
+      "pattern": "AMAZON",
+      "aliases": ["AMZN MKTP", "AMZN", "AMAZON CO UK", "AMAZON IE"],
+      "name": "Amazon",
+      "category": "shopping",
+      "altCategories": ["entertainment", "market", "home"],
+      "note": "Irish shoppers buy from amazon.co.uk, amazon.de and amazon.ie; the line does not say what was bought. Prime Video is separate."
+    },
+    { "pattern": "SHEIN", "name": "Shein", "category": "shopping" },
+    { "pattern": "TEMU", "name": "Temu", "category": "shopping" },
+    { "pattern": "NETFLIX", "name": "Netflix", "category": "entertainment" },
+    { "pattern": "DISNEY PLUS", "aliases": ["DISNEYPLUS"], "name": "Disney+", "category": "entertainment" },
+    { "pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment" },
+    { "pattern": "NOW TV", "aliases": ["NOWTV"], "name": "NOW", "category": "entertainment", "note": "Sky's streaming service." },
+    { "pattern": "PRIME VIDEO", "aliases": ["AMAZON PRIME", "PRIMEVIDEO"], "name": "Amazon Prime / Prime Video", "category": "entertainment" },
+    {
+      "pattern": "APPLE COM BILL",
+      "aliases": ["APPLE COM", "ITUNES"],
+      "name": "Apple (App Store, iCloud, Apple One)",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "One line covers app purchases, subscriptions and iCloud storage."
+    },
+    { "pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"] },
+    { "pattern": "OMNIPLEX", "name": "Omniplex Cinemas", "category": "entertainment" },
+    { "pattern": "ODEON", "name": "ODEON Cinemas", "category": "entertainment" },
+    { "pattern": "IMC CINEMAS", "aliases": ["IMC CINEMA"], "name": "IMC Cinemas", "category": "entertainment" },
+    { "pattern": "TICKETMASTER", "name": "Ticketmaster", "category": "entertainment" },
+    { "pattern": "MAXI ZOO", "aliases": ["MAXIZOO"], "name": "Maxi Zoo", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "PETSTOP", "aliases": ["PET STOP"], "name": "Petstop", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "VETERINARY", "aliases": ["VET CLINIC", "VETS"], "name": "Vet (generic)", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "AER LINGUS", "aliases": ["AERLINGUS"], "name": "Aer Lingus", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "IRISH FERRIES", "name": "Irish Ferries", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "STENA LINE", "aliases": ["STENALINE"], "name": "Stena Line", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "BOOKING COM", "aliases": ["BOOKINGCOM"], "name": "Booking.com", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "VHI HEALTHCARE", "aliases": ["VHI", "VHI INSURANCE"], "name": "VHI", "category": "other", "proposedCategory": "insurance", "altCategories": ["health"] },
+    { "pattern": "LAYA HEALTHCARE", "aliases": ["LAYA"], "name": "Laya Healthcare", "category": "other", "proposedCategory": "insurance", "altCategories": ["health"] },
+    { "pattern": "IRISH LIFE HEALTH", "name": "Irish Life Health", "category": "other", "proposedCategory": "insurance", "altCategories": ["health"] },
+    { "pattern": "LEVEL HEALTH", "name": "Level Health", "category": "other", "proposedCategory": "insurance", "altCategories": ["health"] },
+    { "pattern": "AXA INSURANCE", "aliases": ["AXA"], "name": "AXA Insurance", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "ALLIANZ", "name": "Allianz", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "AVIVA", "aliases": ["AVIVA INSURANCE"], "name": "Aviva Insurance", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "FBD INSURANCE", "aliases": ["FBD"], "name": "FBD Insurance", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "ZURICH INSURANCE", "aliases": ["ZURICH"], "name": "Zurich Insurance", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "123 IE", "aliases": ["123IE"], "name": "123.ie", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "IRISH LIFE",
+      "aliases": ["ZURICH LIFE", "NEW IRELAND", "AVIVA LIFE", "STANDARD LIFE"],
+      "name": "Life assurance or pension company",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "altCategories": ["savings"],
+      "note": "Direct debits to life companies are either life or mortgage-protection cover (insurance) or pension/investment contributions (savings); the app should ask."
+    },
+    {
+      "pattern": "REVENUE COMMISSIONERS",
+      "aliases": ["REVENUE COMM", "COLLECTOR GENERAL"],
+      "name": "Revenue (tax payments)",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Income tax, preliminary tax, CGT and other payments to Revenue; refunds are income (see Revenue tax refund) - check the sign."
+    },
+    { "pattern": "LOCAL PROPERTY TAX", "aliases": ["LPT", "REVENUE LPT"], "name": "Local Property Tax", "category": "other", "proposedCategory": "taxes" },
+    { "pattern": "MOTOR TAX", "aliases": ["MOTORTAX"], "name": "Motor tax", "category": "other", "proposedCategory": "taxes" },
+    { "pattern": "TV LICENCE", "aliases": ["TVLICENCE", "TV LICENSE"], "name": "TV licence (An Post)", "category": "bills", "note": "€160 a year, collected by An Post." },
+    {
+      "pattern": "GOVT STAMP DUTY",
+      "aliases": ["GOVERNMENT STAMP DUTY", "STAMP DUTY", "GOVT DUTY"],
+      "name": "Government stamp duty (cards)",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "€30 a year per credit card account; €0.12 per ATM withdrawal, capped at €2.50 or €5 per card a year."
+    },
+    {
+      "pattern": "ACCOUNT FEES",
+      "aliases": [
+        "ACCOUNT CHARGES", "MAINTENANCE FEE", "QUARTERLY FEES", "FEES CHARGES", "DEBIT INTEREST", "OVERDRAFT INTEREST", "INTEREST CHARGED", "LATE PAYMENT FEE",
+        "OVERLIMIT FEE"
+      ],
+      "name": "Bank fees and interest",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Typical fee and interest wording; banks differ."
+    },
+    { "pattern": "GOFUNDME", "name": "GoFundMe", "category": "other", "proposedCategory": "giftsDonations" },
+    { "pattern": "IRISH CANCER SOCIETY", "name": "Irish Cancer Society", "category": "other", "proposedCategory": "giftsDonations" },
+    { "pattern": "TROCAIRE", "name": "Trócaire", "category": "other", "proposedCategory": "giftsDonations" },
+    {
+      "pattern": "SALARY",
+      "aliases": ["WAGES", "PAYROLL"],
+      "name": "Salary / wages",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Salary credits usually show the employer's name plus SALARY, WAGES or PAY; confirm with the user."
+    },
+    {
+      "pattern": "DEPT SOCIAL PROTECTION",
+      "aliases": ["DEPARTMENT OF SOCIAL PROTECTION", "DEASP", "DSP", "CHILD BENEFIT", "SOCIAL WELFARE"],
+      "name": "Department of Social Protection (incl. Child Benefit)",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Welfare payments. Child Benefit is €140 a month per child (2026), paid on the first Tuesday of each month. Descriptor forms not verified from real statements."
+    },
+    { "pattern": "REVENUE REFUND", "aliases": ["TAX REFUND", "PAYE REFUND"], "name": "Revenue tax refund", "category": "income", "transactionKind": "income" },
+    {
+      "pattern": "REVOLUT",
+      "aliases": ["REVOLUT BANK"],
+      "name": "Revolut (top-up or transfer)",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Top-ups and transfers to or from Revolut; card spending on a Revolut account shows the merchant instead."
+    },
+    {
+      "pattern": "ZIPPAY",
+      "name": "Zippay",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Person-to-person payment by mobile number (AIB, Bank of Ireland, PTSB)."
+    },
+    {
+      "pattern": "CREDIT UNION",
+      "name": "Credit union (savings or loan repayment)",
+      "category": "other",
+      "proposedCategory": "savings",
+      "transactionKind": "transfer",
+      "note": "Lodgements to credit union shares or loan repayments; a transfer when the credit union account is tracked."
+    },
+    {
+      "pattern": "ATM",
+      "aliases": ["ATM WITHDRAWAL", "CASH WITHDRAWAL"],
+      "name": "ATM cash withdrawal",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"],
+      "note": "Moves money to cash; each withdrawal in the State also incurs €0.12 stamp duty (capped per year)."
+    },
+    { "pattern": "PADDY POWER", "aliases": ["PADDYPOWER"], "name": "Paddy Power", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "BOYLESPORTS", "aliases": ["BOYLE SPORTS"], "name": "BoyleSports", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "BET365", "name": "bet365", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "LADBROKES", "name": "Ladbrokes", "category": "entertainment", "tags": ["gambling"] },
+    {
+      "pattern": "NATIONAL LOTTERY",
+      "aliases": ["LOTTERY IE", "PREMIER LOTTERIES"],
+      "name": "National Lottery",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Operated by Premier Lotteries Ireland."
+    },
+    {
+      "pattern": "KLARNA",
+      "name": "Klarna",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Instalment repayment or Klarna Card purchase; a transfer when Klarna is tracked as a loan."
+    },
+    {
+      "pattern": "HUMM",
+      "aliases": ["FLEXIFI"],
+      "name": "humm",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Retail instalment repayments (Flexifi Europe Limited); a transfer when tracked as a loan."
+    },
+    {
+      "pattern": "SUMUP",
+      "name": "SumUp (card reader)",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "Small-business card reader prefix: strip it and match the rest."
+    },
+    {
+      "pattern": "PAYPAL",
+      "name": "PayPal",
+      "category": "shopping",
+      "tags": ["processor"],
+      "note": "PAYPAL *<merchant>: strip the prefix and match the rest; PayPal balance top-ups or withdrawals are transfers."
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electric Ireland",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ELECTRIC IRELAND",
+      "frequency": "monthly",
+      "note": "Electricity and gas. Irish energy accounts are often billed every two months; monthly direct debit plans are common (bimonthly; the app supports only weekly, monthly and yearly today)."
+    },
+    { "name": "Bord Gáis Energy", "kind": "utility", "category": "bills", "pattern": "BORD GAIS ENERGY", "frequency": "monthly" },
+    { "name": "SSE Airtricity", "kind": "utility", "category": "bills", "pattern": "SSE AIRTRICITY", "frequency": "monthly" },
+    { "name": "Energia", "kind": "utility", "category": "bills", "pattern": "ENERGIA", "frequency": "monthly" },
+    { "name": "Flogas", "kind": "utility", "category": "bills", "pattern": "FLOGAS", "frequency": "monthly", "note": "Electricity, natural gas and LPG." },
+    {
+      "name": "Pinergy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "PINERGY",
+      "frequency": "irregular",
+      "note": "Many customers are on pay-as-you-go top-ups (also sold in shops via Payzone)."
+    },
+    {
+      "name": "Yuno Energy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "YUNO ENERGY",
+      "frequency": "irregular",
+      "note": "Mainly prepay electricity and gas top-ups."
+    },
+    { "name": "Community Power", "kind": "utility", "category": "bills", "pattern": "COMMUNITY POWER", "frequency": "monthly" },
+    {
+      "name": "Home heating oil",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "irregular",
+      "note": "Kerosene delivered to many rural homes (Top Oil, Emo, local suppliers); a few fills a year, some suppliers offer monthly budget plans."
+    },
+    {
+      "name": "Group water scheme",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "yearly",
+      "note": "Rural group water schemes charge members directly (charges above a domestic allowance, set by each scheme)."
+    },
+    {
+      "name": "TV licence",
+      "kind": "other",
+      "category": "bills",
+      "pattern": "TV LICENCE",
+      "frequency": "yearly",
+      "note": "€160 a year, collected by An Post; direct debit can be annual (€160), twice-yearly (€80), quarterly (€40) or monthly (€13.33)."
+    },
+    {
+      "name": "Panda (bin collection)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "PANDA",
+      "frequency": "irregular",
+      "note": "Private household waste collection: service charge plus pay-by-lift or pay-by-weight, often a prepaid balance or direct debit."
+    },
+    {
+      "name": "Greyhound (bin collection)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "GREYHOUND",
+      "frequency": "irregular",
+      "regions": ["IE-D"],
+      "note": "Dublin household bin collection."
+    },
+    { "name": "City Bin Co. (bin collection)", "kind": "utility", "category": "bills", "pattern": "CITY BIN", "frequency": "irregular" },
+    {
+      "name": "Barna Recycling (bin collection)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "BARNA RECYCLING",
+      "frequency": "irregular",
+      "note": "West of Ireland (Galway-based)."
+    },
+    {
+      "name": "Thorntons Recycling (bin collection)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "THORNTONS RECYCLING",
+      "frequency": "irregular",
+      "regions": ["IE-D"]
+    },
+    { "name": "Country Clean (bin collection)", "kind": "utility", "category": "bills", "pattern": "COUNTRY CLEAN", "frequency": "irregular" },
+    { "name": "Eir", "kind": "telecom", "category": "bills", "pattern": "EIR", "frequency": "monthly", "note": "Broadband, landline, mobile and TV." },
+    { "name": "Virgin Media", "kind": "telecom", "category": "bills", "pattern": "VIRGIN MEDIA", "frequency": "monthly" },
+    { "name": "Vodafone", "kind": "telecom", "category": "bills", "pattern": "VODAFONE", "frequency": "monthly" },
+    { "name": "Three", "kind": "telecom", "category": "bills", "pattern": "THREE IRELAND", "frequency": "monthly" },
+    { "name": "Sky Ireland", "kind": "telecom", "category": "bills", "pattern": "SKY IRELAND", "frequency": "monthly", "note": "TV, broadband and mobile." },
+    { "name": "Pure Telecom", "kind": "telecom", "category": "bills", "pattern": "PURE TELECOM", "frequency": "monthly" },
+    { "name": "Digiweb", "kind": "telecom", "category": "bills", "pattern": "DIGIWEB", "frequency": "monthly" },
+    { "name": "Tesco Mobile", "kind": "telecom", "category": "bills", "pattern": "TESCO MOBILE", "frequency": "monthly" },
+    { "name": "GoMo", "kind": "telecom", "category": "bills", "pattern": "GOMO", "frequency": "monthly" },
+    { "name": "Netflix", "kind": "subscription", "category": "entertainment", "pattern": "NETFLIX", "frequency": "monthly" },
+    { "name": "Disney+", "kind": "subscription", "category": "entertainment", "pattern": "DISNEY PLUS", "frequency": "monthly" },
+    { "name": "Spotify", "kind": "subscription", "category": "entertainment", "pattern": "SPOTIFY", "frequency": "monthly" },
+    { "name": "Amazon Prime", "kind": "subscription", "category": "entertainment", "pattern": "AMAZON PRIME", "frequency": "monthly", "note": "Also sold yearly." },
+    { "name": "NOW", "kind": "subscription", "category": "entertainment", "pattern": "NOW TV", "frequency": "monthly" },
+    {
+      "name": "Apple iCloud+ / Apple One",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "Same line as App Store purchases (entertainment); storage plans count as bills."
+    },
+    { "name": "YouTube Premium", "kind": "subscription", "category": "entertainment", "pattern": "YOUTUBE", "frequency": "monthly" },
+    { "name": "Google One", "kind": "subscription", "category": "bills", "pattern": "GOOGLE ONE", "frequency": "monthly" },
+    { "name": "Microsoft 365", "kind": "subscription", "category": "bills", "pattern": "MICROSOFT", "frequency": "yearly", "note": "Monthly plans also exist." },
+    { "name": "Flyefit", "kind": "subscription", "category": "health", "pattern": "FLYEFIT", "frequency": "monthly" },
+    {
+      "name": "BD Gyms (Ben Dunne Gyms)",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "BD GYMS",
+      "frequency": "monthly",
+      "note": "Memberships from €36 a month (bdgyms.com, September 2026)."
+    },
+    { "name": "Gym Plus", "kind": "subscription", "category": "health", "pattern": "GYM PLUS", "frequency": "monthly" },
+    {
+      "name": "VHI health insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "VHI",
+      "frequency": "monthly",
+      "note": "Private health insurance, paid monthly by direct debit or yearly."
+    },
+    { "name": "Laya Healthcare", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "LAYA", "frequency": "monthly" },
+    { "name": "Irish Life Health", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "IRISH LIFE HEALTH", "frequency": "monthly" },
+    { "name": "Level Health", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "LEVEL HEALTH", "frequency": "monthly" },
+    {
+      "name": "Car insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly",
+      "note": "Paid yearly, or monthly through the insurer's instalment (premium finance) option at extra cost. Insurers: AXA, Allianz, Aviva, FBD, Zurich, 123.ie and others."
+    },
+    { "name": "Home insurance", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "frequency": "yearly" },
+    {
+      "name": "Life assurance / mortgage protection",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Mortgage protection is normally required with a mortgage; paid to Irish Life, Zurich Life, New Ireland, Aviva and others."
+    },
+    { "name": "Rent", "kind": "rent", "category": "home", "frequency": "monthly", "note": "Usually by standing order to the landlord or agent." },
+    { "name": "Mortgage repayment", "kind": "other", "category": "home", "frequency": "monthly", "note": "A transfer when the mortgage is tracked as a loan account." },
+    { "name": "Management company fee", "kind": "other", "category": "home", "frequency": "yearly", "note": "Service charge for apartments and managed estates." },
+    {
+      "name": "Local Property Tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "LOCAL PROPERTY TAX",
+      "frequency": "monthly",
+      "note": "2026 options: monthly direct debit on the 15th from 15 January, Annual Debit Instruction on 20 March, card payment in full by 9 January, deduction at source from salary, pension or welfare, or cash via An Post or Payzone."
+    },
+    {
+      "name": "Motor tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "MOTOR TAX",
+      "frequency": "yearly",
+      "note": "Discs for 3, 6 or 12 months (quarterly and half-yearly are gaps in the app)."
+    },
+    {
+      "name": "Revenue preliminary tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "REVENUE COMMISSIONERS",
+      "frequency": "yearly",
+      "note": "Self-assessed income tax, paid once a year or by monthly direct debit."
+    },
+    {
+      "name": "Childcare / crèche",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly",
+      "note": "National Childcare Scheme subsidies are paid to the provider and reduce the bill."
+    },
+    {
+      "name": "Pension contribution (PRSA or personal pension)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly",
+      "note": "Direct debits to a pension provider; payroll and MyFutureFund deductions do not reach the bank account."
+    },
+    {
+      "name": "Credit union savings",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "pattern": "CREDIT UNION",
+      "frequency": "monthly",
+      "note": "Weekly or fortnightly lodgements are also common."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Samaritans Ireland",
+        "contact": "116 123",
+        "channels": ["phone", "email"],
+        "hours": "24 hours a day",
+        "free": true,
+        "url": "https://www.samaritans.org/samaritans-ireland/",
+        "verified": "2026-09-26",
+        "source": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+        "note": "HSE lists 'Freephone: 116 123 Any time' and 'Email: jo@samaritans.ie'. Samaritans' own (UK and Ireland) contact page says 116 123 is free from landlines and mobiles."
+      },
+      {
+        "name": "Pieta",
+        "contact": "1800 247 247",
+        "channels": ["phone", "text", "email"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.pieta.ie/",
+        "verified": "2026-09-26",
+        "source": "https://www.pieta.ie/",
+        "note": "Suicide and self-harm crisis support. Text HELP to 51444 (HSE: standard message rates apply); email info@pieta.ie."
+      },
+      {
+        "name": "Text About It (50808)",
+        "contact": "Text TALK to 50808",
+        "channels": ["text", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.textaboutit.ie/",
+        "verified": "2026-09-26",
+        "source": "https://www.textaboutit.ie/",
+        "note": "Free, anonymous text service by spunout, funded by the HSE; also on WhatsApp. HSE pages still say 'Freetext: HELLO to 50808'. 48, An Post and Clear Mobile customers can text 086 1800 280 (standard SMS rates may apply)."
+      },
+      {
+        "name": "Childline (ISPCC)",
+        "contact": "1800 66 66 66",
+        "channels": ["phone", "chat"],
+        "hours": "24 hours a day, every day",
+        "free": true,
+        "url": "https://www.childline.ie/",
+        "verified": "2026-09-26",
+        "source": "https://www.childline.ie/",
+        "note": "For children and young people; listed on the HSE urgent-help page."
+      },
+      {
+        "name": "Emergency services",
+        "contact": "112 or 999",
+        "channels": ["phone"],
+        "hours": "Any time",
+        "url": "https://www2.hse.ie/mental-health/services-support/get-urgent-help/",
+        "verified": "2026-09-26",
+        "source": "https://www2.hse.ie/mental-health/services-support/get-urgent-help/",
+        "note": "HSE: phone 112 or 999 or go to the nearest emergency department if someone is about to harm themselves or someone else."
+      }
+    ],
+    "debt": [
+      {
+        "name": "MABS (Money Advice and Budgeting Service)",
+        "contact": "0818 07 2000",
+        "channels": ["phone", "email"],
+        "hours": "Monday to Friday from 9am to 8pm",
+        "url": "https://www.mabs.ie/en/",
+        "verified": "2026-09-26",
+        "source": "https://www.mabs.ie/en/contact-us/",
+        "note": "Free, independent and confidential money, budgeting and debt advice (GRAI listing); email helpline@mabs.ie or request a call-back; 58 local offices. WhatsApp chat temporarily closed. Runs the Abhaile mortgage-arrears scheme."
+      },
+      {
+        "name": "Insolvency Service of Ireland",
+        "contact": "01 764 4200",
+        "channels": ["phone", "email"],
+        "url": "https://www.gov.ie/en/insolvency-service-of-ireland/",
+        "verified": "2026-09-26",
+        "source": "https://www.gov.ie/en/insolvency-service-of-ireland/",
+        "note": "Head office telephone as published on gov.ie (email info@isi.gov.ie). Statutory debt solutions are applied for through MABS or a Personal Insolvency Practitioner; start with MABS."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "Gambling Care national helpline",
+        "contact": "1800 936 725",
+        "channels": ["phone"],
+        "hours": "24 hours per day, 365 days of the year",
+        "url": "https://gamblingcare.ie/",
+        "verified": "2026-09-26",
+        "source": "https://gamblingcare.ie/",
+        "note": "Run by the Gambling Awareness Trust (funded by the betting and gaming industry); listed by the Gambling Regulatory Authority of Ireland and Citizens Information as the national helpline for problem gambling."
+      },
+      {
+        "name": "Extern Problem Gambling",
+        "contact": "089 241 5401",
+        "channels": ["phone", "text"],
+        "hours": "Mon-Fri, 9-5 (call-back service)",
+        "url": "https://www.problemgambling.ie/",
+        "verified": "2026-09-26",
+        "source": "https://www.grai.ie/gambling-safety/get-support/get-help",
+        "note": "Free counselling; call or text (Extern's own page shows '0892415401 (ROI)'). Its page also lists bank gambling blocks: AIB 0818 227 056, Bank of Ireland 0818 200 423; Revolut and PTSB block gambling in their apps."
+      },
+      {
+        "name": "Gamblers Anonymous Ireland",
+        "contact": "01 872 1133",
+        "channels": ["phone", "email"],
+        "hours": "10am-10pm. Mon-Sun",
+        "url": "https://www.gamblersanonymous.ie/",
+        "verified": "2026-09-26",
+        "source": "https://www.gamblersanonymous.ie/",
+        "note": "Helpline also shown as +353 1 8721133; email info@gamblersanonymous.ie. Regional numbers are on the GRAI get-help page; Citizens Information also lists 087 262 2804 (10am-10pm)."
+      },
+      {
+        "name": "HSE Drugs and Alcohol Helpline",
+        "contact": "1800 459 459",
+        "channels": ["phone", "email"],
+        "hours": "Monday to Friday, 9.30am to 5.30pm",
+        "free": true,
+        "url": "https://www2.hse.ie/services/habit-addiction/drugs-and-alcohol-helpline/",
+        "verified": "2026-09-26",
+        "source": "https://www2.hse.ie/services/habit-addiction/drugs-and-alcohol-helpline/",
+        "note": "The HSE page covers drugs and alcohol only (helpline@hse.ie); GRAI lists it among gambling supports. Offer Gambling Care first for gambling."
+      }
+    ]
+  },
+  "notes": "Ranks blend customer numbers and everyday reach, not an official ranking: AIB and Bank of Ireland are the main banks; Revolut (3.3m Irish customers, end-2025) is one of the most widely held accounts; PTSB is the third domestic bank; credit unions and An Post follow; Irish Life and MyFutureFund rank high because pensions are widely held (auto-enrolment since 2026); brokers and non-bank lenders come later; Zippay is last because it is a payment network, not an account. Pending changes to re-check: PTSB sale to BAWAG (expected Q4 2026 or Q1 2027; BAWAG also owns MoCo); Pepper Advantage's purchase of Dilosk (ICS Mortgages); Revolut's Irish mortgage (not launched); the Personal Investment Account (announced 31 August 2026, expected early 2027, tax rate and limits in Budget 2027 in October 2026); GRAI's National Gambling Exclusion Register (described as future by GRAI and Citizens Information); Budget 2027 may change card stamp duty, DIRT or exit tax. Exits kept as aliases: Ulster Bank and KBC Bank Ireland left in 2023 (ULSTER BANK under PTSB, KBC under Bank of Ireland); Finance Ireland stopped new mortgages in 2025. Merchant changes: Argos closed its Irish stores in 2023; Iceland's franchise stores closed in 2023 and Iceland food is sold in Dunnes Stores since October 2024; Heatons became Sports Direct; parkingtag.ie redirects to Payzone Parking; Ben Dunne Gyms trades as BD Gyms. Water: no household charges; TV licence €160 via An Post; bin collection is private (pay by lift or weight) - all bills. weekStart from CLDR supplementalData weekData (IE is in the firstDay 'mon' list, minDays 4). Descriptor forms for salary, Department of Social Protection, Revenue and bank fees are typical wordings, not checked against real statements. Cross-country category policy applied: gambling to entertainment + tag, BNPL to shopping + tag, TV licence and bins to bills, app-store lines to entertainment (alt bills), gyms to health, ATM to other + transfer. RTÉ Player is left out (free, ad-supported; a paid tier was not checked)."
+}
