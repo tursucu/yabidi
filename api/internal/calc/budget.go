@@ -76,7 +76,13 @@ type BudgetStatus struct {
 	Percent int
 	State   BudgetState
 	IsFixed bool
+	// SuggestedLimit aşılan bütçe için asistanın önerdiği yeni limit: harcama
+	// 250'nin katına yukarı (AssistantModel); aşım yoksa nil.
+	SuggestedLimit *decimal.Decimal
 }
+
+// OverBudgetStep aşılan bütçe önerisinin yuvarlama adımı.
+const OverBudgetStep = 250
 
 // SpentByCategory ayın gider hareketlerinin kategori toplamları (TRY;
 // AppStore.spent(_:in:)). Gelir ve transfer sayılmaz.
@@ -120,16 +126,23 @@ func BudgetStatuses(budgets []store.Budget, txs []store.Transaction, month time.
 			spent = v
 		}
 		limit := num(b.Limit)
+		state := classify(spent, limit, b.IsFixed)
+		var suggested *decimal.Decimal
+		if state == BudgetOver {
+			v := RoundUpToStep(wire(spent), wire(fromInt(OverBudgetStep)))
+			suggested = &v
+		}
 		out = append(out, BudgetStatus{
-			BudgetID:  b.ID,
-			Category:  b.Category,
-			Limit:     wire(limit),
-			Spent:     wire(spent),
-			Remaining: wire(sub(limit, spent)),
-			Progress:  ratio(spent, limit),
-			Percent:   percentOf(spent, limit),
-			State:     classify(spent, limit, b.IsFixed),
-			IsFixed:   b.IsFixed,
+			BudgetID:       b.ID,
+			Category:       b.Category,
+			Limit:          wire(limit),
+			Spent:          wire(spent),
+			Remaining:      wire(sub(limit, spent)),
+			Progress:       ratio(spent, limit),
+			Percent:        percentOf(spent, limit),
+			State:          state,
+			IsFixed:        b.IsFixed,
+			SuggestedLimit: suggested,
 		})
 	}
 	return out, missing

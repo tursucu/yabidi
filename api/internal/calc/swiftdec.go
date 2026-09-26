@@ -1,6 +1,7 @@
 package calc
 
 import (
+	"math"
 	"math/big"
 
 	"github.com/cockroachdb/apd/v3"
@@ -44,13 +45,14 @@ func fromParts(m *big.Int, e int32, negative bool) *apd.Decimal {
 	return d
 }
 
-// swiftQuo NSDecimalDivide(.plain): katsayılar sıkıştırılır, bölünen 10^38
-// ile çarpılıp tam sayı bölmesi yapılır (kalan atılır), sondaki sıfırlar
-// atılır; sonuç 128 bitlik mantise sığmıyorsa 10'a bölünerek sığdırılır ve
-// atılan basamaklara göre yarım yukarı yuvarlanır. Böylece 2/3 =
-// 0.666…66 (38 basamak, kesilmiş), 10639.6/42500 = 0.2503…235 (39 basamak).
-// Üsleri 19 ve daha çok farklı sayılarda Swift önce NSDecimalNormalize
-// yapar; tutarlarda bu fark oluşmadığı için taşınmadı.
+// swiftQuo Swift Decimal bölmesi (a / b): katsayılar sıkıştırılır (12500.00 →
+// 125e2), bölünen 10^38 ile çarpılıp tam sayı bölmesi yapılır; bölüm 128
+// bitlik mantise sığmıyorsa sığana kadar 10'a bölünür. Hep kesilir, hiç
+// yuvarlanmaz; sondaki sıfırlar atılır. Böylece 2/3 = 0.666…66 (38 basamak),
+// 10639.6/42500 = 0.2503…235 (39 basamak), 1/4 = 0.25. testdata'daki 400
+// rastgele bölmede Swift'le basamak basamak aynıdır. (Üsleri 19 ve daha çok
+// farklı sayılarda Swift önce NSDecimalNormalize yapar; tutarlarda bu fark
+// oluşmadığı için taşınmadı.)
 func swiftQuo(a, b *apd.Decimal) *apd.Decimal {
 	if b.IsZero() || a.IsZero() {
 		return zero()
@@ -60,37 +62,18 @@ func swiftQuo(a, b *apd.Decimal) *apd.Decimal {
 	q := new(big.Int).Mul(am, e38)
 	q.Quo(q, bm)
 	e := ae - be - 38
-	r := new(big.Int)
-	next := new(big.Int)
-	strip := func() {
-		for q.Sign() != 0 {
-			next.QuoRem(q, ten, r)
-			if r.Sign() != 0 {
-				return
-			}
-			q.Set(next)
-			e++
-		}
+	for q.Cmp(two128) >= 0 {
+		q.Quo(q, ten)
+		e++
 	}
-	strip()
-	if q.Cmp(two128) >= 0 {
-		var rem int64
-		previous := false
-		for q.Cmp(two128) >= 0 {
-			if rem != 0 {
-				previous = true
-			}
-			q.QuoRem(q, ten, r)
-			rem = r.Int64()
-			e++
+	r, next := new(big.Int), new(big.Int)
+	for q.Sign() != 0 {
+		next.QuoRem(q, ten, r)
+		if r.Sign() != 0 {
+			break
 		}
-		if previous && (rem == 0 || rem == 5) {
-			rem++
-		}
-		if rem >= 5 {
-			q.Add(q, big.NewInt(1))
-		}
-		strip()
+		q.Set(next)
+		e++
 	}
 	return fromParts(q, e, a.Negative != b.Negative)
 }
@@ -135,3 +118,39 @@ func swiftDouble(d *apd.Decimal) float64 {
 }
 
 const wordBits = 32 << (^uint(0) >> 63)
+
+// decimalFromDouble Swift Decimal(_: Double): değer 2^64'e yaklaşana kadar
+// 10'la çarpılır, tam kısmı mantis olur (en çok 20 anlamlı basamak). calc/tr
+// DecimalFromDouble ile aynıdır.
+func decimalFromDouble(value float64) *apd.Decimal {
+	if value == 0 || math.IsNaN(value) || math.IsInf(value, 0) {
+		return zero()
+	}
+	negative := value < 0
+	val := math.Abs(value)
+	limit := float64(math.MaxUint64)
+	exponent := 0
+	for val < limit {
+		if exponent <= -128 {
+			return zero()
+		}
+		val *= 10
+		exponent--
+	}
+	for limit <= val {
+		if exponent >= 127 {
+			return zero()
+		}
+		val /= 10
+		exponent++
+	}
+	if maxMantissa := math.Nextafter(limit, 0); val > maxMantissa {
+		val = maxMantissa
+	}
+	d := apd.New(0, int32(exponent))
+	d.Coeff.SetUint64(uint64(val))
+	d.Negative = negative
+	var reduced apd.Decimal
+	reduced.Reduce(d)
+	return &reduced
+}

@@ -15,6 +15,20 @@ type Fixed struct {
 	History             []MonthSummary
 	LastMonthByCategory []CategoryAmount
 	LastMonthCumulative []decimal.Decimal
+	// CategoryAverages bütçe önerisinin kategori ortalamaları (hareketlerden
+	// hesaplanmaz; örnek: yeme-içme, 3 ay, 3.240 ₺).
+	CategoryAverages []CategoryAverage
+	// RecurringPreviousAmounts tekrarlayan ödemenin önceki tutarı,
+	// RecurringKey(başlık) → tutar (örnek: "video aboneliği" → 199.99).
+	RecurringPreviousAmounts map[string]decimal.Decimal
+}
+
+// CategoryAverage bir kategorinin önceki aylardaki ortalama gideri.
+type CategoryAverage struct {
+	Category string
+	// Months ortalamaya giren ay sayısı (1–3).
+	Months  int
+	Average decimal.Decimal
 }
 
 // Book tek kullanıcının finans verisi üzerindeki hesaplardır (GraphQL
