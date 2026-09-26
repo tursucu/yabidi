@@ -70,8 +70,11 @@ final class AppStore {
 
     // MARK: - Net değer
 
-    var assetAccounts: [Account] { accounts.filter { !$0.isLiability } }
-    var debtAccounts: [Account] { accounts.filter(\.isLiability) }
+    /// Arşivlenmemiş hesaplar. Listeler, seçiciler, toplamlar ve borç planı bunu kullanır;
+    /// `accounts` ise eski hareketlerdeki hesap adları için arşivdekileri de tutar.
+    var activeAccounts: [Account] { accounts.filter { !$0.isArchived } }
+    var assetAccounts: [Account] { activeAccounts.filter { !$0.isLiability } }
+    var debtAccounts: [Account] { activeAccounts.filter(\.isLiability) }
     var assetsTotal: Decimal { assetAccounts.reduce(0) { $0 + $1.balance } }
     var liabilitiesTotal: Decimal { debtAccounts.reduce(0) { $0 + $1.balance } }
     var netWorth: Decimal { assetsTotal - liabilitiesTotal }
@@ -245,6 +248,17 @@ final class AppStore {
     func updateAccount(_ account: Account) {
         guard let i = accounts.firstIndex(where: { $0.id == account.id }) else { return }
         accounts[i] = account
+    }
+
+    /// Hesabı arşivler (silmez). Geri almak için `setArchived(id, false)`.
+    func setArchived(_ id: UUID, _ archived: Bool) {
+        guard let i = accounts.firstIndex(where: { $0.id == id }) else { return }
+        accounts[i].isArchived = archived
+    }
+
+    /// Kart asgari ödemesi: borç × oran, kuruşa yuvarlanır.
+    static func minimumPayment(balance: Decimal, percent: Decimal) -> Decimal {
+        (max(balance, 0) * percent / 100).rounded(2)
     }
 
     // MARK: - Hareket ekle / düzenle / sil

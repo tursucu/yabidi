@@ -732,7 +732,7 @@ final class AssistantModel {
         }
         let match = store.transaction(MockData.ID.mahalleMarketToday).flatMap { matches($0) ? $0 : nil }
             ?? store.transactions.first(where: matches)
-        let card = store.accounts.first { $0.kind == .creditCard }
+        let card = store.activeAccounts.first { $0.kind == .creditCard }
         let item = AsstItem(title: match?.title ?? "Mahalle Market", amount: amount, category: match?.category ?? .market,
                             accountID: match?.accountID ?? card?.id, date: match?.date ?? printed)
         let summary = String(localized: "Fişi okudum: **Mahalle Market**, 12 kalem, toplam **\(AsstText.money(amount))**. Kartla ödenmiş görünüyor.")
@@ -742,7 +742,7 @@ final class AssistantModel {
     }
 
     private func statementResult(store: AppStore) -> [AsstBody] {
-        let card = store.account(MockData.ID.garanti) ?? store.accounts.first { $0.kind == .creditCard }
+        let card = store.account(MockData.ID.garanti) ?? store.activeAccounts.first { $0.kind == .creditCard }
         let month = store.currentMonth
         func day(_ d: Int) -> Date {
             let cal = AppClock.calendar
@@ -824,9 +824,9 @@ final class AssistantModel {
 
     /// Yazılan harcamanın hesabı: açıkça söylenen, yoksa kira/fatura → banka, küçük tutar → nakit, büyük → kart.
     private static func account(for item: AsstParsedItem, hint: AsstAccountHint?, store: AppStore) -> UUID? {
-        let banks = store.accounts.filter { $0.kind == .bank }
-        let cash = store.accounts.first { $0.kind == .cash }
-        let card = store.accounts.first { $0.kind == .creditCard }
+        let banks = store.activeAccounts.filter { $0.kind == .bank }
+        let cash = store.activeAccounts.first { $0.kind == .cash }
+        let card = store.activeAccounts.first { $0.kind == .creditCard }
         if item.kind == .income { return banks.first?.id ?? cash?.id }
         switch hint {
         case .card: return (card ?? cash)?.id

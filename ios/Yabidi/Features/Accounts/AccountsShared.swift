@@ -227,3 +227,50 @@ func acctMockIBAN(for account: Account) -> String {
     }
     return "TR" + String(format: "%02d", 98 - remainder) + bban
 }
+
+// MARK: - Düzenleme ve arşiv (hesap ve borç detayı ortak)
+
+/// Düzenleme sayfasının başlığı hesap türüne göre.
+func acctEditTitle(_ kind: AccountKind) -> String {
+    switch kind {
+    case .creditCard: "Kartı düzenle"
+    case .loan: "Krediyi düzenle"
+    case .person: "Borcu düzenle"
+    default: "Hesabı düzenle"
+    }
+}
+
+/// Kayıttan sonraki bant metni.
+func acctUpdatedToast(_ kind: AccountKind) -> String {
+    switch kind {
+    case .creditCard: "Kart güncellendi"
+    case .loan: "Kredi güncellendi"
+    case .person: "Borç güncellendi"
+    default: "Hesap güncellendi"
+    }
+}
+
+extension View {
+    /// "Arşivle" onayı. Hesap silinmez, `isArchived` olur; listelerden, toplamlardan ve borç planından çıkar.
+    /// Onaydan sonra `onArchived` çağrılır (detay ekranı geri döner), bant "Geri al" ile arşivden çıkarır.
+    func acctArchiveDialog(_ account: Account, isPresented: Binding<Bool>, store: AppStore, router: Router,
+                           onArchived: @escaping () -> Void) -> some View {
+        confirmationDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented, titleVisibility: .visible) {
+            Button("Arşivle", role: .destructive) {
+                let id = account.id
+                store.setArchived(id, true)
+                onArchived()
+                router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi") { [store] in
+                    store.setArchived(id, false)
+                }
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            if account.isLiability && account.balance > 0 {
+                Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
+            } else {
+                Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez.")
+            }
+        }
+    }
+}

@@ -55,7 +55,14 @@ struct AccountDetailView: View {
                     Button("Düzenle", systemImage: "pencil") { showEdit = true }
                     Button("Bakiyeyi düzelt") { ask(account.kind == .investment ? .updateValue : .fixBalance, account) }
                     Divider()
-                    Button("Arşivle", role: .destructive) { confirmArchive = true }
+                    if account.isArchived {
+                        Button("Arşivden çıkar") {
+                            store.setArchived(account.id, false)
+                            router.showToast("Arşivden çıkarıldı")
+                        }
+                    } else {
+                        Button("Arşivle", role: .destructive) { confirmArchive = true }
+                    }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
@@ -70,11 +77,9 @@ struct AccountDetailView: View {
         } message: { prompt in
             Text(prompt.message)
         }
-        .confirmationDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: $confirmArchive, titleVisibility: .visible) {
-            Button("Arşivle", role: .destructive) { archive(account) }
-            Button("Vazgeç", role: .cancel) {}
-        } message: {
-            Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez.")
+        .acctArchiveDialog(account, isPresented: $confirmArchive, store: store, router: router) {
+            archivedTick += 1
+            dismiss()
         }
         .sheet(isPresented: $showEdit) {
             AcctEditAccountSheet(account: account)
@@ -375,18 +380,6 @@ struct AccountDetailView: View {
     }
 
     /// Hesap listelerden kalkar (hareketleri durur); "Geri al" aynı yere geri koyar.
-    private func archive(_ account: Account) {
-        guard let index = store.accounts.firstIndex(where: { $0.id == account.id }) else { return }
-        let removed = store.accounts[index]
-        cached = removed
-        archivedTick += 1
-        store.accounts.remove(at: index)
-        dismiss()
-        router.showToast("Hesap arşivlendi") { [store] in
-            guard store.account(removed.id) == nil else { return }
-            store.accounts.insert(removed, at: min(index, store.accounts.count))
-        }
-    }
 }
 
 #Preview {

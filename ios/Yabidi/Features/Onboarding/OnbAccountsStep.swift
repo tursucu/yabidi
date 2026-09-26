@@ -163,7 +163,7 @@ struct OnbAccountsStep: View {
 
     /// Belgeden bulunabilecek sıradaki hesap (örnek veride kayıtlı; kişi ve nakit belgeden gelmez).
     private var nextDetectable: Account? {
-        store.accounts.first { account in
+        store.activeAccounts.first { account in
             account.kind != .person && account.kind != .cash && !items.contains { $0.id == account.id }
         }
     }

@@ -12,13 +12,13 @@ struct AccountsView: View {
 
     var body: some View {
         YBPage {
-            if store.accounts.isEmpty {
+            if store.activeAccounts.isEmpty {
                 YBEmptyState(systemImage: "wallet.bifold", title: "Henüz hesap yok",
                              message: "Banka hesabını, kartını ya da nakdini ekle; net değerin burada görünür.",
                              actionTitle: "Hesap ekle") { addAccount() }
             } else {
                 netWorthCard
-                ForEach(store.accounts.filter(\.connectionBroken)) { account in
+                ForEach(store.activeAccounts.filter(\.connectionBroken)) { account in
                     banner(for: account)
                 }
                 ForEach(groups) { group in
@@ -155,7 +155,7 @@ struct AccountsView: View {
     private var groups: [AccountGroupModel] {
         let order: [[AccountKind]] = [[.bank], [.cash], [.investment], [.creditCard, .loan], [.person]]
         return order.compactMap { kinds in
-            let list = store.accounts.filter { kinds.contains($0.kind) }
+            let list = store.activeAccounts.filter { kinds.contains($0.kind) }
             guard let kind = kinds.first, !list.isEmpty else { return nil }
             return AccountGroupModel(id: kind.rawValue, title: kind.groupTitle, accounts: list, isLiability: kind.isLiability)
         }

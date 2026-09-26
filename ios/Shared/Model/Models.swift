@@ -122,6 +122,8 @@ struct Account: Identifiable, Hashable, Sendable {
     var monthChangePercent: Double? = nil
     var connectionBroken: Bool = false
     var isManual: Bool = false
+    /// Arşivlenen hesap listelerden, toplamlardan ve borç planından çıkar; eski hareketlerde adı görünmeye devam eder.
+    var isArchived: Bool = false
 
     // Kredi kartı
     var cardLimit: Decimal? = nil
@@ -130,7 +132,10 @@ struct Account: Identifiable, Hashable, Sendable {
     // Borç bilgileri (kart, kredi, kişi) — borç planı aynı kaydı kullanır.
     /// Aylık faiz oranı yüzdesi (ör. 4.25). Faizsizse nil.
     var monthlyInterestPercent: Decimal? = nil
+    /// Kartta asgari tutar; kayıt anında borç × `minimumPaymentPercent` ile hesaplanıp saklanır. Kredide taksit tutarı.
     var minimumPayment: Decimal? = nil
+    /// Kredi kartının asgari ödeme oranı (ör. 20). Ülkeye göre değiştiği için kullanıcı girer.
+    var minimumPaymentPercent: Decimal? = nil
     var nextPaymentAmount: Decimal? = nil
     var nextPaymentDate: Date? = nil
     var originalBalance: Decimal? = nil

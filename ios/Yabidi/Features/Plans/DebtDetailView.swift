@@ -8,7 +8,10 @@ struct DebtDetailView: View {
 
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
+    @Environment(\.dismiss) private var dismiss
     @State private var tab: DetailTab = .transactions
+    @State private var showEdit = false
+    @State private var confirmArchive = false
 
     private enum DetailTab: Hashable {
         case transactions, statements, installments, info
@@ -44,6 +47,31 @@ struct DebtDetailView: View {
         .toolbar {
             if let account = store.account(accountID) {
                 ToolbarItem(placement: .topBarTrailing) { moreMenu(account) }
+            }
+        }
+        .sheet(isPresented: $showEdit) {
+            if let account = store.account(accountID) {
+                AcctEditAccountSheet(account: account)
+                    .environment(store)
+                    .environment(router)
+            }
+        }
+        .modifier(ArchiveDialog(accountID: accountID, isPresented: $confirmArchive) { dismiss() })
+    }
+
+    /// Onay diyaloğu yalnızca hesap varken bağlanır.
+    private struct ArchiveDialog: ViewModifier {
+        let accountID: UUID
+        @Binding var isPresented: Bool
+        let onArchived: () -> Void
+        @Environment(AppStore.self) private var store
+        @Environment(Router.self) private var router
+
+        func body(content: Content) -> some View {
+            if let account = store.account(accountID) {
+                content.acctArchiveDialog(account, isPresented: $isPresented, store: store, router: router, onArchived: onArchived)
+            } else {
+                content
             }
         }
     }
@@ -248,28 +276,33 @@ struct DebtDetailView: View {
         }
     }
 
+    /// Menüde ikon yalnızca ana eylemde (Düzenle) durur (iOS 27 kuralı, tasarım README).
     private func moreMenu(_ account: Account) -> some View {
         Menu {
-            Button {
+            Button("Düzenle", systemImage: "pencil") { showEdit = true }
+            Button("Ödeme kaydet") {
                 router.present(.payment(account.id))
-            } label: {
-                Label("Ödeme kaydet", systemImage: "checkmark.circle")
             }
             .disabled(account.balance <= 0)
             if account.kind != .person {
-                Button {
+                Button(uploadTitle(account)) {
                     router.tab = .assistant
-                } label: {
-                    Label(uploadTitle(account), systemImage: "doc.text")
                 }
             }
-            Button {
+            Button("Tüm hareketler") {
                 var filter = TransactionFilter()
                 filter.accountIDs = [account.id]
                 router.transactionFilter = filter
                 router.tab = .transactions
-            } label: {
-                Label("Tüm hareketler", systemImage: "list.bullet.rectangle")
+            }
+            Divider()
+            if account.isArchived {
+                Button("Arşivden çıkar") {
+                    store.setArchived(account.id, false)
+                    router.showToast("Arşivden çıkarıldı")
+                }
+            } else {
+                Button("Arşivle", role: .destructive) { confirmArchive = true }
             }
         } label: {
             Image(systemName: "ellipsis")

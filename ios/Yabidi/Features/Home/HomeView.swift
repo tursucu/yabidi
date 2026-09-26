@@ -10,7 +10,7 @@ struct HomeView: View {
 
     var body: some View {
         YBPage {
-            if store.accounts.isEmpty && store.transactions.isEmpty {
+            if store.activeAccounts.isEmpty && store.transactions.isEmpty {
                 emptyState
             } else {
                 netWorthCard

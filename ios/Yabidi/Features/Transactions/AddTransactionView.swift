@@ -321,7 +321,7 @@ private struct AddTransactionSheet: View {
     private func accountMenu(destination: Bool) -> some View {
         let selectedID = destination ? form.toAccountID : form.accountID
         let options = destination
-            ? store.accounts.filter { $0.id != form.accountID }
+            ? store.activeAccounts.filter { $0.id != form.accountID }
             : AddRules.eligibleAccounts(for: form.kind, in: store)
         let account = store.account(selectedID)
         let subtitle: String = {
@@ -714,7 +714,7 @@ private enum AddRules {
         case .income: kinds = [.bank, .cash, .investment]
         case .transfer: kinds = [.bank, .cash, .investment]
         }
-        return store.accounts.filter { kinds.contains($0.kind) }
+        return store.activeAccounts.filter { kinds.contains($0.kind) }
     }
 
     /// Bu türdeki en son hareketin hesabı (yoksa ilk uygun hesap).
@@ -735,7 +735,7 @@ private enum AddRules {
             .sorted { $0.date > $1.date }
             .compactMap(\.toAccountID)
             .first { $0 != source }
-        return recent ?? store.accounts.first { $0.id != source }?.id
+        return recent ?? store.activeAccounts.first { $0.id != source }?.id
     }
 
     /// Türe uymayan hesabı, aynı kaynak/hedefi ve karta özel taksidi düzeltir (idempotent).

@@ -225,14 +225,18 @@ struct AcctAccountForm: View {
         case .creditCard:
             YBTextField(label: "Kart adı", text: $fields.name, placeholder: "Garanti Bonus", error: error(.name))
             pair(YBTextField(label: "Banka", text: $fields.institution, placeholder: "Garanti BBVA", error: error(.institution)),
-                 YBTextField(label: "Son 4 hane", text: $fields.lastFour, placeholder: "4821", help: "İsteğe bağlı",
+                 YBTextField(label: "Son 4 hane", text: $fields.lastFour, placeholder: "4821",
+                             help: existing == nil ? "İsteğe bağlı" : "Kart yenilenince güncelle",
                              error: error(.lastFour), keyboard: .numberPad))
             pair(YBTextField(label: "Kart limiti", text: $fields.limit, placeholder: "40.000,00", error: error(.limit),
                              keyboard: .decimalPad, trailing: Fmt.symbol(for: "TRY")),
                  amountField("Güncel borç"))
             pair(dayPicker("Hesap kesim", selection: $fields.statementDay),
                  dayPicker("Son ödeme", selection: $fields.dueDay))
-            rateField
+            pair(rateField, minimumPercentField)
+            Text("Kart numarasının tamamını, CVV'yi ve son kullanma tarihini hiçbir zaman sormayız.")
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
         case .cash:
             YBTextField(label: "Ad", text: $fields.name, placeholder: "Cüzdan", error: error(.name))
             amountField("Bakiye")
@@ -277,6 +281,12 @@ struct AcctAccountForm: View {
         YBTextField(label: "Aylık faiz (%)", text: $fields.rate, placeholder: "4,25",
                     help: kind == .creditCard ? "Borç planı bu oranla hesaplanır." : nil,
                     error: error(.rate), keyboard: .decimalPad)
+    }
+
+    /// Asgari ödeme oranı ülkeye ve limite göre değişir; kullanıcı ekstresindeki oranı yazar.
+    private var minimumPercentField: some View {
+        YBTextField(label: "Asgari ödeme (%)", text: $fields.minimumPercent, placeholder: "20",
+                    help: "Ekstrende yazan oran", error: error(.minimumPercent), keyboard: .decimalPad)
     }
 
     private var currencyPicker: some View {
@@ -359,7 +369,7 @@ struct AcctAccountForm: View {
     // MARK: Doğrulama
 
     private enum FieldKey: Hashable {
-        case name, institution, lastFour, amount, limit, rate, installments, installmentAmount
+        case name, institution, lastFour, amount, limit, rate, minimumPercent, installments, installmentAmount
     }
 
     private func error(_ key: FieldKey) -> String? {
@@ -390,6 +400,9 @@ struct AcctAccountForm: View {
             if amount == nil { e[.amount] = "Güncel borcu yaz; yoksa 0." }
             else if let amount, amount < 0 { e[.amount] = "Borç eksi olamaz." }
             else if let amount, let limit, limit > 0, amount > limit { e[.amount] = "Borç, limitten büyük olamaz." }
+            if let p = acctParseAmount(fields.minimumPercent), p >= 1, p <= 100 {} else {
+                e[.minimumPercent] = "1 ile 100 arasında bir oran yaz."
+            }
         case .loan:
             if (amount ?? 0) <= 0 { e[.amount] = "Kalan borcu yaz." }
             if let n = Int(fields.installments.acctTrimmed), (1...480).contains(n) {} else { e[.installments] = "Kalan taksit sayısını yaz." }
@@ -442,18 +455,32 @@ struct AcctAccountForm: View {
             a.isManual = true
             a.note = fields.note.acctTrimmed.isEmpty ? nil : fields.note.acctTrimmed
         case .creditCard:
+            // Düzenlemede yalnızca değişen alanlar yazılır: son ödeme tarihi ve ekstre tutarı
+            // kullanıcı onlara dokunmadıkça korunur (ör. limit değişince son ödeme kaymaz).
+            let isNew = existing == nil
+            let balanceChanged = isNew || acctParseAmount(fields.amount) != acctParseAmount(initial.amount)
+            let percentChanged = isNew || acctParseAmount(fields.minimumPercent) != acctParseAmount(initial.minimumPercent)
+            let percent = acctParseAmount(fields.minimumPercent) ?? 20
             a.institution = institution
             a.lastFour = lastFour.isEmpty ? nil : lastFour
-            a.balance = amount
             a.cardLimit = acctParseAmount(fields.limit)
             a.statementDay = fields.statementDay
             a.monthlyInterestPercent = rate
-            // Asgari ödeme: dönem borcunun %20'si (mock verideki kural).
-            a.minimumPayment = (amount / 5).rounded(2)
-            a.nextPaymentAmount = amount
-            a.nextPaymentDate = acctNextDate(day: fields.dueDay)
-            a.originalBalance = max(existing?.originalBalance ?? amount, amount)
+            a.minimumPaymentPercent = percent
+            if balanceChanged {
+                a.balance = amount
+                a.nextPaymentAmount = amount
+            }
+            // Asgari tutar kayıt anında hesaplanıp saklanır; borç planı bu tutarı kullanır.
+            if balanceChanged || percentChanged || a.minimumPayment == nil {
+                a.minimumPayment = AppStore.minimumPayment(balance: a.balance, percent: percent)
+            }
+            if isNew || fields.dueDay != initial.dueDay {
+                a.nextPaymentDate = acctNextDate(day: fields.dueDay)
+            }
+            a.originalBalance = max(existing?.originalBalance ?? a.balance, a.balance)
         case .loan:
+            let isNew = existing == nil
             let remaining = Int(fields.installments.acctTrimmed) ?? 1
             let paid = existing?.installmentsPaid ?? 0
             let installment = acctParseAmount(fields.installmentAmount) ?? 0
@@ -464,7 +491,9 @@ struct AcctAccountForm: View {
             a.minimumPayment = installment
             a.nextPaymentAmount = installment
             a.monthlyInterestPercent = rate
-            a.nextPaymentDate = acctNextDate(day: fields.paymentDay)
+            if isNew || fields.paymentDay != initial.paymentDay {
+                a.nextPaymentDate = acctNextDate(day: fields.paymentDay)
+            }
             a.originalBalance = max(existing?.originalBalance ?? amount, amount)
         case .person:
             let note = fields.note.acctTrimmed
@@ -489,6 +518,8 @@ struct AcctFormFields: Equatable {
     var statementDay = 1
     var dueDay = 11
     var rate = ""
+    /// Kart asgari ödeme oranı; yeni kartta 20 önerilir.
+    var minimumPercent = "20"
     var installments = ""
     var installmentAmount = ""
     var paymentDay = 1
@@ -507,6 +538,9 @@ struct AcctFormFields: Equatable {
         dueDay = day ?? 11
         paymentDay = day ?? 1
         rate = a.monthlyInterestPercent.map { Fmt.number($0) } ?? ""
+        if let percent = a.minimumPaymentPercent {
+            minimumPercent = Fmt.number(percent, fraction: percent == percent.rounded(0) ? 0 : 2)
+        }
         if let total = a.installmentsTotal { installments = String(max(0, total - (a.installmentsPaid ?? 0))) }
         installmentAmount = acctAmountFieldText(a.nextPaymentAmount ?? a.minimumPayment)
         switch kind {
@@ -537,10 +571,13 @@ struct AcctEditAccountSheet: View {
             AcctAccountForm(kind: account.kind, existing: account, submitTitle: "Kaydet", isDirty: $isDirty) { updated in
                 store.updateAccount(updated)
                 let original = account
-                router.showToast("Hesap güncellendi") { [store] in store.updateAccount(original) }
+                // Geri al, yalnızca hesap o arada başka bir yerden değişmediyse uygulanır.
+                router.showToast(acctUpdatedToast(account.kind)) { [store] in
+                    if store.account(updated.id) == updated { store.updateAccount(original) }
+                }
                 dismiss()
             }
-            .navigationTitle("Hesabı düzenle")
+            .navigationTitle(acctEditTitle(account.kind))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
