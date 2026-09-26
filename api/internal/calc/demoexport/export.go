@@ -93,10 +93,15 @@ func Build(mockData []byte, viewQuery string) (map[string]any, error) {
 	}
 	changes["profile"] = map[string]any{
 		"userName": fx["userName"], "onboarded": true, "debtStrategy": "avalanche",
-		"debtMonthlyBudget": "7500.00", "aiMessagesUsed": 7,
+		"debtMonthlyBudget": "7500.00",
 	}
 	if _, err := run(syncMutation, map[string]any{"c": changes}); err != nil {
 		return nil, fmt.Errorf("syncFinance: %w", err)
+	}
+	// Sohbet kotası sunucunun sayacıdır (istemci yazamaz); örnek modun 7'si depoya doğrudan.
+	used := 7
+	if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{AIMessagesUsed: &used}}, now); err != nil {
+		return nil, fmt.Errorf("aiMessagesUsed: %w", err)
 	}
 
 	view, err := run(viewQuery, nil)
