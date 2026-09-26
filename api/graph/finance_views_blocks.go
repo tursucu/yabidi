@@ -400,7 +400,7 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	bk := calc.NewBook(b.state, b.clk, b.rates)
+	bk := calc.NewBook(b.State, b.Clock, b.Rates)
 	bk.Fixed = r.DemoFixed
 	return bk, b, nil
 }
@@ -433,7 +433,7 @@ func paymentPreview(ctx context.Context, b *book, debtID string, amount decimal.
 	c.notNegative("amount", amount)
 	var source *store.Account
 	if from := c.optID("fromAccountID", fromAccountID); from != nil {
-		if source = b.account(*from); source == nil {
+		if source = b.Account(*from); source == nil {
 			c.fail("fromAccountID", "hesap bulunamadı")
 		}
 	}
@@ -454,7 +454,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 	}
 	var account *store.Account
 	if id := c.optID("input.accountID", in.AccountID); id != nil {
-		if account = b.account(*id); account == nil {
+		if account = b.Account(*id); account == nil {
 			c.fail("input.accountID", "hesap bulunamadı")
 		}
 	}
@@ -475,7 +475,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 		return nil, err
 	}
 	p := calc.PreviewTransaction(calc.TransactionPreviewInput{Kind: string(in.Kind), Amount: amount, Account: account, Date: in.Date,
-		Installments: n, Currency: currency}, b.clk, b.rates)
+		Installments: n, Currency: currency}, b.Clock, b.Rates)
 	return &model.TransactionPreview{Installments: p.Installments, InstallmentAmount: p.InstallmentAmount, ApproxTry: p.ApproxTRY,
 		FxRate: p.FXRate, StatementMonth: optStr(p.StatementMonth)}, nil
 }

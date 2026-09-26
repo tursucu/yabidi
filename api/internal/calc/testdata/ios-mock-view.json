@@ -322,6 +322,16 @@
         "limit": "1500.00"
       }
     ],
+    "budgetStart": {
+      "averageExpense": "35200.00",
+      "averageMonths": 3,
+      "presets": [
+        "30000.00",
+        "35000.00",
+        "37500.00"
+      ],
+      "suggestedTotal": "37500.00"
+    },
     "currentMonth": "2026-09",
     "dashboard": {
       "budget": {

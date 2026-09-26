@@ -40,6 +40,10 @@
   - `finance`, `syncFinance` ve `/v1/chat`: GraphQL'de hata kodu, REST'te 403 + `phone_verification_required`.
   - Serbest kalanlar: `me`, `registerDevice`, `unregisterDevice`, `deleteMyAccount`, çıkış ve yenileme.
   - Dev token kullanıcısı doğrulanmış sayılır.
+- **Sağlayıcı (kurucu, 26 Eylül):** Twilio.
+  - SMS numaradan değil "YABIDI" gönderici adıyla gider. Twilio Programmable Messaging kullanılır; Verify kullanılmaz, çünkü kodu zaten sunucu üretiyor.
+  - Türkiye'de gönderici adı önceden kaydettirilmek zorunda: yaklaşık 2 hafta, şirket belgeleri isteniyor; ad şirket adından farklıysa marka ya da web sitesi bağlantısı gösterilir. 18 Kasım 2026'dan sonra kayıtsız adlar engellenir.
+  - Mesajda bağlantı olmaz. ABD ve Kanada ad desteklemez; oralara numaradan gider.
 - **Gönderim:** SMS `SMSSender` arayüzünden gider.
   - Dev'de kod sunucu günlüğüne yazılır.
   - Canlı sağlayıcı sonra seçilecek: Türkiye için yerli bir SMS firması ya da küresel Twilio. Metin: "yabidi doğrulama kodun: 123456. Kimseyle paylaşma."
