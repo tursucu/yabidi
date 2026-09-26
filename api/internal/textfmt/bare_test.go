@@ -25,12 +25,12 @@ func TestBareBoldAmountsBecomeBaseCurrencyTokens(t *testing.T) {
 
 func TestBareTwoDecimalAmounts(t *testing.T) {
 	cases := map[string]string{
-		"You spent 1,748.46 this month.":   "You spent ⟪1748.46|n|1|USD⟫ this month.",
-		"Minimum payment: 31860.40, due.":  "Minimum payment: ⟪31860.4|n|1|USD⟫, due.",
-		"Rent **2,000** and **-640.50**.":  "Rent **⟪2000|n|0|USD⟫** and **⟪-640.5|a|1|USD⟫**.",
-		"Coffee 85.50 today.":              "Coffee 85.50 today.", // tam kısım 100'den küçük: dokunulmaz
-		"Rate 4.25 per month.":             "Rate 4.25 per month.",
-		"(**1,748.46**)":                   "(**⟪1748.46|n|1|USD⟫**)",
+		"You spent 1,748.46 this month.":  "You spent ⟪1748.46|n|1|USD⟫ this month.",
+		"Minimum payment: 31860.40, due.": "Minimum payment: ⟪31860.4|n|1|USD⟫, due.",
+		"Rent **2,000** and **-640.50**.": "Rent **⟪2000|n|0|USD⟫** and **⟪-640.5|a|1|USD⟫**.",
+		"Coffee 85.50 today.":             "Coffee 85.50 today.", // tam kısım 100'den küçük: dokunulmaz
+		"Rate 4.25 per month.":            "Rate 4.25 per month.",
+		"(**1,748.46**)":                  "(**⟪1748.46|n|1|USD⟫**)",
 	}
 	for in, want := range cases {
 		if got := RenderFor(in, "en-US", "USD"); got != want {

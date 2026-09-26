@@ -2,13 +2,11 @@ package chat
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"net/http"
 	"time"
 
 	"github.com/tursucu/yabidi/api/internal/calc"
-	"github.com/tursucu/yabidi/api/internal/calc/tr"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -114,9 +112,5 @@ func (h *Handler) charge(w http.ResponseWriter, r *http.Request, userID store.ID
 // quotaMessage kullanıcıya gösterilecek metin: "Bu ayki 10 ücretsiz mesaj
 // hakkın doldu. Hakların 1 Eki’de yenilenir."
 func quotaMessage(limit int, resets time.Time, locale string) string {
-	if isEnglish(locale) {
-		return fmt.Sprintf("You've used this month's %d free messages. They renew on %s.", limit, resets.Format("Jan 2"))
-	}
-	return fmt.Sprintf("Bu ayki %d ücretsiz mesaj hakkın doldu. Hakların %s yenilenir.", limit,
-		tr.Locative(tr.DayMonth(resets, resets.Location())))
+	return quotaText(limit, resets, locale) // tr, en, fr: locale.go
 }

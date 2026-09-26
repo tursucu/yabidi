@@ -53,7 +53,9 @@ type Filter struct {
 func NewFilter(locale string) *Filter { return &Filter{Locale: locale} }
 
 // NewFilterFor kullanıcının taban para birimiyle süzgeç.
-func NewFilterFor(locale, currency string) *Filter { return &Filter{Locale: locale, Currency: currency} }
+func NewFilterFor(locale, currency string) *Filter {
+	return &Filter{Locale: locale, Currency: currency}
+}
 
 // Push yeni parçayı alır, güvenle gönderilebilecek metni döndürür.
 func (f *Filter) Push(s string) string {
