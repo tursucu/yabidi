@@ -34,7 +34,7 @@ const rawFields = `
 	budgets { id category limit isFixed }
 	goals { id name symbol target saved deadline savedThisMonth completedAt accountID }
 	recurring { id title amount category accountID frequency nextDate isSubscription isIncome isPaused }
-	notifications { id title body date kind isRead tone }`
+	notifications { id title body date kind isRead tone link }`
 
 // viewFragment görünümün hesaplanan bloklarının tamamı (sorgu ve mutasyon yanıtında aynı).
 const viewFragment = `

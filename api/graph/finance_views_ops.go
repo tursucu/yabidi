@@ -612,7 +612,7 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 				c.fail(f+".balance", "borç 0 ile kart limiti arasında olmalı")
 			}
 		}
-		percent := decimal.Decimal(calc.DefaultMinimumPaymentPercent)
+		percent := calc.Canonical(calc.DefaultMinimumPaymentPercent)
 		if in.MinimumPaymentPercent != nil {
 			percent = calc.Canonical(*in.MinimumPaymentPercent)
 			if calc.Cmp(percent, "1") < 0 || calc.Cmp(percent, "100") > 0 {
