@@ -268,6 +268,7 @@ enum FinanceDocuments {
       reportMonth: report(period: month) { ...Report }
       reportYear: report(period: year) { ...Report }
       dayTotals { day total count }
+      budgetStart { averageExpense averageMonths suggestedTotal presets }
     }
 
     fragment Month on MonthSummary { month income expense net savingsRate expenseChange netWorth }

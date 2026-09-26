@@ -45,6 +45,8 @@ struct FinanceView: Codable, Equatable, Sendable {
     var reportYear = Report()
     /// Hareket olan her günün net toplamı (süzgeçsiz liste başlıkları).
     var dayTotals: [DayTotal] = []
+    /// Kurulumun bütçe adımı: geçmiş ayların ortalama gideri, önerilen toplam ve seçenekler.
+    var budgetStart: BudgetStart?
     /// Sunucunun saati (tanı için).
     var serverTime: Date?
 
@@ -81,8 +83,21 @@ struct FinanceView: Codable, Equatable, Sendable {
         reportMonth = try value(.reportMonth, empty.reportMonth)
         reportYear = try value(.reportYear, empty.reportYear)
         dayTotals = try value(.dayTotals, empty.dayTotals)
+        budgetStart = try c.decodeIfPresent(BudgetStart.self, forKey: .budgetStart)
         serverTime = try c.decodeIfPresent(Date.self, forKey: .serverTime)
     }
+}
+
+/// Kurulumun bütçe adımı (sunucu).
+struct BudgetStart: Codable, Equatable, Sendable {
+    /// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa nil.
+    var averageExpense: Decimal?
+    /// Ortalamaya giren ay sayısı (en çok 3).
+    var averageMonths = 0
+    /// Önerilen toplam: kategori bütçelerinin toplamı (tam lira); bütçe yoksa 0.
+    var suggestedTotal: Decimal = 0
+    /// Seçenekler, küçükten büyüğe (önerinin altındaki iki 5.000 katı ve önerinin kendisi).
+    var presets: [DecimalText] = []
 }
 
 struct TransactionExtra: Codable, Equatable, Sendable {

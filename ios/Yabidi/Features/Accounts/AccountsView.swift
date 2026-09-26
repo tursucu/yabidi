@@ -6,9 +6,9 @@ struct AccountsView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(FinanceSync.self) private var financeSync: FinanceSync?
     @State private var reconnecting: Set<UUID> = []
     @State private var reconnectedCount = 0
-    private let sync = AcctSyncState.shared
 
     var body: some View {
         YBPage {
@@ -81,7 +81,7 @@ struct AccountsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Nisan–Ağustos geçmişi + bu ayın güncel net değeri.
+    /// Geçmiş ayların net değeri (sunucu) + bu ayın güncel net değeri.
     private var netWorthPoints: [AcctTrendPoint] {
         var items = store.history
             .filter { $0.month < store.currentMonth }
@@ -119,41 +119,37 @@ struct AccountsView: View {
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
     }
 
-    /// Mock yeniden bağlanma: ~1 sn bekler, bağlantıyı düzeltir, bant kalkar.
+    /// Yeniden bağlanma sunucu işlemidir; bant, işlem sürerken "yenileniyor" der.
     private func reconnect(_ account: Account) {
         guard !reconnecting.contains(account.id) else { return }
         withAnimation(.easeOut(duration: 0.2)) { _ = reconnecting.insert(account.id) }
+        let store = store
+        let router = router
         Task {
-            try? await Task.sleep(for: .seconds(1))
-            guard var fresh = store.account(account.id) else {
-                reconnecting.remove(account.id)
-                return
-            }
-            fresh.connectionBroken = false
+            let done = await router.perform { try await store.perform(.reconnectAccount(account.id)) }
             withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.35)) {
-                store.updateAccount(fresh)
                 _ = reconnecting.remove(account.id)
             }
-            sync.lastSync = AppClock.now
+            guard done else { return }
             reconnectedCount += 1
-            router.showToast("\(fresh.institution) yeniden bağlandı")
+            router.showToast("\(account.institution) yeniden bağlandı")
         }
     }
 
     // MARK: Gruplar
 
+    /// Gruplar, sıraları ve toplamları sunucudan (`accountGroups`).
     private var groups: [AccountGroupModel] {
-        let order: [[AccountKind]] = [[.bank], [.cash], [.investment], [.creditCard, .loan], [.person]]
-        return order.compactMap { kinds in
-            let list = store.activeAccounts.filter { kinds.contains($0.kind) }
-            guard let kind = kinds.first, !list.isEmpty else { return nil }
-            return AccountGroupModel(id: kind.rawValue, title: kind.groupTitle, accounts: list, isLiability: kind.isLiability)
+        store.accountGroups.compactMap { group in
+            let list = group.accountIDs.compactMap { store.account($0) }
+            guard !list.isEmpty else { return nil }
+            return AccountGroupModel(id: group.kind.rawValue, title: group.kind.groupTitle, accounts: list,
+                                     total: group.total, isLiability: group.isLiability)
         }
     }
 
     private func groupTotalText(_ group: AccountGroupModel) -> String {
-        let total = group.accounts.reduce(Decimal(0)) { $0 + $1.balance }
-        return group.isLiability ? store.money(total) + " borç" : store.money(total)
+        group.isLiability ? store.money(group.total) + " borç" : store.money(group.total)
     }
 
     @ViewBuilder
@@ -185,10 +181,13 @@ struct AccountsView: View {
         router.accountsPath.append(Route.addAccount)
     }
 
-    /// Aşağı çekince hesapları eşitler (mock).
+    /// Aşağı çekince görünüm sunucudan yenilenir (örnek veride yalnızca bekler).
     private func syncAccounts() async {
-        try? await Task.sleep(for: .seconds(1.2))
-        sync.lastSync = AppClock.now
+        if let financeSync {
+            await financeSync.refresh()
+        } else {
+            try? await Task.sleep(for: .seconds(1.2))
+        }
     }
 }
 
@@ -196,6 +195,7 @@ private struct AccountGroupModel: Identifiable {
     let id: String
     let title: String
     let accounts: [Account]
+    let total: Decimal
     let isLiability: Bool
 }
 
@@ -204,7 +204,6 @@ private struct AccountGroupModel: Identifiable {
 private struct AccountListRow: View {
     @Environment(AppStore.self) private var store
     let account: Account
-    private let sync = AcctSyncState.shared
 
     var body: some View {
         YBRow(title: account.name) {
@@ -241,7 +240,8 @@ private struct AccountListRow: View {
             case .cash:
                 Text(account.note ?? "Elle güncelleniyor")
             case .investment:
-                Text((account.note ?? account.institution) + " · değer " + Fmt.time(sync.valuationTime(for: account.id)))
+                // Değerleme saati yalnızca örnek veride (gerçek modda değer elle girilir, saat tutulmaz).
+                Text((account.note ?? account.institution) + (acctSyncTime(store).map { " · değer " + Fmt.time($0) } ?? ""))
             case .creditCard:
                 dueLine(prefix: nil, label: "Son ödeme")
             case .loan:
@@ -252,24 +252,25 @@ private struct AccountListRow: View {
         }
     }
 
-    /// Son ödeme: 30 gün içindeyse `warning` rozet, geçtiyse `negative`, daha uzaksa düz metin.
+    /// Son ödeme: sunucunun tonuna göre 30 gün içindeyse `warning` rozet, geçtiyse `negative`, daha uzaksa düz metin;
+    /// borç kapandıysa (ton yok) hesabın alt yazısı.
     @ViewBuilder
     private func dueLine(prefix: String?, label: String) -> some View {
-        if let date = account.nextPaymentDate, account.balance > 0 {
-            let days = AppClock.daysBetween(AppClock.today, date)
-            if days < 0 {
+        if let date = account.nextPaymentDate, let tone = store.accountStat(account.id)?.dueTone {
+            switch tone {
+            case .negative:
                 HStack(spacing: 6) {
                     if let prefix { Text(prefix) }
                     YBBadge(text: Fmt.dayMonth(date), systemImage: "exclamationmark.circle.fill", tone: .negative)
                     Text("Gecikti")
                 }
-            } else if days <= 30 {
+            case .warning:
                 HStack(spacing: 6) {
                     if let prefix { Text(prefix) }
                     YBBadge(text: Fmt.dayMonth(date), systemImage: "calendar", tone: .warning)
                     Text(label)
                 }
-            } else {
+            case .neutral:
                 Text([prefix, label + " " + Fmt.dayMonth(date)].compactMap { $0 }.joined(separator: " · "))
             }
         } else {

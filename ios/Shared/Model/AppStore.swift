@@ -192,6 +192,8 @@ final class AppStore {
     var budgetProgress: Double { view.dashboard.budget.progress }
     /// Toplam halkanın durumu.
     var budgetState: BudgetState { view.dashboard.budget.state }
+    /// Kurulumun bütçe adımı (ortalama gider, önerilen toplam, seçenekler).
+    var budgetStart: BudgetStart? { view.budgetStart }
     var budgetSuggestion: BudgetSuggestion? { view.dashboard.budget.suggestion }
 
     /// Özet'teki en önemli tek uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe.
