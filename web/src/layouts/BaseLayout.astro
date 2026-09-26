@@ -1,0 +1,85 @@
+---
+// Bütün sayfaların iskeleti: <head> (SEO, Open Graph, Twitter, Smart App Banner, ikonlar), üst bilgi, içerik, alt bilgi.
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE } from '../config';
+import { useStrings } from '../i18n';
+import { LOCALES, type Locale } from '../i18n/locales';
+import { absoluteUrl, alternatesFor, pagePath, type PageId } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  /** Sayfa kimliği; 404 için null. Dil seçici ve hreflang bundan kurulur. */
+  page: PageId | null;
+  title: string;
+  description: string;
+  /** Kanonik adres (yol). Verilmezse sayfanın kendi adresi. */
+  canonicalPath?: string;
+  noindex?: boolean;
+}
+
+const { locale, page, title, description, canonicalPath, noindex = false } = Astro.props;
+const t = useStrings(locale);
+const info = LOCALES[locale];
+const canonical = absoluteUrl(canonicalPath ?? (page ? pagePath(locale, page) : '/'));
+const alternates = page && !canonicalPath ? alternatesFor(page) : [];
+// Paylaşım görselinde yazı yok; bütün diller aynı görseli kullanır (scripts/og.mjs).
+const ogImage = absoluteUrl('/og.png');
+const otherOgLocales = Object.values(LOCALES)
+  .filter((l) => l.enabled && l.lang !== info.lang)
+  .map((l) => l.ogLocale);
+---
+
+<!doctype html>
+<html lang={info.lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+
+    <meta name="color-scheme" content="light dark" />
+    <!-- tokens: bg (açık / koyu) -->
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+
+    <!-- Safari'de Smart App Banner. Uygulama kullanıcının App Store ülkesinde yayında değilse Safari göstermez. -->
+    <meta name="apple-itunes-app" content={`app-id=${SITE.appStoreId}`} />
+
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogImageAlt} />
+    <meta property="og:locale" content={info.ogLocale} />
+    {otherOgLocales.map((l) => <meta property="og:locale:alternate" content={l} />)}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t.meta.ogImageAlt} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.nav.skip}</a>
+    <Header locale={locale} page={page} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} page={page} />
+  </body>
+</html>

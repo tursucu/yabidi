@@ -1,0 +1,49 @@
+---
+import { useStrings } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import { pagePath } from '../i18n/routes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useStrings(locale);
+---
+
+<BaseLayout locale={locale} page={null} title={`${t.meta.notFoundTitle} · yabidi`} description={t.notFound.text} noindex>
+  <div class="container not-found">
+    <p class="code" aria-hidden="true">404</p>
+    <h1>{t.notFound.title}</h1>
+    <p class="lead">{t.notFound.text}</p>
+    <div class="actions">
+      <a class="button button-primary" href={pagePath(locale, 'home')}>{t.notFound.home}</a>
+      <a class="button button-secondary" href={pagePath(locale, 'support')}>{t.notFound.support}</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding-block: var(--section);
+    text-align: center;
+  }
+  .code {
+    color: var(--primary);
+    font-family: var(--font-rounded);
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+  }
+</style>

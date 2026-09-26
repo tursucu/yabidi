@@ -1,0 +1,56 @@
+---
+// Derleme anında üretilen QR kodu (satır içi SVG, istemcide JavaScript yok). Kodlayıcı: uqr (MIT, bağımlılıksız).
+// Okunabilirlik için tema ne olursa olsun beyaz zemin üstünde koyu modül ve dört modüllük sessiz alan kullanılır;
+// ters renkli (koyu zeminde açık) QR kodunu her okuyucu tanımaz.
+import { encode } from 'uqr';
+
+interface Props {
+  value: string;
+  /** Ekran okuyucu için ne işe yaradığı. */
+  label: string;
+  /** Modül başına CSS pikseli. Tam sayı olunca her modül keskin çizilir (1x ve 2x ekranda). */
+  module?: number;
+  class?: string;
+}
+
+const { value, label, module = 4, class: className } = Astro.props;
+const QUIET = 4;
+const qr = encode(value, { ecc: 'M', border: QUIET });
+
+// Yan yana koyu modüller tek dikdörtgene birleşir: daha küçük SVG, kenarlarda çizgi kalmaz.
+let d = '';
+qr.data.forEach((row, y) => {
+  let x = 0;
+  while (x < row.length) {
+    if (!row[x]) {
+      x += 1;
+      continue;
+    }
+    const start = x;
+    while (x < row.length && row[x]) x += 1;
+    d += `M${start} ${y}h${x - start}v1h${start - x}z`;
+  }
+});
+---
+
+<svg
+  class:list={['qr', className]}
+  viewBox={`0 0 ${qr.size} ${qr.size}`}
+  width={qr.size * module}
+  height={qr.size * module}
+  role="img"
+  aria-label={label}
+  shape-rendering="crispEdges"
+  data-qr-version={qr.version}
+  data-qr-value={value}
+>
+  <rect width={qr.size} height={qr.size} fill="#FFFFFF"></rect>
+  <path d={d} fill="#15181D"></path>
+</svg>
+
+<style>
+  .qr {
+    display: block;
+    border-radius: var(--radius-sm);
+  }
+</style>

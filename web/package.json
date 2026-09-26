@@ -1,0 +1,33 @@
+{
+  "name": "yabidi-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "tokens": "node ../design/scripts/tokens.mjs --web",
+    "tokens:check": "node ../design/scripts/tokens.mjs --check --web",
+    "icons": "node scripts/icons.mjs",
+    "og": "node scripts/og.mjs",
+    "shots": "node scripts/screenshots.mjs",
+    "a11y": "node scripts/a11y.mjs",
+    "qr": "APP_STORE_LIVE=true astro build --outDir dist-live && node scripts/qr-check.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.3.5",
+    "sharp": "^0.35.4",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
+    "@types/node": "^22.20.4",
+    "playwright-core": "^1.63.0",
+    "typescript": "^6.0.3"
+  }
+}
