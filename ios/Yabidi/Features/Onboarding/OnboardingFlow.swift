@@ -5,6 +5,8 @@ import SwiftUI
 /// geçer (Hareketi Azalt açıkken 200 ms çapraz geçiş). "Elle ekle" hesap formunu bu akışın kendi yığınına push eder.
 struct OnboardingFlow: View {
     var onFinish: () -> Void
+    /// İlk adımda geri. Verilmezse (örnek veri) oturum durumu açılışa döner; gerçek veride çıkış yapılır.
+    var onExit: (() -> Void)? = nil
 
     @Environment(AppStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -137,6 +139,8 @@ struct OnboardingFlow: View {
     private func back() {
         if let previous = OnbStep(rawValue: step.rawValue - 1) {
             go(to: previous)
+        } else if let onExit {
+            onExit()
         } else {
             withAnimation(.smooth(duration: 0.35)) { sessionRaw = "signedOut" }
         }

@@ -35,12 +35,15 @@ struct DaySection: Identifiable, Hashable {
 }
 
 /// Uygulamanın tek veri kaynağı. Tüm ekranlar buradan okur ve buraya yazar.
-/// Gerçek modda veri telefonda kalıcıdır (`DataStore`); örnek modda bellekteki örnek verilerle çalışır.
+/// Gerçek modda veri yalnızca bellektedir: girişten sonra sunucudan gelir (`apply`), değişiklikler sunucuya gider
+/// (`FinanceSync`, `financeState`); telefona yazılmaz. Örnek modda bellekteki örnek verilerle çalışır.
 @Observable
 final class AppStore {
     /// Verinin kaynağı: kullanıcının kendi verisi ya da örnek veriler.
     let mode: DataMode
     var userName = ""
+    /// Kurulum tamamlandı mı (sunucudaki profil). Gerçek modda kurulum, bu kapalı ve hiç hesap yokken açılır.
+    var onboarded = false
     var accounts: [Account] = []
     var transactions: [Transaction] = []
     var budgets: [Budget] = []
@@ -61,87 +64,74 @@ final class AppStore {
     /// Kaydedilen satır listede 1,5 sn vurgulanır.
     var highlightedTransactionID: UUID?
 
-    @ObservationIgnored private var saveTask: Task<Void, Never>?
-    @ObservationIgnored private var autosaveStarted = false
+    /// Sunucuya giden ay sonu net değeri kaydı sınırı.
+    static let netWorthSnapshotLimit = 120
 
+    /// Gerçek mod boş başlar; veri girişten sonra sunucudan gelir (`apply`).
     init(mode: DataMode = .current) {
         self.mode = mode
-        switch mode {
-        case .demo:
-            userName = MockData.userName
-            accounts = MockData.accounts
-            transactions = MockData.transactions
-            budgets = MockData.budgets
-            goals = MockData.goals
-            recurring = MockData.recurring
-            notifications = MockData.notifications
-            debtMonthlyBudget = 7_500
-            aiMessagesUsed = 7
-        case .live:
-            let state = DataStore.load() ?? PersistentState()
-            userName = state.userName
-            accounts = state.accounts
-            transactions = state.transactions
-            budgets = state.budgets
-            goals = state.goals
-            recurring = state.recurring
-            notifications = state.notifications
-            debtStrategy = state.debtStrategy
-            debtMonthlyBudget = state.debtMonthlyBudget
-            aiMessagesUsed = state.aiMessagesUsed
-            amountsHidden = state.amountsHidden
-            netWorthSnapshots = state.netWorthSnapshots
-        }
+        guard mode == .demo else { return }
+        userName = MockData.userName
+        onboarded = true
+        accounts = MockData.accounts
+        transactions = MockData.transactions
+        budgets = MockData.budgets
+        goals = MockData.goals
+        recurring = MockData.recurring
+        notifications = MockData.notifications
+        debtMonthlyBudget = 7_500
+        aiMessagesUsed = 7
     }
 
-    // MARK: - Kalıcılık (yalnızca gerçek mod)
+    // MARK: - Sunucu hâli (yalnızca gerçek mod)
 
-    /// Kalıcı alanlardaki her değişiklikten ~0,5 sn sonra diske yazar. Uygulama açılışında bir kez çağrılır.
-    func startAutosave() {
-        guard mode == .live, !autosaveStarted else { return }
-        autosaveStarted = true
-        observePersistentFields()
+    /// Sunucudan gelen hâli belleğe yazar: girişten sonraki yükleme ve sunucu bir değişikliği reddettiğinde.
+    /// Sunucu listeleri ilk ekleniş sırasıyla döndürür. Hedefler bellekte yeniden eskiye durur (`addGoal` başa ekler);
+    /// bu yüzden sunucu biçiminde ters çevrilir.
+    func apply(_ state: FinanceState) {
+        let profile = state.profile
+        userName = profile.userName
+        onboarded = profile.onboarded
+        debtStrategy = profile.debtStrategy
+        debtMonthlyBudget = profile.debtMonthlyBudget
+        aiMessagesUsed = profile.aiMessagesUsed
+        amountsHidden = profile.amountsHidden
+        netWorthSnapshots = Dictionary(profile.netWorthSnapshots.map { ($0.month, $0.value) }, uniquingKeysWith: { _, last in last })
+        accounts = state.accounts
+        transactions = state.transactions
+        budgets = state.budgets
+        goals = state.goals.reversed()
+        recurring = state.recurring
+        notifications = state.notifications
     }
 
-    private func observePersistentFields() {
-        withObservationTracking {
-            _ = (userName, accounts, transactions, budgets, goals, recurring, notifications)
-            _ = (debtStrategy, debtMonthlyBudget, aiMessagesUsed, amountsHidden)
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                self?.scheduleSave()
-                self?.observePersistentFields()
-            }
-        }
+    /// Bellekteki hâl, sunucu biçiminde (eşitleme bunu tabanla karşılaştırır). Önce bu ayın net değeri kaydedilir;
+    /// geçmiş grafiği ay sonu değerlerini buradan okur.
+    var financeState: FinanceState {
+        let month = Self.monthKey(AppClock.today)
+        let worth = netWorth
+        if mode == .live, netWorthSnapshots[month] != worth { netWorthSnapshots[month] = worth }
+        let snapshots = netWorthSnapshots.sorted { $0.key < $1.key }.suffix(Self.netWorthSnapshotLimit)
+        let profile = FinanceProfile(
+            userName: userName, onboarded: onboarded, debtStrategy: debtStrategy, debtMonthlyBudget: debtMonthlyBudget,
+            aiMessagesUsed: aiMessagesUsed, amountsHidden: amountsHidden,
+            netWorthSnapshots: snapshots.map { NetWorthSnapshot(month: $0.key, value: $0.value) })
+        // Hedefler sunucu sırasıyla (eskiden yeniye): aynı partide eklenen yeni hedefler de sunucuda doğru sırada durur.
+        return FinanceState(profile: profile, accounts: accounts, transactions: transactions, budgets: budgets,
+                            goals: goals.reversed(), recurring: recurring, notifications: notifications)
     }
 
-    private func scheduleSave() {
-        saveTask?.cancel()
-        saveTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
-            self?.saveNow()
-        }
+    /// Sunucuya giden alanların hepsini okur (`financeState` ile aynı liste). `withObservationTracking` içinde çağrılınca
+    /// bu alanlardan biri değişince haber alınır.
+    func accessSyncedFields() {
+        _ = (userName, onboarded, debtStrategy, debtMonthlyBudget, aiMessagesUsed, amountsHidden, netWorthSnapshots)
+        _ = (accounts, transactions, budgets, goals, recurring, notifications)
     }
 
-    /// Bekleyen kaydı hemen yazar (uygulama arka plana geçerken).
-    func saveNow() {
-        guard mode == .live else { return }
-        saveTask?.cancel()
-        netWorthSnapshots[Self.monthKey(AppClock.today)] = netWorth
-        let state = PersistentState(
-            userName: userName, accounts: accounts, transactions: transactions, budgets: budgets, goals: goals,
-            recurring: recurring, notifications: notifications, debtStrategy: debtStrategy,
-            debtMonthlyBudget: debtMonthlyBudget, aiMessagesUsed: aiMessagesUsed, amountsHidden: amountsHidden,
-            netWorthSnapshots: netWorthSnapshots)
-        try? DataStore.save(state)
-    }
-
-    /// Gerçek moddaki tüm veriyi siler (hesabı sil / verileri sıfırla).
-    func eraseAll() {
-        saveTask?.cancel()
-        DataStore.erase()
+    /// Çıkışta belleği boşaltır; telefonda başka kopya yoktur.
+    func clearAll() {
         userName = ""
+        onboarded = false
         accounts = []
         transactions = []
         budgets = []
@@ -149,8 +139,12 @@ final class AppStore {
         recurring = []
         notifications = []
         netWorthSnapshots = [:]
+        amountsHidden = false
+        isPremium = false
+        debtStrategy = .avalanche
         debtMonthlyBudget = 0
         aiMessagesUsed = 0
+        highlightedTransactionID = nil
     }
 
     static func monthKey(_ date: Date) -> String {

@@ -2,10 +2,12 @@ import SwiftUI
 
 /// İlk açılış: üç katman alttan üste düşüp istiflenir, işaret logoya dönüşür, logo karşılama ekranındaki yerine
 /// kayar, giriş butonları alttan gelir, tanıtım belirir (toplam 2,9 sn). Handoff zaman çizelgesi birebir uygulanır.
+/// Gerçek veride giriş burada yapılır (Apple, Google); oturum açılınca RootView yüklemeye geçer.
 struct LaunchView: View {
-    /// Giriş seçildiğinde (Apple, Google, e-posta).
+    /// Örnek veride giriş seçildiğinde (Apple, Google, e-posta).
     var onContinue: () -> Void
 
+    @Environment(AppStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 0: zemin · 1–3: katmanlar · 4: logo · 6: logo yerine · 7: butonlar · 8: tanıtım
@@ -14,6 +16,11 @@ struct LaunchView: View {
     @State private var userSwiped = false
     @State private var timers: [Task<Void, Never>] = []
     @State private var finished = false
+    /// Süren giriş (gerçek veri): düğmesinde gösterge döner, diğerleri kapanır.
+    @State private var signingIn: SignInMethod?
+    @State private var signInError: String?
+
+    private enum SignInMethod { case apple, google }
 
     private let slides = IntroSlide.all
 
@@ -50,7 +57,13 @@ struct LaunchView: View {
             .contentShape(Rectangle())
             .onTapGesture { skipToEnd() }
         }
-        .onAppear(perform: play)
+        .onAppear {
+            play()
+            #if DEBUG
+            // Yerel API testi: `-ybDevToken <token>` ile düğmesiz giriş (süreçte bir kez; çıkıştan sonra değil).
+            if store.mode == .live { AuthService.shared.signInWithLaunchDevTokenIfNeeded() }
+            #endif
+        }
         .onDisappear { timers.forEach { $0.cancel() } }
     }
 
@@ -136,29 +149,53 @@ struct LaunchView: View {
 
     private var authButtons: some View {
         VStack(spacing: 10) {
-            Button(action: onContinue) {
+            Button { signIn(.apple) } label: {
                 Label("Apple ile devam et", systemImage: "apple.logo")
                     .font(.headline)
+                    .opacity(signingIn == .apple ? 0 : 1)
                     .frame(maxWidth: .infinity, minHeight: 50)
+                    .overlay {
+                        if signingIn == .apple { ProgressView().tint(.ybBg) }
+                    }
                     .foregroundStyle(.ybBg)
                     .background(.ybText, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
             }
             .buttonStyle(.plain)
+            .disabled(signingIn != nil)
+            .opacity(isWaiting(for: .apple) ? 0.5 : 1)
+            .accessibilityValue(signingIn == .apple ? Text("Giriş yapılıyor") : Text(verbatim: ""))
 
-            Button(action: onContinue) {
+            Button { signIn(.google) } label: {
                 HStack(spacing: 10) {
                     Text("G").font(.system(size: 17, weight: .bold, design: .rounded))
                     Text("Google ile devam et").font(.headline)
                 }
+                .opacity(signingIn == .google ? 0 : 1)
                 .frame(maxWidth: .infinity, minHeight: 50)
+                .overlay {
+                    if signingIn == .google { ProgressView().tint(.ybText) }
+                }
                 .foregroundStyle(.ybText)
                 .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous).strokeBorder(.ybBorderStrong, lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .disabled(signingIn != nil)
+            .opacity(isWaiting(for: .google) ? 0.5 : 1)
+            .accessibilityValue(signingIn == .google ? Text("Giriş yapılıyor") : Text(verbatim: ""))
 
-            Button("E-postayla devam et", action: onContinue)
-                .buttonStyle(.yb(.text))
+            // E-postayla giriş henüz yok; yalnızca örnek veride görünür.
+            if store.mode == .demo {
+                Button("E-postayla devam et", action: onContinue)
+                    .buttonStyle(.yb(.text))
+            }
+
+            if let signInError {
+                Label(signInError, systemImage: "exclamationmark.circle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.ybNegative)
+                    .multilineTextAlignment(.center)
+            }
 
             Text("Devam ederek **Koşullar**’ı ve **Gizlilik**’i kabul edersin.")
                 .font(.footnote)
@@ -167,6 +204,35 @@ struct LaunchView: View {
                 .tint(.ybPrimary)
         }
         .allowsHitTesting(phase >= 7)
+    }
+
+    /// Başka bir düğmeyle giriş sürüyor (bu düğme kapalı görünür).
+    private func isWaiting(for method: SignInMethod) -> Bool {
+        signingIn != nil && signingIn != method
+    }
+
+    /// Gerçek veride Apple ya da Google ile giriş; örnek veride doğrudan devam. İptal sessizdir, diğer hatalar
+    /// düğmelerin altında kısa bir metinle söylenir.
+    private func signIn(_ method: SignInMethod) {
+        guard store.mode == .live else { return onContinue() }
+        guard signingIn == nil else { return }
+        signingIn = method
+        signInError = nil
+        Task {
+            do {
+                switch method {
+                case .apple: try await AuthService.shared.signInWithApple()
+                case .google: try await AuthService.shared.signInWithGoogle()
+                }
+            } catch APIError.cancelled {
+                // Kullanıcı vazgeçti.
+            } catch {
+                let message = (error as? APIError)?.errorDescription ?? String(localized: "Giriş tamamlanamadı. Tekrar dene.")
+                signInError = message
+                UIAccessibility.post(notification: .announcement, argument: message)
+            }
+            signingIn = nil
+        }
     }
 
     // MARK: Zaman çizelgesi

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// URLSession üzerinde ince katman: istek kurar, ağ ve sunucu hatalarını `APIError`'a çevirir. Token tutmaz;
 /// yetkili istekler `APIClient` ve `ChatStreamClient` üzerinden gider.
@@ -81,10 +82,27 @@ nonisolated struct HTTPTransport: Sendable {
         let error: Detail
     }
 
-    /// `{"error":{"code":"…","message":"…"}}` gövdesinden hata; gövde yoksa HTTP durumundan.
+    /// GraphQL'in 2xx dışı hatası (ör. 422 GRAPHQL_VALIDATION_FAILED: eksik alan, yanlış tür, bilinmeyen enum).
+    private struct GraphQLErrorEnvelope: Decodable {
+        struct Item: Decodable {
+            struct Extensions: Decodable { let code: String? }
+            let message: String
+            let extensions: Extensions?
+        }
+        let errors: [Item]
+    }
+
+    private static let log = Logger(subsystem: "com.yabidi.app", category: "api")
+
+    /// `{"error":{"code":"…","message":"…"}}` ya da GraphQL `{"errors":[…]}` gövdesinden hata; gövde yoksa HTTP durumundan.
     static func serverError(status: Int, body: Data) -> APIError {
         if let envelope = try? JSONDecoder().decode(ErrorEnvelope.self, from: body) {
             return .server(code: envelope.error.code, status: status)
+        }
+        if let graphQL = try? JSONDecoder().decode(GraphQLErrorEnvelope.self, from: body), let first = graphQL.errors.first,
+           let code = first.extensions?.code {
+            log.error("GraphQL hatası \(code, privacy: .public) (HTTP \(status, privacy: .public)): \(first.message)")
+            return .server(code: code, status: status)
         }
         return .server(code: status == 401 ? "unauthorized" : "http_\(status)", status: status)
     }

@@ -3,10 +3,13 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// `YbSettings`: profil ve ayarlar — Premium, görünüm, dil, bildirimler, güvenlik, veri dışa aktarma,
-/// çıkış ve hesap silme (ikisi de oturumu kapatıp açılış animasyonunu yeniden oynatır).
+/// çıkış ve hesap silme (ikisi de oturumu kapatıp açılış animasyonunu yeniden oynatır). Gerçek veride çıkış token'ları
+/// ve belleği siler; hesap silme sunucuda yapılır (`deleteMyAccount`).
 struct SettingsView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
+    /// Gerçek veride oturum ve sunucu işlemleri (önizlemelerde yok).
+    @Environment(FinanceSync.self) private var sync: FinanceSync?
     @Environment(\.openURL) private var openURL
 
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
@@ -21,6 +24,8 @@ struct SettingsView: View {
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
     @State private var deleteFeedback = 0
+    /// Hesap sunucuda siliniyor.
+    @State private var deleting = false
 
     private static let profileSurname = "Yılmaz"
     private static let profileEmail = "ad@ornek.com"
@@ -47,7 +52,9 @@ struct SettingsView: View {
         .sensoryFeedback(.selection, trigger: baseCurrency)
         .sensoryFeedback(.warning, trigger: deleteFeedback)
         .ybConfirmDialog(Text("Çıkış yapılsın mı?"), isPresented: $confirmSignOut,
-                         message: Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
+                         message: store.mode == .live
+                             ? Text("Verilerin hesabında saklı kalır; tekrar giriş yaptığında kaldığın yerden devam edersin.")
+                             : Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
                          confirmTitle: "Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right") { signOut() }
         .ybConfirmDialog(Text("Hesabın ve verilerin silinsin mi?"), isPresented: $confirmDelete,
                          message: Text("Hesapların, hareketlerin, bütçe, hedef ve borç planların kalıcı olarak silinir. Bu işlem geri alınamaz. Premium aboneliğin varsa App Store’dan ayrıca iptal etmen gerekir."),
@@ -273,9 +280,14 @@ struct SettingsView: View {
             Button {
                 confirmDelete = true
             } label: {
-                YBSettingsRow("Hesabımı ve verilerimi sil", systemImage: "trash", titleColor: .ybNegative)
+                YBSettingsRow("Hesabımı ve verilerimi sil", systemImage: "trash", titleColor: .ybNegative,
+                              accessory: deleting ? .none : .chevron)
+                    .overlay(alignment: .trailing) {
+                        if deleting { ProgressView().padding(.trailing, YBSpace.s4) }
+                    }
             }
             .buttonStyle(.ybRow)
+            .disabled(deleting)
         }
     }
 
@@ -364,11 +376,15 @@ struct SettingsView: View {
 
     // MARK: - Oturum
 
-    /// Oturumu kapatır: RootView açılış animasyonunu yeniden oynatır.
+    /// Oturumu kapatır: RootView açılış animasyonunu yeniden oynatır. Gerçek veride token'lar ve bellekteki veri silinir.
     private func signOut() {
         let router = router
-        withAnimation(.smooth(duration: 0.35)) {
-            sessionRaw = SessionState.signedOut.rawValue
+        if store.mode == .live, let sync {
+            Task { await sync.signOut() }
+        } else {
+            withAnimation(.smooth(duration: 0.35)) {
+                sessionRaw = SessionState.signedOut.rawValue
+            }
         }
         // Tekrar giriş yapıldığında Özet kökünden başlansın (sekme görünümü kalktıktan sonra sıfırlanır).
         Task {
@@ -378,18 +394,33 @@ struct SettingsView: View {
         }
     }
 
-    /// Hesabı siler: Premium, Face ID ve yedekleme kapanır, gerçek veride telefondaki veri silinir, oturum kapanır.
-    /// Uyarı haptiği hissedilsin diye oturum kısa bir gecikmeyle kapanır.
+    /// Hesabı siler: Premium, Face ID ve yedekleme kapanır, oturum kapanır. Gerçek veride önce sunucuda silinir;
+    /// silinemezse oturum açık kalır ve söylenir. Uyarı haptiği hissedilsin diye oturum kısa bir gecikmeyle kapanır.
     private func deleteAccount() {
         deleteFeedback += 1
         let store = store
+        if store.mode == .live, let sync {
+            deleting = true
+            Task {
+                do {
+                    try await sync.deleteMyAccount()
+                } catch {
+                    deleting = false
+                    router.showToast(String(localized: "Hesap silinemedi, bağlantını kontrol et"),
+                                     systemImage: "exclamationmark.circle.fill")
+                    return
+                }
+                faceIDEnabled = false
+                iCloudBackup = false
+                signOut()
+            }
+            return
+        }
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             faceIDEnabled = false
             iCloudBackup = false
             store.isPremium = false
-            // Gerçek veride telefondaki tüm kullanıcı verisi silinir.
-            if store.mode == .live { store.eraseAll() }
             signOut()
         }
     }

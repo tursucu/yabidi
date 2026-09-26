@@ -76,6 +76,17 @@ final class AuthService {
     }
 
     #if DEBUG
+    /// Bu süreçte dev token kullanıldı ya da çıkış yapıldı: açılış ekranı `-ybDevToken` ile kendiliğinden giriş yapmaz
+    /// (açık çıkış geçerli kalsın, reddedilen token döngüye girmesin).
+    @ObservationIgnored private(set) var devTokenConsumed = false
+
+    /// Açılış ekranı için: `-ybDevToken` verildiyse ve bu süreçte henüz kullanılmadıysa onunla giriş yapar.
+    func signInWithLaunchDevTokenIfNeeded() {
+        let token = UserDefaults.standard.string(forKey: "ybDevToken")?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isSignedIn, !devTokenConsumed, let token, !token.isEmpty else { return }
+        _ = try? useDevToken(token)
+    }
+
     /// Yerel test: API'nin `DEV_TOKEN`'ını Bearer olarak kullanır ve Keychain'e yazar (mevcut oturumun yerine geçer).
     /// Token verilmezse `ybDevToken` okunur: `-ybDevToken <token>` açılış argümanı.
     @discardableResult
@@ -83,6 +94,7 @@ final class AuthService {
         let raw = token ?? UserDefaults.standard.string(forKey: "ybDevToken") ?? ""
         let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { throw APIError.notConfigured }
+        devTokenConsumed = true
         let user = AuthUser(id: "dev", displayName: "Geliştirici", email: nil, provider: .dev)
         refreshTask = nil
         session = AuthSession(accessToken: value, accessTokenExpiresAt: .distantFuture, refreshToken: nil, user: user)
@@ -142,6 +154,9 @@ final class AuthService {
     /// Sunucuya ulaşılamasa da yerel çıkış tamamdır.
     func signOut() async {
         let refreshToken = session?.refreshToken
+        #if DEBUG
+        devTokenConsumed = true
+        #endif
         endSession()
         guard let refreshToken else { return }
         do {

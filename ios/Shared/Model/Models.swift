@@ -325,8 +325,9 @@ struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
 // MARK: - JSON biçimi (dışa aktarım ve API)
 
 // Modellerin Codable çıktısı JSONEncoder ayarından bağımsızdır:
-// - Decimal alan ondalık metindir: "8742.30", "17080.00", "-640.00" (nokta, gruplama yok, en az 2 ondalık). Kayan nokta yok.
-// - Date alan İstanbul saatiyle ISO 8601'dir: "2026-09-26T14:32:00+03:00" (kesirli saniye yalnızca varsa).
+// - Decimal alan ondalık metindir: "8742.30", "17080.00", "-640.00" (nokta, gruplama yok, en az 2, en çok 8 ondalık).
+//   Kayan nokta yok.
+// - Date alan İstanbul saatiyle ISO 8601'dir: "2026-09-26T14:32:00+03:00" (milisaniyeye yuvarlanır; kesir yalnızca varsa).
 // Aşağıdaki kap eklemeleri bu modüldeki sentezlenen Codable uygulamalarında tekil Decimal ve Date alanlarına uygulanır;
 // dateEncodingStrategy bu alanları etkilemez. Dizi ve sözlük içindeki değerler Foundation'ın varsayılanıyla kodlanır.
 // Çözerken sayı olarak gelen tutar ve başka ISO 8601 yazımları ("Z", "+0300", kesirli saniye) da kabul edilir.
@@ -339,9 +340,16 @@ enum WireFormat {
                                                                                  includingFractionalSeconds: true,
                                                                                  timeZone: timeZone)
 
-    /// 8742.3 → "8742.30", 20 → "20.00", 3.195 → "3.195" (en az 2 ondalık; fazlası korunur).
+    /// Yazılan en çok ondalık. Sunucu Decimal128 tutar (en çok 34 anlamlı basamak) ve fazlasını reddeder; bölmeden gelen
+    /// 38 basamaklı değerler (1/3) bu yüzden yarım yukarı yuvarlanır.
+    nonisolated static let maxFractionDigits = 8
+
+    /// 8742.3 → "8742.30", 20 → "20.00", 3.195 → "3.195", 1/3 → "0.33333333" (en az 2, en çok 8 ondalık).
     nonisolated static func decimalString(_ value: Decimal) -> String {
-        var text = value.description
+        var input = value
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &input, maxFractionDigits, .plain)
+        var text = (rounded.isZero ? Decimal(0) : rounded).description
         let fraction = text.firstIndex(of: ".").map { text.distance(from: $0, to: text.endIndex) - 1 } ?? -1
         if fraction < 0 { text += ".00" } else if fraction < 2 { text += String(repeating: "0", count: 2 - fraction) }
         return text
@@ -357,10 +365,18 @@ enum WireFormat {
         return Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
     }
 
-    /// "2026-09-26T14:32:00+03:00"; kesirli saniye varsa "2026-09-26T14:32:00.250+03:00".
+    /// "2026-09-26T14:32:00+03:00"; kesirli saniye varsa "2026-09-26T14:32:00.250+03:00". Milisaniyeye yuvarlanır
+    /// (sunucu da öyle saklar). Kesir elle yazılır: biçimleyici keser ve çözülen değer Double'da bir tık aşağı
+    /// düşebildiği için çöz-yaz gidiş dönüşü her seferinde 1 ms kaydırırdı.
     nonisolated static func dateString(_ date: Date) -> String {
-        let seconds = date.timeIntervalSinceReferenceDate
-        return seconds.rounded(.down) == seconds ? dateStyle.format(date) : fractionalDateStyle.format(date)
+        let millis = (date.timeIntervalSinceReferenceDate * 1000).rounded()
+        let seconds = (millis / 1000).rounded(.down)
+        let text = dateStyle.format(Date(timeIntervalSinceReferenceDate: seconds))
+        let fraction = Int(millis - seconds * 1000)
+        // "2026-09-26T14:32:00" 19 karakter; kesir saat diliminden önce girer.
+        guard fraction > 0, let zone = text.index(text.startIndex, offsetBy: 19, limitedBy: text.endIndex) else { return text }
+        let digits = String(fraction)
+        return String(text[..<zone]) + "." + String(repeating: "0", count: 3 - digits.count) + digits + String(text[zone...])
     }
 
     /// ISO 8601 tarih-saat: "+03:00", "+0300" ya da "Z" ile; kesirli saniyeli ya da değil.

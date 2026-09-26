@@ -143,6 +143,36 @@ struct WireFormatTests {
         #expect(WireFormat.date(from: "2026-09-26") == nil)
     }
 
+    @Test("Ondalık metin en çok 8 ondalık: sunucunun 34 anlamlı basamak sınırı aşılmaz")
+    func decimalScale() throws {
+        let third = Decimal(1) / Decimal(3)
+        #expect(WireFormat.decimalString(third) == "0.33333333")
+        #expect(WireFormat.decimalString(Decimal(200) / Decimal(3)) == "66.66666667")
+        #expect(WireFormat.decimalString(try #require(Decimal(string: "12345678901234567890.123456789"))) ==
+            "12345678901234567890.12345679")
+        #expect(WireFormat.decimalString(try #require(Decimal(string: "-0.000000001"))) == "0.00")
+        #expect(WireFormat.decimalString(try #require(Decimal(string: "1748.46"))) == "1748.46")
+        let digits = WireFormat.decimalString(Decimal(1_000_000) / Decimal(7)).filter(\.isNumber).drop { $0 == "0" }
+        #expect(digits.count <= 34)
+    }
+
+    @Test("Tarih milisaniyeye yuvarlanır; çöz-yaz gidiş dönüşü kaymaz")
+    func dateMilliseconds() throws {
+        let base = AppClock.date(2026, 9, 26, 14, 32)
+        #expect(WireFormat.dateString(base.addingTimeInterval(0.1236)) == "2026-09-26T14:32:00.124+03:00")
+        #expect(WireFormat.dateString(base.addingTimeInterval(0.0004)) == "2026-09-26T14:32:00+03:00")
+        #expect(WireFormat.dateString(base.addingTimeInterval(59.9996)) == "2026-09-26T14:33:00+03:00")
+        #expect(WireFormat.dateString(base.addingTimeInterval(0.007)) == "2026-09-26T14:32:00.007+03:00")
+        #expect(WireFormat.dateString(base.addingTimeInterval(-0.5)) == "2026-09-26T14:31:59.500+03:00")
+        for i in 0..<2_000 {
+            let date = base.addingTimeInterval(Double(i) * 0.0137 + 0.000_4)
+            let text = WireFormat.dateString(date)
+            let parsed = try #require(WireFormat.date(from: text))
+            #expect(WireFormat.dateString(parsed) == text, "\(text)")
+            #expect(abs(parsed.timeIntervalSince(date)) <= 0.000_5 + 1e-6)
+        }
+    }
+
     @Test("Kodlayıcı ayarından bağımsız; çözerken sayı tutar da kabul")
     func encoderIndependent() throws {
         let budget = Budget(id: MockData.ID.maas, category: .market, limit: 6_000)

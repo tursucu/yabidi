@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Yetkili API çağrıları: Bearer token, 401'de token'ı yenileyip bir kez tekrar, GraphQL ve v0 sarmalayıcıları.
 /// Tutarlar ondalık metin olarak gider ve gelir; `DecimalString` ya da `APIDecimal.parse` ile `Decimal` olur.
@@ -7,6 +8,8 @@ nonisolated final class APIClient: Sendable {
 
     let auth: AuthService
     let transport: HTTPTransport
+
+    private static let log = Logger(subsystem: "com.yabidi.app", category: "api")
 
     init(auth: AuthService, transport: HTTPTransport = HTTPTransport()) {
         self.auth = auth
@@ -40,10 +43,14 @@ nonisolated final class APIClient: Sendable {
         do {
             envelope = try JSONDecoder().decode(GraphQLResponse<T>.self, from: data)
         } catch {
+            // Sözleşme uyuşmazlığı: hangi alanın çözülemediği geliştirmede görünsün.
+            Self.log.error("GraphQL yanıtı çözülemedi (\(String(describing: T.self), privacy: .public)): \(String(describing: error))")
             throw APIError.invalidResponse
         }
         if let error = envelope.errors?.first {
-            throw APIError.server(code: error.extensions?.code ?? "GRAPHQL", status: 200)
+            let code = error.extensions?.code ?? "GRAPHQL"
+            Self.log.error("GraphQL hatası \(code, privacy: .public): \(error.message)")
+            throw APIError.server(code: code, status: 200)
         }
         guard let result = envelope.data else { throw APIError.invalidResponse }
         return result

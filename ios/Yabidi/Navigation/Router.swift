@@ -118,6 +118,21 @@ final class Router {
         plansSection = section
         tab = .plans
     }
+
+    /// Oturum kapanınca: sekme, yığınlar, sayfalar, filtre ve bant başa döner; sonraki giriş Özet kökünden başlar.
+    func reset() {
+        tab = .home
+        sheet = nil
+        fullScreen = nil
+        toast = nil
+        homePath = NavigationPath()
+        transactionsPath = NavigationPath()
+        assistantPath = NavigationPath()
+        plansPath = NavigationPath()
+        accountsPath = NavigationPath()
+        plansSection = .budget
+        transactionFilter = TransactionFilter()
+    }
 }
 
 enum PlansSection: String, CaseIterable, Identifiable, Hashable {
