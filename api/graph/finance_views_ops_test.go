@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
 )
@@ -19,19 +20,62 @@ import (
 type opsUser struct {
 	t   *testing.T
 	h   http.Handler
-	st  *memstore.Store
+	st  store.Store
 	id  store.ID
 	now time.Time
 }
 
-func newOpsUser(t *testing.T) *opsUser {
+func newOpsUser(t *testing.T) *opsUser { return newOpsUserOn(t, memstore.New()) }
+
+// newOpsUserOn verilen depoda telefonu doğrulanmış yeni kullanıcı açar.
+func newOpsUserOn(t *testing.T, st store.Store) *opsUser {
 	t.Helper()
-	st := memstore.New()
-	u, _ := st.UpsertUser(context.Background(), store.ProviderApple, "ops", store.Profile{DisplayName: "Ayşe Yılmaz"}, now)
+	u, err := st.UpsertUser(context.Background(), store.ProviderApple, "ops", store.Profile{DisplayName: "Ayşe Yılmaz"}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
 	verifyPhone(t, st, u.ID, "+905321234567")
 	o := &opsUser{t: t, st: st, id: u.ID, now: now}
 	o.h = NewHandler(&Resolver{Store: st, Now: func() time.Time { return o.now }}, false)
 	return o
+}
+
+// opsCases iş kuralı testleri: bellek deposunda ve (ulaşılabiliyorsa) Mongo'da koşar.
+var opsCases = []struct {
+	name string
+	run  func(t *testing.T, o *opsUser)
+}{
+	{"BakiyeEtkisi", testOpsBalanceEffects},
+	{"TekrarlananIstek", testOpsIdempotentRetries},
+	{"KullaniciYalitimi", testOpsUserIsolation},
+	{"HedefTamamlanmaVeAy", testOpsGoalCompletionAndMonths},
+	{"BorcOdemesiKapatir", testOpsDebtPaymentClosesDebt},
+	{"HesapFormlari", testOpsAccountForms},
+	{"HareketFormu", testOpsTransactionForm},
+	{"TekrarlayanBaglantisi", testOpsRecurringLink},
+	{"TekrarlayanVeBildirim", testOpsRecurringAndNotifications},
+	{"Butceler", testOpsBudgets},
+	{"AyArgumaniVeGecmis", testOpsMonthArgsAndHistory},
+	{"ProfilPlanOnizleme", testOpsProfileStrategyAndPreviews},
+	{"NetDegerKaydiVeToplamlar", testOpsNetWorthSnapshotAndTotals},
+	{"KrediTakvimiIlerler", testOpsLoanSchedule},
+	{"KartTakvimiIlerler", testOpsCardSchedule},
+	{"TekrarlayanTarihiIlerler", testOpsRecurringAdvance},
+	{"KurDegisseDeBakiyeKaymaz", testOpsEffectPersisted},
+}
+
+func TestOps(t *testing.T) {
+	for _, c := range opsCases {
+		t.Run(c.name, func(t *testing.T) { c.run(t, newOpsUser(t)) })
+	}
+}
+
+// Aynı kurallar gerçek Mongo'da (her durum için atılan bir yabidi_test_* veritabanı).
+func TestOpsMongo(t *testing.T) {
+	testMongo(t) // Mongo yoksa atlar
+	for _, c := range opsCases {
+		t.Run(c.name, func(t *testing.T) { c.run(t, newOpsUserOn(t, testMongo(t))) })
+	}
 }
 
 // do işlemi çalıştırır; vars "ad: Tür" → değer.
@@ -131,8 +175,7 @@ func rawTx(t *testing.T, v map[string]any, id string) map[string]any {
 	return out
 }
 
-func TestOpsBalanceEffects(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsBalanceEffects(t *testing.T, o *opsUser) {
 	bank, card, cash := uid(1), uid(2), uid(3)
 	o.bank(bank, "Maaş", "1000.00")
 	o.card(card, "Kart", "0.00")
@@ -221,8 +264,7 @@ func TestOpsBalanceEffects(t *testing.T) {
 	}
 }
 
-func TestOpsIdempotentRetries(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsIdempotentRetries(t *testing.T, o *opsUser) {
 	bank, card := uid(1), uid(2)
 	o.bank(bank, "Maaş", "1000.00")
 	o.card(card, "Kart", "500.00")
@@ -287,8 +329,7 @@ func TestOpsIdempotentRetries(t *testing.T) {
 	}
 }
 
-func TestOpsUserIsolation(t *testing.T) {
-	a := newOpsUser(t)
+func testOpsUserIsolation(t *testing.T, a *opsUser) {
 	b := &opsUser{t: t, st: a.st, h: a.h}
 	ub, _ := a.st.UpsertUser(context.Background(), store.ProviderGoogle, "other", store.Profile{}, now)
 	verifyPhone(t, a.st, ub.ID, "+905559876543")
@@ -343,8 +384,7 @@ func indexOf(s string, b byte) int {
 	return len(s)
 }
 
-func TestOpsGoalCompletionAndMonths(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsGoalCompletionAndMonths(t *testing.T, o *opsUser) {
 	goal := uid(21)
 	o.do(`addGoal(input: $in)`, "$in: GoalFormInput!", map[string]any{"id": goal, "name": "Telefon", "symbol": "iphone",
 		"target": "1000.00", "deadline": "2027-03-31T12:00:00+03:00"})
@@ -401,8 +441,7 @@ func TestOpsGoalCompletionAndMonths(t *testing.T) {
 	}
 }
 
-func TestOpsDebtPaymentClosesDebt(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsDebtPaymentClosesDebt(t *testing.T, o *opsUser) {
 	bank, person := uid(1), uid(2)
 	o.bank(bank, "Maaş", "10000.00")
 	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": person, "kind": "person", "name": "Ablam", "balance": "3000.00"})
@@ -447,8 +486,7 @@ func TestOpsDebtPaymentClosesDebt(t *testing.T) {
 	}
 }
 
-func TestOpsAccountForms(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsAccountForms(t *testing.T, o *opsUser) {
 	card := uid(1)
 	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": card, "kind": "creditCard", "name": "Bonus",
 		"institution": "Garanti BBVA", "lastFour": "4821", "balance": "5000.00", "cardLimit": "20000.00", "dueDay": 12})
@@ -546,8 +584,7 @@ func TestOpsAccountForms(t *testing.T) {
 	}
 }
 
-func TestOpsTransactionForm(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsTransactionForm(t *testing.T, o *opsUser) {
 	bank, card, loan := uid(1), uid(2), uid(3)
 	o.bank(bank, "Maaş", "1000.00")
 	o.card(card, "Bonus", "0.00")
@@ -645,8 +682,7 @@ func TestOpsTransactionForm(t *testing.T) {
 	expect(t, res.Data["transactionPreview"], "0.00", "installmentAmount")
 }
 
-func TestOpsRecurringLink(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsRecurringLink(t *testing.T, o *opsUser) {
 	bank := uid(1)
 	o.bank(bank, "Maaş", "1000.00")
 
@@ -688,8 +724,7 @@ func TestOpsRecurringLink(t *testing.T) {
 	}
 }
 
-func TestOpsRecurringAndNotifications(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsRecurringAndNotifications(t *testing.T, o *opsUser) {
 	base := map[string]any{"title": "Spor", "amount": "100.00", "category": "health", "frequency": "monthly", "nextDate": "2026-09-28T12:00:00+03:00"}
 	add := func(id string, over map[string]any) map[string]any {
 		in := map[string]any{"id": id}
@@ -755,8 +790,7 @@ func TestOpsRecurringAndNotifications(t *testing.T) {
 	o.do(`markNotificationRead(id: $id)`, "$id: ID!", uid(52)) // silinmiş: değişiklik yok
 }
 
-func TestOpsBudgets(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsBudgets(t *testing.T, o *opsUser) {
 	v := o.do(`createDefaultBudgets(total: "37500.00")`)
 	lines := get(v, "budget", "lines").([]any)
 	if len(lines) != 10 {
@@ -794,8 +828,7 @@ func TestOpsBudgets(t *testing.T) {
 	}
 }
 
-func TestOpsMonthArgsAndHistory(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsMonthArgsAndHistory(t *testing.T, o *opsUser) {
 	bank := uid(1)
 	o.bank(bank, "Maaş", "1000.00")
 	o.do(`setBudget(category: market, limit: "500")`)
@@ -838,8 +871,7 @@ func TestOpsMonthArgsAndHistory(t *testing.T) {
 	}
 }
 
-func TestOpsProfileStrategyAndPreviews(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsProfileStrategyAndPreviews(t *testing.T, o *opsUser) {
 	v := o.view()
 	expect(t, v, "Ayşe", "profile", "userName") // girişteki adın ilk kelimesi
 	expect(t, v, "TRY", "profile", "baseCurrency")
@@ -937,8 +969,7 @@ func TestOpsAuthAndPhoneGate(t *testing.T) {
 	}
 }
 
-func TestOpsNetWorthSnapshotAndTotals(t *testing.T) {
-	o := newOpsUser(t)
+func testOpsNetWorthSnapshotAndTotals(t *testing.T, o *opsUser) {
 	bank := uid(1)
 	v := o.bank(bank, "Maaş", "1000.00")
 	expect(t, v, "2026-09", "profile", "netWorthSnapshots", 0, "month")
@@ -963,4 +994,184 @@ func TestOpsNetWorthSnapshotAndTotals(t *testing.T) {
 	if n := len(get(tt, "days").([]any)); n != 2 {
 		t.Fatalf("günler: %d", n)
 	}
+}
+
+func (o *opsUser) pay(id, debt, from, amount, date string) map[string]any {
+	in := map[string]any{"id": id, "debtID": debt, "amount": amount, "fromAccountID": from}
+	if date != "" {
+		in["date"] = date
+	}
+	return o.do(`recordDebtPayment(input: $in)`, "$in: DebtPaymentInput!", in)
+}
+
+// Kredi: taksit tutarına ulaşan ödeme takvimi bir ay ilerletir; geri alma geri
+// döndürür; borç kapanınca tarih ve tutar boşalır.
+func testOpsLoanSchedule(t *testing.T, o *opsUser) {
+	bank, loan := uid(1), uid(2)
+	o.bank(bank, "Maaş", "50000.00")
+	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": loan, "kind": "loan", "name": "Kredi",
+		"institution": "Akbank", "balance": "6000.00", "remainingInstallments": 3, "installmentAmount": "2000.00", "dueDay": 31})
+	a := find(v["accounts"], "id", loan)
+	expect(t, a, "2026-09-30T09:00:00Z", "nextPaymentDate") // 31'i Eylül'de 30'a kırpılır
+	expect(t, a, 0, "installmentsPaid")
+
+	v = o.pay(uid(11), loan, bank, "2000.00", "")
+	a = find(v["accounts"], "id", loan)
+	expect(t, a, 1, "installmentsPaid")
+	expect(t, a, "2026-10-31T09:00:00Z", "nextPaymentDate") // gün korunur: 31 Ekim
+	expect(t, a, "2000.00", "nextPaymentAmount")
+	expect(t, a, "4000.00", "balance")
+
+	v = o.pay(uid(12), loan, bank, "500.00", "") // taksitten az: takvim aynı
+	expect(t, find(v["accounts"], "id", loan), 1, "installmentsPaid")
+
+	// Geri alma: ödeme silinince takvim geri döner.
+	v = o.do(`deleteTransaction(id: $id)`, "$id: ID!", uid(11))
+	a = find(v["accounts"], "id", loan)
+	expect(t, a, 0, "installmentsPaid")
+	expect(t, a, "2026-09-30T09:00:00Z", "nextPaymentDate")
+	o.do(`deleteTransaction(id: $id)`, "$id: ID!", uid(12))
+
+	// Hatırlatmalar saklanan alanı okur: depodaki belge de güncel.
+	o.pay(uid(13), loan, bank, "2000.00", "")
+	ls, err := o.st.LedgerState(context.Background(), o.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, acc := range ls.Accounts {
+		if acc.ID == loan && (acc.InstallmentsPaid == nil || *acc.InstallmentsPaid != 1 || acc.NextPaymentDate == nil ||
+			!acc.NextPaymentDate.Equal(time.Date(2026, 10, 31, 9, 0, 0, 0, time.UTC)) || acc.Schedule == nil || *acc.Schedule.InstallmentsPaid != 0) {
+			t.Fatalf("saklanan kredi: %+v %+v", acc.Account, acc.Schedule)
+		}
+	}
+
+	// Kalanın tamamı: borç kapanır, sıradaki ödeme boşalır.
+	v = o.pay(uid(14), loan, bank, "4000.00", "")
+	a = find(v["accounts"], "id", loan)
+	expect(t, a, "0.00", "balance")
+	expect(t, a, 2, "installmentsPaid")
+	expect(t, a, nil, "nextPaymentDate")
+	expect(t, a, nil, "nextPaymentAmount")
+	expect(t, find(get(v, "debts", "items"), "accountID", loan), true, "isClosed")
+}
+
+// Kart: son ödeme gününden sonra yapılan ödemeler dönem borcuna ulaşınca son
+// ödeme günü bir ay ilerler; yeni dönem borcu ödeme anındaki bakiye.
+func testOpsCardSchedule(t *testing.T, o *opsUser) {
+	bank, card := uid(1), uid(2)
+	o.bank(bank, "Maaş", "50000.00")
+	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": card, "kind": "creditCard", "name": "Bonus",
+		"institution": "Garanti BBVA", "balance": "5000.00", "cardLimit": "20000.00", "dueDay": 12})
+	a := find(v["accounts"], "id", card)
+	expect(t, a, "2026-10-12T09:00:00Z", "nextPaymentDate")
+	expect(t, a, "5000.00", "nextPaymentAmount")
+	o.addTx(txIn(uid(10), "expense", "1000.00", card, map[string]any{"date": "2026-09-20T10:00:00+03:00"}))
+
+	// Önceki son ödeme gününe (12 Eylül) kadar tarihli ödeme önceki döneme ait.
+	v = o.pay(uid(11), card, bank, "4000.00", "2026-09-12T18:00:00+03:00")
+	expect(t, find(v["accounts"], "id", card), "2026-10-12T09:00:00Z", "nextPaymentDate")
+	v = o.pay(uid(12), card, bank, "3000.00", "2026-09-21T10:00:00+03:00")
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "2026-10-12T09:00:00Z", "nextPaymentDate") // 3.000 < 5.000
+	expect(t, a, "-1000.00", "balance")                     // 5.000 + 1.000 − 4.000 − 3.000
+	// Aynı dönemde toplam 5.000'e ulaşınca ilerler; yeni dönem borcu o anki bakiye (eksi: boş).
+	v = o.pay(uid(13), card, bank, "2000.00", "2026-09-22T10:00:00+03:00")
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "2026-11-12T09:00:00Z", "nextPaymentDate")
+	expect(t, a, nil, "nextPaymentAmount")
+	expect(t, a, "0.00", "minimumPayment")
+
+	// Ödeme sonrası harcama: dönem borcu ödeme anındaki bakiyedir, sonraki harcama eklenmez.
+	o.do(`deleteTransaction(id: $id)`, "$id: ID!", uid(11))
+	v = o.addTx(txIn(uid(14), "expense", "700.00", card, map[string]any{"date": "2026-09-25T10:00:00+03:00"}))
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "2026-11-12T09:00:00Z", "nextPaymentDate")
+	expect(t, a, "1000.00", "nextPaymentAmount") // 22 Eylül'de: 5.000 + 1.000 − 3.000 − 2.000
+	expect(t, a, "200.00", "minimumPayment")     // %20
+	expect(t, a, "1700.00", "balance")
+
+	// Geri alma: dönemi kapatan ödeme silinince takvim geri döner.
+	v = o.do(`deleteTransaction(id: $id)`, "$id: ID!", uid(13))
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "2026-10-12T09:00:00Z", "nextPaymentDate")
+	expect(t, a, "5000.00", "nextPaymentAmount")
+	expect(t, a, "1000.00", "minimumPayment")
+
+	// Form düzenlemesi takvimi yeniden kurar (bakiye değişince dönem borcu bakiye olur);
+	// bugünkü ödemeler yeni tabana yansımış sayılır.
+	v = o.do(`updateAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": card, "kind": "creditCard", "name": "Bonus",
+		"institution": "Garanti BBVA", "balance": "4000.00", "cardLimit": "20000.00", "dueDay": 12})
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "4000.00", "nextPaymentAmount")
+	expect(t, a, "800.00", "minimumPayment")
+	expect(t, a, "2026-10-12T09:00:00Z", "nextPaymentDate")
+	v = o.pay(uid(15), card, bank, "4000.00", "2026-09-26T10:00:00+03:00")
+	a = find(v["accounts"], "id", card)
+	expect(t, a, "2026-11-12T09:00:00Z", "nextPaymentDate")
+	expect(t, a, nil, "nextPaymentAmount")
+}
+
+// Tekrarlayan: eşleşen hareket, tarihi o anki dönemdeyse sonraki tarihi bir dönem ilerletir.
+func testOpsRecurringAdvance(t *testing.T, o *opsUser) {
+	bank := uid(1)
+	o.bank(bank, "Maaş", "50000.00")
+	rent := map[string]any{"id": uid(31), "title": "Kira", "amount": "12500.00", "category": "home", "accountID": bank,
+		"frequency": "monthly", "nextDate": "2026-10-05T12:00:00+03:00"}
+	o.do(`addRecurring(input: $in)`, "$in: RecurringFormInput!", rent)
+	o.do(`addRecurring(input: $in)`, "$in: RecurringFormInput!", map[string]any{"id": uid(32), "title": "Temizlik", "amount": "500.00",
+		"category": "home", "frequency": "weekly", "nextDate": "2026-09-30T12:00:00+03:00"})
+
+	// Önceki dönemin günü (5 Eylül) sayılmaz.
+	v := o.addTx(txIn(uid(11), "expense", "12500.00", bank, map[string]any{"title": "Kira", "category": "home", "date": "2026-09-05T10:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-10-05T09:00:00Z", "nextDate")
+	// Dönem içinde (6 Eylül – 5 Ekim) ödeme: bir ay ilerler.
+	v = o.addTx(txIn(uid(12), "expense", "12500.00", bank, map[string]any{"title": "Kira ödemesi", "category": "home", "date": "2026-09-26T10:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-11-05T09:00:00Z", "nextDate")
+	expect(t, find(get(v, "recurringOverview", "items"), "recurringID", uid(31)), 40, "daysLeft")
+	// Haftalık: 30 Eylül'e kadar ödeme 7 Ekim'e taşır.
+	v = o.addTx(txIn(uid(13), "expense", "500.00", bank, map[string]any{"title": "Temizlik", "category": "home", "date": "2026-09-26T11:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(32)), "2026-10-07T09:00:00Z", "nextDate")
+
+	// Geri alma geri döndürür.
+	v = o.do(`deleteTransaction(id: $id)`, "$id: ID!", uid(12))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-10-05T09:00:00Z", "nextDate")
+	// Duraklatılmış seri ilerlemez.
+	o.do(`setRecurringPaused(id: $id, paused: true)`, "$id: ID!", uid(31))
+	v = o.addTx(txIn(uid(14), "expense", "12500.00", bank, map[string]any{"title": "Kira", "category": "home", "date": "2026-09-26T12:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-10-05T09:00:00Z", "nextDate")
+	v = o.do(`setRecurringPaused(id: $id, paused: false)`, "$id: ID!", uid(31))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-11-05T09:00:00Z", "nextDate")
+	// Formla düzenleme tabanı yeniden kurar (bugünkü ödemeler yansımış sayılır).
+	rent["nextDate"] = "2026-10-06T12:00:00+03:00"
+	v = o.do(`updateRecurring(input: $in)`, "$in: RecurringFormInput!", rent)
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-10-06T09:00:00Z", "nextDate")
+
+	// Hatırlatmalar saklanan tarihi okur.
+	ls, err := o.st.LedgerState(context.Background(), o.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range ls.Recurring {
+		if r.ID == uid(32) && !r.NextDate.Equal(time.Date(2026, 10, 7, 9, 0, 0, 0, time.UTC)) {
+			t.Fatalf("saklanan sonraki tarih: %v", r.NextDate)
+		}
+	}
+}
+
+// Hesabınkinden farklı para birimindeki hareketin etkisi yazıldığı anda saklanır:
+// kur sonradan değişse de bakiye kaymaz.
+func testOpsEffectPersisted(t *testing.T, o *opsUser) {
+	usd := uid(1)
+	o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": usd, "kind": "bank", "name": "Dolar",
+		"institution": "Ziraat", "balance": "100.00", "currency": "USD"})
+	v := o.addTx(txIn(uid(11), "expense", "462.00", usd, nil)) // 462 TL = 10 USD (46,20)
+	expect(t, balanceOf(t, v, usd), "90.00")
+
+	moved := NewHandler(&Resolver{Store: o.st, Now: func() time.Time { return o.now }, Rates: map[string]decimal.Decimal{"USD": "50.00"}}, false)
+	vv := view(t, moved, o.id)
+	expect(t, balanceOf(t, vv, usd), "90.00")
+	expect(t, vv, "4500.00", "netWorth", "value") // toplam yeni kurla: 90 × 50
+	// Yeni hareket yeni kurla yazılır.
+	vv = op(t, moved, o.id, `addTransaction(input: $in)`, "$in: TransactionFormInput!", map[string]any{"in": txIn(uid(12), "expense", "50.00", usd, nil)})
+	expect(t, balanceOf(t, vv, usd), "89.00")
 }
