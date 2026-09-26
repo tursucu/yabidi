@@ -89,7 +89,7 @@ The pattern: informal address in Germanic, Italian, Spanish, Dutch, Nordic, Roma
 
 - **Address:** du, dein, lowercase. Imperatives in du form: "Füge eine Ausgabe hinzu", "Tippe auf…".
 - **Tone:** direct and friendly, as N26 and Finanzguru write. Avoid bureaucratic nouns ("Durchführung", "Vornahme"); prefer verbs.
-- **Terms:** Umsatz/Buchung (transaction; use "Transaktion" only if the glossary says so), Ausgabe, Einnahme, Budget, Sparziel, Schulden, Kreditkarte, Kreditrahmen, Kontoauszug/Abrechnung (statement), Fälligkeitsdatum, Mindestbetrag, effektiver Jahreszins, Raten, Nettovermögen. Follow `glossary.json`.
+- **Terms:** Umsatz / Umsätze (transaction, also the tab; German bank apps list "Umsätze", "Transaktion" sounds like trading), Umbuchung (transfer between own accounts; "Überweisung" would suggest the app sends money), Ausgabe, Einnahme, Budget, Sparziel, Schulden, Rückzahlungsplan, Kreditkarte, Kreditrahmen, Abrechnung (card statement; "Kontoauszug" is the current-account statement), Fälligkeitsdatum, Mindestbetrag, effektiver Jahreszins, Rate / Raten, Beleg (receipt), Nettovermögen. A money account is "Konto"; the yabidi login is "Account". Follow `glossary.json`.
 - **Length:** the longest language in wave 1. Tabs and chips need the `short` variant often ("Transaktionen" → "Umsätze").
 - **Punctuation:** quotation marks „…“; decimal comma handled by the platform; "82 %" with a space (formatter). Compound nouns are written together or with a hyphen, never as separate words.
 - **Capitalisation:** nouns capitalised (grammar); otherwise sentence case. Buttons use infinitives, as iOS German does: "Fertig", "Abbrechen", "Bearbeiten", "Löschen", "Widerrufen", "Speichern" (Apple itself often writes "Sichern"; pick one and keep it).
@@ -98,12 +98,12 @@ The pattern: informal address in Germanic, Italian, Spanish, Dutch, Nordic, Roma
 ### 3.2 French (fr, fr-CA)
 
 - **Address: vous.** Why not tu: French banking and budgeting apps overwhelmingly use vous (N26 France, Bankin', Linxo), and so do Canadian fintechs in Québec (Wealthsimple, KOHO). Tu reads as youth marketing (Sumeria/Lydia) and would feel too familiar to people discussing debt. Vous is also the norm in Québec, where French-language obligations (Law 25 context, Charter of the French language) make Canada a priority market. With vous the assistant stays warm through wording, not through the pronoun.
-- **Imperatives:** "Ajoutez une dépense", "Touchez…". Buttons use the infinitive, as Apple does: "Enregistrer", "Annuler", "Modifier", "Supprimer", "Terminé".
+- **Imperatives:** "Ajoutez une dépense", "Touchez…". Buttons use the infinitive, as Apple does: "Enregistrer", "Annuler", "Modifier", "Supprimer"; the Done button is "OK", as in iOS French (Contacts, Notes).
 - **Spaces:** a non-breaking space (U+00A0) before the colon; a narrow non-breaking space (U+202F) before ; ? ! and inside guillemets « … » in fr-FR. In fr-CA (OQLF), keep the non-breaking space before ":" and **no** space before ; ? !. The app uses almost no ; or ! anyway.
 - **Quotes:** « … » with the spaces above.
 - **Capitalisation:** sentence case; no capitals on months or days (septembre, lundi).
-- **Terms:** opération (transaction), dépense, revenu, virement, budget, objectif d'épargne, dette, carte de crédit, plafond (credit limit), relevé (statement), date d'échéance, paiement minimum, TAEG (APR), paiement en plusieurs fois (installments), patrimoine net (net worth). Follow the glossary.
-- **fr-CA differences:** compte chèques (checking), courriel (email), carte de crédit and solde are shared; "magasinage" for shopping is optional. Keep one `fr` translation and add `fr-CA` overrides only where a Canadian reader would find the term foreign (see App Store `fr-CA.json`).
+- **Terms:** opération (transaction), dépense, revenu, virement, budget, objectif d'épargne, dette, carte de crédit, plafond (credit limit), relevé (statement), date d'échéance, paiement minimum, TAEG (APR), paiement en plusieurs fois (installments), patrimoine net (net worth). The Summary tab is "Synthèse" and Settings is "Réglages". Avoid "soldé" (also means "on sale"), "Rapport" for the monthly report (clashes with the Report button; use "bilan") and "chat" (use "conversation"). Follow the glossary.
+- **fr-CA differences:** transaction, compte chèques, courriel, épicerie, magasinage, limite de crédit, taux d'intérêt annuel (there is no TAEG in Canada), valeur nette, Sommaire. The glossary's `frCA` field lists them. Keep one `fr` translation and add `fr-CA` overrides only where a Canadian reader would find the French term foreign (see `appstore/fr-CA.json`).
 - **Gender:** avoid agreement with the user ("Vous êtes prêt(e)" → "Tout est prêt"); no point médian.
 
 ### 3.3 Italian (it)
@@ -111,7 +111,7 @@ The pattern: informal address in Germanic, Italian, Spanish, Dutch, Nordic, Roma
 - **Address:** tu (Satispay, N26, Hype). Imperatives: "Aggiungi una spesa", "Tocca…". Buttons as Apple Italian: "Salva", "Annulla", "Modifica", "Elimina", "Fine".
 - **Quotes:** « … » or “ … ”; be consistent (use “ … ” in the app, like Apple's Italian UI).
 - **Capitalisation:** sentence case; months and days lowercase.
-- **Terms:** movimento or transazione (glossary decides), spesa, entrata, trasferimento, budget, obiettivo di risparmio, debito, carta di credito, fido/plafond, estratto conto, scadenza, pagamento minimo, TAEG, rate, patrimonio netto.
+- **Terms:** movimento (tab "Movimenti"; "transazione" sounds technical), spesa, entrata, trasferimento, budget, obiettivo di risparmio, debito, carta di credito, plafond, estratto conto, scadenza, rata minima (what Italian revolving cards say), TAEG (note: the rate that drives interest is the TAN; label the field TAN if it feeds the calculation), rate, patrimonio netto, piano di rimborso (not "piano di rientro", which implies missed payments). Money accounts are "conti"; the user's yabidi login is "account". "Apple Account" stays as Apple writes it in Italian.
 - **Gender:** avoid "Sei pronto/a", "Benvenuto/a"; use "Tutto pronto", "Ti diamo il benvenuto". No schwa or asterisk.
 
 ### 3.4 Spanish (es, Spain)
@@ -119,7 +119,7 @@ The pattern: informal address in Germanic, Italian, Spanish, Dutch, Nordic, Roma
 - **Address:** tú (N26, Bizum, BBVA). Imperatives: "Añade un gasto", "Toca…". Buttons as Apple Spanish: "Guardar", "Cancelar", "Editar", "Eliminar", "OK", "Deshacer".
 - **Punctuation:** opening ¿ and ¡ are mandatory (the app avoids ¡ anyway). Quotes « … » (RAE) or “ … ”; use “ … ” consistently in UI.
 - **Capitalisation:** sentence case; months and days lowercase.
-- **Terms:** movimiento (transaction; common in Spanish banking apps), gasto, ingreso, transferencia, presupuesto, objetivo de ahorro, deuda, tarjeta de crédito, límite de crédito, extracto, fecha de vencimiento, pago mínimo, TAE, pago a plazos, patrimonio neto.
+- **Terms:** movimiento (transaction, tab "Movimientos"; "transacción" reads translated), gasto, ingreso, transferencia, presupuesto, objetivo de ahorro, deuda, tarjeta de crédito, límite de crédito, extracto, fecha de cierre (statement date), fecha de vencimiento, pago mínimo, TAE (the engine's monthly rate matches the TIN; label the field TIN if it feeds the calculation), cuota (one installment), pago a plazos, pago único, patrimonio neto, ticket (receipt; "recibo" is a direct-debited bill in Spain), factura, nómina (paycheck), importe (amount). Apple names: "Ajustes", "Aspecto", "Cuenta de Apple"; Done is "OK".
 - **Gender:** avoid "Bienvenido/a" and "-e/-x"; use "Te damos la bienvenida", "Todo listo".
 
 ### 3.5 Dutch (nl)
@@ -127,7 +127,7 @@ The pattern: informal address in Germanic, Italian, Spanish, Dutch, Nordic, Roma
 - **Address:** je/jouw, lowercase (Knab, ING, Rabobank, bunq). Imperatives: "Voeg een uitgave toe", "Tik op…". Buttons as Apple Dutch: "Bewaar", "Annuleer", "Wijzig", "Verwijder", "Gereed", "Herstel".
 - **Quotes:** “ … ” or ‘ … ’; use ‘ … ’ consistently, as Dutch UI copy commonly does.
 - **Capitalisation:** sentence case; months and days lowercase.
-- **Terms:** transactie, uitgave, inkomsten, overboeking/overschrijving, budget, spaardoel, schuld, creditcard, bestedingslimiet, afschrift, vervaldatum, minimumbedrag, JKP (jaarlijks kostenpercentage), in termijnen betalen, vermogen (net worth). Follow the glossary.
+- **Terms:** transactie, uitgave, inkomsten, overboeking/overschrijving, budget, spaardoel, schuld, creditcard, bestedingslimiet, bestedingsruimte, afschrift (statement), uiterste betaaldatum (due date; "vervaldatum" next to a card reads as the card's expiry date), betaaldatum verstreken (overdue; "achterstallig" suggests arrears and BKR), minimumbedrag, JKP (jaarlijks kostenpercentage), in termijnen betalen, nettovermogen, bezittingen (assets), factuur (bill; "rekening" already means account), beleggingen (never "investeringen"), buffer (emergency fund). "Bedrag toevoegen" for goals, because "geld toevoegen" reads like an iDEAL top-up. Follow the glossary.
 - **Length:** long compounds; use `short` for tabs and chips.
 
 ### 3.6 Turkish (tr)

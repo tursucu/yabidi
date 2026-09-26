@@ -6,7 +6,32 @@
   "tr": "yabidi",
   "en": "yabidi",
   "notes": "Brand name. Never translated, never capitalised, even at the start of a sentence or in titles (\"yabidi doesn't give financial advice.\"). No inflection suffixes glued with an apostrophe in other languages; rephrase instead (de: \"in yabidi\", not \"yabidis\").",
-  "doNotTranslate": true
+  "doNotTranslate": true,
+  "de": {
+   "value": "yabidi",
+   "state": "machine",
+   "notes": "Unchanged and lowercase, also at the start of a sentence. No genitive: „in yabidi“, „mit yabidi“, „der Rechner in yabidi“, never „yabidis“. Avoid compounds where you can („dein Account bei yabidi“ rather than „yabidi-Account“)."
+  },
+  "fr": {
+   "value": "yabidi",
+   "state": "machine",
+   "notes": "Always lowercase, even at the start of a sentence. No elision before it (the y is a consonant sound): « de yabidi », « le compte yabidi », never « d’yabidi ». Rephrase with « l’app yabidi » when a gender or article is needed."
+  },
+  "it": {
+   "value": "yabidi",
+   "state": "machine",
+   "notes": "Never inflected or capitalised: “di yabidi”, “in yabidi”, “l’app yabidi”; lowercase at the start of a sentence too."
+  },
+  "es": {
+   "value": "yabidi",
+   "state": "machine",
+   "notes": "Always lowercase, also at the start of a sentence. Never inflected; use prepositions: “la calculadora de yabidi”, “en yabidi”, “tu cuenta de yabidi”."
+  },
+  "nl": {
+   "value": "yabidi",
+   "state": "machine",
+   "notes": "Never inflected or capitalised; rephrase instead ('in yabidi', 'de app yabidi'). Prefer 'je account' or 'je account bij yabidi' over the compound 'yabidi-account'."
+  }
  },
  {
   "id": "brand.premium",
@@ -15,7 +40,32 @@
   "tr": "Premium",
   "en": "Premium",
   "notes": "Name of the paid plan (\"yabidi Premium\"). Keep \"Premium\" in every language, capitalised as a proper name.",
-  "doNotTranslate": true
+  "doNotTranslate": true,
+  "de": {
+   "value": "Premium",
+   "state": "machine",
+   "notes": "„yabidi Premium“; as a compound with a hyphen: „Premium-Abo“."
+  },
+  "fr": {
+   "value": "Premium",
+   "state": "machine",
+   "notes": "« yabidi Premium », « l’abonnement Premium », « passer à Premium ». Always capitalised for the plan."
+  },
+  "it": {
+   "value": "Premium",
+   "state": "machine",
+   "notes": "“yabidi Premium”; the plan name keeps its capital."
+  },
+  "es": {
+   "value": "Premium",
+   "state": "machine",
+   "notes": "Plan name keeps its capital and English spelling (not RAE’s “prémium”): “yabidi Premium”, “el plan Premium”."
+  },
+  "nl": {
+   "value": "Premium",
+   "state": "machine",
+   "notes": "'yabidi Premium'; as a compound 'Premium-abonnement' (hyphen after a name)."
+  }
  },
  {
   "id": "product.assistant",
@@ -23,7 +73,32 @@
   "pos": "noun",
   "tr": "asistan",
   "en": "assistant",
-  "notes": "The AI chat assistant and its tab (\"Asistan\" tab = \"Assistant\"). The assistant speaks as \"I\". Not \"bot\", not \"chatbot\"."
+  "notes": "The AI chat assistant and its tab (\"Asistan\" tab = \"Assistant\"). The assistant speaks as \"I\". Not \"bot\", not \"chatbot\".",
+  "de": {
+   "value": "Assistent",
+   "state": "machine",
+   "notes": "Tab label (9 chars), matches the design system's German tab bar. Speaks as „ich“ and uses du. Not „Bot“ or „Chatbot“."
+  },
+  "fr": {
+   "value": "assistant",
+   "state": "machine",
+   "notes": "Masculine: « l’assistant ». Tab label « Assistant ». It speaks as « je » and says « vous » to the user. Not « chatbot », « bot » or « conseiller » (a conseiller gives advice)."
+  },
+  "it": {
+   "value": "assistente",
+   "state": "machine",
+   "notes": "Tab “Assistente”. The noun is the same for any gender; when the assistant speaks as “io”, avoid gendered adjectives or participles about itself (“Non ne ho la certezza”, not “Non sono sicuro”). Never “bot” or “chatbot”."
+  },
+  "es": {
+   "value": "asistente",
+   "state": "machine",
+   "notes": "“el asistente”; tab “Asistente”. First mention in marketing: “asistente de IA”. It speaks as “yo”: avoid gendered adjectives about itself (“No lo tengo claro”, not “No estoy seguro”). Never “bot” or “chatbot”."
+  },
+  "nl": {
+   "value": "assistent",
+   "state": "machine",
+   "notes": "Tab 'Assistent'; 'AI-assistent' where the AI part matters. It speaks as 'ik' and says 'je' to the user. Not 'bot' or 'chatbot'."
+  }
  },
  {
   "id": "product.youreTalkingToAI",
@@ -31,7 +106,32 @@
   "pos": "phrase",
   "tr": "Yapay zekayla konuşuyorsun",
   "en": "You're talking to AI",
-  "notes": "Mandatory AI disclosure label in the chat header (EU AI Act art. 50). Keep it short, plain and in the app's form of address."
+  "notes": "Mandatory AI disclosure label in the chat header (EU AI Act art. 50). Keep it short, plain and in the app's form of address.",
+  "de": {
+   "value": "Du sprichst mit einer KI",
+   "state": "machine",
+   "notes": "German uses „KI“, not „AI“. „sprichst“ works for typed and spoken chat. Fixed text: identical in app and server, no short form."
+  },
+  "fr": {
+   "value": "Vous discutez avec une IA",
+   "state": "machine",
+   "notes": "« IA » is feminine (une IA). « Discuter » is the usual chat verb in French UI. Same text in fr-CA (« clavarder » is the OQLF word for chat, but « discuter » is understood everywhere)."
+  },
+  "it": {
+   "value": "Stai parlando con un’IA",
+   "state": "machine",
+   "notes": "Fixed disclosure, tu form. “IA” is the term of the Italian text of the EU AI Act; “AI” is also common in Italy (Google, Samsung). If the founder prefers “AI”, switch everywhere at once (“un’AI”, “dall’AI”)."
+  },
+  "es": {
+   "value": "Estás hablando con una IA",
+   "state": "machine",
+   "notes": "Fixed AI disclosure (EU AI Act art. 50), identical everywhere. “IA” is the abbreviation used in the Spanish text of the AI Act and in Spanish media; never “AI”."
+  },
+  "nl": {
+   "value": "Je praat met AI",
+   "state": "machine",
+   "notes": "Fixed AI disclosure label (EU AI Act art. 50); identical everywhere."
+  }
  },
  {
   "id": "product.simulationNotAdvice",
@@ -39,7 +139,32 @@
   "pos": "sentence",
   "tr": "Simülasyondur, tavsiye değildir.",
   "en": "Simulation, not advice.",
-  "notes": "Mandatory disclaimer next to every projection (debt payoff, goals, investments). Must be identical everywhere in a language (app and server). Short, neutral; no \"please note\"."
+  "notes": "Mandatory disclaimer next to every projection (debt payoff, goals, investments). Must be identical everywhere in a language (app and server). Short, neutral; no \"please note\".",
+  "de": {
+   "value": "Simulation, keine Beratung.",
+   "state": "machine",
+   "notes": "Fixed sentence, identical in app, server and App Store copy. „Beratung“ is the word German regulation and banks use (Anlage-, Finanz-, Steuerberatung)."
+  },
+  "fr": {
+   "value": "Simulation, pas un conseil.",
+   "state": "machine",
+   "notes": "Fixed sentence: identical in the app, on the server, in fr-FR and fr-CA. Do not swap in « simulation non contractuelle » (that means non-binding, not « not advice »). Legal pages may add the long form « Cette simulation ne constitue pas un conseil en investissement. »"
+  },
+  "it": {
+   "value": "Simulazione, non consulenza.",
+   "state": "machine",
+   "notes": "Fixed sentence, identical in app and server. “Consulenza” is the regulated term (consulenza finanziaria / in materia di investimenti); “consiglio” would sound casual."
+  },
+  "es": {
+   "value": "Simulación, no asesoramiento.",
+   "state": "machine",
+   "notes": "Fixed sentence, identical in app and server. “Asesoramiento” is the regulated word (CNMV: asesoramiento financiero / en materia de inversión); “consejo” sounds casual. The bare “Simulación, no asesoramiento.” reads like a heading; the short sentence reads naturally as a footnote. Shortened to match the other languages (\"Simulation, not advice.\"); the longer \"Es una simulación, no asesoramiento.\" is fine if a reviewer prefers a full sentence."
+  },
+  "nl": {
+   "value": "Simulatie, geen advies.",
+   "state": "machine",
+   "notes": "Fixed sentence; identical in the app and on the server."
+  }
  },
  {
   "id": "product.advice",
@@ -47,7 +172,33 @@
   "pos": "noun",
   "tr": "tavsiye",
   "en": "advice",
-  "notes": "The app never gives financial or investment advice. Never use advice verbs in UI copy (\"you should\", \"we recommend\", \"best\"). Use the local legal-sounding word for \"advice\" (de: Beratung/Empfehlung — see notes per language)."
+  "notes": "The app never gives financial or investment advice. Never use advice verbs in UI copy (\"you should\", \"we recommend\", \"best\"). Use the local legal-sounding word for \"advice\" (de: Beratung/Empfehlung — see notes per language).",
+  "de": {
+   "value": "Beratung",
+   "state": "machine",
+   "notes": "Legal-sounding term (Anlageberatung, Finanzberatung). „Empfehlung“ (recommendation) is also avoided in UI copy; never „du solltest“, „wir empfehlen“, „am besten“."
+  },
+  "fr": {
+   "value": "conseil",
+   "state": "machine",
+   "notes": "Regulated wording: « conseil en investissement » (France, AMF), « conseil en placement » (Québec). Never « vous devriez », « nous vous recommandons », « le meilleur », « il faut ». Use « vous pouvez », « une option consiste à… », « voulez-vous… ? »."
+  },
+  "it": {
+   "value": "consulenza",
+   "state": "machine",
+   "notes": "Legal sense: “consulenza finanziaria”, “consulenza in materia di investimenti”. No advice wording in UI: “dovresti”, “ti consigliamo”, “ti suggeriamo”, “il migliore”, “è meglio”, “devi” (as “must”). Use “puoi”, “vuoi…?”, “un’opzione è…”."
+  },
+  "es": {
+   "value": "asesoramiento",
+   "state": "machine",
+   "notes": "“yabidi no ofrece asesoramiento financiero”. No advice wording in UI: “deberías”, “tienes que”, “te recomendamos”, “te aconsejamos”, “lo mejor es”. Use “puedes”, “¿quieres…?”, “una opción es…”.",
+   "es419": "asesoría"
+  },
+  "nl": {
+   "value": "advies",
+   "state": "machine",
+   "notes": "Financial advice is regulated (NL: Wft/AFM, BE: FSMA). Never 'we adviseren', 'we raden aan', 'je moet', 'het beste', and no money 'tips'. Use 'je kunt…', 'wil je…?', 'een optie is…'."
+  }
  },
  {
   "id": "product.simulation",
@@ -55,7 +206,30 @@
   "pos": "noun",
   "tr": "simülasyon",
   "en": "simulation",
-  "notes": "A what-if calculation done by the app's engine (e.g. extra debt payments)."
+  "notes": "A what-if calculation done by the app's engine (e.g. extra debt payments).",
+  "de": {
+   "value": "Simulation",
+   "state": "machine",
+   "notes": "In running copy the what-if can also be phrased „Was wäre, wenn …?“."
+  },
+  "fr": {
+   "value": "simulation",
+   "state": "machine",
+   "notes": "As in French bank simulators (« simulateur de prêt », « faire une simulation »)."
+  },
+  "it": {
+   "value": "simulazione",
+   "state": "machine"
+  },
+  "es": {
+   "value": "simulación",
+   "state": "machine",
+   "notes": "“simulación” is the result, “simulador” the tool; verb “simular”."
+  },
+  "nl": {
+   "value": "simulatie",
+   "state": "machine"
+  }
  },
  {
   "id": "product.projection",
@@ -63,7 +237,32 @@
   "pos": "noun",
   "tr": "projeksiyon",
   "en": "projection",
-  "notes": "Forward-looking estimate (payoff date, goal date). Always paired with the disclaimer; use possibility wording (\"could\")."
+  "notes": "Forward-looking estimate (payoff date, goal date). Always paired with the disclaimer; use possibility wording (\"could\").",
+  "de": {
+   "value": "Prognose",
+   "state": "machine",
+   "notes": "Always with „könnte/könntest“ and the disclaimer. „Hochrechnung“ is an acceptable alternative; avoid „Vorhersage“ (sounds certain)."
+  },
+  "fr": {
+   "value": "projection",
+   "state": "machine",
+   "notes": "In labels « estimation » or « estimée » often reads more naturally (« Date de fin estimée »). Always conditional: « Vous pourriez… », never « Vous serez… »."
+  },
+  "it": {
+   "value": "proiezione",
+   "state": "machine",
+   "notes": "In running text “stima” also works (“data stimata”). Always with possibility wording: “potresti”, “potrebbe”."
+  },
+  "es": {
+   "value": "estimación",
+   "state": "machine",
+   "notes": "Chosen over “proyección” (technical, reads translated) and “previsión” (sounds certain). Adjective: “fecha estimada”. Always with possibility wording (“podrías…”) and the disclaimer."
+  },
+  "nl": {
+   "value": "prognose",
+   "state": "machine",
+   "notes": "For a single date say 'geschatte datum' or 'schatting'. Always with 'kan/kunnen' ('je kunt in mei 2027 schuldenvrij zijn'), never 'zult'."
+  }
  },
  {
   "id": "product.sampleData",
@@ -71,7 +270,34 @@
   "pos": "noun",
   "tr": "örnek veri",
   "en": "sample data",
-  "notes": "Demo mode with invented data (\"Örnek verilerle dene\" = \"Try with sample data\"). Not \"test data\", not \"fake data\"."
+  "notes": "Demo mode with invented data (\"Örnek verilerle dene\" = \"Try with sample data\"). Not \"test data\", not \"fake data\".",
+  "de": {
+   "value": "Beispieldaten",
+   "state": "machine",
+   "notes": "„Mit Beispieldaten ausprobieren“. Not „Testdaten“ or „Demodaten“."
+  },
+  "fr": {
+   "value": "données de démonstration",
+   "state": "machine",
+   "short": "démo",
+   "notes": "« Essayer avec des données de démonstration », short « Essayer la démo ». « Fictives » is fine in explanations; avoid « données de test » and « fausses données »."
+  },
+  "it": {
+   "value": "dati di esempio",
+   "state": "machine",
+   "notes": "“Prova con dati di esempio”. Not “dati di prova” or “dati finti”."
+  },
+  "es": {
+   "value": "datos de ejemplo",
+   "state": "machine",
+   "notes": "“Prueba con datos de ejemplo”. Not “datos de prueba” or “datos ficticios”."
+  },
+  "nl": {
+   "value": "voorbeeldgegevens",
+   "state": "machine",
+   "short": "voorbeelddata",
+   "notes": "'Probeer met voorbeeldgegevens'. Not 'testgegevens' or 'nepdata'."
+  }
  },
  {
   "id": "product.hideAmounts",
@@ -79,7 +305,33 @@
   "pos": "verb phrase",
   "tr": "tutarları gizle",
   "en": "hide amounts",
-  "notes": "Privacy mode that replaces every amount with ••••."
+  "notes": "Privacy mode that replaces every amount with ••••.",
+  "de": {
+   "value": "Beträge ausblenden",
+   "state": "machine",
+   "notes": "German banking apps say „ausblenden“ for this privacy mode; the opposite is „Beträge einblenden“."
+  },
+  "fr": {
+   "value": "masquer les montants",
+   "state": "machine",
+   "notes": "Apple uses « Masquer » for hide. Toggle: « Masquer les montants »."
+  },
+  "it": {
+   "value": "nascondi importi",
+   "state": "machine",
+   "notes": "Button/toggle in the imperative, as iOS does. Italian banks say “Nascondi saldo”, but here every amount is hidden."
+  },
+  "es": {
+   "value": "ocultar importes",
+   "state": "machine",
+   "notes": "Toggle “Ocultar importes”. “Importe” is the Spanish-bank word for an amount of money; “monto” is Latin American.",
+   "es419": "ocultar montos"
+  },
+  "nl": {
+   "value": "bedragen verbergen",
+   "state": "machine",
+   "notes": "Toggle label 'Bedragen verbergen'; as a button 'Verberg bedragen'."
+  }
  },
  {
   "id": "product.report",
@@ -87,7 +339,32 @@
   "pos": "verb",
   "tr": "Bildir",
   "en": "Report",
-  "notes": "Button under each assistant message to report a bad or harmful answer (not a financial report)."
+  "notes": "Button under each assistant message to report a bad or harmful answer (not a financial report).",
+  "de": {
+   "value": "Melden",
+   "state": "machine",
+   "notes": "Reports a bad answer, as in Apple and social apps. Not „Bericht“ (that is the monthly report)."
+  },
+  "fr": {
+   "value": "Signaler",
+   "state": "machine",
+   "notes": "Reporting an answer: « Signaler cette réponse ». Not « Rapport » (that is the monthly summary)."
+  },
+  "it": {
+   "value": "Segnala",
+   "state": "machine",
+   "notes": "Report a bad answer; noun “segnalazione”. Not “report”, which is the monthly report."
+  },
+  "es": {
+   "value": "Reportar",
+   "state": "machine",
+   "notes": "Flags a bad or harmful answer; familiar from WhatsApp. “Denunciar” sounds like reporting abuse or a crime. Fundéu prefers “informar/notificar”; the Apple-style long form is “Informar de un problema”. Not “informe” (that is the monthly report)."
+  },
+  "nl": {
+   "value": "Melden",
+   "state": "machine",
+   "notes": "Button that reports an answer ('Probleem melden' style); not a financial report (that is 'overzicht')."
+  }
  },
  {
   "id": "product.chatMemory",
@@ -95,7 +372,32 @@
   "pos": "noun",
   "tr": "sohbet hafızası",
   "en": "chat memory",
-  "notes": "Short facts the assistant remembers about the user; viewable and deletable in Settings."
+  "notes": "Short facts the assistant remembers about the user; viewable and deletable in Settings.",
+  "de": {
+   "value": "Chat-Gedächtnis",
+   "state": "machine",
+   "notes": "„Gedächtnis“ as in ChatGPT's German UI. Not „Erinnerungen“: that word is taken by reminders (settings.reminder)."
+  },
+  "fr": {
+   "value": "mémoire de l’assistant",
+   "state": "machine",
+   "short": "Mémoire",
+   "notes": "ChatGPT’s French UI also calls it « Mémoire ». Avoid « mémoire du chat » (« chat » means cat; chat UI is « discussion »)."
+  },
+  "it": {
+   "value": "memoria della chat",
+   "state": "machine",
+   "short": "memoria"
+  },
+  "es": {
+   "value": "memoria del chat",
+   "state": "machine",
+   "notes": "“chat” is standard in Spain (“el chat”); “conversación” in running text."
+  },
+  "nl": {
+   "value": "chatgeheugen",
+   "state": "machine"
+  }
  },
  {
   "id": "product.monthlyReport",
@@ -103,7 +405,33 @@
   "pos": "noun",
   "tr": "aylık rapor",
   "en": "monthly report",
-  "notes": "Report screen with spending by category and month-over-month comparison (a financial summary, not \"Report\" the button)."
+  "notes": "Report screen with spending by category and month-over-month comparison (a financial summary, not \"Report\" the button).",
+  "de": {
+   "value": "Monatsbericht",
+   "state": "machine",
+   "notes": "Alternative „Monatsauswertung“ (bank style). Not „Kontoauszug“."
+  },
+  "fr": {
+   "value": "bilan mensuel",
+   "state": "machine",
+   "notes": "« Bilan » (taking stock) is what French banks show (« bilan du mois »). Not « rapport », which sounds corporate and clashes with « Signaler »."
+  },
+  "it": {
+   "value": "report mensile",
+   "state": "machine",
+   "notes": "“Report” is invariable (“i report”) and common in Italian fintech; “resoconto mensile” is the more Italian alternative."
+  },
+  "es": {
+   "value": "informe mensual",
+   "state": "machine",
+   "notes": "Spain says “informe”; “reporte” is Latin American.",
+   "es419": "reporte mensual"
+  },
+  "nl": {
+   "value": "maandoverzicht",
+   "state": "machine",
+   "notes": "Not 'rapport': in Dutch that evokes a school report card."
+  }
  },
  {
   "id": "product.weeklySummary",
@@ -111,7 +439,31 @@
   "pos": "noun",
   "tr": "haftalık özet",
   "en": "weekly summary",
-  "notes": "Weekly notification with spending total and top category."
+  "notes": "Weekly notification with spending total and top category.",
+  "de": {
+   "value": "Wochenrückblick",
+   "state": "machine",
+   "notes": "Looks back on the past week. „Wochenübersicht“ also works but echoes the „Übersicht“ tab; „Wochenzusammenfassung“ is too long."
+  },
+  "fr": {
+   "value": "récapitulatif hebdomadaire",
+   "state": "machine",
+   "short": "récap hebdo",
+   "notes": "« Récap » is common fintech wording and fine with vous. Notification titles can read « Votre semaine en chiffres »."
+  },
+  "it": {
+   "value": "riepilogo settimanale",
+   "state": "machine",
+   "notes": "Same word as the Summary tab (“Riepilogo”)."
+  },
+  "es": {
+   "value": "resumen semanal",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "weekoverzicht",
+   "state": "machine"
+  }
  },
  {
   "id": "product.freeMessages",
@@ -119,7 +471,33 @@
   "pos": "noun",
   "tr": "ücretsiz mesaj hakkı",
   "en": "free messages",
-  "notes": "Monthly allowance of assistant messages on the free plan."
+  "notes": "Monthly allowance of assistant messages on the free plan.",
+  "de": {
+   "value": "kostenlose Nachrichten",
+   "state": "machine",
+   "short": "Gratis-Nachrichten",
+   "notes": "„10 kostenlose Nachrichten pro Monat“, „noch 3 kostenlose Nachrichten“."
+  },
+  "fr": {
+   "value": "messages gratuits",
+   "state": "machine",
+   "notes": "« Il vous reste 3 messages gratuits ce mois-ci. » Agreement follows the count (1 message gratuit)."
+  },
+  "it": {
+   "value": "messaggi gratuiti",
+   "state": "machine",
+   "notes": "“10 messaggi gratuiti al mese”."
+  },
+  "es": {
+   "value": "mensajes gratis",
+   "state": "machine",
+   "notes": "“Te quedan %lld mensajes gratis este mes”. “gratuitos” in subscription or legal text."
+  },
+  "nl": {
+   "value": "gratis berichten",
+   "state": "machine",
+   "notes": "'10 gratis berichten per maand'."
+  }
  },
  {
   "id": "nav.summary",
@@ -128,7 +506,32 @@
   "tr": "Özet",
   "en": "Summary",
   "notes": "First tab: overall picture of the month (tab label, 12 chars max; German \"Übersicht\" fits).",
-  "designEnumsEn": "Summary"
+  "designEnumsEn": "Summary",
+  "de": {
+   "value": "Übersicht",
+   "state": "machine",
+   "notes": "Tab label (9 chars), as in the design system's German tab bar preview."
+  },
+  "fr": {
+   "value": "Synthèse",
+   "state": "machine",
+   "notes": "French banks label the account overview « Synthèse ». « Résumé » (Apple Santé) also works. Canadian banks say « Sommaire » (« Sommaire des comptes »).",
+   "frCA": "Sommaire"
+  },
+  "it": {
+   "value": "Riepilogo",
+   "state": "machine",
+   "notes": "Apple’s Italian for “Summary” (Salute, Fitness). “Panoramica” is the alternative."
+  },
+  "es": {
+   "value": "Resumen",
+   "state": "machine",
+   "notes": "Tab (7 chars). Bank-style “Posición global” is too long; “Inicio” would lose the meaning."
+  },
+  "nl": {
+   "value": "Overzicht",
+   "state": "machine"
+  }
  },
  {
   "id": "nav.transactions",
@@ -137,7 +540,32 @@
   "tr": "Hareketler",
   "en": "Transactions",
   "notes": "Second tab and the list of all transactions.",
-  "designEnumsEn": "Transactions"
+  "designEnumsEn": "Transactions",
+  "de": {
+   "value": "Umsätze",
+   "state": "machine",
+   "notes": "Tab label and list title; plural of tx.transaction („Umsatz“). The word Sparkasse, DKB, comdirect and ING show for this list. Fits the tab without a short form."
+  },
+  "fr": {
+   "value": "Opérations",
+   "state": "machine",
+   "notes": "See tx.transaction.",
+   "frCA": "Transactions"
+  },
+  "it": {
+   "value": "Movimenti",
+   "state": "machine",
+   "notes": "The list Italian banks and fintechs show (Intesa Sanpaolo, UniCredit, Fineco, Hype). See tx.transaction."
+  },
+  "es": {
+   "value": "Movimientos",
+   "state": "machine",
+   "notes": "Tab (11 chars, fits 12). See tx.transaction."
+  },
+  "nl": {
+   "value": "Transacties",
+   "state": "machine"
+  }
  },
  {
   "id": "nav.plans",
@@ -146,7 +574,30 @@
   "tr": "Planlar",
   "en": "Plans",
   "notes": "Fourth tab containing Budget, Goals and Debts.",
-  "designEnumsEn": "Plans"
+  "designEnumsEn": "Plans",
+  "de": {
+   "value": "Pläne",
+   "state": "machine",
+   "notes": "Tab label; holds Budget, Ziele and Schulden."
+  },
+  "fr": {
+   "value": "Plans",
+   "state": "machine",
+   "notes": "Masculine plural, as in « plan de remboursement », « plan d’épargne ». Apple Maps is called « Plans » in French; if testing shows confusion, « Projets » is the fallback."
+  },
+  "it": {
+   "value": "Piani",
+   "state": "machine",
+   "notes": "Segments: “Budget”, “Obiettivi”, “Debiti”."
+  },
+  "es": {
+   "value": "Planes",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Plannen",
+   "state": "machine"
+  }
  },
  {
   "id": "nav.accounts",
@@ -155,7 +606,30 @@
   "tr": "Hesaplar",
   "en": "Accounts",
   "notes": "Fifth tab: bank accounts, cash, cards, loans, investments, net worth.",
-  "designEnumsEn": "Accounts"
+  "designEnumsEn": "Accounts",
+  "de": {
+   "value": "Konten",
+   "state": "machine",
+   "notes": "Tab label (plural of „Konto“)."
+  },
+  "fr": {
+   "value": "Comptes",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Conti",
+   "state": "machine",
+   "notes": "Money accounts are “conti”; the user’s yabidi login is “account” (see account.account)."
+  },
+  "es": {
+   "value": "Cuentas",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Rekeningen",
+   "state": "machine",
+   "notes": "Money accounts are 'rekeningen'; the user's own login is 'account'."
+  }
  },
  {
   "id": "nav.settings",
@@ -163,7 +637,33 @@
   "pos": "noun",
   "tr": "Ayarlar",
   "en": "Settings",
-  "notes": "App settings (reached from the profile screen)."
+  "notes": "App settings (reached from the profile screen).",
+  "de": {
+   "value": "Einstellungen",
+   "state": "machine",
+   "notes": "Same word as the iOS Settings app."
+  },
+  "fr": {
+   "value": "Réglages",
+   "state": "machine",
+   "notes": "Apple’s French name for Settings, also used for in-app settings on iOS. Many cross-platform apps say « Paramètres »; never mix the two in yabidi."
+  },
+  "it": {
+   "value": "Impostazioni",
+   "state": "machine",
+   "notes": "iOS wording. For the system app say “app Impostazioni”."
+  },
+  "es": {
+   "value": "Ajustes",
+   "state": "machine",
+   "notes": "Same word as iOS in Spain (the Settings app is “Ajustes”); Latin American iOS says “Configuración”.",
+   "es419": "Configuración"
+  },
+  "nl": {
+   "value": "Instellingen",
+   "state": "machine",
+   "notes": "Same word as the iOS Settings app."
+  }
  },
  {
   "id": "nav.profile",
@@ -171,7 +671,27 @@
   "pos": "noun",
   "tr": "Profil",
   "en": "Profile",
-  "notes": "User profile screen (title of the settings screen)."
+  "notes": "User profile screen (title of the settings screen).",
+  "de": {
+   "value": "Profil",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Profil",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Profilo",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Perfil",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Profiel",
+   "state": "machine"
+  }
  },
  {
   "id": "nav.notifications",
@@ -179,7 +699,30 @@
   "pos": "noun",
   "tr": "Bildirimler",
   "en": "Notifications",
-  "notes": "In-app notification list and notification settings."
+  "notes": "In-app notification list and notification settings.",
+  "de": {
+   "value": "Mitteilungen",
+   "state": "machine",
+   "notes": "Apple's German term (Einstellungen › Mitteilungen; the iOS permission prompt says „… möchte dir Mitteilungen senden“). „Benachrichtigungen“ is common on Android and the web but longer (18)."
+  },
+  "fr": {
+   "value": "Notifications",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Notifiche",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Notificaciones",
+   "state": "machine",
+   "notes": "14 chars; fits the screen title (24)."
+  },
+  "nl": {
+   "value": "Meldingen",
+   "state": "machine",
+   "notes": "In-app list and settings. The iOS system pane is called 'Berichtgeving'; use that only when pointing to the iOS Instellingen app."
+  }
  },
  {
   "id": "tx.transaction",
@@ -187,7 +730,33 @@
   "pos": "noun",
   "tr": "hareket",
   "en": "transaction",
-  "notes": "Any money movement the user records (expense, income or transfer). Use the everyday banking word, not an accounting term."
+  "notes": "Any money movement the user records (expense, income or transfer). Use the everyday banking word, not an accounting term.",
+  "de": {
+   "value": "Umsatz",
+   "state": "machine",
+   "notes": "Plural „Umsätze“. Chosen over „Transaktion“: every German bank app (Sparkasse, DKB, comdirect, ING, Commerzbank) lists „Umsätze“ for money in and out, including transfers, so it is the everyday banking word; it is short enough for the tab. „Transaktion“ is the neobank/broker word (N26, Trade Republic), longer (plural 13 chars) and feels technical or trading-like; „Buchung“ (Finanzguru, Finanzblick) is fine only inside details („Buchungsdatum“). Compounds: „Umsatzdetails“, „Umsatz aufteilen“, „Umsatz löschen“, „Neuer Umsatz“. Use one word app-wide; never mix with „Transaktion“."
+  },
+  "fr": {
+   "value": "opération",
+   "state": "machine",
+   "notes": "France: « opération » is the word on statements and in bank apps (« Dernières opérations », « libellé de l’opération ») and covers expenses, income and transfers. « Transaction » is used by English-first neobanks (N26, Revolut) and is understood, but reads as translated and also has a legal sense (settlement). Canada: « transaction » is the everyday banking word (« historique des transactions »). Feminine in both.",
+   "frCA": "transaction"
+  },
+  "it": {
+   "value": "movimento",
+   "state": "machine",
+   "notes": "Chosen over “transazione”: Italian bank apps call every entry in the list a “movimento” (“lista movimenti”), and it fits expenses, income and transfers the user records by hand. “Transazione” sounds technical and is mostly used for card authorisations (“transazione negata”)."
+  },
+  "es": {
+   "value": "movimiento",
+   "state": "machine",
+   "notes": "Spanish bank apps (BBVA, CaixaBank, Santander, ING) and Fintonic list account activity as “movimientos”, and people say “mirar los movimientos”. “Transacción” reads technical or translated (some neobanks use it, mostly for card payments) and is longer. Use “movimiento” for any expense, income or transfer. US Spanish bank apps tend to say “transacciones”; “movimientos” is also normal in Mexico, so es-US can keep it."
+  },
+  "nl": {
+   "value": "transactie",
+   "state": "machine",
+   "notes": "Plural 'transacties'. Banks also say 'af- en bijschrijvingen'; use 'transactie' everywhere."
+  }
  },
  {
   "id": "tx.expense",
@@ -196,7 +765,32 @@
   "tr": "gider",
   "en": "expense",
   "notes": "Money going out. As a transaction type/filter: \"Expense\".",
-  "designEnumsEn": "Expense"
+  "designEnumsEn": "Expense",
+  "de": {
+   "value": "Ausgabe",
+   "state": "machine",
+   "notes": "Plural „Ausgaben“; type/filter chip „Ausgabe“."
+  },
+  "fr": {
+   "value": "dépense",
+   "state": "machine",
+   "notes": "Type and filter label « Dépense »; totals « Dépenses »."
+  },
+  "it": {
+   "value": "spesa",
+   "state": "machine",
+   "notes": "“Aggiungi una spesa”. Type labels: “Spesa”, “Entrata”, “Trasferimento”; totals: “Entrate” and “Spese”. The Groceries category is “Supermercato”, so the two never clash."
+  },
+  "es": {
+   "value": "gasto",
+   "state": "machine",
+   "notes": "Countable item and filter: “Añadir gasto”, “Gasto”. Verb “gastar”: “Has gastado %@” (invariant, no gender)."
+  },
+  "nl": {
+   "value": "uitgave",
+   "state": "machine",
+   "notes": "Plural 'uitgaven'; type selector 'Uitgave'."
+  }
  },
  {
   "id": "tx.income",
@@ -205,7 +799,32 @@
   "tr": "gelir",
   "en": "income",
   "notes": "Money coming in; also the income category.",
-  "designEnumsEn": "Income"
+  "designEnumsEn": "Income",
+  "de": {
+   "value": "Einnahme",
+   "state": "machine",
+   "notes": "Plural „Einnahmen“ for totals and the category (category.income). „Einkommen“ means earnings only (salary)."
+  },
+  "fr": {
+   "value": "revenu",
+   "state": "machine",
+   "notes": "Type label « Revenu »; totals « Revenus »."
+  },
+  "it": {
+   "value": "entrata",
+   "state": "machine",
+   "notes": "Mostly plural: “Entrate”. “Reddito” is the tax word; not used in UI."
+  },
+  "es": {
+   "value": "ingreso",
+   "state": "machine",
+   "notes": "Type/filter “Ingreso”; totals usually plural (“ingresos del mes”). In Spain “ingreso” also means a deposit into an account; context makes it clear."
+  },
+  "nl": {
+   "value": "inkomsten",
+   "state": "machine",
+   "notes": "Plural noun, as in 'inkomsten en uitgaven'; type selector and filter 'Inkomsten'. 'Inkomen' means someone's earnings level, not a transaction."
+  }
  },
  {
   "id": "tx.transfer",
@@ -214,7 +833,33 @@
   "tr": "transfer",
   "en": "transfer",
   "notes": "Moving money between the user's own accounts, or paying a card/loan from an account.",
-  "designEnumsEn": "Transfer"
+  "designEnumsEn": "Transfer",
+  "de": {
+   "value": "Umbuchung",
+   "state": "machine",
+   "notes": "German banks' word for moving money between your own accounts (also used when you pay your card from the Girokonto). Not „Überweisung“: that means sending money to someone else and would suggest the app moves money. „Übertrag“ is a bookkeeping-style alternative."
+  },
+  "fr": {
+   "value": "virement",
+   "state": "machine",
+   "notes": "Between the user’s own accounts: « virement interne » or « virement entre vos comptes ». Also for paying a card or loan from an account. Same in Canada (« virement Interac »)."
+  },
+  "it": {
+   "value": "trasferimento",
+   "state": "machine",
+   "notes": "Between the user’s own accounts or to pay a card or loan. Banks call the first case “giroconto”; “bonifico” is a payment to someone else, not this."
+  },
+  "es": {
+   "value": "transferencia",
+   "state": "machine",
+   "notes": "Spanish banks call a move between your own accounts “traspaso”, but “transferencia” is understood for both and is what personal-finance apps show. Keep “transferencia” everywhere (13 chars, fits chips)."
+  },
+  "nl": {
+   "value": "overboeking",
+   "state": "machine",
+   "notes": "Between own accounts ('overboeken naar je spaarrekening'); paying a card or loan from an account is also an 'overboeking'.",
+   "nlBE": "overschrijving"
+  }
  },
  {
   "id": "tx.spending",
@@ -222,7 +867,32 @@
   "pos": "noun",
   "tr": "harcama",
   "en": "spending",
-  "notes": "Total money spent (\"You spent $324 this week\"). As a countable item (\"add an expense\") use expense."
+  "notes": "Total money spent (\"You spent $324 this week\"). As a countable item (\"add an expense\") use expense.",
+  "de": {
+   "value": "Ausgaben",
+   "state": "machine",
+   "notes": "Plural for the total: „Ausgaben diese Woche: …“. „Du hast … ausgegeben“ is gender-neutral in German (participles do not agree with the subject)."
+  },
+  "fr": {
+   "value": "dépenses",
+   "state": "machine",
+   "notes": "French has no mass noun here: use the plural. « Dépenses cette semaine : %@ »."
+  },
+  "it": {
+   "value": "spese",
+   "state": "machine",
+   "notes": "Plural for totals: “Spese di questa settimana”. With the verb: “Hai speso 324 € questa settimana” (participle with avere is invariable, so gender-neutral)."
+  },
+  "es": {
+   "value": "gastos",
+   "state": "machine",
+   "notes": "Total money spent: plural “gastos” (“Gastos por categoría”, “Gastos de hoy”); singular with an adjective (“gasto semanal”, “gasto total”). Sentences: “Has gastado %@ esta semana”."
+  },
+  "nl": {
+   "value": "uitgaven",
+   "state": "machine",
+   "notes": "Total spent: 'Uitgaven deze week: {amount}'. Verb 'uitgeven' ('je hebt … uitgegeven')."
+  }
  },
  {
   "id": "tx.category",
@@ -230,7 +900,27 @@
   "pos": "noun",
   "tr": "kategori",
   "en": "category",
-  "notes": "Spending category such as Groceries."
+  "notes": "Spending category such as Groceries.",
+  "de": {
+   "value": "Kategorie",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "catégorie",
+   "state": "machine"
+  },
+  "it": {
+   "value": "categoria",
+   "state": "machine"
+  },
+  "es": {
+   "value": "categoría",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "categorie",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.split",
@@ -238,7 +928,32 @@
   "pos": "verb",
   "tr": "böl",
   "en": "split",
-  "notes": "Split one transaction into several parts with different categories."
+  "notes": "Split one transaction into several parts with different categories.",
+  "de": {
+   "value": "aufteilen",
+   "state": "machine",
+   "notes": "„Umsatz aufteilen“, button „Aufteilen“. Not „splitten“."
+  },
+  "fr": {
+   "value": "diviser",
+   "state": "machine",
+   "notes": "« Diviser l’opération » into parts with different categories. « Répartir » also works; « ventiler » is accounting jargon (Linxo). Not « partager » (splitting a bill with friends)."
+  },
+  "it": {
+   "value": "suddividi",
+   "state": "machine",
+   "notes": "Button (imperative of “suddividere”): split one movement into parts with different categories. “Dividi” also works; avoid “dividi la spesa”, which means sharing a bill with friends."
+  },
+  "es": {
+   "value": "dividir",
+   "state": "machine",
+   "notes": "“Dividir movimiento”; the pieces are “partes”."
+  },
+  "nl": {
+   "value": "splitsen",
+   "state": "machine",
+   "notes": "'Transactie splitsen'."
+  }
  },
  {
   "id": "tx.recurringPayment",
@@ -246,7 +961,34 @@
   "pos": "noun",
   "tr": "tekrarlayan ödeme",
   "en": "recurring payment",
-  "notes": "Payment that repeats weekly/monthly/yearly (rent, bills, subscriptions). Badge: \"Recurring\"."
+  "notes": "Payment that repeats weekly/monthly/yearly (rent, bills, subscriptions). Badge: \"Recurring\".",
+  "de": {
+   "value": "regelmäßige Zahlung",
+   "state": "machine",
+   "short": "regelmäßig",
+   "notes": "Umbrella for rent, bills and subscriptions (plural „regelmäßige Zahlungen“). „Dauerauftrag“ (standing order) and „Lastschrift“ (direct debit) are only two kinds of it; don't use them as the umbrella. „wiederkehrende Zahlung“ is an alternative."
+  },
+  "fr": {
+   "value": "paiement récurrent",
+   "state": "machine",
+   "notes": "« Prélèvement » only means a direct debit; « paiement récurrent » covers everything. Canada: the direct-debit term is « paiement préautorisé »."
+  },
+  "it": {
+   "value": "pagamento ricorrente",
+   "state": "machine",
+   "notes": "List title “Pagamenti ricorrenti”; badge “Ricorrente”."
+  },
+  "es": {
+   "value": "pago recurrente",
+   "state": "machine",
+   "notes": "Also “pago periódico”. Covers rent, bills and subscriptions."
+  },
+  "nl": {
+   "value": "terugkerende betaling",
+   "state": "machine",
+   "short": "terugkerend",
+   "notes": "One item: 'terugkerende betaling'; badge and toggle: 'Terugkerend'. The list/screen title can be 'Vaste lasten', the everyday Dutch word for rent, energy, insurance and subscriptions."
+  }
  },
  {
   "id": "tx.subscription",
@@ -254,7 +996,28 @@
   "pos": "noun",
   "tr": "abonelik",
   "en": "subscription",
-  "notes": "Recurring payment for a service (streaming, apps)."
+  "notes": "Recurring payment for a service (streaming, apps).",
+  "de": {
+   "value": "Abo",
+   "state": "machine",
+   "notes": "Everyday word (Finanzguru; Apple's own „Abo kündigen“). Use „Abonnement“ in legal or purchase text."
+  },
+  "fr": {
+   "value": "abonnement",
+   "state": "machine"
+  },
+  "it": {
+   "value": "abbonamento",
+   "state": "machine"
+  },
+  "es": {
+   "value": "suscripción",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "abonnement",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.bill",
@@ -262,7 +1025,31 @@
   "pos": "noun",
   "tr": "fatura",
   "en": "bill",
-  "notes": "Utility or service bill (electricity, phone, internet)."
+  "notes": "Utility or service bill (electricity, phone, internet).",
+  "de": {
+   "value": "Rechnung",
+   "state": "machine",
+   "notes": "Strom-, Handy-, Internetrechnung."
+  },
+  "fr": {
+   "value": "facture",
+   "state": "machine"
+  },
+  "it": {
+   "value": "bolletta",
+   "state": "machine",
+   "notes": "Utility bill (luce, gas, acqua, telefono, internet). Not “fattura” (invoice)."
+  },
+  "es": {
+   "value": "factura",
+   "state": "machine",
+   "notes": "Spain also says “recibo” for a direct-debited bill (“el recibo de la luz”); “factura” is understood for every bill and matches the category “Facturas”. Never use “recibo” for a purchase receipt (see tx.receipt)."
+  },
+  "nl": {
+   "value": "factuur",
+   "state": "machine",
+   "notes": "People also say 'rekening' (energierekening), but 'rekening' means account in this app, so use 'factuur' ('pdf-factuur')."
+  }
  },
  {
   "id": "tx.rent",
@@ -270,7 +1057,28 @@
   "pos": "noun",
   "tr": "kira",
   "en": "rent",
-  "notes": "Monthly rent payment."
+  "notes": "Monthly rent payment.",
+  "de": {
+   "value": "Miete",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "loyer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "affitto",
+   "state": "machine"
+  },
+  "es": {
+   "value": "alquiler",
+   "state": "machine",
+   "es419": "renta"
+  },
+  "nl": {
+   "value": "huur",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.salary",
@@ -278,7 +1086,34 @@
   "pos": "noun",
   "tr": "maaş",
   "en": "paycheck",
-  "notes": "Regular salary income. US: paycheck; other markets: salary."
+  "notes": "Regular salary income. US: paycheck; other markets: salary.",
+  "de": {
+   "value": "Gehalt",
+   "state": "machine",
+   "notes": "German market: salary, not paycheck. The incoming booking is „Gehaltseingang“; „Lohn“ for hourly wages."
+  },
+  "fr": {
+   "value": "salaire",
+   "state": "machine",
+   "notes": "« Virement de salaire » in France. In Québec a paycheck is « paie » (« dépôt de paie », « jour de paie »); « salaire » is also understood.",
+   "frCA": "paie"
+  },
+  "it": {
+   "value": "stipendio",
+   "state": "machine"
+  },
+  "es": {
+   "value": "nómina",
+   "state": "machine",
+   "notes": "In Spain the monthly salary deposit is “la nómina” (“cobrar la nómina”); “sueldo” in casual text.",
+   "es419": "sueldo"
+  },
+  "nl": {
+   "value": "salaris",
+   "state": "machine",
+   "notes": "'Loon' is also common in NL for hourly or weekly pay.",
+   "nlBE": "loon"
+  }
  },
  {
   "id": "tx.refund",
@@ -286,7 +1121,33 @@
   "pos": "noun",
   "tr": "iade",
   "en": "refund",
-  "notes": "Money returned by a merchant."
+  "notes": "Money returned by a merchant.",
+  "de": {
+   "value": "Erstattung",
+   "state": "machine",
+   "notes": "As Amazon.de writes it; „Rückerstattung“ is a common synonym. Not „Gutschrift“ (the bank's word for any incoming booking)."
+  },
+  "fr": {
+   "value": "remboursement",
+   "state": "machine",
+   "notes": "Merchant refund. Same word as repaying a debt (« plan de remboursement »); where both can appear, write « remboursement d’achat » for refunds."
+  },
+  "it": {
+   "value": "rimborso",
+   "state": "machine",
+   "notes": "Money back from a merchant. The same word is used for repaying debt (“piano di rimborso”); context keeps them apart."
+  },
+  "es": {
+   "value": "devolución",
+   "state": "machine",
+   "notes": "What Spanish shops and banks show; “reembolso” is formal.",
+   "es419": "reembolso"
+  },
+  "nl": {
+   "value": "terugbetaling",
+   "state": "machine",
+   "notes": "Money back from a shop; not 'terugboeking' (a bank reversal)."
+  }
  },
  {
   "id": "tx.receipt",
@@ -295,7 +1156,36 @@
   "tr": "fiş",
   "en": "receipt",
   "notes": "Purchase receipt the user photographs; \"From receipt\" badge.",
-  "designEnumsEn": "Receipt"
+  "designEnumsEn": "Receipt",
+  "de": {
+   "value": "Beleg",
+   "state": "machine",
+   "notes": "What fintech apps call a photographed receipt (Revolut, Kontist, Qonto: „Beleg hinzufügen“). Covers Kassenbon, Quittung and restaurant bills. In examples „Kassenbon“ is fine for a supermarket receipt."
+  },
+  "fr": {
+   "value": "ticket de caisse",
+   "state": "machine",
+   "short": "ticket",
+   "notes": "France: « ticket de caisse » (« ticket » in short labels); « reçu » there means a card-payment slip. Canada: « reçu ».",
+   "frCA": "reçu"
+  },
+  "it": {
+   "value": "scontrino",
+   "state": "machine",
+   "notes": "The shop receipt the user photographs. “Ricevuta” is a receipt for a payment or service."
+  },
+  "es": {
+   "value": "ticket",
+   "state": "machine",
+   "notes": "Purchase receipt: “ticket” (de compra), as shops and apps in Spain write it; RAE’s “tique” looks odd in UI. In Spain “recibo” means a direct-debited bill and “factura” an invoice.",
+   "es419": "recibo"
+  },
+  "nl": {
+   "value": "kassabon",
+   "state": "machine",
+   "notes": "'Bonnetje' in casual running text; bare 'bon' can also mean a voucher.",
+   "nlBE": "kasticket"
+  }
  },
  {
   "id": "tx.document",
@@ -303,7 +1193,29 @@
   "pos": "noun",
   "tr": "belge",
   "en": "document",
-  "notes": "Any uploaded file the assistant reads (receipt, bill PDF, card statement)."
+  "notes": "Any uploaded file the assistant reads (receipt, bill PDF, card statement).",
+  "de": {
+   "value": "Dokument",
+   "state": "machine",
+   "notes": "„Dokument hochladen“; „Datei“ when it is about the file itself."
+  },
+  "fr": {
+   "value": "document",
+   "state": "machine",
+   "notes": "Any uploaded file (ticket, facture PDF, relevé). « Justificatif » is business expense wording."
+  },
+  "it": {
+   "value": "documento",
+   "state": "machine"
+  },
+  "es": {
+   "value": "documento",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "document",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.addedByAI",
@@ -312,7 +1224,35 @@
   "tr": "AI ile eklendi",
   "en": "Added by AI",
   "notes": "Badge on a transaction the assistant created (after the user confirmed).",
-  "designEnumsEn": "Added by AI"
+  "designEnumsEn": "Added by AI",
+  "de": {
+   "value": "Mit KI erfasst",
+   "state": "machine",
+   "notes": "Badge (14 chars). „erfasst“ matches the recording verb used elsewhere (Zahlung erfassen). Alternative „Per KI hinzugefügt“ (18)."
+  },
+  "fr": {
+   "value": "Ajoutée par l’IA",
+   "state": "machine",
+   "short": "Par l’IA",
+   "notes": "Agrees with « opération » and « transaction » (both feminine). On a masculine item (paiement, abonnement): « Ajouté par l’IA »."
+  },
+  "it": {
+   "value": "Aggiunto dall’IA",
+   "state": "machine",
+   "notes": "Agrees with “movimento” (masculine). Same “IA” as the disclosure."
+  },
+  "es": {
+   "value": "Añadido por IA",
+   "state": "machine",
+   "notes": "Badge (14 chars). The participle agrees with “movimiento”, not with the user.",
+   "es419": "Agregado por IA"
+  },
+  "nl": {
+   "value": "Toegevoegd door AI",
+   "state": "machine",
+   "short": "Door AI",
+   "notes": "18 characters, at the badge limit; use short where space is tight."
+  }
  },
  {
   "id": "tx.fromStatement",
@@ -321,7 +1261,34 @@
   "tr": "Ekstreden",
   "en": "From statement",
   "notes": "Badge on a transaction imported from a card statement.",
-  "designEnumsEn": "From statement"
+  "designEnumsEn": "From statement",
+  "de": {
+   "value": "Aus Abrechnung",
+   "state": "machine",
+   "notes": "Badge; see debt.statement."
+  },
+  "fr": {
+   "value": "Importée du relevé",
+   "state": "machine",
+   "short": "Relevé",
+   "notes": "Feminine agreement, as for tx.addedByAI."
+  },
+  "it": {
+   "value": "Da estratto conto",
+   "state": "machine",
+   "short": "Da estratto"
+  },
+  "es": {
+   "value": "Del extracto",
+   "state": "machine",
+   "notes": "Badge (12 chars).",
+   "es419": "Del estado de cuenta"
+  },
+  "nl": {
+   "value": "Uit afschrift",
+   "state": "machine",
+   "nlBE": "Uit uittreksel"
+  }
  },
  {
   "id": "tx.fromReceipt",
@@ -330,7 +1297,34 @@
   "tr": "Fişten",
   "en": "From receipt",
   "notes": "Badge on a transaction read from a receipt photo.",
-  "designEnumsEn": "From receipt"
+  "designEnumsEn": "From receipt",
+  "de": {
+   "value": "Aus Beleg",
+   "state": "machine",
+   "notes": "Badge; see tx.receipt."
+  },
+  "fr": {
+   "value": "Importée du ticket",
+   "state": "machine",
+   "short": "Ticket",
+   "notes": "Feminine agreement, as for tx.addedByAI. fr-CA short: « Reçu ».",
+   "frCA": "Importée du reçu"
+  },
+  "it": {
+   "value": "Da scontrino",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Del ticket",
+   "state": "machine",
+   "notes": "Badge (10 chars).",
+   "es419": "Del recibo"
+  },
+  "nl": {
+   "value": "Uit kassabon",
+   "state": "machine",
+   "nlBE": "Uit kasticket"
+  }
  },
  {
   "id": "tx.needsReview",
@@ -339,7 +1333,33 @@
   "tr": "Kontrol et",
   "en": "Review",
   "notes": "Badge on items the AI was unsure about; the user should check them. Short imperative or noun (de: \"Prüfen\").",
-  "designEnumsEn": "Check this"
+  "designEnumsEn": "Check this",
+  "de": {
+   "value": "Prüfen",
+   "state": "machine",
+   "notes": "Badge; the infinitive reads as a calm prompt."
+  },
+  "fr": {
+   "value": "À vérifier",
+   "state": "machine",
+   "notes": "Invariable, so it fits any item."
+  },
+  "it": {
+   "value": "Da verificare",
+   "state": "machine",
+   "short": "Verifica",
+   "notes": "Status badge; “Controlla” (imperative) also works."
+  },
+  "es": {
+   "value": "Por revisar",
+   "state": "machine",
+   "notes": "State badge (“to be checked”, 11 chars); as a button or action “Revisar”."
+  },
+  "nl": {
+   "value": "Controleren",
+   "state": "machine",
+   "notes": "Infinitive badge, like de 'Prüfen'. Calm; not 'Fout' or 'Let op'."
+  }
  },
  {
   "id": "tx.recurringBadge",
@@ -348,7 +1368,30 @@
   "tr": "Tekrarlayan",
   "en": "Recurring",
   "notes": "Badge on a transaction that belongs to a recurring payment.",
-  "designEnumsEn": "Recurring"
+  "designEnumsEn": "Recurring",
+  "de": {
+   "value": "Regelmäßig",
+   "state": "machine",
+   "notes": "Badge; matches tx.recurringPayment."
+  },
+  "fr": {
+   "value": "Récurrente",
+   "state": "machine",
+   "notes": "Agrees with « opération » and « transaction ». On masculine items (paiement, abonnement): « Récurrent »."
+  },
+  "it": {
+   "value": "Ricorrente",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Recurrente",
+   "state": "machine",
+   "notes": "Badge (10 chars)."
+  },
+  "nl": {
+   "value": "Terugkerend",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.frequency.weekly",
@@ -357,7 +1400,30 @@
   "tr": "haftalık",
   "en": "weekly",
   "notes": "Recurrence frequency.",
-  "designEnumsEn": "Weekly"
+  "designEnumsEn": "Weekly",
+  "de": {
+   "value": "wöchentlich",
+   "state": "machine",
+   "notes": "Picker label capitalised: „Wöchentlich“."
+  },
+  "fr": {
+   "value": "hebdomadaire",
+   "state": "machine",
+   "notes": "Frequency pickers follow Apple Calendar: « Toutes les semaines », « Tous les mois », « Tous les ans »."
+  },
+  "it": {
+   "value": "settimanale",
+   "state": "machine",
+   "notes": "Pickers can say “Ogni settimana”."
+  },
+  "es": {
+   "value": "semanal",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "wekelijks",
+   "state": "machine"
+  }
  },
  {
   "id": "tx.frequency.monthly",
@@ -366,7 +1432,31 @@
   "tr": "aylık",
   "en": "monthly",
   "notes": "Recurrence frequency; also \"monthly budget\", \"monthly payment\".",
-  "designEnumsEn": "Monthly"
+  "designEnumsEn": "Monthly",
+  "de": {
+   "value": "monatlich",
+   "state": "machine",
+   "notes": "Compounds use „Monats-“: „Monatsbudget“, „Monatsrate“."
+  },
+  "fr": {
+   "value": "mensuel",
+   "state": "machine",
+   "notes": "Feminine « mensuelle ». « Mensualité » is the monthly loan payment (debt.loanPayment). Picker: « Tous les mois »."
+  },
+  "it": {
+   "value": "mensile",
+   "state": "machine",
+   "notes": "“budget mensile”, “rata mensile”; pickers can say “Ogni mese”."
+  },
+  "es": {
+   "value": "mensual",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "maandelijks",
+   "state": "machine",
+   "notes": "In compounds 'maand-': maandbudget, maandtermijn."
+  }
  },
  {
   "id": "tx.frequency.yearly",
@@ -375,7 +1465,32 @@
   "tr": "yıllık",
   "en": "yearly",
   "notes": "Recurrence frequency. (\"annual\" only for rates: APR.)",
-  "designEnumsEn": "Yearly"
+  "designEnumsEn": "Yearly",
+  "de": {
+   "value": "jährlich",
+   "state": "machine",
+   "notes": "Rates use „Jahres-“ (effektiver Jahreszins)."
+  },
+  "fr": {
+   "value": "annuel",
+   "state": "machine",
+   "notes": "Feminine « annuelle ». Picker: « Tous les ans »."
+  },
+  "it": {
+   "value": "annuale",
+   "state": "machine",
+   "notes": "Frequency. Rates use “annuo” (“tasso annuo”)."
+  },
+  "es": {
+   "value": "anual",
+   "state": "machine",
+   "notes": "Same word for frequencies and rates (TAE = tasa anual equivalente)."
+  },
+  "nl": {
+   "value": "jaarlijks",
+   "state": "machine",
+   "notes": "For rates use 'per jaar' ('rente per jaar')."
+  }
  },
  {
   "id": "category.market",
@@ -384,7 +1499,32 @@
   "tr": "Market",
   "en": "Groceries",
   "notes": "Supermarket and grocery shopping. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Groceries"
+  "designEnumsEn": "Groceries",
+  "de": {
+   "value": "Lebensmittel",
+   "state": "machine",
+   "notes": "Supermarket shopping (REWE, EDEKA, Aldi, Lidl). The standard category name in German banking apps."
+  },
+  "fr": {
+   "value": "Courses",
+   "state": "machine",
+   "notes": "France: « faire les courses ». Québec: « faire l’épicerie ».",
+   "frCA": "Épicerie"
+  },
+  "it": {
+   "value": "Supermercato",
+   "state": "machine",
+   "notes": "Not “Spesa”: that word is the expense type. “Alimentari” is the alternative."
+  },
+  "es": {
+   "value": "Supermercado",
+   "state": "machine",
+   "notes": "Chip (12). Some banks label it “Alimentación”, which could be read as food in general."
+  },
+  "nl": {
+   "value": "Boodschappen",
+   "state": "machine"
+  }
  },
  {
   "id": "category.food",
@@ -393,7 +1533,32 @@
   "tr": "Yeme-içme",
   "en": "Food & dining",
   "notes": "Restaurants, cafés, takeout, coffee. Not groceries. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Food & dining"
+  "designEnumsEn": "Food & dining",
+  "de": {
+   "value": "Essen & Trinken",
+   "state": "machine",
+   "notes": "Restaurants, cafés, takeout, coffee; groceries are „Lebensmittel“ (the fork-and-knife icon makes the difference clear). Alternatives: „Restaurant & Café“ (17), N26's „Bars & Restaurants“ (18)."
+  },
+  "fr": {
+   "value": "Restaurants",
+   "state": "machine",
+   "notes": "Covers cafés, takeout and delivery. « Restaurants et cafés » (20 characters) is too long for a chip."
+  },
+  "it": {
+   "value": "Ristoranti e bar",
+   "state": "machine",
+   "notes": "In Italy coffee is had at the “bar”; takeout (asporto) belongs here too."
+  },
+  "es": {
+   "value": "Restaurantes",
+   "state": "machine",
+   "notes": "Chip (12); covers bars, cafés, takeout and coffee. “Bares y restaurantes” (20) sounds more Spanish but exceeds 18."
+  },
+  "nl": {
+   "value": "Eten & drinken",
+   "state": "machine",
+   "notes": "Restaurants, cafés, bezorging, koffie; groceries are 'Boodschappen'. Alternative: 'Uit eten'."
+  }
  },
  {
   "id": "category.transport",
@@ -402,7 +1567,30 @@
   "tr": "Ulaşım",
   "en": "Transportation",
   "notes": "Fuel, public transit, taxis, parking. US spelling \"Transportation\" (design draft had \"Transport\"). Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Transport"
+  "designEnumsEn": "Transport",
+  "de": {
+   "value": "Mobilität",
+   "state": "machine",
+   "notes": "Fuel, ÖPNV, Deutsche Bahn, taxi, parking. Common German PFM category; N26 uses „Transport & Auto“ (16)."
+  },
+  "fr": {
+   "value": "Transports",
+   "state": "machine",
+   "notes": "Plural, as in French bank categories."
+  },
+  "it": {
+   "value": "Trasporti",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Transporte",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Vervoer",
+   "state": "machine",
+   "notes": "Brandstof, ov, taxi, parkeren."
+  }
  },
  {
   "id": "category.home",
@@ -411,7 +1599,32 @@
   "tr": "Ev ve kira",
   "en": "Housing",
   "notes": "Rent, mortgage, home costs. \"Housing\" is the usual US category (design draft had \"Home & rent\"). Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Home & rent"
+  "designEnumsEn": "Home & rent",
+  "de": {
+   "value": "Wohnen",
+   "state": "machine",
+   "notes": "Miete, Baufinanzierung, Hausgeld, home costs."
+  },
+  "fr": {
+   "value": "Logement",
+   "state": "machine",
+   "notes": "Rent, mortgage and home costs. « Habitation » is also common in Québec."
+  },
+  "it": {
+   "value": "Casa",
+   "state": "machine",
+   "notes": "Covers affitto and mutuo."
+  },
+  "es": {
+   "value": "Vivienda",
+   "state": "machine",
+   "notes": "Rent, mortgage and home costs. “Hogar” (used by some Spanish banks) is warmer but often means household goods."
+  },
+  "nl": {
+   "value": "Wonen",
+   "state": "machine",
+   "notes": "Huur, hypotheek, woonkosten; the usual Dutch bank category."
+  }
  },
  {
   "id": "category.bills",
@@ -420,7 +1633,33 @@
   "tr": "Faturalar",
   "en": "Bills & utilities",
   "notes": "Electricity, water, gas, phone, internet. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Bills & utilities"
+  "designEnumsEn": "Bills & utilities",
+  "de": {
+   "value": "Nebenkosten",
+   "state": "machine",
+   "notes": "German umbrella for Strom, Gas, Wasser, Heizung; phone and internet go here too. Literal „Rechnungen“ is too vague as a category (every purchase has a Rechnung). Rent itself stays in „Wohnen“."
+  },
+  "fr": {
+   "value": "Factures",
+   "state": "machine",
+   "notes": "Electricity, water, gas, phone, internet. French budgets also say « charges »; keep « Factures » for the chip."
+  },
+  "it": {
+   "value": "Bollette",
+   "state": "machine",
+   "notes": "“Utenze” is the bank word; “Bollette” is what people say."
+  },
+  "es": {
+   "value": "Facturas",
+   "state": "machine",
+   "notes": "Utilities are “suministros” (luz, agua, gas) in Spain; “Facturas” also covers phone and internet. “Recibos” is a Spain-only alternative.",
+   "es419": "Servicios"
+  },
+  "nl": {
+   "value": "Energie & telecom",
+   "state": "machine",
+   "notes": "Stroom, gas, water, telefoon, internet. 'Vaste lasten' is avoided here because it also covers rent and is used for recurring payments."
+  }
  },
  {
   "id": "category.health",
@@ -429,7 +1668,29 @@
   "tr": "Sağlık",
   "en": "Health",
   "notes": "Doctor, pharmacy, insurance co-pays. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Health"
+  "designEnumsEn": "Health",
+  "de": {
+   "value": "Gesundheit",
+   "state": "machine",
+   "notes": "Arzt, Apotheke, Zuzahlungen."
+  },
+  "fr": {
+   "value": "Santé",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Salute",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Salud",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Gezondheid",
+   "state": "machine",
+   "notes": "Zorgkosten, apotheek, eigen risico."
+  }
  },
  {
   "id": "category.shopping",
@@ -438,7 +1699,31 @@
   "tr": "Alışveriş",
   "en": "Shopping",
   "notes": "Clothes, electronics, general shopping (not groceries). Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Shopping"
+  "designEnumsEn": "Shopping",
+  "de": {
+   "value": "Shopping",
+   "state": "machine",
+   "notes": "The anglicism is standard (N26). „Einkäufe/Einkaufen“ would be read as groceries."
+  },
+  "fr": {
+   "value": "Shopping",
+   "state": "machine",
+   "notes": "« Shopping » is the usual category in French bank apps; « Achats » is too broad (groceries are purchases too). Québec: « Magasinage » (OQLF).",
+   "frCA": "Magasinage"
+  },
+  "it": {
+   "value": "Shopping",
+   "state": "machine",
+   "notes": "Used by Italian bank apps; “Acquisti” is the alternative."
+  },
+  "es": {
+   "value": "Compras",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Winkelen",
+   "state": "machine"
+  }
  },
  {
   "id": "category.entertainment",
@@ -447,7 +1732,33 @@
   "tr": "Eğlence",
   "en": "Entertainment",
   "notes": "Movies, concerts, streaming, hobbies. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Entertainment"
+  "designEnumsEn": "Entertainment",
+  "de": {
+   "value": "Freizeit",
+   "state": "machine",
+   "notes": "Movies, concerts, streaming, hobbies. „Unterhaltung“ (12) is the literal alternative; N26's „Freizeit & Unterhaltung“ (23) is too long for a chip."
+  },
+  "fr": {
+   "value": "Loisirs",
+   "state": "machine",
+   "notes": "The usual bank category (« Loisirs et sorties »)."
+  },
+  "it": {
+   "value": "Tempo libero",
+   "state": "machine",
+   "notes": "More natural than “Intrattenimento”; “Svago” also works."
+  },
+  "es": {
+   "value": "Ocio",
+   "state": "machine",
+   "notes": "Spanish banks and apps say “Ocio”; “Entretenimiento” (15) reads translated in Spain.",
+   "es419": "Entretenimiento"
+  },
+  "nl": {
+   "value": "Vrije tijd",
+   "state": "machine",
+   "notes": "The usual Dutch bank category for going out, streaming and hobbies."
+  }
  },
  {
   "id": "category.education",
@@ -456,7 +1767,29 @@
   "tr": "Eğitim",
   "en": "Education",
   "notes": "Tuition, courses, books for study. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Education"
+  "designEnumsEn": "Education",
+  "de": {
+   "value": "Bildung",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Éducation",
+   "state": "machine",
+   "notes": "« Études » or « Formation » are possible; keep « Éducation » for the chip."
+  },
+  "it": {
+   "value": "Istruzione",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Educación",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Onderwijs",
+   "state": "machine",
+   "notes": "Alternative: 'Studie'."
+  }
  },
  {
   "id": "category.other",
@@ -465,7 +1798,30 @@
   "tr": "Diğer",
   "en": "Other",
   "notes": "Anything else; also the \"Other\" slice in charts. Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Other"
+  "designEnumsEn": "Other",
+  "de": {
+   "value": "Sonstiges",
+   "state": "machine",
+   "notes": "Also the chart slice."
+  },
+  "fr": {
+   "value": "Autres",
+   "state": "machine",
+   "notes": "Plural like the other chips; also the « Autres » slice in charts. « Divers » is an alternative."
+  },
+  "it": {
+   "value": "Altro",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Otros",
+   "state": "machine",
+   "notes": "Plural as category and chart slice."
+  },
+  "nl": {
+   "value": "Overig",
+   "state": "machine"
+  }
  },
  {
   "id": "category.income",
@@ -474,7 +1830,29 @@
   "tr": "Gelir",
   "en": "Income",
   "notes": "Income category (salary, refunds). Category chip: keep ≤ 18 characters.",
-  "designEnumsEn": "Income"
+  "designEnumsEn": "Income",
+  "de": {
+   "value": "Einnahmen",
+   "state": "machine",
+   "notes": "Plural as the category name (salary, refunds)."
+  },
+  "fr": {
+   "value": "Revenus",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Entrate",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Ingresos",
+   "state": "machine",
+   "notes": "Plural as category."
+  },
+  "nl": {
+   "value": "Inkomsten",
+   "state": "machine"
+  }
  },
  {
   "id": "budget.budget",
@@ -483,7 +1861,31 @@
   "tr": "bütçe",
   "en": "budget",
   "notes": "Spending limit, overall monthly or per category.",
-  "designEnumsEn": "Budget"
+  "designEnumsEn": "Budget",
+  "de": {
+   "value": "Budget",
+   "state": "machine",
+   "notes": "Neuter (das Budget), plural „Budgets“."
+  },
+  "fr": {
+   "value": "budget",
+   "state": "machine",
+   "notes": "Masculine."
+  },
+  "it": {
+   "value": "budget",
+   "state": "machine",
+   "notes": "Loanword, masculine and invariable: “il budget”, “i budget”."
+  },
+  "es": {
+   "value": "presupuesto",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "budget",
+   "state": "machine",
+   "notes": "Plural 'budgetten'; verb 'budgetteren'."
+  }
  },
  {
   "id": "budget.monthlyBudget",
@@ -491,7 +1893,27 @@
   "pos": "noun",
   "tr": "aylık bütçe",
   "en": "monthly budget",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Monatsbudget",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "budget mensuel",
+   "state": "machine"
+  },
+  "it": {
+   "value": "budget mensile",
+   "state": "machine"
+  },
+  "es": {
+   "value": "presupuesto mensual",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "maandbudget",
+   "state": "machine"
+  }
  },
  {
   "id": "budget.overBudget",
@@ -500,7 +1922,36 @@
   "tr": "bütçe aşıldı",
   "en": "over budget",
   "notes": "State when spending exceeds the budget. Calm, factual.",
-  "designEnumsEn": "Over budget"
+  "designEnumsEn": "Over budget",
+  "de": {
+   "value": "Budget überschritten",
+   "state": "machine",
+   "short": "überschritten",
+   "notes": "Calm, factual state; chip „Überschritten“. In sentences: „Das Budget für Lebensmittel ist um … überschritten.“"
+  },
+  "fr": {
+   "value": "Budget dépassé",
+   "state": "machine",
+   "short": "Dépassé",
+   "notes": "Factual, no alarm words (not « Attention », « Alerte »)."
+  },
+  "it": {
+   "value": "budget superato",
+   "state": "machine",
+   "notes": "Calm and factual. In sentences: “Hai superato il budget di 40 €” (invariable participle, gender-neutral)."
+  },
+  "es": {
+   "value": "presupuesto superado",
+   "state": "machine",
+   "short": "superado",
+   "notes": "Calm and factual. Sentences: “%1$@ supera el presupuesto en %2$@”. Avoid “te has pasado” (sounds like scolding)."
+  },
+  "nl": {
+   "value": "budget overschreden",
+   "state": "machine",
+   "short": "overschreden",
+   "notes": "Calm and factual: '{category}: budget overschreden'. Badge uses short."
+  }
  },
  {
   "id": "budget.onTrack",
@@ -509,7 +1960,33 @@
   "tr": "normal",
   "en": "on track",
   "notes": "Budget state under the warning threshold.",
-  "designEnumsEn": "On track"
+  "designEnumsEn": "On track",
+  "de": {
+   "value": "im Rahmen",
+   "state": "machine",
+   "notes": "Status chip „Im Rahmen“ (within budget). Alternative „Auf Kurs“."
+  },
+  "fr": {
+   "value": "En bonne voie",
+   "state": "machine",
+   "notes": "« Dans le budget » is the neutral alternative."
+  },
+  "it": {
+   "value": "in linea",
+   "state": "machine",
+   "notes": "Full form “in linea con il budget”; “nei limiti” also works."
+  },
+  "es": {
+   "value": "dentro del presupuesto",
+   "state": "machine",
+   "short": "en orden",
+   "notes": "Badge “En orden”; in sentences “va bien” (“Tu presupuesto va bien”). Not “en línea” (calque)."
+  },
+  "nl": {
+   "value": "binnen budget",
+   "state": "machine",
+   "notes": "Clearer than a literal 'op koers'."
+  }
  },
  {
   "id": "budget.left",
@@ -517,7 +1994,32 @@
   "pos": "adjective",
   "tr": "kaldı",
   "en": "left",
-  "notes": "Remaining amount: \"$540 left\" (tr: \"540 ₺ kaldı\")."
+  "notes": "Remaining amount: \"$540 left\" (tr: \"540 ₺ kaldı\").",
+  "de": {
+   "value": "übrig",
+   "state": "machine",
+   "notes": "„540 € übrig“ or „Noch 540 €“ (amount is a placeholder)."
+  },
+  "fr": {
+   "value": "reste",
+   "state": "machine",
+   "notes": "Put it before the amount so nothing has to agree with the number: « Il reste %@ », « Reste à dépenser : %@ », « Reste à rembourser : %@ ». Avoid « %@ restants »."
+  },
+  "it": {
+   "value": "disponibili",
+   "state": "machine",
+   "notes": "After the amount: “540 € disponibili”; in sentences “Restano 540 €”. As a label before the amount: “Disponibile”. It agrees with the amount, never with the user."
+  },
+  "es": {
+   "value": "quedan",
+   "state": "machine",
+   "notes": "“Quedan %@” / “Te quedan %@” (amounts read as plural). As a label “Disponible” or “restante” (“Presupuesto restante”). Avoid “%@ restantes” after a placeholder (agreement)."
+  },
+  "nl": {
+   "value": "over",
+   "state": "machine",
+   "notes": "'{amount} over' or 'nog {amount} over'; as a label 'Nog te besteden'."
+  }
  },
  {
   "id": "budget.fixedExpense",
@@ -526,7 +2028,33 @@
   "tr": "sabit gider",
   "en": "fixed expense",
   "notes": "Fixed monthly cost such as rent; shows \"Paid\" when covered.",
-  "designEnumsEn": "Fixed expense, paid"
+  "designEnumsEn": "Fixed expense, paid",
+  "de": {
+   "value": "Fixkosten",
+   "state": "machine",
+   "notes": "German uses the plural „Fixkosten“; for one item say „feste Ausgabe“. Paid state: „Fixkosten · bezahlt“."
+  },
+  "fr": {
+   "value": "charge fixe",
+   "state": "machine",
+   "notes": "French budgets say « charges fixes » (rent, bills, insurance). Badge: « Charge fixe, payée ». Québec budgets say « dépenses fixes ».",
+   "frCA": "dépense fixe"
+  },
+  "it": {
+   "value": "spesa fissa",
+   "state": "machine",
+   "notes": "“Spese fisse” in lists; paid state “Spesa fissa, pagata”."
+  },
+  "es": {
+   "value": "gasto fijo",
+   "state": "machine",
+   "notes": "“Gasto fijo, pagado”."
+  },
+  "nl": {
+   "value": "vaste last",
+   "state": "machine",
+   "notes": "Plural 'vaste lasten'; budget row 'Vaste last, betaald'."
+  }
  },
  {
   "id": "goal.goal",
@@ -535,7 +2063,33 @@
   "tr": "hedef",
   "en": "goal",
   "notes": "Savings goal. Plans segment \"Goals\".",
-  "designEnumsEn": "Goal"
+  "designEnumsEn": "Goal",
+  "de": {
+   "value": "Ziel",
+   "state": "machine",
+   "notes": "Plans segment „Ziele“."
+  },
+  "fr": {
+   "value": "objectif",
+   "state": "machine",
+   "notes": "Plans segment « Objectifs ». French banks also say « projet » (« Mes projets »); keep « objectif »."
+  },
+  "it": {
+   "value": "obiettivo",
+   "state": "machine",
+   "notes": "Plans segment “Obiettivi”."
+  },
+  "es": {
+   "value": "objetivo",
+   "state": "machine",
+   "notes": "Plans segment “Objetivos”. Not “hucha”, which suggests a place that holds money.",
+   "es419": "meta"
+  },
+  "nl": {
+   "value": "doel",
+   "state": "machine",
+   "notes": "Plans segment 'Doelen'."
+  }
  },
  {
   "id": "goal.savingsGoal",
@@ -543,7 +2097,30 @@
   "pos": "noun",
   "tr": "birikim hedefi",
   "en": "savings goal",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Sparziel",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "objectif d’épargne",
+   "state": "machine"
+  },
+  "it": {
+   "value": "obiettivo di risparmio",
+   "state": "machine",
+   "short": "obiettivo"
+  },
+  "es": {
+   "value": "objetivo de ahorro",
+   "state": "machine",
+   "short": "objetivo",
+   "es419": "meta de ahorro"
+  },
+  "nl": {
+   "value": "spaardoel",
+   "state": "machine"
+  }
  },
  {
   "id": "goal.target",
@@ -551,7 +2128,30 @@
   "pos": "noun",
   "tr": "hedef tutar",
   "en": "target amount",
-  "notes": "Amount the user wants to save for a goal."
+  "notes": "Amount the user wants to save for a goal.",
+  "de": {
+   "value": "Zielbetrag",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "montant cible",
+   "state": "machine",
+   "notes": "« Montant visé » is also natural."
+  },
+  "it": {
+   "value": "importo obiettivo",
+   "state": "machine",
+   "notes": "In sentences “l’importo da raggiungere”."
+  },
+  "es": {
+   "value": "importe objetivo",
+   "state": "machine",
+   "es419": "monto objetivo"
+  },
+  "nl": {
+   "value": "doelbedrag",
+   "state": "machine"
+  }
  },
  {
   "id": "goal.targetDate",
@@ -559,7 +2159,30 @@
   "pos": "noun",
   "tr": "hedef tarihi",
   "en": "target date",
-  "notes": "Optional deadline for a goal."
+  "notes": "Optional deadline for a goal.",
+  "de": {
+   "value": "Zieldatum",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "date cible",
+   "state": "machine",
+   "notes": "Optional. Not « échéance », which is kept for payments."
+  },
+  "it": {
+   "value": "data obiettivo",
+   "state": "machine",
+   "notes": "Optional; in sentences “entro il %@”."
+  },
+  "es": {
+   "value": "fecha objetivo",
+   "state": "machine",
+   "notes": "Optional. “fecha límite” sounds like a deadline with consequences."
+  },
+  "nl": {
+   "value": "streefdatum",
+   "state": "machine"
+  }
  },
  {
   "id": "goal.addMoney",
@@ -567,7 +2190,34 @@
   "pos": "verb phrase",
   "tr": "para ekle",
   "en": "add money",
-  "notes": "Put money toward a goal (button)."
+  "notes": "Put money toward a goal (button).",
+  "de": {
+   "value": "Geld hinzufügen",
+   "state": "machine",
+   "notes": "Records money set aside (the app moves no money). „Betrag hinzufügen“ also works."
+  },
+  "fr": {
+   "value": "ajouter un versement",
+   "state": "machine",
+   "short": "Alimenter",
+   "notes": "« Versement » is money put toward savings; the app only records it. « Alimenter l’objectif » is banking wording. Avoid « Ajouter de l’argent », which in Revolut or N26 means a real transfer."
+  },
+  "it": {
+   "value": "aggiungi denaro",
+   "state": "machine",
+   "notes": "Button. The app only records it; no money moves. “Aggiungi importo” if a reviewer finds “denaro” too much like a top-up."
+  },
+  "es": {
+   "value": "añadir dinero",
+   "state": "machine",
+   "notes": "Button “Añadir dinero”. Spain says “añadir” (Apple es-ES “Añadir widget”); Latin American Spanish prefers “agregar” throughout.",
+   "es419": "agregar dinero"
+  },
+  "nl": {
+   "value": "bedrag toevoegen",
+   "state": "machine",
+   "notes": "Records money set aside; yabidi moves no money. In Dutch banking apps 'Geld toevoegen' reads like an iDEAL top-up, so avoid it."
+  }
  },
  {
   "id": "goal.emergencyFund",
@@ -575,7 +2225,33 @@
   "pos": "noun",
   "tr": "acil durum fonu",
   "en": "emergency fund",
-  "notes": "Common goal name/icon."
+  "notes": "Common goal name/icon.",
+  "de": {
+   "value": "Notgroschen",
+   "state": "machine",
+   "notes": "The everyday German word; „Notfallreserve“ is the more formal alternative."
+  },
+  "fr": {
+   "value": "épargne de précaution",
+   "state": "machine",
+   "short": "Imprévus",
+   "notes": "The standard French term; « Imprévus » as a short goal name. Québec: « fonds d’urgence ».",
+   "frCA": "fonds d’urgence"
+  },
+  "it": {
+   "value": "fondo di emergenza",
+   "state": "machine"
+  },
+  "es": {
+   "value": "fondo de emergencia",
+   "state": "machine",
+   "notes": "Spaniards also say “colchón” (“un colchón de ahorro”), fine in casual text."
+  },
+  "nl": {
+   "value": "buffer",
+   "state": "machine",
+   "notes": "The Dutch personal-finance word (Nibud: 'financiële buffer'). As a goal name 'Buffer' or 'Noodbuffer'; 'noodfonds' is a literal alternative."
+  }
  },
  {
   "id": "debt.debt",
@@ -584,7 +2260,32 @@
   "tr": "borç",
   "en": "debt",
   "notes": "Money owed (cards, loans, people). Plans segment \"Debts\". Do not show debt in red; calm tone.",
-  "designEnumsEn": "Debts"
+  "designEnumsEn": "Debts",
+  "de": {
+   "value": "Schulden",
+   "state": "machine",
+   "notes": "Plans segment „Schulden“. Everyday German uses the plural. Singular „Schuld“ also means guilt, so for one item name its kind (Karte, Kredit, Person) or say „offener Betrag“. Calm tone; never „Schuldenfalle“."
+  },
+  "fr": {
+   "value": "dette",
+   "state": "machine",
+   "notes": "Plans segment « Dettes ». Calm tone; « Remboursements » is a softer segment name if needed."
+  },
+  "it": {
+   "value": "debito",
+   "state": "machine",
+   "notes": "Plans segment “Debiti”. Neutral tone; never framed as a failure."
+  },
+  "es": {
+   "value": "deuda",
+   "state": "machine",
+   "notes": "Plans segment “Deudas”. Neutral; never framed as failure."
+  },
+  "nl": {
+   "value": "schuld",
+   "state": "machine",
+   "notes": "Plans segment 'Schulden'. Neutral tone; never 'probleemschuld' or 'wanbetaler'."
+  }
  },
  {
   "id": "debt.payoffPlan",
@@ -592,7 +2293,30 @@
   "pos": "noun",
   "tr": "borç planı",
   "en": "payoff plan",
-  "notes": "Plan to pay off all debts, calculated by the app."
+  "notes": "Plan to pay off all debts, calculated by the app.",
+  "de": {
+   "value": "Rückzahlungsplan",
+   "state": "machine",
+   "notes": "Plain word for the plan across all debts (16 chars). „Tilgungsplan“ is the bank term for one loan's repayment schedule."
+  },
+  "fr": {
+   "value": "plan de remboursement",
+   "state": "machine"
+  },
+  "it": {
+   "value": "piano di rimborso",
+   "state": "machine",
+   "notes": "Not “piano di rientro” (sounds like an arrangement with a creditor after missed payments) and not “piano di ammortamento” (one loan’s schedule)."
+  },
+  "es": {
+   "value": "plan de pago",
+   "state": "machine",
+   "notes": "“plan de pago de deudas” where the context is unclear. Not “plan de amortización” (loan-schedule jargon) or “plan de reembolso”."
+  },
+  "nl": {
+   "value": "aflosplan",
+   "state": "machine"
+  }
  },
  {
   "id": "debt.debtFree",
@@ -600,7 +2324,33 @@
   "pos": "adjective",
   "tr": "borçsuz",
   "en": "debt-free",
-  "notes": "\"You could be debt-free by May 2027.\" Always possibility wording."
+  "notes": "\"You could be debt-free by May 2027.\" Always possibility wording.",
+  "de": {
+   "value": "schuldenfrei",
+   "state": "machine",
+   "notes": "„Du könntest im Mai 2027 schuldenfrei sein.“ Always könnte/könntest."
+  },
+  "fr": {
+   "value": "sans dettes",
+   "state": "machine",
+   "notes": "Use a verb to stay gender-neutral: « Vous pourriez ne plus avoir de dettes d’ici %@ ». Avoid « libéré » or « libérée ». Québec says « libre de dettes » (same form for everyone).",
+   "frCA": "libre de dettes"
+  },
+  "it": {
+   "value": "senza debiti",
+   "state": "machine",
+   "notes": "Gender-neutral, unlike “libero/libera dai debiti”: “Potresti essere senza debiti entro maggio 2027” or “Potresti saldare tutti i debiti entro maggio 2027”."
+  },
+  "es": {
+   "value": "libre de deudas",
+   "state": "machine",
+   "notes": "“Podrías estar libre de deudas en mayo de 2027.” Invariant, so gender-neutral. “Sin deudas” in short labels."
+  },
+  "nl": {
+   "value": "schuldenvrij",
+   "state": "machine",
+   "notes": "'Je kunt in mei 2027 schuldenvrij zijn.'"
+  }
  },
  {
   "id": "debt.payOff",
@@ -608,7 +2358,32 @@
   "pos": "verb",
   "tr": "kapatmak (borç)",
   "en": "pay off",
-  "notes": "To pay a debt in full (\"Chase Freedom is paid off\")."
+  "notes": "To pay a debt in full (\"Chase Freedom is paid off\").",
+  "de": {
+   "value": "abbezahlen",
+   "state": "machine",
+   "notes": "Everyday verb („Die Barclays-Karte ist abbezahlt.“). „tilgen“ is bank language; „zurückzahlen“ fits money owed to people."
+  },
+  "fr": {
+   "value": "rembourser",
+   "state": "machine",
+   "notes": "« Rembourser entièrement » for paying in full. Avoid « solder » in UI: « soldé » also means discounted (les soldes)."
+  },
+  "it": {
+   "value": "saldare",
+   "state": "machine",
+   "notes": "Everyday verb (“saldare un debito”). Banks say “estinguere” for loans (“estinzione anticipata”). With a name placeholder avoid participle agreement: “Hai saldato %@”."
+  },
+  "es": {
+   "value": "saldar",
+   "state": "machine",
+   "notes": "Also “liquidar”; friendly sentences: “terminar de pagar” (“Podrías terminar de pagar la tarjeta en mayo”). “Amortizar” only for partial loan repayments; “cancelar” clashes with the Cancel button."
+  },
+  "nl": {
+   "value": "aflossen",
+   "state": "machine",
+   "notes": "Participle 'afgelost' ('Je creditcard is afgelost')."
+  }
  },
  {
   "id": "debt.extraPayment",
@@ -616,7 +2391,33 @@
   "pos": "noun",
   "tr": "ek ödeme",
   "en": "extra payment",
-  "notes": "Amount paid above the minimum."
+  "notes": "Amount paid above the minimum.",
+  "de": {
+   "value": "zusätzliche Zahlung",
+   "state": "machine",
+   "short": "Extrazahlung",
+   "notes": "Amount above the minimum; for the monthly what-if say „zusätzlich pro Monat“. „Sondertilgung“ only for a one-off extra repayment on a loan."
+  },
+  "fr": {
+   "value": "paiement supplémentaire",
+   "state": "machine",
+   "short": "paiement en plus",
+   "notes": "Above the minimum. For loans, « remboursement anticipé » is the contract term (it can carry fees); don’t use it for cards."
+  },
+  "it": {
+   "value": "pagamento extra",
+   "state": "machine",
+   "notes": "For loans the bank term is “rimborso anticipato parziale”; in the simulator “pagamento extra” is clearer."
+  },
+  "es": {
+   "value": "pago extra",
+   "state": "machine",
+   "notes": "“pago adicional” in formal text; banks’ “amortización anticipada” is too technical here."
+  },
+  "nl": {
+   "value": "extra aflossing",
+   "state": "machine"
+  }
  },
  {
   "id": "debt.avalanche",
@@ -625,7 +2426,33 @@
   "tr": "Çığ",
   "en": "Avalanche",
   "notes": "Payoff strategy: extra money goes to the highest-interest debt first (lowest total interest). Use the name finance communities use in each language; add the explanation where there is room.",
-  "designEnumsEn": "Avalanche"
+  "designEnumsEn": "Avalanche",
+  "de": {
+   "value": "Lawinenmethode",
+   "state": "machine",
+   "short": "Lawine",
+   "notes": "Name used on German personal-finance sites (also „Avalanche-Methode“). Explanation where there is room: „höchster Zinssatz zuerst“."
+  },
+  "fr": {
+   "value": "Avalanche",
+   "state": "machine",
+   "notes": "« Méthode avalanche », as French personal-finance blogs call it: highest interest rate first, least total interest."
+  },
+  "it": {
+   "value": "Valanga",
+   "state": "machine",
+   "notes": "Italian personal-finance writing says “metodo valanga” (highest interest rate first). Label “Valanga”; in running text “il metodo valanga”."
+  },
+  "es": {
+   "value": "Avalancha",
+   "state": "machine",
+   "notes": "“método avalancha”, as Spanish personal-finance blogs call it: extra money goes to the highest interest first."
+  },
+  "nl": {
+   "value": "Lawine",
+   "state": "machine",
+   "notes": "'Lawinemethode': hoogste rente eerst. The name Dutch personal-finance blogs use."
+  }
  },
  {
   "id": "debt.snowball",
@@ -634,7 +2461,33 @@
   "tr": "Kartopu",
   "en": "Snowball",
   "notes": "Payoff strategy: the smallest balance is paid off first (quick wins).",
-  "designEnumsEn": "Snowball"
+  "designEnumsEn": "Snowball",
+  "de": {
+   "value": "Schneeballmethode",
+   "state": "machine",
+   "short": "Schneeball",
+   "notes": "German name of the method. Explanation: „kleinster Betrag zuerst“."
+  },
+  "fr": {
+   "value": "Boule de neige",
+   "state": "machine",
+   "notes": "« Méthode boule de neige »: smallest balance first."
+  },
+  "it": {
+   "value": "Palla di neve",
+   "state": "machine",
+   "notes": "“metodo palla di neve” (smallest balance first); some blogs keep “snowball”."
+  },
+  "es": {
+   "value": "Bola de nieve",
+   "state": "machine",
+   "notes": "“método bola de nieve”: smallest balance first (13 chars)."
+  },
+  "nl": {
+   "value": "Sneeuwbal",
+   "state": "machine",
+   "notes": "'Sneeuwbalmethode': kleinste schuld eerst."
+  }
  },
  {
   "id": "debt.payment",
@@ -643,7 +2496,31 @@
   "tr": "ödeme",
   "en": "payment",
   "notes": "A payment toward a card, loan or bill.",
-  "designEnumsEn": "Payment"
+  "designEnumsEn": "Payment",
+  "de": {
+   "value": "Zahlung",
+   "state": "machine",
+   "notes": "For loans the monthly amount is a „Rate“ (see debt.loanPayment)."
+  },
+  "fr": {
+   "value": "paiement",
+   "state": "machine",
+   "notes": "Loans: « mensualité » (monthly) or « échéance » (scheduled payment). Goals: « versement »."
+  },
+  "it": {
+   "value": "pagamento",
+   "state": "machine",
+   "notes": "For a loan the payment is a “rata”."
+  },
+  "es": {
+   "value": "pago",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "betaling",
+   "state": "machine",
+   "notes": "For a loan also 'termijn'."
+  }
  },
  {
   "id": "debt.recordPayment",
@@ -651,7 +2528,32 @@
   "pos": "verb phrase",
   "tr": "ödeme kaydet",
   "en": "record payment",
-  "notes": "Log a payment the user made elsewhere (the app does not move money)."
+  "notes": "Log a payment the user made elsewhere (the app does not move money).",
+  "de": {
+   "value": "Zahlung erfassen",
+   "state": "machine",
+   "notes": "„erfassen“ makes clear the app only records; never „bezahlen“ or „überweisen“ here."
+  },
+  "fr": {
+   "value": "enregistrer un paiement",
+   "state": "machine",
+   "notes": "The app does not move money: « enregistrer », never « payer » or « effectuer un paiement »."
+  },
+  "it": {
+   "value": "registra pagamento",
+   "state": "machine",
+   "notes": "The app doesn’t move money: “registra”, never “paga”."
+  },
+  "es": {
+   "value": "registrar pago",
+   "state": "machine",
+   "notes": "Logs a payment made elsewhere; the app never moves money. Not “realizar pago” or “pagar”, which sound as if the app pays."
+  },
+  "nl": {
+   "value": "betaling registreren",
+   "state": "machine",
+   "notes": "Logs a payment made elsewhere, as in Dutch bookkeeping apps; not 'betalen' or 'overmaken'."
+  }
  },
  {
   "id": "debt.dueDate",
@@ -659,7 +2561,38 @@
   "pos": "noun",
   "tr": "son ödeme tarihi",
   "en": "due date",
-  "notes": "Date a payment is due. Short badge form: \"Due Oct 12\"."
+  "notes": "Date a payment is due. Short badge form: \"Due Oct 12\".",
+  "de": {
+   "value": "Fälligkeitsdatum",
+   "state": "machine",
+   "short": "Fälligkeit",
+   "notes": "Badge form: „Fällig am 12. Okt.“ (date is a placeholder)."
+  },
+  "fr": {
+   "value": "date d’échéance",
+   "state": "machine",
+   "short": "échéance",
+   "notes": "Badge: « Échéance le %@ » or « À payer avant le %@ ». Same term in Canada."
+  },
+  "it": {
+   "value": "scadenza",
+   "state": "machine",
+   "notes": "Label “Data di scadenza”; badge “Scade il %@”."
+  },
+  "es": {
+   "value": "fecha de vencimiento",
+   "state": "machine",
+   "short": "vencimiento",
+   "notes": "Badge: “Vence el 12 oct”. Form field asking for a day of the month: “Día de pago” (11). For cards paid by direct debit, Spanish banks also show “fecha de cargo”. Card expiry is “fecha de caducidad” in Spain, so there is no clash (in Latin America “vencimiento” is also the card expiry).",
+   "es419": "fecha límite de pago"
+  },
+  "nl": {
+   "value": "uiterste betaaldatum",
+   "state": "machine",
+   "short": "betaaldatum",
+   "notes": "Avoid 'vervaldatum' in NL: next to a credit card it reads as the card's expiry date. Badge 'Uiterlijk 12 okt.'; day-of-month picker 'Betaaldag'.",
+   "nlBE": "vervaldag"
+  }
  },
  {
   "id": "debt.overdue",
@@ -668,7 +2601,34 @@
   "tr": "gecikti",
   "en": "overdue",
   "notes": "Badge when the due date has passed. Calm, no alarm words.",
-  "designEnumsEn": "Overdue"
+  "designEnumsEn": "Overdue",
+  "de": {
+   "value": "überfällig",
+   "state": "machine",
+   "notes": "Neutral banking word for the badge („Überfällig“). In sentences stay softer: „scheint noch offen zu sein“."
+  },
+  "fr": {
+   "value": "Échéance passée",
+   "state": "machine",
+   "notes": "Calm and factual; preferred over « En retard ». Never « Impayé », « Retard de paiement » or « En défaut »."
+  },
+  "it": {
+   "value": "scadenza passata",
+   "state": "machine",
+   "notes": "Noun phrase on purpose: “scaduto/scaduta” would have to agree with the item. Calm; no “in ritardo” or alarm words."
+  },
+  "es": {
+   "value": "vencido",
+   "state": "machine",
+   "notes": "Calm: never “impagado”, “moroso” or “retrasado”. Agrees with the item (“pago vencido”, “cuota vencida”); with a date prefer the verb: “Venció el %@”."
+  },
+  "nl": {
+   "value": "betaaldatum verstreken",
+   "state": "machine",
+   "short": "datum verstreken",
+   "notes": "Calm and factual; avoid 'achterstallig', 'achterstand' or 'te laat' (arrears and BKR connotations).",
+   "nlBE": "vervaldag verstreken"
+  }
  },
  {
   "id": "debt.dueSoon",
@@ -677,7 +2637,30 @@
   "tr": "yaklaşıyor",
   "en": "due soon",
   "notes": "Badge when the due date is near.",
-  "designEnumsEn": "Due soon"
+  "designEnumsEn": "Due soon",
+  "de": {
+   "value": "bald fällig",
+   "state": "machine",
+   "notes": "Badge „Bald fällig“."
+  },
+  "fr": {
+   "value": "Échéance proche",
+   "state": "machine"
+  },
+  "it": {
+   "value": "in scadenza",
+   "state": "machine"
+  },
+  "es": {
+   "value": "vence pronto",
+   "state": "machine",
+   "notes": "Badge “Vence pronto” (12)."
+  },
+  "nl": {
+   "value": "betaaldatum nadert",
+   "state": "machine",
+   "nlBE": "vervaldag nadert"
+  }
  },
  {
   "id": "debt.minimumPayment",
@@ -686,7 +2669,35 @@
   "tr": "asgari ödeme",
   "en": "minimum payment",
   "notes": "Smallest payment required on a credit card (TR: 20–40% of the balance; US: ~1% + interest + fees, $25–40 floor). Use the legal/banking term of each market.",
-  "designEnumsEn": "Minimum"
+  "designEnumsEn": "Minimum",
+  "de": {
+   "value": "Mindestbetrag",
+   "state": "machine",
+   "short": "Minimum",
+   "notes": "What German revolving cards call it („monatlicher Mindestbetrag“; also „Mindestrate“, „Mindestrückzahlung“), usually a percentage of the balance with a euro floor. Many German cards are charge cards settled in full each month, so there is no minimum."
+  },
+  "fr": {
+   "value": "paiement minimum",
+   "state": "machine",
+   "short": "Minimum",
+   "notes": "The term on Canadian card statements. In France the idea exists mainly for revolving credit (« mensualité minimale »); « paiement minimum » is the clearest."
+  },
+  "it": {
+   "value": "rata minima",
+   "state": "machine",
+   "notes": "Italian revolving cards call it “rata minima”; “pagamento minimo” (style.md) is understood but reads as a calque. Most Italian cards are “a saldo” (whole balance charged monthly), so this mainly concerns revolving cards. Label: “Minimo”."
+  },
+  "es": {
+   "value": "pago mínimo",
+   "state": "machine",
+   "short": "mínimo",
+   "notes": "Spanish card contracts also say “cuota mínima”; “pago mínimo” is the everyday term."
+  },
+  "nl": {
+   "value": "minimumbedrag",
+   "state": "machine",
+   "notes": "On card statements 'minimaal te betalen'; percentage field 'Minimaal te betalen (%)'. Most Dutch cards are collected in full by direct debit; 'gespreid betalen' is the revolving option."
+  }
  },
  {
   "id": "debt.statement",
@@ -695,7 +2706,34 @@
   "tr": "ekstre",
   "en": "statement",
   "notes": "Monthly credit card statement (\"card statement\").",
-  "designEnumsEn": "Statement"
+  "designEnumsEn": "Statement",
+  "de": {
+   "value": "Abrechnung",
+   "state": "machine",
+   "notes": "The monthly card statement: German card issuers say „Kreditkartenabrechnung“ or „Monatsabrechnung“. Use the full „Kreditkartenabrechnung“ where the card context isn't obvious. Not „Kontoauszug“: that is the Girokonto statement."
+  },
+  "fr": {
+   "value": "relevé",
+   "state": "machine",
+   "notes": "« Relevé de carte », « relevé de compte ». Québec also says « état de compte » for card statements; « relevé » is understood everywhere."
+  },
+  "it": {
+   "value": "estratto conto",
+   "state": "machine",
+   "notes": "Card statement: “estratto conto della carta”."
+  },
+  "es": {
+   "value": "extracto",
+   "state": "machine",
+   "notes": "Bank or card statement (“extracto de la tarjeta”). Some banks call the card’s monthly settlement “liquidación”. “Estado de cuenta” is Latin American.",
+   "es419": "estado de cuenta"
+  },
+  "nl": {
+   "value": "afschrift",
+   "state": "machine",
+   "notes": "Use for bank and card statements alike ('creditcardafschrift' where needed). Card issuers such as ICS call it 'rekeningoverzicht'. Belgian card statements: 'afrekening'.",
+   "nlBE": "uittreksel"
+  }
  },
  {
   "id": "debt.statementBalance",
@@ -703,7 +2741,33 @@
   "pos": "noun",
   "tr": "dönem borcu",
   "en": "statement balance",
-  "notes": "Balance on the latest statement."
+  "notes": "Balance on the latest statement.",
+  "de": {
+   "value": "Abrechnungsbetrag",
+   "state": "machine",
+   "notes": "Amount on the latest card statement. Statements print it as „Neuer Saldo“; „Saldo laut Abrechnung“ is an alternative."
+  },
+  "fr": {
+   "value": "solde du relevé",
+   "state": "machine",
+   "notes": "Canadian card statements label it « Nouveau solde »."
+  },
+  "it": {
+   "value": "saldo dell’estratto conto",
+   "state": "machine",
+   "short": "saldo del periodo"
+  },
+  "es": {
+   "value": "saldo del extracto",
+   "state": "machine",
+   "notes": "Some bank screens say “importe liquidado” or “importe a pagar”; “saldo del extracto” is clearer for the app’s generic card model.",
+   "es419": "saldo al corte"
+  },
+  "nl": {
+   "value": "saldo op afschrift",
+   "state": "machine",
+   "notes": "In sentences 'het saldo op je afschrift'."
+  }
  },
  {
   "id": "debt.statementClosingDate",
@@ -711,7 +2775,36 @@
   "pos": "noun",
   "tr": "hesap kesim tarihi",
   "en": "statement closing date",
-  "notes": "Day the card statement is generated. Short: \"statement date\". Not the due date."
+  "notes": "Day the card statement is generated. Short: \"statement date\". Not the due date.",
+  "de": {
+   "value": "Abrechnungstag",
+   "state": "machine",
+   "notes": "Day the card statement is created; alternative „Abrechnungsdatum“. Not the due date: charge cards are debited a few days later („Abbuchung“)."
+  },
+  "fr": {
+   "value": "date de clôture du relevé",
+   "state": "machine",
+   "short": "date du relevé",
+   "notes": "Banks say « date d’arrêté » (jargon). Not the due date."
+  },
+  "it": {
+   "value": "data di chiusura dell’estratto conto",
+   "state": "machine",
+   "short": "data di chiusura",
+   "notes": "Not the due date (“scadenza”)."
+  },
+  "es": {
+   "value": "fecha de cierre del extracto",
+   "state": "machine",
+   "short": "fecha de cierre",
+   "notes": "Many Spanish banks call it “fecha de liquidación”; “fecha de cierre” explains itself. Never “fecha de vencimiento” (due date).",
+   "es419": "fecha de corte"
+  },
+  "nl": {
+   "value": "afschriftdatum",
+   "state": "machine",
+   "notes": "Day the card statement is made; not the due date."
+  }
  },
  {
   "id": "debt.balance",
@@ -719,7 +2812,32 @@
   "pos": "noun",
   "tr": "bakiye",
   "en": "balance",
-  "notes": "Money in an account, or amount owed on a card/loan (\"current balance\")."
+  "notes": "Money in an account, or amount owed on a card/loan (\"current balance\").",
+  "de": {
+   "value": "Saldo",
+   "state": "machine",
+   "notes": "Neutral for positive and negative amounts, as bank and card apps show it („Aktueller Saldo“). For bank and cash accounts „Kontostand“ reads more naturally (N26, Finanzguru); for cards and loans keep „Saldo“ or „offener Betrag“."
+  },
+  "fr": {
+   "value": "solde",
+   "state": "machine",
+   "notes": "Masculine. Both the account balance and the amount owed (« solde de la carte »)."
+  },
+  "it": {
+   "value": "saldo",
+   "state": "machine",
+   "notes": "“Saldo attuale”. Works for accounts and for what is owed on a card; for loans see “debito residuo”."
+  },
+  "es": {
+   "value": "saldo",
+   "state": "machine",
+   "notes": "Money in an account, or owed on a card or loan. Spanish card screens also say “saldo dispuesto” (amount used)."
+  },
+  "nl": {
+   "value": "saldo",
+   "state": "machine",
+   "notes": "Amount owed on a card or loan: 'openstaand saldo'."
+  }
  },
  {
   "id": "debt.remainingBalance",
@@ -727,7 +2845,33 @@
   "pos": "noun",
   "tr": "kalan borç",
   "en": "remaining balance",
-  "notes": "Amount still owed on a loan or debt."
+  "notes": "Amount still owed on a loan or debt.",
+  "de": {
+   "value": "Restschuld",
+   "state": "machine",
+   "notes": "Standard loan term. For money owed to or by people „noch offen“ reads softer."
+  },
+  "fr": {
+   "value": "reste à rembourser",
+   "state": "machine",
+   "notes": "French loan contracts: « capital restant dû ». Canada also says « solde restant »."
+  },
+  "it": {
+   "value": "debito residuo",
+   "state": "machine",
+   "notes": "Standard Italian bank term for what is still owed on a loan."
+  },
+  "es": {
+   "value": "deuda pendiente",
+   "state": "machine",
+   "notes": "For loans banks say “capital pendiente”; “saldo pendiente” also works."
+  },
+  "nl": {
+   "value": "openstaand bedrag",
+   "state": "machine",
+   "short": "openstaand",
+   "notes": "Label alternative 'Nog af te lossen'. Avoid 'restschuld' (negative-equity mortgage connotation)."
+  }
  },
  {
   "id": "debt.creditLimit",
@@ -735,7 +2879,33 @@
   "pos": "noun",
   "tr": "kart limiti",
   "en": "credit limit",
-  "notes": "Maximum a card allows."
+  "notes": "Maximum a card allows.",
+  "de": {
+   "value": "Kreditrahmen",
+   "state": "machine",
+   "notes": "Common on German credit cards; Sparkassen and DKB also say „Verfügungsrahmen“; „Kartenlimit“ is colloquial."
+  },
+  "fr": {
+   "value": "plafond",
+   "state": "machine",
+   "notes": "« Plafond de la carte ». Canadian card agreements say « limite de crédit ».",
+   "frCA": "limite de crédit"
+  },
+  "it": {
+   "value": "plafond",
+   "state": "machine",
+   "notes": "Card spending limit as Italian banks show it (“plafond della carta”). “Fido” is the credit line on a current account; “limite di credito” is a calque."
+  },
+  "es": {
+   "value": "límite de crédito",
+   "state": "machine",
+   "short": "límite"
+  },
+  "nl": {
+   "value": "bestedingslimiet",
+   "state": "machine",
+   "short": "limiet"
+  }
  },
  {
   "id": "debt.availableCredit",
@@ -743,7 +2913,34 @@
   "pos": "noun",
   "tr": "kullanılabilir limit",
   "en": "available credit",
-  "notes": "Credit limit minus balance."
+  "notes": "Credit limit minus balance.",
+  "de": {
+   "value": "verfügbarer Betrag",
+   "state": "machine",
+   "short": "verfügbar",
+   "notes": "Card apps show „Verfügbar: …“."
+  },
+  "fr": {
+   "value": "crédit disponible",
+   "state": "machine",
+   "short": "disponible",
+   "notes": "Same in Canada."
+  },
+  "it": {
+   "value": "plafond disponibile",
+   "state": "machine",
+   "short": "disponibile"
+  },
+  "es": {
+   "value": "crédito disponible",
+   "state": "machine",
+   "short": "disponible"
+  },
+  "nl": {
+   "value": "bestedingsruimte",
+   "state": "machine",
+   "notes": "Limit minus balance; label alternative 'Nog te besteden'."
+  }
  },
  {
   "id": "debt.interest",
@@ -751,7 +2948,31 @@
   "pos": "noun",
   "tr": "faiz",
   "en": "interest",
-  "notes": "Cost of borrowing."
+  "notes": "Cost of borrowing.",
+  "de": {
+   "value": "Zinsen",
+   "state": "machine",
+   "notes": "Plural in everyday use; singular „Zins“ only in compounds („Zinssatz“, „Jahreszins“)."
+  },
+  "fr": {
+   "value": "intérêts",
+   "state": "machine",
+   "notes": "Plural in this sense (« payer des intérêts »)."
+  },
+  "it": {
+   "value": "interessi",
+   "state": "machine",
+   "notes": "Plural as a cost (“interessi totali”); singular only in “tasso di interesse”."
+  },
+  "es": {
+   "value": "intereses",
+   "state": "machine",
+   "notes": "The cost is usually plural (“pagar intereses”, “menos intereses”); singular in “tipo de interés”."
+  },
+  "nl": {
+   "value": "rente",
+   "state": "machine"
+  }
  },
  {
   "id": "debt.interestRate",
@@ -759,7 +2980,32 @@
   "pos": "noun",
   "tr": "faiz oranı",
   "en": "interest rate",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Zinssatz",
+   "state": "machine",
+   "notes": "German offers print „Sollzinssatz p. a.“ next to the effektiver Jahreszins."
+  },
+  "fr": {
+   "value": "taux d’intérêt",
+   "state": "machine"
+  },
+  "it": {
+   "value": "tasso di interesse",
+   "state": "machine",
+   "short": "tasso"
+  },
+  "es": {
+   "value": "tipo de interés",
+   "state": "machine",
+   "notes": "Spain says “tipo de interés”; “tasa de interés” is Latin American.",
+   "es419": "tasa de interés"
+  },
+  "nl": {
+   "value": "rentepercentage",
+   "state": "machine",
+   "short": "rente"
+  }
  },
  {
   "id": "debt.monthlyInterestRate",
@@ -767,7 +3013,35 @@
   "pos": "noun",
   "tr": "aylık faiz oranı",
   "en": "monthly interest rate",
-  "notes": "What the app asks for today (Turkish cards quote monthly rates). In the US/Canada/EU the app will ask for an annual rate (APR) instead."
+  "notes": "What the app asks for today (Turkish cards quote monthly rates). In the US/Canada/EU the app will ask for an annual rate (APR) instead.",
+  "de": {
+   "value": "monatlicher Zinssatz",
+   "state": "machine",
+   "short": "Monatszins",
+   "notes": "Turkish-style input; German cards and loans quote annual rates (see debt.apr)."
+  },
+  "fr": {
+   "value": "taux d’intérêt mensuel",
+   "state": "machine",
+   "short": "taux mensuel"
+  },
+  "it": {
+   "value": "tasso di interesse mensile",
+   "state": "machine",
+   "short": "tasso mensile",
+   "notes": "Italian lenders quote annual rates (TAN, TAEG)."
+  },
+  "es": {
+   "value": "tipo de interés mensual",
+   "state": "machine",
+   "short": "interés mensual",
+   "es419": "tasa de interés mensual"
+  },
+  "nl": {
+   "value": "maandrente",
+   "state": "machine",
+   "notes": "NL and BE lenders quote a yearly rate (JKP); the EU form will ask for 'rente per jaar'."
+  }
  },
  {
   "id": "debt.apr",
@@ -775,7 +3049,36 @@
   "pos": "noun",
   "tr": "yıllık faiz oranı (APR)",
   "en": "APR",
-  "notes": "Annual percentage rate. Use each market's legal term: de \"effektiver Jahreszins\", fr \"TAEG\", it \"TAEG\", es \"TAE\", nl \"JKP (jaarlijks kostenpercentage)\", pt \"TAEG\", pl \"RRSO\"… Keep \"APR\" for en."
+  "notes": "Annual percentage rate. Use each market's legal term: de \"effektiver Jahreszins\", fr \"TAEG\", it \"TAEG\", es \"TAE\", nl \"JKP (jaarlijks kostenpercentage)\", pt \"TAEG\", pl \"RRSO\"… Keep \"APR\" for en.",
+  "de": {
+   "value": "effektiver Jahreszins",
+   "state": "machine",
+   "short": "eff. Jahreszins",
+   "notes": "Legal term on every German credit offer (PAngV; the EU's „APR“). Label: „Effektiver Jahreszins“. Offers also show the nominal „Sollzins“. Calc note: the effective rate already includes monthly compounding, unlike a US card APR, so the engine should use (1 + eff)^(1/12) − 1 as the monthly rate, not eff/12."
+  },
+  "fr": {
+   "value": "TAEG",
+   "state": "machine",
+   "notes": "Taux annuel effectif global, the EU legal term (includes fees; contracts also show the « taux débiteur »). Canada has no TAEG: card statements say « taux d’intérêt annuel » (short « taux annuel »), federal loan disclosures « taux annuel du coût d’emprunt (TAC) », Québec credit contracts « taux de crédit ».",
+   "frCA": "taux d’intérêt annuel"
+  },
+  "it": {
+   "value": "TAEG",
+   "state": "machine",
+   "notes": "Tasso annuo effettivo globale, the legal APR equivalent; always capitals. TAEG includes fees; the nominal rate that drives interest is the TAN. If a field asks for the rate used to calculate interest, “TAN” is the more accurate label (Italian contracts and statements show both)."
+  },
+  "es": {
+   "value": "TAE",
+   "state": "machine",
+   "notes": "Tasa anual equivalente: the legal annual rate on Spanish contracts and statements. For the calc team: if the engine divides the annual rate by 12 (as with a US APR), the matching Spanish figure is the TIN (tipo de interés nominal); the TAE also includes compounding and fees and is higher. Spanish documents show both, so the input hint may need to name the TIN.",
+   "es419": "tasa de porcentaje anual (APR)"
+  },
+  "nl": {
+   "value": "jaarlijks kostenpercentage (JKP)",
+   "state": "machine",
+   "short": "JKP",
+   "notes": "Legal consumer-credit term in NL and BE; includes costs, like the EU APRC. Field label 'Rente per jaar (JKP)'."
+  }
  },
  {
   "id": "debt.totalInterest",
@@ -783,7 +3086,30 @@
   "pos": "noun",
   "tr": "toplam faiz",
   "en": "total interest",
-  "notes": "Interest paid over the life of the plan (projection)."
+  "notes": "Interest paid over the life of the plan (projection).",
+  "de": {
+   "value": "Zinsen insgesamt",
+   "state": "machine",
+   "notes": "Projection; alternative „Zinskosten gesamt“."
+  },
+  "fr": {
+   "value": "total des intérêts",
+   "state": "machine",
+   "notes": "Loan simulators also say « coût total des intérêts »."
+  },
+  "it": {
+   "value": "interessi totali",
+   "state": "machine"
+  },
+  "es": {
+   "value": "intereses totales",
+   "state": "machine",
+   "notes": "“total de intereses” also works."
+  },
+  "nl": {
+   "value": "totale rente",
+   "state": "machine"
+  }
  },
  {
   "id": "debt.interestFree",
@@ -791,7 +3117,31 @@
   "pos": "adjective",
   "tr": "faizsiz",
   "en": "interest-free",
-  "notes": "Debt with no interest (e.g. money owed to a friend)."
+  "notes": "Debt with no interest (e.g. money owed to a friend).",
+  "de": {
+   "value": "zinsfrei",
+   "state": "machine",
+   "notes": "„zinsloses Darlehen“ is the formal phrase; „zinsfrei“ is plain."
+  },
+  "fr": {
+   "value": "sans intérêt",
+   "state": "machine",
+   "notes": "« À taux zéro » for loans; « sans intérêt » fits money owed to friends."
+  },
+  "it": {
+   "value": "senza interessi",
+   "state": "machine",
+   "notes": "“a tasso zero” for 0% financing offers."
+  },
+  "es": {
+   "value": "sin intereses",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "renteloos",
+   "state": "machine",
+   "notes": "Attributive 'renteloze lening'; in running text 'zonder rente'."
+  }
  },
  {
   "id": "debt.installment",
@@ -800,7 +3150,33 @@
   "tr": "taksit",
   "en": "installment",
   "notes": "One of several equal payments. Turkish credit cards split purchases into installments; in the US/EU the nearest idea is \"pay over time\" / buy now, pay later (Affirm, Klarna, Afterpay). Loans: \"monthly payment\".",
-  "designEnumsEn": "Installment"
+  "designEnumsEn": "Installment",
+  "de": {
+   "value": "Rate",
+   "state": "machine",
+   "notes": "Plural „Raten“: „in 6 Raten“, „Rate 2 von 6“. Klarna and PayPal call the purchase type „Ratenkauf“/„Ratenzahlung“. The legal „Teilzahlung“ is not used in UI. Loans: „Kreditrate“/„Monatsrate“."
+  },
+  "fr": {
+   "value": "échéance",
+   "state": "machine",
+   "notes": "One payment of a schedule (« 3 échéances restantes »). As the purchase-type toggle (design « Installment ») write « En plusieurs fois », paired with « En une fois » (debt.payInFull). Loans: « mensualité ». Canada: « versement » (« payer en 4 versements »).",
+   "frCA": "versement"
+  },
+  "it": {
+   "value": "rata",
+   "state": "machine",
+   "notes": "Plural “rate”: “pagare a rate”, “in 3 rate” (Klarna, Scalapay). A loan’s monthly payment is also a “rata”."
+  },
+  "es": {
+   "value": "cuota",
+   "state": "machine",
+   "notes": "One of several equal payments: “Cuota 3 de 6”. “Plazo” is for the count or the method (“en 6 plazos”, “pagar a plazos”); banks call card plans “pago aplazado” or “fraccionar una compra”. Loans: “cuota mensual”. Latin America also says “cuota”, but Mexico uses “mensualidad” and “meses sin intereses”."
+  },
+  "nl": {
+   "value": "termijn",
+   "state": "machine",
+   "notes": "'In termijnen betalen'; badge 'Termijn 3 van 6'. Splitting card purchases is rare in NL/BE; buy now, pay later is 'achteraf betalen' or 'in 3 termijnen' (Klarna, in3)."
+  }
  },
  {
   "id": "debt.payInFull",
@@ -809,7 +3185,36 @@
   "tr": "tek çekim",
   "en": "pay in full",
   "notes": "Card purchase with no installments (TR \"tek çekim\").",
-  "designEnumsEn": "Single payment"
+  "designEnumsEn": "Single payment",
+  "de": {
+   "value": "Einmalzahlung",
+   "state": "machine",
+   "notes": "Purchase paid at once, without Raten. Not „Vollzahlung“: on German cards that means settling the whole statement."
+  },
+  "fr": {
+   "value": "paiement en une fois",
+   "state": "machine",
+   "short": "En une fois",
+   "notes": "French checkouts: « Payer en une fois » or « comptant ». fr-CA toggle: « En un versement ».",
+   "frCA": "paiement unique"
+  },
+  "it": {
+   "value": "in un’unica soluzione",
+   "state": "machine",
+   "short": "unica soluzione",
+   "notes": "Opposite of “a rate”. Not “a saldo”, which in Italy describes a card whose whole balance is charged monthly."
+  },
+  "es": {
+   "value": "pago único",
+   "state": "machine",
+   "notes": "Card purchase charged at once, no installments (button before 2, 3, 6…; 10 chars). Banks also say “al contado”, which can be misread as cash. To pay the whole card balance, say “pagar el total”.",
+   "es419": "pago de contado"
+  },
+  "nl": {
+   "value": "in één keer betalen",
+   "state": "machine",
+   "short": "in één keer"
+  }
  },
  {
   "id": "debt.payOverTime",
@@ -817,7 +3222,35 @@
   "pos": "phrase",
   "tr": "taksitli ödeme",
   "en": "pay over time",
-  "notes": "Generic term for installment purchases / BNPL outside Turkey."
+  "notes": "Generic term for installment purchases / BNPL outside Turkey.",
+  "de": {
+   "value": "Ratenzahlung",
+   "state": "machine",
+   "notes": "Noun used by PayPal („PayPal Ratenzahlung“) and close to Klarna's „Ratenkauf“; verb phrase „in Raten zahlen“. Pairs with „Einmalzahlung“ as the two options. Not „Später bezahlen“ (Klarna's pay-in-30-days, one payment)."
+  },
+  "fr": {
+   "value": "paiement en plusieurs fois",
+   "state": "machine",
+   "short": "En plusieurs fois",
+   "notes": "The French name for buy now, pay later (« paiement en 3 ou 4 fois »: Alma, Oney, Klarna). Canada: « payer en versements » (« Payez en 4 versements »).",
+   "frCA": "paiement en versements"
+  },
+  "it": {
+   "value": "pagamento a rate",
+   "state": "machine",
+   "notes": "BNPL: “compra ora, paga dopo”."
+  },
+  "es": {
+   "value": "pago a plazos",
+   "state": "machine",
+   "notes": "Generic for installment plans and buy now, pay later; banks also say “pago aplazado” and “fraccionar”. Mexico: “pago a meses”."
+  },
+  "nl": {
+   "value": "in termijnen betalen",
+   "state": "machine",
+   "short": "in termijnen",
+   "notes": "Klarna/in3 wording; on credit cards the revolving option is 'gespreid betalen'."
+  }
  },
  {
   "id": "debt.loan",
@@ -826,7 +3259,32 @@
   "tr": "kredi",
   "en": "loan",
   "notes": "Bank loan (personal, car, mortgage). Not a credit card.",
-  "designEnumsEn": "Loan"
+  "designEnumsEn": "Loan",
+  "de": {
+   "value": "Kredit",
+   "state": "machine",
+   "notes": "Everyday word (Ratenkredit, Autokredit, Baufinanzierung). „Darlehen“ is the contract/legal word. A credit card is never a „Kredit“ in the UI."
+  },
+  "fr": {
+   "value": "prêt",
+   "state": "machine",
+   "notes": "French banks also say « crédit » (crédit auto, crédit immobilier); « prêt » avoids a clash with « carte de crédit » and « crédit disponible ». Mortgage: « prêt immobilier » (Canada: « prêt hypothécaire »)."
+  },
+  "it": {
+   "value": "prestito",
+   "state": "machine",
+   "notes": "Generic kind. A mortgage is a “mutuo”, consumer or car credit a “finanziamento”. Not “credito”."
+  },
+  "es": {
+   "value": "préstamo",
+   "state": "machine",
+   "notes": "Mortgage: “hipoteca”. Mexico also says “crédito” for loans."
+  },
+  "nl": {
+   "value": "lening",
+   "state": "machine",
+   "notes": "Types: persoonlijke lening, doorlopend krediet, hypotheek, studieschuld (DUO)."
+  }
  },
  {
   "id": "debt.loanPayment",
@@ -834,7 +3292,35 @@
   "pos": "noun",
   "tr": "kredi taksiti",
   "en": "loan payment",
-  "notes": "Monthly payment on a loan."
+  "notes": "Monthly payment on a loan.",
+  "de": {
+   "value": "Kreditrate",
+   "state": "machine",
+   "notes": "Monthly loan payment; „Monatsrate“ is also common."
+  },
+  "fr": {
+   "value": "mensualité",
+   "state": "machine",
+   "notes": "France: « mensualité de prêt ». Québec: « versement » or « paiement » (« versement hypothécaire »).",
+   "frCA": "versement mensuel"
+  },
+  "it": {
+   "value": "rata del prestito",
+   "state": "machine",
+   "short": "rata"
+  },
+  "es": {
+   "value": "cuota del préstamo",
+   "state": "machine",
+   "short": "cuota",
+   "notes": "Monthly: “cuota mensual”.",
+   "es419": "pago del préstamo"
+  },
+  "nl": {
+   "value": "maandtermijn",
+   "state": "machine",
+   "notes": "Also 'maandbedrag'."
+  }
  },
  {
   "id": "debt.paidOff",
@@ -842,7 +3328,31 @@
   "pos": "adjective",
   "tr": "kapandı",
   "en": "paid off",
-  "notes": "State of a debt that reached zero (celebration once)."
+  "notes": "State of a debt that reached zero (celebration once).",
+  "de": {
+   "value": "abbezahlt",
+   "state": "machine",
+   "notes": "Badge „Abbezahlt“; agrees with the debt, not the user, so it is gender-neutral."
+  },
+  "fr": {
+   "value": "remboursé",
+   "state": "machine",
+   "notes": "Agrees with the debt: « Le prêt est remboursé », « La carte est remboursée ». Invariable badge: « Remboursement terminé ». Avoid « soldé » (it also means discounted)."
+  },
+  "it": {
+   "value": "saldato",
+   "state": "machine",
+   "notes": "Agrees with its noun (“debito saldato”, “carta saldata”). With a name placeholder: “Hai saldato %@”."
+  },
+  "es": {
+   "value": "saldada",
+   "state": "machine",
+   "notes": "Badge agrees with “deuda”: “Saldada”, “Deuda saldada”; masculine only with an explicit masculine noun (“préstamo saldado”). Celebrations avoid agreement: “Has terminado de pagar %@.” Never agree with the user."
+  },
+  "nl": {
+   "value": "afgelost",
+   "state": "machine"
+  }
  },
  {
   "id": "account.account",
@@ -850,7 +3360,32 @@
   "pos": "noun",
   "tr": "hesap",
   "en": "account",
-  "notes": "A money account (bank, cash, card, loan…). Different from the user's yabidi account (\"your yabidi account\")."
+  "notes": "A money account (bank, cash, card, loan…). Different from the user's yabidi account (\"your yabidi account\").",
+  "de": {
+   "value": "Konto",
+   "state": "machine",
+   "notes": "Plural „Konten“. The user's yabidi login is „Account“ (see auth.deleteAccount), so „Konto“ always means a money account."
+  },
+  "fr": {
+   "value": "compte",
+   "state": "machine",
+   "notes": "A money account. The user’s yabidi account: « votre compte yabidi »."
+  },
+  "it": {
+   "value": "conto",
+   "state": "machine",
+   "notes": "A money account (bank, cash, card, loan…): “Aggiungi un conto”. The user’s yabidi login is “account” (“il tuo account yabidi”, “Elimina account”)."
+  },
+  "es": {
+   "value": "cuenta",
+   "state": "machine",
+   "notes": "The user’s yabidi account: “tu cuenta de yabidi”."
+  },
+  "nl": {
+   "value": "rekening",
+   "state": "machine",
+   "notes": "Any money account (bank, cash, card, loan). The user's own login is 'account' ('je account')."
+  }
  },
  {
   "id": "account.bankAccount",
@@ -859,7 +3394,28 @@
   "tr": "banka hesabı",
   "en": "bank account",
   "notes": "",
-  "designEnumsEn": "Bank account"
+  "designEnumsEn": "Bank account",
+  "de": {
+   "value": "Bankkonto",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "compte bancaire",
+   "state": "machine"
+  },
+  "it": {
+   "value": "conto bancario",
+   "state": "machine",
+   "notes": "Account kind. The everyday Italian bank account is the “conto corrente”."
+  },
+  "es": {
+   "value": "cuenta bancaria",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "bankrekening",
+   "state": "machine"
+  }
  },
  {
   "id": "account.checking",
@@ -867,7 +3423,33 @@
   "pos": "noun",
   "tr": "vadesiz hesap",
   "en": "checking account",
-  "notes": "Everyday account. Canada: chequing account; UK: current account; de: Girokonto."
+  "notes": "Everyday account. Canada: chequing account; UK: current account; de: Girokonto.",
+  "de": {
+   "value": "Girokonto",
+   "state": "machine",
+   "notes": "The German everyday account."
+  },
+  "fr": {
+   "value": "compte courant",
+   "state": "machine",
+   "notes": "France: « compte courant » (legal name « compte de dépôt »). Canada: « compte chèques ».",
+   "frCA": "compte chèques"
+  },
+  "it": {
+   "value": "conto corrente",
+   "state": "machine"
+  },
+  "es": {
+   "value": "cuenta corriente",
+   "state": "machine",
+   "notes": "Everyday account; a “cuenta nómina” is a Spanish salary account of this kind.",
+   "es419": "cuenta de cheques"
+  },
+  "nl": {
+   "value": "betaalrekening",
+   "state": "machine",
+   "nlBE": "zichtrekening"
+  }
  },
  {
   "id": "account.savings",
@@ -875,7 +3457,33 @@
   "pos": "noun",
   "tr": "birikim hesabı",
   "en": "savings account",
-  "notes": "de: Tagesgeldkonto/Sparkonto."
+  "notes": "de: Tagesgeldkonto/Sparkonto.",
+  "de": {
+   "value": "Sparkonto",
+   "state": "machine",
+   "notes": "Umbrella kind. Most Germans save on a „Tagesgeldkonto“ (can be the subtitle/example); „Festgeld“ is a fixed-term deposit."
+  },
+  "fr": {
+   "value": "compte épargne",
+   "state": "machine",
+   "notes": "Most French savings sit in « livrets » (Livret A, LDDS, LEP); users may name the account that way. Canadian banks write « compte d’épargne ».",
+   "frCA": "compte d’épargne"
+  },
+  "it": {
+   "value": "conto deposito",
+   "state": "machine",
+   "notes": "The Italian savings product. “Libretto di risparmio” for postal savings books."
+  },
+  "es": {
+   "value": "cuenta de ahorro",
+   "state": "machine",
+   "notes": "Banks also say “cuenta remunerada”.",
+   "es419": "cuenta de ahorros"
+  },
+  "nl": {
+   "value": "spaarrekening",
+   "state": "machine"
+  }
  },
  {
   "id": "account.cash",
@@ -884,7 +3492,31 @@
   "tr": "nakit",
   "en": "cash",
   "notes": "Physical money; a cash account is updated manually.",
-  "designEnumsEn": "Cash"
+  "designEnumsEn": "Cash",
+  "de": {
+   "value": "Bargeld",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "espèces",
+   "state": "machine",
+   "notes": "Account kind « Espèces ». Québec: « argent comptant » (« espèces » is understood but formal).",
+   "frCA": "argent comptant"
+  },
+  "it": {
+   "value": "contanti",
+   "state": "machine"
+  },
+  "es": {
+   "value": "efectivo",
+   "state": "machine",
+   "notes": "“metálico” is dated."
+  },
+  "nl": {
+   "value": "contant geld",
+   "state": "machine",
+   "short": "contant"
+  }
  },
  {
   "id": "account.creditCard",
@@ -893,7 +3525,33 @@
   "tr": "kredi kartı",
   "en": "credit card",
   "notes": "",
-  "designEnumsEn": "Credit card"
+  "designEnumsEn": "Credit card",
+  "de": {
+   "value": "Kreditkarte",
+   "state": "machine",
+   "notes": "Debit cards (girocard, Visa Debit from N26 or DKB) belong to the Girokonto, not here, even though many Germans call them Kreditkarte."
+  },
+  "fr": {
+   "value": "carte de crédit",
+   "state": "machine",
+   "notes": "Many French cards are debit cards (débit immédiat or différé); « carte de crédit » still fits revolving and foreign cards."
+  },
+  "it": {
+   "value": "carta di credito",
+   "state": "machine",
+   "short": "carta"
+  },
+  "es": {
+   "value": "tarjeta de crédito",
+   "state": "machine",
+   "short": "tarjeta",
+   "notes": "18 chars exactly; “Tarjeta” where the list already makes clear it is a credit card."
+  },
+  "nl": {
+   "value": "creditcard",
+   "state": "machine",
+   "nlBE": "kredietkaart"
+  }
  },
  {
   "id": "account.investment",
@@ -902,7 +3560,32 @@
   "tr": "yatırım",
   "en": "investments",
   "notes": "Investment accounts group (funds, stocks). As account kind: \"Investment\".",
-  "designEnumsEn": "Investment"
+  "designEnumsEn": "Investment",
+  "de": {
+   "value": "Geldanlagen",
+   "state": "machine",
+   "notes": "Group title (plural); account kind singular „Geldanlage“. The N26-style anglicism „Investments“ is an alternative."
+  },
+  "fr": {
+   "value": "placements",
+   "state": "machine",
+   "notes": "Group title and account kind « Placements », the everyday word in France and in Québec. Newer French apps also say « investissements »."
+  },
+  "it": {
+   "value": "investimenti",
+   "state": "machine",
+   "notes": "Group and account kind (“Investimenti”, plural like “Contanti”)."
+  },
+  "es": {
+   "value": "inversiones",
+   "state": "machine",
+   "notes": "Group label “Inversiones”; account kind singular “Inversión”."
+  },
+  "nl": {
+   "value": "beleggingen",
+   "state": "machine",
+   "notes": "Private investing is 'beleggen' in Dutch, never 'investeren'. Account kind label 'Beleggingen'."
+  }
  },
  {
   "id": "account.investmentAccount",
@@ -911,7 +3594,33 @@
   "tr": "yatırım hesabı",
   "en": "investment account",
   "notes": "Brokerage or fund account. de: Depot.",
-  "designEnumsEn": "Investment account"
+  "designEnumsEn": "Investment account",
+  "de": {
+   "value": "Depot",
+   "state": "machine",
+   "notes": "Short for „Wertpapierdepot“; what Trade Republic, Scalable and banks call it."
+  },
+  "fr": {
+   "value": "compte de placement",
+   "state": "machine",
+   "notes": "French products are PEA, compte-titres and assurance-vie; users may name the account that way. Same term in Canada."
+  },
+  "it": {
+   "value": "conto titoli",
+   "state": "machine",
+   "notes": "Brokerage or fund account (some banks say “dossier titoli”)."
+  },
+  "es": {
+   "value": "cuenta de inversión",
+   "state": "machine",
+   "short": "inversión",
+   "notes": "Spanish brokers call a securities account “cuenta de valores”; “cuenta de inversión” is the generic label for funds and shares."
+  },
+  "nl": {
+   "value": "beleggingsrekening",
+   "state": "machine",
+   "nlBE": "effectenrekening"
+  }
  },
  {
   "id": "account.brokerage",
@@ -919,7 +3628,32 @@
   "pos": "noun",
   "tr": "aracı kurum",
   "en": "brokerage",
-  "notes": "Company holding an investment account (broker)."
+  "notes": "Company holding an investment account (broker).",
+  "de": {
+   "value": "Broker",
+   "state": "machine",
+   "notes": "Neobroker (Trade Republic, Scalable) or „Depotbank“."
+  },
+  "fr": {
+   "value": "courtier",
+   "state": "machine",
+   "notes": "« Courtier en ligne » (France), « firme de courtage » (Québec)."
+  },
+  "it": {
+   "value": "broker",
+   "state": "machine",
+   "notes": "What users say (Fineco, Directa); legal texts say “intermediario”."
+  },
+  "es": {
+   "value": "bróker",
+   "state": "machine",
+   "notes": "RAE spelling (plural “brókeres”); formal “agencia de valores”. “Brokerage name” → “Nombre del bróker”. Mexico: “casa de bolsa”."
+  },
+  "nl": {
+   "value": "broker",
+   "state": "machine",
+   "notes": "E.g. DEGIRO, Saxo; in running text 'beleggingsplatform'."
+  }
  },
  {
   "id": "account.portfolio",
@@ -927,7 +3661,32 @@
   "pos": "noun",
   "tr": "portföy",
   "en": "portfolio",
-  "notes": "All investments together."
+  "notes": "All investments together.",
+  "de": {
+   "value": "Portfolio",
+   "state": "machine",
+   "notes": "Trade Republic/Scalable wording; „Depot“ is also used for all holdings."
+  },
+  "fr": {
+   "value": "portefeuille",
+   "state": "machine"
+  },
+  "it": {
+   "value": "portafoglio",
+   "state": "machine",
+   "notes": "“portafoglio investimenti”. Apple Wallet stays “Wallet”."
+  },
+  "es": {
+   "value": "cartera",
+   "state": "machine",
+   "notes": "“cartera de inversión”.",
+   "es419": "portafolio"
+  },
+  "nl": {
+   "value": "portefeuille",
+   "state": "machine",
+   "notes": "Compound 'beleggingsportefeuille'."
+  }
  },
  {
   "id": "account.person",
@@ -936,7 +3695,32 @@
   "tr": "kişi",
   "en": "person",
   "notes": "Account kind for money owed to (or by) a friend or family member; group title \"People\". Not \"contact\".",
-  "designEnumsEn": "Person"
+  "designEnumsEn": "Person",
+  "de": {
+   "value": "Person",
+   "state": "machine",
+   "notes": "Gender-neutral kind for friends and family. Not „Kontakt“."
+  },
+  "fr": {
+   "value": "proche",
+   "state": "machine",
+   "notes": "A friend or family member (« un proche »). A bare « Personne » label also reads as « nobody », so avoid it on its own. Not « contact »."
+  },
+  "it": {
+   "value": "persona",
+   "state": "machine",
+   "notes": "Kind for money owed to or by a friend or family member. Not “contatto”."
+  },
+  "es": {
+   "value": "persona",
+   "state": "machine",
+   "notes": "Account kind for money owed to or by a friend or family member; not “contacto”."
+  },
+  "nl": {
+   "value": "persoon",
+   "state": "machine",
+   "notes": "Money owed to or by friends or family; not 'contact'."
+  }
  },
  {
   "id": "account.institution",
@@ -944,7 +3728,34 @@
   "pos": "noun",
   "tr": "kurum",
   "en": "institution",
-  "notes": "Bank, credit union, card issuer or broker that holds an account."
+  "notes": "Bank, credit union, card issuer or broker that holds an account.",
+  "de": {
+   "value": "Anbieter",
+   "state": "machine",
+   "notes": "Umbrella for bank, card issuer, broker. In forms „Bank“ reads more naturally when the account is a bank account. „Kreditinstitut“ is legal/formal."
+  },
+  "fr": {
+   "value": "établissement",
+   "state": "machine",
+   "notes": "France: « établissement bancaire » or « établissement financier » (« banque » where only banks apply). Canada: « institution financière ».",
+   "frCA": "institution financière"
+  },
+  "it": {
+   "value": "istituto",
+   "state": "machine",
+   "notes": "Field label: “Banca o istituto”."
+  },
+  "es": {
+   "value": "entidad",
+   "state": "machine",
+   "notes": "Spain says “entidad” / “entidad financiera” for a bank, card issuer or broker.",
+   "es419": "institución"
+  },
+  "nl": {
+   "value": "aanbieder",
+   "state": "machine",
+   "notes": "Form label 'Bank of aanbieder'. Avoid bare 'instelling': it also means 'setting'."
+  }
  },
  {
   "id": "account.netWorth",
@@ -952,7 +3763,33 @@
   "pos": "noun",
   "tr": "net değer",
   "en": "net worth",
-  "notes": "Assets minus debts."
+  "notes": "Assets minus debts.",
+  "de": {
+   "value": "Nettovermögen",
+   "state": "machine",
+   "notes": "Vermögenswerte minus Schulden (13 chars, no short needed). „Vermögen“ alone would clash with account.assets."
+  },
+  "fr": {
+   "value": "patrimoine net",
+   "state": "machine",
+   "notes": "France: « patrimoine net » (Finary, banks). Québec personal-finance usage: « valeur nette » (to confirm with a Québec reviewer; « avoir net » is the accounting term).",
+   "frCA": "valeur nette"
+  },
+  "it": {
+   "value": "patrimonio netto",
+   "state": "machine"
+  },
+  "es": {
+   "value": "patrimonio neto",
+   "state": "machine",
+   "short": "patrimonio"
+  },
+  "nl": {
+   "value": "nettovermogen",
+   "state": "machine",
+   "short": "vermogen",
+   "notes": "Assets minus debts ('bezittingen min schulden')."
+  }
  },
  {
   "id": "account.assets",
@@ -960,7 +3797,32 @@
   "pos": "noun",
   "tr": "varlıklar",
   "en": "assets",
-  "notes": "Everything the user owns (accounts, cash, investments)."
+  "notes": "Everything the user owns (accounts, cash, investments).",
+  "de": {
+   "value": "Vermögenswerte",
+   "state": "machine",
+   "notes": "Everything you own; paired with „Schulden“ in the net-worth breakdown."
+  },
+  "fr": {
+   "value": "actifs",
+   "state": "machine",
+   "notes": "Plain alternative: « ce que vous possédez ». Banks also say « avoirs »."
+  },
+  "it": {
+   "value": "attività",
+   "state": "machine",
+   "notes": "The counterpart of “debiti” in the net worth breakdown. If a reviewer finds it reads as “activities”, use “Cosa possiedi”."
+  },
+  "es": {
+   "value": "activos",
+   "state": "machine",
+   "notes": "Everything the user owns. Friendlier in running text: “lo que tienes” (vs “lo que debes”)."
+  },
+  "nl": {
+   "value": "bezittingen",
+   "state": "machine",
+   "notes": "The Belastingdienst pair is 'bezittingen en schulden'."
+  }
  },
  {
   "id": "account.cardsAndLoans",
@@ -969,7 +3831,28 @@
   "tr": "Kartlar ve krediler",
   "en": "Cards & loans",
   "notes": "Accounts tab group title.",
-  "designEnumsEn": "Cards & loans"
+  "designEnumsEn": "Cards & loans",
+  "de": {
+   "value": "Karten & Kredite",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Cartes et prêts",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Carte e prestiti",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Tarjetas y préstamos",
+   "state": "machine",
+   "notes": "Section header (20 chars; the string allows 32). “Tarjetas y créditos” is not shorter and mixes up loans with credit."
+  },
+  "nl": {
+   "value": "Kaarten & leningen",
+   "state": "machine"
+  }
  },
  {
   "id": "account.people",
@@ -978,7 +3861,28 @@
   "tr": "Kişiler",
   "en": "People",
   "notes": "Accounts tab group title for person debts.",
-  "designEnumsEn": "People"
+  "designEnumsEn": "People",
+  "de": {
+   "value": "Personen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Proches",
+   "state": "machine",
+   "notes": "Money owed to or by friends and family. « Personnes » is the literal alternative."
+  },
+  "it": {
+   "value": "Persone",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Personas",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Personen",
+   "state": "machine"
+  }
  },
  {
   "id": "account.archive",
@@ -986,7 +3890,32 @@
   "pos": "verb",
   "tr": "arşivle",
   "en": "archive",
-  "notes": "Hide an account from lists and totals while keeping its history. Not delete."
+  "notes": "Hide an account from lists and totals while keeping its history. Not delete.",
+  "de": {
+   "value": "archivieren",
+   "state": "machine",
+   "notes": "Button „Archivieren“; the reverse is „Wiederherstellen“. Not „löschen“."
+  },
+  "fr": {
+   "value": "archiver",
+   "state": "machine",
+   "notes": "Not « supprimer »."
+  },
+  "it": {
+   "value": "archivia",
+   "state": "machine",
+   "notes": "Button (imperative); state “Archiviato”. Not “elimina”."
+  },
+  "es": {
+   "value": "archivar",
+   "state": "machine",
+   "notes": "Unarchive: “desarchivar”."
+  },
+  "nl": {
+   "value": "archiveren",
+   "state": "machine",
+   "notes": "Button 'Archiveer' (Apple Mail style); undo: 'Uit archief halen'."
+  }
  },
  {
   "id": "account.updatedManually",
@@ -994,7 +3923,35 @@
   "pos": "phrase",
   "tr": "elle güncelleniyor",
   "en": "updated manually",
-  "notes": "Account whose balance the user updates by hand."
+  "notes": "Account whose balance the user updates by hand.",
+  "de": {
+   "value": "manuell aktualisiert",
+   "state": "machine",
+   "short": "manuell",
+   "notes": "Status row, e.g. „Manuell aktualisiert · vor 3 Tagen“. „manuell gepflegt“ is a common software alternative."
+  },
+  "fr": {
+   "value": "mise à jour manuelle",
+   "state": "machine",
+   "short": "Suivi manuel",
+   "notes": "Noun phrase, so it needs no agreement (compte is masculine, carte feminine)."
+  },
+  "it": {
+   "value": "aggiornamento manuale",
+   "state": "machine",
+   "short": "manuale",
+   "notes": "Noun phrase so it fits any account (“aggiornato/aggiornata” would have to agree)."
+  },
+  "es": {
+   "value": "actualización manual",
+   "state": "machine",
+   "short": "manual",
+   "notes": "The noun avoids agreement (“actualizada/actualizado”); verb form if needed: “se actualiza a mano”."
+  },
+  "nl": {
+   "value": "handmatig bijgewerkt",
+   "state": "machine"
+  }
  },
  {
   "id": "account.connectionLost",
@@ -1002,7 +3959,34 @@
   "pos": "phrase",
   "tr": "bağlantı koptu",
   "en": "connection lost",
-  "notes": "Bank connection needs attention (future bank linking)."
+  "notes": "Bank connection needs attention (future bank linking).",
+  "de": {
+   "value": "Verbindung unterbrochen",
+   "state": "machine",
+   "short": "unterbrochen",
+   "notes": "Calm; action „Verbindung erneuern“ (future bank linking)."
+  },
+  "fr": {
+   "value": "connexion interrompue",
+   "state": "machine",
+   "short": "À reconnecter",
+   "notes": "Calm wording; bank-sync apps say « Synchronisation interrompue »."
+  },
+  "it": {
+   "value": "collegamento interrotto",
+   "state": "machine",
+   "short": "da ricollegare",
+   "notes": "“Collegamento” is the word for linking a bank account; “connessione” reads as the internet connection."
+  },
+  "es": {
+   "value": "conexión perdida",
+   "state": "machine",
+   "notes": "Bank link needs attention. Not “sin conexión” (that means offline). Action: “Volver a conectar”."
+  },
+  "nl": {
+   "value": "verbinding verbroken",
+   "state": "machine"
+  }
  },
  {
   "id": "account.lastFour",
@@ -1010,7 +3994,32 @@
   "pos": "noun",
   "tr": "son 4 hane",
   "en": "last 4 digits",
-  "notes": "Last four digits of a card; the app never asks for the full number."
+  "notes": "Last four digits of a card; the app never asks for the full number.",
+  "de": {
+   "value": "letzte 4 Ziffern",
+   "state": "machine",
+   "short": "Endziffern",
+   "notes": "Display „•••• 1234“; sentence „Karte endet auf 1234“."
+  },
+  "fr": {
+   "value": "4 derniers chiffres",
+   "state": "machine",
+   "notes": "Never ask for the full card number or the « cryptogramme » (CVV; Canada: « code de sécurité »)."
+  },
+  "it": {
+   "value": "ultime 4 cifre",
+   "state": "machine"
+  },
+  "es": {
+   "value": "últimos 4 dígitos",
+   "state": "machine",
+   "notes": "What Spanish bank apps say. 17 chars; if a 16-char field needs it, “Últimas 4 cifras” (16) is equally natural."
+  },
+  "nl": {
+   "value": "laatste 4 cijfers",
+   "state": "machine",
+   "short": "laatste cijfers"
+  }
  },
  {
   "id": "account.currency",
@@ -1018,7 +4027,29 @@
   "pos": "noun",
   "tr": "para birimi",
   "en": "currency",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Währung",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "devise",
+   "state": "machine",
+   "notes": "Banking word; « monnaie » is general language."
+  },
+  "it": {
+   "value": "valuta",
+   "state": "machine"
+  },
+  "es": {
+   "value": "moneda",
+   "state": "machine",
+   "notes": "As iOS es-ES; “divisa” for foreign currencies in banking text."
+  },
+  "nl": {
+   "value": "valuta",
+   "state": "machine"
+  }
  },
  {
   "id": "auth.signIn",
@@ -1026,7 +4057,33 @@
   "pos": "verb",
   "tr": "giriş yap",
   "en": "sign in",
-  "notes": "Apple wording; not \"log in\"."
+  "notes": "Apple wording; not \"log in\".",
+  "de": {
+   "value": "anmelden",
+   "state": "machine",
+   "notes": "Apple's „Mit Apple anmelden“; button „Anmelden“. Not „einloggen“."
+  },
+  "fr": {
+   "value": "se connecter",
+   "state": "machine",
+   "notes": "Apple: « Se connecter avec Apple ». Noun: « connexion ». Not « s’identifier » or « login »."
+  },
+  "it": {
+   "value": "accedi",
+   "state": "machine",
+   "notes": "Apple wording: “Accedi con Apple”. Noun “accesso”."
+  },
+  "es": {
+   "value": "iniciar sesión",
+   "state": "machine",
+   "notes": "Apple es-ES: “Iniciar sesión con Apple”. Not “loguearse”."
+  },
+  "nl": {
+   "value": "inloggen",
+   "state": "machine",
+   "notes": "Apple's button: 'Log in met Apple'; Google: 'Inloggen met Google'.",
+   "nlBE": "aanmelden"
+  }
  },
  {
   "id": "auth.signOut",
@@ -1034,7 +4091,32 @@
   "pos": "verb",
   "tr": "çıkış yap",
   "en": "sign out",
-  "notes": "Apple wording; not \"log out\"."
+  "notes": "Apple wording; not \"log out\".",
+  "de": {
+   "value": "abmelden",
+   "state": "machine",
+   "notes": "Button „Abmelden“. Not „ausloggen“."
+  },
+  "fr": {
+   "value": "se déconnecter",
+   "state": "machine",
+   "notes": "Noun: « déconnexion »."
+  },
+  "it": {
+   "value": "esci",
+   "state": "machine",
+   "notes": "Apple wording (“Esci”); not “disconnetti”."
+  },
+  "es": {
+   "value": "cerrar sesión",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "uitloggen",
+   "state": "machine",
+   "notes": "Button 'Log uit' (Apple).",
+   "nlBE": "afmelden"
+  }
  },
  {
   "id": "auth.signInCode",
@@ -1042,7 +4124,31 @@
   "pos": "noun",
   "tr": "giriş kodu",
   "en": "sign-in code",
-  "notes": "6-digit code sent by email."
+  "notes": "6-digit code sent by email.",
+  "de": {
+   "value": "Anmeldecode",
+   "state": "machine",
+   "notes": "The 6-digit code by e-mail. Apple's own two-factor code is „Bestätigungscode“."
+  },
+  "fr": {
+   "value": "code de connexion",
+   "state": "machine",
+   "notes": "« Code de vérification » is also common."
+  },
+  "it": {
+   "value": "codice di accesso",
+   "state": "machine",
+   "notes": "6-digit code by email. “Codice di verifica” is also common."
+  },
+  "es": {
+   "value": "código de acceso",
+   "state": "machine",
+   "notes": "6-digit email code. “código de inicio de sesión” is literal but long (26); “código de verificación” also works."
+  },
+  "nl": {
+   "value": "inlogcode",
+   "state": "machine"
+  }
  },
  {
   "id": "auth.faceIDLock",
@@ -1050,7 +4156,32 @@
   "pos": "noun",
   "tr": "Face ID kilidi",
   "en": "Face ID lock",
-  "notes": "\"Face ID\" is Apple's product name: never translated."
+  "notes": "\"Face ID\" is Apple's product name: never translated.",
+  "de": {
+   "value": "Sperre mit Face ID",
+   "state": "machine",
+   "short": "Face ID",
+   "notes": "Keeps Apple's product name intact (no „Face-ID-Sperre“). A toggle can read „Mit Face ID sperren“."
+  },
+  "fr": {
+   "value": "verrouillage Face ID",
+   "state": "machine",
+   "short": "Face ID",
+   "notes": "Toggle: « Verrouiller avec Face ID »."
+  },
+  "it": {
+   "value": "blocco con Face ID",
+   "state": "machine"
+  },
+  "es": {
+   "value": "bloqueo con Face ID",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Face ID-vergrendeling",
+   "state": "machine",
+   "notes": "Hyphen after the product name (Dutch compound rule); 'Face ID' itself never changes."
+  }
  },
  {
   "id": "auth.deleteAccount",
@@ -1058,7 +4189,31 @@
   "pos": "verb phrase",
   "tr": "hesabı sil",
   "en": "delete account",
-  "notes": "Deleting the yabidi account and all data (irreversible)."
+  "notes": "Deleting the yabidi account and all data (irreversible).",
+  "de": {
+   "value": "Account löschen",
+   "state": "machine",
+   "notes": "„Account“ for the yabidi login keeps it apart from money accounts („Konto“) and matches common German apps and Apple's „Apple Account“. „Konto löschen“ would sound like deleting a bank account."
+  },
+  "fr": {
+   "value": "supprimer le compte",
+   "state": "machine",
+   "notes": "« Supprimer votre compte yabidi » when the object must be explicit."
+  },
+  "it": {
+   "value": "elimina account",
+   "state": "machine",
+   "notes": "Irreversible; confirmation “Elimina account e dati”."
+  },
+  "es": {
+   "value": "eliminar cuenta",
+   "state": "machine",
+   "notes": "Apple es-ES uses “Eliminar” for Delete."
+  },
+  "nl": {
+   "value": "account verwijderen",
+   "state": "machine"
+  }
  },
  {
   "id": "settings.reminder",
@@ -1066,7 +4221,29 @@
   "pos": "noun",
   "tr": "hatırlatma",
   "en": "reminder",
-  "notes": "Notification before a due date or recurring payment."
+  "notes": "Notification before a due date or recurring payment.",
+  "de": {
+   "value": "Erinnerung",
+   "state": "machine",
+   "notes": "Plural „Erinnerungen“."
+  },
+  "fr": {
+   "value": "rappel",
+   "state": "machine"
+  },
+  "it": {
+   "value": "promemoria",
+   "state": "machine",
+   "notes": "Invariable (“i promemoria”)."
+  },
+  "es": {
+   "value": "recordatorio",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "herinnering",
+   "state": "machine"
+  }
  },
  {
   "id": "settings.appearance",
@@ -1074,7 +4251,34 @@
   "pos": "noun",
   "tr": "görünüm",
   "en": "appearance",
-  "notes": "Light / Dark / System theme setting."
+  "notes": "Light / Dark / System theme setting.",
+  "de": {
+   "value": "Erscheinungsbild",
+   "state": "machine",
+   "short": "Design",
+   "notes": "Apple's term (Anzeige & Helligkeit › Erscheinungsbild: Hell, Dunkel)."
+  },
+  "fr": {
+   "value": "apparence",
+   "state": "machine",
+   "notes": "Options as in iOS: « Clair », « Sombre », « Automatique »."
+  },
+  "it": {
+   "value": "aspetto",
+   "state": "machine",
+   "notes": "iOS wording; options “Chiaro”, “Scuro”, “Automatico”."
+  },
+  "es": {
+   "value": "aspecto",
+   "state": "machine",
+   "notes": "iOS in Spain: “ajustes de aspecto” (Claro, Oscuro, Automático); iOS in Mexico: “apariencia”.",
+   "es419": "apariencia"
+  },
+  "nl": {
+   "value": "weergave",
+   "state": "machine",
+   "notes": "As in iOS: 'Licht', 'Donker', 'Automatisch'."
+  }
  },
  {
   "id": "time.today",
@@ -1082,7 +4286,27 @@
   "pos": "noun",
   "tr": "Bugün",
   "en": "Today",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Heute",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Aujourd’hui",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Oggi",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Hoy",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Vandaag",
+   "state": "machine"
+  }
  },
  {
   "id": "time.yesterday",
@@ -1090,7 +4314,27 @@
   "pos": "noun",
   "tr": "Dün",
   "en": "Yesterday",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Gestern",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Hier",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Ieri",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Ayer",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Gisteren",
+   "state": "machine"
+  }
  },
  {
   "id": "time.tomorrow",
@@ -1098,7 +4342,27 @@
   "pos": "noun",
   "tr": "Yarın",
   "en": "Tomorrow",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Morgen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Demain",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Domani",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Mañana",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Morgen",
+   "state": "machine"
+  }
  },
  {
   "id": "time.thisMonth",
@@ -1106,7 +4370,28 @@
   "pos": "noun",
   "tr": "Bu ay",
   "en": "This month",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Dieser Monat",
+   "state": "machine",
+   "notes": "Label form; adverbial in sentences: „diesen Monat“."
+  },
+  "fr": {
+   "value": "Ce mois-ci",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Questo mese",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Este mes",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Deze maand",
+   "state": "machine"
+  }
  },
  {
   "id": "time.lastMonth",
@@ -1114,7 +4399,32 @@
   "pos": "noun",
   "tr": "Geçen ay",
   "en": "Last month",
-  "notes": ""
+  "notes": "",
+  "de": {
+   "value": "Letzter Monat",
+   "state": "machine",
+   "short": "Vormonat",
+   "notes": "Adverbial: „letzten Monat“; comparisons: „ggü. Vormonat“."
+  },
+  "fr": {
+   "value": "Le mois dernier",
+   "state": "machine",
+   "short": "Mois dernier"
+  },
+  "it": {
+   "value": "Mese scorso",
+   "state": "machine",
+   "notes": "In sentences “il mese scorso”."
+  },
+  "es": {
+   "value": "Mes pasado",
+   "state": "machine",
+   "notes": "“el mes pasado” in sentences; “mes anterior” in comparisons (“frente al mes anterior”)."
+  },
+  "nl": {
+   "value": "Vorige maand",
+   "state": "machine"
+  }
  },
  {
   "id": "action.save",
@@ -1122,7 +4432,29 @@
   "pos": "verb",
   "tr": "Kaydet",
   "en": "Save",
-  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Speichern",
+   "state": "machine",
+   "notes": "Apple sometimes writes „Sichern“; yabidi uses „Speichern“ everywhere, as German fintech apps do."
+  },
+  "fr": {
+   "value": "Enregistrer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Salva",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Guardar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Bewaar",
+   "state": "machine",
+   "notes": "Apple's Dutch iOS label; buttons are imperatives."
+  }
  },
  {
   "id": "action.cancel",
@@ -1130,7 +4462,27 @@
   "pos": "verb",
   "tr": "Vazgeç",
   "en": "Cancel",
-  "notes": "Dismisses without saving. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Dismisses without saving. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Abbrechen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Annuler",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Annulla",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Cancelar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Annuleer",
+   "state": "machine"
+  }
  },
  {
   "id": "action.delete",
@@ -1138,7 +4490,27 @@
   "pos": "verb",
   "tr": "Sil",
   "en": "Delete",
-  "notes": "Destructive; permanent. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Destructive; permanent. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Löschen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Supprimer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Elimina",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Eliminar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Verwijder",
+   "state": "machine"
+  }
  },
  {
   "id": "action.edit",
@@ -1146,7 +4518,27 @@
   "pos": "verb",
   "tr": "Düzenle",
   "en": "Edit",
-  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Bearbeiten",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Modifier",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Modifica",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Editar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Wijzig",
+   "state": "machine"
+  }
  },
  {
   "id": "action.done",
@@ -1154,7 +4546,30 @@
   "pos": "verb",
   "tr": "Bitti",
   "en": "Done",
-  "notes": "Closes a sheet after changes are applied. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Closes a sheet after changes are applied. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Fertig",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "OK",
+   "state": "machine",
+   "notes": "iOS French shows the system Done button as « OK » (Contacts, Notes, SwiftUI EditButton « Modifier » / « OK »). style.md §3.2 lists « Terminé », which Apple uses on macOS and at the end of some setup flows; pick one and keep it."
+  },
+  "it": {
+   "value": "Fine",
+   "state": "machine"
+  },
+  "es": {
+   "value": "OK",
+   "state": "machine",
+   "notes": "Apple’s Spanish (Spain) support pages say “toca el botón OK” for Done; Mexico: “Toca Listo”.",
+   "es419": "Listo"
+  },
+  "nl": {
+   "value": "Gereed",
+   "state": "machine"
+  }
  },
  {
   "id": "action.undo",
@@ -1162,7 +4577,30 @@
   "pos": "verb",
   "tr": "Geri al",
   "en": "Undo",
-  "notes": "Action in the \"Saved · Undo\" toast. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Action in the \"Saved · Undo\" toast. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Widerrufen",
+   "state": "machine",
+   "notes": "Apple's iOS label (shake to undo, „Senden widerrufen“ in Mail). If reviewers find it too close to the legal „Widerruf“ (withdrawal right), switch app-wide to „Rückgängig“."
+  },
+  "fr": {
+   "value": "Annuler",
+   "state": "machine",
+   "notes": "Apple and Google both use « Annuler » for undo (« Enregistré · Annuler »). Same word as Cancel; the toast context makes it clear. Not « Défaire »."
+  },
+  "it": {
+   "value": "Annulla",
+   "state": "machine",
+   "notes": "iOS Italian uses “Annulla” for both Undo and Cancel; in the toast “Salvato · Annulla” it reads as undo."
+  },
+  "es": {
+   "value": "Deshacer",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Herstel",
+   "state": "machine"
+  }
  },
  {
   "id": "action.notNow",
@@ -1170,7 +4608,28 @@
   "pos": "verb",
   "tr": "Şimdi değil",
   "en": "Not now",
-  "notes": "Declines a suggestion politely. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Declines a suggestion politely. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Nicht jetzt",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Pas maintenant",
+   "state": "machine",
+   "notes": "Apple’s wording. « Plus tard » where the prompt will come back."
+  },
+  "it": {
+   "value": "Non ora",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Ahora no",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Niet nu",
+   "state": "machine"
+  }
  },
  {
   "id": "action.tryAgain",
@@ -1178,7 +4637,28 @@
   "pos": "verb",
   "tr": "Tekrar dene",
   "en": "Try again",
-  "notes": "Retry action / end of error messages. Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Retry action / end of error messages. Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Erneut versuchen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Réessayer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Riprova",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Reintentar",
+   "state": "machine",
+   "notes": "Button; at the end of error messages “Inténtalo de nuevo.”"
+  },
+  "nl": {
+   "value": "Probeer opnieuw",
+   "state": "machine"
+  }
  },
  {
   "id": "action.confirm",
@@ -1186,7 +4666,27 @@
   "pos": "verb",
   "tr": "Onayla",
   "en": "Confirm",
-  "notes": "Approves an assistant proposal (confirmation card). Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Approves an assistant proposal (confirmation card). Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Bestätigen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Confirmer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Conferma",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Confirmar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Bevestig",
+   "state": "machine"
+  }
  },
  {
   "id": "action.continue",
@@ -1194,6 +4694,27 @@
   "pos": "verb",
   "tr": "Devam",
   "en": "Continue",
-  "notes": "Button: use the platform's standard label in each language (Apple's own translations)."
+  "notes": "Button: use the platform's standard label in each language (Apple's own translations).",
+  "de": {
+   "value": "Weiter",
+   "state": "machine",
+   "notes": "What German apps and Google („Weiter mit Google“) show on step buttons. Apple's own sheets say „Fortfahren“; use it for phrases like „Mit E-Mail fortfahren“ next to Apple's „Mit Apple fortfahren“."
+  },
+  "fr": {
+   "value": "Continuer",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Continua",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Continuar",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ga door",
+   "state": "machine"
+  }
  }
 ]

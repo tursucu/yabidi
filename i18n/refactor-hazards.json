@@ -42,6 +42,12 @@
   "area": "api"
  },
  {
+  "location": "api/internal/chat/handler.go:339",
+  "kind": "localeLogic",
+  "detail": "normalizeLocale maps every non-English locale (de-DE, fr-FR, es-ES…) to tr-TR, so the chat system prompt, disclaimer, refusal and errors are Turkish for all European users. Keep the user locale and fall back to English.",
+  "area": "api"
+ },
+ {
   "location": "api/internal/chat/handler.go:347",
   "kind": "localeLogic",
   "detail": "isEnglish(locale) is the only language switch; every non-English locale (de, fr, es…) falls back to TURKISH texts. With the US as primary market the fallback must be English and other languages must come from a catalog.",
@@ -1128,6 +1134,12 @@
   "area": "assistant"
  },
  {
+  "location": "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:902",
+  "kind": "localeLogic",
+  "detail": "Same lowercasing (tr_TR) of the category name before assistant.suggestion.questionOver. Do not lowercase; German nouns stay capitalised.",
+  "area": "translation-review"
+ },
+ {
   "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:52",
   "kind": "stringParam",
   "detail": "AsstChip.title is a plain String rendered by YBAIChip(title: String) (DesignSystem/Controls.swift:207) with Text(verbatim). All chip titles are String(localized:) today; keep it that way. Titles of .send, .updateBalance and .keepBalance chips are also echoed as the user's message bubble (AssistantModel.swift:268, 276, 279).",
@@ -1210,6 +1222,12 @@
   "kind": "stringParam",
   "detail": "Fallback card name 'Kart' is a plain String literal (not localized) inserted into assistant.reply.statementRead.",
   "area": "assistant"
+ },
+ {
+  "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:839",
+  "kind": "concatenation",
+  "detail": "assistant.statement.cardFallbackName (\"your card\") is inserted into assistant.reply.statementRead; languages with cases need a different form (de: \"deiner Karte\"). Use a separate full sentence when no card name exists.",
+  "area": "translation-review"
  },
  {
   "location": "ios/Yabidi/Features/Assistant/AssistantModel.swift:842",
@@ -1926,6 +1944,12 @@
   "area": "plans"
  },
  {
+  "location": "ios/Yabidi/Features/Plans/GoalDoneView.swift:21",
+  "kind": "concatenation",
+  "detail": "celebration.goalDone.fallbackName is inserted into \"%@ is fully funded\"; a full-sentence fallback title is safer for gendered languages.",
+  "area": "translation-review"
+ },
+ {
   "location": "ios/Yabidi/Features/Plans/GoalDoneView.swift:36",
   "kind": "turkishSuffix",
   "detail": "PlanText.possessive(completed) adds a Turkish suffix to the count ('3’ü'); pass an Int and pluralize on the total (celebration.goalDone.progress).",
@@ -1972,6 +1996,12 @@
   "kind": "concatenation",
   "detail": "Title = name + ' kapandı' with the literal fallback 'Borç' inserted as the name. English needs the fallback as its own sentence ('Your debt is paid off') and a person-debt variant ('Your debt to Sarah is paid off').",
   "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PaidOffView.swift:21",
+  "kind": "concatenation",
+  "detail": "celebration.paidOff.fallbackName (\"Your debt\") is inserted into \"%@ is paid off\". In German the fallback is plural (Schulden) and breaks agreement; a person's name also reads oddly (\"Sarah is paid off\"). Use separate full-sentence titles for the fallback and for person debts instead of inserting a name.",
+  "area": "translation-review"
  },
  {
   "location": "ios/Yabidi/Features/Plans/PaidOffView.swift:36",
@@ -2050,6 +2080,12 @@
   "kind": "localeLogic",
   "detail": "The category title is lowercased with Fmt.locale (tr_TR İ/ı rules) for use mid-sentence; English should lowercase with the user's locale or use its own lowercase form.",
   "area": "plans"
+ },
+ {
+  "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:130",
+  "kind": "localeLogic",
+  "detail": "The category name is lowercased with the Turkish locale before it goes into budget.suggestion.message.* (\"market\"). German capitalises nouns (\"Lebensmittel\"), and English/other languages decide case in the translation. Pass the title unchanged; if a language needs lowercase, the translation does it.",
+  "area": "translation-review"
  },
  {
   "location": "ios/Yabidi/Features/Plans/PlanBudgetSection.swift:131",
@@ -2908,6 +2944,12 @@
   "kind": "numberFormat",
   "detail": "'En çok 4.000 karakter' hard-codes the limit with Turkish grouping inside the sentence; English needs '4,000'. Prefer a %@ placeholder filled with 4000.formatted().",
   "area": "shell"
+ },
+ {
+  "location": "ios/Yabidi/Services/APIError.swift:65",
+  "kind": "numberFormat",
+  "detail": "The 4,000-character limit is typed into the sentence with Turkish grouping (\"4.000\"); translators wrote their own grouping. Pass the limit as a formatted number placeholder.",
+  "area": "translation-review"
  },
  {
   "location": "ios/Yabidi/Services/AuthService.swift:314",
