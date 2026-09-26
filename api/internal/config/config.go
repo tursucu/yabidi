@@ -34,17 +34,19 @@ type Config struct {
 	DevToken         string
 	AnthropicAPIKey  string
 	AnthropicBaseURL string
-	ChatModel        string
-	ChatEffort       string
-	ChatMaxTokens    int64
-	MemoryModel      string
-	AppleBundleID    string
-	GoogleClientIDs  []string
-	AppleJWKSURL     string
-	GoogleJWKSURL    string
-	AccessTTL        time.Duration
-	RefreshTTL       time.Duration
-	LogLevel         slog.Level
+	// Çalışma alanına bağlı olmayan (kuruluş düzeyi) anahtarlar için; doluysa anthropic-workspace-id başlığı gönderilir.
+	AnthropicWorkspaceID string
+	ChatModel            string
+	ChatEffort           string
+	ChatMaxTokens        int64
+	MemoryModel          string
+	AppleBundleID        string
+	GoogleClientIDs      []string
+	AppleJWKSURL         string
+	GoogleJWKSURL        string
+	AccessTTL            time.Duration
+	RefreshTTL           time.Duration
+	LogLevel             slog.Level
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 }
@@ -73,22 +75,23 @@ func Load(getenv func(string) string) (Config, error) {
 		return def
 	}
 	c := Config{
-		Env:              get("APP_ENV", "dev"),
-		Port:             get("PORT", "8080"),
-		MongoURI:         get("MONGO_URI", ""),
-		JWTSecret:        []byte(get("JWT_SECRET", "")),
-		DevToken:         get("DEV_TOKEN", ""),
-		AnthropicAPIKey:  get("ANTHROPIC_API_KEY", ""),
-		AnthropicBaseURL: get("ANTHROPIC_BASE_URL", ""),
-		ChatModel:        get("CHAT_MODEL", "claude-sonnet-5"),
-		ChatEffort:       get("CHAT_EFFORT", "low"),
-		MemoryModel:      get("MEMORY_MODEL", "claude-haiku-4-5-20251001"),
-		AppleBundleID:    get("APPLE_BUNDLE_ID", "com.yabidi.app"),
-		AppleJWKSURL:     get("APPLE_JWKS_URL", "https://appleid.apple.com/auth/keys"),
-		GoogleJWKSURL:    get("GOOGLE_JWKS_URL", "https://www.googleapis.com/oauth2/v3/certs"),
-		AccessTTL:        15 * time.Minute,
-		RefreshTTL:       60 * 24 * time.Hour,
-		ChatMaxTokens:    8192,
+		Env:                  get("APP_ENV", "dev"),
+		Port:                 get("PORT", "8080"),
+		MongoURI:             get("MONGO_URI", ""),
+		JWTSecret:            []byte(get("JWT_SECRET", "")),
+		DevToken:             get("DEV_TOKEN", ""),
+		AnthropicAPIKey:      get("ANTHROPIC_API_KEY", ""),
+		AnthropicBaseURL:     get("ANTHROPIC_BASE_URL", ""),
+		AnthropicWorkspaceID: get("ANTHROPIC_WORKSPACE_ID", ""),
+		ChatModel:            get("CHAT_MODEL", "claude-sonnet-5"),
+		ChatEffort:           get("CHAT_EFFORT", "low"),
+		MemoryModel:          get("MEMORY_MODEL", "claude-haiku-4-5-20251001"),
+		AppleBundleID:        get("APPLE_BUNDLE_ID", "com.yabidi.app"),
+		AppleJWKSURL:         get("APPLE_JWKS_URL", "https://appleid.apple.com/auth/keys"),
+		GoogleJWKSURL:        get("GOOGLE_JWKS_URL", "https://www.googleapis.com/oauth2/v3/certs"),
+		AccessTTL:            15 * time.Minute,
+		RefreshTTL:           60 * 24 * time.Hour,
+		ChatMaxTokens:        8192,
 	}
 	var errs []error
 

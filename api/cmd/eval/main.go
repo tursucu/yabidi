@@ -83,6 +83,9 @@ func main() {
 	if base := os.Getenv("ANTHROPIC_BASE_URL"); base != "" {
 		opts = append(opts, option.WithBaseURL(base))
 	}
+	if ws := os.Getenv("ANTHROPIC_WORKSPACE_ID"); ws != "" {
+		opts = append(opts, option.WithHeader("anthropic-workspace-id", ws))
+	}
 	client := anthropic.NewClient(opts...)
 	chatModel := envOr("CHAT_MODEL", "claude-sonnet-5")
 	judgeModel := envOr("MEMORY_MODEL", "claude-haiku-4-5-20251001")

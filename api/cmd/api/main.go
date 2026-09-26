@@ -99,6 +99,9 @@ func run() error {
 		if cfg.AnthropicBaseURL != "" {
 			opts = append(opts, option.WithBaseURL(cfg.AnthropicBaseURL))
 		}
+		if cfg.AnthropicWorkspaceID != "" {
+			opts = append(opts, option.WithHeader("anthropic-workspace-id", cfg.AnthropicWorkspaceID))
+		}
 		c := anthropic.NewClient(opts...)
 		ai = &c
 	}
