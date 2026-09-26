@@ -12,8 +12,8 @@
 #
 # Kablo biçimi finance.graphqls ile aynıdır: Decimal ondalık metin ("8742.30"), Time RFC 3339 (sunucu UTC
 # döndürür), kimlik istemcinin ürettiği UUID (sunucu büyük harfe çevirir), enum değerleri iOS rawValue'ları.
-# Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihler (borçsuz olma, kapanış, taksit
-# günleri) o günün 00:00'ıdır (kullanıcının saat diliminde).
+# Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihlerde (borçsuz olma, kapanış, taksit,
+# ekstre kesimi) yalnızca gün anlamlıdır (kullanıcının saat diliminde); telefon saati göstermez.
 #
 # Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta Pazartesi başlar.
 # Ay "YYYY-MM", gün "YYYY-MM-DD" metnidir. Ay argümanı boşsa içinde bulunulan ay.
@@ -45,7 +45,8 @@ extend type Transaction {
 "Kullanıcının finans görünümü: ham kayıtlar ve sunucunun hesapladığı bloklar."
 type FinanceView
   @goExtraField(name: "State", type: "*github.com/tursucu/yabidi/api/internal/store.FinanceState", overrideTags: "json:\"-\"", description: "Görünümün kurulduğu hâl (bakiyeler hesaplanmış).")
-  @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.") {
+  @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.")
+  @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).") {
   "Sunucu saati (UTC, milisaniye)."
   serverTime: Time!
   "Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul)."

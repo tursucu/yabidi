@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -513,6 +514,8 @@ type FinanceView struct {
 	DayTotals []DayTotal `json:"dayTotals"`
 	// Verilen hareketlerin toplamları (süzülmüş liste, arama sonucu). Bilinmeyen kimlik yok sayılır.
 	TransactionTotals *TransactionTotals `json:"transactionTotals"`
+	// Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).
+	Fixed *calc.Fixed `json:"-"`
 	// Hesapların anı.
 	Now time.Time `json:"-"`
 	// Görünümün kurulduğu hâl (bakiyeler hesaplanmış).
