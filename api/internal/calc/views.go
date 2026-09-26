@@ -150,6 +150,66 @@ func (b *Book) categoryAverages() map[string]CategoryAverage {
 	return out
 }
 
+// BudgetStart kurulumdaki bütçe adımının rakamları (OnbBudgetStep, OnboardingFlow.seed).
+type BudgetStart struct {
+	// AverageExpense geçmişin son en çok 3 ayının ortalama gideri, 100'e yarım
+	// yukarı yuvarlanmış; geçmiş yoksa nil.
+	AverageExpense *decimal.Decimal
+	// AverageMonths ortalamaya giren ay sayısı (0–3).
+	AverageMonths int
+	// SuggestedTotal bütçe limitlerinin toplamı, tam liraya yuvarlanmış (başlangıç değeri).
+	SuggestedTotal decimal.Decimal
+	// Presets hazır tutarlar: önerinin altındaki iki 5.000 katı ve önerinin
+	// kendisi, artan, tekil, pozitif; öneri 0 ise boş.
+	Presets []decimal.Decimal
+}
+
+// BudgetStartStep kurulumdaki hazır tutarların adımı.
+const BudgetStartStep = 5_000
+
+// BudgetStart kurulumdaki bütçe adımı (örnek modda sabit geçmişle): 35.200 ₺
+// ortalama (3 ay), öneri 37.500 ₺, hazır tutarlar 30.000 · 35.000 · 37.500.
+func (b *Book) BudgetStart() BudgetStart {
+	var s BudgetStart
+	history := b.History()
+	if len(history) > 3 {
+		history = history[len(history)-3:]
+	}
+	if len(history) > 0 {
+		sum := zero()
+		for _, h := range history {
+			sum = add(sum, num(h.Expense))
+		}
+		hundred := fromInt(100)
+		avg := wire(mul(roundTo(quo(quo(sum, fromInt(int64(len(history)))), hundred), 0), hundred))
+		s.AverageExpense, s.AverageMonths = &avg, len(history)
+	}
+	total := zero()
+	for _, bud := range b.State.Budgets {
+		total = add(total, num(bud.Limit))
+	}
+	rounded := roundTo(total, 0)
+	s.SuggestedTotal = wire(rounded)
+	suggested, err := rounded.Int64()
+	if err != nil || suggested <= 0 {
+		return s
+	}
+	below := (suggested - 1) / BudgetStartStep * BudgetStartStep
+	seen := map[int64]bool{}
+	var values []int64
+	for _, v := range []int64{below - BudgetStartStep, below, suggested} {
+		if v > 0 && !seen[v] {
+			seen[v] = true
+			values = append(values, v)
+		}
+	}
+	sort.Slice(values, func(i, j int) bool { return values[i] < values[j] })
+	for _, v := range values {
+		s.Presets = append(s.Presets, wire(fromInt(v)))
+	}
+	return s
+}
+
 // --- Hesaplar ---
 
 // InvestmentMonthStart yatırımın ay başı değeri: bakiye / (1 + yüzde / 100),

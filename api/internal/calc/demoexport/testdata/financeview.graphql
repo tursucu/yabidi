@@ -1,0 +1,97 @@
+query FinanceView {
+  financeView { ...View }
+}
+
+fragment View on FinanceView {
+  today currentMonth daysLeftInMonth timeZone serverTime
+  profile {
+    userName onboarded debtStrategy debtMonthlyBudget aiMessagesUsed amountsHidden
+    netWorthSnapshots { month value }
+    notifyPayments paymentReminderDays notifyBudget notifyWeekly timeZone baseCurrency
+  }
+  accounts {
+    id name institution lastFour kind balance currency note monthChangePercent connectionBroken isManual isArchived
+    cardLimit statementDay monthlyInterestPercent minimumPayment minimumPaymentPercent nextPaymentAmount
+    nextPaymentDate originalBalance installmentsPaid installmentsTotal
+  }
+  transactions {
+    id title amount kind category accountID toAccountID date note source isRecurring installmentCurrent
+    installmentTotal needsReview receiptMatched currency approxTRY
+  }
+  txExtras: transactions { id installmentTotalAmount }
+  budgets { id category limit isFixed }
+  goals { id name symbol target saved deadline savedThisMonth completedAt accountID }
+  recurring { id title amount category accountID frequency nextDate isSubscription isIncome isPaused }
+  notifications { id title body date kind isRead tone link }
+  dashboard {
+    netWorth { value assets liabilities changeThisMonth }
+    month { ...Month }
+    budget { ...Budget }
+    upcomingPayments { accountID title institution kind amount date daysLeft isSoon }
+    todayTransactionIDs todayTotal unreadNotificationCount
+  }
+  history { ...Month }
+  spending { category amount previousAmount change share }
+  goalsOverview {
+    items {
+      goalID progress progressPercent remaining savedThisMonth isCompleted monthsLeft monthlyNeeded deadlinePassed
+    }
+    totalSaved savedThisMonth activeCount completedCount nextGoalID
+  }
+  debts {
+    items {
+      accountID isClosed owed paidRatio cardUtilization cardAvailable monthlyInterest installmentsLeft
+      dueDaysLeft dueTone plannedThisMonth payoffMonth payoffDate order
+      nextInstallments { number date amount daysLeft }
+      statement { cutDate isCut amount }
+      lastPaymentAmount closedAmount
+    }
+    liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount
+    plan { ...Plan }
+    avalanche { ...Plan }
+    snowball { ...Plan }
+    interestDifference quickWinAccountID
+  }
+  accountStats { accountID monthIn monthOut monthStartValue monthChange dueDaysLeft dueTone assetShare }
+  accountGroups { kind kinds accountIDs total isLiability }
+  recurringOverview {
+    monthlyTotal incomeSharePercent activeCount paidTotal
+    items {
+      recurringID state paidTransactionID daysLeft dueTone
+      priceChange { previousAmount newAmount difference yearlyDifference }
+    }
+  }
+  reportWeek: report(period: week) { ...Report }
+  reportMonth: report(period: month) { ...Report }
+  reportYear: report(period: year) { ...Report }
+  dayTotals { day total count }
+}
+
+fragment Month on MonthSummary { month income expense net savingsRate expenseChange netWorth }
+
+fragment Line on BudgetLine {
+  budgetID category limit spent remaining progress usedPercent state isFixed suggestedLimit
+}
+
+fragment Budget on BudgetOverview {
+  month lines { ...Line } limitTotal spentTotal remaining progress state daysLeft
+  topAlert { over { ...Line } warning { ...Line } }
+  suggestion { category months average limit suggestedLimit }
+}
+
+fragment Plan on DebtPlan {
+  strategy monthlyBudget months debtFreeDate totalInterest isFeasible order
+  payoffs { accountID month date }
+  firstMonthPayments { accountID amount }
+  cumulativeInterest totalBalance
+}
+
+fragment Report on Report {
+  from to income expense net savingsRate
+  bars { key income expense isCurrent }
+  categories { category amount share }
+  categoryTotal
+  series { id points { x key value } }
+  xMax
+  merchants { title category count total latestTransactionID }
+}
