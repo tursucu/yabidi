@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Kategori
 
-enum Category: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum Category: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     case market, food, transport, home, bills, health, shopping, entertainment, education, other
     /// Gelir hareketleri için (maaş, iade…).
     case income
@@ -65,7 +65,7 @@ enum Category: String, CaseIterable, Identifiable, Hashable, Sendable {
 
 // MARK: - Hesap
 
-enum AccountKind: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum AccountKind: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     case bank, cash, investment, creditCard, loan, person
 
     var id: String { rawValue }
@@ -107,7 +107,7 @@ enum AccountKind: String, CaseIterable, Identifiable, Hashable, Sendable {
     var isLiability: Bool { self == .creditCard || self == .loan || self == .person }
 }
 
-struct Account: Identifiable, Hashable, Sendable {
+struct Account: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var name: String
     var institution: String
@@ -153,7 +153,7 @@ struct Account: Identifiable, Hashable, Sendable {
 
 // MARK: - Hareket
 
-enum TransactionKind: String, CaseIterable, Hashable, Sendable {
+enum TransactionKind: String, CaseIterable, Hashable, Sendable, Codable {
     case expense, income, transfer
 
     var title: String {
@@ -165,7 +165,7 @@ enum TransactionKind: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-enum TransactionSource: String, Hashable, Sendable {
+enum TransactionSource: String, Hashable, Sendable, Codable {
     case manual, ai, statement, receipt
 
     var badgeTitle: String? {
@@ -178,7 +178,7 @@ enum TransactionSource: String, Hashable, Sendable {
     }
 }
 
-struct Transaction: Identifiable, Hashable, Sendable {
+struct Transaction: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var title: String
     /// Her zaman pozitif büyüklük; yönü `kind` belirler.
@@ -216,7 +216,7 @@ struct Transaction: Identifiable, Hashable, Sendable {
 }
 
 /// Yeni hareket sheet'ini önceden doldurmak için (asistan, fiş, kısayol).
-struct TransactionDraft: Hashable, Sendable {
+struct TransactionDraft: Hashable, Sendable, Codable {
     var title: String = ""
     var amount: Decimal? = nil
     var kind: TransactionKind = .expense
@@ -228,7 +228,7 @@ struct TransactionDraft: Hashable, Sendable {
 
 // MARK: - Bütçe, hedef, tekrarlayan
 
-struct Budget: Identifiable, Hashable, Sendable {
+struct Budget: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var category: Category
     var limit: Decimal
@@ -236,11 +236,11 @@ struct Budget: Identifiable, Hashable, Sendable {
     var isFixed: Bool = false
 }
 
-enum BudgetState: Hashable, Sendable {
+enum BudgetState: String, Hashable, Sendable, Codable {
     case normal, warning, over, done
 }
 
-struct Goal: Identifiable, Hashable, Sendable {
+struct Goal: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var name: String
     var symbol: String
@@ -262,7 +262,7 @@ struct Goal: Identifiable, Hashable, Sendable {
     }
 }
 
-enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable {
+enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable, Codable {
     case weekly, monthly, yearly
 
     var title: String {
@@ -274,7 +274,7 @@ enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-struct RecurringPayment: Identifiable, Hashable, Sendable {
+struct RecurringPayment: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var title: String
     var amount: Decimal
@@ -289,7 +289,7 @@ struct RecurringPayment: Identifiable, Hashable, Sendable {
 
 // MARK: - Bildirim ve geçmiş
 
-enum NotificationKind: String, Hashable, Sendable {
+enum NotificationKind: String, Hashable, Sendable, Codable {
     case budget, payment, assistant, goal, account, income
 
     var symbol: String {
@@ -304,7 +304,7 @@ enum NotificationKind: String, Hashable, Sendable {
     }
 }
 
-struct AppNotification: Identifiable, Hashable, Sendable {
+struct AppNotification: Identifiable, Hashable, Sendable, Codable {
     let id: UUID
     var title: String
     var body: String
@@ -314,10 +314,111 @@ struct AppNotification: Identifiable, Hashable, Sendable {
     var tone: BudgetState = .normal
 }
 
-struct MonthSummary: Identifiable, Hashable, Sendable {
+struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
     var id: Date { month }
     var month: Date
     var income: Decimal
     var expense: Decimal
     var netWorth: Decimal
+}
+
+// MARK: - JSON biçimi (dışa aktarım ve API)
+
+// Modellerin Codable çıktısı JSONEncoder ayarından bağımsızdır:
+// - Decimal alan ondalık metindir: "8742.30", "17080.00", "-640.00" (nokta, gruplama yok, en az 2 ondalık). Kayan nokta yok.
+// - Date alan İstanbul saatiyle ISO 8601'dir: "2026-09-26T14:32:00+03:00" (kesirli saniye yalnızca varsa).
+// Aşağıdaki kap eklemeleri bu modüldeki sentezlenen Codable uygulamalarında tekil Decimal ve Date alanlarına uygulanır;
+// dateEncodingStrategy bu alanları etkilemez. Dizi ve sözlük içindeki değerler Foundation'ın varsayılanıyla kodlanır.
+// Çözerken sayı olarak gelen tutar ve başka ISO 8601 yazımları ("Z", "+0300", kesirli saniye) da kabul edilir.
+
+enum WireFormat {
+    /// AppClock ile aynı saat dilimi (AppClock uygulamada ana aktöre bağlı olduğu için burada ayrıca tutulur).
+    nonisolated static let timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+    nonisolated private static let dateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: timeZone)
+    nonisolated private static let fractionalDateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon,
+                                                                                 includingFractionalSeconds: true,
+                                                                                 timeZone: timeZone)
+
+    /// 8742.3 → "8742.30", 20 → "20.00", 3.195 → "3.195" (en az 2 ondalık; fazlası korunur).
+    nonisolated static func decimalString(_ value: Decimal) -> String {
+        var text = value.description
+        let fraction = text.firstIndex(of: ".").map { text.distance(from: $0, to: text.endIndex) - 1 } ?? -1
+        if fraction < 0 { text += ".00" } else if fraction < 2 { text += String(repeating: "0", count: 2 - fraction) }
+        return text
+    }
+
+    /// "8742.30", "-640", "20" → Decimal. Gruplama, virgül ya da üslü yazım kabul edilmez.
+    nonisolated static func decimal(from text: String) -> Decimal? {
+        var digits = Substring(text)
+        if digits.first == "-" { digits = digits.dropFirst() }
+        let parts = digits.split(separator: ".", omittingEmptySubsequences: false)
+        guard (1...2).contains(parts.count), parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } })
+        else { return nil }
+        return Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    /// "2026-09-26T14:32:00+03:00"; kesirli saniye varsa "2026-09-26T14:32:00.250+03:00".
+    nonisolated static func dateString(_ date: Date) -> String {
+        let seconds = date.timeIntervalSinceReferenceDate
+        return seconds.rounded(.down) == seconds ? dateStyle.format(date) : fractionalDateStyle.format(date)
+    }
+
+    /// ISO 8601 tarih-saat: "+03:00", "+0300" ya da "Z" ile; kesirli saniyeli ya da değil.
+    nonisolated static func date(from text: String) -> Date? {
+        try? fractionalDateStyle.parse(text)
+    }
+}
+
+extension KeyedEncodingContainer {
+    nonisolated mutating func encode(_ value: Decimal, forKey key: Key) throws {
+        try encode(WireFormat.decimalString(value), forKey: key)
+    }
+
+    nonisolated mutating func encodeIfPresent(_ value: Decimal?, forKey key: Key) throws {
+        guard let value else { return }
+        try encode(WireFormat.decimalString(value), forKey: key)
+    }
+
+    nonisolated mutating func encode(_ value: Date, forKey key: Key) throws {
+        try encode(WireFormat.dateString(value), forKey: key)
+    }
+
+    nonisolated mutating func encodeIfPresent(_ value: Date?, forKey key: Key) throws {
+        guard let value else { return }
+        try encode(WireFormat.dateString(value), forKey: key)
+    }
+}
+
+extension KeyedDecodingContainer {
+    nonisolated func decode(_ type: Decimal.Type, forKey key: Key) throws -> Decimal {
+        guard let text = try? decode(String.self, forKey: key) else { return try decodeFoundationDefault(type, forKey: key) }
+        guard let value = WireFormat.decimal(from: text) else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: self, debugDescription: "Ondalık metin bekleniyordu: \(text)")
+        }
+        return value
+    }
+
+    nonisolated func decodeIfPresent(_ type: Decimal.Type, forKey key: Key) throws -> Decimal? {
+        guard contains(key), try !decodeNil(forKey: key) else { return nil }
+        return try decode(type, forKey: key)
+    }
+
+    nonisolated func decode(_ type: Date.Type, forKey key: Key) throws -> Date {
+        guard let text = try? decode(String.self, forKey: key) else { return try decodeFoundationDefault(type, forKey: key) }
+        guard let value = WireFormat.date(from: text) else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: self, debugDescription: "ISO 8601 tarih bekleniyordu: \(text)")
+        }
+        return value
+    }
+
+    nonisolated func decodeIfPresent(_ type: Date.Type, forKey key: Key) throws -> Date? {
+        guard contains(key), try !decodeNil(forKey: key) else { return nil }
+        return try decode(type, forKey: key)
+    }
+
+    /// Metin değilse (sayı olarak gelen tutar, sayı tarih) Foundation'ın varsayılan çözümü. Genel (generic) olduğu için
+    /// yukarıdaki eklemelere geri dönmez.
+    nonisolated private func decodeFoundationDefault<T: Decodable>(_ type: T.Type, forKey key: Key) throws -> T {
+        try decode(type, forKey: key)
+    }
 }

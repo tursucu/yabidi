@@ -1,43 +1,10 @@
 import SwiftUI
 
 // MARK: - Renk tokenları
-// Her renk Asset Catalog'da (Any + Dark). Kod her zaman token adını kullanır, değer yazmaz.
+// Renk sabitleri (.ybBg, .ybText…) `Tokens.generated.swift` içinde; design/scripts/tokens.mjs üretir.
 
-extension ShapeStyle where Self == Color {
-    nonisolated static var ybBg: Color { Color("bg") }
-    nonisolated static var ybSurface: Color { Color("surface") }
-    nonisolated static var ybSurface2: Color { Color("surface2") }
-    nonisolated static var ybSurfacePressed: Color { Color("surfacePressed") }
-    nonisolated static var ybSurfaceInverse: Color { Color("surfaceInverse") }
-    nonisolated static var ybBorder: Color { Color("border") }
-    nonisolated static var ybBorderStrong: Color { Color("borderStrong") }
-    nonisolated static var ybText: Color { Color("textPrimary") }
-    nonisolated static var ybTextSecondary: Color { Color("textSecondary") }
-    nonisolated static var ybTextTertiary: Color { Color("textTertiary") }
-    nonisolated static var ybTextDisabled: Color { Color("textDisabled") }
-    nonisolated static var ybPrimary: Color { Color("primary") }
-    nonisolated static var ybPrimaryPressed: Color { Color("primaryPressed") }
-    nonisolated static var ybOnPrimary: Color { Color("onPrimary") }
-    nonisolated static var ybControlThumb: Color { Color("controlThumb") }
-    nonisolated static var ybPrimarySoft: Color { Color("primarySoft") }
-    nonisolated static var ybPrimarySoftPressed: Color { Color("primarySoftPressed") }
-    nonisolated static var ybOnInverse: Color { Color("onInverse") }
-    nonisolated static var ybOnInverseAccent: Color { Color("onInverseAccent") }
-    nonisolated static var ybPositive: Color { Color("positive") }
-    nonisolated static var ybPositiveSoft: Color { Color("positiveSoft") }
-    nonisolated static var ybNegative: Color { Color("negative") }
-    nonisolated static var ybNegativeSoft: Color { Color("negativeSoft") }
-    nonisolated static var ybWarning: Color { Color("warning") }
-    nonisolated static var ybWarningSoft: Color { Color("warningSoft") }
-    nonisolated static var ybChartNeutral: Color { Color("chartNeutral") }
-    nonisolated static var ybScrim: Color { Color("scrim") }
-    nonisolated static var ybGlassTinted: Color { Color("glassTinted") }
-}
-
-/// Kategori paleti (`cat-*`). Kategori rengi metin rengi değildir; her zaman sembol ve adla birlikte kullanılır.
-enum CategoryTint: String, CaseIterable, Sendable {
-    case green, orange, sky, indigo, ochre, teal, pink, plum, brown, gray
-
+/// Kategori paleti renkleri (`cat-*` sembol, `cat-*-soft` zemin). Asset adları: catGreen, catGreenSoft…
+extension CategoryTint {
     nonisolated var fg: Color { Color("cat" + rawValue.capitalized) }
     nonisolated var bg: Color { Color("cat" + rawValue.capitalized + "Soft") }
 }

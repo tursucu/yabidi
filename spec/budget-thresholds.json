@@ -1,0 +1,42 @@
+{
+  "about": "Bütçe durumu: BudgetState.classify(spent, limit, isFixed). Sırayla: sabit gider (isFixed) ve harcama ≥ limit ise done; harcama > limit ise over; harcama ≥ limitin %80'i ise warning; yoksa normal. Limit 0 ya da eksiyse oran yoktur (normal). Karşılaştırmalar ondalıkla, kuruşta tam yapılır. progress durumları yalnızca oranın bilindiği yerler içindir (toplam bütçe halkası, widget): > 1 over, ≥ 0,8 warning.",
+  "warningPercent": 80,
+  "cases": [
+    { "name": "harcama yok", "spent": "0.00", "limit": "1000.00", "expected": "normal" },
+    { "name": "eşiğin 1 kuruş altı", "spent": "799.99", "limit": "1000.00", "expected": "normal" },
+    { "name": "tam %80", "spent": "800.00", "limit": "1000.00", "expected": "warning" },
+    { "name": "limit tam doldu", "spent": "1000.00", "limit": "1000.00", "expected": "warning" },
+    { "name": "1 kuruş aşım", "spent": "1000.01", "limit": "1000.00", "expected": "over" },
+    { "name": "kesirli limitte tam %80", "spent": "2.40", "limit": "3.00", "expected": "warning" },
+    { "name": "kesirli limitte eşiğin altı", "spent": "1199.99", "limit": "1500.00", "expected": "normal" },
+    { "name": "sabit gider ödenmedi", "spent": "0.00", "limit": "12500.00", "isFixed": true, "expected": "normal" },
+    { "name": "sabit gider %80", "spent": "10000.00", "limit": "12500.00", "isFixed": true, "expected": "warning" },
+    { "name": "sabit gider ödendi", "spent": "12500.00", "limit": "12500.00", "isFixed": true, "expected": "done" },
+    { "name": "sabit gider fazla ödendi", "spent": "13000.00", "limit": "12500.00", "isFixed": true, "expected": "done" },
+    { "name": "limit 0", "spent": "100.00", "limit": "0.00", "expected": "normal" },
+    { "name": "limit 0, harcama yok", "spent": "0.00", "limit": "0.00", "expected": "normal" },
+    { "name": "sabit gider, limit 0", "spent": "0.00", "limit": "0.00", "isFixed": true, "expected": "done" }
+  ],
+  "progress": [
+    { "progress": 0, "expected": "normal" },
+    { "progress": 0.79, "expected": "normal" },
+    { "progress": 0.8, "expected": "warning" },
+    { "progress": 0.85, "expected": "warning" },
+    { "progress": 1, "expected": "warning" },
+    { "progress": 1.0001, "expected": "over" }
+  ],
+  "mock": {
+    "about": "MockData Eylül bütçeleri; AppStore.budgetStatuses aynı harcama ve durumu vermeli.",
+    "rows": [
+      { "category": "home", "spent": "12500.00", "limit": "12500.00", "isFixed": true, "expected": "done" },
+      { "category": "market", "spent": "4210.00", "limit": "6000.00", "expected": "normal" },
+      { "category": "bills", "spent": "3120.00", "limit": "4000.00", "expected": "normal" },
+      { "category": "shopping", "spent": "3040.00", "limit": "4000.00", "expected": "normal" },
+      { "category": "food", "spent": "2460.00", "limit": "3000.00", "expected": "warning" },
+      { "category": "other", "spent": "2230.00", "limit": "3000.00", "expected": "normal" },
+      { "category": "entertainment", "spent": "1720.00", "limit": "1500.00", "expected": "over" },
+      { "category": "transport", "spent": "1450.00", "limit": "2000.00", "expected": "normal" },
+      { "category": "health", "spent": "1130.40", "limit": "1500.00", "expected": "normal" }
+    ]
+  }
+}

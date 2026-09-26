@@ -1,0 +1,31 @@
+{
+  "about": "Son ödeme rozeti: DueRule.tone(daysLeft, window), DueRule.text(daysLeft), DueRule.symbol(daysLeft). daysLeft bugünden son güne kalan takvim günüdür (İstanbul saatiyle; saat farkı sayılmaz), geçmişse eksi. Ton: eksi → negative; 0…window → warning; daha uzak → neutral. Pencereler: debt 30 gün (kart ve kredi son ödemesi), soon 7 gün (tekrarlayan ödeme, taksit, Özet'teki yaklaşan ödeme).",
+  "windows": { "debt": 30, "soon": 7 },
+  "cases": [
+    { "daysLeft": -5, "window": 30, "tone": "negative", "text": "Gecikti", "symbol": "exclamationmark.circle.fill" },
+    { "daysLeft": -1, "window": 7, "tone": "negative", "text": "Gecikti", "symbol": "exclamationmark.circle.fill" },
+    { "daysLeft": 0, "window": 30, "tone": "warning", "text": "Bugün", "symbol": "calendar" },
+    { "daysLeft": 0, "window": 0, "tone": "warning", "text": "Bugün", "symbol": "calendar" },
+    { "daysLeft": 1, "window": 7, "tone": "warning", "text": "Yarın", "symbol": "calendar" },
+    { "daysLeft": 2, "window": 7, "tone": "warning", "text": "2 gün", "symbol": "calendar" },
+    { "daysLeft": 7, "window": 7, "tone": "warning", "text": "7 gün", "symbol": "calendar" },
+    { "daysLeft": 8, "window": 7, "tone": "neutral", "text": "8 gün", "symbol": "calendar" },
+    { "daysLeft": 16, "window": 30, "tone": "warning", "text": "16 gün", "symbol": "calendar" },
+    { "daysLeft": 16, "window": 7, "tone": "neutral", "text": "16 gün", "symbol": "calendar" },
+    { "daysLeft": 30, "window": 30, "tone": "warning", "text": "30 gün", "symbol": "calendar" },
+    { "daysLeft": 31, "window": 30, "tone": "neutral", "text": "31 gün", "symbol": "calendar" },
+    { "daysLeft": 40, "window": 30, "tone": "neutral", "text": "40 gün", "symbol": "calendar" }
+  ],
+  "mock": {
+    "about": "MockData tarihleri; bugün 26 Eylül 2026.",
+    "today": "2026-09-26T00:00:00+03:00",
+    "rows": [
+      { "name": "Garanti Bonus", "kind": "account", "date": "2026-10-12T12:00:00+03:00", "window": "debt", "daysLeft": 16, "tone": "warning" },
+      { "name": "Yapı Kredi World", "kind": "account", "date": "2026-11-05T12:00:00+03:00", "window": "debt", "daysLeft": 40, "tone": "neutral" },
+      { "name": "İhtiyaç kredisi", "kind": "account", "date": "2026-10-01T12:00:00+03:00", "window": "debt", "daysLeft": 5, "tone": "warning" },
+      { "name": "Spor salonu", "kind": "recurring", "date": "2026-10-01T12:00:00+03:00", "window": "soon", "daysLeft": 5, "tone": "warning" },
+      { "name": "Kira", "kind": "recurring", "date": "2026-10-05T12:00:00+03:00", "window": "soon", "daysLeft": 9, "tone": "neutral" },
+      { "name": "Müzik aboneliği", "kind": "recurring", "date": "2026-10-09T12:00:00+03:00", "window": "soon", "daysLeft": 13, "tone": "neutral" }
+    ]
+  }
+}

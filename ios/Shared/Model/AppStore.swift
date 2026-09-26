@@ -124,13 +124,8 @@ final class AppStore {
     var budgetStatuses: [BudgetStatus] {
         budgets.map { b in
             let s = spent(b.category)
-            let ratio = b.limit > 0 ? (s / b.limit).doubleValue : 0
-            let state: BudgetState
-            if b.isFixed && s >= b.limit { state = .done }
-            else if ratio > 1 { state = .over }
-            else if ratio >= 0.8 { state = .warning }
-            else { state = .normal }
-            return BudgetStatus(category: b.category, limit: b.limit, spent: s, state: state, isFixed: b.isFixed)
+            return BudgetStatus(category: b.category, limit: b.limit, spent: s,
+                                state: BudgetState.classify(spent: s, limit: b.limit, isFixed: b.isFixed), isFixed: b.isFixed)
         }
     }
 

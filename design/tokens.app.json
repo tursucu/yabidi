@@ -1,0 +1,291 @@
+{
+ "name": "yabidi-app",
+ "version": 1,
+ "meta": {
+  "source": "Tasarım dosyasında (design/system/tokens.json) olmayan mühendislik tokenları: hareket, opaklık, ikon boyutu, bileşen köşeleri ve ölçüleri. Değerler bugünkü iOS kodundan ve geliştirici handoff belgesinden alındı. Adlar tasarım dosyasıyla aynı kebab-case düzeninde. Tasarımdaki bir adı burada yeniden tanımlamak yasak; üretici (design/scripts/tokens.mjs) hata verir."
+ },
+ "motion": {
+  "note": "Süreler s ya da ms. Geçişler sistem yaylarıyla 0,25–0,35 sn; Hareketi Azalt açıkken yerini kısa yumuşak geçiş alır. Yaylar SwiftUI .spring(response:dampingFraction:) değerleridir, CSS'te karşılıkları yok. launch-* değerleri açılışın başından itibaren geçen süredir.",
+  "tokens": [
+   {
+    "name": "duration-press",
+    "value": "0.12s",
+    "usage": "Basılı hal geri bildirimi (buton, satır): renk ve opaklık geçişi."
+   },
+   {
+    "name": "duration-transition-min",
+    "value": "0.25s",
+    "usage": "Kısa geçiş: seçim, düzenleme modu, küçük içerik değişimi."
+   },
+   {
+    "name": "duration-transition-max",
+    "value": "0.35s",
+    "usage": "Uzun geçiş: oturum ve ekran değişimi, listeye satır ekleme."
+   },
+   {
+    "name": "duration-reduced-motion",
+    "value": "0.2s",
+    "usage": "Hareketi Azalt açıkken animasyonun yerini alan çapraz geçiş."
+   },
+   {
+    "name": "duration-toast",
+    "value": "6s",
+    "usage": "Bandın (\"Kaydedildi · Geri al\") ekranda kalma süresi."
+   },
+   {
+    "name": "duration-row-highlight",
+    "value": "1.5s",
+    "usage": "Yeni kaydedilen satırın primary-soft vurgusu."
+   },
+   {
+    "name": "delay-skeleton",
+    "value": "0.3s",
+    "usage": "Yükleme bundan uzun sürerse iskelet görünür; daha kısa yüklemede iskelet çizilmez."
+   },
+   {
+    "name": "launch-layer-bottom",
+    "value": "200ms",
+    "usage": "Açılış: alt katman düşer (spring-launch-layer)."
+   },
+   {
+    "name": "launch-layer-middle",
+    "value": "380ms",
+    "usage": "Açılış: orta katman düşer."
+   },
+   {
+    "name": "launch-layer-top",
+    "value": "560ms",
+    "usage": "Açılış: üst katman düşer, işaret tamamlanır."
+   },
+   {
+    "name": "launch-logo-form",
+    "value": "1250ms",
+    "usage": "Açılış: işaret küçülüp sola kayar, \"yabidi\" yazısı gelir (spring-launch-form)."
+   },
+   {
+    "name": "launch-logo-move",
+    "value": "2300ms",
+    "usage": "Açılış: logo karşılama ekranındaki yerine kayar (spring-launch-move)."
+   },
+   {
+    "name": "launch-buttons",
+    "value": "2460ms",
+    "usage": "Açılış: giriş butonları alttan gelir; bu andan sonra dokunulabilir."
+   },
+   {
+    "name": "launch-intro",
+    "value": "2660ms",
+    "usage": "Açılış: tanıtım belirir, animasyon biter."
+   },
+   {
+    "name": "launch-autoplay",
+    "value": "6060ms",
+    "usage": "Tanıtım ilk kez 2. sayfaya kayar."
+   },
+   {
+    "name": "launch-autoplay-interval",
+    "value": "3400ms",
+    "usage": "Tanıtımın sonraki otomatik geçişleri arasındaki süre; kullanıcı kaydırınca durur."
+   },
+   {
+    "name": "spring-launch-layer",
+    "value": {
+     "response": 0.45,
+     "dampingFraction": 0.7
+    },
+    "usage": "Açılış katmanlarının düşüp esneyerek oturması."
+   },
+   {
+    "name": "spring-launch-form",
+    "value": {
+     "response": 0.5,
+     "dampingFraction": 0.82
+    },
+    "usage": "İşaretin logoya dönüşmesi ve yazının gelişi."
+   },
+   {
+    "name": "spring-launch-move",
+    "value": {
+     "response": 0.5,
+     "dampingFraction": 0.9
+    },
+    "usage": "Logonun karşılama ekranındaki yerine kayması."
+   }
+  ]
+ },
+ "opacity": {
+  "note": "0–1 arası çarpan.",
+  "tokens": [
+   {
+    "name": "opacity-destructive-pressed",
+    "value": 0.82,
+    "usage": "Yıkıcı butonun (negative dolgu) basılı hali."
+   },
+   {
+    "name": "opacity-disabled",
+    "value": 0.45,
+    "usage": "Pasif kontrol: buton, çip, satır."
+   },
+   {
+    "name": "opacity-bubble-failed",
+    "value": 0.7,
+    "usage": "Gönderilemeyen sohbet balonu."
+   }
+  ]
+ },
+ "icon": {
+  "note": "SF Symbols nokta boyutu. Metinle birlikte Dynamic Type ile ölçeklenir.",
+  "tokens": [
+   {
+    "name": "icon-xs",
+    "value": "12px",
+    "usage": "Rozet içi ikon."
+   },
+   {
+    "name": "icon-sm",
+    "value": "16px",
+    "usage": "Satır içi ikon, kompakt buton ikonu."
+   },
+   {
+    "name": "icon-md",
+    "value": "20px",
+    "usage": "Varsayılan ikon: liste satırı, gezinme çubuğu düğmesi."
+   },
+   {
+    "name": "icon-lg",
+    "value": "24px",
+    "usage": "Sekme çubuğu ve büyük eylem ikonları."
+   },
+   {
+    "name": "icon-xl",
+    "value": "32px",
+    "usage": "Boş durum, izin ön ekranı ve kutlama ikonları."
+   }
+  ]
+ },
+ "radius": {
+  "note": "Tasarımdaki radius-* ölçeğine ek bileşen köşeleri. Eş merkezli köşe kuralı burada da geçerli.",
+  "tokens": [
+   {
+    "name": "radius-sheet",
+    "value": "32px",
+    "usage": "Sheet üst köşeleri (YBRadius.sheet)."
+   },
+   {
+    "name": "radius-bubble",
+    "value": "20px",
+    "usage": "Sohbet balonu."
+   },
+   {
+    "name": "radius-bubble-tail",
+    "value": "6px",
+    "usage": "Sohbet balonunun kuyruk tarafındaki köşe."
+   },
+   {
+    "name": "radius-composer",
+    "value": "22px",
+    "usage": "Sohbet giriş çubuğu (cam)."
+   },
+   {
+    "name": "radius-menu-item",
+    "value": "14px",
+    "usage": "Bağlam menüsü öğesi."
+   }
+  ]
+ },
+ "size": {
+  "note": "Bileşen ölçüleri (pt). Görünen kontrol küçük olsa da dokunma alanı en az touch-min (44).",
+  "tokens": [
+   {
+    "name": "segment",
+    "value": "38px",
+    "usage": "Segment seçici yüksekliği (kapsül)."
+   },
+   {
+    "name": "switch-width",
+    "value": "51px",
+    "usage": "Anahtar (Toggle) genişliği."
+   },
+   {
+    "name": "switch-height",
+    "value": "31px",
+    "usage": "Anahtar (Toggle) yüksekliği."
+   },
+   {
+    "name": "checkbox",
+    "value": "22px",
+    "usage": "Onay kutusu."
+   },
+   {
+    "name": "radio",
+    "value": "22px",
+    "usage": "Radyo düğmesi."
+   },
+   {
+    "name": "ring-md",
+    "value": "64px",
+    "usage": "Bütçe halkası: Özet kartı, widget."
+   },
+   {
+    "name": "ring-lg",
+    "value": "96px",
+    "usage": "Bütçe halkası: Planlar özeti."
+   },
+   {
+    "name": "progress-bar",
+    "value": "8px",
+    "usage": "İlerleme çubuğu kalınlığı."
+   },
+   {
+    "name": "toast-min",
+    "value": "48px",
+    "usage": "Bandın en küçük yüksekliği."
+   },
+   {
+    "name": "avatar",
+    "value": "28px",
+    "usage": "Asistan avatarı."
+   },
+   {
+    "name": "tile",
+    "value": "30px",
+    "usage": "Hesap, kategori ve ayar satırının ikon karosu."
+   },
+   {
+    "name": "insight-icon",
+    "value": "36px",
+    "usage": "İçgörü ve uyarı kartı ikonu."
+   },
+   {
+    "name": "fab",
+    "value": "56px",
+    "usage": "Yüzen buton."
+   },
+   {
+    "name": "grabber-width",
+    "value": "36px",
+    "usage": "Sheet tutamacı genişliği."
+   },
+   {
+    "name": "grabber-height",
+    "value": "5px",
+    "usage": "Sheet tutamacı yüksekliği."
+   },
+   {
+    "name": "date-tile",
+    "value": "48px",
+    "usage": "Tarih karosu genişliği."
+   },
+   {
+    "name": "date-tile-compact",
+    "value": "40px",
+    "usage": "Kompakt tarih karosu genişliği (liste satırı)."
+   },
+   {
+    "name": "status-badge",
+    "value": "22px",
+    "usage": "Durum ve kaynak rozeti (YBBadge) yüksekliği, caption-1 600."
+   }
+  ]
+ }
+}

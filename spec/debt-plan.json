@@ -1,0 +1,121 @@
+{
+  "about": "DebtPlanner.simulate altın durumları. Her ay sırayla: 1) faiz = bakiye × aylık oran / 100, kuruşa yarım yukarı yuvarlanır; 2) asgari ödemeler (girdi sırasıyla, bütçe yettiğince); 3) kalan bütçe öncelik sırasına göre (çığ: yüksek faiz önce, eşitse küçük bakiye; kartopu: küçük bakiye önce, eşitse yüksek faiz). Kapanış ayı 1'den başlar (1 = önümüzdeki ay); aynı ay kapananlar girdi sırasıyla yazılır. Bütçe asgariye yetmezse isFeasible false olur ve toplam borç azalmayınca simülasyon durur. debtFreeMonth = 26 Eylül 2026 + months ay. Tutarlar ondalık metin (kuruş).",
+  "referenceDay": "2026-09-26",
+  "cases": [
+    {
+      "name": "mock-cig-7500",
+      "source": "MockData borçları (AppStore.debtPlanInputs): kart, kart, kredi, kişi",
+      "strategy": "avalanche",
+      "monthlyBudget": "7500.00",
+      "debts": [
+        { "key": "garanti", "name": "Garanti Bonus", "balance": "8742.30", "monthlyRatePercent": "4.25", "minimumPayment": "1748.46" },
+        { "key": "yapiKredi", "name": "Yapı Kredi World", "balance": "3180.00", "monthlyRatePercent": "4.25", "minimumPayment": "636.00" },
+        { "key": "akbank", "name": "İhtiyaç kredisi", "balance": "38200.00", "monthlyRatePercent": "3.19", "minimumPayment": "2130.00" },
+        { "key": "ablam", "name": "Ablam", "balance": "2800.00", "monthlyRatePercent": "0.00", "minimumPayment": "0.00" }
+      ],
+      "expected": {
+        "isFeasible": true,
+        "months": 9,
+        "debtFreeMonth": "2027-06",
+        "totalInterest": "7442.76",
+        "order": ["yapiKredi", "garanti", "akbank", "ablam"],
+        "payoffMonth": { "yapiKredi": 1, "garanti": 3, "akbank": 8, "ablam": 9 },
+        "firstMonthPayments": { "garanti": "2054.85", "yapiKredi": "3315.15", "akbank": "2130.00", "ablam": "0.00" }
+      }
+    },
+    {
+      "name": "mock-kartopu-7500",
+      "source": "MockData borçları (AppStore.debtPlanInputs): kart, kart, kredi, kişi",
+      "strategy": "snowball",
+      "monthlyBudget": "7500.00",
+      "debts": [
+        { "key": "garanti", "name": "Garanti Bonus", "balance": "8742.30", "monthlyRatePercent": "4.25", "minimumPayment": "1748.46" },
+        { "key": "yapiKredi", "name": "Yapı Kredi World", "balance": "3180.00", "monthlyRatePercent": "4.25", "minimumPayment": "636.00" },
+        { "key": "akbank", "name": "İhtiyaç kredisi", "balance": "38200.00", "monthlyRatePercent": "3.19", "minimumPayment": "2130.00" },
+        { "key": "ablam", "name": "Ablam", "balance": "2800.00", "monthlyRatePercent": "0.00", "minimumPayment": "0.00" }
+      ],
+      "expected": {
+        "isFeasible": true,
+        "months": 9,
+        "debtFreeMonth": "2027-06",
+        "totalInterest": "8105.68",
+        "order": ["yapiKredi", "ablam", "garanti", "akbank"],
+        "payoffMonth": { "yapiKredi": 1, "ablam": 2, "garanti": 3, "akbank": 9 },
+        "firstMonthPayments": { "garanti": "1748.46", "yapiKredi": "3315.15", "akbank": "2130.00", "ablam": "306.39" }
+      }
+    },
+    {
+      "name": "tek-borc-faizsiz",
+      "note": "Elle: 1.000 borç, ayda 300 ödeme. 700, 400, 100, 0 → 4. ayda kapanır, faiz yok.",
+      "strategy": "avalanche",
+      "monthlyBudget": "300.00",
+      "debts": [
+        { "key": "a", "name": "A", "balance": "1000.00", "monthlyRatePercent": "0.00", "minimumPayment": "100.00" }
+      ],
+      "expected": {
+        "isFeasible": true,
+        "months": 4,
+        "debtFreeMonth": "2027-01",
+        "totalInterest": "0.00",
+        "order": ["a"],
+        "payoffMonth": { "a": 4 },
+        "firstMonthPayments": { "a": "300.00" }
+      }
+    },
+    {
+      "name": "iki-borc-cig",
+      "note": "Elle: 1. ay A faiz 100 → 1.100; asgari A 100, B 50; kalan 550 A'ya → A 450, B 450. 2. ay A faiz 45 → 495; asgari A 100 → 395, B 50 → 400; kalan 550: A 395 kapanır, 155 B'ye → 245. 3. ay B 245 kapanır. Faiz 100 + 45 = 145.",
+      "strategy": "avalanche",
+      "monthlyBudget": "700.00",
+      "debts": [
+        { "key": "a", "name": "A", "balance": "1000.00", "monthlyRatePercent": "10.00", "minimumPayment": "100.00" },
+        { "key": "b", "name": "B", "balance": "500.00", "monthlyRatePercent": "0.00", "minimumPayment": "50.00" }
+      ],
+      "expected": {
+        "isFeasible": true,
+        "months": 3,
+        "debtFreeMonth": "2026-12",
+        "totalInterest": "145.00",
+        "order": ["a", "b"],
+        "payoffMonth": { "a": 2, "b": 3 },
+        "firstMonthPayments": { "a": "650.00", "b": "50.00" }
+      }
+    },
+    {
+      "name": "iki-borc-kartopu",
+      "note": "Elle: 1. ay A faiz 100 → 1.100; asgari A 100 → 1.000, B 50 → 450; kalan 550: B 450 kapanır, 100 A'ya → 900. 2. ay faiz 90 → 990, 700 ödeme → 290. 3. ay faiz 29 → 319, kapanır. Faiz 100 + 90 + 29 = 219.",
+      "strategy": "snowball",
+      "monthlyBudget": "700.00",
+      "debts": [
+        { "key": "a", "name": "A", "balance": "1000.00", "monthlyRatePercent": "10.00", "minimumPayment": "100.00" },
+        { "key": "b", "name": "B", "balance": "500.00", "monthlyRatePercent": "0.00", "minimumPayment": "50.00" }
+      ],
+      "expected": {
+        "isFeasible": true,
+        "months": 3,
+        "debtFreeMonth": "2026-12",
+        "totalInterest": "219.00",
+        "order": ["b", "a"],
+        "payoffMonth": { "b": 1, "a": 3 },
+        "firstMonthPayments": { "a": "200.00", "b": "500.00" }
+      }
+    },
+    {
+      "name": "yetersiz-butce",
+      "note": "Elle: asgari 200, bütçe 50. 1. ay faiz 100 → 1.100, 50 ödenir → 1.050. 2. ay faiz 105 → 1.155, 50 ödenir → 1.105; borç arttı, durur. Faiz 205.",
+      "strategy": "avalanche",
+      "monthlyBudget": "50.00",
+      "debts": [
+        { "key": "a", "name": "A", "balance": "1000.00", "monthlyRatePercent": "10.00", "minimumPayment": "200.00" }
+      ],
+      "expected": {
+        "isFeasible": false,
+        "months": 2,
+        "totalInterest": "205.00",
+        "order": [],
+        "payoffMonth": {},
+        "firstMonthPayments": { "a": "50.00" }
+      }
+    }
+  ]
+}
