@@ -87,8 +87,15 @@ func TestPhoneGuard(t *testing.T) {
 			t.Errorf("Render(%q) = %q, beklenen %q", in, got, want)
 		}
 	}
-	if got := Render("call 0800 123 4567", "en-US"); got != "call [number removed]" {
-		t.Errorf("en: %q", got)
+	for locale, want := range map[string]string{
+		"en-US": "call [number removed]",
+		"fr-CA": "call [numéro supprimé]",
+		"de-DE": "call [number removed]",
+		"":      "call [number removed]",
+	} {
+		if got := Render("call 0800 123 4567", locale); got != want {
+			t.Errorf("%s: %q", locale, got)
+		}
 	}
 }
 

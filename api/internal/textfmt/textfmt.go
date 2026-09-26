@@ -275,9 +275,18 @@ func (f *Filter) redact(run string) string {
 	}
 	core := strings.TrimRight(run, " -(+")
 	trail := run[len(core):]
-	label := "[numara kaldırıldı]"
-	if strings.HasPrefix(strings.ToLower(f.Locale), "en") {
-		label = "[number removed]"
+	return redactLabel(f.Locale) + trail
+}
+
+// redactLabel kaldırılan numaranın yerine yazılan etiket: tr, fr, diğer
+// dillerde İngilizce (sohbet dilleriyle aynı, internal/chat/locale.go).
+func redactLabel(locale string) string {
+	switch l := strings.ToLower(locale); {
+	case strings.HasPrefix(l, "tr"):
+		return "[numara kaldırıldı]"
+	case strings.HasPrefix(l, "fr"):
+		return "[numéro supprimé]"
+	default:
+		return "[number removed]"
 	}
-	return label + trail
 }
