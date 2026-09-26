@@ -397,13 +397,9 @@ func viewBook(obj *model.FinanceView) *calc.Book {
 
 func dayKey(clk calc.Clock, t time.Time) string { return t.In(clk.Location()).Format("2006-01-02") }
 
-// mulInt tutar × n (kesin; n küçük).
+// mulInt tutar × n.
 func mulInt(d decimal.Decimal, n int) decimal.Decimal {
-	parts := make([]decimal.Decimal, 0, max(n, 0))
-	for range max(n, 0) {
-		parts = append(parts, d)
-	}
-	return calc.Sum(parts...)
+	return calc.Mul(d, decimal.Decimal(fmt.Sprint(n)))
 }
 
 // month argümanını ayın başlangıcına çevirir; boşsa bu ay.

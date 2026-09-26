@@ -4,10 +4,14 @@ package graph
 
 import (
 	"context"
+	"fmt"
 	"math/big"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/99designs/gqlgen/graphql"
+	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/calc"
@@ -31,12 +35,7 @@ func tonePtr(t calc.DueTone) *model.DueTone {
 }
 
 // maxZero max(d, 0).
-func maxZero(d decimal.Decimal) decimal.Decimal {
-	if calc.Sign(d) < 0 {
-		return zeroAmount
-	}
-	return calc.Canonical(d)
-}
+func maxZero(d decimal.Decimal) decimal.Decimal { return calc.Max(d, zeroAmount) }
 
 // ---- Net değer ve aylar ----
 
@@ -743,4 +742,112 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	bk := calc.NewBook(b.state, b.clk, fxRates)
 	bk.Fixed = r.DemoFixed
 	return bk, b, nil
+}
+
+// maxTotalsIDs transactionTotals'ta en çok kimlik.
+const maxTotalsIDs = 5000
+
+// reportBlock dönem raporu (calc.BuildReport gelince onu kullanır).
+func reportBlock(ctx context.Context, bk *calc.Book, period model.ReportPeriod) (*model.Report, error) {
+	return nil, &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Rapor henüz hazır değil.", Extensions: map[string]any{"code": "NOT_IMPLEMENTED"}}
+}
+
+func goalPreview(ctx context.Context, bk *calc.Book, target decimal.Decimal, saved *decimal.Decimal, deadline *time.Time) (*model.GoalPreview, error) {
+	c := &checker{}
+	c.positive("target", target)
+	g := store.Goal{Target: calc.Canonical(target), Saved: zeroAmount, Deadline: deadline}
+	if saved != nil {
+		c.notNegative("saved", *saved)
+		g.Saved = calc.Canonical(*saved)
+	}
+	c.optTimestamp("deadline", deadline)
+	if err := checkErr(ctx, c); err != nil {
+		return nil, err
+	}
+	out := &model.GoalPreview{}
+	if deadline == nil {
+		return out, nil
+	}
+	out.Months = intPtr(calc.GoalMonthsLeft(*deadline, bk.Clock))
+	if v, ok := calc.GoalMonthlyNeeded(g, bk.Clock); ok {
+		out.MonthlyNeeded = &v
+	}
+	return out, nil
+}
+
+func paymentPreview(ctx context.Context, b *book, debtID string, amount decimal.Decimal, fromAccountID *string) (*model.PaymentPreview, error) {
+	debt, err := b.existingAccount(ctx, "debtID", debtID)
+	if err != nil {
+		return nil, err
+	}
+	c := &checker{}
+	if !calc.IsLiability(debt.Kind) {
+		c.fail("debtID", "borç hesabı (kart, kredi, kişi) olmalı")
+	}
+	c.notNegative("amount", amount)
+	from := c.optID("fromAccountID", fromAccountID)
+	var source *store.Account
+	if from != nil {
+		if source = b.account(*from); source == nil {
+			c.fail("fromAccountID", "hesap bulunamadı")
+		}
+	}
+	if err := checkErr(ctx, c); err != nil {
+		return nil, err
+	}
+	out := &model.PaymentPreview{
+		DebtRemaining: maxZero(calc.Sub(debt.Balance, amount)),
+		ClosesDebt:    calc.Sign(debt.Balance) > 0 && calc.Cmp(amount, debt.Balance) >= 0,
+	}
+	if source != nil {
+		left := calc.Sub(source.Balance, amount)
+		out.SourceRemaining = &left
+		out.InsufficientFunds = calc.Sign(left) < 0
+	}
+	return out, nil
+}
+
+func transactionPreview(ctx context.Context, b *book, in model.TransactionPreviewInput) (*model.TransactionPreview, error) {
+	c := &checker{}
+	amount := zeroAmount
+	if in.Amount != nil {
+		c.notNegative("input.amount", *in.Amount)
+		amount = calc.Canonical(*in.Amount)
+	}
+	var account *store.Account
+	if id := c.optID("input.accountID", in.AccountID); id != nil {
+		if account = b.account(*id); account == nil {
+			c.fail("input.accountID", "hesap bulunamadı")
+		}
+	}
+	c.timestamp("input.date", in.Date)
+	currency := calc.BaseCurrency
+	if in.Currency != nil {
+		c.currency("input.currency", *in.Currency)
+		currency = *in.Currency
+	}
+	n := 1
+	cardExpense := in.Kind == model.TransactionKindExpense && account != nil && account.Kind == calc.AccountCreditCard
+	if in.Installments != nil && cardExpense {
+		if *in.Installments < 1 || *in.Installments > maxInstallments {
+			c.fail("input.installments", fmt.Sprintf("1 ile %d arasında olmalı", maxInstallments))
+		}
+		n = *in.Installments
+	}
+	if err := checkErr(ctx, c); err != nil {
+		return nil, err
+	}
+	out := &model.TransactionPreview{Installments: n, InstallmentAmount: calc.InstallmentAmount(amount, n)}
+	if calc.CurrencyOf(currency) != calc.BaseCurrency {
+		if rate, ok := fxRates.ToBase("1", currency); ok {
+			out.FxRate = &rate
+		}
+		if v, ok := calc.ApproxTRY(out.InstallmentAmount, currency, fxRates); ok {
+			out.ApproxTry = &v
+		}
+	}
+	if account != nil && account.Kind == calc.AccountCreditCard && account.StatementDay != nil {
+		out.StatementMonth = strPtr(b.clk.MonthKey(b.clk.StatementMonth(in.Date, *account.StatementDay)))
+	}
+	return out, nil
 }
