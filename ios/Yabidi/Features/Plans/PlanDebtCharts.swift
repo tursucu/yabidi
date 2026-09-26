@@ -1,0 +1,287 @@
+import SwiftUI
+import Charts
+
+// MARK: - Kapanış planı (zaman çizelgesi)
+
+/// `YbDebts` · Kapanış planı: her borç için bugünden kapanış ayına yatay çubuk, sonunda `positive` onay noktası.
+/// Ay sütunları "Eki, Kas…" etiketli; ay sınırlarında dikey ızgara.
+struct PlanPayoffTimelineChart: View {
+    struct Row: Identifiable {
+        let id: UUID
+        let name: String
+        /// Kapanış ayı (1 = önümüzdeki ay). Planda kapanmıyorsa nil.
+        let month: Int?
+    }
+
+    let rows: [Row]
+    let months: Int
+
+    /// Gösterilen ay sayısı (en az 1, en çok 60).
+    private var total: Int {
+        min(60, max(1, months, rows.compactMap(\.month).max() ?? 1))
+    }
+
+    private var labelStride: Int { total <= 8 ? 1 : Int((Double(total) / 8).rounded(.up)) }
+
+    private func key(_ row: Row) -> String { row.id.uuidString }
+
+    private func end(of month: Int) -> Double { Double(min(month, total)) - 0.08 }
+
+    var body: some View {
+        Chart {
+            ForEach(rows) { row in
+                BarMark(xStart: .value("Başlangıç", 0.0),
+                        xEnd: .value("Bitiş", Double(total)),
+                        y: .value("Borç", key(row)),
+                        height: .fixed(14))
+                    .foregroundStyle(Color.ybSurface2)
+                    .cornerRadius(7)
+                if let month = row.month {
+                    BarMark(xStart: .value("Başlangıç", 0.0),
+                            xEnd: .value("Kapanış", end(of: month)),
+                            y: .value("Borç", key(row)),
+                            height: .fixed(14))
+                        .foregroundStyle(Color.ybPrimary)
+                        .cornerRadius(7)
+                    PointMark(x: .value("Kapanış", end(of: month)), y: .value("Borç", key(row)))
+                        .symbol { PlanCheckDot() }
+                }
+            }
+        }
+        .chartXScale(domain: 0...Double(total))
+        .chartXAxis {
+            AxisMarks(values: Array(0...total).map(Double.init)) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                    .foregroundStyle(Color.ybBorder)
+            }
+            AxisMarks(values: labelCenters) { value in
+                AxisValueLabel {
+                    if let center = value.as(Double.self) {
+                        Text(monthLabel(center))
+                            .font(.caption2)
+                            .foregroundStyle(Color.ybTextSecondary)
+                    }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading) { value in
+                AxisValueLabel {
+                    if let id = value.as(String.self) {
+                        Text(name(for: id))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Color.ybText)
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .frame(height: CGFloat(max(rows.count, 1)) * 34 + 24)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
+    }
+
+    private var labelCenters: [Double] {
+        stride(from: 1, through: total, by: labelStride).map { Double($0) - 0.5 }
+    }
+
+    private func monthLabel(_ center: Double) -> String {
+        let month = Int((center + 0.5).rounded())
+        return Fmt.monthShort(AppClock.addMonths(month, to: AppClock.today))
+    }
+
+    private func name(for key: String) -> String {
+        rows.first { $0.id.uuidString == key }?.name ?? ""
+    }
+
+    private var accessibilitySummary: String {
+        let parts = rows.map { row -> String in
+            guard let month = row.month else { return row.name + " planda kapanmıyor" }
+            return row.name + " " + Fmt.monthYearShort(AppClock.addMonths(month, to: AppClock.today))
+        }
+        return "Borç kapanış planı: " + parts.joined(separator: ", ") + "."
+    }
+}
+
+private struct PlanCheckDot: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.ybPositive)
+            Image(systemName: "checkmark")
+                .font(.system(size: 7, weight: .black))
+                .foregroundStyle(Color.ybSurface)
+        }
+        .frame(width: 14, height: 14)
+    }
+}
+
+// MARK: - Çığ ve Kartopu (birikimli faiz)
+
+/// İki yöntemin birikimli faiz çizgileri: Çığ ana seri (`primary` + alan), Kartopu kesikli `chart-neutral`; uçlarda toplamlar.
+struct PlanStrategyChart: View {
+    let avalanche: [Decimal]
+    let snowball: [Decimal]
+    let avalancheLabel: String
+    let snowballLabel: String
+    var hidden = false
+
+    private struct Point: Identifiable {
+        let month: Int
+        let value: Double
+        var id: Int { month }
+    }
+
+    private var lastIndex: Int { max(avalanche.count, snowball.count, 2) - 1 }
+
+    private func points(_ values: [Decimal]) -> [Point] {
+        guard !values.isEmpty else { return [] }
+        return (0...lastIndex).map { i in Point(month: i, value: values[min(i, values.count - 1)].doubleValue) }
+    }
+
+    private var xTicks: [Int] {
+        let step = lastIndex <= 10 ? 2 : Int((Double(lastIndex) / 5).rounded(.up))
+        return Array(stride(from: 0, through: lastIndex, by: max(step, 1)))
+    }
+
+    var body: some View {
+        let av = points(avalanche)
+        let sb = points(snowball)
+        let avLast = av.last?.value ?? 0
+        let sbLast = sb.last?.value ?? 0
+        let step = Self.niceStep(max(avLast, sbLast))
+        let snowballOnTop = sbLast >= avLast
+
+        Chart {
+            ForEach(av) { p in
+                AreaMark(x: .value("Ay", p.month), y: .value("Faiz", p.value))
+                    .foregroundStyle(Color.ybPrimary.opacity(0.12))
+                    .interpolationMethod(.monotone)
+            }
+            ForEach(sb) { p in
+                LineMark(x: .value("Ay", p.month), y: .value("Faiz", p.value), series: .value("Yöntem", "Kartopu"))
+                    .foregroundStyle(Color.ybChartNeutral)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
+                    .interpolationMethod(.monotone)
+            }
+            ForEach(av) { p in
+                LineMark(x: .value("Ay", p.month), y: .value("Faiz", p.value), series: .value("Yöntem", "Çığ"))
+                    .foregroundStyle(Color.ybPrimary)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            PointMark(x: .value("Ay", lastIndex), y: .value("Faiz", sbLast))
+                .symbol { PlanEndDot(color: .ybChartNeutral, size: 9) }
+                .annotation(position: snowballOnTop ? .top : .bottom, alignment: .trailing, spacing: 6) {
+                    Text(snowballLabel)
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ybTextSecondary)
+                }
+            PointMark(x: .value("Ay", lastIndex), y: .value("Faiz", avLast))
+                .symbol { PlanEndDot(color: .ybPrimary, size: 11) }
+                .annotation(position: snowballOnTop ? .bottom : .top, alignment: .trailing, spacing: 6) {
+                    Text(avalancheLabel)
+                        .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ybText)
+                }
+        }
+        .chartXScale(domain: 0...lastIndex)
+        .chartYScale(domain: 0...(step * 2))
+        .chartXAxis {
+            AxisMarks(values: xTicks) { value in
+                AxisValueLabel {
+                    if let i = value.as(Int.self) {
+                        Text(i == 0 ? "Şimdi" : Fmt.monthShort(AppClock.addMonths(i, to: AppClock.today)))
+                            .font(.caption2)
+                            .foregroundStyle(Color.ybTextSecondary)
+                    }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, step, step * 2]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                    .foregroundStyle(Color.ybBorder)
+                AxisValueLabel {
+                    if let v = value.as(Double.self) {
+                        Text(yLabel(v))
+                            .font(.caption2)
+                            .foregroundStyle(Color.ybTextSecondary)
+                    }
+                }
+            }
+        }
+        .frame(height: 176)
+    }
+
+    private func yLabel(_ value: Double) -> String {
+        if hidden { return value == 0 ? "0" : "" }
+        if value == 0 { return "0" }
+        if value >= 1000 {
+            let thousands = Decimal(value / 1000).rounded(1)
+            return Fmt.number(thousands, fraction: PlanText.hasFraction(thousands) ? 1 : 0) + " bin ₺"
+        }
+        return Fmt.number(Decimal(value).rounded(0), fraction: 0) + " ₺"
+    }
+
+    /// Ekseni iki eşit aralığa bölen "yuvarlak" adım (5.918 → 4.000; 8.106 → 5.000).
+    static func niceStep(_ maxValue: Double) -> Double {
+        let raw = max(maxValue, 1) / 2
+        let magnitude = pow(10, floor(log10(raw)))
+        for m in [1.0, 2.0, 2.5, 4.0, 5.0, 10.0] where m * magnitude >= raw {
+            return m * magnitude
+        }
+        return 10 * magnitude
+    }
+}
+
+private struct PlanEndDot: View {
+    let color: Color
+    let size: CGFloat
+    var body: some View {
+        Circle()
+            .fill(color)
+            .overlay(Circle().stroke(Color.ybSurface, lineWidth: 2))
+            .frame(width: size, height: size)
+    }
+}
+
+// MARK: - Lejant (`yb-legend`)
+
+struct PlanStrategyLegend: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                PlanLegendLine(dashed: false)
+                Text("Çığ")
+            }
+            HStack(spacing: 6) {
+                PlanLegendLine(dashed: true)
+                Text("Kartopu")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.ybTextSecondary)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct PlanLegendLine: View {
+    let dashed: Bool
+    var body: some View {
+        PlanHorizontalLine()
+            .stroke(dashed ? Color.ybChartNeutral : Color.ybPrimary,
+                    style: StrokeStyle(lineWidth: 2, lineCap: dashed ? .butt : .round, dash: dashed ? [4, 3] : []))
+            .frame(width: 14, height: 2)
+    }
+}
+
+private struct PlanHorizontalLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return p
+    }
+}

@@ -1,0 +1,155 @@
+import SwiftUI
+
+/// `YbGoals` · Hedefler: toplam birikim, hedef kartları (halka, aylık gereken tutar, "Para ekle"), tamamlanan hedef ve "Yeni hedef".
+struct PlanGoalsSection: View {
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s4) {
+            if store.goals.isEmpty {
+                YBEmptyState(systemImage: "target",
+                             title: "Henüz hedefin yok",
+                             message: "Tatil, acil durum fonu ya da yeni bir telefon… Hedefini koy, ayda ne kadar ayırman gerektiğini hesaplayayım.",
+                             actionTitle: "Hedef oluştur") {
+                    router.present(.newGoal)
+                }
+                .ybCard()
+            } else {
+                totalCard
+                ForEach(store.activeGoals) { goal in
+                    PlanGoalCard(goal: goal)
+                }
+                ForEach(store.goals.filter(\.isCompleted)) { goal in
+                    PlanGoalCard(goal: goal)
+                }
+                Button {
+                    router.present(.newGoal)
+                } label: {
+                    Label("Yeni hedef", systemImage: "plus")
+                }
+                .buttonStyle(.yb(.secondary, size: .block))
+            }
+        }
+    }
+
+    private var totalCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Toplam birikim")
+                .font(.subheadline)
+                .foregroundStyle(.ybTextSecondary)
+            Text(store.money(store.totalSaved))
+                .ybAmountLarge(base: 36)
+                .foregroundStyle(.ybText)
+                .accessibilityLabel(store.amountsHidden ? "gizli tutar" : Fmt.money(store.totalSaved))
+            if store.savedThisMonth > 0 {
+                PlanStatusLine(symbol: "arrow.up.right",
+                               text: "Bu ay \(PlanText.money(store.savedThisMonth, in: store, sign: .always))",
+                               color: .ybPositive)
+            } else {
+                Text("Bu ay henüz para eklenmedi")
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+        }
+        .ybCard(large: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Hedef kartı
+
+private struct PlanGoalCard: View {
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    let goal: Goal
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s3) {
+            HStack(spacing: YBSpace.s4) {
+                ring
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(goal.name)
+                        .font(.headline)
+                        .foregroundStyle(.ybText)
+                        .lineLimit(2)
+                    Text(amountLine)
+                        .ybAmountSmall()
+                        .foregroundStyle(.ybText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Text(detailLine)
+                        .font(.footnote)
+                        .foregroundStyle(.ybTextSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+
+            if goal.isCompleted {
+                YBBadge(text: "Tamamlandı", systemImage: "checkmark.circle.fill", tone: .positive)
+            } else {
+                PlanDivider()
+                HStack(spacing: YBSpace.s3) {
+                    if goal.savedThisMonth > 0 {
+                        Text("Bu ay \(PlanText.money(goal.savedThisMonth, in: store, sign: .always))")
+                            .font(.footnote)
+                            .foregroundStyle(.ybPositive)
+                    } else {
+                        Text("Bu ay henüz eklenmedi")
+                            .font(.footnote)
+                            .foregroundStyle(.ybTextSecondary)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        router.present(.addMoney(goal.id))
+                    } label: {
+                        Label("Para ekle", systemImage: "plus")
+                    }
+                    .buttonStyle(.yb(.secondary, size: .compact))
+                    .accessibilityLabel("\(goal.name) hedefine para ekle")
+                }
+            }
+        }
+        .ybCard()
+    }
+
+    @ViewBuilder
+    private var ring: some View {
+        if goal.isCompleted {
+            YBRing(value: 1, state: .done, large: true) {
+                Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
+            }
+            .accessibilityLabel("Tamamlandı")
+        } else {
+            YBRing(value: goal.progress, state: .done, large: true)
+        }
+    }
+
+    private var amountLine: String {
+        if goal.isCompleted { return PlanText.money(goal.target, in: store) }
+        return PlanText.pair(goal.saved, goal.target, hidden: store.amountsHidden)
+    }
+
+    private var detailLine: String {
+        if goal.isCompleted {
+            let date = goal.completedAt ?? goal.deadline ?? AppClock.today
+            return PlanText.locative(Fmt.monthYearShort(date)) + " tamamlandı"
+        }
+        let remaining = PlanText.money(max(goal.target - goal.saved, 0), in: store)
+        guard let deadline = goal.deadline else { return "Tarih yok · kalan \(remaining)" }
+        if deadline < AppClock.today { return "Tarih geçti · kalan \(remaining)" }
+        if let monthly = goal.monthlyNeeded {
+            return "\(Fmt.monthYearShort(deadline)) için ayda \(PlanText.money(monthly, in: store))"
+        }
+        return "Kalan \(remaining)"
+    }
+}
+
+#Preview {
+    NavigationStack {
+        YBPage { PlanGoalsSection() }
+    }
+    .environment(AppStore())
+    .environment(Router())
+}

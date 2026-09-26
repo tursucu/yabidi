@@ -1,0 +1,939 @@
+import SwiftUI
+import Charts
+
+// MARK: - Kart yönlendirici
+
+/// AI kartları (`yb-ai`): onay (tekli/çoklu), öneri, simülasyon, özet, okunuyor, okunamadı.
+struct AsstCardView: View {
+    let card: AsstCard
+    let messageID: UUID
+
+    var body: some View {
+        switch card.kind {
+        case .monthOverview:
+            AsstMonthOverviewCard()
+        case .spendingSummary:
+            AsstSpendingSummaryCard()
+        case .reading(let reading):
+            AsstReadingCard(reading: reading)
+        case .receiptError:
+            AsstReceiptErrorCard()
+        case .confirm(let confirm):
+            if card.status == .pending {
+                AsstConfirmCard(confirm: confirm, messageID: messageID)
+            } else {
+                AsstConfirmResult(confirm: confirm, status: card.status)
+            }
+        case .simulation(let simulation):
+            AsstSimulationCard(simulation: simulation, status: card.status, messageID: messageID)
+        case .suggestion(let suggestion):
+            if card.status == .pending {
+                AsstSuggestionCard(suggestion: suggestion, messageID: messageID)
+            } else {
+                AsstSuggestionResult(suggestion: suggestion, status: card.status)
+            }
+        }
+    }
+}
+
+// MARK: - Ortak parçalar
+
+/// `yb-ai`: `surface`, 1 pt `border`, köşe 24, iç boşluk 16, öğeler arası 12.
+private struct AsstCardBox<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s3) { content }
+            .ybCard(large: true, padding: YBSpace.s4)
+            .accessibilityElement(children: .contain)
+    }
+}
+
+/// `yb-ai-head`: avatar + başlık + sağda rozet ya da meta.
+private struct AsstCardHead<Trailing: View>: View {
+    let title: Text
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: YBSpace.s2) {
+            AssistantAvatar()
+            title
+                .font(.headline)
+                .foregroundStyle(.ybText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: YBSpace.s2)
+            trailing
+        }
+    }
+}
+
+extension AsstCardHead where Trailing == EmptyView {
+    init(title: Text) {
+        self.init(title: title) { EmptyView() }
+    }
+}
+
+/// `yb-ai-inner`: `surface-2` kutu, satırlar arası 16 pt girintili ayraç.
+private struct AsstInnerList<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { subviews in
+                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
+                    if index > 0 {
+                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, YBSpace.s4)
+                    }
+                    subview
+                }
+            }
+        }
+        .padding(.vertical, YBSpace.s1)
+        .background(.ybSurface2)
+        .clipShape(RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+    }
+}
+
+/// `yb-ai-inner .yb-row`: en az 48 pt, dikey 8 pt.
+private struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View {
+    let title: String
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var subtitle: Subtitle
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: YBSpace.s3) {
+            leading
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body).foregroundStyle(.ybText).lineLimit(2)
+                subtitle.font(.footnote).foregroundStyle(.ybTextSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(.horizontal, YBSpace.s4)
+        .padding(.vertical, YBSpace.s2)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+    }
+}
+
+/// İki sütun (büyük yazı boyutlarında alt alta).
+private struct AsstAdaptiveGrid<Content: View>: View {
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: YBSpace.s3) { content }
+        } else {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: YBSpace.s3, alignment: .topLeading),
+                                GridItem(.flexible(), spacing: YBSpace.s3, alignment: .topLeading)],
+                      alignment: .leading, spacing: YBSpace.s3) { content }
+        }
+    }
+}
+
+private struct AsstBullet: Hashable {
+    let symbol: String
+    let text: String
+}
+
+/// `yb-benefits`: 32 pt ikon karosu + metin.
+private struct AsstBulletList: View {
+    let items: [AsstBullet]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s2) {
+            ForEach(items, id: \.self) { item in
+                HStack(alignment: .top, spacing: YBSpace.s3) {
+                    IconTile(systemImage: item.symbol, size: 32)
+                    Text(item.text)
+                        .font(.subheadline)
+                        .foregroundStyle(.ybText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.top, YBSpace.s1)
+    }
+}
+
+/// `yb-link` "Raporu aç" (dokunma alanı 44 pt, yerleşimi büyütmeden).
+private struct AsstReportLink: View {
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        Button("Raporu aç") { router.open(.report, in: .home) }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.ybPrimary)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+            .padding(.vertical, -12)
+    }
+}
+
+/// Özet kartlarındaki içgörü cümleleri (rakamlar mağazadan).
+private enum AsstInsights {
+    /// "Yeme-içme %82, Eğlence 220 ₺ aşıldı"
+    static func budgetAlert(_ store: AppStore) -> String? {
+        let alert = store.topBudgetAlert
+        var parts: [String] = []
+        if let warning = alert.warning {
+            parts.append("\(warning.category.title) \(Fmt.percent(warning.progress * 100))")
+        }
+        if let over = alert.over {
+            parts.append(String(localized: "\(over.category.title) \(store.money(over.spent - over.limit, decimals: false)) aşıldı"))
+        }
+        guard !parts.isEmpty else { return nil }
+        if alert.over == nil { return String(localized: "\(parts[0]) doldu") }
+        return parts.joined(separator: ", ")
+    }
+
+    /// "Garanti Bonus planda, 12 Eki’de 2.190 ₺"
+    static func upcomingPayment(_ store: AppStore) -> String? {
+        let payments = store.upcomingPayments
+        guard let payment = payments.first(where: { store.account($0.accountID)?.kind == .creditCard }) ?? payments.first else {
+            return nil
+        }
+        let day = Fmt.dayMonth(payment.date) + "’" + AsstTurkish.locativeSuffix(month: payment.date)
+        return String(localized: "\(payment.title) planda, \(day) \(store.money(payment.amount, decimals: false))")
+    }
+
+    /// "Geçen aya göre %7 daha az harcadın"
+    static func trend(_ store: AppStore) -> AsstBullet? {
+        guard store.history.last != nil else { return nil }
+        let change = store.expenseChangeVsLastMonth * 100
+        let percent = Fmt.percent(abs(change))
+        if abs(change) < 0.5 {
+            return AsstBullet(symbol: "equal", text: String(localized: "Geçen ayla aynı düzeyde harcadın"))
+        }
+        return change < 0
+            ? AsstBullet(symbol: "chart.line.downtrend.xyaxis", text: String(localized: "Geçen aya göre \(percent) daha az harcadın"))
+            : AsstBullet(symbol: "chart.line.uptrend.xyaxis", text: String(localized: "Geçen aya göre \(percent) daha fazla harcadın"))
+    }
+}
+
+// MARK: - Özet kartları
+
+/// Açılıştaki "Eylül özeti".
+private struct AsstMonthOverviewCard: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: Text("\(Fmt.monthName(store.currentMonth)) özeti")) {
+                Text(verbatim: "1–" + Fmt.dayMonth(AppClock.today))
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            AsstAdaptiveGrid {
+                KVItem(label: String(localized: "Gelir"), value: store.money(store.monthIncome, sign: .always), valueColor: .ybPositive)
+                KVItem(label: String(localized: "Gider"), value: store.money(-store.monthExpense, sign: .always))
+            }
+            let bullets = [
+                AsstInsights.budgetAlert(store).map { AsstBullet(symbol: "exclamationmark.triangle", text: $0) },
+                AsstInsights.upcomingPayment(store).map { AsstBullet(symbol: "creditcard", text: $0) },
+            ].compactMap { $0 }
+            if !bullets.isEmpty {
+                AsstBulletList(items: bullets)
+            }
+            AsstReportLink()
+        }
+    }
+}
+
+/// "Bu ay nereye harcadım?": dört rakam, en büyük üç kategori, en fazla üç madde.
+private struct AsstSpendingSummaryCard: View {
+    @Environment(AppStore.self) private var store
+
+    private var topCategories: [(category: Category, spent: Decimal)] {
+        Category.expenseCases
+            .map { (category: $0, spent: store.spent($0)) }
+            .filter { $0.spent > 0 }
+            .sorted { $0.spent > $1.spent }
+            .prefix(3)
+            .map { $0 }
+    }
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: Text("\(Fmt.monthName(store.currentMonth)) harcamaları")) {
+                Text(verbatim: "1–" + Fmt.dayMonth(AppClock.today))
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            AsstAdaptiveGrid {
+                KVItem(label: String(localized: "Gelir"), value: store.money(store.monthIncome, sign: .always), valueColor: .ybPositive)
+                KVItem(label: String(localized: "Gider"), value: store.money(-store.monthExpense, sign: .always))
+                KVItem(label: String(localized: "Net"), value: store.money(store.monthNet, sign: .always),
+                       valueColor: store.monthNet > 0 ? .ybPositive : .ybText)
+                KVItem(label: String(localized: "Bütçede kalan"), value: store.money(store.budgetRemaining))
+            }
+            if !topCategories.isEmpty {
+                AsstInnerList {
+                    ForEach(topCategories, id: \.category) { entry in
+                        AsstInnerRow(title: entry.category.title) {
+                            CategoryBadge(category: entry.category)
+                        } subtitle: {
+                            Text(shareText(entry.spent))
+                        } trailing: {
+                            AmountText(value: entry.spent, sign: .never)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            let bullets = [
+                AsstInsights.trend(store),
+                AsstInsights.budgetAlert(store).map { AsstBullet(symbol: "exclamationmark.triangle", text: $0) },
+            ].compactMap { $0 }
+            if !bullets.isEmpty {
+                AsstBulletList(items: bullets)
+            }
+            AsstReportLink()
+        }
+    }
+
+    /// "Giderin %39’u"
+    private func shareText(_ spent: Decimal) -> String {
+        guard store.monthExpense > 0 else { return "" }
+        let share = (spent / store.monthExpense).doubleValue * 100
+        let rounded = Int(share.rounded())
+        return String(localized: "Giderin \(Fmt.percent(share))’\(AsstTurkish.possessiveSuffix(rounded))")
+    }
+}
+
+// MARK: - Belge okuma
+
+/// İskeletli "Fiş okunuyor" / "Ekstre okunuyor".
+private struct AsstReadingCard: View {
+    let reading: AsstReading
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: reading == .receipt ? Text("Fiş okunuyor") : Text("Ekstre okunuyor")) {
+                ProgressView().controlSize(.small)
+            }
+            AsstInnerList {
+                ForEach(0..<(reading == .receipt ? 1 : 3), id: \.self) { index in
+                    HStack(spacing: YBSpace.s3) {
+                        AsstSkeleton(width: 32, height: 32, radius: YBRadius.sm)
+                        VStack(alignment: .leading, spacing: 6) {
+                            AsstSkeleton(width: index == 1 ? 96 : 128, height: 12)
+                            AsstSkeleton(width: 84, height: 10)
+                        }
+                        Spacer(minLength: YBSpace.s2)
+                        AsstSkeleton(width: 64, height: 14)
+                    }
+                    .padding(.horizontal, YBSpace.s4)
+                    .padding(.vertical, YBSpace.s2)
+                    .frame(minHeight: 48)
+                }
+            }
+            HStack(spacing: YBSpace.s2) {
+                AsstSkeleton(width: 84, height: 32, radius: YBRadius.md, fill: .ybSurface2)
+                AsstSkeleton(width: 76, height: 32, radius: YBRadius.md, fill: .ybSurface2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(reading == .receipt ? Text("Fiş okunuyor") : Text("Ekstre okunuyor"))
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+/// `YbReceiptError`: neden + üç ipucu + "Tekrar çek" / "Elle gir".
+private struct AsstReceiptErrorCard: View {
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    @Environment(AssistantModel.self) private var model
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: Text("Fişi okuyamadım"))
+            Text("Görüntü bulanık ve fişin alt kısmı kadrajda değil. Toplam tutarı göremedim.")
+                .font(.callout)
+                .foregroundStyle(.ybText)
+                .fixedSize(horizontal: false, vertical: true)
+            AsstBulletList(items: [
+                AsstBullet(symbol: "checkmark", text: String(localized: "Fişi düz ve koyu bir zemine koy")),
+                AsstBullet(symbol: "bolt", text: String(localized: "Işığa dön, gölge düşürme")),
+                AsstBullet(symbol: "doc", text: String(localized: "Fişin tamamı çerçevede olsun")),
+            ])
+            AsstFlowLayout {
+                Button {
+                    router.presentFullScreen(.camera)
+                } label: {
+                    Label("Tekrar çek", systemImage: "camera")
+                }
+                .buttonStyle(.yb(.primary, size: .compact))
+                .disabled(!model.canSend(store))
+                Button("Elle gir") { router.present(.addTransaction()) }
+                    .buttonStyle(.yb(.text, size: .compact))
+            }
+        }
+    }
+}
+
+// MARK: - Onay kartı
+
+/// Onay (tekli): satır önizlemesi + kaynak rozeti; Onay (çoklu): onay kutulu satırlar, "3 hareketten 2’si seçili".
+private struct AsstConfirmCard: View {
+    let confirm: AsstConfirm
+    let messageID: UUID
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    @Environment(AssistantModel.self) private var model
+
+    private var isMatched: Bool {
+        confirm.matchedTransactionID.map { store.transaction($0) != nil } ?? false
+    }
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: title) { badge }
+            if confirm.isMulti {
+                Text("\(confirm.items.count) hareketten \(AsstTurkish.possessive(confirm.selected.count)) seçili")
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            AsstInnerList {
+                ForEach(confirm.items) { item in
+                    if confirm.isMulti {
+                        let isOn = confirm.selected.contains(item.id)
+                        Button {
+                            model.toggle(item.id, in: messageID)
+                        } label: {
+                            AsstItemRow(item: item, style: .checkbox(isOn: isOn))
+                        }
+                        .buttonStyle(.ybRow)
+                        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+                        .accessibilityValue(isOn ? Text("Seçili") : Text("Seçili değil"))
+                        .accessibilityHint(Text("Seçimi değiştirmek için iki kez dokun"))
+                    } else {
+                        AsstItemRow(item: item, style: .detail)
+                    }
+                }
+            }
+            if isMatched {
+                Label("Bu harcama zaten kayıtlı; onaylarsan fişi ona bağlarım, yeni kayıt açmam.", systemImage: "link")
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            if let note = confirm.reviewNote,
+               confirm.items.contains(where: { $0.needsReview && !confirm.selected.contains($0.id) }) {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            AsstFlowLayout {
+                Button {
+                    model.confirm(messageID, store: store, router: router)
+                } label: {
+                    primaryLabel
+                }
+                .buttonStyle(.yb(.primary, size: .compact))
+                .disabled(confirm.selected.isEmpty)
+                Button("Düzenle") { model.edit(messageID, store: store, router: router) }
+                    .buttonStyle(.yb(.secondary, size: .compact))
+                    .disabled(confirm.items.isEmpty)
+                Button("Vazgeç") { model.cancel(messageID) }
+                    .buttonStyle(.yb(.text, size: .compact))
+            }
+        }
+        .sensoryFeedback(.selection, trigger: confirm.selected)
+    }
+
+    private var title: Text {
+        if confirm.isMulti { return Text("\(confirm.items.count) yeni hareket") }
+        if isMatched { return Text("Fişi bu harekete bağlayayım mı?") }
+        return Text("Bunu kaydedeyim mi?")
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        switch confirm.origin {
+        case .receipt:
+            if isMatched {
+                YBBadge(text: String(localized: "Fiş eşleşti"), systemImage: "checkmark.circle.fill", tone: .positive)
+            } else {
+                YBBadge(text: String(localized: "Fişten"), systemImage: "sparkles", tone: .ai)
+            }
+        case .statement:
+            YBBadge(text: String(localized: "Ekstreden"), systemImage: "doc.text", tone: .neutral)
+        case .typed:
+            YBBadge(text: "AI", systemImage: "sparkles", tone: .ai)
+        }
+    }
+
+    private var primaryLabel: Text {
+        guard confirm.isMulti else { return Text("Onayla") }
+        let count = confirm.selected.count
+        return count > 0 ? Text("\(count) hareketi kaydet") : Text("Kaydet")
+    }
+}
+
+/// Önerilen hareket satırı.
+private struct AsstItemRow: View {
+    enum Style {
+        case detail
+        case checkbox(isOn: Bool)
+    }
+
+    let item: AsstItem
+    let style: Style
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        AsstInnerRow(title: item.title) {
+            switch style {
+            case .detail:
+                if item.kind == .income {
+                    IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+                } else {
+                    CategoryBadge(category: item.category)
+                }
+            case .checkbox(let isOn):
+                YBCheckbox(isOn: isOn)
+            }
+        } subtitle: {
+            switch style {
+            case .detail:
+                Text(detailText)
+            case .checkbox:
+                HStack(spacing: 6) {
+                    Text(Fmt.dayMonth(item.date))
+                    Text(verbatim: "·")
+                    if item.needsReview {
+                        YBBadge(text: String(localized: "Kontrol et"), systemImage: "exclamationmark.circle.fill", tone: .warning)
+                    } else if let installment = item.installmentText {
+                        YBBadge(text: installment)
+                    } else {
+                        Text(item.kind == .income ? String(localized: "Gelir") : item.category.title)
+                    }
+                }
+            }
+        } trailing: {
+            AmountText(value: item.signedAmount, sign: .always, colorPositive: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    /// "Market · Garanti Bonus · bugün 14:32"
+    private var detailText: String {
+        let category = item.kind == .income ? String(localized: "Gelir") : item.category.title
+        return [category, store.accountName(item.accountID), Self.dayWord(item.date) + " " + Fmt.time(item.date)]
+            .joined(separator: " · ")
+    }
+
+    private var accessibilityText: String {
+        let amount = store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(item.signedAmount, sign: .always)
+        var parts = [item.title, amount]
+        switch style {
+        case .detail:
+            parts.append(detailText)
+        case .checkbox:
+            parts.append(Fmt.dayMonth(item.date))
+            if item.needsReview { parts.append(String(localized: "Kontrol et")) }
+            if let installment = item.installmentText { parts.append(installment) } else { parts.append(item.category.title) }
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    /// "bugün", "dün" ya da "24 Eyl".
+    static func dayWord(_ date: Date) -> String {
+        let cal = AppClock.calendar
+        if cal.isDate(date, inSameDayAs: AppClock.today) { return String(localized: "bugün") }
+        if let yesterday = cal.date(byAdding: .day, value: -1, to: AppClock.today), cal.isDate(date, inSameDayAs: yesterday) {
+            return String(localized: "dün")
+        }
+        return Fmt.dayMonth(date)
+    }
+}
+
+// MARK: - Onaydan sonra (tek satır)
+
+/// Onaylanan kart tek satıra küçülür ve "Kaydedildi" rozeti alır.
+private struct AsstConfirmResult: View {
+    let confirm: AsstConfirm
+    let status: AsstCardStatus
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        switch status {
+        case .saved(let ids):
+            let saved = ids.compactMap { store.transaction($0) }
+            if saved.count == 1, let tx = saved.first {
+                AsstCollapsedLine(title: tx.title, amount: store.money(tx.signedAmount, sign: .always), amountColor: amountColor(tx.signedAmount),
+                                  badge: YBBadge(text: String(localized: "Kaydedildi"), systemImage: "checkmark.circle.fill", tone: .positive),
+                                  transactionID: tx.id)
+            } else {
+                let total = saved.reduce(Decimal(0)) { $0 + $1.signedAmount }
+                AsstCollapsedLine(title: String(localized: "\(max(saved.count, ids.count)) hareket"),
+                                  amount: saved.isEmpty ? nil : store.money(total, sign: .always), amountColor: amountColor(total),
+                                  badge: YBBadge(text: String(localized: "Kaydedildi"), systemImage: "checkmark.circle.fill", tone: .positive))
+            }
+        case .matched(let id):
+            let tx = store.transaction(id)
+            AsstCollapsedLine(title: tx?.title ?? confirm.items.first?.title ?? "",
+                              amount: tx.map { store.money($0.signedAmount, sign: .always) }, amountColor: .ybText,
+                              badge: YBBadge(text: String(localized: "Fiş eşleşti"), systemImage: "checkmark.circle.fill", tone: .positive),
+                              transactionID: tx?.id)
+        default:
+            if confirm.isMulti {
+                AsstCollapsedLine(title: String(localized: "\(confirm.items.count) hareket"),
+                                  badge: YBBadge(text: String(localized: "Vazgeçildi"), tone: .neutral), muted: true)
+            } else if let item = confirm.items.first {
+                AsstCollapsedLine(title: item.title, amount: store.money(item.signedAmount, sign: .always), amountColor: .ybTextSecondary,
+                                  badge: YBBadge(text: String(localized: "Vazgeçildi"), tone: .neutral), muted: true)
+            }
+        }
+    }
+
+    private func amountColor(_ value: Decimal) -> Color { value > 0 ? .ybPositive : .ybText }
+}
+
+/// Tek satırlık sonuç (dokunulunca hareket detayına gider).
+private struct AsstCollapsedLine: View {
+    let title: String
+    var amount: String?
+    var amountColor: Color = .ybText
+    let badge: YBBadge
+    var transactionID: UUID?
+    var muted = false
+    @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if let transactionID, store.transaction(transactionID) != nil {
+            NavigationLink(value: Route.transactionDetail(transactionID)) {
+                row(chevron: true)
+            }
+            .buttonStyle(AsstCollapsedStyle())
+            .accessibilityHint(Text("Hareket detayını açar"))
+        } else {
+            row(chevron: false).background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.xl, style: .continuous))
+        }
+    }
+
+    private func row(chevron: Bool) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                // Büyük yazı boyutlarında tutar ve rozet alt satıra iner.
+                VStack(alignment: .leading, spacing: YBSpace.s1) {
+                    HStack(spacing: YBSpace.s2) {
+                        AssistantAvatar()
+                        titleText
+                        Spacer(minLength: YBSpace.s2)
+                        chevronImage(chevron)
+                    }
+                    HStack(spacing: YBSpace.s2) {
+                        amountText
+                        badge
+                    }
+                    .padding(.leading, AsstMetrics.indent)
+                }
+            } else {
+                HStack(spacing: YBSpace.s2) {
+                    AssistantAvatar()
+                    titleText
+                    amountText
+                    Spacer(minLength: YBSpace.s2)
+                    badge
+                    chevronImage(chevron)
+                }
+            }
+        }
+        .padding(.horizontal, YBSpace.s3)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay {
+            RoundedRectangle(cornerRadius: YBRadius.xl, style: .continuous).strokeBorder(.ybBorder, lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: YBRadius.xl, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(.subheadline)
+            .foregroundStyle(muted ? Color.ybTextSecondary : Color.ybText)
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var amountText: some View {
+        if let amount {
+            Text(amount)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(amountColor)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
+    @ViewBuilder
+    private func chevronImage(_ visible: Bool) -> some View {
+        if visible {
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.ybTextTertiary)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct AsstCollapsedStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Color.ybSurfacePressed : Color.ybSurface,
+                        in: RoundedRectangle(cornerRadius: YBRadius.xl, style: .continuous))
+    }
+}
+
+// MARK: - Simülasyon
+
+/// "Ayda 1.000 ₺ fazla ödersen": mini grafik, iki rakam (yeni büyük, eski üstü çizili), not, eylemler.
+private struct AsstSimulationCard: View {
+    let simulation: AsstSimulation
+    let status: AsstCardStatus
+    let messageID: UUID
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    @Environment(AssistantModel.self) private var model
+
+    private var current: DebtPlanResult { simulation.current }
+    private var proposed: DebtPlanResult { simulation.proposed }
+    private var newDate: Date { proposed.debtFreeDate() }
+    private var oldDate: Date { current.debtFreeDate() }
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: Text("Ayda \(store.money(simulation.extra, decimals: false)) fazla ödersen"))
+            AsstFlowLayout(spacing: 14, lineSpacing: 6) {
+                legendItem(dashed: false, text: String(localized: "\(store.money(simulation.baseBudget + simulation.extra, decimals: false))/ay"))
+                legendItem(dashed: true, text: String(localized: "Şu anki plan · \(store.money(simulation.baseBudget, decimals: false))/ay"))
+            }
+            .accessibilityHidden(true)
+            chart
+            AsstFigures(new: (String(localized: "Borçsuz"), Fmt.monthYear(newDate), Fmt.monthYear(oldDate)),
+                        interest: (String(localized: "Toplam faiz"),
+                                   "≈ " + store.money(proposed.totalInterest.rounded(0), decimals: false),
+                                   "≈ " + store.money(current.totalInterest.rounded(0), decimals: false)))
+            AsstNoteLine()
+            if status == .applied {
+                HStack(spacing: YBSpace.s2) {
+                    YBBadge(text: String(localized: "Plan güncellendi"), systemImage: "checkmark.circle.fill", tone: .positive)
+                    Spacer(minLength: YBSpace.s2)
+                    Button("Borç planını aç") { router.openPlans(.debts) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.ybPrimary)
+                        .frame(minHeight: YBSize.touchMin)
+                }
+            } else {
+                AsstFlowLayout {
+                    Button("Planı güncelle") { model.applyPlan(messageID, store: store, router: router) }
+                        .buttonStyle(.yb(.secondary, size: .compact))
+                    Button("Başka tutar dene") { model.tryOtherAmount(messageID) }
+                        .buttonStyle(.yb(.text, size: .compact))
+                        .disabled(simulation.askedOther)
+                }
+            }
+        }
+    }
+
+    private func legendItem(dashed: Bool, text: String) -> some View {
+        HStack(spacing: 6) {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 1))
+                path.addLine(to: CGPoint(x: 14, y: 1))
+            }
+            .stroke(dashed ? Color.ybChartNeutral : Color.ybPrimary, style: StrokeStyle(lineWidth: 2, dash: dashed ? [3, 2] : []))
+            .frame(width: 14, height: 2)
+            Text(text)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(.ybTextSecondary)
+        }
+    }
+
+    private var chart: some View {
+        let oldMonths = current.months
+        let newMonths = proposed.months
+        let maxX = max(oldMonths, newMonths, 1)
+        let maxY = max((current.totalBalance.first ?? 0).doubleValue, 1)
+        let currentPoints = Array(current.totalBalance.enumerated())
+        let proposedPoints = Array(proposed.totalBalance.enumerated())
+        return Chart {
+            ForEach(currentPoints, id: \.offset) { point in
+                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.doubleValue),
+                         series: .value("Plan", "current"))
+                    .foregroundStyle(Color.ybChartNeutral)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
+            }
+            ForEach(proposedPoints, id: \.offset) { point in
+                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.doubleValue),
+                         series: .value("Plan", "proposed"))
+                    .foregroundStyle(Color.ybPrimary)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            RuleMark(y: .value("Sıfır", 0))
+                .foregroundStyle(Color.ybBorderStrong)
+                .lineStyle(StrokeStyle(lineWidth: 1))
+            PointMark(x: .value("Ay", oldMonths), y: .value("Kalan borç", 0))
+                .symbol {
+                    Circle().fill(Color.ybChartNeutral).frame(width: 8, height: 8)
+                        .overlay { Circle().stroke(Color.ybSurface, lineWidth: 2) }
+                }
+            PointMark(x: .value("Ay", newMonths), y: .value("Kalan borç", 0))
+                .symbol {
+                    Circle().fill(Color.ybPrimary).frame(width: 9, height: 9)
+                        .overlay { Circle().stroke(Color.ybSurface, lineWidth: 2) }
+                }
+        }
+        .chartXScale(domain: 0...maxX, range: .plotDimension(startPadding: 4, endPadding: 6))
+        .chartYScale(domain: 0...(maxY * 1.04))
+        .chartYAxis(.hidden)
+        .chartLegend(.hidden)
+        .chartXAxis {
+            AxisMarks(values: [0]) { _ in
+                AxisValueLabel(anchor: .topLeading) {
+                    Text("Şimdi").font(.caption2).foregroundStyle(Color.ybTextSecondary)
+                }
+            }
+            AxisMarks(values: [newMonths]) { _ in
+                AxisValueLabel(anchor: newMonths >= maxX ? .topTrailing : .top) {
+                    Text(Fmt.monthShort(newDate)).font(.caption2.weight(.semibold)).foregroundStyle(Color.ybText)
+                }
+            }
+            AxisMarks(values: oldMonths != newMonths ? [oldMonths] : [Int]()) { _ in
+                AxisValueLabel(anchor: .topTrailing) {
+                    Text(Fmt.monthShort(oldDate)).font(.caption2).foregroundStyle(Color.ybTextSecondary)
+                }
+            }
+        }
+        .frame(height: 104)
+        .accessibilityLabel(Text("Kalan borç: mevcut planla \(Fmt.monthYear(oldDate)), ayda \(store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(simulation.extra, decimals: false)) fazlasıyla \(Fmt.monthYear(newDate))."))
+    }
+}
+
+/// `yb-sim-figs`: iki kutu; yeni değer büyük, eski üstü çizili.
+private struct AsstFigures: View {
+    let new: (label: String, value: String, previous: String)
+    let interest: (label: String, value: String, previous: String)
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: YBSpace.s2)) : AnyLayout(HStackLayout(alignment: .top, spacing: YBSpace.s2))
+        layout {
+            figure(new)
+            figure(interest)
+        }
+    }
+
+    private func figure(_ item: (label: String, value: String, previous: String)) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.label).font(.footnote).foregroundStyle(.ybTextSecondary)
+            Text(item.value)
+                .font(.system(.body, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.ybText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(item.previous)
+                .font(.footnote)
+                .monospacedDigit()
+                .strikethrough()
+                .foregroundStyle(.ybTextSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, YBSpace.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(item.label): \(item.value), önceki \(item.previous)"))
+    }
+}
+
+// MARK: - Öneri
+
+/// Öneri kartı: önce veri, sonra tek soru; "Uygula" · "Şimdi değil".
+private struct AsstSuggestionCard: View {
+    let suggestion: AsstSuggestion
+    let messageID: UUID
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    @Environment(AssistantModel.self) private var model
+
+    private var progress: Double { suggestion.limit > 0 ? (suggestion.spent / suggestion.limit).doubleValue : 0 }
+    private var state: BudgetState { progress > 1 ? .over : (progress >= 0.8 ? .warning : .normal) }
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: suggestion.reason == .over
+                         ? Text("\(suggestion.category.title) bütçesi aşıldı")
+                         : Text("\(suggestion.category.title) bütçesi")) {
+                CategoryBadge(category: suggestion.category)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Bu ay harcanan").font(.footnote).foregroundStyle(.ybTextSecondary)
+                    Spacer(minLength: YBSpace.s2)
+                    Text(verbatim: suggestion.limit > 0
+                         ? store.money(suggestion.spent, decimals: false) + " / " + store.money(suggestion.limit, decimals: false)
+                         : store.money(suggestion.spent, decimals: false))
+                        .font(.footnote.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(state == .over ? Color.ybNegative : Color.ybText)
+                }
+                if suggestion.limit > 0 {
+                    YBProgressBar(value: progress, state: state)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            AsstRichText(source: question, font: .callout)
+            AsstFlowLayout {
+                Button("Uygula") { model.applySuggestion(messageID, store: store, router: router) }
+                    .buttonStyle(.yb(.primary, size: .compact))
+                Button("Şimdi değil") { model.dismissSuggestion(messageID) }
+                    .buttonStyle(.yb(.text, size: .compact))
+            }
+        }
+    }
+
+    private var question: String {
+        let limit = AsstText.money(suggestion.newLimit, decimals: false)
+        let category = suggestion.category.title.lowercased(with: Fmt.locale)
+        switch suggestion.reason {
+        case .over:
+            return String(localized: "\(Fmt.monthName(store.currentMonth)) için \(category) bütçesini **\(limit)** yapayım mı?")
+        case .requested:
+            return String(localized: "\(suggestion.category.title) bütçesini **\(limit)** yapayım mı?")
+        }
+    }
+}
+
+private struct AsstSuggestionResult: View {
+    let suggestion: AsstSuggestion
+    let status: AsstCardStatus
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        if status == .applied {
+            AsstCollapsedLine(title: String(localized: "\(suggestion.category.title) bütçesi"),
+                              amount: store.money(suggestion.newLimit, decimals: false),
+                              badge: YBBadge(text: String(localized: "Uygulandı"), systemImage: "checkmark.circle.fill", tone: .positive))
+        } else {
+            AsstCollapsedLine(title: String(localized: "\(suggestion.category.title) bütçesi"),
+                              badge: YBBadge(text: String(localized: "Şimdi değil"), tone: .neutral), muted: true)
+        }
+    }
+}

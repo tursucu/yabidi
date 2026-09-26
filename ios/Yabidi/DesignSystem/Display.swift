@@ -1,0 +1,423 @@
+import SwiftUI
+
+// MARK: - Rozet (`yb-badge`)
+
+enum YBBadgeTone {
+    case neutral, ai, positive, warning, negative, premium
+
+    var fg: Color {
+        switch self {
+        case .neutral: .ybTextSecondary
+        case .ai: .ybPrimary
+        case .positive: .ybPositive
+        case .warning: .ybWarning
+        case .negative: .ybNegative
+        case .premium: .ybOnPrimary
+        }
+    }
+
+    var bg: Color {
+        switch self {
+        case .neutral: .ybSurface2
+        case .ai: .ybPrimarySoft
+        case .positive: .ybPositiveSoft
+        case .warning: .ybWarningSoft
+        case .negative: .ybNegativeSoft
+        case .premium: .ybPrimary
+        }
+    }
+}
+
+/// 22 pt kapsül rozet, `caption-1` 600.
+struct YBBadge: View {
+    let text: String
+    var systemImage: String?
+    var tone: YBBadgeTone = .neutral
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if let systemImage { Image(systemName: systemImage).font(.system(size: 10, weight: .bold)) }
+            Text(text)
+        }
+        .font(.caption.weight(.semibold))
+        .lineLimit(1)
+        .foregroundStyle(tone.fg)
+        .padding(.horizontal, 8)
+        .frame(minHeight: 22)
+        .background(tone.bg, in: Capsule())
+        .fixedSize()
+    }
+}
+
+// MARK: - İkon rozetleri
+
+/// Kategori rozeti: 32 pt (liste) ya da 44 pt (seçici, detay). Sembol + ad birlikte; rengi tek başına anlam taşımaz.
+struct CategoryBadge: View {
+    let category: Category
+    var large = false
+
+    var body: some View {
+        IconBadge(systemImage: category.symbol,
+                  fg: category.tint?.fg ?? .ybPositive,
+                  bg: category.tint?.bg ?? .ybPositiveSoft,
+                  large: large)
+            .accessibilityLabel(category.title)
+    }
+}
+
+/// Genel ikon rozeti (kategori, hesap, transfer).
+struct IconBadge: View {
+    let systemImage: String
+    var fg: Color = .ybText
+    var bg: Color = .ybSurface2
+    var large = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: large ? 20 : 15, weight: .semibold))
+            .foregroundStyle(fg)
+            .frame(width: large ? YBSize.badgeLg : YBSize.badgeMd, height: large ? YBSize.badgeLg : YBSize.badgeMd)
+            .background(bg, in: RoundedRectangle(cornerRadius: large ? YBRadius.md : YBRadius.sm, style: .continuous))
+    }
+}
+
+/// Hesap türü rozeti (nötr).
+struct AccountBadge: View {
+    let kind: AccountKind
+    var large = false
+
+    var body: some View {
+        IconBadge(systemImage: kind.symbol, large: large).accessibilityLabel(kind.title)
+    }
+}
+
+/// 36 pt yuvarlak içgörü ikonu.
+struct InsightIcon: View {
+    let systemImage: String
+    var fg: Color = .ybPrimary
+    var bg: Color = .ybPrimarySoft
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(fg)
+            .frame(width: 36, height: 36)
+            .background(bg, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// 30 pt kare ikon karosu (ayar satırı, avantaj listesi).
+struct IconTile: View {
+    let systemImage: String
+    var primary = false
+    var size: CGFloat = 30
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(primary ? Color.ybPrimary : Color.ybText)
+            .frame(width: size, height: size)
+            .background(primary ? Color.ybPrimarySoft : Color.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Tarih karosu: gün numarası + kısa ay.
+struct DateTile: View {
+    let date: Date
+    var tone: BudgetState = .normal
+    var compact = false
+
+    var body: some View {
+        let fg: Color = tone == .warning ? .ybWarning : (tone == .over ? .ybNegative : .ybText)
+        let sub: Color = tone == .warning ? .ybWarning : (tone == .over ? .ybNegative : .ybTextSecondary)
+        let bg: Color = tone == .warning ? .ybWarningSoft : (tone == .over ? .ybNegativeSoft : .ybSurface2)
+        VStack(spacing: 0) {
+            Text(Fmt.day(date))
+                .font(.system(size: compact ? 17 : 20, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(fg)
+            Text(Fmt.monthShort(date).uppercased(with: Fmt.locale))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(sub)
+        }
+        .frame(width: compact ? 40 : 48)
+        .padding(.vertical, compact ? 4 : 6)
+        .background(bg, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - İlerleme
+
+/// 8 pt ilerleme çubuğu. Aşımda tam dolu `negative`.
+struct YBProgressBar: View {
+    var value: Double
+    var state: BudgetState = .normal
+    var height: CGFloat = 8
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(state.track)
+                Capsule().fill(state.fill)
+                    .frame(width: max(value > 0 ? height : 0, geo.size.width * CGFloat(state == .over ? 1 : min(max(value, 0), 1))))
+            }
+        }
+        .frame(height: height)
+        .accessibilityElement()
+        .accessibilityValue(Fmt.percent(value * 100))
+    }
+}
+
+/// Halka ilerleme: 64 pt ya da 96 pt.
+struct YBRing<Label: View>: View {
+    var value: Double
+    var state: BudgetState = .normal
+    var large = false
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        let size: CGFloat = large ? 96 : 64
+        let line: CGFloat = large ? 8.5 : 7
+        ZStack {
+            Circle().stroke(state.track, lineWidth: line)
+            Circle()
+                .trim(from: 0, to: CGFloat(min(max(value, 0), 1)))
+                .stroke(state.fill, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            label
+                .font(.system(size: large ? 20 : 15, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.ybText)
+        }
+        .frame(width: size, height: size)
+        .padding(line / 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(Fmt.percent(value * 100))
+    }
+}
+
+extension YBRing where Label == Text {
+    /// Yüzde etiketli halka ("%85").
+    init(value: Double, state: BudgetState = .normal, large: Bool = false) {
+        self.value = value
+        self.state = state
+        self.large = large
+        self.label = Text(Fmt.percent(value * 100))
+    }
+}
+
+// MARK: - Bölüm başlığı, liste
+
+/// `headline` başlık + sağda toplam ya da bağlantı.
+struct YBSectionHeader: View {
+    let title: String
+    var trailing: String?
+    var trailingColor: Color = .ybTextSecondary
+    var actionTitle: String?
+    var action: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.headline).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: YBSpace.s3)
+            if let trailing {
+                Text(trailing).font(.subheadline).monospacedDigit().foregroundStyle(trailingColor)
+            }
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.ybPrimary)
+            }
+        }
+        .padding(.horizontal, YBSpace.s1)
+        .padding(.top, YBSpace.s2)
+    }
+}
+
+/// Gruplu liste kartı (`yb-list`): satırlar arasına 60 pt girintili ayraç koyar.
+struct YBList<Content: View>: View {
+    var separatorInset: CGFloat = 60
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { subviews in
+                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
+                    if index > 0 {
+                        Rectangle().fill(.ybBorder).frame(height: 1).padding(.leading, separatorInset)
+                    }
+                    subview
+                }
+            }
+        }
+        .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous).strokeBorder(.ybBorder, lineWidth: 1)
+        }
+    }
+}
+
+/// Satır iskeleti (`yb-row`): önde rozet, ortada başlık/alt satır, sonda değer. En az 52 pt.
+struct YBRow<Leading: View, Subtitle: View, Trailing: View>: View {
+    let title: String
+    var strong = false
+    var titleColor: Color = .ybText
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var subtitle: Subtitle
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: YBSpace.s3) {
+            leading
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body.weight(strong ? .semibold : .regular))
+                    .foregroundStyle(titleColor)
+                    .lineLimit(2)
+                subtitle
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(.horizontal, YBSpace.s4)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Anahtar-değer satırı (ayar satırı gibi): sağda değer ve ok.
+struct YBValueRow: View {
+    let title: String
+    var value: String?
+    var systemImage: String?
+    var chevron = true
+    var titleColor: Color = .ybText
+
+    var body: some View {
+        HStack(spacing: YBSpace.s3) {
+            if let systemImage { IconTile(systemImage: systemImage) }
+            Text(title).font(.body).foregroundStyle(titleColor)
+            Spacer(minLength: YBSpace.s3)
+            if let value {
+                Text(value).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.trailing)
+            }
+            if chevron {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.ybTextTertiary)
+            }
+        }
+        .padding(.horizontal, YBSpace.s4)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Tutar
+
+enum AmountStyle {
+    case large, medium, small, body
+}
+
+/// Gizli moda saygılı tutar. Gelir `+` ve `positive`, gider `−` ve `text-primary`.
+struct AmountText: View {
+    @Environment(AppStore.self) private var store
+    let value: Decimal
+    var currency: String = "TRY"
+    var sign: SignDisplay = .auto
+    var decimals = true
+    var style: AmountStyle = .small
+    /// Pozitif değeri `positive` renkte göster.
+    var colorPositive = false
+    var color: Color?
+
+    var body: some View {
+        let text = Text(store.money(value, currency: currency, sign: sign, decimals: decimals))
+        styled(text)
+            .foregroundStyle(color ?? (colorPositive && value > 0 ? Color.ybPositive : Color.ybText))
+            .accessibilityLabel(store.amountsHidden ? "gizli tutar" : Fmt.money(value, currency: currency, sign: sign, decimals: decimals))
+    }
+
+    @ViewBuilder
+    private func styled(_ text: Text) -> some View {
+        switch style {
+        case .large: text.ybAmountLarge()
+        case .medium: text.ybAmountMedium().lineLimit(1).minimumScaleFactor(0.8)
+        case .small: text.ybAmountSmall().lineLimit(1)
+        case .body: text.font(.body).monospacedDigit()
+        }
+    }
+}
+
+/// Etiket + tutar (`yb-kv`).
+struct KVItem: View {
+    let label: String
+    let value: String
+    var valueColor: Color = .ybText
+    var alignment: HorizontalAlignment = .leading
+
+    var body: some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(label).font(.footnote).foregroundStyle(.ybTextSecondary)
+            Text(value).font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit().foregroundStyle(valueColor)
+        }
+        .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Gelir/gider çubuk satırı (`yb-bar-row`).
+struct BarRow: View {
+    let label: String
+    let fraction: Double
+    let value: String
+    var isIncome = false
+
+    var body: some View {
+        HStack(spacing: YBSpace.s3) {
+            Text(label).font(.subheadline).foregroundStyle(.ybTextSecondary).frame(width: 56, alignment: .leading)
+            GeometryReader { geo in
+                UnevenRoundedRectangle(topLeadingRadius: 3, bottomLeadingRadius: 3, bottomTrailingRadius: 5, topTrailingRadius: 5)
+                    .fill(isIncome ? Color.ybPositive : Color.ybChartNeutral)
+                    .frame(width: max(6, geo.size.width * CGFloat(min(max(fraction, 0), 1))), height: 10)
+                    .frame(maxHeight: .infinity, alignment: .center)
+            }
+            .frame(height: 20)
+            Text(value).ybAmountSmall().foregroundStyle(.ybText).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Yardımcılar
+
+/// Ekran zemini + kaydırılabilir dikey içerik (kenar boşluğu 16, öğeler arası 16).
+struct YBPage<Content: View>: View {
+    var spacing: CGFloat = YBSpace.s4
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: spacing) { content }
+                .padding(.horizontal, YBSpace.s4)
+                .padding(.top, YBSpace.s2)
+                .padding(.bottom, YBSpace.s8)
+        }
+        .background(Color.ybBg.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+/// "Simülasyondur, tavsiye değildir." notu. Borç, hedef ve yatırım hesaplarının yanında kaldırılamaz.
+struct SimulationNote: View {
+    var text = "Simülasyondur, tavsiye değildir."
+    var body: some View {
+        Text(text).font(.footnote).foregroundStyle(.ybTextSecondary)
+    }
+}

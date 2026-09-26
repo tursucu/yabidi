@@ -1,0 +1,777 @@
+import SwiftUI
+
+/// `YbAdd`: hareket ekle / düzenle (tam sheet). Tür, tutar (TRY/USD/EUR), açıklama, kategori, hesap,
+/// tarih, taksit (yalnızca kredi kartı), not ve "Tekrarlayan". Kaydedilmemiş değişiklik varken kapatma onay ister.
+struct AddTransactionView: View {
+    var draft: TransactionDraft?
+    var editingID: UUID?
+    /// Tekrarlayanlar ekranından açılınca "Tekrarlayan" anahtarı açık başlar.
+    var startsRecurring: Bool
+
+    @Environment(AppStore.self) private var store
+
+    init(draft: TransactionDraft? = nil, editingID: UUID? = nil, startsRecurring: Bool = false) {
+        self.draft = draft
+        self.editingID = editingID
+        self.startsRecurring = startsRecurring
+    }
+
+    var body: some View {
+        // Form durumu ilk karede hazır olsun diye başlangıç değerleri burada hesaplanır (yalnızca ilk oluşturmada kullanılır).
+        AddTransactionSheet(seed: AddSeed(store: store, draft: draft, editingID: editingID, startsRecurring: startsRecurring),
+                            draft: startsRecurring ? nil : draft, editingID: editingID)
+    }
+}
+
+// MARK: - Sheet
+
+private struct AddTransactionSheet: View {
+    let draft: TransactionDraft?
+    let editingID: UUID?
+
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+    @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var amountBase: CGFloat = 44
+
+    @State private var form: AddForm
+    @State private var initialForm: AddForm
+    /// Seçilen günün saati bu kaynaktan gelir (yeni harekette şimdiki saat, düzenlemede kayıtlı saat).
+    @State private var timeSource: Date
+    /// Kategori asistandan ya da geçmiş hareketlerden önerildi ("AI önerisi" rozeti).
+    @State private var categorySuggested: Bool
+    /// Öneri başlıktan (geçmiş hareketler) geldi; başlık değişince güncellenebilir.
+    @State private var categoryFromHistory = false
+    @State private var showCategorySheet = false
+    @State private var confirmDiscard = false
+    @State private var savedFeedback = 0
+    @FocusState private var focus: AddField?
+
+    init(seed: AddSeed, draft: TransactionDraft?, editingID: UUID?) {
+        self.draft = draft
+        self.editingID = editingID
+        _form = State(initialValue: seed.form)
+        _initialForm = State(initialValue: seed.form)
+        _timeSource = State(initialValue: seed.timeSource)
+        _categorySuggested = State(initialValue: seed.categorySuggested)
+    }
+
+    // MARK: Türetilen değerler
+
+    private var editing: Transaction? { editingID.flatMap { store.transaction($0) } }
+    private var amount: Decimal { TxAmountFormat.parse(form.amountText) ?? 0 }
+    private var selectedAccount: Account? { store.account(form.accountID) }
+    private var installmentsAllowed: Bool { form.kind == .expense && selectedAccount?.kind == .creditCard }
+    private var isDirty: Bool { form != initialForm }
+
+    private var canSave: Bool {
+        guard amount > 0 else { return false }
+        switch form.kind {
+        case .expense: return form.category != nil
+        case .income: return true
+        case .transfer: return form.accountID != nil && form.toAccountID != nil && form.accountID != form.toAccountID
+        }
+    }
+
+    private var saveHint: String? {
+        guard amount > 0 else { return nil }
+        switch form.kind {
+        case .expense where form.category == nil: return "Kaydetmek için kategori seç."
+        case .transfer where !canSave: return "Transfer için iki farklı hesap seç."
+        default: return nil
+        }
+    }
+
+    // MARK: Gövde
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: YBSpace.s4) {
+                    kindPicker
+                    amountBlock
+                    titleField
+                    detailsList
+                    dateSection
+                    if form.kind == .expense { installmentSection }
+                    noteField
+                    recurringToggle
+                }
+                .padding(.horizontal, YBSpace.s4)
+                .padding(.top, YBSpace.s2)
+                .padding(.bottom, YBSpace.s6)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { bottomBar }
+            .navigationTitle(editingID != nil ? "Hareketi düzenle" : "Hareket ekle")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbarContent }
+            .confirmationDialog("Değişiklikler kaydedilmedi", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button("Değişiklikleri at", role: .destructive) { dismiss() }
+                Button("Düzenlemeye devam et", role: .cancel) {}
+            } message: {
+                Text("Kaydetmeden çıkarsan girdiğin bilgiler silinir.")
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(YBRadius.sheet)
+        .presentationBackground(Color.ybSurface)
+        .interactiveDismissDisabled(isDirty)
+        .sheet(isPresented: $showCategorySheet) {
+            let suggestion = categorySuggestion
+            TxCategorySheet(selected: form.category, suggestion: suggestion?.category, suggestionReason: suggestion?.reason) { category in
+                form.category = category
+                categorySuggested = false
+                categoryFromHistory = false
+            }
+        }
+        .sensoryFeedback(.success, trigger: savedFeedback)
+        .sensoryFeedback(.selection, trigger: form.kind)
+        .sensoryFeedback(.selection, trigger: form.installments)
+        .task {
+            // Yeni harekette tutar alanı odaklanır (sheet açılış animasyonundan sonra).
+            guard editingID == nil, form.amountText.isEmpty else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            focus = .amount
+        }
+        .onChange(of: form.amountText) { old, new in
+            let normalized = TxAmountFormat.normalize(new, previous: old)
+            if normalized != new { form.amountText = normalized }
+        }
+        .onChange(of: form.kind) { _, _ in AddRules.normalize(&form, in: store) }
+        .onChange(of: form.accountID) { _, _ in AddRules.normalize(&form, in: store) }
+        .onChange(of: form.title) { _, title in suggestCategory(for: title) }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button {
+                if isDirty { confirmDiscard = true } else { dismiss() }
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel("Vazgeç")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button(action: save) {
+                Image(systemName: "checkmark")
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.ybPrimary)
+            .disabled(!canSave)
+            .accessibilityLabel("Kaydet")
+        }
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button("Bitti") { focus = nil }
+        }
+    }
+
+    // MARK: Tür ve tutar
+
+    private var kindPicker: some View {
+        Picker("Tür", selection: $form.kind) {
+            Text("Gider").tag(TransactionKind.expense)
+            Text("Gelir").tag(TransactionKind.income)
+            Text("Transfer").tag(TransactionKind.transfer)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    private var amountFontSize: CGFloat {
+        let count = form.amountText.count
+        return amountBase * (count > 11 ? 0.68 : (count > 8 ? 0.82 : 1))
+    }
+
+    private var amountBlock: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                TextField("Tutar", text: $form.amountText, prompt: Text("0").foregroundStyle(Color.ybTextTertiary))
+                    .keyboardType(.decimalPad)
+                    .focused($focus, equals: .amount)
+                    .font(.system(size: amountFontSize, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(form.kind == .income ? Color.ybPositive : Color.ybText)
+                    .fixedSize()
+                    .accessibilityLabel("Tutar")
+                Text(Fmt.symbol(for: form.currency))
+                    .font(.system(size: amountFontSize, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.ybTextSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { focus = .amount }
+
+            currencyMenu
+
+            if let approx = TxFX.approxTRY(amount, currency: form.currency), amount > 0 {
+                Text("≈ \(Fmt.money(approx)) · \(TxFX.rateDateText)")
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+        }
+        .padding(.vertical, YBSpace.s2)
+    }
+
+    private var currencyMenu: some View {
+        Menu {
+            Picker("Para birimi", selection: $form.currency) {
+                ForEach(TxFX.currencies, id: \.self) { code in
+                    Text("\(code) · \(TxFX.name(code))").tag(code)
+                }
+            }
+        } label: {
+            HStack(spacing: YBSpace.s1) {
+                Text(form.currency)
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.ybText)
+            .padding(.horizontal, YBSpace.s3)
+            .frame(minHeight: YBSize.controlSm)
+            .background(.ybSurface2, in: Capsule())
+            .frame(minHeight: YBSize.touchMin)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Para birimi: \(form.currency)")
+    }
+
+    private var titlePrompt: String {
+        switch form.kind {
+        case .expense: "Açıklama (ör. Mahalle Market)"
+        case .income: "Açıklama (ör. Maaş)"
+        case .transfer: "Açıklama (isteğe bağlı)"
+        }
+    }
+
+    private var titleField: some View {
+        TextField("Açıklama", text: $form.title, prompt: Text(titlePrompt).foregroundStyle(Color.ybTextTertiary))
+            .font(.body)
+            .foregroundStyle(.ybText)
+            .focused($focus, equals: .title)
+            .submitLabel(.done)
+            .padding(.horizontal, YBSpace.s4)
+            .frame(minHeight: YBSize.controlMd)
+            .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous)
+                    .strokeBorder(focus == .title ? Color.ybPrimary : Color.clear, lineWidth: 2)
+            }
+    }
+
+    // MARK: Kategori ve hesap
+
+    private var detailsList: some View {
+        TxInsetList {
+            switch form.kind {
+            case .expense:
+                categoryRow
+                accountMenu(destination: false)
+            case .income:
+                accountMenu(destination: false)
+            case .transfer:
+                accountMenu(destination: false)
+                accountMenu(destination: true)
+            }
+        }
+    }
+
+    private var categoryRow: some View {
+        Button {
+            focus = nil
+            showCategorySheet = true
+        } label: {
+            HStack(spacing: YBSpace.s3) {
+                if let category = form.category {
+                    CategoryBadge(category: category)
+                } else {
+                    IconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(form.category?.title ?? "Kategori seç")
+                        .font(.body)
+                        .foregroundStyle(form.category == nil ? Color.ybTextSecondary : Color.ybText)
+                    if categorySuggested && form.category != nil {
+                        YBBadge(text: "AI önerisi", systemImage: "sparkles", tone: .ai)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.ybTextTertiary)
+            }
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.vertical, 10)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.ybRow)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(form.category.map { "Kategori: \($0.title)" + (categorySuggested ? ", AI önerisi" : "") } ?? "Kategori seç")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func accountMenu(destination: Bool) -> some View {
+        let selectedID = destination ? form.toAccountID : form.accountID
+        let options = destination
+            ? store.accounts.filter { $0.id != form.accountID }
+            : AddRules.eligibleAccounts(for: form.kind, in: store)
+        let account = store.account(selectedID)
+        let subtitle: String = {
+            switch form.kind {
+            case .transfer: return destination ? "Nereye" : "Nereden"
+            case .income: return account?.institution ?? "Hesap"
+            case .expense: return account?.kind.title ?? "Hesap"
+            }
+        }()
+        return Menu {
+            ForEach(options) { option in
+                Button {
+                    if destination { form.toAccountID = option.id } else { form.accountID = option.id }
+                } label: {
+                    if option.id == selectedID {
+                        Label(option.name, systemImage: "checkmark")
+                    } else {
+                        Text(option.name)
+                    }
+                    Text(option.subtitle)
+                }
+            }
+        } label: {
+            HStack(spacing: YBSpace.s3) {
+                IconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account?.name ?? "Hesap seç")
+                        .font(.body)
+                        .foregroundStyle(account == nil ? Color.ybTextSecondary : Color.ybText)
+                    Text(subtitle)
+                        .font(.footnote)
+                        .foregroundStyle(.ybTextSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.ybTextTertiary)
+            }
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.vertical, 10)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.ybRow)
+        .accessibilityLabel("\(subtitle): \(account?.name ?? "seçilmedi")")
+    }
+
+    // MARK: Tarih ve taksit
+
+    private var dateSection: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s2) {
+            fieldLabel("Tarih")
+            HStack(spacing: YBSpace.s2) {
+                YBChip(title: "Bugün", isSelected: form.day == .today) { form.day = .today }
+                YBChip(title: "Dün", isSelected: form.day == .yesterday) { form.day = .yesterday }
+                YBChip(title: form.day == .custom ? Fmt.dayMonth(form.customDate) : "Tarih seç",
+                       systemImage: "calendar", isSelected: form.day == .custom) {
+                    focus = nil
+                    form.day = .custom
+                }
+            }
+            if form.day == .custom {
+                DatePicker("Tarih", selection: $form.customDate, in: ...endOfToday, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .tint(.ybPrimary)
+                    .environment(\.locale, Fmt.locale)
+                    .environment(\.calendar, AppClock.calendar)
+                    .padding(YBSpace.s2)
+                    .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+            }
+        }
+    }
+
+    private var installmentSection: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s2) {
+            fieldLabel("Taksit", enabled: installmentsAllowed)
+            HStack(spacing: 6) {
+                installmentButton(1).fixedSize(horizontal: true, vertical: false)
+                ForEach([2, 3, 6, 9, 12], id: \.self) { count in
+                    installmentButton(count)
+                }
+            }
+            .disabled(!installmentsAllowed)
+            Text(installmentNote)
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
+        }
+    }
+
+    private func installmentButton(_ count: Int) -> some View {
+        let isSelected = installmentsAllowed && form.installments == count
+        let foreground: Color = !installmentsAllowed ? .ybTextDisabled : (isSelected ? .ybOnPrimary : .ybText)
+        return Button {
+            form.installments = count
+        } label: {
+            Text(count == 1 ? "Tek çekim" : "\(count)")
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundStyle(foreground)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: YBSize.touchMin)
+                .background(isSelected ? Color.ybPrimary : Color.ybSurface2,
+                            in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(count == 1 ? "Tek çekim" : "\(count) taksit")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var installmentNote: String {
+        guard installmentsAllowed else { return "Taksit yalnızca kredi kartıyla yapılabilir." }
+        if form.installments <= 1 {
+            if let label = statementLabel { return "Tek çekim · " + label }
+            return "Tek çekim"
+        }
+        let part = (amount / Decimal(form.installments)).rounded(2)
+        return "\(form.installments) × \(Fmt.money(part, currency: form.currency)) · toplam \(Fmt.money(amount, currency: form.currency))"
+    }
+
+    /// Kartın hesap kesim gününe göre "Eki ekstresinde".
+    private var statementLabel: String? {
+        guard let statementDay = selectedAccount?.statementDay else { return nil }
+        let date = finalDate
+        let day = AppClock.calendar.component(.day, from: date)
+        let monthStart = AppClock.startOfMonth(date)
+        let cutMonth = day <= statementDay ? monthStart : AppClock.addMonths(1, to: monthStart)
+        return Fmt.monthShort(AppClock.addMonths(1, to: cutMonth)) + " ekstresinde"
+    }
+
+    // MARK: Not ve tekrarlayan
+
+    private var noteField: some View {
+        TextField("Not", text: $form.note, prompt: Text("Not ekle").foregroundStyle(Color.ybTextTertiary), axis: .vertical)
+            .lineLimit(1...4)
+            .font(.body)
+            .foregroundStyle(.ybText)
+            .focused($focus, equals: .note)
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.vertical, 11)
+            .frame(minHeight: YBSize.controlMd)
+            .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous)
+                    .strokeBorder(focus == .note ? Color.ybPrimary : Color.clear, lineWidth: 2)
+            }
+    }
+
+    private var recurringToggle: some View {
+        let date = finalDate
+        let day = AppClock.calendar.component(.day, from: date)
+        return Toggle(isOn: $form.isRecurring) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tekrarlayan")
+                    .font(.body)
+                    .foregroundStyle(.ybText)
+                Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi")
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+        }
+        .tint(.ybPrimary)
+        .padding(.horizontal, YBSpace.s4)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: YBSpace.s2) {
+            if let saveHint {
+                Text(saveHint)
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            Button("Kaydet", action: save)
+                .buttonStyle(.yb(.primary, size: .block))
+                .disabled(!canSave)
+        }
+        .padding(.horizontal, YBSpace.s4)
+        .padding(.vertical, YBSpace.s2)
+        .background(Color.ybSurface.ignoresSafeArea(edges: .bottom))
+    }
+
+    private func fieldLabel(_ title: String, enabled: Bool = true) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(enabled ? Color.ybText : Color.ybTextDisabled)
+    }
+
+    // MARK: Kategori önerisi
+
+    private var categorySuggestion: (category: Category, reason: String)? {
+        if let tx = editing, tx.source == .receipt, tx.kind == .expense { return (tx.category, "Fişteki ürünlere göre") }
+        if let category = draft?.category, category != .income { return (category, "Asistanın önerisi") }
+        if let category = historyCategory(for: form.title) { return (category, "Önceki hareketlerine göre") }
+        return nil
+    }
+
+    /// Aynı adla girilmiş en son giderin kategorisi.
+    private func historyCategory(for title: String) -> Category? {
+        let key = TxRecurring.key(title)
+        guard key.count >= 3 else { return nil }
+        return store.transactions
+            .filter { $0.kind == .expense && $0.id != editingID }
+            .sorted { $0.date > $1.date }
+            .first { TxRecurring.key($0.title).hasPrefix(key) }?
+            .category
+    }
+
+    private func suggestCategory(for title: String) {
+        guard form.kind == .expense, form.category == nil || categoryFromHistory else { return }
+        guard let category = historyCategory(for: title) else { return }
+        form.category = category
+        categorySuggested = true
+        categoryFromHistory = true
+    }
+
+    // MARK: Kayıt
+
+    private var endOfToday: Date {
+        AppClock.calendar.date(bySettingHour: 23, minute: 59, second: 59, of: AppClock.today) ?? AppClock.now
+    }
+
+    private var finalDate: Date {
+        let cal = AppClock.calendar
+        let day: Date
+        switch form.day {
+        case .today: day = AppClock.today
+        case .yesterday: day = cal.date(byAdding: .day, value: -1, to: AppClock.today) ?? AppClock.today
+        case .custom: day = cal.startOfDay(for: form.customDate)
+        }
+        let time = cal.dateComponents([.hour, .minute], from: timeSource)
+        return cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: day) ?? day
+    }
+
+    private func finalTitle(category: Category) -> String {
+        let trimmed = form.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { return trimmed }
+        switch form.kind {
+        case .expense: return category.title
+        case .income: return "Gelir"
+        case .transfer:
+            guard let destination = store.account(form.toAccountID) else { return "Transfer" }
+            return destination.isLiability ? destination.name + " ödemesi" : destination.name + " transferi"
+        }
+    }
+
+    private func save() {
+        guard canSave else { return }
+        focus = nil
+        let original = editing
+        let count = installmentsAllowed ? form.installments : 1
+        let partAmount = count > 1 ? (amount / Decimal(count)).rounded(2) : amount
+        let category: Category
+        switch form.kind {
+        case .expense: category = form.category ?? .other
+        case .income: category = .income
+        case .transfer: category = .other
+        }
+        let note = form.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let tx = Transaction(
+            id: original?.id ?? UUID(),
+            title: finalTitle(category: category),
+            amount: partAmount,
+            kind: form.kind,
+            category: category,
+            accountID: form.accountID,
+            toAccountID: form.kind == .transfer ? form.toAccountID : nil,
+            date: finalDate,
+            note: note.isEmpty ? nil : note,
+            source: original?.source ?? .manual,
+            isRecurring: form.isRecurring,
+            installmentCurrent: count > 1 ? min(original?.installmentCurrent ?? 1, count) : nil,
+            installmentTotal: count > 1 ? count : nil,
+            needsReview: false,
+            receiptMatched: original?.receiptMatched ?? false,
+            currency: form.currency,
+            approxTRY: TxFX.approxTRY(partAmount, currency: form.currency)
+        )
+        let recurringBefore = store.recurring
+        let message = "Kaydedildi · \(tx.title)"
+        if let original {
+            store.update(tx)
+            TxRecurring.sync(tx, original: original, in: store)
+            store.highlightedTransactionID = tx.id
+            router.showToast(message, undo: {
+                store.update(original)
+                store.recurring = recurringBefore
+            })
+        } else {
+            store.add(tx)
+            TxRecurring.sync(tx, original: nil, in: store)
+            let id = tx.id
+            router.showToast(message, undo: {
+                store.delete(id)
+                store.recurring = recurringBefore
+            })
+        }
+        savedFeedback += 1
+        dismiss()
+    }
+}
+
+// MARK: - Form durumu ve kurallar
+
+private struct AddForm: Equatable {
+    var kind: TransactionKind = .expense
+    var amountText = ""
+    var currency = "TRY"
+    var title = ""
+    var category: Category?
+    var accountID: UUID?
+    var toAccountID: UUID?
+    var day: AddDay = .today
+    var customDate = AppClock.now
+    var installments = 1
+    var note = ""
+    var isRecurring = false
+}
+
+private enum AddDay: Hashable {
+    case today, yesterday, custom
+}
+
+private enum AddField: Hashable {
+    case amount, title, note
+}
+
+/// Taslaktan, düzenlenen hareketten ya da varsayılanlardan başlangıç formu.
+private struct AddSeed {
+    var form = AddForm()
+    var categorySuggested = false
+    var timeSource = AppClock.now
+
+    init(store: AppStore, draft: TransactionDraft?, editingID: UUID?, startsRecurring: Bool) {
+        if let tx = editingID.flatMap({ store.transaction($0) }) {
+            let count = tx.installmentTotal ?? 1
+            form.kind = tx.kind
+            // Taksitli harekette kayıtlı tutar bir taksittir; formda toplam gösterilir.
+            form.amountText = TxAmountFormat.text(for: tx.amount * Decimal(count))
+            form.currency = tx.currency
+            form.title = tx.title
+            form.category = tx.kind == .expense ? tx.category : nil
+            form.accountID = tx.accountID
+            form.toAccountID = tx.toAccountID
+            (form.day, form.customDate) = AddRules.dayChoice(for: tx.date)
+            form.installments = count
+            form.note = tx.note ?? ""
+            form.isRecurring = tx.isRecurring
+            timeSource = tx.date
+        } else {
+            if let d = draft {
+                form.kind = d.kind
+                if let value = d.amount, value > 0 { form.amountText = TxAmountFormat.text(for: value) }
+                form.title = d.title
+                if d.kind == .expense, let category = d.category, category != .income {
+                    form.category = category
+                    // Tekrarlayan kaydından gelen kategori öneri değildir.
+                    categorySuggested = !startsRecurring
+                }
+                form.accountID = d.accountID
+                if let date = d.date {
+                    (form.day, form.customDate) = AddRules.dayChoice(for: date)
+                    timeSource = date
+                }
+                form.note = d.note
+                // Borç hesabından (kredi, kişi) "Hareket ekle": o hesaba ödeme (transfer) olarak başlar.
+                if d.kind == .expense, let account = store.account(d.accountID), account.kind == .loan || account.kind == .person {
+                    form.kind = .transfer
+                    form.toAccountID = account.id
+                    form.accountID = AddRules.defaultAccount(for: .transfer, in: store)
+                }
+            }
+            if form.accountID == nil { form.accountID = AddRules.defaultAccount(for: form.kind, in: store) }
+            form.isRecurring = startsRecurring
+        }
+        AddRules.normalize(&form, in: store)
+    }
+}
+
+private enum AddRules {
+    static func eligibleAccounts(for kind: TransactionKind, in store: AppStore) -> [Account] {
+        let kinds: Set<AccountKind>
+        switch kind {
+        case .expense: kinds = [.bank, .cash, .creditCard]
+        case .income: kinds = [.bank, .cash, .investment]
+        case .transfer: kinds = [.bank, .cash, .investment]
+        }
+        return store.accounts.filter { kinds.contains($0.kind) }
+    }
+
+    /// Bu türdeki en son hareketin hesabı (yoksa ilk uygun hesap).
+    static func defaultAccount(for kind: TransactionKind, in store: AppStore) -> UUID? {
+        let eligible = eligibleAccounts(for: kind, in: store)
+        let ids = Set(eligible.map(\.id))
+        let recent = store.transactions
+            .filter { $0.kind == kind }
+            .sorted { $0.date > $1.date }
+            .compactMap(\.accountID)
+            .first { ids.contains($0) }
+        return recent ?? eligible.first?.id
+    }
+
+    static func defaultDestination(excluding source: UUID?, in store: AppStore) -> UUID? {
+        let recent = store.transactions
+            .filter { $0.kind == .transfer }
+            .sorted { $0.date > $1.date }
+            .compactMap(\.toAccountID)
+            .first { $0 != source }
+        return recent ?? store.accounts.first { $0.id != source }?.id
+    }
+
+    /// Türe uymayan hesabı, aynı kaynak/hedefi ve karta özel taksidi düzeltir (idempotent).
+    static func normalize(_ form: inout AddForm, in store: AppStore) {
+        if !eligibleAccounts(for: form.kind, in: store).contains(where: { $0.id == form.accountID }) {
+            form.accountID = defaultAccount(for: form.kind, in: store)
+        }
+        if form.kind == .transfer, form.toAccountID == nil || form.toAccountID == form.accountID {
+            form.toAccountID = defaultDestination(excluding: form.accountID, in: store)
+        }
+        let isCard = store.account(form.accountID)?.kind == .creditCard
+        if !(form.kind == .expense && isCard) && form.installments != 1 { form.installments = 1 }
+    }
+
+    static func dayChoice(for date: Date) -> (AddDay, Date) {
+        let cal = AppClock.calendar
+        if cal.isDate(date, inSameDayAs: AppClock.today) { return (.today, date) }
+        if let yesterday = cal.date(byAdding: .day, value: -1, to: AppClock.today), cal.isDate(date, inSameDayAs: yesterday) {
+            return (.yesterday, date)
+        }
+        return (.custom, date)
+    }
+}
+
+#Preview("Yeni") {
+    Color.ybBg.sheet(isPresented: .constant(true)) {
+        AddTransactionView()
+    }
+    .environment(AppStore())
+    .environment(Router())
+}
+
+#Preview("Taslak") {
+    Color.ybBg.sheet(isPresented: .constant(true)) {
+        AddTransactionView(draft: TransactionDraft(title: "Kahve", amount: 85, kind: .expense, category: .food))
+    }
+    .environment(AppStore())
+    .environment(Router())
+}

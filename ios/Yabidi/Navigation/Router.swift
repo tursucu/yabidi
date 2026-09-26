@@ -1,0 +1,161 @@
+import SwiftUI
+import Observation
+
+enum AppTab: Hashable {
+    case home, transactions, assistant, plans, accounts
+}
+
+/// Sekme içinde push edilen ekranlar. Hedef view'lar `App/RouteDestinations.swift` içinde eşlenir.
+enum Route: Hashable {
+    case notifications
+    case report
+    case settings
+    case transactionDetail(UUID)
+    case search
+    case recurring
+    case accountDetail(UUID)
+    case debtDetail(UUID)
+    case addAccount
+}
+
+/// Sheet olarak açılan ekranlar.
+enum SheetRoute: Identifiable, Hashable {
+    /// Hareket ekle (tam sheet). `draft` ile önceden doldurulabilir; `editing` düzenlenen hareket.
+    case addTransaction(draft: TransactionDraft? = nil, editing: UUID? = nil)
+    case filter
+    case split(UUID)
+    case newGoal
+    case payment(UUID)
+    case paywall
+    case addMoney(UUID)
+
+    var id: String {
+        switch self {
+        case .addTransaction(_, let editing): "add-\(editing?.uuidString ?? "new")"
+        case .filter: "filter"
+        case .split(let id): "split-\(id)"
+        case .newGoal: "newGoal"
+        case .payment(let id): "payment-\(id)"
+        case .paywall: "paywall"
+        case .addMoney(let id): "addMoney-\(id)"
+        }
+    }
+}
+
+/// Tam ekran açılanlar.
+enum FullScreenRoute: Identifiable, Hashable {
+    case camera
+    case paidOff(UUID)
+    case goalDone(UUID)
+
+    var id: String {
+        switch self {
+        case .camera: "camera"
+        case .paidOff(let id): "paidOff-\(id)"
+        case .goalDone(let id): "goalDone-\(id)"
+        }
+    }
+}
+
+struct ToastData: Identifiable {
+    let id = UUID()
+    let message: String
+    var systemImage: String? = "checkmark.circle.fill"
+    var undo: (() -> Void)? = nil
+}
+
+/// Sekme seçimi, sheet'ler, tam ekranlar ve "Kaydedildi · Geri al" bandı.
+@Observable
+final class Router {
+    var tab: AppTab = .home
+    var sheet: SheetRoute?
+    var fullScreen: FullScreenRoute?
+    var toast: ToastData?
+
+    var homePath = NavigationPath()
+    var transactionsPath = NavigationPath()
+    var assistantPath = NavigationPath()
+    var plansPath = NavigationPath()
+    var accountsPath = NavigationPath()
+
+    /// Planlar sekmesinde seçili bölüm.
+    var plansSection: PlansSection = .budget
+    /// Hareketler listesinin filtresi (Filtrele sheet'i ile paylaşılır).
+    var transactionFilter = TransactionFilter()
+
+    func present(_ route: SheetRoute) { sheet = route }
+    func presentFullScreen(_ route: FullScreenRoute) { fullScreen = route }
+
+    func showToast(_ message: String, systemImage: String? = "checkmark.circle.fill", undo: (() -> Void)? = nil) {
+        toast = ToastData(message: message, systemImage: systemImage, undo: undo)
+    }
+
+    /// Başka bir sekmedeki ekrana derin bağlantı.
+    func open(_ route: Route, in tab: AppTab) {
+        self.tab = tab
+        switch tab {
+        case .home: homePath.append(route)
+        case .transactions: transactionsPath.append(route)
+        case .assistant: assistantPath.append(route)
+        case .plans: plansPath.append(route)
+        case .accounts: accountsPath.append(route)
+        }
+    }
+
+    func openPlans(_ section: PlansSection) {
+        plansSection = section
+        tab = .plans
+    }
+}
+
+enum PlansSection: String, CaseIterable, Identifiable, Hashable {
+    case budget, goals, debts
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .budget: "Bütçe"
+        case .goals: "Hedefler"
+        case .debts: "Borçlar"
+        }
+    }
+}
+
+/// Hareketler listesi filtresi.
+struct TransactionFilter: Hashable {
+    enum Kind: String, CaseIterable, Hashable { case all, expense, income }
+    var kind: Kind = .all
+    var month: Date = AppClock.startOfMonth(AppClock.today)
+    var accountIDs: Set<UUID> = []
+    var categories: Set<Category> = []
+    var sources: Set<TransactionSource> = []
+    var onlyNeedsReview = false
+
+    var isDefault: Bool {
+        kind == .all && accountIDs.isEmpty && categories.isEmpty && sources.isEmpty && !onlyNeedsReview
+            && month == AppClock.startOfMonth(AppClock.today)
+    }
+
+    var activeCount: Int {
+        (accountIDs.isEmpty ? 0 : 1) + (categories.isEmpty ? 0 : 1) + (sources.isEmpty ? 0 : 1) + (onlyNeedsReview ? 1 : 0)
+    }
+
+    func matches(_ tx: Transaction) -> Bool {
+        switch kind {
+        case .all: break
+        case .expense: if tx.kind != .expense { return false }
+        case .income: if tx.kind != .income { return false }
+        }
+        let start = AppClock.startOfMonth(month)
+        if tx.date < start || tx.date >= AppClock.addMonths(1, to: start) { return false }
+        if !accountIDs.isEmpty {
+            let hit = (tx.accountID.map { accountIDs.contains($0) } ?? false) || (tx.toAccountID.map { accountIDs.contains($0) } ?? false)
+            if !hit { return false }
+        }
+        if !categories.isEmpty && !categories.contains(tx.category) { return false }
+        if !sources.isEmpty && !sources.contains(tx.source) { return false }
+        if onlyNeedsReview && !tx.needsReview { return false }
+        return true
+    }
+}

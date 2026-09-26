@@ -1,0 +1,193 @@
+import SwiftUI
+
+/// `YbOnbAccounts`: "Belge yükle" (mock okuma, bulunan hesap listeye eklenir) ya da "Elle ekle" (hesap formu);
+/// "Eklenenler" satırları dokunarak işaretlenir/kaldırılır, düğme işaretli hesap sayısını gösterir.
+struct OnbAccountsStep: View {
+    @Binding var items: [OnbAccountItem]
+    var onAddManually: () -> Void
+    var onContinue: () -> Void
+
+    @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var reading = false
+    @State private var foundTick = 0
+    @State private var toggleTick = 0
+
+    var body: some View {
+        OnbStepPage {
+            OnbTitleBlock(title: Text("Hesaplarını ekle"),
+                          message: Text("En hızlısı ekstre ya da hesap dökümü göndermek. Okuyup alanları ben dolduruyorum."))
+            HStack(alignment: .top, spacing: YBSpace.s3) {
+                documentCard
+                manualCard
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            if !items.isEmpty {
+                YBSectionHeader(title: "Eklenenler", trailing: "\(checkedCount) hesap")
+                YBList {
+                    ForEach($items) { $item in
+                        row($item)
+                    }
+                }
+            }
+            Text("Kalanları sonra da ekleyebilirsin; plan kendini günceller.")
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
+        } dock: {
+            Button(action: onContinue) {
+                if checkedCount > 0 {
+                    Text("\(checkedCount) hesapla devam et")
+                } else {
+                    Text("Hesap eklemeden devam et")
+                }
+            }
+            .buttonStyle(.yb(.primary, size: .block))
+        }
+        .sensoryFeedback(.success, trigger: foundTick)
+        .sensoryFeedback(.selection, trigger: toggleTick)
+    }
+
+    private var checkedCount: Int { items.filter(\.isOn).count }
+
+    // MARK: Seçim kartları
+
+    private var documentCard: some View {
+        let next = nextDetectable
+        return choiceCard(isRecommended: true) {
+            readDocument()
+        } content: {
+            ZStack {
+                if reading {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "doc.text").font(.system(size: 15, weight: .semibold))
+                }
+            }
+            .foregroundStyle(.ybPrimary)
+            .frame(width: 30, height: 30)
+            .background(.ybPrimarySoft, in: RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
+            .accessibilityHidden(true)
+            Text("Belge yükle").font(.headline).foregroundStyle(.ybText)
+            Group {
+                if reading {
+                    Text("Okunuyor…")
+                } else if next == nil {
+                    Text("Hepsi eklendi")
+                } else {
+                    Text("Ekstre, döküm, PDF")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.ybTextSecondary)
+        }
+        .disabled(reading || next == nil)
+        .opacity(next == nil && !reading ? 0.6 : 1)
+    }
+
+    private var manualCard: some View {
+        choiceCard(isRecommended: false, action: onAddManually) {
+            Image(systemName: "pencil")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.ybText)
+                .frame(width: 30, height: 30)
+                .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
+                .accessibilityHidden(true)
+            Text("Elle ekle").font(.headline).foregroundStyle(.ybText)
+            Text("Banka, kart, nakit").font(.footnote).foregroundStyle(.ybTextSecondary)
+        }
+    }
+
+    private func choiceCard(isRecommended: Bool, action: @escaping () -> Void,
+                            @ViewBuilder content: () -> some View) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) { content() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.vertical, YBSpace.s3)
+                .padding(.horizontal, 14)
+                .modifier(OnbChoiceBackground(isSelected: isRecommended))
+        }
+        .buttonStyle(OnbPressStyle())
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Eklenenler
+
+    private func row(_ item: Binding<OnbAccountItem>) -> some View {
+        let it = item.wrappedValue
+        return Button {
+            item.wrappedValue.isOn.toggle()
+            toggleTick += 1
+        } label: {
+            YBRow(title: it.account.name) {
+                AccountBadge(kind: it.account.kind)
+            } subtitle: {
+                subtitle(it)
+            } trailing: {
+                HStack(spacing: YBSpace.s3) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        AmountText(value: it.account.balance, currency: it.account.currency,
+                                   color: it.isOn ? nil : .ybTextSecondary)
+                        if it.account.isLiability {
+                            Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
+                        }
+                    }
+                    YBCheckbox(isOn: it.isOn)
+                }
+            }
+        }
+        .buttonStyle(.ybRow)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(it.isOn ? [.isToggle, .isSelected] : [.isToggle])
+    }
+
+    @ViewBuilder
+    private func subtitle(_ item: OnbAccountItem) -> some View {
+        switch item.source {
+        case .document:
+            HStack(spacing: 6) {
+                Text(item.account.institution)
+                YBBadge(text: "Dökümden", systemImage: "sparkles", tone: .ai)
+            }
+        case .statement:
+            HStack(spacing: 6) {
+                Text(item.account.kind.title)
+                YBBadge(text: "Ekstreden", systemImage: "sparkles", tone: .ai)
+            }
+        case .manual:
+            Text(item.account.kind == .cash ? "Elle" : item.account.kind.title + " · Elle")
+        }
+    }
+
+    // MARK: Belge okuma (mock)
+
+    /// Belgeden bulunabilecek sıradaki hesap (örnek veride kayıtlı; kişi ve nakit belgeden gelmez).
+    private var nextDetectable: Account? {
+        store.accounts.first { account in
+            account.kind != .person && account.kind != .cash && !items.contains { $0.id == account.id }
+        }
+    }
+
+    private func readDocument() {
+        guard !reading, let account = nextDetectable else { return }
+        reading = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            let source: OnbAccountItem.Source = account.kind == .creditCard ? .statement : .document
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.35)) {
+                items.append(OnbAccountItem(account: account, source: source))
+                reading = false
+            }
+            foundTick += 1
+            UIAccessibility.post(notification: .announcement, argument: account.name + " eklendi")
+        }
+    }
+}
+
+#Preview {
+    @Previewable @State var items: [OnbAccountItem] = []
+    OnbAccountsStep(items: $items, onAddManually: {}, onContinue: {})
+        .background(Color.ybBg)
+        .environment(AppStore())
+        .environment(Router())
+}

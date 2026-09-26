@@ -1,0 +1,175 @@
+import SwiftUI
+
+/// `YbNotifications`: günlere göre bildirimler. Dokunulan bildirim okunur ve ilgili yere gider;
+/// ekrandan çıkınca hepsi okundu sayılır.
+struct NotificationsView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        YBPage {
+            if store.notifications.isEmpty {
+                YBEmptyState(systemImage: "bell",
+                             title: String(localized: "Bildirim yok"),
+                             message: String(localized: "Bütçe uyarıları, yaklaşan ödemeler ve asistan notları burada görünür."))
+            } else {
+                ForEach(sections) { section in
+                    YBSectionHeader(title: section.group.title)
+                    YBList {
+                        ForEach(section.items) { notification in
+                            row(notification, group: section.group)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Bildirimler")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Route.settings) {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("Bildirim ayarları")
+            }
+        }
+        .onDisappear { store.markAllNotificationsRead() }
+    }
+
+    // MARK: - Gruplama
+
+    private var sections: [HomeNotificationSection] {
+        let sorted = store.notifications.sorted { $0.date > $1.date }
+        let grouped = Dictionary(grouping: sorted) { HomeNotificationGroup(for: $0.date) }
+        return HomeNotificationGroup.allCases.compactMap { group in
+            guard let items = grouped[group], !items.isEmpty else { return nil }
+            return HomeNotificationSection(group: group, items: items)
+        }
+    }
+
+    // MARK: - Satır
+
+    private func row(_ notification: AppNotification, group: HomeNotificationGroup) -> some View {
+        let style = HomeNotificationStyle(notification)
+        let time = timeText(notification.date, group: group)
+        return Button {
+            open(notification)
+        } label: {
+            YBRow(title: notification.title, strong: true) {
+                InsightIcon(systemImage: style.symbol, fg: style.fg, bg: style.bg)
+            } subtitle: {
+                Text(verbatim: notification.body)
+            } trailing: {
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text(verbatim: time)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.ybTextSecondary)
+                    if !notification.isRead {
+                        Circle()
+                            .fill(Color.ybPrimary)
+                            .frame(width: 8, height: 8)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.ybRow)
+        .accessibilityLabel(notification.isRead
+            ? Text("\(notification.title), \(notification.body), \(time)")
+            : Text("Yeni: \(notification.title), \(notification.body), \(time)"))
+    }
+
+    /// Bugün ve dün saat ("10:12"), bu hafta kısa gün ("Çar"), daha önce tarih ("21 Eyl").
+    private func timeText(_ date: Date, group: HomeNotificationGroup) -> String {
+        switch group {
+        case .today, .yesterday: Fmt.time(date)
+        case .thisWeek: Fmt.weekdayShort(date)
+        case .earlier: Fmt.dayMonth(date)
+        }
+    }
+
+    // MARK: - Dokunma
+
+    private func open(_ notification: AppNotification) {
+        if let index = store.notifications.firstIndex(where: { $0.id == notification.id }) {
+            store.notifications[index].isRead = true
+        }
+        switch notification.kind {
+        case .budget: router.openPlans(.budget)
+        case .goal: router.openPlans(.goals)
+        case .assistant: router.tab = .assistant
+        case .income: router.open(.accountDetail(MockData.ID.maas), in: router.tab)
+        case .payment: router.open(.debtDetail(MockData.ID.akbank), in: router.tab)
+        case .account: router.tab = .accounts
+        }
+    }
+}
+
+// MARK: - Yardımcı tipler
+
+private enum HomeNotificationGroup: Int, CaseIterable, Hashable {
+    case today, yesterday, thisWeek, earlier
+
+    init(for date: Date) {
+        let calendar = AppClock.calendar
+        let day = calendar.startOfDay(for: date)
+        if day == AppClock.today {
+            self = .today
+        } else if let yesterday = calendar.date(byAdding: .day, value: -1, to: AppClock.today), day == yesterday {
+            self = .yesterday
+        } else if calendar.isDate(date, equalTo: AppClock.today, toGranularity: .weekOfYear) {
+            self = .thisWeek
+        } else {
+            self = .earlier
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .today: String(localized: "Bugün")
+        case .yesterday: String(localized: "Dün")
+        case .thisWeek: String(localized: "Bu hafta")
+        case .earlier: String(localized: "Daha önce")
+        }
+    }
+}
+
+private struct HomeNotificationSection: Identifiable {
+    let group: HomeNotificationGroup
+    let items: [AppNotification]
+    var id: HomeNotificationGroup { group }
+}
+
+/// Tür ve tona göre ikon: bütçe uyarısı ve ödeme `warning`, aşım `negative`, gelir ve hedef `positive`, asistan `primary`.
+private struct HomeNotificationStyle {
+    let symbol: String
+    let fg: Color
+    let bg: Color
+
+    init(_ notification: AppNotification) {
+        switch notification.kind {
+        case .budget where notification.tone == .over:
+            (symbol, fg, bg) = ("exclamationmark.circle.fill", .ybNegative, .ybNegativeSoft)
+        case .budget:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybWarning, .ybWarningSoft)
+        case .payment where notification.tone == .over:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybNegative, .ybNegativeSoft)
+        case .payment:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybWarning, .ybWarningSoft)
+        case .income:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybPositive, .ybPositiveSoft)
+        case .goal:
+            (symbol, fg, bg) = ("flag.fill", .ybPositive, .ybPositiveSoft)
+        case .assistant:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybPrimary, .ybPrimarySoft)
+        case .account:
+            (symbol, fg, bg) = (notification.kind.symbol, .ybNegative, .ybNegativeSoft)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack { NotificationsView() }
+        .environment(AppStore())
+        .environment(Router())
+}

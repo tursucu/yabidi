@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+.swiftpm/
+ios/.build/
+
+# Sırlar: gerçek anahtarlar asla repoya girmez; örnek dosyalar (.env.example) girer.
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Go / API
+api/tmp/
+api/bin/
+*.log
+coverage.out
+
+# Ekran görüntüsü karşılaştırma çıktıları
+design/.screens/

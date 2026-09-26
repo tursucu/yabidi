@@ -1,0 +1,321 @@
+import SwiftUI
+
+/// İlk açılış: üç katman alttan üste düşüp istiflenir, işaret logoya dönüşür, logo karşılama ekranındaki yerine
+/// kayar, giriş butonları alttan gelir, tanıtım belirir (toplam 2,9 sn). Handoff zaman çizelgesi birebir uygulanır.
+struct LaunchView: View {
+    /// Giriş seçildiğinde (Apple, Google, e-posta).
+    var onContinue: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// 0: zemin · 1–3: katmanlar · 4: logo · 6: logo yerine · 7: butonlar · 8: tanıtım
+    @State private var phase = 0
+    @State private var slide = 0
+    @State private var userSwiped = false
+    @State private var timers: [Task<Void, Never>] = []
+    @State private var finished = false
+
+    private let slides = IntroSlide.all
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            ZStack(alignment: .topLeading) {
+                Color.ybBg.ignoresSafeArea()
+
+                // Tanıtım: güvenli alanın 96 pt altında, 12 pt aşağıdan belirir.
+                carousel(width: size.width)
+                    .frame(width: size.width, height: 380)
+                    .offset(y: phase >= 8 ? 96 : 108)
+                    .opacity(phase >= 8 ? 1 : 0)
+                    .animation(reduceMotion ? .linear(duration: 0.2) : .timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5), value: phase >= 8)
+
+                pageDots
+                    .frame(width: size.width)
+                    .offset(y: 494)
+                    .opacity(phase >= 8 ? 1 : 0)
+                    .animation(.easeOut(duration: 0.42), value: phase >= 8)
+
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    authButtons
+                        .padding(.horizontal, YBSpace.s4)
+                        .offset(y: phase >= 7 ? 0 : 320)
+                        .animation(reduceMotion ? .linear(duration: 0.2) : .timingCurve(0.32, 0.72, 0, 1, duration: 0.56), value: phase >= 7)
+                }
+                .frame(width: size.width, height: size.height)
+
+                logo(in: size)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { skipToEnd() }
+        }
+        .onAppear(perform: play)
+        .onDisappear { timers.forEach { $0.cancel() } }
+    }
+
+    // MARK: Logo (işaret + yazı)
+
+    private func logo(in size: CGSize) -> some View {
+        // Kilitli logo 252 × 64, ekranın ortasında. Son yer: sol üst, 112 pt genişlik (%44).
+        let lockupW: CGFloat = 252.13, lockupH: CGFloat = 64
+        let centerStart = CGPoint(x: size.width / 2, y: size.height / 2)
+        let finalScale: CGFloat = 112 / lockupW
+        let centerEnd = CGPoint(x: YBSpace.s4 + 112 / 2, y: 28 + (lockupH * finalScale) / 2)
+        let moved = phase >= 6
+        let formed = phase >= 4
+
+        return ZStack(alignment: .topLeading) {
+            // İşaret: üç katman ayrı çizilir.
+            ZStack {
+                layer("markBottom", on: phase >= 1)
+                layer("markMiddle", on: phase >= 2)
+                layer("markTop", on: phase >= 3)
+            }
+            .frame(width: 64, height: 64)
+            .scaleEffect(formed ? 1 : 1.5)
+            .offset(x: formed ? 0 : 94)
+            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
+
+            Image("wordmark")
+                .resizable()
+                .renderingMode(.template)
+                .foregroundStyle(.ybText)
+                .frame(width: 172.37, height: 54.6)
+                .offset(x: 79.76 + (formed ? 0 : 24), y: 4.7)
+                .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
+                .opacity(formed ? 1 : 0)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.36).delay(0.14), value: formed)
+        }
+        .frame(width: lockupW, height: lockupH, alignment: .topLeading)
+        .scaleEffect(moved ? finalScale : 1)
+        .position(moved ? centerEnd : centerStart)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: moved)
+        .accessibilityElement()
+        .accessibilityLabel("yabidi")
+    }
+
+    private func layer(_ name: String, on: Bool) -> some View {
+        Image(name)
+            .resizable()
+            .renderingMode(.template)
+            .foregroundStyle(.ybPrimary)
+            .frame(width: 64, height: 64)
+            .offset(y: on ? 0 : -18)
+            .opacity(on ? 1 : 0)
+            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: on)
+    }
+
+    // MARK: Tanıtım
+
+    private func carousel(width: CGFloat) -> some View {
+        TabView(selection: $slide) {
+            ForEach(slides.indices, id: \.self) { i in
+                IntroSlideView(slide: slides[i])
+                    .tag(i)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .simultaneousGesture(DragGesture(minimumDistance: 40).onChanged { _ in userSwiped = true })
+    }
+
+    private var pageDots: some View {
+        HStack(spacing: 6) {
+            ForEach(slides.indices, id: \.self) { i in
+                Capsule()
+                    .fill(i == slide ? Color.ybPrimary : Color.ybBorderStrong)
+                    .opacity(i == slide ? 1 : 0.5)
+                    .frame(width: i == slide ? 20 : 7, height: 7)
+                    .animation(.easeInOut(duration: 0.3), value: slide)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Giriş butonları
+
+    private var authButtons: some View {
+        VStack(spacing: 10) {
+            Button(action: onContinue) {
+                Label("Apple ile devam et", systemImage: "apple.logo")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .foregroundStyle(.ybBg)
+                    .background(.ybText, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+            }
+            .buttonStyle(.plain)
+
+            Button(action: onContinue) {
+                HStack(spacing: 10) {
+                    Text("G").font(.system(size: 17, weight: .bold, design: .rounded))
+                    Text("Google ile devam et").font(.headline)
+                }
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .foregroundStyle(.ybText)
+                .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous).strokeBorder(.ybBorderStrong, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+
+            Button("E-postayla devam et", action: onContinue)
+                .buttonStyle(.yb(.text))
+
+            Text("Devam ederek **Koşullar**’ı ve **Gizlilik**’i kabul edersin.")
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
+                .multilineTextAlignment(.center)
+                .tint(.ybPrimary)
+        }
+        .allowsHitTesting(phase >= 7)
+    }
+
+    // MARK: Zaman çizelgesi
+
+    private func play() {
+        guard !finished else { return }
+        if reduceMotion {
+            phase = 8
+            return
+        }
+        schedule(200) { phase = 1 }
+        schedule(380) { phase = 2 }
+        schedule(560) { phase = 3 }
+        schedule(1250) { phase = 4 }
+        schedule(2300) { phase = 6 }
+        schedule(2460) { phase = 7 }
+        schedule(2660) { phase = 8; finished = true }
+        // Tanıtım 6060 ms'de 2. sayfaya, sonra her 3,4 sn'de bir kayar; kullanıcı kaydırınca durur.
+        var t = 6060
+        for i in 1..<(slides.count * 4) {
+            let target = i % slides.count
+            schedule(t) {
+                guard !userSwiped else { return }
+                withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.56)) { slide = target }
+            }
+            t += 3400
+        }
+    }
+
+    private func schedule(_ ms: Int, _ action: @escaping @MainActor () -> Void) {
+        let task = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(ms))
+            guard !Task.isCancelled else { return }
+            action()
+        }
+        timers.append(task)
+    }
+
+    /// Ekrana dokunmak animasyonu son kareye atlatır.
+    private func skipToEnd() {
+        guard phase < 8 else { return }
+        withAnimation(.easeOut(duration: 0.2)) { phase = 8 }
+        finished = true
+    }
+}
+
+// MARK: - Tanıtım sayfaları
+
+struct IntroSlide: Hashable {
+    let title: String
+    let body: String
+    let kind: Int
+
+    static let all: [IntroSlide] = [
+        IntroSlide(title: "Konuşarak kaydet", body: "Asistana yaz ya da fişin fotoğrafını gönder; tutarı, kategoriyi ve hesabı o bulur.", kind: 0),
+        IntroSlide(title: "Bütçen ve hedeflerin tek yerde", body: "Kategori bütçeleri, birikim hedefleri ve aylık akış bir bakışta.", kind: 1),
+        IntroSlide(title: "Borç planını adım adım izle", body: "Hangi borcun ne zaman kapanacağını gör. Tavsiye değil, net rakam.", kind: 2),
+    ]
+}
+
+private struct IntroSlideView: View {
+    let slide: IntroSlide
+
+    var body: some View {
+        VStack(spacing: 22) {
+            illustration
+                .frame(width: 326 - 2 * YBSpace.s4, height: 176 - 2 * YBSpace.s4)
+                .ybCard(padding: YBSpace.s4)
+                .frame(width: 326)
+                .accessibilityHidden(true)
+            VStack(spacing: YBSpace.s2) {
+                Text(slide.title).font(.ybTitle1).foregroundStyle(.ybText).multilineTextAlignment(.center)
+                Text(slide.body).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, YBSpace.s8)
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder
+    private var illustration: some View {
+        switch slide.kind {
+        case 0:
+            VStack(spacing: 10) {
+                HStack {
+                    Spacer()
+                    Text("Kahve 85 lira ekle")
+                        .font(.body)
+                        .foregroundStyle(.ybOnPrimary)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(.ybPrimary, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 6, topTrailingRadius: 20))
+                }
+                HStack(spacing: 10) {
+                    CategoryBadge(category: .food)
+                    Text("Kahve").font(.headline).foregroundStyle(.ybText)
+                    Spacer()
+                    Text(Fmt.money(-85)).ybAmountSmall().foregroundStyle(.ybText)
+                }
+                .ybInset(padding: 10)
+                HStack {
+                    Spacer()
+                    YBBadge(text: "Kaydedildi", systemImage: "checkmark.circle.fill", tone: .positive)
+                }
+            }
+        case 1:
+            VStack(spacing: 14) {
+                HStack(spacing: 14) {
+                    YBRing(value: 0.85, state: .warning)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Eylül bütçesi").font(.headline).foregroundStyle(.ybText)
+                        Text("31.860 / 37.500 ₺").ybAmountSmall().foregroundStyle(.ybText)
+                    }
+                    Spacer()
+                }
+                VStack(spacing: 6) {
+                    HStack {
+                        Text("Acil durum fonu").font(.footnote).foregroundStyle(.ybText)
+                        Spacer()
+                        Text("%42").font(.footnote.weight(.semibold)).foregroundStyle(.ybText)
+                    }
+                    YBProgressBar(value: 0.42, state: .done)
+                }
+            }
+        default:
+            VStack(spacing: 12) {
+                payoffBar("Kart 1", 0.14)
+                payoffBar("Kart 2", 0.38)
+                payoffBar("Kredi", 0.92)
+                Text("Mayıs 2027’de borçsuz").font(.footnote).foregroundStyle(.ybTextSecondary)
+            }
+        }
+    }
+
+    private func payoffBar(_ label: String, _ fraction: CGFloat) -> some View {
+        HStack(spacing: 10) {
+            Text(label).font(.caption).foregroundStyle(.ybTextSecondary).frame(width: 60, alignment: .trailing)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.ybSurface2).frame(height: 12)
+                    Capsule().fill(.ybPrimary).frame(width: geo.size.width * fraction, height: 12)
+                    Circle().fill(.ybPositive).frame(width: 14, height: 14).offset(x: geo.size.width * fraction - 7)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 14)
+        }
+    }
+}
+
+#Preview {
+    LaunchView(onContinue: {}).environment(AppStore())
+}
