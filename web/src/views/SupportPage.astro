@@ -1,0 +1,115 @@
+---
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+import { fill, useStrings } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import { pagePath, type PageId } from '../i18n/routes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useStrings(locale);
+const s = t.support;
+// "{privacyEmail}" metnin içinde bağlantı olur.
+const [privacyBefore, privacyAfter] = s.privacyText.split('{privacyEmail}');
+---
+
+<BaseLayout locale={locale} page="support" title={`${t.meta.supportTitle} · yabidi`} description={t.meta.supportDescription}>
+  <div class="container">
+    <div class="page">
+      <header class="page-head">
+        <h1>{s.title}</h1>
+        <p class="lead">{s.lead}</p>
+      </header>
+
+      <section class="card contact" aria-labelledby="contact-title">
+        <span class="icon-tile"><Icon name="info" /></span>
+        <div class="contact-body">
+          <h2 id="contact-title">{s.contactTitle}</h2>
+          <p>
+            <a class="contact-email" href={`mailto:${SITE.email.support}`}>{SITE.email.support}</a>
+          </p>
+          <p class="muted">{s.contactText}</p>
+          <p class="muted">
+            {privacyBefore}<a href={`mailto:${SITE.email.privacy}`}>{SITE.email.privacy}</a>{privacyAfter}
+          </p>
+        </div>
+      </section>
+
+      <section class="topics" aria-labelledby="topics-title">
+        <h2 id="topics-title">{s.topicsTitle}</h2>
+        <div class="topic-list">
+          {
+            s.topics.map((topic) => (
+              <section class="topic">
+                <h3>{topic.q}</h3>
+                <p class="muted">{fill(topic.a, { minIOS: SITE.minIOS })}</p>
+                {'link' in topic && topic.link && (
+                  <p>
+                    <a href={pagePath(locale, topic.link as PageId)}>{topic.linkLabel}</a>
+                  </p>
+                )}
+              </section>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: grid;
+    gap: var(--space-10);
+    max-width: 48rem;
+    padding-block: var(--space-10) var(--section);
+  }
+  .page-head {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .contact {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+    padding: var(--space-6);
+  }
+  .contact-body {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .contact h2 {
+    font-family: var(--font-text);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .contact-email {
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .topics {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .topics > h2 {
+    font-size: 1.75rem;
+  }
+  .topic-list {
+    display: grid;
+    border-top: 1px solid var(--border);
+  }
+  .topic {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .topic h3 {
+    font-size: 1.125rem;
+  }
+</style>

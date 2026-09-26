@@ -1,0 +1,144 @@
+---
+// İndirme alanı. Uygulama yayındaysa (APP_STORE_LIVE=true) Apple'ın resmi rozeti ve geniş ekranda QR kodu,
+// değilse "Coming soon to the App Store" yazısı. Rozet kuralları (Apple, App Store Marketing Guidelines):
+// yalnızca resmi çizim, değiştirilmez ve döndürülmez; ekranda en az 40 px yükseklik; çevresinde rozet yüksekliğinin
+// dörtte biri kadar boş alan; sayfada tek rozet; yalnızca App Store'da indirilebilen uygulama için kullanılır.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { SITE } from '../config';
+import { fill, useStrings } from '../i18n';
+import { LOCALES, type Locale } from '../i18n/locales';
+import QrCode from './QrCode.astro';
+
+interface Props {
+  locale: Locale;
+  /** Geniş ekranda rozetin yanında QR kodu. */
+  qr?: boolean;
+  class?: string;
+}
+
+const { locale, qr = false, class: className } = Astro.props;
+const t = useStrings(locale);
+
+// Resmi rozetler: public/badges/app-store-black-<dil-ülke>.svg (kaynak README › App Store rozeti).
+const BADGES: Record<string, number> = { 'en-us': 119.66407, 'tr-tr': 151.29018 };
+const badge = LOCALES[locale].badge;
+const badgeFile = `app-store-black-${badge}.svg`;
+if (!(badge in BADGES) || !existsSync(join(process.cwd(), 'public', 'badges', badgeFile))) {
+  throw new Error(`AppStoreCta: ${locale} için rozet yok (public/badges/${badgeFile}); README › App Store rozeti`);
+}
+const BADGE_HEIGHT = 54;
+const badgeWidth = Math.round((BADGES[badge] / 40) * BADGE_HEIGHT);
+---
+
+<div class:list={['cta', className]}>
+  {
+    SITE.appStoreLive ? (
+      <div class="cta-row">
+        <a class="badge-link" href={SITE.appStoreUrl}>
+          <img
+            src={`/badges/${badgeFile}`}
+            alt={t.cta.badgeAlt}
+            width={badgeWidth}
+            height={BADGE_HEIGHT}
+            loading="eager"
+          />
+        </a>
+        {qr && (
+          <div class="qr-card">
+            <QrCode value={SITE.appStoreUrl} label={t.cta.qrLabel} module={4} />
+            <div class="qr-text">
+              <p class="qr-title">{t.cta.qrTitle}</p>
+              <p class="footnote">{t.cta.qrText}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    ) : (
+      <p class="soon">
+        <span class="soon-dot" aria-hidden="true" />
+        {t.cta.comingSoon}
+      </p>
+    )
+  }
+  <p class="footnote requirements">{fill(t.cta.requirements, { minIOS: SITE.minIOS })}</p>
+</div>
+
+<style>
+  .cta {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .cta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    /* Rozetin boş alanı: yüksekliğinin dörtte biri (54 / 4 ≈ 14). */
+    gap: var(--space-6);
+  }
+  .badge-link {
+    display: inline-block;
+    padding: 0;
+    border-radius: 10px;
+    line-height: 0;
+  }
+  .badge-link img {
+    display: block;
+    height: 54px;
+    width: auto;
+  }
+  .qr-card {
+    display: none;
+  }
+  /* Durum etiketi; düğme gibi görünmesin diye kenarlıksız, primary-soft zemin. */
+  .soon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-min);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .soon-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+  }
+  .requirements {
+    margin: 0;
+  }
+
+  /* QR yalnızca geniş ekranda: telefonda rozete dokunmak yeter. */
+  @media (min-width: 1024px) {
+    .qr-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      max-width: 23rem;
+      padding: var(--space-3);
+      padding-inline-end: var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .qr-card :global(.qr) {
+      flex: none;
+      border: 1px solid var(--border);
+    }
+    .qr-text {
+      display: grid;
+      gap: var(--space-1);
+      flex: 1 1 9rem;
+      min-width: 9rem;
+    }
+    .qr-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

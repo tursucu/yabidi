@@ -1,0 +1,12 @@
+# Astro (dist-live: APP_STORE_LIVE=true ile deneme derlemesi, npm run qr)
+dist/
+dist-live/
+.astro/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Yerel ortam dosyaları (APP_STORE_LIVE gibi derleme değişkenleri)
+.env
+.env.*

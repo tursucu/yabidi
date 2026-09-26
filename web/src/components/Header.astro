@@ -1,0 +1,144 @@
+---
+import { SITE } from '../config';
+import { useStrings } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import { pagePath, type PageId } from '../i18n/routes';
+import LanguagePicker from './LanguagePicker.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  locale: Locale;
+  page: PageId | null;
+}
+
+const { locale, page } = Astro.props;
+const t = useStrings(locale);
+const onHome = page === 'home';
+/** Ana sayfadaki bölümler: ana sayfadaysak yalnızca çapa, başka sayfadaysak ana sayfa + çapa. */
+const section = (id: string) => (onHome ? `#${id}` : pagePath(locale, 'home', id));
+const links = [
+  { href: section('features'), label: t.nav.features },
+  { href: section('how-it-works'), label: t.nav.howItWorks },
+  { href: section('faq'), label: t.nav.faq },
+  { href: pagePath(locale, 'support'), label: t.nav.support, current: page === 'support' },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={pagePath(locale, 'home')} aria-label={t.nav.home}>
+      <Logo height={26} decorative />
+    </a>
+    <nav class="header-nav" aria-label={t.nav.primary}>
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.current ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <LanguagePicker locale={locale} page={page} />
+      {
+        SITE.appStoreLive && (
+          <a class="button button-primary header-cta" href={SITE.appStoreUrl}>
+            {t.nav.getApp}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'brand nav actions';
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 68px;
+  }
+  .brand {
+    grid-area: brand;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    border-radius: var(--radius-sm);
+  }
+  .header-nav {
+    grid-area: nav;
+    justify-self: end;
+  }
+  .header-nav ul {
+    display: flex;
+    gap: var(--space-1);
+    list-style: none;
+  }
+  .header-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .header-nav a:hover,
+  .header-nav a[aria-current='page'] {
+    color: var(--text-primary);
+  }
+  .header-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .header-cta {
+    min-height: 40px;
+    padding-block: var(--space-2);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  /* Telefonda rozet hemen aşağıda (ve Safari'de Smart App Banner var); başlıktaki düğme gizlenir. */
+  @media (max-width: 639px) {
+    .header-cta {
+      display: none;
+    }
+  }
+
+  /* Dar ekranda menü ikinci satıra iner, sığmazsa yana kayar. */
+  @media (max-width: 859px) {
+    .header-inner {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'brand actions'
+        'nav nav';
+      row-gap: 0;
+      padding-block-start: var(--space-2);
+    }
+    .header-nav {
+      justify-self: stretch;
+      margin-inline: calc(-1 * var(--gutter));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .header-nav ul {
+      padding-inline: calc(var(--gutter) - var(--space-3));
+    }
+  }
+</style>

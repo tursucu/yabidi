@@ -14,6 +14,7 @@ Ekip ve ajanlar (tasarım, iOS, Android, API, test, pazarlama, yazım) buradan v
 | Ortak test örnekleri (biçim, borç planı, kurallar) | [`../spec/`](../spec/) |
 | API ve sohbet protokolü | [`../api/README.md`](../api/README.md) |
 | iOS uygulaması | [`../ios/README.md`](../ios/README.md) |
+| Web sitesi (yabidi.com: tanıtım, gizlilik, koşullar, destek, hesap silme) | [`../web/README.md`](../web/README.md) |
 | Geliştirici handoff'u (ölçüler, açılış animasyonu) | [`../yabidi iOS · Geliştirici Handoff.md`](../yabidi%20iOS%20·%20Geliştirici%20Handoff.md) |
 
 ## Ürün ilkeleri

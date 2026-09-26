@@ -1,0 +1,306 @@
+{
+  "meta": {
+    "homeTitle": "yabidi: iPhone için sade kişisel finans",
+    "homeDescription": "Gelirini ve giderini takip et, bütçe ve birikim hedefleri kur, borç kapatma planını gör, kendi rakamlarınla ilgili sorularını sor; hepsi tek bir sakin iPhone uygulamasında.",
+    "ogImageAlt": "Mavi zemin üzerinde beyaz yabidi logosu.",
+    "privacyTitle": "Gizlilik politikası",
+    "privacyDescription": "yabidi hangi verileri neden topluyor, kimlerle paylaşıyor, ne kadar saklıyor ve hakların neler.",
+    "termsTitle": "Kullanım koşulları",
+    "termsDescription": "yabidi uygulamasını ve web sitesini kullanma koşulları.",
+    "supportTitle": "Destek",
+    "supportDescription": "yabidi ile ilgili yardım: giriş kodu, bağlantı, hatırlatmalar, abonelik, verini dışa aktarma ve hesabını silme.",
+    "deleteTitle": "Hesabını sil",
+    "deleteDescription": "yabidi hesabını ve tüm verilerini uygulamadan nasıl silersin, uygulamayı açamıyorsan ne yaparsın.",
+    "notFoundTitle": "Sayfa bulunamadı"
+  },
+  "nav": {
+    "skip": "İçeriğe geç",
+    "home": "yabidi ana sayfa",
+    "primary": "Ana menü",
+    "features": "Özellikler",
+    "howItWorks": "Nasıl çalışır",
+    "faq": "SSS",
+    "support": "Destek",
+    "getApp": "Uygulamayı indir",
+    "language": "Dil"
+  },
+  "cta": {
+    "badgeAlt": "App Store’dan İndirin",
+    "comingSoon": "Yakında App Store’da",
+    "requirements": "Ücretsiz plan var · iOS {minIOS} ve üstü iPhone",
+    "qrTitle": "Tarat ve indir",
+    "qrText": "iPhone kameranı koda tut.",
+    "qrLabel": "yabidi’yi App Store’da açan QR kodu",
+    "viewOnAppStore": "yabidi’yi App Store’da gör"
+  },
+  "hero": {
+    "eyebrow": "iPhone için kişisel finans",
+    "title": "Paranın nereye gittiğini gör. Nereye gideceğine sen karar ver.",
+    "lead": "Gelir-gider, bütçe, birikim hedefleri ve borç kapatma planı tek bir sakin uygulamada; üstelik kendi rakamlarınla ilgili sorularını cevaplayan bir asistanla."
+  },
+  "screens": {
+    "title": "İçeriden bir bakış",
+    "lead": "Beş sekme, fazlası yok: Özet, Hareketler, Asistan, Planlar ve Hesaplar.",
+    "placeholderNote": "Görseller uygulamanın Türkçe sürümünden.",
+    "items": {
+      "home": {
+        "caption": "Özet",
+        "alt": "yabidi Özet ekranı: varlıklar ve borçlarla net değer, bu ayın geliri ve gideri, bütçe aşımı uyarısı ve bütçe ilerlemesi."
+      },
+      "transactions": {
+        "caption": "Tüm hareketler, sıralı ve aranabilir",
+        "alt": "Hareketler ekranı: güne göre gruplanmış, aranabilir liste; gider, gelir, ay ve hesap süzgeçleri."
+      },
+      "plans-budget": {
+        "caption": "Kategoriye göre aylık bütçe",
+        "alt": "Bütçe ekranı: aylık bütçenin %85’inin kullanıldığını gösteren halka ve her kategori için ilerleme çubukları."
+      },
+      "plans-goals": {
+        "caption": "Birikim hedefleri ve ilerleme",
+        "alt": "Hedefler ekranı: toplam birikim, acil durum fonu ve yaz tatili için ilerleme halkaları."
+      },
+      "plans-debts": {
+        "caption": "Karşılaştırabileceğin borç kapatma planı",
+        "alt": "Borçlar ekranı: toplam borç, tahmini borçsuz ay, çığ ve kartopu yöntemleri arasında seçim ve aylık ödeme tutarı."
+      },
+      "report": {
+        "caption": "Ay nereye gitti",
+        "alt": "Aylık rapor: altı aylık gelir ve gider grafiği ve kategori dağılımı."
+      },
+      "assistant": {
+        "caption": "Asistan",
+        "alt": "Asistan ekranı: karşılama, finansal tavsiye vermediğini ve onaysız hiçbir şey kaydetmediğini söyleyen not, önerilen sorular ve ayın özet kartı."
+      }
+    }
+  },
+  "features": {
+    "title": "Gereken her şey, fazlası değil",
+    "lead": "Nerede durduğunu görmen ve sonrasını planlaman için gerekenler.",
+    "items": {
+      "spending": {
+        "title": "Gelir ve gider",
+        "text": "Gelen ve giden parayı birkaç dokunuşla ekle. Her kayıt bir kategoriye düşer; ayın nereye gittiğini görürsün."
+      },
+      "budgets": {
+        "title": "Bütçe",
+        "text": "Her kategori için aylık limit koy, ne kaldığını gör. %80’e gelince ve aşınca haber verir."
+      },
+      "goals": {
+        "title": "Birikim hedefleri",
+        "text": "Ne için biriktirdiğini yaz, hedef tutarı ve tarihi koy, ilerlemeni ay ay izle."
+      },
+      "debt": {
+        "title": "Borç kapatma planı",
+        "text": "Kartlarını ve kredilerini ekle, çığ ve kartopu yöntemlerini karşılaştır, ne zaman borçsuz olabileceğini gör."
+      },
+      "accounts": {
+        "title": "Hesaplar ve yatırımlar",
+        "text": "Banka hesaplarını, nakdi, kartları ve yatırımları yan yana tut, net değerini izle. Yalnızca takip: yabidi para hareket ettirmez."
+      },
+      "reminders": {
+        "title": "Ödeme hatırlatmaları",
+        "text": "Kart son ödeme günlerinden, kredi taksitlerinden ve düzenli faturalardan önce hatırlatma al; uygulama kapalıyken bile."
+      }
+    },
+    "simulation": "Simülasyondur, tavsiye değildir."
+  },
+  "assistant": {
+    "eyebrow": "Asistan",
+    "title": "Paranla ilgili sorularını kendi cümlelerinle sor",
+    "lead": "“Bu ay param nereye gitti?” ya da “Kartlarıma her ay 1.000 lira fazla ayırsam ne olur?” diye sor; asistan kendi yabidi verinle cevaplar.",
+    "points": [
+      "Yalnızca para konuşur: harcama, bütçe, hedefler, borçlar ve faturalar.",
+      "Bir değişikliği hazırlayabilir, örneğin hareket eklemek; ama sen onaylamadan hiçbir şey kaydedilmez. İstersen geri de alırsın.",
+      "Rakamları ve seçenekleri gösterir; finansal ya da yatırım tavsiyesi vermez.",
+      "Yapay zeka olduğunu her zaman belirtir; her cevabı bildirebilirsin."
+    ],
+    "note": "Asistan, Anthropic’in yapay zeka modeli Claude’u kullanır. Yapay zeka hata yapabilir; önemli konularda kontrol et."
+  },
+  "steps": {
+    "title": "Nasıl çalışır",
+    "items": [
+      {
+        "title": "Giriş yap",
+        "text": "Apple, Google ya da e-posta adresinle gir. E-postayla girişte 6 haneli bir kod gelir; hatırlaman gereken şifre yok."
+      },
+      {
+        "title": "Elindekini ekle",
+        "text": "Hesaplarını ve birkaç hareketi ekle, sonra bir bütçe ya da hedef kur. Küçük başla, zamanla ekle."
+      },
+      {
+        "title": "Nerede durduğunu gör",
+        "text": "Özetin, bütçelerin, hedeflerin ve borç planın güncel kalır; hatırlatmalar ödeme gününden önce gelir."
+      }
+    ]
+  },
+  "trust": {
+    "title": "Verin, kararın",
+    "lead": "yabidi az şey ister ve sensiz hiçbir şeyi değiştirmez.",
+    "items": {
+      "control": {
+        "title": "Sensiz hiçbir şey değişmez",
+        "text": "Asistanın hazırladığı her değişiklik onayladığın bir kartla gelir ve geri alınabilir."
+      },
+      "minimum": {
+        "title": "Yalnızca gereken kadar",
+        "text": "Kart ya da hesap numarasının tamamı, CVV ve banka şifresi istenmez. Kartın son dört hanesi isteğe bağlıdır."
+      },
+      "calculated": {
+        "title": "Kontrol edebileceğin rakamlar",
+        "text": "Bakiyeleri, bütçeleri ve borç kapanış tarihlerini yapay zeka değil, yabidi hesaplar."
+      },
+      "device": {
+        "title": "Telefonunda gizli",
+        "text": "yabidi’yi Face ID ile kilitle, tutarları tek dokunuşla gizle. Finans verin telefonunda saklanmaz."
+      },
+      "leave": {
+        "title": "İstediğin an ayrıl",
+        "text": "Hareketlerini CSV dosyası olarak dışa aktar ya da hesabını ve tüm verilerini doğrudan uygulamadan sil."
+      },
+      "noAds": {
+        "title": "Reklam yok, veri satışı yok",
+        "text": "Verin satılmaz ve reklam için kullanılmaz."
+      }
+    },
+    "link": "Gizlilik politikasını oku"
+  },
+  "faq": {
+    "title": "Sorular ve cevaplar",
+    "moreText": "Aklında başka bir soru mu var?",
+    "moreLink": "Destek sayfasına git",
+    "items": [
+      {
+        "q": "yabidi ücretsiz mi?",
+        "a": "Evet, ücretsiz bir plan var. Ücretli Bireysel plan daha fazlasını sunar, örneğin daha çok asistan mesajı. Abone olmadan önce fiyatı App Store’da görürsün; aboneliği istediğin zaman Apple hesabı ayarlarından iptal edebilirsin."
+      },
+      {
+        "q": "yabidi finansal tavsiye verir mi?",
+        "a": "Hayır. yabidi rakamlarını gösterir, seçenekleri önüne koyar; karar her zaman senindir. Borç, hedef ve yatırım projeksiyonları simülasyondur, tavsiye değildir."
+      },
+      {
+        "q": "Bankamı bağlayabilir miyim?",
+        "a": "Henüz değil. Şimdilik hesaplarını ve hareketlerini kendin ekliyorsun ya da asistandan eklemesini istiyorsun. Banka bağlantısı, fiş ve ekstre okuma yakında geliyor."
+      },
+      {
+        "q": "Asistan neleri görüyor?",
+        "a": "Sana cevap vermek için yabidi verinin bir özetini kullanır: toplamlar, bütçeler, hedefler, borçlar ve son harcamalar gibi. Paylaştığın birkaç kısa bilgiyi, örneğin tatil için biriktirdiğini hatırlar; bunları istediğin zaman görüp silebilirsin."
+      },
+      {
+        "q": "Verilerim nerede saklanıyor?",
+        "a": "Telefonunda değil, sunucularımızdaki yabidi hesabında. Bu yüzden yabidi internet bağlantısı ister ve yeni bir iPhone’da giriş yaptığında verilerin yerinde olur."
+      },
+      {
+        "q": "Hangi cihazlarda çalışıyor?",
+        "a": "iOS {minIOS} ve üstü iPhone’larda. iPad, Android ya da web sürümü henüz yok."
+      },
+      {
+        "q": "Hesabımı nasıl silerim?",
+        "a": "Uygulamada Özet’i aç, profil simgesine dokun ve Hesabımı ve verilerimi sil’i seç. Hesabın ve tüm verilerin silinir.",
+        "link": "deleteAccount",
+        "linkLabel": "Adım adım anlatım"
+      }
+    ]
+  },
+  "final": {
+    "title": "Hazır olduğunda başla",
+    "textLive": "yabidi’yi App Store’dan iPhone’una indir.",
+    "textSoon": "yabidi yakında iPhone’da."
+  },
+  "footer": {
+    "tagline": "iPhone için sade kişisel finans.",
+    "disclaimer": "yabidi finansal, yatırım, vergi ya da hukuki tavsiye vermez. Projeksiyonlar simülasyondur, tavsiye değildir.",
+    "product": "Ürün",
+    "help": "Yardım",
+    "legal": "Yasal",
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "support": "Destek",
+    "deleteAccount": "Hesabı sil",
+    "language": "Dil",
+    "copyright": "© {year} yabidi",
+    "trademarks": "Apple, Apple logosu, iPhone ve Face ID, Apple Inc.’in ABD’de ve diğer ülke ve bölgelerde tescilli ticari markalarıdır. App Store, Apple Inc.’in hizmet markasıdır. Google, Google LLC’nin ticari markasıdır. Claude, Anthropic, PBC’nin ticari markasıdır."
+  },
+  "legal": {
+    "draftTitle": "Taslak — hukuk incelemesi bekliyor",
+    "draftText": "Bu metin henüz bir avukatın incelemediği bir çalışma taslağıdır; yabidi yayına girmeden önce değişecek.",
+    "lastUpdated": "Son güncelleme",
+    "contents": "Bu sayfada",
+    "untranslatedTitle": "Bu metnin Türkçesi henüz hazır değil",
+    "untranslatedText": "Hukuk incelemesi bitince Türkçesi (KVKK aydınlatma metni dahil) burada yayımlanacak. Şimdilik İngilizce taslağı aşağıda okuyabilirsin."
+  },
+  "support": {
+    "title": "Destek",
+    "lead": "Bir sorun, soru ya da önerin mi var? Yaz; mesajını bir insan okur.",
+    "contactTitle": "Bize yaz",
+    "contactText": "Bir şey çalışmıyorsa iPhone modelini, iOS sürümünü ve ne olduğunu yaz. Lütfen kart numarası ya da şifre gönderme.",
+    "privacyText": "Gizlilikle ilgili soruların ya da verinle ilgili taleplerin için {privacyEmail} adresine yaz.",
+    "topicsTitle": "Sık sorulanlar",
+    "topics": [
+      {
+        "q": "Giriş kodum gelmedi",
+        "a": "Bir dakika sürebilir. Gereksiz (spam) klasörüne ve adresin doğru yazıldığına bak. 60 saniye sonra yeni kod isteyebilirsin; her kod 10 dakika geçerlidir."
+      },
+      {
+        "q": "Uygulama bağlantı yok diyor",
+        "a": "yabidi verini sunucularımızda tuttuğu için internet ister. Wi-Fi’ı ya da mobil veriyi kontrol edip tekrar dene. Bağlantı kopmadan hemen önce yaptığın değişiklikler, uygulama açık kaldığı sürece bağlantı gelince gönderilir."
+      },
+      {
+        "q": "Hatırlatma gelmiyor",
+        "a": "iPhone’un Ayarlar uygulamasında, Bildirimler bölümünde yabidi’ye izin verildiğinden emin ol. Sonra yabidi’de Profil › Bildirimler’de hangi hatırlatmaların açık olduğuna bak."
+      },
+      {
+        "q": "Aboneliğimi nasıl yönetir ya da iptal ederim?",
+        "a": "Abonelikler Apple hesabın üzerinden faturalanır. iPhone’unda Ayarlar’ı aç, adına dokun, sonra Abonelikler’e dokun."
+      },
+      {
+        "q": "Verilerimi nasıl dışa aktarırım?",
+        "a": "yabidi’de Profil › Veri › Verilerimi dışa aktar’a dokun; tüm hareketlerini içeren CSV dosyasını kaydet ya da paylaş."
+      },
+      {
+        "q": "Asistanın bir cevabı yanlış görünüyor",
+        "a": "Cevabın altındaki Bildir’e dokun ya da bize yaz. Asistan yapay zekadır ve hata yapabilir; planlarındaki rakamlar yabidi’nin kendi hesaplarından gelir."
+      },
+      {
+        "q": "Hesabımı nasıl silerim?",
+        "a": "Uygulamadan birkaç adımda silebilirsin.",
+        "link": "deleteAccount",
+        "linkLabel": "Hesabını nasıl silersin"
+      }
+    ]
+  },
+  "deleteAccount": {
+    "title": "Hesabını sil",
+    "lead": "yabidi hesabını ve tüm verilerini istediğin zaman, doğrudan uygulamadan silebilirsin.",
+    "stepsTitle": "Uygulamada",
+    "steps": [
+      "yabidi’yi aç ve giriş yap.",
+      "Özet sekmesinde sağ üstteki profil simgesine dokun.",
+      "Veri bölümüne in ve Hesabımı ve verilerimi sil’e dokun.",
+      "Hesabı sil ile onayla."
+    ],
+    "labelsNote": "",
+    "whatTitle": "Neler silinir",
+    "what": [
+      "Profilin ve giriş bilgilerin",
+      "Tüm hesaplar, hareketler, bütçeler, hedefler ve borç planları",
+      "Tekrarlayan ödemeler, hatırlatmalar ve bildirimler",
+      "Sohbet geçmişin ve asistanın hafızası",
+      "Bildirimler için kayıtlı cihazların"
+    ],
+    "whatNote": "Silme kalıcıdır ve geri alınamaz. Yedeklerimizdeki kopyalar en geç {backupDays} gün içinde kendiliğinden silinir.",
+    "subscriptionTitle": "Aboneliğin mi var?",
+    "subscriptionText": "Hesabını silmek aboneliği iptal etmez. Önce iPhone’unda iptal et: Ayarlar’ı aç, adına dokun, sonra Abonelikler’e dokun.",
+    "exportTitle": "Önce bir kopya mı istiyorsun?",
+    "exportText": "Silmeden önce Profil › Veri › Verilerimi dışa aktar ile hareketlerini CSV dosyası olarak kaydet.",
+    "fallbackTitle": "Uygulamayı açamıyor musun?",
+    "fallbackSubject": "Hesabımı sil",
+    "fallbackText": "{privacyEmail} adresine “Hesabımı sil” konulu bir e-posta gönder. Mümkünse yabidi’de kullandığın adresten yaz ve Apple, Google ya da e-postayla mı giriş yaptığını belirt. Talebini doğrulamanı isteyebiliriz; en geç 30 gün içinde cevap veririz.",
+    "fallbackApple": "Apple ile giriş yapıp E-postamı Gizle’yi seçtiysen herhangi bir adresten yazabilirsin; hesabın sana ait olduğunu doğrulamana yardım ederiz."
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Aradığın sayfa yok ya da taşınmış.",
+    "home": "Ana sayfaya dön",
+    "support": "Destek al"
+  }
+}

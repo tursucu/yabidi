@@ -1,0 +1,161 @@
+---
+// Hesap silme: App Store kuralı 5.1.1(v) uygulamada silmeyi ister; bu sayfa yolu anlatır ve uygulamayı
+// açamayanlar için e-postayla silme yolunu verir (App Store Connect'te hesap silme bağlantısı olarak da kullanılabilir).
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+import { fill, useStrings } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useStrings(locale);
+const d = t.deleteAccount;
+/** deploy/backup.sh › RETENTION_DAYS */
+const BACKUP_DAYS = 14;
+const [fallbackBefore, fallbackAfter] = d.fallbackText.split('{privacyEmail}');
+---
+
+<BaseLayout
+  locale={locale}
+  page="deleteAccount"
+  title={`${t.meta.deleteTitle} · yabidi`}
+  description={t.meta.deleteDescription}
+>
+  <div class="container">
+    <div class="page">
+      <header class="page-head">
+        <h1>{d.title}</h1>
+        <p class="lead">{d.lead}</p>
+      </header>
+
+      <section class="card block" aria-labelledby="steps-title">
+        <h2 id="steps-title">{d.stepsTitle}</h2>
+        <ol class="steps">
+          {
+            d.steps.map((step, i) => (
+              <li>
+                <span class="step-number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        {d.labelsNote && <p class="footnote">{d.labelsNote}</p>}
+      </section>
+
+      <section class="block plain" aria-labelledby="what-title">
+        <h2 id="what-title">{d.whatTitle}</h2>
+        <ul class="what">
+          {
+            d.what.map((item) => (
+              <li>
+                <Icon name="trash" size={20} />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="muted">{fill(d.whatNote, { backupDays: BACKUP_DAYS })}</p>
+      </section>
+
+      <div class="pair">
+        <section class="card block" aria-labelledby="subscription-title">
+          <h2 id="subscription-title">{d.subscriptionTitle}</h2>
+          <p class="muted">{d.subscriptionText}</p>
+        </section>
+        <section class="card block" aria-labelledby="export-title">
+          <h2 id="export-title">{d.exportTitle}</h2>
+          <p class="muted">{d.exportText}</p>
+        </section>
+      </div>
+
+      <section class="block plain" aria-labelledby="fallback-title">
+        <h2 id="fallback-title">{d.fallbackTitle}</h2>
+        <p>
+          {fallbackBefore}<a href={`mailto:${SITE.email.privacy}?subject=${encodeURIComponent(d.fallbackSubject)}`}>{SITE.email.privacy}</a>{fallbackAfter}
+        </p>
+        <p class="muted">{d.fallbackApple}</p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 48rem;
+    padding-block: var(--space-10) var(--section);
+  }
+  .page-head {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .block {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .card.block {
+    padding: var(--space-6);
+  }
+  .block h2 {
+    font-family: var(--font-text);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+  }
+  .steps li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .step-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--badge-md);
+    height: var(--badge-md);
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li > span:last-child {
+    padding-block-start: 3px;
+  }
+  .what {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+  }
+  .what li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .what :global(.icon) {
+    margin-block-start: 2px;
+    color: var(--negative);
+  }
+  .pair {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 720px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

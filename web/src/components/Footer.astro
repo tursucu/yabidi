@@ -1,0 +1,168 @@
+---
+import { SITE } from '../config';
+import { fill, useStrings } from '../i18n';
+import { ENABLED_LOCALES, LOCALES, type Locale } from '../i18n/locales';
+import { pagePath, type PageId } from '../i18n/routes';
+import Logo from './Logo.astro';
+
+interface Props {
+  locale: Locale;
+  page: PageId | null;
+}
+
+const { locale, page } = Astro.props;
+const t = useStrings(locale);
+const onHome = page === 'home';
+const section = (id: string) => (onHome ? `#${id}` : pagePath(locale, 'home', id));
+const current = (p: PageId) => (page === p ? 'page' : undefined);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href={pagePath(locale, 'home')} aria-label={t.nav.home} class="footer-logo">
+          <Logo height={24} decorative />
+        </a>
+        <p>{t.footer.tagline}</p>
+        <p class="footnote">{t.footer.disclaimer}</p>
+      </div>
+
+      <nav class="footer-col" aria-labelledby="footer-product">
+        <h2 id="footer-product">{t.footer.product}</h2>
+        <ul>
+          <li><a href={section('features')}>{t.nav.features}</a></li>
+          <li><a href={section('how-it-works')}>{t.nav.howItWorks}</a></li>
+          <li><a href={section('faq')}>{t.nav.faq}</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-labelledby="footer-help">
+        <h2 id="footer-help">{t.footer.help}</h2>
+        <ul>
+          <li><a href={pagePath(locale, 'support')} aria-current={current('support')}>{t.footer.support}</a></li>
+          <li>
+            <a href={pagePath(locale, 'deleteAccount')} aria-current={current('deleteAccount')}>
+              {t.footer.deleteAccount}
+            </a>
+          </li>
+          <li><a href={`mailto:${SITE.email.support}`}>{SITE.email.support}</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-labelledby="footer-legal">
+        <h2 id="footer-legal">{t.footer.legal}</h2>
+        <ul>
+          <li><a href={pagePath(locale, 'privacy')} aria-current={current('privacy')}>{t.footer.privacy}</a></li>
+          <li><a href={pagePath(locale, 'terms')} aria-current={current('terms')}>{t.footer.terms}</a></li>
+        </ul>
+      </nav>
+
+      {
+        ENABLED_LOCALES.length > 1 && (
+          <nav class="footer-col" aria-labelledby="footer-language">
+            <h2 id="footer-language">{t.footer.language}</h2>
+            <ul>
+              {ENABLED_LOCALES.map((l) => (
+                <li>
+                  <a
+                    href={pagePath(l, page ?? 'home')}
+                    hreflang={LOCALES[l].lang}
+                    lang={LOCALES[l].lang}
+                    aria-current={l === locale ? 'true' : undefined}
+                  >
+                    {LOCALES[l].label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+
+    <div class="footer-bottom">
+      <p>{fill(t.footer.copyright, { year })}</p>
+      <p>{t.footer.trademarks}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-12) var(--space-10);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.9375rem;
+  }
+  .footer-grid {
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-3);
+    max-width: 22rem;
+    align-content: start;
+  }
+  .footer-logo {
+    justify-self: start;
+    display: inline-flex;
+    min-height: var(--touch-min);
+    align-items: center;
+    border-radius: var(--radius-sm);
+  }
+  .footer-brand p:not(.footnote) {
+    color: var(--text-primary);
+  }
+  .footer-col h2 {
+    margin-block-end: var(--space-2);
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .footer-col ul {
+    list-style: none;
+    display: grid;
+  }
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .footer-col a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  .footer-col a[aria-current] {
+    color: var(--primary);
+  }
+  .footer-bottom {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-10);
+    padding-block-start: var(--space-6);
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 900px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+    }
+    .footer-brand {
+      grid-column: auto;
+    }
+  }
+</style>

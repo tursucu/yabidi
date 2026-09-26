@@ -1,0 +1,306 @@
+{
+  "meta": {
+    "homeTitle": "yabidi: simple personal finance for iPhone",
+    "homeDescription": "Track spending and income, set budgets and savings goals, plan your debt payoff and ask questions about your own numbers, in one calm iPhone app.",
+    "ogImageAlt": "The yabidi logo in white on a blue background.",
+    "privacyTitle": "Privacy Policy",
+    "privacyDescription": "What yabidi collects, why, who we share it with, how long we keep it, and your rights.",
+    "termsTitle": "Terms of Use",
+    "termsDescription": "The terms for using the yabidi app and website.",
+    "supportTitle": "Support",
+    "supportDescription": "Get help with yabidi: sign-in codes, connection, reminders, subscriptions, exporting data and deleting your account.",
+    "deleteTitle": "Delete your account",
+    "deleteDescription": "How to delete your yabidi account and all of its data in the app, and what to do if you can’t open the app.",
+    "notFoundTitle": "Page not found"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "home": "yabidi home",
+    "primary": "Main",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "faq": "FAQ",
+    "support": "Support",
+    "getApp": "Get the app",
+    "language": "Language"
+  },
+  "cta": {
+    "badgeAlt": "Download on the App Store",
+    "comingSoon": "Coming soon to the App Store",
+    "requirements": "Free plan available · iPhone with iOS {minIOS} or later",
+    "qrTitle": "Scan to download",
+    "qrText": "Point your iPhone camera at the code.",
+    "qrLabel": "QR code that opens yabidi in the App Store",
+    "viewOnAppStore": "View yabidi on the App Store"
+  },
+  "hero": {
+    "eyebrow": "Personal finance for iPhone",
+    "title": "See where your money goes. Decide where it goes next.",
+    "lead": "Spending and income, budgets, savings goals and a debt payoff plan in one calm app, with an assistant that answers questions about your own numbers."
+  },
+  "screens": {
+    "title": "A look inside",
+    "lead": "Five tabs and nothing extra: Summary, Transactions, Assistant, Plans and Accounts.",
+    "placeholderNote": "Screens shown are from the Turkish version of the app.",
+    "items": {
+      "home": {
+        "caption": "Summary",
+        "alt": "The yabidi Summary screen: net worth with assets and debts, this month’s income and spending, an over-budget alert and budget progress."
+      },
+      "transactions": {
+        "caption": "Every transaction, sorted and searchable",
+        "alt": "The Transactions screen: a searchable list grouped by day, with filters for expenses, income, month and account."
+      },
+      "plans-budget": {
+        "caption": "Monthly budgets by category",
+        "alt": "The Budget screen: a ring showing 85% of the monthly budget used, and progress bars for each category."
+      },
+      "plans-goals": {
+        "caption": "Savings goals and progress",
+        "alt": "The Goals screen: total saved, and progress rings for an emergency fund and a summer trip."
+      },
+      "plans-debts": {
+        "caption": "A debt payoff plan you can compare",
+        "alt": "The Debts screen: total debt, an estimated debt-free month, a choice between avalanche and snowball, and a monthly payment amount."
+      },
+      "report": {
+        "caption": "Where the month went",
+        "alt": "The monthly report: income and spending over six months, and a breakdown by category."
+      },
+      "assistant": {
+        "caption": "Assistant",
+        "alt": "The Assistant screen: a greeting, a note that it doesn’t give financial advice or save anything without approval, suggested questions and a summary card for the month."
+      }
+    }
+  },
+  "features": {
+    "title": "The essentials, without the noise",
+    "lead": "Everything you need to see where you stand and plan what’s next.",
+    "items": {
+      "spending": {
+        "title": "Spending and income",
+        "text": "Add what comes in and goes out in a few taps. Each entry lands in a category, so you can see where the month went."
+      },
+      "budgets": {
+        "title": "Budgets",
+        "text": "Set a monthly limit for each category and see what’s left. You get a heads-up at 80% and if you go over."
+      },
+      "goals": {
+        "title": "Savings goals",
+        "text": "Name what you’re saving for, set a target and a date, and follow your progress month by month."
+      },
+      "debt": {
+        "title": "Debt payoff plan",
+        "text": "Add your cards and loans, compare the avalanche and snowball methods, and see when you could be debt-free."
+      },
+      "accounts": {
+        "title": "Accounts and investments",
+        "text": "Keep bank accounts, cash, cards and investments side by side and follow your net worth. Tracking only: yabidi never moves money."
+      },
+      "reminders": {
+        "title": "Payment reminders",
+        "text": "Get a reminder before card due dates, loan installments and regular bills, even when the app is closed."
+      }
+    },
+    "simulation": "Simulation, not advice."
+  },
+  "assistant": {
+    "eyebrow": "Assistant",
+    "title": "Ask about your money in plain words",
+    "lead": "Ask “Where did my money go this month?” or “What if I put 100 more toward my cards each month?” The assistant answers from your own yabidi data.",
+    "points": [
+      "It talks only about money: spending, budgets, goals, debts and bills.",
+      "It can prepare a change, like adding a transaction, but nothing is saved until you confirm. You can undo it, too.",
+      "It shows the numbers and the options. It doesn’t give financial or investment advice.",
+      "It’s always labeled as AI, and you can report any reply."
+    ],
+    "note": "The assistant uses Claude, an AI model by Anthropic. AI can make mistakes, so check anything important."
+  },
+  "steps": {
+    "title": "How it works",
+    "items": [
+      {
+        "title": "Sign in",
+        "text": "Use Apple, Google or your email address. Email sign-in uses a 6-digit code, so there’s no password to remember."
+      },
+      {
+        "title": "Add what you have",
+        "text": "Add your accounts and a few transactions, then set a budget or a goal. Start small and add more over time."
+      },
+      {
+        "title": "See where you stand",
+        "text": "Your summary, budgets, goals and payoff plan stay up to date, and reminders arrive before payments are due."
+      }
+    ]
+  },
+  "trust": {
+    "title": "Your data, your call",
+    "lead": "yabidi asks for little and changes nothing without you.",
+    "items": {
+      "control": {
+        "title": "Nothing changes without you",
+        "text": "Every change the assistant prepares comes as a card you confirm, and you can undo it."
+      },
+      "minimum": {
+        "title": "Only what’s needed",
+        "text": "No full card or bank account numbers, no CVV and no bank passwords. The last four digits of a card are optional."
+      },
+      "calculated": {
+        "title": "Numbers you can check",
+        "text": "Balances, budgets and payoff dates are calculated by yabidi, not generated by AI."
+      },
+      "device": {
+        "title": "Private on your phone",
+        "text": "Lock yabidi with Face ID and hide amounts with one tap. Your financial data isn’t stored on your phone."
+      },
+      "leave": {
+        "title": "Leave anytime",
+        "text": "Export your transactions as a CSV file, or delete your account and all your data right in the app."
+      },
+      "noAds": {
+        "title": "No ads, no data selling",
+        "text": "Your data isn’t sold and isn’t used for advertising."
+      }
+    },
+    "link": "Read the privacy policy"
+  },
+  "faq": {
+    "title": "Questions and answers",
+    "moreText": "Something else on your mind?",
+    "moreLink": "Visit support",
+    "items": [
+      {
+        "q": "Is yabidi free?",
+        "a": "Yes, there’s a free plan. A paid Individual plan adds more, such as more assistant messages. You’ll see the price in the App Store before you subscribe, and you can cancel anytime in your Apple Account settings."
+      },
+      {
+        "q": "Does yabidi give financial advice?",
+        "a": "No. yabidi shows your numbers and lays out options, and the decision is always yours. Debt, goal and investment projections are simulations, not advice."
+      },
+      {
+        "q": "Can I connect my bank?",
+        "a": "Not yet. For now you add accounts and transactions yourself, or ask the assistant to add them for you. Bank connection and reading receipts and statements are coming soon."
+      },
+      {
+        "q": "What does the assistant see?",
+        "a": "To answer you, it uses a summary of your yabidi data, such as totals, budgets, goals, debts and recent spending. It remembers a few short facts you share, like saving for a trip, and you can review and delete them at any time."
+      },
+      {
+        "q": "Where is my data stored?",
+        "a": "In your yabidi account on our servers, not on your phone. That’s why yabidi needs an internet connection, and why your data is there when you sign in on a new iPhone."
+      },
+      {
+        "q": "Which devices does it work on?",
+        "a": "iPhone with iOS {minIOS} or later. There’s no iPad, Android or web version yet."
+      },
+      {
+        "q": "How do I delete my account?",
+        "a": "In the app, open Summary, tap the profile icon, then choose Delete my account and data. It removes your account and all of its data.",
+        "link": "deleteAccount",
+        "linkLabel": "Step-by-step guide"
+      }
+    ]
+  },
+  "final": {
+    "title": "Ready when you are",
+    "textLive": "Get yabidi for iPhone on the App Store.",
+    "textSoon": "yabidi is coming soon to iPhone."
+  },
+  "footer": {
+    "tagline": "Simple personal finance for iPhone.",
+    "disclaimer": "yabidi doesn’t give financial, investment, tax or legal advice. Projections are simulations, not advice.",
+    "product": "Product",
+    "help": "Help",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "support": "Support",
+    "deleteAccount": "Delete account",
+    "language": "Language",
+    "copyright": "© {year} yabidi",
+    "trademarks": "Apple, the Apple logo, iPhone and Face ID are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Google is a trademark of Google LLC. Claude is a trademark of Anthropic, PBC."
+  },
+  "legal": {
+    "draftTitle": "Draft — pending legal review",
+    "draftText": "This is a working draft that hasn’t been reviewed by a lawyer yet. It will change before yabidi launches.",
+    "lastUpdated": "Last updated",
+    "contents": "On this page",
+    "untranslatedTitle": "",
+    "untranslatedText": ""
+  },
+  "support": {
+    "title": "Support",
+    "lead": "Questions, problems or feedback? Write to us and a person will read it.",
+    "contactTitle": "Email us",
+    "contactText": "If something isn’t working, tell us your iPhone model, iOS version and what happened. Please don’t send card numbers or passwords.",
+    "privacyText": "For privacy questions or requests about your data, write to {privacyEmail}.",
+    "topicsTitle": "Common questions",
+    "topics": [
+      {
+        "q": "I didn’t get my sign-in code",
+        "a": "It can take a minute. Check your spam folder and that the address is spelled right. You can ask for a new code after 60 seconds, and each code works for 10 minutes."
+      },
+      {
+        "q": "The app says there’s no connection",
+        "a": "yabidi keeps your data on our servers, so it needs the internet. Check Wi-Fi or mobile data and try again. Changes you made just before the connection dropped are sent when it’s back, as long as the app stays open."
+      },
+      {
+        "q": "I’m not getting reminders",
+        "a": "Make sure notifications are allowed for yabidi in the iPhone Settings app, under Notifications. Then check which reminders are turned on in yabidi, under Profile › Notifications."
+      },
+      {
+        "q": "How do I manage or cancel my subscription?",
+        "a": "Subscriptions are billed through your Apple Account. On your iPhone, open Settings, tap your name, then tap Subscriptions."
+      },
+      {
+        "q": "How do I export my data?",
+        "a": "In yabidi, open Profile › Data › Export my data to save or share a CSV file with all your transactions."
+      },
+      {
+        "q": "An assistant reply looks wrong",
+        "a": "Tap Report under the reply, or email us. The assistant is AI and can make mistakes; the numbers in your plans come from yabidi’s own calculations."
+      },
+      {
+        "q": "How do I delete my account?",
+        "a": "You can do it in the app in a few steps.",
+        "link": "deleteAccount",
+        "linkLabel": "How to delete your account"
+      }
+    ]
+  },
+  "deleteAccount": {
+    "title": "Delete your account",
+    "lead": "You can delete your yabidi account and all of its data at any time, right in the app.",
+    "stepsTitle": "In the app",
+    "steps": [
+      "Open yabidi and sign in.",
+      "On the Summary tab, tap the profile icon at the top right.",
+      "Scroll to Data and tap Delete my account and data.",
+      "Confirm with Delete account."
+    ],
+    "labelsNote": "Button names may differ slightly while the English version of the app is being finished.",
+    "whatTitle": "What gets deleted",
+    "what": [
+      "Your profile and sign-in details",
+      "All accounts, transactions, budgets, goals and debt plans",
+      "Recurring payments, reminders and notifications",
+      "Your chat history and the assistant’s memory",
+      "The devices registered for notifications"
+    ],
+    "whatNote": "Deletion is permanent and can’t be undone. Copies in our backups are deleted automatically within {backupDays} days.",
+    "subscriptionTitle": "Have a subscription?",
+    "subscriptionText": "Deleting your account doesn’t cancel it. Cancel first on your iPhone: open Settings, tap your name, then tap Subscriptions.",
+    "exportTitle": "Want a copy first?",
+    "exportText": "Open Profile › Data › Export my data to save your transactions as a CSV file before you delete.",
+    "fallbackTitle": "Can’t open the app?",
+    "fallbackSubject": "Delete my account",
+    "fallbackText": "Email {privacyEmail} with the subject “Delete my account”. Write from the address you use with yabidi if you can, and tell us whether you sign in with Apple, Google or email. We may ask you to confirm the request, and we’ll reply within 30 days.",
+    "fallbackApple": "If you signed in with Apple and chose Hide My Email, you can write from any address. We’ll help you confirm that the account is yours."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you’re looking for doesn’t exist or has moved.",
+    "home": "Go to the home page",
+    "support": "Get support"
+  }
+}
