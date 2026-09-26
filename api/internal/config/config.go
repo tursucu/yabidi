@@ -1,8 +1,15 @@
 // Package config ortam değişkenlerini okur ve doğrular.
 //
-// Sırlar (JWT_SECRET, DEV_TOKEN, ANTHROPIC_API_KEY, RESEND_API_KEY ve
-// APNS_KEY_FILE'daki anahtar) hiçbir zaman loglanmaz; String() yöntemi
-// bunları gizler.
+// Ortamlar (APP_ENV): dev, staging, production. staging (test sunucusu,
+// test.yabidi.com) production gibi davranır: DEV_TOKEN, playground, şema
+// sorgulama ve /v1/dev/* kapalıdır, Apple ve Google token'ları gerçekten
+// doğrulanır. Tek farkı OTP_TEST_CODE'a izin vermesidir: doluysa e-posta ve
+// SMS gönderilmez, bu sabit kod her adreste ve numarada geçer. production'da
+// OTP_TEST_CODE varsa sunucu açılmaz.
+//
+// Sırlar (JWT_SECRET, DEV_TOKEN, ANTHROPIC_API_KEY, RESEND_API_KEY,
+// TWILIO_API_KEY_SECRET, TWILIO_AUTH_TOKEN, OTP_TEST_CODE ve APNS_KEY_FILE'daki
+// anahtar) hiçbir zaman loglanmaz; String() yöntemi bunları gizler.
 package config
 
 import (
@@ -10,9 +17,18 @@ import (
 	"fmt"
 	"log/slog"
 	"net/mail"
+	"net/netip"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
+)
+
+// Ortamlar (APP_ENV).
+const (
+	EnvDev        = "dev"
+	EnvStaging    = "staging"
+	EnvProduction = "production"
 )
 
 // Bildirim ve gönderim varsayılanları.
@@ -35,6 +51,7 @@ const MinJWTSecretLen = 32
 const MinDevTokenLen = 16
 
 type Config struct {
+	// Env APP_ENV: dev, staging ya da production.
 	Env              string
 	Port             string
 	MongoURI         string
@@ -59,6 +76,16 @@ type Config struct {
 	// E-postayla giriş (Resend). Anahtar boşsa dev'de kod günlüğe yazılır, dev dışında uç 503 döner.
 	ResendAPIKey string
 	MailFrom     string
+	// Telefon doğrulama SMS'i (Twilio Programmable Messaging). Verilirse eksiksiz
+	// olmalı: hesap SID'i, kimlik (API anahtarı SID+sırrı ya da Auth Token) ve
+	// gönderen (Messaging Service SID'i ya da From). Yoksa dev'de kod günlüğe
+	// yazılır, dev dışında uç 503 döner.
+	TwilioAccountSID          string
+	TwilioAPIKeySID           string
+	TwilioAPIKeySecret        string
+	TwilioAuthToken           string
+	TwilioMessagingServiceSID string
+	TwilioFrom                string
 	// APNs (token tabanlı, .p8). Üçü birlikte verilir; yoksa dev'de bildirim günlüğe yazılır.
 	APNSKeyID   string
 	APNSTeamID  string
@@ -66,12 +93,26 @@ type Config struct {
 	APNSTopic   string
 	// ReminderInterval otomatik hatırlatma turlarının aralığı; 0 döngüyü kapatır.
 	ReminderInterval time.Duration
+	// OTPTestCode yalnızca staging: 6 rakamlık sabit doğrulama kodu (bkz. OTPTestMode). dev'de yok sayılır.
+	OTPTestCode string
+	// TrustedProxies X-Forwarded-For'una güvenilen ters vekiller (Caddy). Boşsa başlık yok sayılır.
+	TrustedProxies []netip.Prefix
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 }
 
 // IsDev APP_ENV=dev ise true.
-func (c Config) IsDev() bool { return c.Env == "dev" }
+func (c Config) IsDev() bool { return c.Env == EnvDev }
+
+// IsStaging APP_ENV=staging (test sunucusu) ise true.
+func (c Config) IsStaging() bool { return c.Env == EnvStaging }
+
+// IsProduction APP_ENV=production ise true.
+func (c Config) IsProduction() bool { return c.Env == EnvProduction }
+
+// OTPTestMode test sunucusunda sabit doğrulama kodu açıksa true: e-posta ve
+// SMS gönderilmez, OTPTestCode her adreste ve numarada geçer.
+func (c Config) OTPTestMode() bool { return c.IsStaging() && c.OTPTestCode != "" }
 
 // AIEnabled Anthropic anahtarı varsa true.
 func (c Config) AIEnabled() bool { return c.AnthropicAPIKey != "" }
@@ -81,6 +122,9 @@ func (c Config) DevTokenEnabled() bool { return c.IsDev() && c.DevToken != "" }
 
 // MailEnabled Resend anahtarı varsa true.
 func (c Config) MailEnabled() bool { return c.ResendAPIKey != "" }
+
+// SMSEnabled Twilio ayarlıysa true (Load eksik ayarı reddeder).
+func (c Config) SMSEnabled() bool { return c.TwilioAccountSID != "" }
 
 // APNSEnabled APNs ayarları tamsa true.
 func (c Config) APNSEnabled() bool {
@@ -100,13 +144,21 @@ func (c Config) String() string {
 			return "off"
 		}
 	}
+	// Doğrulama kodları test kipinde hiç gönderilmez.
+	codes := func(provider string, enabled bool) string {
+		if c.OTPTestMode() {
+			return "test"
+		}
+		return mode(provider, enabled)
+	}
 	reminders := "off"
 	if c.ReminderInterval > 0 {
 		reminders = c.ReminderInterval.String()
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s",
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
-		mode("resend", c.MailEnabled()), mode("", false), mode("apns", c.APNSEnabled()), reminders)
+		codes("resend", c.MailEnabled()), codes("twilio", c.SMSEnabled()), mode("apns", c.APNSEnabled()), reminders,
+		c.OTPTestMode(), len(c.TrustedProxies))
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -118,7 +170,7 @@ func Load(getenv func(string) string) (Config, error) {
 		return def
 	}
 	c := Config{
-		Env:                  get("APP_ENV", "dev"),
+		Env:                  get("APP_ENV", EnvDev),
 		Port:                 get("PORT", "8080"),
 		MongoURI:             get("MONGO_URI", ""),
 		JWTSecret:            []byte(get("JWT_SECRET", "")),
@@ -141,13 +193,25 @@ func Load(getenv func(string) string) (Config, error) {
 		APNSTeamID:           get("APNS_TEAM_ID", ""),
 		APNSKeyFile:          get("APNS_KEY_FILE", ""),
 		APNSTopic:            get("APNS_TOPIC", DefaultAPNSTopic),
+		OTPTestCode:          get("OTP_TEST_CODE", ""),
+
+		TwilioAccountSID:          get("TWILIO_ACCOUNT_SID", ""),
+		TwilioAPIKeySID:           get("TWILIO_API_KEY_SID", ""),
+		TwilioAPIKeySecret:        get("TWILIO_API_KEY_SECRET", ""),
+		TwilioAuthToken:           get("TWILIO_AUTH_TOKEN", ""),
+		TwilioMessagingServiceSID: get("TWILIO_MESSAGING_SERVICE_SID", ""),
+		TwilioFrom:                get("TWILIO_FROM", ""),
 	}
 	var errs []error
 
 	switch c.Env {
-	case "dev", "test", "staging", "prod":
+	case EnvDev, EnvStaging, EnvProduction:
 	default:
-		errs = append(errs, fmt.Errorf("APP_ENV dev, test, staging ya da prod olmalı (şu an %q)", c.Env))
+		msg := fmt.Sprintf("APP_ENV dev, staging ya da production olmalı (şu an %q)", c.Env)
+		if c.Env == "prod" {
+			msg += `; "prod" yerine "production" yaz`
+		}
+		errs = append(errs, errors.New(msg))
 	}
 
 	if c.MongoURI == "" {
@@ -189,6 +253,22 @@ func Load(getenv func(string) string) (Config, error) {
 		}
 	}
 
+	// Sabit doğrulama kodu yalnızca test sunucusunda (staging). production'da
+	// sunucu açılmaz; dev'de gerek yok (kodlar zaten günlüğe yazılır).
+	if c.OTPTestCode != "" {
+		switch {
+		case c.IsDev():
+			c.Warnings = append(c.Warnings, "OTP_TEST_CODE yalnızca APP_ENV=staging iken çalışır; yok sayıldı")
+			c.OTPTestCode = ""
+		case !c.IsStaging():
+			errs = append(errs, fmt.Errorf("OTP_TEST_CODE APP_ENV=%s iken kullanılamaz; yalnızca staging (test sunucusu) içindir, kaldır", c.Env))
+		case !sixDigits(c.OTPTestCode):
+			errs = append(errs, errors.New("OTP_TEST_CODE tam 6 rakam olmalı (ör. 246810)"))
+		default:
+			c.Warnings = append(c.Warnings, "OTP_TEST_CODE açık: e-posta ve SMS gönderilmez, sabit kod her adreste ve numarada geçer (yalnızca test sunucusu)")
+		}
+	}
+
 	switch c.ChatEffort {
 	case "none":
 		c.ChatEffort = ""
@@ -214,12 +294,13 @@ func Load(getenv func(string) string) (Config, error) {
 	if _, err := mail.ParseAddress(c.MailFrom); err != nil {
 		errs = append(errs, fmt.Errorf("MAIL_FROM geçerli bir adres olmalı (ör. %q)", DefaultMailFrom))
 	}
-	if !c.MailEnabled() && !c.IsDev() {
+	if !c.MailEnabled() && !c.IsDev() && !c.OTPTestMode() {
 		c.Warnings = append(c.Warnings, "RESEND_API_KEY boş; e-postayla giriş unavailable (503) döner")
 	}
-	if !c.IsDev() {
-		// SMS sağlayıcısı henüz seçilmedi: dev dışında telefon doğrulaması, dolayısıyla finans ve sohbet açılmaz.
-		c.Warnings = append(c.Warnings, "SMS sağlayıcısı yok; telefon doğrulaması unavailable (503) döner")
+	errs = append(errs, c.checkTwilio()...)
+	if !c.SMSEnabled() && !c.IsDev() && !c.OTPTestMode() {
+		// Telefon doğrulanamazsa finans ve sohbet de açılmaz.
+		c.Warnings = append(c.Warnings, "SMS sağlayıcısı yok (TWILIO_* boş); telefon doğrulaması unavailable (503) döner")
 	}
 	switch set := countSet(c.APNSKeyID, c.APNSTeamID, c.APNSKeyFile); {
 	case set > 0 && set < 3:
@@ -230,18 +311,32 @@ func Load(getenv func(string) string) (Config, error) {
 		c.Warnings = append(c.Warnings, "APNS ayarları yok; anlık bildirim gönderilmez (uygulama içi bildirim yazılır)")
 	}
 
-	// Hatırlatma döngüsü: varsayılan 5 dakika; APP_ENV=test'te kapalı. "0" kapatır.
-	defInterval := DefaultReminderInterval.String()
-	if c.Env == "test" {
-		defInterval = "0"
-	}
-	switch d, err := time.ParseDuration(get("REMINDER_INTERVAL", defInterval)); {
+	// Hatırlatma döngüsü: varsayılan 5 dakika; "0" kapatır.
+	switch d, err := time.ParseDuration(get("REMINDER_INTERVAL", DefaultReminderInterval.String())); {
 	case err != nil || d < 0:
 		errs = append(errs, errors.New(`REMINDER_INTERVAL süre olmalı (ör. "5m"; "0" kapatır)`))
 	case d > 0 && d < time.Minute:
 		errs = append(errs, errors.New("REMINDER_INTERVAL en az 1 dakika olmalı"))
 	default:
 		c.ReminderInterval = d
+	}
+
+	// Ters vekil (Caddy): X-Forwarded-For yalnızca bu adreslerden gelirse okunur.
+	if raw := get("TRUSTED_PROXIES", ""); raw != "" {
+		for _, s := range strings.Split(raw, ",") {
+			if s = strings.TrimSpace(s); s == "" {
+				continue
+			}
+			p, err := parsePrefix(s)
+			switch {
+			case err != nil:
+				errs = append(errs, fmt.Errorf("TRUSTED_PROXIES IP ya da CIDR listesi olmalı (%q geçersiz)", s))
+			case p.Bits() == 0:
+				errs = append(errs, fmt.Errorf("TRUSTED_PROXIES çok geniş (%q): herkes istemci adresini seçebilirdi", s))
+			default:
+				c.TrustedProxies = append(c.TrustedProxies, p)
+			}
+		}
 	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {
@@ -269,4 +364,109 @@ func countSet(values ...string) int {
 		}
 	}
 	return n
+}
+
+// checkTwilio Twilio ayarı verildiyse eksiksiz ve biçimce doğru olduğunu
+// denetler; hiçbiri verilmediyse SMS kapalıdır.
+func (c *Config) checkTwilio() []error {
+	if countSet(c.TwilioAccountSID, c.TwilioAPIKeySID, c.TwilioAPIKeySecret, c.TwilioAuthToken,
+		c.TwilioMessagingServiceSID, c.TwilioFrom) == 0 {
+		return nil
+	}
+	var errs []error
+	sid := func(key, value, prefix string) {
+		if value != "" && !twilioSID(value, prefix) {
+			errs = append(errs, fmt.Errorf("%s %s ile başlayan 34 karakterlik Twilio kimliği olmalı", key, prefix))
+		}
+	}
+	if c.TwilioAccountSID == "" {
+		errs = append(errs, errors.New("TWILIO_ACCOUNT_SID gerekli (Twilio ayarı eksik)"))
+	}
+	sid("TWILIO_ACCOUNT_SID", c.TwilioAccountSID, "AC")
+	sid("TWILIO_API_KEY_SID", c.TwilioAPIKeySID, "SK")
+	sid("TWILIO_MESSAGING_SERVICE_SID", c.TwilioMessagingServiceSID, "MG")
+	switch {
+	case (c.TwilioAPIKeySID == "") != (c.TwilioAPIKeySecret == ""):
+		errs = append(errs, errors.New("TWILIO_API_KEY_SID ve TWILIO_API_KEY_SECRET birlikte verilmeli"))
+	case c.TwilioAPIKeySID == "" && c.TwilioAuthToken == "":
+		errs = append(errs, errors.New("Twilio kimliği eksik: TWILIO_API_KEY_SID + TWILIO_API_KEY_SECRET (tercih edilen) ya da TWILIO_AUTH_TOKEN"))
+	case c.TwilioAPIKeySID != "" && c.TwilioAuthToken != "":
+		c.Warnings = append(c.Warnings, "TWILIO_AUTH_TOKEN kullanılmıyor (API anahtarı var); sunucudan kaldır")
+	}
+	switch {
+	case c.TwilioMessagingServiceSID == "" && c.TwilioFrom == "":
+		errs = append(errs, errors.New("Twilio göndereni eksik: TWILIO_MESSAGING_SERVICE_SID (tercih edilen) ya da TWILIO_FROM"))
+	case c.TwilioMessagingServiceSID != "" && c.TwilioFrom != "":
+		c.Warnings = append(c.Warnings, "TWILIO_FROM yok sayıldı; gönderen Messaging Service'ten gelir")
+	case c.TwilioFrom != "" && !smsFrom(c.TwilioFrom):
+		errs = append(errs, errors.New(`TWILIO_FROM en çok 11 harf, rakam ve boşluktan oluşan ad (ör. "YABIDI") ya da E.164 numara olmalı`))
+	}
+	return errs
+}
+
+// twilioSID Twilio kimliği biçimi: iki harflik önek ve 32 onaltılık rakam.
+func twilioSID(s, prefix string) bool {
+	if len(s) != 34 || !strings.HasPrefix(s, prefix) {
+		return false
+	}
+	for _, r := range s[2:] {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f' || r >= 'A' && r <= 'F') {
+			return false
+		}
+	}
+	return true
+}
+
+// smsFrom alfanümerik gönderen adı (1–11 ASCII harf, rakam ya da boşluk; en az
+// bir harf) ya da E.164 numara ise true.
+func smsFrom(s string) bool {
+	if e164.MatchString(s) {
+		return true
+	}
+	if len(s) > 11 {
+		return false
+	}
+	letter := false
+	for _, r := range s {
+		switch {
+		case r >= 'A' && r <= 'Z', r >= 'a' && r <= 'z':
+			letter = true
+		case r >= '0' && r <= '9', r == ' ':
+		default:
+			return false
+		}
+	}
+	return letter
+}
+
+var e164 = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
+
+// sixDigits tam 6 ASCII rakamsa true.
+func sixDigits(s string) bool {
+	if len(s) != 6 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// parsePrefix "172.30.0.0/24" ya da tek adres ("172.30.0.2" → /32) okur.
+func parsePrefix(s string) (netip.Prefix, error) {
+	if strings.Contains(s, "/") {
+		p, err := netip.ParsePrefix(s)
+		if err != nil {
+			return netip.Prefix{}, err
+		}
+		return p.Masked(), nil
+	}
+	a, err := netip.ParseAddr(s)
+	if err != nil {
+		return netip.Prefix{}, err
+	}
+	a = a.Unmap()
+	return netip.PrefixFrom(a, a.BitLen()), nil
 }

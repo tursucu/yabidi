@@ -137,8 +137,12 @@ func run() error {
 	}
 
 	// Doğrulama kodları: e-postayla giriş ve telefon. Sağlayıcı yoksa dev'de
-	// kod günlüğe yazılır; dev dışında uçlar 503 döner (gönderici nil).
+	// kod günlüğe yazılır; dev dışında uçlar 503 döner (gönderici nil). Test
+	// sunucusunda (OTP_TEST_CODE) sağlayıcı olsa da hiçbir şey gönderilmez.
 	codes := otp.NewService(st, cfg.JWTSecret)
+	if cfg.OTPTestMode() {
+		codes.TestCode = cfg.OTPTestCode // yalnızca staging: kod gönderilmez, sabit kod geçer
+	}
 	authSvc.Codes = codes
 	switch {
 	case cfg.MailEnabled():
@@ -147,8 +151,12 @@ func run() error {
 		authSvc.Mailer = sender.DevMailer{Logger: logger}
 	}
 	phoneSvc := &phone.Service{Users: st, Codes: codes, Logger: logger}
-	if cfg.IsDev() {
-		phoneSvc.SMS = sender.DevSMS{Logger: logger} // SMS sağlayıcısı sonra seçilecek
+	switch {
+	case cfg.SMSEnabled():
+		phoneSvc.SMS = &sender.Twilio{AccountSID: cfg.TwilioAccountSID, APIKeySID: cfg.TwilioAPIKeySID, APIKeySecret: cfg.TwilioAPIKeySecret,
+			AuthToken: cfg.TwilioAuthToken, MessagingServiceSID: cfg.TwilioMessagingServiceSID, From: cfg.TwilioFrom, Logger: logger}
+	case cfg.IsDev():
+		phoneSvc.SMS = sender.DevSMS{Logger: logger}
 	}
 
 	pusher, err := newPusher(cfg, logger)
@@ -165,7 +173,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           httpx.Chain(mux, httpx.RequestID, httpx.AccessLog(logger), httpx.Recover(logger), httpx.SecurityHeaders),
+		Handler:           httpx.Chain(mux, trustProxies(cfg.TrustedProxies), httpx.RequestID, httpx.AccessLog(logger), httpx.Recover(logger), httpx.SecurityHeaders),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       120 * time.Second,
