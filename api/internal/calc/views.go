@@ -776,7 +776,8 @@ type TransactionPreview struct {
 	Installments int
 	// InstallmentAmount taksit başına tutar: toplam / taksit, kuruşa.
 	InstallmentAmount decimal.Decimal
-	// ApproxTRY TRY dışında taksit başına TL karşılığı; FXRate kullanılan kur.
+	// ApproxTRY taban dışı birimde taksit başına taban karşılığı (taban TRY iken
+	// TL karşılığı; ad tarihsel); FXRate 1 birimin taban karşılığı.
 	ApproxTRY *decimal.Decimal
 	FXRate    *decimal.Decimal
 	// StatementMonth kartta harcamanın gireceği ekstre ayı (YYYY-MM); kart değilse boş.
@@ -794,8 +795,8 @@ func PreviewTransaction(in TransactionPreviewInput, clk Clock, rates Rates) Tran
 		amount = "0"
 	}
 	p := TransactionPreview{Installments: count, InstallmentAmount: InstallmentAmount(amount, count)}
-	if CurrencyOf(in.Currency) != BaseCurrency {
-		if v, ok := ApproxTRY(p.InstallmentAmount, in.Currency, rates); ok {
+	if CurrencyOf(in.Currency) != rates.Base() {
+		if v, ok := rates.ToBase(p.InstallmentAmount, in.Currency); ok {
 			p.ApproxTRY = &v
 		}
 		if r, ok := rates.rate(in.Currency); ok {
