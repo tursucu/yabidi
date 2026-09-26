@@ -226,9 +226,10 @@ func (c *checker) deletes(list string, ids []string, upserted map[string]bool) [
 func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatch {
 	c.optText("profile.userName", in.UserName, maxNameLen)
 	c.nonNegative("profile.aiMessagesUsed", in.AiMessagesUsed)
+	// aiMessagesUsed yazılmaz: kotayı sunucu (sohbet) sayar, istemci sıfırlayamaz.
 	p := store.FinanceProfilePatch{
 		UserName: in.UserName, Onboarded: in.Onboarded, DebtMonthlyBudget: in.DebtMonthlyBudget,
-		AIMessagesUsed: in.AiMessagesUsed, AmountsHidden: in.AmountsHidden,
+		AmountsHidden: in.AmountsHidden,
 		NotifyPayments: in.NotifyPayments, PaymentReminderDays: in.PaymentReminderDays,
 		NotifyBudget: in.NotifyBudget, NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone,
 		BaseCurrency: in.BaseCurrency,

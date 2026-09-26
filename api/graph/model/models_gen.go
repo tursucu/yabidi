@@ -445,10 +445,11 @@ type FinanceProfile struct {
 
 // Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer.
 type FinanceProfileInput struct {
-	UserName          *string                 `json:"userName,omitempty"`
-	Onboarded         *bool                   `json:"onboarded,omitempty"`
-	DebtStrategy      *PayoffStrategy         `json:"debtStrategy,omitempty"`
-	DebtMonthlyBudget *decimal.Decimal        `json:"debtMonthlyBudget,omitempty"`
+	UserName          *string          `json:"userName,omitempty"`
+	Onboarded         *bool            `json:"onboarded,omitempty"`
+	DebtStrategy      *PayoffStrategy  `json:"debtStrategy,omitempty"`
+	DebtMonthlyBudget *decimal.Decimal `json:"debtMonthlyBudget,omitempty"`
+	// Yok sayılır: kotayı sunucu sayar (eski istemciler gönderebilsin diye duruyor).
 	AiMessagesUsed    *int                    `json:"aiMessagesUsed,omitempty"`
 	AmountsHidden     *bool                   `json:"amountsHidden,omitempty"`
 	NetWorthSnapshots []NetWorthSnapshotInput `json:"netWorthSnapshots,omitempty"`

@@ -346,6 +346,7 @@ input FinanceProfileInput {
   onboarded: Boolean
   debtStrategy: PayoffStrategy
   debtMonthlyBudget: Decimal
+  "Yok sayılır: kotayı sunucu sayar (eski istemciler gönderebilsin diye duruyor)."
   aiMessagesUsed: Int
   amountsHidden: Boolean
   netWorthSnapshots: [NetWorthSnapshotInput!]
