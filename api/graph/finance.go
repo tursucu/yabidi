@@ -229,7 +229,7 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 	// aiMessagesUsed yazılmaz: kotayı sunucu (sohbet) sayar, istemci sıfırlayamaz.
 	p := store.FinanceProfilePatch{
 		UserName: in.UserName, Onboarded: in.Onboarded, DebtMonthlyBudget: in.DebtMonthlyBudget,
-		AmountsHidden: in.AmountsHidden,
+		AmountsHidden:  in.AmountsHidden,
 		NotifyPayments: in.NotifyPayments, PaymentReminderDays: in.PaymentReminderDays,
 		NotifyBudget: in.NotifyBudget, NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone,
 		BaseCurrency: in.BaseCurrency,
