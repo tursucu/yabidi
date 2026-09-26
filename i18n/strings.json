@@ -293,6 +293,10 @@
    "value": "Archiver « %@ » ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Archiver « %@ »?",
+   "state": "machine"
+  },
   "it": {
    "value": "Archiviare “%@”?",
    "state": "machine"
@@ -4587,6 +4591,10 @@
    "value": "BNP Paribas",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Desjardins",
+   "state": "machine"
+  },
   "it": {
    "value": "UniCredit",
    "state": "machine"
@@ -4726,6 +4734,10 @@
    "value": "BNP Paribas",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Desjardins",
+   "state": "machine"
+  },
   "it": {
    "value": "Nexi",
    "state": "machine"
@@ -4758,6 +4770,10 @@
   },
   "fr": {
    "value": "yabidi ne vous demande jamais votre numéro de carte complet, ni votre cryptogramme, ni la date d’expiration.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "yabidi ne vous demande jamais le numéro complet de votre carte, son code de sécurité (CVV) ni sa date d’expiration.",
    "state": "machine"
   },
   "it": {
@@ -4830,6 +4846,10 @@
    "value": "Visa Premier",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Visa Desjardins",
+   "state": "machine"
+  },
   "it": {
    "value": "Nexi Classic",
    "state": "machine"
@@ -4862,6 +4882,10 @@
   },
   "fr": {
    "value": "Porte-monnaie",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Portefeuille",
    "state": "machine"
   },
   "it": {
@@ -5166,6 +5190,10 @@
    "value": "Actions, ETF, obligations",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Actions, FNB, obligations",
+   "state": "machine"
+  },
   "it": {
    "value": "Azioni, fondi, BTP",
    "state": "machine"
@@ -5306,6 +5334,10 @@
   },
   "fr": {
    "value": "Crédit Agricole",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Banque Nationale",
    "state": "machine"
   },
   "it": {
@@ -5622,7 +5654,7 @@
   },
   "fr-CA": {
    "value": "Versement mensuel",
-   "short": "Versement",
+   "short": "Montant mensuel",
    "state": "machine"
   },
   "it": {
@@ -6370,6 +6402,10 @@
   },
   "fr": {
    "value": "PEA, assurance-vie, compte-titres · valeur saisie ou importée d’un relevé",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "REER, CELI, compte non enregistré · valeur saisie ou importée d’un relevé",
    "state": "machine"
   },
   "it": {
@@ -7808,7 +7844,7 @@
    "state": "machine"
   },
   "es": {
-   "value": "Neto",
+   "value": "Balance",
    "state": "machine"
   },
   "nl": {
@@ -7958,6 +7994,10 @@
    "value": "Et si je remboursais %@ de plus par mois ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Et si je remboursais %@ de plus par mois?",
+   "state": "machine"
+  },
   "it": {
    "value": "E se pagassi %@ in più al mese sui debiti?",
    "state": "machine"
@@ -8073,6 +8113,10 @@
    "value": "Où en sont mes dettes ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Où en sont mes dettes?",
+   "state": "machine"
+  },
   "it": {
    "value": "Come vanno i miei debiti?",
    "state": "machine",
@@ -8109,6 +8153,10 @@
   },
   "fr": {
    "value": "Où en est mon budget ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Où en est mon budget?",
    "state": "machine"
   },
   "it": {
@@ -8442,6 +8490,10 @@
    "value": "Et si je remboursais %@ de plus ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Et si je remboursais %@ de plus?",
+   "state": "machine"
+  },
   "it": {
    "value": "E se pagassi %@ in più sui debiti?",
    "state": "machine"
@@ -8545,6 +8597,10 @@
   },
   "fr": {
    "value": "Où est passé mon argent ce mois-ci ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Où est passé mon argent ce mois-ci?",
    "state": "machine"
   },
   "it": {
@@ -9438,6 +9494,10 @@
    "value": "Je l’enregistre ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Je l’enregistre?",
+   "state": "machine"
+  },
   "it": {
    "value": "Vuoi che lo salvi?",
    "state": "machine"
@@ -9470,6 +9530,10 @@
   },
   "fr": {
    "value": "Bonjour. Que souhaitez-vous faire aujourd’hui ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Bonjour. Que souhaitez-vous faire aujourd’hui?",
    "state": "machine"
   },
   "it": {
@@ -9513,6 +9577,10 @@
   },
   "fr": {
    "value": "Bonjour %@. Que souhaitez-vous faire aujourd’hui ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Bonjour %@. Que souhaitez-vous faire aujourd’hui?",
    "state": "machine"
   },
   "it": {
@@ -11558,6 +11626,10 @@
    "value": "Bonjour. Je peux ajouter des dépenses, vous montrer votre budget et faire le bilan du mois. Par quoi voulez-vous commencer ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Bonjour. Je peux ajouter des dépenses, vous montrer votre budget et faire le bilan du mois. Par quoi voulez-vous commencer?",
+   "state": "machine"
+  },
   "it": {
    "value": "Ciao. Posso aggiungere spese, mostrarti il budget e fare il riepilogo del mese. Da dove vuoi iniziare?",
    "state": "machine"
@@ -12066,6 +12138,10 @@
    "value": "Je n’ai pas pu calculer le plan pour le moment. Pouvez-vous réessayer dans un instant ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Je n’ai pas pu calculer le plan pour le moment. Pouvez-vous réessayer dans un instant?",
+   "state": "machine"
+  },
   "it": {
    "value": "Non riesco a calcolare il piano in questo momento. Puoi riprovare tra poco?",
    "state": "machine"
@@ -12473,6 +12549,10 @@
    "value": "Je n’ai pas bien compris. Pour ajouter une dépense, écrivez-la avec son montant, par exemple « café 3 € ». Vous pouvez aussi me demander :",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Je n’ai pas bien compris. Pour ajouter une dépense, écrivez-la avec son montant, par exemple « café 3 $ ». Vous pouvez aussi me demander :",
+   "state": "machine"
+  },
   "it": {
    "value": "Non ho capito bene. Per aggiungere una spesa, scrivila con l’importo, per esempio “aggiungi caffè 1,50 €”. Puoi anche chiedermi:",
    "state": "machine"
@@ -12516,6 +12596,10 @@
    "value": "Voulez-vous que je mette à jour le solde de la carte à **%@**, comme sur le relevé ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Voulez-vous que je mette à jour le solde de la carte à **%@**, comme sur le relevé?",
+   "state": "machine"
+  },
   "it": {
    "value": "Vuoi che aggiorni il saldo della carta a **%@**, come nell’estratto conto?",
    "state": "machine"
@@ -12548,6 +12632,10 @@
   },
   "fr": {
    "value": "Quel montant voulez-vous essayer ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Quel montant voulez-vous essayer?",
    "state": "machine"
   },
   "it": {
@@ -13358,6 +13446,10 @@
    "value": "Voulez-vous que je fixe votre budget %2$@ à **%3$@** pour %1$@ ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Voulez-vous que je fixe votre budget %2$@ à **%3$@** pour %1$@?",
+   "state": "machine"
+  },
   "it": {
    "value": "Vuoi che imposti a **%3$@** il budget di %1$@ per la categoria %2$@?",
    "state": "machine"
@@ -13407,6 +13499,10 @@
   },
   "fr": {
    "value": "Voulez-vous que je fixe le budget %1$@ à **%2$@** ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Voulez-vous que je fixe le budget %1$@ à **%2$@**?",
    "state": "machine"
   },
   "it": {
@@ -15371,6 +15467,10 @@
    "value": "Le mois dernier, vous avez dépensé %2$@ en %1$@. Votre budget est de %3$@. Voulez-vous que je le fixe à %5$@ pour %4$@ ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Le mois dernier, vous avez dépensé %2$@ en %1$@. Votre budget est de %3$@. Voulez-vous que je le fixe à %5$@ pour %4$@?",
+   "state": "machine"
+  },
   "it": {
    "value": "Il mese scorso hai speso %2$@ nella categoria %1$@. Il tuo budget è di %3$@. Vuoi che imposti a %5$@ il budget di %4$@?",
    "state": "machine"
@@ -15463,6 +15563,14 @@
     "one": "Sur %1$lld mois, vous avez dépensé en moyenne %3$@ en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@ ?",
     "many": "Sur les %1$lld derniers mois, vous avez dépensé en moyenne %3$@ par mois en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@ ?",
     "other": "Sur les %1$lld derniers mois, vous avez dépensé en moyenne %3$@ par mois en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@ ?"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Sur %1$lld mois, vous avez dépensé en moyenne %3$@ en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@?",
+    "many": "Sur les %1$lld derniers mois, vous avez dépensé en moyenne %3$@ par mois en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@?",
+    "other": "Sur les %1$lld derniers mois, vous avez dépensé en moyenne %3$@ par mois en %2$@. Votre budget est de %4$@. Voulez-vous que je le fixe à %6$@ pour %5$@?"
    },
    "state": "machine"
   },
@@ -30175,6 +30283,10 @@
    "value": "2 550 € / 3 000 €",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "2 550 $ / 3 000 $",
+   "state": "machine"
+  },
   "it": {
    "value": "1.700 / 2.000 €",
    "state": "machine"
@@ -30390,6 +30502,10 @@
   },
   "fr": {
    "value": "Ajoute un café à 3 €",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ajoute un café à 3 $",
    "state": "machine"
   },
   "it": {
@@ -33812,6 +33928,10 @@
    "value": "Quel est votre budget mensuel ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Quel est votre budget mensuel?",
+   "state": "machine"
+  },
   "it": {
    "value": "Qual è il tuo budget mensile?",
    "state": "machine"
@@ -34249,6 +34369,10 @@
   },
   "fr": {
    "value": "Quels sont vos objectifs financiers ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Quels sont vos objectifs financiers?",
    "state": "machine"
   },
   "it": {
@@ -37782,6 +37906,10 @@
    "value": "Ce mois-ci, vous avez payé %2$@ au lieu de %1$@, soit %3$@ de plus par an. Voulez-vous un rappel avant le prochain paiement ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ce mois-ci, vous avez payé %2$@ au lieu de %1$@, soit %3$@ de plus par an. Voulez-vous un rappel avant le prochain paiement?",
+   "state": "machine"
+  },
   "it": {
    "value": "Questo mese ti sono stati addebitati %2$@ invece di %1$@. Sono %3$@ in più all’anno. Vuoi che te lo ricordi prima del prossimo addebito?",
    "state": "machine"
@@ -40219,6 +40347,10 @@
    "value": "Vous pouvez rechercher par libellé, note, catégorie, compte ou montant.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Vous pouvez rechercher par description, note, catégorie, compte ou montant.",
+   "state": "machine"
+  },
   "it": {
    "value": "Puoi cercare per descrizione, nota, categoria, conto o importo.",
    "state": "machine"
@@ -41119,6 +41251,10 @@
    "value": "Libellé",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Description",
+   "state": "machine"
+  },
   "it": {
    "value": "Descrizione",
    "state": "machine"
@@ -41642,6 +41778,10 @@
    "value": "Supprimer votre compte et vos données ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Supprimer votre compte et vos données?",
+   "state": "machine"
+  },
   "it": {
    "value": "Eliminare account e dati?",
    "state": "machine"
@@ -41929,6 +42069,10 @@
    "value": "Touchez + en haut à droite, ou écrivez à l’assistant quelque chose comme « café 3 € ». L’assistant affiche un récapitulatif pour que vous puissiez confirmer chaque saisie.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Touchez + en haut à droite, ou écrivez à l’assistant quelque chose comme « café 3 $ ». L’assistant affiche un récapitulatif pour que vous puissiez confirmer chaque saisie.",
+   "state": "machine"
+  },
   "it": {
    "value": "Tocca + in alto a destra oppure scrivi all’assistente qualcosa come “caffè 1,50 €”. L’assistente ti mostra una scheda per confermare ogni voce.",
    "state": "machine"
@@ -42040,6 +42184,10 @@
    "value": "Où sont mes données ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Où sont mes données?",
+   "state": "machine"
+  },
   "it": {
    "value": "Dove sono i miei dati?",
    "state": "machine"
@@ -42110,6 +42258,10 @@
   },
   "fr": {
    "value": "Comment masquer les montants ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Comment masquer les montants?",
    "state": "machine"
   },
   "it": {
@@ -43434,6 +43586,10 @@
   },
   "fr": {
    "value": "Se déconnecter ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Se déconnecter?",
    "state": "machine"
   },
   "it": {
@@ -45592,6 +45748,10 @@
    "value": "Libellé",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Description",
+   "state": "machine"
+  },
   "it": {
    "value": "Descrizione",
    "state": "machine"
@@ -45626,6 +45786,10 @@
   },
   "fr": {
    "value": "Libellé (ex. : Carrefour)",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Description (ex. : Metro)",
    "state": "machine"
   },
   "it": {
@@ -45663,7 +45827,7 @@
    "state": "machine"
   },
   "fr-CA": {
-   "value": "Libellé (ex. : paie)",
+   "value": "Description (ex. : paie)",
    "state": "machine"
   },
   "it": {
@@ -45699,6 +45863,10 @@
   },
   "fr": {
    "value": "Libellé (facultatif)",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Description (facultatif)",
    "state": "machine"
   },
   "it": {
@@ -47488,6 +47656,10 @@
   },
   "fr": {
    "value": "Écrivez « Café 3 € »",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Écrivez « Café 3 $ »",
    "state": "machine"
   },
   "it": {
@@ -51851,6 +52023,10 @@
   },
   "fr": {
    "value": "Je ne peux pas vous aider sur ce point. Voulez-vous plutôt regarder vos dépenses de ce mois-ci ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Je ne peux pas vous aider sur ce point. Voulez-vous plutôt regarder vos dépenses de ce mois-ci?",
    "state": "machine"
   },
   "it": {
