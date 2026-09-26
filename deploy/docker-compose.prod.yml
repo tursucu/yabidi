@@ -1,0 +1,143 @@
+# yabidi tek sunucu kurulumu: API + MongoDB + Caddy (TLS, ters vekil).
+#
+# Sunucuda: cd /opt/yabidi/deploy && docker compose -f docker-compose.prod.yml up -d --build
+# Değerler aynı klasördeki .env'den gelir (deploy.sh yükler; örnek: .env.production.example).
+# Proje adı "yabidi": veri yabidi_mongo-data, sertifikalar yabidi_caddy-data biriminde.
+# Dışarıya yalnızca Caddy açılır (80, 443). Mongo ve API portu yayımlanmaz; yayımlanan
+# Docker portları ufw'yu aşar, o yüzden buraya port ekleme.
+name: yabidi
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  api:
+    build:
+      context: ../api
+    restart: unless-stopped
+    # Yalnızca API'nin okuduğu değişkenler geçer (Mongo yönetici parolası geçmez).
+    environment:
+      APP_ENV: ${APP_ENV:?APP_ENV gerekli (staging ya da production)}
+      PORT: "8080"
+      MONGO_URI: mongodb://${MONGO_APP_USER:?MONGO_APP_USER gerekli}:${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD gerekli}@mongo:27017/yabidi
+      # Caddy'nin ağı (edge): X-Forwarded-For yalnızca buradan gelirse okunur.
+      TRUSTED_PROXIES: 172.30.0.0/24
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET gerekli}
+      OTP_TEST_CODE: ${OTP_TEST_CODE:-}
+      FREE_AI_MESSAGES_PER_MONTH: ${FREE_AI_MESSAGES_PER_MONTH:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      CHAT_EFFORT: ${CHAT_EFFORT:-}
+      MEMORY_MODEL: ${MEMORY_MODEL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_KEY_FILE: ${APNS_KEY_FILE:-}
+      APNS_TOPIC: ${APNS_TOPIC:-}
+      REMINDER_INTERVAL: ${REMINDER_INTERVAL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+    volumes:
+      # APNs .p8 anahtarı: /opt/yabidi/secrets (root:65532, 0750; dosya 0440).
+      - ../secrets:/run/secrets:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/api", "-healthcheck"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+      - edge
+    logging: *logging
+
+  mongo:
+    # mongo:7.0: MongoDB 8.x, Linux çekirdeği 6.19 ve üstünde açılmıyor (SERVER-121912,
+    # TCMalloc/rseq; düzeltme sürümü yok). Ubuntu 26.04'ün çekirdeği 7.0. mongo:8 için
+    # çekirdek < 6.19 gerekir (ör. Ubuntu 24.04). Sürüm yalnızca yükseltilir, düşürülmez.
+    image: ${MONGO_IMAGE:-mongo:7.0}
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER gerekli}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD gerekli}
+      # mongo-init/10-app-user.js okur: API'nin hesabı (yalnızca yabidi veritabanı).
+      MONGO_APP_USER: ${MONGO_APP_USER:?MONGO_APP_USER gerekli}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD gerekli}
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - backend
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN gerekli (ör. test.yabidi.com)}
+      CLIENT_KEY: ${CLIENT_KEY:?CLIENT_KEY gerekli (uygulamanın X-Yabidi-Key değeri)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - edge
+    logging: *logging
+
+networks:
+  # Caddy ↔ API; internete çıkış da buradan (Let's Encrypt, Apple, Google, Anthropic…).
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  # API ↔ Mongo; dışarıya kapalı.
+  backend:
+    internal: true
+
+volumes:
+  mongo-data:
+  caddy-data:
+  caddy-config:

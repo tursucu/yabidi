@@ -1,0 +1,84 @@
+# yabidi API: TLS (Let's Encrypt, Caddy kendisi alır ve yeniler) ve ters vekil.
+#
+# Sunucu tarayıcılara, arama motorlarına ve yapay zekâ botlarına görünmez:
+# yalnızca X-Yabidi-Key başlığı CLIENT_KEY'e eşit istekler API'ye gider, gerisi
+# 404 (403 değil: kapının varlığı da belli olmasın). /robots.txt her şeyi
+# yasaklar; her yanıtta X-Robots-Tag var, Server başlığı yok. ACME doğrulamaları
+# (HTTP-01 ve TLS-ALPN-01) Caddy'nin kendisinde, yollardan önce yapılır.
+#
+# DOMAIN ve CLIENT_KEY ortamdan gelir (docker-compose.prod.yml, .env).
+{
+	# Yönetim uç noktası yalnızca konteyner içinde (sağlık kontrolü).
+	admin localhost:2019
+}
+
+(yabidi_headers) {
+	header {
+		# Başlık silme işlemleri başlıkları yanıt yazılırken uygular (defer):
+		# API'nin başlıklarıyla birleşmez, üzerine yazar.
+		X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		-Server
+		-Via
+	}
+}
+
+# Düz HTTP: ACME HTTP-01 doğrulaması Caddy'de kalır; gerisi 404 (yönlendirme yok).
+http:// {
+	import yabidi_headers
+	respond 404
+}
+
+{$DOMAIN} {
+	import yabidi_headers
+
+	# Erişim günlüğü (JSON, docker logs). Authorization zaten gizlenir; kapı anahtarı da silinir.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>X-Yabidi-Key delete
+			}
+		}
+	}
+
+	handle /robots.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond <<ROBOTS
+			User-agent: *
+			Disallow: /
+			ROBOTS 200
+	}
+
+	@app header X-Yabidi-Key {$CLIENT_KEY}
+	handle @app {
+		# Eşleşen anahtar istekten silinir: API'ye ve hata günlüğüne gitmez.
+		request_header -X-Yabidi-Key
+		# API /graphql'ı 1 MiB ile, /v1/chat'i 512 KiB ile sınırlar; bu dış sınırdır.
+		request_body {
+			max_size 2MiB
+		}
+		# Sohbet akışı (NDJSON) ve giriş yanıtları sıkıştırılmaz.
+		@compress not path /v1/chat /v1/chat/* /v1/auth/*
+		encode @compress zstd gzip
+		reverse_proxy api:8080 {
+			# /v1/chat NDJSON akışı: her satır beklemeden gider.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond 404
+	}
+
+	# API'ye ulaşılamazsa (502) ya da gövde sınırı aşılırsa (413): aynı başlıklar, gövdesiz yanıt.
+	handle_errors {
+		import yabidi_headers
+		respond "" {err.status_code}
+	}
+}
