@@ -54,7 +54,7 @@ struct LaunchView: View {
                 }
                 .frame(width: size.width, height: size.height)
 
-                logo(in: size)
+                LaunchLockup(phase: phase, size: size)
             }
             .contentShape(Rectangle())
             .onTapGesture { skipToEnd() }
@@ -70,58 +70,6 @@ struct LaunchView: View {
         .sheet(isPresented: $emailSignIn) {
             EmailSignInView()
         }
-    }
-
-    // MARK: Logo (işaret + yazı)
-
-    private func logo(in size: CGSize) -> some View {
-        // Kilitli logo 252 × 64, ekranın ortasında. Son yer: sol üst, 112 pt genişlik (%44).
-        let lockupW: CGFloat = 252.13, lockupH: CGFloat = 64
-        let centerStart = CGPoint(x: size.width / 2, y: size.height / 2)
-        let finalScale: CGFloat = 112 / lockupW
-        let centerEnd = CGPoint(x: YBSpace.s4 + 112 / 2, y: 28 + (lockupH * finalScale) / 2)
-        let moved = phase >= 6
-        let formed = phase >= 4
-
-        return ZStack(alignment: .topLeading) {
-            // İşaret: üç katman ayrı çizilir.
-            ZStack {
-                layer("markBottom", on: phase >= 1)
-                layer("markMiddle", on: phase >= 2)
-                layer("markTop", on: phase >= 3)
-            }
-            .frame(width: 64, height: 64)
-            .scaleEffect(formed ? 1 : 1.5)
-            .offset(x: formed ? 0 : 94)
-            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
-
-            Image("wordmark")
-                .resizable()
-                .renderingMode(.template)
-                .foregroundStyle(.ybPrimary)
-                .frame(width: 172.37, height: 54.6)
-                .offset(x: 79.76 + (formed ? 0 : 24), y: 4.7)
-                .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
-                .opacity(formed ? 1 : 0)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.36).delay(0.14), value: formed)
-        }
-        .frame(width: lockupW, height: lockupH, alignment: .topLeading)
-        .scaleEffect(moved ? finalScale : 1)
-        .position(moved ? centerEnd : centerStart)
-        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: moved)
-        .accessibilityElement()
-        .accessibilityLabel("yabidi")
-    }
-
-    private func layer(_ name: String, on: Bool) -> some View {
-        Image(name)
-            .resizable()
-            .renderingMode(.template)
-            .foregroundStyle(.ybPrimary)
-            .frame(width: 64, height: 64)
-            .offset(y: on ? 0 : -18)
-            .opacity(on ? 1 : 0)
-            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: on)
     }
 
     // MARK: Tanıtım
@@ -286,6 +234,68 @@ struct LaunchView: View {
         guard phase < 8 else { return }
         withAnimation(.easeOut(duration: 0.2)) { phase = 8 }
         finished = true
+    }
+}
+
+// MARK: - Logo (işaret + yazı)
+
+/// Açılış logosu, zaman çizelgesinin fazına göre: 1–3 katmanlar düşüp istiflenir, 4 işaret logoya dönüşür,
+/// 6 logo karşılama ekranındaki yerine (sol üst) kayar. İlk açılış (`LaunchView`) ve oturumu açık açılış
+/// (`LaunchSplashView`) aynı animasyonu bu görünümle oynatır.
+struct LaunchLockup: View {
+    let phase: Int
+    let size: CGSize
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        // Kilitli logo 252 × 64, ekranın ortasında. Son yer: sol üst, 112 pt genişlik (%44).
+        let lockupW: CGFloat = 252.13, lockupH: CGFloat = 64
+        let centerStart = CGPoint(x: size.width / 2, y: size.height / 2)
+        let finalScale: CGFloat = 112 / lockupW
+        let centerEnd = CGPoint(x: YBSpace.s4 + 112 / 2, y: 28 + (lockupH * finalScale) / 2)
+        let moved = phase >= 6
+        let formed = phase >= 4
+
+        ZStack(alignment: .topLeading) {
+            // İşaret: üç katman ayrı çizilir.
+            ZStack {
+                layer("markBottom", on: phase >= 1)
+                layer("markMiddle", on: phase >= 2)
+                layer("markTop", on: phase >= 3)
+            }
+            .frame(width: 64, height: 64)
+            .scaleEffect(formed ? 1 : 1.5)
+            .offset(x: formed ? 0 : 94)
+            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
+
+            Image("wordmark")
+                .resizable()
+                .renderingMode(.template)
+                .foregroundStyle(.ybPrimary)
+                .frame(width: 172.37, height: 54.6)
+                .offset(x: 79.76 + (formed ? 0 : 24), y: 4.7)
+                .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82), value: formed)
+                .opacity(formed ? 1 : 0)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.36).delay(0.14), value: formed)
+        }
+        .frame(width: lockupW, height: lockupH, alignment: .topLeading)
+        .scaleEffect(moved ? finalScale : 1)
+        .position(moved ? centerEnd : centerStart)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: moved)
+        .accessibilityElement()
+        .accessibilityLabel("yabidi")
+    }
+
+    private func layer(_ name: String, on: Bool) -> some View {
+        Image(name)
+            .resizable()
+            .renderingMode(.template)
+            .foregroundStyle(.ybPrimary)
+            .frame(width: 64, height: 64)
+            .offset(y: on ? 0 : -18)
+            .opacity(on ? 1 : 0)
+            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: on)
     }
 }
 

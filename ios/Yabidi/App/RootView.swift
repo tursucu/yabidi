@@ -29,8 +29,10 @@ enum AppearancePreference: String, CaseIterable, Identifiable {
 /// Oturum akışı.
 /// - Örnek veri: açılış animasyonu → kurulum → uygulama (`yb.session`); ağ yok.
 /// - Gerçek veri: oturum yoksa açılış (Apple, Google ya da e-postayla kod); oturum varsa sunucudan yükleme → kurulum
-///   (profilde yapılmamış ve hiç hesap yoksa) → uygulama. Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen
-///   değişiklikler gönderilemezken `ConnectionRequiredView` her şeyin üstünde durur.
+///   (profilde yapılmamış ve hiç hesap yoksa) → uygulama. Oturumu açık açılışta yükleme sırasında açılış animasyonu
+///   oynar (`LaunchSplashView`); uygulama hem veri gelince hem animasyon bitince açılır. Girişten sonraki yüklemede
+///   logo hazır durur. Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen değişiklikler gönderilemezken
+///   `ConnectionRequiredView` her şeyin üstünde durur.
 /// Face ID açıksa uygulama kilitle açılır. Bildirime dokunulunca bağlantısı uygulama ekranı açılınca iletilir.
 struct RootView: View {
     @AppStorage("yb.session") private var sessionRaw = SessionState.signedOut.rawValue
@@ -44,6 +46,9 @@ struct RootView: View {
     @Environment(Connectivity.self) private var connectivity
     @State private var locked = false
     @State private var backgroundedAt: Date?
+    /// Açılış animasyonu bekleniyor mu: `nil` henüz karar yok (ilk kare), `true` oturumu açık açılışta oynuyor,
+    /// `false` bitti ya da gerekmiyor.
+    @State private var splashPending: Bool?
 
     private enum Screen {
         case launch, loading, onboarding, main
@@ -67,7 +72,10 @@ struct RootView: View {
         guard sync.isSignedIn else { return .launch }
         switch sync.status {
         case .idle, .loading, .loadFailed: return .loading
-        case .synced, .syncing, .offline: return sync.needsOnboarding ? .onboarding : .main
+        case .synced, .syncing, .offline:
+            // Oturumu açık açılışta uygulama, açılış animasyonu bitmeden açılmaz.
+            if splashPending != false { return .loading }
+            return sync.needsOnboarding ? .onboarding : .main
         }
     }
 
@@ -92,7 +100,7 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             case .loading:
-                LoadingView()
+                LaunchSplashView(animated: splashPending != false) { splashPending = false }
                     .transition(.opacity)
             case .onboarding:
                 OnboardingFlow(onFinish: finishOnboarding, onExit: isLive ? { Task { await sync.signOut() } } : nil)
@@ -161,6 +169,7 @@ struct RootView: View {
     /// Gerçek mod açılışı: bağlantı izlenir, bildirim kaydı yenilenir, oturum varsa oturum başlar.
     private func startLive() async {
         guard isLive else { return }
+        if splashPending == nil { splashPending = sync.isSignedIn }
         sync.start()
         push.refreshRegistration()
         if ProcessInfo.processInfo.arguments.contains("-ybResetSession") { await sync.signOut() }
@@ -189,6 +198,7 @@ struct RootView: View {
         store.clearAll()
         push.sessionDidEnd()
         locked = false
+        splashPending = false
         let router = router
         // Sekme görünümü kalktıktan sonra; sonraki giriş Özet kökünden, açık sayfa olmadan başlar.
         Task {
