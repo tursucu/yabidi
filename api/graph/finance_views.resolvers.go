@@ -60,6 +60,13 @@ func (r *financeViewResolver) Budget(ctx context.Context, obj *model.FinanceView
 	return budgetBlock(bk, m), nil
 }
 
+// BudgetStart is the resolver for the budgetStart field.
+func (r *financeViewResolver) BudgetStart(ctx context.Context, obj *model.FinanceView) (*model.BudgetStart, error) {
+	s := viewBook(obj).BudgetStart()
+	return &model.BudgetStart{AverageExpense: s.AverageExpense, AverageMonths: s.AverageMonths, SuggestedTotal: s.SuggestedTotal,
+		Presets: append([]decimal.Decimal{}, s.Presets...)}, nil
+}
+
 // GoalsOverview is the resolver for the goalsOverview field.
 func (r *financeViewResolver) GoalsOverview(ctx context.Context, obj *model.FinanceView) (*model.GoalsOverview, error) {
 	return goalsBlock(viewBook(obj)), nil

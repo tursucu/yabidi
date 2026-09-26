@@ -92,69 +92,6 @@ func derivedID(parts ...string) string {
 
 // ---- Hâl ----
 
-// book kullanıcının işlem hâlidir: depodaki kayıtlar ve türetilmiş hâl.
-type book struct {
-	userID store.ID
-	now    time.Time
-	clk    calc.Clock
-	rates  calc.Rates
-	raw    store.LedgerState
-	// bases hesap tabanları (raw.Accounts sırasıyla): bakiye = taban + hareketlerin etkisi.
-	bases []decimal.Decimal
-	// state bakiyeleri türetilmiş, hedeflerin bu ayki birikimi aya göre düzeltilmiş hâl.
-	state store.FinanceState
-}
-
-func newBook(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *book {
-	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	state := raw.Finance()
-	effects := accountEffects(state.Accounts, state.Transactions, rates)
-	b := &book{userID: userID, now: now, clk: clk, rates: rates, raw: raw, bases: make([]decimal.Decimal, len(raw.Accounts))}
-	for i, a := range raw.Accounts {
-		base := calc.Sub(a.Balance, effects[i]) // taban yoksa saklanan bakiye esastır
-		if a.BaseBalance != nil {
-			base = calc.Canonical(*a.BaseBalance)
-		}
-		b.bases[i] = base
-		state.Accounts[i].Balance = calc.Add(base, effects[i])
-	}
-	month := clk.MonthKey(now)
-	for i, g := range raw.Goals {
-		if g.SavedMonth != "" && g.SavedMonth != month {
-			state.Goals[i].SavedThisMonth = "0.00"
-		}
-	}
-	b.state = state
-	return b
-}
-
-// accountEffects hareketlerin hesaplara toplam etkisi, hesap sırasıyla. Kuru
-// bilinmeyen hareket hiçbir bakiyeye girmez (tabanı kurarken de).
-func accountEffects(accounts []store.Account, txs []store.Transaction, rates calc.Rates) []decimal.Decimal {
-	zeroed := make([]store.Account, len(accounts))
-	for i, a := range accounts {
-		a.Balance = "0"
-		zeroed[i] = a
-	}
-	ledger := calc.NewBalances(zeroed, rates)
-	for _, tx := range txs {
-		_ = ledger.Apply(tx, 1)
-	}
-	out := make([]decimal.Decimal, len(accounts))
-	for i, a := range accounts {
-		out[i], _ = ledger.Balance(a.ID)
-	}
-	return out
-}
-
-// ledgerAccount hesabı verilen bakiyeyle yazılacak biçime getirir: taban,
-// bugünkü hareketlerin etkisi çıkarılarak bulunur.
-func (b *book) ledgerAccount(a store.Account, balance decimal.Decimal) store.LedgerAccount {
-	a.Balance = calc.Canonical(balance)
-	base := calc.Sub(a.Balance, accountEffects([]store.Account{a}, b.state.Transactions, b.rates)[0])
-	return store.LedgerAccount{Account: a, BaseBalance: &base}
-}
-
 func (b *book) accountIndex(id string) int {
 	for i, a := range b.state.Accounts {
 		if a.ID == id {
@@ -221,13 +158,16 @@ func (b *book) notification(id string) *store.Notification {
 
 // change bir işlemin yazacakları.
 type change struct {
-	accounts []store.LedgerAccount
-	goals    []store.LedgerGoal
-	fin      store.FinanceChanges
+	accounts  []store.LedgerAccount
+	txs       []store.LedgerTransaction
+	recurring []store.LedgerRecurring
+	goals     []store.LedgerGoal
+	// fin silmeler, bütçeler, bildirimler ve profil.
+	fin store.FinanceChanges
 }
 
 func (c *change) empty() bool {
-	return c == nil || (len(c.accounts) == 0 && len(c.goals) == 0 && finEmpty(c.fin))
+	return c == nil || (len(c.accounts) == 0 && len(c.txs) == 0 && len(c.recurring) == 0 && len(c.goals) == 0 && finEmpty(c.fin))
 }
 
 func finEmpty(f store.FinanceChanges) bool {
@@ -244,16 +184,21 @@ func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time)
 	return newBook(userID, raw, now, r.Rates), nil
 }
 
-// write değişikliği yazar: önce bu okumada kurulan tabanlar (hareket yazılmadan
-// önce; yoksa yeni hareketin etkisi tabana karışırdı), sonra hesaplar, diğer
-// kayıtlar ve hedefler. Her adım tekrarlanabilir.
+// write değişikliği yazar: önce bu okumada kurulan tabanlar (değişiklikten önce;
+// yoksa yeni hareket tabana karışırdı), sonra hesaplar, hareketler, silmeler ve
+// diğer kayıtlar, tekrarlayanlar, hedefler. Her adım tekrarlanabilir.
 func (r *Resolver) write(ctx context.Context, b *book, ch *change) error {
-	if anchors := b.missingBases(); len(anchors) > 0 {
-		if err := r.Store.PutLedgerAccounts(ctx, b.userID, anchors, b.now); err != nil {
-			return err
-		}
+	accounts, recurring := b.missingBases()
+	if err := r.Store.PutLedgerAccounts(ctx, b.userID, accounts, b.now); err != nil {
+		return err
+	}
+	if err := r.Store.PutLedgerRecurring(ctx, b.userID, recurring, b.now); err != nil {
+		return err
 	}
 	if err := r.Store.PutLedgerAccounts(ctx, b.userID, ch.accounts, b.now); err != nil {
+		return err
+	}
+	if err := r.Store.PutLedgerTransactions(ctx, b.userID, ch.txs, b.now); err != nil {
 		return err
 	}
 	if !finEmpty(ch.fin) {
@@ -261,32 +206,32 @@ func (r *Resolver) write(ctx context.Context, b *book, ch *change) error {
 			return err
 		}
 	}
+	if err := r.Store.PutLedgerRecurring(ctx, b.userID, ch.recurring, b.now); err != nil {
+		return err
+	}
 	return r.Store.PutLedgerGoals(ctx, b.userID, ch.goals, b.now)
 }
 
-// missingBases tabanı depoda olmayan hesaplar, bu okumada bulunan tabanla.
-func (b *book) missingBases() []store.LedgerAccount {
-	var out []store.LedgerAccount
-	for i, a := range b.raw.Accounts {
-		if a.BaseBalance == nil {
-			base := b.bases[i]
-			out = append(out, store.LedgerAccount{Account: b.state.Accounts[i], BaseBalance: &base})
-		}
-	}
-	return out
-}
-
-// settle türetilen hâli depoya işler: tabanı olmayan ya da saklanan bakiyesi
-// farklı hesaplar (eski okuyucular için) ve bu ayın net değer kaydı.
+// settle türetilen hâli depoya işler: tabanı olmayan ya da saklanan değeri
+// (bakiye, borç takvimi, sonraki tarih) farklı kayıtlar (eski okuyucular ve
+// hatırlatmalar için) ve bu ayın net değer kaydı.
 func (r *Resolver) settle(ctx context.Context, b *book) error {
-	var puts []store.LedgerAccount
-	for i, a := range b.raw.Accounts {
-		if a.BaseBalance == nil || calc.Cmp(a.Balance, b.state.Accounts[i].Balance) != 0 {
-			base := b.bases[i]
-			puts = append(puts, store.LedgerAccount{Account: b.state.Accounts[i], BaseBalance: &base})
+	var accounts []store.LedgerAccount
+	for i := range b.raw.Accounts {
+		if b.staleAccount(i) {
+			accounts = append(accounts, b.materialAccount(i))
 		}
 	}
-	if err := r.Store.PutLedgerAccounts(ctx, b.userID, puts, b.now); err != nil {
+	if err := r.Store.PutLedgerAccounts(ctx, b.userID, accounts, b.now); err != nil {
+		return err
+	}
+	var recurring []store.LedgerRecurring
+	for i := range b.raw.Recurring {
+		if b.staleRecurring(i) {
+			recurring = append(recurring, b.materialRecurring(i))
+		}
+	}
+	if err := r.Store.PutLedgerRecurring(ctx, b.userID, recurring, b.now); err != nil {
 		return err
 	}
 	if len(b.state.Accounts) == 0 {
