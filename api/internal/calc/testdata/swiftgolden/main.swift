@@ -342,6 +342,20 @@ for v in axisValues {
 }
 out["axis"] = axis
 
+// MARK: - I. Ekran hesapları (rapor, borç ayrıntısı, hesap, tekrarlayan), bölme vektörleri
+
+out["demoReports"] = reports(AppStore(mode: .demo))
+out["liveReports"] = reports(live)
+out["demoDebts"] = debtDetails(AppStore(mode: .demo))
+out["liveDebts"] = debtDetails(live)
+out["demoAccounts"] = accountDetails(AppStore(mode: .demo))
+out["demoRecurring"] = recurringDetails(AppStore(mode: .demo))
+do {
+    let s = AppStore(mode: .demo)
+    out["demoNextGoal"] = s.activeGoals.max { $0.progress < $1.progress }?.name ?? NSNull()
+}
+out["division"] = divisionVectors()
+
 // MARK: - Yaz
 
 let data = try JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])

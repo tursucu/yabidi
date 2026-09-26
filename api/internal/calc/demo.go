@@ -39,5 +39,9 @@ func DemoFixed(clk Clock) *Fixed {
 		"28180", "29193", "30201", "31206", "32208", "33205", "34200"} {
 		f.LastMonthCumulative = append(f.LastMonthCumulative, Canonical(decimal.Decimal(v)))
 	}
+	// PlanBudgetSection: yeme-içmede son 3 ayın ortalaması 3.240 ₺ (öneri 3.500 ₺).
+	f.CategoryAverages = []CategoryAverage{{Category: CategoryFood, Months: 3, Average: "3240.00"}}
+	// RecurringView: video aboneliği önceki fiyatı 199,99 ₺ (bu ay 229,99 ₺).
+	f.RecurringPreviousAmounts = map[string]decimal.Decimal{"video aboneliği": "199.99"}
 	return f
 }

@@ -170,9 +170,43 @@ const HistoryMonths = 6
 // aynı ay birden çoksa sonuncusu) yoksa bugünkü net değerden o aydan sonraki
 // net akış (gelir − gider, transfer 0) çıkarılarak.
 func History(state store.FinanceState, clk Clock, rates Rates) []MonthSummary {
-	txs := state.Transactions
-	if len(txs) == 0 {
+	first, ok := firstTransactionMonth(state.Transactions, clk)
+	if !ok {
 		return nil
+	}
+	current := clk.CurrentMonth()
+	var months []time.Time
+	for back := HistoryMonths; back >= 1; back-- {
+		if month := clk.AddMonths(-back, current); !month.Before(first) {
+			months = append(months, month)
+		}
+	}
+	return monthSummaries(state, clk, rates, months)
+}
+
+// YearHistory bu yılın önceki ayları, eskiden yeniye: 1 Ocak ya da ilk
+// hareketin ayından (hangisi sonraysa) geçen aya kadar; History'nin kuralıyla,
+// 6 ay sınırı olmadan (yıllık rapor).
+func YearHistory(state store.FinanceState, clk Clock, rates Rates) []MonthSummary {
+	first, ok := firstTransactionMonth(state.Transactions, clk)
+	if !ok {
+		return nil
+	}
+	current := clk.CurrentMonth()
+	jan := clk.Date(current.Year(), time.January, 1, 0, 0)
+	if first.Before(jan) {
+		first = jan
+	}
+	var months []time.Time
+	for m := first; m.Before(current); m = clk.AddMonths(1, m) {
+		months = append(months, m)
+	}
+	return monthSummaries(state, clk, rates, months)
+}
+
+func firstTransactionMonth(txs []store.Transaction, clk Clock) (time.Time, bool) {
+	if len(txs) == 0 {
+		return time.Time{}, false
 	}
 	first := txs[0].Date
 	for _, tx := range txs[1:] {
@@ -180,20 +214,20 @@ func History(state store.FinanceState, clk Clock, rates Rates) []MonthSummary {
 			first = tx.Date
 		}
 	}
-	firstMonth := clk.StartOfMonth(first)
+	return clk.StartOfMonth(first), true
+}
+
+// monthSummaries verilen ay başlarının gelir, gider ve ay sonu net değeri.
+func monthSummaries(state store.FinanceState, clk Clock, rates Rates, months []time.Time) []MonthSummary {
+	txs := state.Transactions
 	snapshots := map[string]decimal.Decimal{}
 	for _, s := range state.Profile.NetWorthSnapshots {
 		snapshots[s.Month] = s.Value
 	}
 	assets, liabilities, _ := netWorthParts(state.Accounts, rates)
 	current := sub(assets, liabilities)
-	current0 := clk.CurrentMonth()
 	var out []MonthSummary
-	for back := HistoryMonths; back >= 1; back-- {
-		month := clk.AddMonths(-back, current0)
-		if month.Before(firstMonth) {
-			continue
-		}
+	for _, month := range months {
 		end := clk.AddMonths(1, month)
 		key := clk.MonthKey(month)
 		var worth *apd.Decimal
