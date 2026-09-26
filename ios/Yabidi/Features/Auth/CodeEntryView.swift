@@ -64,6 +64,11 @@ struct CodeEntryView: View {
                 .disabled(code.count < Self.codeLength || locked || verifying)
         }
         .onChange(of: code) { _, new in
+            // Yeni kod yazılmaya başlanınca önceki hata ya da bilgi kalkar.
+            if !new.isEmpty {
+                error = nil
+                notice = nil
+            }
             if new.count == Self.codeLength { submit() }
         }
         .task {
@@ -260,8 +265,22 @@ struct VerificationCodeField: View {
             code
         } set: { text in
             guard acceptsInput else { return }
-            code = String(PhoneNumber.asciiDigits(text).prefix(length))
+            code = Self.merged(PhoneNumber.asciiDigits(text), previous: code, length: length)
         }
+    }
+
+    /// Yarım yazılmış kodun önüne ya da arkasına tam kod yapıştırılırsa (ya da öneri eklenirse) yalnızca eklenen kod
+    /// alınır: "123" + "123456" → "123456". Tek tek yazmada ve silmede rakamlar olduğu gibi kalır.
+    static func merged(_ digits: String, previous: String, length: Int) -> String {
+        var inserted = digits
+        if digits.count > previous.count {
+            if digits.hasPrefix(previous) {
+                inserted = String(digits.dropFirst(previous.count))
+            } else if digits.hasSuffix(previous) {
+                inserted = String(digits.dropLast(previous.count))
+            }
+        }
+        return String((inserted.count >= length ? inserted : digits).prefix(length))
     }
 }
 
