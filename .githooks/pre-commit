@@ -1,0 +1,14 @@
+#!/bin/sh
+# Commit'e anahtar ya da sır girmesini engeller. Etkinleştirme: git config core.hooksPath .githooks
+# Kalıplar: Anthropic, OpenAI, AWS, GitHub, Google API anahtarları ve özel anahtar blokları.
+PATTERN='sk-ant-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+hits=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | grep -E -n "$PATTERN" | grep -v 'sk-ant-secret-value')
+if [ -n "$hits" ]; then
+  echo "Commit durduruldu: eklenen satırlarda anahtar ya da sır olabilir." >&2
+  git diff --cached --name-only | while read f; do
+    git diff --cached -U0 --no-color -- "$f" | grep '^+' | grep -v '^+++' | grep -E -q "$PATTERN" && echo "  $f" >&2
+  done
+  echo "Anahtarlar yalnızca .env.local gibi repoya girmeyen dosyalarda durur." >&2
+  exit 1
+fi
+exit 0

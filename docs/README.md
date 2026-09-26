@@ -44,3 +44,8 @@ Kısa özet; ayrıntı `design/system/README.md` › İçerik ve ses bölümünd
 - Önce sonuç, sonra neden; rakam ver.
 - Söz verme, olasılık söyle: "Mayıs 2027'de borçsuz olabilirsin."
 - Cümle düzeni; ünlem ve emoji yok. Hata mesajı ne olduğunu ve nasıl düzeltileceğini söyler.
+
+## Geliştirme notları
+
+- **Sırlar repoya girmez.** Anahtarlar yalnızca `api/.env.local` gibi `.gitignore`'daki dosyalarda durur; `.env.example` yalnızca şablondur.
+- **Sır kancası:** depoyu klonlayınca bir kez `git config core.hooksPath .githooks` çalıştır. `.githooks/pre-commit` eklenen satırlarda API anahtarı ya da özel anahtar görürse commit'i durdurur.
