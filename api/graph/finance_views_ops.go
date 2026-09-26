@@ -81,7 +81,7 @@ func (b *book) txAccount(c *checker, field string, id *string, kind string, dest
 	if id == nil {
 		return nil
 	}
-	a := b.account(*id)
+	a := b.Account(*id)
 	switch {
 	case a == nil:
 		c.fail(field, "hesap bulunamadı")
@@ -210,7 +210,7 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 	if original != nil {
 		tx.ReceiptMatched = original.ReceiptMatched
 	}
-	if v, ok := calc.ApproxTRY(amount, currency, b.rates); ok {
+	if v, ok := calc.ApproxTRY(amount, currency, b.Rates); ok {
 		tx.ApproxTRY = &v
 	}
 	recurringID := derivedID("recurring", id)
@@ -223,7 +223,7 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 // checkRates hareketin bakiye etkisi hesaplanabiliyor mu (hesabın para birimine kur).
 func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 	var missing *calc.MissingRateError
-	if _, err := calc.AddTransaction(b.state.Accounts, tx, b.rates); errors.As(err, &missing) {
+	if _, err := calc.AddTransaction(b.State.Accounts, tx, b.Rates); errors.As(err, &missing) {
 		c.fail(field, fmt.Sprintf("%s → %s kuru bilinmiyor", missing.From, missing.To))
 	}
 }
@@ -231,9 +231,9 @@ func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 // syncRecurring hareketin tekrarlayan işaretine göre seriyi açar ya da siler
 // (TxComponents TxRecurring.sync); items partide güncel tutulur.
 func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID string) {
-	s := calc.SyncRecurring(*items, tx, original, b.clk, recurringID)
+	s := calc.SyncRecurring(*items, tx, original, b.Clock, recurringID)
 	if s.Add != nil {
-		lr := b.ledgerRecurring(*s.Add, true)
+		lr := b.LedgerRecurring(*s.Add, true)
 		lr.Reflected = append(lr.Reflected, tx.ID) // seriyi açan hareket tarihi ilerletmez
 		ch.recurring = append(ch.recurring, lr)
 		*items = append(*items, *s.Add)
@@ -257,7 +257,7 @@ func (b *book) addTransactions(ctx context.Context, f string, inputs []model.Tra
 	}
 	c := &checker{}
 	ch := &change{}
-	items := append([]store.RecurringPayment{}, b.state.Recurring...)
+	items := append([]store.RecurringPayment{}, b.State.Recurring...)
 	seen := map[string]bool{}
 	for i, in := range inputs {
 		field := f
@@ -277,7 +277,7 @@ func (b *book) addTransactions(ctx context.Context, f string, inputs []model.Tra
 			break
 		}
 		b.checkRates(c, field+".currency", tx)
-		ch.txs = append(ch.txs, b.ledgerTx(tx))
+		ch.txs = append(ch.txs, b.LedgerTx(tx))
 		b.syncRecurring(ch, &items, tx, nil, recurringID)
 	}
 	return ch, checkErr(ctx, c)
@@ -301,8 +301,8 @@ func (b *book) updateTransaction(ctx context.Context, in model.TransactionFormIn
 		return nil, err
 	}
 	ch := &change{}
-	ch.txs = []store.LedgerTransaction{b.ledgerTx(tx)}
-	items := append([]store.RecurringPayment{}, b.state.Recurring...)
+	ch.txs = []store.LedgerTransaction{b.LedgerTx(tx)}
+	items := append([]store.RecurringPayment{}, b.State.Recurring...)
 	b.syncRecurring(ch, &items, tx, original, recurringID)
 	return ch, nil
 }
@@ -332,7 +332,7 @@ func (b *book) restoreTransaction(ctx context.Context, in model.TransactionInput
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{txs: []store.LedgerTransaction{b.ledgerTx(tx)}}, nil
+	return &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}, nil
 }
 
 // existing hareketi bulur; kimlik geçersizse INVALID_INPUT, yoksa NOT_FOUND.
@@ -406,17 +406,17 @@ func (b *book) splitTransaction(ctx context.Context, rawID string, parts []model
 		return nil, invalidInput(ctx, "parts", err.Error())
 	}
 	next := 1
-	split, err := calc.SplitTransaction(b.state.Accounts, *original, calcParts, func() string {
+	split, err := calc.SplitTransaction(b.State.Accounts, *original, calcParts, func() string {
 		id := ids[next]
 		next++
 		return id
-	}, b.rates)
+	}, b.Rates)
 	if err != nil {
 		return nil, invalidInput(ctx, "id", err.Error())
 	}
 	ch := &change{}
 	for _, tx := range append([]store.Transaction{split.Updated}, split.Added...) {
-		ch.txs = append(ch.txs, b.ledgerTx(tx))
+		ch.txs = append(ch.txs, b.LedgerTx(tx))
 	}
 	return ch, nil
 }
@@ -427,7 +427,7 @@ func (b *book) revertSplit(ctx context.Context, in model.TransactionInput, partI
 	}
 	c := &checker{}
 	tx := c.transaction("original", in)
-	ch := &change{txs: []store.LedgerTransaction{b.ledgerTx(tx)}}
+	ch := &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}
 	for i, raw := range partIDs {
 		if id := c.id(fmt.Sprintf("partIDs[%d]", i), raw); id != tx.ID {
 			ch.fin.DeleteTransactions = append(ch.fin.DeleteTransactions, id)
@@ -452,12 +452,12 @@ func (b *book) duplicateTransaction(ctx context.Context, rawID, rawNewID string)
 	if err != nil {
 		return nil, err
 	}
-	dup := calc.DuplicateTransaction(*original, newID, b.now)
+	dup := calc.DuplicateTransaction(*original, newID, b.Now)
 	b.checkRates(c, "id", dup)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{txs: []store.LedgerTransaction{b.ledgerTx(dup)}}, nil
+	return &change{txs: []store.LedgerTransaction{b.LedgerTx(dup)}}, nil
 }
 
 // editTransaction var olan hareketi fn ile değiştirir; fn false dönerse değişiklik yok.
@@ -471,7 +471,7 @@ func (b *book) editTransaction(ctx context.Context, rawID string, fn func(tx *st
 	if err != nil || !changed {
 		return nil, err
 	}
-	return &change{txs: []store.LedgerTransaction{b.ledgerTx(tx)}}, nil
+	return &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}, nil
 }
 
 func (b *book) setTransactionCategory(ctx context.Context, rawID string, category model.CategoryKey) (*change, error) {
@@ -507,8 +507,8 @@ func (b *book) setTransactionRecurring(ctx context.Context, rawID string, isRecu
 	}
 	tx := *original
 	tx.IsRecurring = isRecurring
-	ch := &change{txs: []store.LedgerTransaction{b.ledgerTx(tx)}}
-	items := append([]store.RecurringPayment{}, b.state.Recurring...)
+	ch := &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}
+	items := append([]store.RecurringPayment{}, b.State.Recurring...)
 	b.syncRecurring(ch, &items, tx, original, recurringID)
 	return ch, nil
 }
@@ -522,26 +522,11 @@ func (b *book) existingAccount(ctx context.Context, field, raw string) (*store.A
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	a := b.account(id)
+	a := b.Account(id)
 	if a == nil {
 		return nil, notFoundField(ctx, field)
 	}
 	return a, nil
-}
-
-// dueDayOf hesabın son ödeme günü (formdaki başlangıç değeri): takvim tabanındaki
-// gün, yoksa kayıtlı sonraki ödeme tarihinin günü, o da yoksa def.
-func (b *book) dueDayOf(a *store.Account, def int) int {
-	if a == nil {
-		return def
-	}
-	if i := b.accountIndex(a.ID); i >= 0 && b.schedules[i] != nil && b.schedules[i].DueDay > 0 {
-		return b.schedules[i].DueDay
-	}
-	if a.NextPaymentDate == nil {
-		return def
-	}
-	return b.clk.Day(*a.NextPaymentDate)
 }
 
 // accountFromForm formu doğrular ve kaydedilecek hesabı kurar
@@ -599,12 +584,12 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 	// nextDate yeni kayıtta ya da gün değiştiyse sonraki tarih; yoksa eski tarih kalır.
 	dueDay := 0
 	nextDate := func(def int) {
-		dueDay = b.dueDayOf(existing, def)
+		dueDay = b.DueDay(existing, def)
 		if in.DueDay != nil {
 			dueDay = *in.DueDay
 		}
-		if isNew || dueDay != b.dueDayOf(existing, def) {
-			d := b.clk.NextDateForDay(dueDay)
+		if isNew || dueDay != b.DueDay(existing, def) {
+			d := b.Clock.NextDateForDay(dueDay)
 			a.NextPaymentDate = &d
 		}
 	}
@@ -706,14 +691,14 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 
 func (b *book) addAccount(ctx context.Context, in model.AccountFormInput) (*change, error) {
 	c := &checker{}
-	if b.account(c.id("input.id", in.ID)) != nil {
+	if b.Account(c.id("input.id", in.ID)) != nil {
 		return nil, checkErr(ctx, c)
 	}
 	a, dueDay := b.accountFromForm(c, in, nil)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{accounts: []store.LedgerAccount{b.ledgerAccount(a, a.Balance, true, dueDay)}}, nil
+	return &change{accounts: []store.LedgerAccount{b.LedgerAccount(a, a.Balance, true, dueDay)}}, nil
 }
 
 func (b *book) updateAccount(ctx context.Context, in model.AccountFormInput) (*change, error) {
@@ -729,7 +714,7 @@ func (b *book) updateAccount(ctx context.Context, in model.AccountFormInput) (*c
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{accounts: []store.LedgerAccount{b.ledgerAccount(a, a.Balance, true, dueDay)}}, nil
+	return &change{accounts: []store.LedgerAccount{b.LedgerAccount(a, a.Balance, true, dueDay)}}, nil
 }
 
 func (b *book) restoreAccount(ctx context.Context, in model.AccountInput) (*change, error) {
@@ -738,7 +723,7 @@ func (b *book) restoreAccount(ctx context.Context, in model.AccountInput) (*chan
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{accounts: []store.LedgerAccount{b.ledgerAccount(a, a.Balance, true, 0)}}, nil
+	return &change{accounts: []store.LedgerAccount{b.LedgerAccount(a, a.Balance, true, 0)}}, nil
 }
 
 func (b *book) deleteAccount(ctx context.Context, raw string) (*change, error) {
@@ -747,12 +732,12 @@ func (b *book) deleteAccount(ctx context.Context, raw string) (*change, error) {
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	for _, tx := range b.state.Transactions {
+	for _, tx := range b.State.Transactions {
 		if (tx.AccountID != nil && *tx.AccountID == id) || (tx.ToAccountID != nil && *tx.ToAccountID == id) {
 			return nil, invalidInput(ctx, "id", "hareketi olan hesap silinemez; arşivlenebilir")
 		}
 	}
-	if b.account(id) == nil {
+	if b.Account(id) == nil {
 		return nil, nil
 	}
 	return &change{fin: store.FinanceChanges{DeleteAccounts: []string{id}}}, nil
@@ -769,7 +754,7 @@ func (b *book) editAccount(ctx context.Context, raw string, fn func(a *store.Acc
 	if err != nil || !changed {
 		return nil, err
 	}
-	return &change{accounts: []store.LedgerAccount{b.ledgerAccount(a, a.Balance, false, 0)}}, nil
+	return &change{accounts: []store.LedgerAccount{b.LedgerAccount(a, a.Balance, false, 0)}}, nil
 }
 
 func (b *book) adjustBalance(ctx context.Context, raw string, balance decimal.Decimal) (*change, error) {
@@ -801,7 +786,7 @@ func (c *checker) expenseCategory(field string, category model.CategoryKey) {
 
 // newBudget yeni kategori bütçesi; kimlik kullanıcı ve kategoriden türetilir.
 func (b *book) newBudget(category string, limit decimal.Decimal, isFixed bool) store.Budget {
-	return store.Budget{ID: derivedID(b.userID.Hex(), "budget", category), Category: category, Limit: calc.Canonical(limit), IsFixed: isFixed}
+	return store.Budget{ID: derivedID(b.UserID.Hex(), "budget", category), Category: category, Limit: calc.Canonical(limit), IsFixed: isFixed}
 }
 
 func (b *book) setBudget(ctx context.Context, category model.CategoryKey, limit decimal.Decimal, isFixed *bool) (*change, error) {
@@ -829,7 +814,7 @@ func (b *book) setBudget(ctx context.Context, category model.CategoryKey, limit 
 
 func (b *book) deleteBudget(category model.CategoryKey) *change {
 	ch := &change{}
-	for _, x := range b.state.Budgets {
+	for _, x := range b.State.Budgets {
 		if x.Category == string(category) {
 			ch.fin.DeleteBudgets = append(ch.fin.DeleteBudgets, x.ID)
 		}
@@ -843,7 +828,7 @@ func (b *book) createDefaultBudgets(ctx context.Context, total decimal.Decimal) 
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	if len(b.state.Budgets) > 0 {
+	if len(b.State.Budgets) > 0 {
 		return nil, nil
 	}
 	ch := &change{}
@@ -859,11 +844,11 @@ func (b *book) rescaleBudgets(ctx context.Context, total decimal.Decimal) (*chan
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	if len(b.state.Budgets) == 0 {
+	if len(b.State.Budgets) == 0 {
 		return nil, nil
 	}
 	ch := &change{}
-	for _, l := range calc.RescaleBudgets(b.state.Budgets, total) {
+	for _, l := range calc.RescaleBudgets(b.State.Budgets, total) {
 		if x := b.budgetFor(l.Category); x != nil && calc.Cmp(x.Limit, l.Limit) != 0 {
 			updated := *x
 			updated.Limit = l.Limit
@@ -881,11 +866,11 @@ func (b *book) goalFromForm(c *checker, in model.GoalFormInput, isNew bool) (nam
 	symbol = c.trimmedText("input.symbol", in.Symbol, maxNameLen, true)
 	c.positive("input.target", in.Target)
 	c.optTimestamp("input.deadline", in.Deadline)
-	if isNew && in.Deadline != nil && !in.Deadline.IsZero() && b.clk.DaysBetween(b.clk.Today(), *in.Deadline) < 1 {
+	if isNew && in.Deadline != nil && !in.Deadline.IsZero() && b.Clock.DaysBetween(b.Clock.Today(), *in.Deadline) < 1 {
 		c.fail("input.deadline", "en erken yarın olabilir")
 	}
 	if id := c.optID("input.accountID", in.AccountID); id != nil {
-		a := b.account(*id)
+		a := b.Account(*id)
 		switch {
 		case a == nil:
 			c.fail("input.accountID", "hesap bulunamadı")
@@ -910,7 +895,7 @@ func (b *book) addGoal(ctx context.Context, in model.GoalFormInput) (*change, er
 	}
 	g := store.Goal{ID: id, Name: name, Symbol: symbol, Target: calc.Canonical(in.Target), Saved: zeroAmount,
 		Deadline: in.Deadline, SavedThisMonth: zeroAmount, AccountID: upperOpt(in.AccountID)}
-	return &change{goals: []store.LedgerGoal{{Goal: g, SavedMonth: b.clk.MonthKey(b.now)}}}, nil
+	return &change{goals: []store.LedgerGoal{{Goal: g, SavedMonth: b.Clock.MonthKey(b.Now)}}}, nil
 }
 
 func upperOpt(s *string) *string {
@@ -923,9 +908,9 @@ func upperOpt(s *string) *string {
 
 // ledgerGoal hedefin yazılacak hâli: bugünkü birikimle (bu ayki birikim bu aya ait).
 func (b *book) ledgerGoal(i int, g store.Goal) store.LedgerGoal {
-	lg := b.raw.Goals[i]
+	lg := b.Raw.Goals[i]
 	lg.Goal = g
-	lg.SavedMonth = b.clk.MonthKey(b.now)
+	lg.SavedMonth = b.Clock.MonthKey(b.Now)
 	lg.Contributions = append([]store.GoalContribution{}, lg.Contributions...)
 	return lg
 }
@@ -953,12 +938,12 @@ func (b *book) updateGoal(ctx context.Context, in model.GoalFormInput) (*change,
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	g := b.state.Goals[i]
+	g := b.State.Goals[i]
 	g.Name, g.Symbol, g.Target, g.Deadline, g.AccountID = name, symbol, calc.Canonical(in.Target), in.Deadline, upperOpt(in.AccountID)
 	reached := calc.Cmp(g.Saved, g.Target) >= 0
 	switch {
 	case reached && g.CompletedAt == nil:
-		now := b.now
+		now := b.Now
 		g.CompletedAt = &now
 	case !reached:
 		g.CompletedAt = nil
@@ -983,15 +968,15 @@ func (b *book) addMoneyToGoal(ctx context.Context, rawGoalID, rawContributionID 
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	for _, x := range b.raw.Goals[i].Contributions {
+	for _, x := range b.Raw.Goals[i].Contributions {
 		if x.ID == contributionID {
 			return nil, nil
 		}
 	}
-	g, _ := calc.AddMoneyToGoal(b.state.Goals[i], calc.Canonical(amount), b.now)
+	g, _ := calc.AddMoneyToGoal(b.State.Goals[i], calc.Canonical(amount), b.Now)
 	lg := b.ledgerGoal(i, g)
 	lg.Contributions = append(lg.Contributions, store.GoalContribution{
-		ID: contributionID, Amount: calc.Canonical(amount), Month: b.clk.MonthKey(b.now), Date: b.now,
+		ID: contributionID, Amount: calc.Canonical(amount), Month: b.Clock.MonthKey(b.Now), Date: b.Now,
 	})
 	return &change{goals: []store.LedgerGoal{lg}}, nil
 }
@@ -1007,13 +992,13 @@ func (b *book) removeGoalContribution(ctx context.Context, rawGoalID, rawContrib
 	if i < 0 {
 		return nil, nil
 	}
-	lg := b.ledgerGoal(i, b.state.Goals[i])
+	lg := b.ledgerGoal(i, b.State.Goals[i])
 	for j, x := range lg.Contributions {
 		if x.ID != contributionID {
 			continue
 		}
 		g := calc.RemoveMoneyFromGoal(lg.Goal, x.Amount)
-		if x.Month != b.clk.MonthKey(b.now) {
+		if x.Month != b.Clock.MonthKey(b.Now) {
 			g.SavedThisMonth = lg.Goal.SavedThisMonth // önceki ayın eklemesi bu ayın birikimini değiştirmez
 		}
 		lg.Goal = g
@@ -1047,7 +1032,7 @@ func (b *book) recordDebtPayment(ctx context.Context, in model.DebtPaymentInput)
 	c.positive("input.amount", in.Amount)
 	from := c.optID("input.fromAccountID", in.FromAccountID)
 	if from != nil {
-		a := b.account(*from)
+		a := b.Account(*from)
 		switch {
 		case a == nil:
 			c.fail("input.fromAccountID", "hesap bulunamadı")
@@ -1057,7 +1042,7 @@ func (b *book) recordDebtPayment(ctx context.Context, in model.DebtPaymentInput)
 			c.fail("input.fromAccountID", "ödeme banka ya da nakitten yapılır")
 		}
 	}
-	date := b.now
+	date := b.Now
 	if in.Date != nil {
 		c.timestamp("input.date", *in.Date)
 		date = *in.Date
@@ -1070,7 +1055,7 @@ func (b *book) recordDebtPayment(ctx context.Context, in model.DebtPaymentInput)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{txs: []store.LedgerTransaction{b.ledgerTx(tx)}}, nil
+	return &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}, nil
 }
 
 func (b *book) setDebtStrategy(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal) (*change, error) {
@@ -1078,7 +1063,7 @@ func (b *book) setDebtStrategy(ctx context.Context, strategy *model.PayoffStrate
 		return nil, invalidInput(ctx, "strategy", "strategy ya da monthlyBudget verilmeli")
 	}
 	patch := store.FinanceProfilePatch{}
-	p := b.state.Profile
+	p := b.State.Profile
 	if strategy != nil && string(*strategy) != p.DebtStrategy {
 		s := string(*strategy)
 		patch.DebtStrategy = &s
@@ -1124,7 +1109,7 @@ func (b *book) recurringFromForm(c *checker, in model.RecurringFormInput, existi
 	}
 	r.Category = string(in.Category)
 	r.AccountID = c.optID("input.accountID", in.AccountID)
-	if r.AccountID != nil && b.account(*r.AccountID) == nil {
+	if r.AccountID != nil && b.Account(*r.AccountID) == nil {
 		c.fail("input.accountID", "hesap bulunamadı")
 	}
 	r.Frequency = string(in.Frequency)
@@ -1142,7 +1127,7 @@ func (b *book) addRecurring(ctx context.Context, in model.RecurringFormInput) (*
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{recurring: []store.LedgerRecurring{b.ledgerRecurring(r, true)}}, nil
+	return &change{recurring: []store.LedgerRecurring{b.LedgerRecurring(r, true)}}, nil
 }
 
 func (b *book) existingRecurring(ctx context.Context, field, raw string) (*store.RecurringPayment, error) {
@@ -1168,7 +1153,7 @@ func (b *book) updateRecurring(ctx context.Context, in model.RecurringFormInput)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	return &change{recurring: []store.LedgerRecurring{b.ledgerRecurring(r, true)}}, nil
+	return &change{recurring: []store.LedgerRecurring{b.LedgerRecurring(r, true)}}, nil
 }
 
 func (b *book) setRecurringPaused(ctx context.Context, raw string, paused bool) (*change, error) {
@@ -1178,13 +1163,13 @@ func (b *book) setRecurringPaused(ctx context.Context, raw string, paused bool) 
 	}
 	r := *existing
 	r.IsPaused = paused
-	return &change{recurring: []store.LedgerRecurring{b.ledgerRecurring(r, false)}}, nil
+	return &change{recurring: []store.LedgerRecurring{b.LedgerRecurring(r, false)}}, nil
 }
 
 func (b *book) restoreRecurring(ctx context.Context, in model.RecurringPaymentInput) (*change, error) {
 	c := &checker{}
 	r := c.recurring("recurring", in)
-	return &change{recurring: []store.LedgerRecurring{b.ledgerRecurring(r, true)}}, checkErr(ctx, c)
+	return &change{recurring: []store.LedgerRecurring{b.LedgerRecurring(r, true)}}, checkErr(ctx, c)
 }
 
 // ---- Bildirimler ----
@@ -1203,7 +1188,7 @@ func (b *book) markNotificationsRead(ctx context.Context, raw *string) (*change,
 		}
 		return ch, nil
 	}
-	for _, n := range b.state.Notifications {
+	for _, n := range b.State.Notifications {
 		if !n.IsRead {
 			n.IsRead = true
 			ch.fin.UpsertNotifications = append(ch.fin.UpsertNotifications, n)
