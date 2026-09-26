@@ -1,0 +1,23 @@
+{
+  "locale": "fr-CA",
+  "storefronts": [
+    "CA"
+  ],
+  "state": "machine",
+  "updated": "2026-09-27",
+  "positioning": "Gestionnaire de finances personnelles propulsé par l’IA",
+  "name": "yabidi : gestion financière IA",
+  "subtitle": "Budget, objectifs et dettes",
+  "promotionalText": "Écrivez ou parlez à l’assistant IA de yabidi : il organise votre argent, suit vos budgets et planifie le remboursement de vos dettes. Simulation, pas un conseil.",
+  "description": "yabidi est un gestionnaire de finances personnelles propulsé par l’intelligence artificielle. Écrivez ou parlez à son assistant, et il organise votre argent pour vous : il enregistre vos dépenses, garde vos budgets à jour, suit vos objectifs d’épargne et établit un plan pour rembourser vos dettes.\n\nParlez de votre argent\n• Écrivez ou dites « café 3 $ » ou « 45 $ d’épicerie hier », et l’assistant en fait des transactions que vous confirmez\n• Demandez où est passé votre argent ce mois-ci, où en sont vos budgets ou quand vous pourriez être libre de dettes\n• Dictez au lieu d’écrire, ou ajoutez une dépense avec Siri\n• L’assistant ne parle que d’argent, répond avec les chiffres de vos propres données et ne modifie rien sans votre accord. Il est toujours clairement identifié comme une IA.\n\nDes budgets à jour\n• Un budget mensuel pour chaque catégorie\n• Un avertissement quand un budget est presque atteint et quand il est dépassé\n• Un résumé hebdomadaire de vos dépenses\n\nObjectifs et remboursement des dettes\n• Des objectifs d’épargne avec leur progression et une date d’atteinte estimée\n• Un plan de remboursement pour vos cartes de crédit, vos prêts et l’argent que vous devez à vos proches\n• Comparez les méthodes avalanche et boule de neige et voyez ce qu’un paiement supplémentaire pourrait changer\nChaque projection est une simulation, pas un conseil. Les chiffres viennent du calculateur de yabidi, pas de l’IA.\n\nDes rappels au bon moment\n• Avant la date d’échéance d’une carte de crédit ou d’un prêt\n• La veille d’une facture ou d’un abonnement récurrent\n• Quand un budget est presque atteint, plus un résumé hebdomadaire\n\nTous vos comptes au même endroit\nComptes bancaires, argent comptant, cartes de crédit, prêts et placements s’additionnent dans votre valeur nette. Vous ajoutez vous-même vos comptes et vos soldes; yabidi ne vous demande jamais le numéro complet de votre carte, son code de sécurité (CVV) ni votre mot de passe bancaire.\n\nConfidentialité avant tout\n• Masquez tous les montants d’un seul toucher\n• Verrouillez l’application avec Face ID\n• Connectez-vous avec Apple, Google ou par courriel\n• Supprimez votre compte et vos données dans l’application en tout temps\n\nSur votre écran d’accueil\nDes widgets pour vos dépenses du jour, votre budget et votre valeur nette.\n\nEnvie de jeter un coup d’œil d’abord? Essayez yabidi avec des données d’exemple, sans inscription.\n\nyabidi Premium retire la limite mensuelle de messages à l’assistant. Le paiement est porté à votre compte Apple. L’abonnement se renouvelle automatiquement, sauf si vous l’annulez au moins 24 heures avant la fin de la période en cours. Vous pouvez le gérer ou l’annuler dans les réglages de votre compte Apple.\n\nyabidi ne donne pas de conseils financiers, de placement, fiscaux ni juridiques.",
+  "keywords": "argent,dépenses,épargne,assistant,finances,personnelles,paie,factures,abonnements,rappels,prêt",
+  "whatsNew": "Voici yabidi, votre gestionnaire de finances personnelles propulsé par l’IA. Écrivez ou parlez pour suivre vos dépenses, établir vos budgets, épargner et planifier le remboursement de vos dettes.",
+  "notes": [
+    "Positioning (founder, 27 Sep 2026): AI-powered personal finance manager; the assistant (chat and voice) leads, then budgets, goals, debt payoff and reminders. Same claims and limits as en-US (see its notes): no receipt or statement scanning, no bank connection, no advice.",
+    "Québec vocabulary: transactions, épicerie, valeur nette, argent comptant, placements, courriel, paie, compte Apple; OQLF typography (non-breaking space before ':' and inside « », none before ? ! ;).",
+    "The name keeps a non-breaking space before the colon; if App Store Connect normalizes it, a regular space is fine.",
+    "Keywords repeat no word from the name (yabidi, gestion, financière, IA) or subtitle (budget, objectifs, dettes); Apple combines them into searches such as \"finances personnelles\" and \"gestion budget\".",
+    "\"Voice\" is keyboard dictation plus the Siri shortcut; the assistant does not answer out loud.",
+    "fr-FR (France) keeps its own file and will get the same repositioning when the European launch comes back on the plan."
+  ]
+}
