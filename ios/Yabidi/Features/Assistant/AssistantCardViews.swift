@@ -248,11 +248,11 @@ private struct AsstSpendingSummaryCard: View {
                 YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     ForEach(topCategories, id: \.category) { entry in
                         AsstInnerRow(title: entry.category.title) {
-                            CategoryBadge(category: entry.category)
+                            YBCategoryBadge(category: entry.category)
                         } subtitle: {
                             Text(shareText(entry.spent))
                         } trailing: {
-                            AmountText(value: entry.spent, sign: .never)
+                            YBAmount(value: entry.spent, sign: .never)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -464,9 +464,9 @@ private struct AsstItemRow: View {
             switch style {
             case .detail:
                 if item.kind == .income {
-                    IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+                    YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
                 } else {
-                    CategoryBadge(category: item.category)
+                    YBCategoryBadge(category: item.category)
                 }
             case .checkbox(let isOn):
                 YBCheckbox(isOn: isOn)
@@ -489,7 +489,7 @@ private struct AsstItemRow: View {
                 }
             }
         } trailing: {
-            AmountText(value: item.signedAmount, sign: .always, colorPositive: true)
+            YBAmount(value: item.signedAmount, sign: .always, colorPositive: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -849,7 +849,7 @@ private struct AsstSuggestionCard: View {
             AsstCardHead(title: suggestion.reason == .over
                          ? Text("\(suggestion.category.title) bütçesi aşıldı")
                          : Text("\(suggestion.category.title) bütçesi")) {
-                CategoryBadge(category: suggestion.category)
+                YBCategoryBadge(category: suggestion.category)
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {

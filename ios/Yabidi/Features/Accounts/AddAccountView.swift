@@ -59,7 +59,7 @@ struct AddAccountView: View {
                 ForEach(Self.options) { option in
                     Button { select(option.kind) } label: {
                         YBRow(title: option.title) {
-                            IconBadge(systemImage: option.symbol)
+                            YBIconBadge(systemImage: option.symbol)
                         } subtitle: {
                             Text(option.subtitle)
                         } trailing: {

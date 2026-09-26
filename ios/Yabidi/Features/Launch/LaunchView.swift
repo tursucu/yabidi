@@ -260,7 +260,7 @@ private struct IntroSlideView: View {
                         .background(.ybPrimary, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 6, topTrailingRadius: 20))
                 }
                 HStack(spacing: 10) {
-                    CategoryBadge(category: .food)
+                    YBCategoryBadge(category: .food)
                     Text("Kahve").font(.headline).foregroundStyle(.ybText)
                     Spacer()
                     Text(Fmt.money(-85)).ybAmountSmall().foregroundStyle(.ybText)

@@ -52,21 +52,21 @@ struct YBBadge: View {
 // MARK: - İkon rozetleri
 
 /// Kategori rozeti: 32 pt (liste) ya da 44 pt (seçici, detay). Sembol + ad birlikte; rengi tek başına anlam taşımaz.
-struct CategoryBadge: View {
+struct YBCategoryBadge: View {
     let category: Category
     var large = false
 
     var body: some View {
-        IconBadge(systemImage: category.symbol,
-                  fg: category.tint?.fg ?? .ybPositive,
-                  bg: category.tint?.bg ?? .ybPositiveSoft,
-                  large: large)
+        YBIconBadge(systemImage: category.symbol,
+                    fg: category.tint?.fg ?? .ybPositive,
+                    bg: category.tint?.bg ?? .ybPositiveSoft,
+                    large: large)
             .accessibilityLabel(category.title)
     }
 }
 
 /// Genel ikon rozeti (kategori, hesap, transfer).
-struct IconBadge: View {
+struct YBIconBadge: View {
     let systemImage: String
     var fg: Color = .ybText
     var bg: Color = .ybSurface2
@@ -82,12 +82,12 @@ struct IconBadge: View {
 }
 
 /// Hesap türü rozeti (nötr).
-struct AccountBadge: View {
+struct YBAccountBadge: View {
     let kind: AccountKind
     var large = false
 
     var body: some View {
-        IconBadge(systemImage: kind.symbol, large: large).accessibilityLabel(kind.title)
+        YBIconBadge(systemImage: kind.symbol, large: large).accessibilityLabel(kind.title)
     }
 }
 
@@ -420,7 +420,7 @@ enum AmountStyle {
 }
 
 /// Gizli moda saygılı tutar. Gelir `+` ve `positive`, gider `−` ve `text-primary`.
-struct AmountText: View {
+struct YBAmount: View {
     @Environment(AppStore.self) private var store
     let value: Decimal
     var currency: String = "TRY"

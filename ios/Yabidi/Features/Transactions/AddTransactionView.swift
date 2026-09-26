@@ -282,9 +282,9 @@ private struct AddTransactionSheet: View {
         } label: {
             HStack(spacing: YBSpace.s3) {
                 if let category = form.category {
-                    CategoryBadge(category: category)
+                    YBCategoryBadge(category: category)
                 } else {
-                    IconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
+                    YBIconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(form.category?.title ?? "Kategori seç")
@@ -336,7 +336,7 @@ private struct AddTransactionSheet: View {
             }
         } label: {
             HStack(spacing: YBSpace.s3) {
-                IconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
+                YBIconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(account?.name ?? "Hesap seç")
                         .font(.body)

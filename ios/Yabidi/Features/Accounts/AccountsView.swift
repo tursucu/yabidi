@@ -55,7 +55,7 @@ struct AccountsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Net değer").font(.subheadline).foregroundStyle(.ybTextSecondary)
             VStack(alignment: .leading, spacing: 0) {
-                AmountText(value: store.netWorth, style: .large)
+                YBAmount(value: store.netWorth, style: .large)
                 changeLine
             }
             AcctTrendChart(points: netWorthPoints, summary: chartSummary)
@@ -208,12 +208,12 @@ private struct AccountListRow: View {
 
     var body: some View {
         YBRow(title: account.name) {
-            AccountBadge(kind: account.kind)
+            YBAccountBadge(kind: account.kind)
         } subtitle: {
             subtitle
         } trailing: {
             VStack(alignment: .trailing, spacing: 2) {
-                AmountText(value: account.balance, currency: account.currency)
+                YBAmount(value: account.balance, currency: account.currency)
                 if account.isLiability {
                     Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
                 } else if account.kind == .investment, let pct = account.monthChangePercent {

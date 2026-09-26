@@ -102,11 +102,11 @@ struct TransactionDetailView: View {
                 .foregroundStyle(.ybText)
                 .multilineTextAlignment(.center)
                 .padding(.top, 6)
-            AmountText(value: tx.kind == .expense ? -tx.amount : tx.amount,
-                       currency: tx.currency,
-                       sign: tx.kind == .transfer ? .never : .always,
-                       style: .large,
-                       colorPositive: tx.kind == .income)
+            YBAmount(value: tx.kind == .expense ? -tx.amount : tx.amount,
+                     currency: tx.currency,
+                     sign: tx.kind == .transfer ? .never : .always,
+                     style: .large,
+                     colorPositive: tx.kind == .income)
             if tx.currency != "TRY", let approx = tx.approxTRY {
                 Text("≈ \(store.money(approx)) · \(TxFX.rateDateText)")
                     .font(.footnote)
@@ -167,7 +167,7 @@ struct TransactionDetailView: View {
                     showCategorySheet = true
                 } label: {
                     DetailRow(title: "Kategori") {
-                        CategoryBadge(category: tx.category)
+                        YBCategoryBadge(category: tx.category)
                         Text(tx.category.title)
                         YBChevron()
                     }
@@ -176,7 +176,7 @@ struct TransactionDetailView: View {
                 accountRow(title: "Hesap", accountID: tx.accountID)
             case .income:
                 DetailRow(title: "Kategori") {
-                    IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+                    YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
                     Text("Gelir")
                 }
                 accountRow(title: "Hesap", accountID: tx.accountID)

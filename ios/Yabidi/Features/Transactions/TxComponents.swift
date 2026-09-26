@@ -37,13 +37,13 @@ struct TxTransactionBadge: View {
     var body: some View {
         switch transaction.kind {
         case .income:
-            IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft, large: large)
+            YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft, large: large)
                 .accessibilityLabel("Gelir")
         case .transfer:
-            IconBadge(systemImage: "arrow.right", large: large)
+            YBIconBadge(systemImage: "arrow.right", large: large)
                 .accessibilityLabel("Transfer")
         case .expense:
-            CategoryBadge(category: transaction.category, large: large)
+            YBCategoryBadge(category: transaction.category, large: large)
         }
     }
 }

@@ -133,7 +133,7 @@ struct DebtDetailView: View {
                 YBBadge(text: badge.text, systemImage: badge.symbol, tone: badge.tone)
                     .accessibilityLabel(badge.tone == .warning ? "Son ödemeye \(badge.text)" : badge.text)
             }
-            AmountText(value: max(account.balance, 0), style: .large)
+            YBAmount(value: max(account.balance, 0), style: .large)
             headerProgress(account)
         }
         .ybCard(large: true)
@@ -337,7 +337,7 @@ struct DebtDetailView: View {
                 YBList {
                     ForEach(groups[month] ?? []) { tx in
                         NavigationLink(value: Route.transactionDetail(tx.id)) {
-                            TransactionRow(transaction: tx, showDate: true, perspectiveAccountID: account.id)
+                            YBTransactionRow(transaction: tx, showDate: true, perspectiveAccountID: account.id)
                         }
                         .buttonStyle(.ybRow)
                     }
@@ -368,18 +368,18 @@ struct DebtDetailView: View {
         return VStack(alignment: .leading, spacing: YBSpace.s4) {
             YBList {
                 YBRow(title: isCut ? "\(Fmt.monthYear(current)) ekstresi" : "\(Fmt.monthYear(current)) dönemi") {
-                    IconBadge(systemImage: "doc.text")
+                    YBIconBadge(systemImage: "doc.text")
                 } subtitle: {
                     Text(currentSubtitle)
                 } trailing: {
-                    AmountText(value: max(isCut ? (account.nextPaymentAmount ?? account.balance) : account.balance, 0))
+                    YBAmount(value: max(isCut ? (account.nextPaymentAmount ?? account.balance) : account.balance, 0))
                 }
                 .accessibilityElement(children: .combine)
 
                 ForEach(1...3, id: \.self) { back in
                     let month = AppClock.addMonths(-back, to: current)
                     YBRow(title: "\(Fmt.monthYear(month)) ekstresi") {
-                        IconBadge(systemImage: "doc.text")
+                        YBIconBadge(systemImage: "doc.text")
                     } subtitle: {
                         Text("Kesim " + Fmt.dayMonth(PlanText.statementDate(day: day, in: month)))
                     } trailing: {
@@ -421,7 +421,7 @@ struct DebtDetailView: View {
                         } subtitle: {
                             Text(k == 0 ? dueText(days) : Fmt.dayMonthYear(date))
                         } trailing: {
-                            AmountText(value: amount)
+                            YBAmount(value: amount)
                         }
                         .accessibilityElement(children: .combine)
                     }

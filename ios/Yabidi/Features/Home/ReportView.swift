@@ -295,11 +295,11 @@ struct ReportView: View {
                 ForEach(report.merchants) { merchant in
                     NavigationLink(value: merchant.count == 1 ? Route.transactionDetail(merchant.latestID) : Route.search) {
                         YBRow(title: merchant.title) {
-                            CategoryBadge(category: merchant.category)
+                            YBCategoryBadge(category: merchant.category)
                         } subtitle: {
                             Text("\(merchant.count) hareket")
                         } trailing: {
-                            AmountText(value: merchant.total)
+                            YBAmount(value: merchant.total)
                         }
                     }
                     .buttonStyle(.ybRow)

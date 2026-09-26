@@ -408,7 +408,7 @@ private struct HomeSettingsCategoriesPage: View {
             YBList {
                 ForEach(Category.expenseCases) { category in
                     YBRow(title: category.title) {
-                        CategoryBadge(category: category)
+                        YBCategoryBadge(category: category)
                     } subtitle: {
                         budgetText(category)
                     } trailing: {

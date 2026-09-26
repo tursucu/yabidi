@@ -2,7 +2,8 @@ import SwiftUI
 
 // MARK: - Bant (toast): "Kaydedildi · Geri al"
 
-struct ToastView: View {
+/// Alttaki geçici bant (`yb-toast`): ikon, mesaj ve isteğe bağlı "Geri al"; dokununca kapanır.
+struct YBToast: View {
     let toast: ToastData
     var onUndo: () -> Void
     var onDismiss: () -> Void
@@ -91,15 +92,19 @@ struct YBEmptyState: View {
 
 // MARK: - İskelet
 
-struct SkeletonBlock: View {
+/// Yavaş nabızlı iskelet blok (Hareketi Azalt açıkken sabit). Zemin varsayılan `surface-2`;
+/// `surface-2` bir kutunun içinde `fill: .ybBorder` verilir.
+struct YBSkeleton: View {
     var width: CGFloat? = nil
     var height: CGFloat = 14
+    var radius: CGFloat = 6
+    var fill: Color = .ybSurface2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dim = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(.ybSurface2)
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(fill)
             .frame(width: width, height: height)
             .opacity(dim ? 0.55 : 1)
             .onAppear {

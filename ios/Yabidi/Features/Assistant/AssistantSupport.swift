@@ -172,25 +172,15 @@ enum AsstTurkish {
 
 // MARK: - İskelet
 
-/// Yavaş nabızlı iskelet blok. `surface-2` kutunun içinde `border` rengiyle (`.yb-ai-inner .yb-skel`).
+/// AI kartındaki iskelet blok: `YBSkeleton`, `surface-2` kutunun içinde `border` rengiyle (`.yb-ai-inner .yb-skel`).
 struct AsstSkeleton: View {
     var width: CGFloat?
     var height: CGFloat = 12
     var radius: CGFloat = 6
     var fill: Color = .ybBorder
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dim = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(fill)
-            .frame(width: width, height: height)
-            .opacity(dim ? 0.55 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { dim = true }
-            }
-            .accessibilityHidden(true)
+        YBSkeleton(width: width, height: height, radius: radius, fill: fill)
     }
 }
 

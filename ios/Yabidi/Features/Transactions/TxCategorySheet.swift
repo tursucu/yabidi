@@ -97,7 +97,7 @@ struct TxCategorySheet: View {
         let isSelected = category == (picked ?? selected)
         return Button { choose(category) } label: {
             VStack(spacing: 6) {
-                CategoryBadge(category: category, large: true)
+                YBCategoryBadge(category: category, large: true)
                 Text(category.title)
                     .font(.caption.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(.ybText)

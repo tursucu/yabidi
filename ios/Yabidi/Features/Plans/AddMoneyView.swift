@@ -52,7 +52,7 @@ struct AddMoneyView: View {
                 // Hedef özeti
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: YBSpace.s3) {
-                        IconBadge(systemImage: goal.symbol, fg: .ybPositive, bg: .ybPositiveSoft, large: true)
+                        YBIconBadge(systemImage: goal.symbol, fg: .ybPositive, bg: .ybPositiveSoft, large: true)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(goal.name).font(.headline).foregroundStyle(.ybText)

@@ -109,7 +109,7 @@ private struct SplitSheet: View {
                     }
                     Button(action: addPart) {
                         HStack(spacing: YBSpace.s3) {
-                            IconBadge(systemImage: "plus", bg: .ybSurface)
+                            YBIconBadge(systemImage: "plus", bg: .ybSurface)
                             Text("Parça ekle")
                                 .font(.body)
                                 .foregroundStyle(parts.count < Self.maxParts ? Color.ybPrimary : Color.ybTextDisabled)
@@ -173,7 +173,7 @@ private struct SplitSheet: View {
                 }
             } label: {
                 HStack(spacing: YBSpace.s3) {
-                    CategoryBadge(category: part.category)
+                    YBCategoryBadge(category: part.category)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(part.category.title)
                             .font(.body)

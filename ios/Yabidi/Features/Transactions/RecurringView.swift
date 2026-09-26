@@ -192,7 +192,7 @@ struct RecurringView: View {
             return tx.amount - known.price
         }
         return YBRow(title: payment.title, titleColor: payment.isPaused ? .ybTextSecondary : .ybText) {
-            CategoryBadge(category: payment.category)
+            YBCategoryBadge(category: payment.category)
         } subtitle: {
             HStack(spacing: 6) {
                 Text(scheduleText(payment, paidTx: paidTx, showsAccount: increase == nil))
@@ -202,7 +202,7 @@ struct RecurringView: View {
             }
         } trailing: {
             VStack(alignment: .trailing, spacing: 2) {
-                AmountText(value: payment.amount)
+                YBAmount(value: payment.amount)
                 if paidTx == nil && !payment.isPaused {
                     dueBadge(payment.nextDate)
                 }
@@ -239,7 +239,7 @@ struct RecurringView: View {
             schedule = "Her yıl · " + Fmt.dayMonth(payment.nextDate)
         }
         if payment.isPaused { return schedule + " · Duraklatıldı" }
-        if showsAccount, let label = TransactionRow.accountLabel(store.account(payment.accountID)) {
+        if showsAccount, let label = YBTransactionRow.accountLabel(store.account(payment.accountID)) {
             return schedule + " · " + label
         }
         return schedule

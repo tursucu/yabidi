@@ -124,7 +124,7 @@ struct TransactionsView: View {
         Button {
             router.transactionsPath.append(Route.transactionDetail(tx.id))
         } label: {
-            TransactionRow(transaction: tx, showTime: true)
+            YBTransactionRow(transaction: tx, showTime: true)
         }
         .buttonStyle(.ybRow)
         .clipShape(position.shape)

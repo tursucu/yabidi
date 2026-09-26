@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Hareket satırı: kategori rozeti, başlık, "Kategori · Hesap" ya da rozet, sağda tutar (ve isteğe bağlı saat).
 /// Gelir "+" ve `positive`; gider "−" ve `text-primary`.
-struct TransactionRow: View {
+struct YBTransactionRow: View {
     @Environment(AppStore.self) private var store
     let transaction: Transaction
     var showTime = false
@@ -21,7 +21,7 @@ struct TransactionRow: View {
             }
         } trailing: {
             VStack(alignment: .trailing, spacing: 2) {
-                AmountText(value: displayValue, currency: transaction.currency, sign: .auto, colorPositive: true)
+                YBAmount(value: displayValue, currency: transaction.currency, sign: .auto, colorPositive: true)
                 if transaction.currency != "TRY", let approx = transaction.approxTRY {
                     Text("≈ " + store.money(transaction.kind == .income ? approx : -approx))
                         .font(.footnote).monospacedDigit().foregroundStyle(.ybTextSecondary)
@@ -41,11 +41,11 @@ struct TransactionRow: View {
     private var leading: some View {
         switch transaction.kind {
         case .income:
-            IconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
+            YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
         case .transfer:
-            IconBadge(systemImage: "arrow.right")
+            YBIconBadge(systemImage: "arrow.right")
         case .expense:
-            CategoryBadge(category: transaction.category)
+            YBCategoryBadge(category: transaction.category)
         }
     }
 

@@ -97,7 +97,7 @@ struct HomeView: View {
                     YBChevron()
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    AmountText(value: store.netWorth, style: .large)
+                    YBAmount(value: store.netWorth, style: .large)
                     HStack(spacing: YBSpace.s1) {
                         Image(systemName: change < 0 ? "arrow.down.right" : "arrow.up.right")
                             .font(.system(size: 10, weight: .bold))
@@ -187,7 +187,7 @@ struct HomeView: View {
                         .font(.ybTitle3)
                         .foregroundStyle(.ybText)
                     Spacer(minLength: YBSpace.s3)
-                    AmountText(value: store.monthNet, sign: .always, colorPositive: true)
+                    YBAmount(value: store.monthNet, sign: .always, colorPositive: true)
                 }
                 VStack(spacing: YBSpace.s2) {
                     BarRow(label: String(localized: "Gelir"), fraction: ratio(income, of: top),
@@ -283,7 +283,7 @@ struct HomeView: View {
                         } subtitle: {
                             upcomingSubtitle(payment)
                         } trailing: {
-                            AmountText(value: payment.amount)
+                            YBAmount(value: payment.amount)
                         }
                     }
                     .buttonStyle(.ybRow)
@@ -323,7 +323,7 @@ struct HomeView: View {
             } else {
                 ForEach(items) { transaction in
                     NavigationLink(value: Route.transactionDetail(transaction.id)) {
-                        TransactionRow(transaction: transaction)
+                        YBTransactionRow(transaction: transaction)
                     }
                     .buttonStyle(.ybRow)
                 }

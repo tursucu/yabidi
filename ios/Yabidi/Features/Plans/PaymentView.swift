@@ -182,7 +182,7 @@ struct PaymentView: View {
                     }
                 } label: {
                     HStack(spacing: YBSpace.s3) {
-                        IconBadge(systemImage: source.kind.symbol, bg: .ybSurface)
+                        YBIconBadge(systemImage: source.kind.symbol, bg: .ybSurface)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(PlanText.ablative(source.name))
                                 .font(.body)

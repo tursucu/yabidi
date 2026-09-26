@@ -148,7 +148,7 @@ struct SearchView: View {
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Spacer(minLength: YBSpace.s3)
-            AmountText(value: all.reduce(Decimal(0)) { $0 + $1.signedAmount }, colorPositive: true)
+            YBAmount(value: all.reduce(Decimal(0)) { $0 + $1.signedAmount }, colorPositive: true)
         }
         .ybCard()
         .accessibilityElement(children: .combine)
@@ -161,7 +161,7 @@ struct SearchView: View {
                         router.openPlans(.budget)
                     } label: {
                         YBRow(title: category.title) {
-                            CategoryBadge(category: category)
+                            YBCategoryBadge(category: category)
                         } subtitle: {
                             Text(budgetText(for: category))
                         } trailing: {
@@ -349,7 +349,7 @@ private struct ResultRow: View {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            AmountText(value: displayValue, currency: transaction.currency, colorPositive: true)
+            YBAmount(value: displayValue, currency: transaction.currency, colorPositive: true)
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
@@ -378,7 +378,7 @@ private struct ResultRow: View {
         case .income: categoryText = "Gelir"
         case .transfer: categoryText = "Transfer"
         }
-        if let label = TransactionRow.accountLabel(store.account(transaction.accountID)) {
+        if let label = YBTransactionRow.accountLabel(store.account(transaction.accountID)) {
             return categoryText + " · " + label
         }
         return categoryText

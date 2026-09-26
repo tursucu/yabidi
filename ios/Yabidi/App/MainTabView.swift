@@ -154,7 +154,7 @@ struct MainTabView: View {
     @ViewBuilder
     private var toastOverlay: some View {
         if let toast = router.toast {
-            ToastView(toast: toast) {
+            YBToast(toast: toast) {
                 toast.undo?()
                 withAnimation(.smooth(duration: 0.3)) { router.toast = nil }
             } onDismiss: {

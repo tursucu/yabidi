@@ -98,7 +98,7 @@ struct PlanDebtsSection: View {
             Text("Toplam borç")
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
-            AmountText(value: store.liabilitiesTotal, style: .large)
+            YBAmount(value: store.liabilitiesTotal, style: .large)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Ödenen \(Fmt.percent(store.debtPaidRatio * 100)) · başlangıç \(PlanText.money(store.debtOriginalTotal, in: store))")
                     .font(.footnote)
@@ -269,7 +269,7 @@ struct PlanDebtsSection: View {
     private func orderRow(index: Int, account: Account, plan: DebtPlanResult) -> some View {
         let info = subtitle(for: account, plan: plan)
         return YBRow(title: "\(index + 1) · \(account.name)") {
-            AccountBadge(kind: account.kind)
+            YBAccountBadge(kind: account.kind)
         } subtitle: {
             HStack(spacing: 6) {
                 Text(info.text)
@@ -279,7 +279,7 @@ struct PlanDebtsSection: View {
                 }
             }
         } trailing: {
-            AmountText(value: account.balance)
+            YBAmount(value: account.balance)
         }
         .accessibilityElement(children: .combine)
     }
