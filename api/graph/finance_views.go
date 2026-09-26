@@ -26,10 +26,6 @@ import (
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
-// fxRates TRY dışı tutarların kuru; nil telefondaki sabit kurlardır
-// (calc.PhoneRates: USD 46.20, EUR 50.10). Günlük kur işi gelince buradan beslenir.
-var fxRates calc.Rates
-
 // Bir partide en çok kayıt (addTransactions, deleteTransactions).
 const maxOpBatch = 200
 
@@ -101,6 +97,7 @@ type book struct {
 	userID store.ID
 	now    time.Time
 	clk    calc.Clock
+	rates  calc.Rates
 	raw    store.LedgerState
 	// bases hesap tabanları (raw.Accounts sırasıyla): bakiye = taban + hareketlerin etkisi.
 	bases []decimal.Decimal
@@ -108,11 +105,11 @@ type book struct {
 	state store.FinanceState
 }
 
-func newBook(userID store.ID, raw store.LedgerState, now time.Time) *book {
+func newBook(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *book {
 	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
 	state := raw.Finance()
-	effects := accountEffects(state.Accounts, state.Transactions)
-	b := &book{userID: userID, now: now, clk: clk, raw: raw, bases: make([]decimal.Decimal, len(raw.Accounts))}
+	effects := accountEffects(state.Accounts, state.Transactions, rates)
+	b := &book{userID: userID, now: now, clk: clk, rates: rates, raw: raw, bases: make([]decimal.Decimal, len(raw.Accounts))}
 	for i, a := range raw.Accounts {
 		base := calc.Sub(a.Balance, effects[i]) // taban yoksa saklanan bakiye esastır
 		if a.BaseBalance != nil {
@@ -133,13 +130,13 @@ func newBook(userID store.ID, raw store.LedgerState, now time.Time) *book {
 
 // accountEffects hareketlerin hesaplara toplam etkisi, hesap sırasıyla. Kuru
 // bilinmeyen hareket hiçbir bakiyeye girmez (tabanı kurarken de).
-func accountEffects(accounts []store.Account, txs []store.Transaction) []decimal.Decimal {
+func accountEffects(accounts []store.Account, txs []store.Transaction, rates calc.Rates) []decimal.Decimal {
 	zeroed := make([]store.Account, len(accounts))
 	for i, a := range accounts {
 		a.Balance = "0"
 		zeroed[i] = a
 	}
-	ledger := calc.NewBalances(zeroed, fxRates)
+	ledger := calc.NewBalances(zeroed, rates)
 	for _, tx := range txs {
 		_ = ledger.Apply(tx, 1)
 	}
@@ -154,7 +151,7 @@ func accountEffects(accounts []store.Account, txs []store.Transaction) []decimal
 // bugünkü hareketlerin etkisi çıkarılarak bulunur.
 func (b *book) ledgerAccount(a store.Account, balance decimal.Decimal) store.LedgerAccount {
 	a.Balance = calc.Canonical(balance)
-	base := calc.Sub(a.Balance, accountEffects([]store.Account{a}, b.state.Transactions)[0])
+	base := calc.Sub(a.Balance, accountEffects([]store.Account{a}, b.state.Transactions, b.rates)[0])
 	return store.LedgerAccount{Account: a, BaseBalance: &base}
 }
 
@@ -244,7 +241,7 @@ func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time)
 	if err != nil {
 		return nil, err
 	}
-	return newBook(userID, raw, now), nil
+	return newBook(userID, raw, now, r.Rates), nil
 }
 
 // write değişikliği yazar: önce bu okumada kurulan tabanlar (hareket yazılmadan
@@ -295,7 +292,7 @@ func (r *Resolver) settle(ctx context.Context, b *book) error {
 	if len(b.state.Accounts) == 0 {
 		return nil
 	}
-	net := calc.NetWorthOf(b.state.Accounts, fxRates).Net
+	net := calc.NetWorthOf(b.state.Accounts, b.rates).Net
 	snaps, changed := calc.RecordNetWorthSnapshot(b.state.Profile.NetWorthSnapshots, b.clk, net)
 	if !changed {
 		return nil
@@ -384,13 +381,14 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		State:           &state,
 		Now:             b.now,
 		Fixed:           r.DemoFixed,
+		Rates:           b.rates,
 	}
 }
 
 // viewBook görünümün hesap defteri (alan çözücüleri için).
 func viewBook(obj *model.FinanceView) *calc.Book {
 	clk := calc.NewClock(obj.Now, calc.LoadLocation(obj.State.Profile.TimeZone))
-	bk := calc.NewBook(*obj.State, clk, fxRates)
+	bk := calc.NewBook(*obj.State, clk, obj.Rates)
 	bk.Fixed = obj.Fixed
 	return bk
 }

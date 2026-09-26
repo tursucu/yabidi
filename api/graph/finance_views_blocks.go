@@ -400,7 +400,7 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	bk := calc.NewBook(b.state, b.clk, fxRates)
+	bk := calc.NewBook(b.state, b.clk, b.rates)
 	bk.Fixed = r.DemoFixed
 	return bk, b, nil
 }
@@ -475,7 +475,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 		return nil, err
 	}
 	p := calc.PreviewTransaction(calc.TransactionPreviewInput{Kind: string(in.Kind), Amount: amount, Account: account, Date: in.Date,
-		Installments: n, Currency: currency}, b.clk, fxRates)
+		Installments: n, Currency: currency}, b.clk, b.rates)
 	return &model.TransactionPreview{Installments: p.Installments, InstallmentAmount: p.InstallmentAmount, ApproxTry: p.ApproxTRY,
 		FxRate: p.FXRate, StatementMonth: optStr(p.StatementMonth)}, nil
 }

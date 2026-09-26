@@ -518,6 +518,8 @@ type FinanceView struct {
 	Fixed *calc.Fixed `json:"-"`
 	// Hesapların anı.
 	Now time.Time `json:"-"`
+	// TRY dışı tutarların kurları (nil: calc.PhoneRates).
+	Rates calc.Rates `json:"-"`
 	// Görünümün kurulduğu hâl (bakiyeler hesaplanmış).
 	State *store.FinanceState `json:"-"`
 }
@@ -944,7 +946,7 @@ type TransactionFormInput struct {
 	Note        *string   `json:"note,omitempty"`
 	// Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur.
 	Source *TransactionSource `json:"source,omitempty"`
-	// Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir.
+	// Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
 	IsRecurring *bool `json:"isRecurring,omitempty"`
 	// Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir.
 	RecurringID *string `json:"recurringID,omitempty"`
@@ -953,7 +955,7 @@ type TransactionFormInput struct {
 	// Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez.
 	InstallmentCurrent *int `json:"installmentCurrent,omitempty"`
 	InstallmentTotal   *int `json:"installmentTotal,omitempty"`
-	// Para birimi (3 büyük harf, varsayılan TRY).
+	// Para birimi (3 büyük harf); yeni harekette varsayılan TRY, düzenlemede verilmezse eski değer. TRY dışında approxTRY sunucu kuruyla yazılır.
 	Currency *string `json:"currency,omitempty"`
 }
 

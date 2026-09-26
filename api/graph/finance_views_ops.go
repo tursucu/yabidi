@@ -143,10 +143,18 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 			note = &n
 		}
 	}
+	// Düzenlemede verilmeyen para birimi ve tekrarlayan işareti eski değerinde kalır.
 	currency := calc.BaseCurrency
+	isRecurring := false
+	if original != nil {
+		currency, isRecurring = calc.CurrencyOf(original.Currency), original.IsRecurring
+	}
 	if in.Currency != nil {
 		c.currency(f+".currency", *in.Currency)
 		currency = *in.Currency
+	}
+	if in.IsRecurring != nil {
+		isRecurring = *in.IsRecurring
 	}
 
 	amount := calc.Canonical(in.Amount)
@@ -196,13 +204,13 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 	tx := store.Transaction{
 		ID: id, Title: title, Amount: amount, Kind: kind, Category: category, AccountID: accountID,
 		ToAccountID: toAccountID, Date: in.Date, Note: note, Source: src,
-		IsRecurring: in.IsRecurring != nil && *in.IsRecurring, InstallmentCurrent: current, InstallmentTotal: total,
+		IsRecurring: isRecurring, InstallmentCurrent: current, InstallmentTotal: total,
 		Currency: currency,
 	}
 	if original != nil {
 		tx.ReceiptMatched = original.ReceiptMatched
 	}
-	if v, ok := calc.ApproxTRY(amount, currency, fxRates); ok {
+	if v, ok := calc.ApproxTRY(amount, currency, b.rates); ok {
 		tx.ApproxTRY = &v
 	}
 	recurringID := derivedID("recurring", id)
@@ -215,7 +223,7 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 // checkRates hareketin bakiye etkisi hesaplanabiliyor mu (hesabın para birimine kur).
 func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 	var missing *calc.MissingRateError
-	if _, err := calc.AddTransaction(b.state.Accounts, tx, fxRates); errors.As(err, &missing) {
+	if _, err := calc.AddTransaction(b.state.Accounts, tx, b.rates); errors.As(err, &missing) {
 		c.fail(field, fmt.Sprintf("%s → %s kuru bilinmiyor", missing.From, missing.To))
 	}
 }
@@ -400,7 +408,7 @@ func (b *book) splitTransaction(ctx context.Context, rawID string, parts []model
 		id := ids[next]
 		next++
 		return id
-	}, fxRates)
+	}, b.rates)
 	if err != nil {
 		return nil, invalidInput(ctx, "id", err.Error())
 	}
