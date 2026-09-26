@@ -250,7 +250,7 @@
       "floorCurrency": "RON"
     },
     "chargeCardsCommon": false,
-    "installments": "Interest-free instalments at partner merchants (rate fără dobândă) are a core feature of Romanian shopping credit cards, much like Turkish card taksit. BNPL and point-of-sale loans (TBI Bank, Mokka) are also common online.",
+    "installments": "Interest-free instalments at partner merchants (rate fără dobândă) are a core feature of Romanian shopping credit cards, much like Turkish card taksit (general practice; issuer terms not re-verified here). BNPL and point-of-sale loans (TBI Bank, Mokka) are also common online.",
     "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
   },
   "loans": {

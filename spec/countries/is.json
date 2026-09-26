@@ -185,7 +185,7 @@
       "sources": ["https://www.landsbankinn.is/einstaklingar/greidslukort"]
     },
     "chargeCardsCommon": true,
-    "installments": "Merchant instalments (raðgreiðslur) on credit cards are common for larger purchases, and bills can be spread (greiðsludreifing). BNPL: Netgíró, Pei and Síminn Pay.",
+    "installments": "Card bills can be spread over up to 36 months (greiðsludreifing, Landsbankinn). Merchant instalments (raðgreiðslur) are also used for larger purchases (not re-verified here). BNPL: Netgíró, Pei and Síminn Pay.",
     "sources": [
       "https://www.landsbankinn.is/einstaklingar/greidslukort",
       "https://www.landsbankinn.is/uploads/documents/vextir/vaxtaakvordun-260901.pdf"

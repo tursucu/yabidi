@@ -1,0 +1,519 @@
+{
+  "$schema": "./schema.json",
+  "country": "GR",
+  "name": {"en": "Greece", "local": "Ελλάδα", "tr": "Yunanistan"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["el-GR"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Athens",
+  "payFrequency": {
+    "common": ["monthly"],
+    "extraPayments": [
+      {"name": "Christmas bonus (δώρο Χριστουγέννων)", "months": [12]},
+      {
+        "name": "Easter bonus (δώρο Πάσχα)",
+        "months": [4, 5],
+        "note": "Paid before Orthodox Easter, whose date moves."
+      },
+      {
+        "name": "Holiday allowance (επίδομα αδείας)",
+        "months": [6, 7, 8],
+        "note": "Paid when annual leave is taken, often in summer."
+      }
+    ],
+    "note": "Private-sector entitlements under Greek labour law (not re-verified here); the public sector no longer receives them."
+  },
+  "institutions": [
+    {
+      "id": "gr.nbg",
+      "name": "National Bank of Greece",
+      "legalName": "Εθνική Τράπεζα της Ελλάδος Α.Ε.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["NBG", "NATIONAL BANK OF GREECE", "ETHNIKI TRAPEZA", "ΕΘΝΙΚΗ ΤΡΑΠΕΖΑ"],
+      "domain": "nbg.gr",
+      "sources": ["https://www.nbg.gr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Greece"]
+    },
+    {
+      "id": "gr.piraeus",
+      "name": "Piraeus Bank",
+      "legalName": "Τράπεζα Πειραιώς Α.Ε.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["PIRAEUS BANK", "WINBANK", "ΤΡΑΠΕΖΑ ΠΕΙΡΑΙΩΣ"],
+      "domain": "piraeusbank.gr",
+      "sources": ["https://www.piraeusbank.gr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Greece"]
+    },
+    {
+      "id": "gr.eurobank",
+      "name": "Eurobank",
+      "legalName": "Eurobank Α.Ε.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["EUROBANK"],
+      "domain": "eurobank.gr",
+      "sources": ["https://www.eurobank.gr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Greece"]
+    },
+    {
+      "id": "gr.alpha-bank",
+      "name": "Alpha Bank",
+      "legalName": "Alpha Bank Α.Ε.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["ALPHA BANK", "ΑΛΦΑ ΤΡΑΠΕΖΑ"],
+      "domain": "alpha.gr",
+      "sources": ["https://www.alpha.gr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Greece"]
+    },
+    {
+      "id": "gr.crediabank",
+      "name": "CrediaBank",
+      "legalName": "CrediaBank Α.Ε.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["CREDIABANK", "ATTICA BANK", "PANCRETA BANK", "ΤΡΑΠΕΖΑ ΑΤΤΙΚΗΣ", "ΠΑΓΚΡΗΤΙΑ ΤΡΑΠΕΖΑ"],
+      "domain": "crediabank.com",
+      "note": "Created by merging Attica Bank and Pancreta Bank; renamed in July 2025 with the new brand rolled out from 31 Oct 2025. Agreed in 2025 to buy 70% of HSBC Bank Malta.",
+      "sources": ["https://www.crediabank.com/", "https://en.wikipedia.org/wiki/CrediaBank"]
+    },
+    {
+      "id": "gr.optima",
+      "name": "Optima bank",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["OPTIMA BANK"],
+      "domain": "optimabank.gr",
+      "sources": ["https://www.optimabank.gr/", "https://en.wikipedia.org/wiki/List_of_banks_in_Greece"]
+    },
+    {
+      "id": "gr.viva",
+      "name": "Viva",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 7,
+      "aliases": ["VIVA BANK", "VIVA WALLET"],
+      "domain": "viva.com",
+      "note": "Viva (formerly Viva Wallet) offers accounts and cards and is also a major card-acquiring processor.",
+      "sources": ["https://www.viva.com/"]
+    },
+    {
+      "id": "gr.chania-bank",
+      "name": "Cooperative Bank of Chania",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["CHANIA BANK", "ΣΥΝΕΤΑΙΡΙΣΤΙΚΗ ΤΡΑΠΕΖΑ ΧΑΝΙΩΝ"],
+      "domain": "chaniabank.gr",
+      "regions": ["GR-M"],
+      "sources": ["https://www.chaniabank.gr/"]
+    },
+    {
+      "id": "gr.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 9,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "gr.iris",
+      "name": "IRIS",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 10,
+      "aliases": ["IRIS"],
+      "note": "Instant payments between Greek bank accounts by mobile number, run by DIAS (4.25 million P2P users in 2025); listed for statement matching.",
+      "sources": ["https://www.dias.com.gr/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "gr.logariasmos-opsews",
+      "name": {"en": "Current account", "local": "Λογαριασμός όψεως"}
+    },
+    {
+      "kind": "bank",
+      "id": "gr.tamieutirio",
+      "name": {"en": "Savings account", "local": "Λογαριασμός ταμιευτηρίου"}
+    },
+    {"kind": "bank", "id": "gr.prothesmiaki", "name": {"en": "Term deposit", "local": "Προθεσμιακή κατάθεση"}},
+    {"kind": "loan", "id": "gr.stegastiko", "name": {"en": "Housing loan", "local": "Στεγαστικό δάνειο"}},
+    {"kind": "loan", "id": "gr.katanalotiko", "name": {"en": "Consumer loan", "local": "Καταναλωτικό δάνειο"}},
+    {
+      "kind": "creditCard",
+      "id": "gr.pistotiki-karta",
+      "name": {"en": "Credit card", "local": "Πιστωτική κάρτα"},
+      "note": "Revolving card; single purchases can be converted into monthly instalments.",
+      "sources": ["https://www.nbg.gr/el/idiwtes/kathimerines-sunallages/trapezikes-kartes/pistwtikes-kartes"]
+    },
+    {
+      "kind": "investment",
+      "id": "gr.tea",
+      "name": {"en": "Occupational pension fund", "local": "Ταμείο Επαγγελματικής Ασφάλισης (ΤΕΑ)"}
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Card interest is quoted as a nominal annual rate with ΣΕΠΕ (APRC) as the comparison figure; typical levels and any legal ceiling were not verified here.",
+    "defaultRatePercent": "15",
+    "minimumPayment": {
+      "rule": "Pay the full statement or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here). Purchases converted into instalments are billed monthly.",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Instalments are part of everyday card use, like Türkiye: NBG's 'Επιλογή σε Δόσεις' converts purchases of 50-1,500 EUR from the last 30 days into up to 12 monthly instalments, public debts and vehicle fees can be paid in up to 12 interest-free instalments, and the Flexy card splits purchases into 4 equal instalments. Shops widely advertise interest-free instalments (άτοκες δόσεις) on credit cards (general practice; not re-verified here).",
+    "sources": ["https://www.nbg.gr/el/idiwtes/kathimerines-sunallages/trapezikes-kartes/pistwtikes-kartes"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "auto", "overdraft"],
+    "notes": "Card instalments and interest-free instalments at shops are the most common consumer credit; tax and public debts can also be paid by card in instalments.",
+    "details": [
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Card instalments", "local": "Άτοκες δόσεις / Επιλογή σε Δόσεις"},
+        "note": "A purchase split into equal monthly instalments on a credit card; fits the app's Turkish-style instalment fields.",
+        "appFit": "fits",
+        "sources": ["https://www.nbg.gr/el/idiwtes/kathimerines-sunallages/trapezikes-kartes/pistwtikes-kartes"]
+      }
+    ],
+    "sources": ["https://www.nbg.gr/el/idiwtes/kathimerines-sunallages/trapezikes-kartes/pistwtikes-kartes"]
+  },
+  "merchants": [
+    {"pattern": "SKLAVENITIS", "aliases": ["ΣΚΛΑΒΕΝΙΤΗΣ"], "name": "Sklavenitis", "category": "market"},
+    {
+      "pattern": "AB VASSILOPOULOS",
+      "aliases": ["ΑΒ ΒΑΣΙΛΟΠΟΥΛΟΣ", "AB VASILOPOULOS"],
+      "name": "AB Vassilopoulos",
+      "category": "market"
+    },
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "MY MARKET", "name": "My market", "category": "market"},
+    {"pattern": "MASOUTIS", "aliases": ["ΜΑΣΟΥΤΗΣ"], "name": "Masoutis", "category": "market"},
+    {"pattern": "KRITIKOS", "aliases": ["ΚΡΗΤΙΚΟΣ"], "name": "Kritikos", "category": "market"},
+    {"pattern": "GALAXIAS", "aliases": ["ΓΑΛΑΞΙΑΣ"], "name": "Galaxias", "category": "market"},
+    {"pattern": "MARKET IN", "name": "Market In", "category": "market"},
+    {"pattern": "FARMAKEIO", "aliases": ["ΦΑΡΜΑΚΕΙΟ"], "name": "Pharmacy (Φαρμακείο)", "category": "health"},
+    {
+      "pattern": "HONDOS CENTER",
+      "name": "Hondos Center",
+      "category": "other",
+      "proposedCategory": "personalCare"
+    },
+    {"pattern": "SEPHORA", "name": "Sephora", "category": "other", "proposedCategory": "personalCare"},
+    {
+      "pattern": "SHELL",
+      "aliases": ["CORAL"],
+      "name": "Shell (Coral)",
+      "category": "other",
+      "proposedCategory": "fuel"
+    },
+    {"pattern": "EKO", "name": "EKO", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "BP", "name": "BP", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "AVIN", "name": "Avin", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "AEGEAN OIL", "name": "Aegean Oil", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "REVOIL", "name": "Revoil", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OASA", "aliases": ["ΟΑΣΑ"], "name": "OASA (Athens transport)", "category": "transport"},
+    {"pattern": "STASY", "aliases": ["ΣΤΑΣΥ"], "name": "STASY (Athens metro)", "category": "transport"},
+    {"pattern": "HELLENIC TRAIN", "name": "Hellenic Train", "category": "transport"},
+    {
+      "pattern": "ATTIKI ODOS",
+      "aliases": ["ΑΤΤΙΚΗ ΟΔΟΣ"],
+      "name": "Attiki Odos (tolls)",
+      "category": "transport"
+    },
+    {"pattern": "OLYMPIA ODOS", "name": "Olympia Odos (tolls)", "category": "transport"},
+    {"pattern": "EGNATIA ODOS", "name": "Egnatia Odos (tolls)", "category": "transport"},
+    {"pattern": "FREENOW", "aliases": ["FREE NOW"], "name": "FREENOW", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "EFOOD", "name": "efood", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "GOODYS", "name": "Goody's Burger House", "category": "food"},
+    {"pattern": "EVEREST", "name": "Everest", "category": "food"},
+    {"pattern": "GRIGORIS", "aliases": ["ΓΡΗΓΟΡΗΣ"], "name": "Grigoris", "category": "food"},
+    {"pattern": "MIKEL", "name": "Mikel", "category": "food"},
+    {"pattern": "COFFEE ISLAND", "name": "Coffee Island", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "COSMOTE", "aliases": ["ΚΟΣΜΟΤΕ"], "name": "Cosmote", "category": "bills"},
+    {"pattern": "VODAFONE", "name": "Vodafone", "category": "bills"},
+    {"pattern": "NOVA", "name": "Nova", "category": "bills"},
+    {"pattern": "DEI", "aliases": ["ΔΕΗ", "PPC"], "name": "ΔΕΗ / PPC", "category": "bills"},
+    {"pattern": "HERON", "name": "Heron", "category": "bills"},
+    {"pattern": "PROTERGIA", "name": "Protergia", "category": "bills"},
+    {"pattern": "ELPEDISON", "name": "Elpedison", "category": "bills"},
+    {"pattern": "EYDAP", "aliases": ["ΕΥΔΑΠ"], "name": "ΕΥΔΑΠ (Athens water)", "category": "bills"},
+    {"pattern": "EYATH", "aliases": ["ΕΥΑΘ"], "name": "ΕΥΑΘ (Thessaloniki water)", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "COSMOTE TV", "name": "Cosmote TV", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "VILLAGE CINEMAS", "name": "Village Cinemas", "category": "entertainment"},
+    {
+      "pattern": "OPAP",
+      "aliases": ["ΟΠΑΠ", "PAME STOIXIMA"],
+      "name": "OPAP",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "STOIXIMAN", "name": "Stoiximan", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "NOVIBET", "name": "Novibet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "KOTSOVOLOS", "aliases": ["ΚΩΤΣΟΒΟΛΟΣ"], "name": "Kotsovolos", "category": "shopping"},
+    {"pattern": "PLAISIO", "aliases": ["ΠΛΑΙΣΙΟ"], "name": "Plaisio", "category": "shopping"},
+    {"pattern": "MEDIA MARKT", "aliases": ["MEDIAMARKT"], "name": "MediaMarkt", "category": "shopping"},
+    {"pattern": "SKROUTZ", "name": "Skroutz", "category": "shopping"},
+    {
+      "pattern": "JUMBO",
+      "name": "Jumbo",
+      "category": "other",
+      "proposedCategory": "kids",
+      "altCategories": ["home", "shopping"],
+      "note": "Toys, baby goods and home items."
+    },
+    {"pattern": "NOTOS", "name": "Notos", "category": "shopping"},
+    {"pattern": "ZARA", "name": "Zara", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "PRAKTIKER", "name": "Praktiker", "category": "home"},
+    {"pattern": "IANOS", "name": "Ianos", "category": "education", "altCategories": ["shopping"]},
+    {
+      "pattern": "AEGEAN AIRLINES",
+      "name": "Aegean Airlines",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "SKY EXPRESS", "name": "Sky Express", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "BLUE STAR FERRIES",
+      "name": "Blue Star Ferries",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "SEAJETS", "name": "Seajets", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "ETHNIKI ASFALISTIKI",
+      "aliases": ["ΕΘΝΙΚΗ ΑΣΦΑΛΙΣΤΙΚΗ"],
+      "name": "Ethniki Asfalistiki",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "INTERAMERICAN",
+      "name": "Interamerican",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "ALLIANZ", "name": "Allianz", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GENERALI", "name": "Generali", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "EUROLIFE", "name": "Eurolife", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "HAMOGELO",
+      "aliases": ["ΧΑΜΟΓΕΛΟ ΤΟΥ ΠΑΙΔΙΟΥ"],
+      "name": "Το Χαμόγελο του Παιδιού",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "AADE",
+      "aliases": ["ΑΑΔΕ"],
+      "name": "ΑΑΔΕ (tax authority)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "EFKA",
+      "aliases": ["ΕΦΚΑ"],
+      "name": "e-ΕΦΚΑ (pensions, benefits)",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {
+      "pattern": "DYPA",
+      "aliases": ["ΔΥΠΑ"],
+      "name": "ΔΥΠΑ (employment service)",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {
+      "pattern": "OPEKA",
+      "aliases": ["ΟΠΕΚΑ"],
+      "name": "ΟΠΕΚΑ (family benefits)",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {"pattern": "ELTA", "aliases": ["ΕΛΤΑ"], "name": "ELTA (post)", "category": "other"},
+    {"pattern": "ACS", "name": "ACS Courier", "category": "other"},
+    {"pattern": "SPEEDEX", "name": "Speedex", "category": "other"},
+    {"pattern": "IRIS", "name": "IRIS (instant P2P)", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "VIVA WALLET", "name": "Viva Wallet", "category": "other", "tags": ["processor"]},
+    {"pattern": "EVERYPAY", "name": "Everypay", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (ΔΕΗ/PPC, Heron, Protergia, Elpedison)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (ΕΥΔΑΠ, ΕΥΑΘ and municipal utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Building common charges (κοινόχρηστα)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (ενοίκιο)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Cosmote", "kind": "telecom", "category": "bills", "pattern": "COSMOTE", "frequency": "monthly"},
+    {
+      "name": "Vodafone",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VODAFONE",
+      "frequency": "monthly"
+    },
+    {"name": "Nova", "kind": "telecom", "category": "bills", "pattern": "NOVA", "frequency": "monthly"},
+    {
+      "name": "Cosmote TV",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "COSMOTE TV",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Property tax (ΕΝΦΙΑ)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "monthly",
+      "note": "Assessed yearly and usually paid in monthly instalments."
+    },
+    {
+      "name": "Road tax (τέλη κυκλοφορίας)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Car insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Athens transport monthly card (OASA)",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "OASA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Motorway e-pass (Attiki Odos and others)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "ATTIKI ODOS",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Nursery (παιδικός σταθμός)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Card instalments (δόσεις)",
+      "kind": "other",
+      "category": "other",
+      "frequency": "monthly",
+      "note": "Monthly instalments of card purchases; the purchase keeps its own category."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Klimaka suicide help line",
+        "contact": "1018",
+        "channels": ["phone"],
+        "url": "https://www.klimaka.org.gr/",
+        "verified": "2026-09-26",
+        "source": "https://www.klimaka.org.gr/",
+        "note": "Number shown on Klimaka's site; hours could not be verified because suicide-help.gr refused connections."
+      },
+      {
+        "name": "The Smile of the Child SOS line (children)",
+        "contact": "1056",
+        "channels": ["phone"],
+        "url": "https://www.hamogelo.gr/",
+        "verified": "2026-09-26",
+        "source": "https://www.hamogelo.gr/"
+      },
+      {
+        "name": "European support line for children and families",
+        "contact": "116111",
+        "channels": ["phone"],
+        "url": "https://www.hamogelo.gr/",
+        "verified": "2026-09-26",
+        "source": "https://www.hamogelo.gr/",
+        "note": "Operated by The Smile of the Child."
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Rank blends assets and clients: the four systemic banks (National Bank of Greece, Piraeus, Eurobank, Alpha) hold most accounts; CrediaBank (Attica + Pancreta, renamed 2025) and Optima follow. Card instalments and interest-free instalments at shops are everyday habits, close to the Turkish model the app already supports. IRIS mobile-number transfers are transfers, not spending. Bank apps may show Greek text: Greek forms are included as aliases (upper case, no accents). Private-sector employees receive statutory Christmas and Easter bonuses and a holiday allowance (see payFrequency). Unverified and left out: the ERT broadcast fee on electricity bills, card rate levels, the 10306 psychosocial line (listed by the Ministry of Health as a pandemic-era line), and national debt-advice and gambling helplines (keyd.gov.gr and KETHEA did not respond). Merchant and recurring sources: chain and operator websites; NBG card page; DIAS (IRIS); Klimaka; The Smile of the Child; Wikipedia (CrediaBank)."
+}
