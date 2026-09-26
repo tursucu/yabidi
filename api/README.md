@@ -4,10 +4,14 @@ yabidi iOS uygulamasının sunucusu. Go 1.25, MongoDB 8, Claude.
 
 Neler var:
 
-- Apple ve Google ile giriş, kendi erişim ve yenileme token'larımız.
+- Apple, Google ve e-postayla (şifresiz, 6 haneli kodla) giriş; kendi erişim ve yenileme token'larımız.
+- Zorunlu telefon doğrulaması (SMS kodu): finans ve sohbet doğrulanmış numara ister.
 - `POST /v1/chat`: finans asistanı, `application/x-ndjson` akışı.
 - `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
-- `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
+- `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
+- Otomatik hatırlatmalar: kart son ödeme, kredi taksiti, tekrarlayan ödeme, bütçe eşikleri ve haftalık özet. Sunucu hesaplar; bildirim listesine yazar ve APNs ile gönderir.
+
+Karar belgeleri: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md), [`docs/decisions/auth-and-notifications.md`](../docs/decisions/auth-and-notifications.md).
 
 Asistan tavsiye vermez. Hiçbir kaydı onaysız değiştirmez: her değişiklik bir onay kartı olarak istemciye gider. Rakamları model üretmez; uygulamanın hesapları (`AppStore`, `DebtPlanner`) anlık görüntüyle gelir ya da veri araçlarıyla istemcide hesaplanır. Sohbet yalnızca finans konularındadır; kapsam dışı bir soruya tek nazik cümle ve kullanıcının kendi verisine bir köprüyle cevap verir.
 
@@ -53,8 +57,15 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `LOG_LEVEL` | `info` | İsteğe bağlı. |
 | `ANTHROPIC_BASE_URL` | boş | İsteğe bağlı: vekil sunucu. |
 | `APPLE_JWKS_URL`, `GOOGLE_JWKS_URL` | Apple/Google | İsteğe bağlı; testler yerel JWKS sunucusu verir. |
+| `RESEND_API_KEY` | boş | E-postayla giriş kodlarını Resend ile gönderir. Boşsa dev'de kod sunucu günlüğüne yazılır (`dev e-posta kodu`); dev dışında e-postayla giriş `503 unavailable` döner. |
+| `MAIL_FROM` | `yabidi <notify@yabidi.com>` | Gönderen. Alan adında Resend'in DKIM/SPF kayıtları olmalı. |
+| `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_FILE` | boş | APNs token tabanlı kimlik: Key ID, Team ID ve `.p8` dosyasının yolu. Üçü birlikte verilir. Boşsa dev'de anlık bildirimler günlüğe yazılır; dev dışında gönderilmez (uygulama içi bildirim yine yazılır). |
+| `APNS_TOPIC` | `com.yabidi.app` | Uygulamanın bundle id'si. |
+| `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma turlarının aralığı (en az `1m`). `0` kapatır; `APP_ENV=test`'te varsayılan kapalıdır. |
 
-Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true` gibi).
+Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|off`, `sms=…`, `apns=…`, `reminders=5m0s` gibi).
+
+SMS sağlayıcısı henüz seçilmedi: dev'de kod günlüğe yazılır (`dev sms kodu`), dev dışında `POST /v1/phone/start` `503 unavailable` döner. Telefon doğrulaması zorunlu olduğu için sağlayıcı bağlanmadan canlıda finans ve sohbet açılmaz.
 
 ## Uç noktalar
 
@@ -64,21 +75,31 @@ Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `de
 | `GET /readyz` | yok | Mongo yoksa 503. |
 | `POST /v1/auth/apple` | yok | Apple ile giriş. |
 | `POST /v1/auth/google` | yok | Google ile giriş. |
+| `POST /v1/auth/email/start` | yok | E-postaya giriş kodu gönderir, 204. |
+| `POST /v1/auth/email/verify` | yok | Kodu doğrular, `TokenResponse` döner. |
 | `POST /v1/auth/refresh` | yok | Yenileme token'ını döndürür. |
 | `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
-| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
+| `POST /v1/phone/start` | Bearer | Numaraya SMS kodu gönderir, 204. |
+| `POST /v1/phone/verify` | Bearer | Kodu doğrular, numarayı yazar; `{phone, phoneVerifiedAt}`. |
+| `POST /v1/chat` | Bearer + telefon | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
+| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. `finance` ve `syncFinance` doğrulanmış telefon ister. |
 | `GET /playground` | yok | Yalnızca dev. |
+| `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın hatırlatmalarını hemen çalıştırır (aşağıda). |
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
 
-- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `invalid_snapshot`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `invalid_snapshot`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `invalid_phone`, `code_invalid`, `code_attempts_exceeded`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
-- 404 `not_found`, 409 `conversation_busy`, 413 `too_large`, 429 `rate_limited` (`Retry-After` ile)
+- 403 `phone_verification_required` (sohbet; telefon doğrulanmamış)
+- 404 `not_found`, 409 `conversation_busy`, `phone_in_use`, 413 `too_large`
+- 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
+- 503 `unavailable` (e-posta ya da SMS gönderilemiyor)
 - Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
 
-Hız sınırları (dakikada): giriş 30/IP, sohbet 20/kullanıcı, hafıza 6/kullanıcı, GraphQL 120/kullanıcı. Bellek içidir; tek örnek için yeterli.
+Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
+
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı. Kod istekleri (`email/start`, `phone/start`) IP başına saatte 20; `phone/start` ayrıca kullanıcı başına saatte 10; doğrulama uçları dakikada 30. Adres ya da numara başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -110,7 +131,20 @@ GoogleSignIn iOS SDK'sı PKCE'li OAuth akışını yürütür. Girişten sonra `
 
 Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://accounts.google.com`), `aud ∈ GOOGLE_CLIENT_IDS`, `exp` ve `email_verified = true` alanlarını doğrular. Uygulamada `serverClientID` ayarlanırsa token'ın `aud` değeri o olur; o kimliği de listeye ekle.
 
-**Yanıt (ikisi için aynı)**
+**E-posta (şifresiz, kodlu)**
+
+Şifre yoktur; aynı akış hem kayıt hem giriştir.
+
+1. `POST /v1/auth/email/start {"email":"ayse@ornek.com"}` → **204**. Adres kayıtlı olsun olmasın yanıt aynıdır (hesap varlığı sızmaz); kod her durumda gider.
+2. Kullanıcı e-postadaki 6 haneli kodu yazar: `POST /v1/auth/email/verify {"email":"ayse@ornek.com","code":"123456"}` → **200** ve aşağıdaki yanıt (`user.provider` `"email"`).
+
+- Adres kırpılır ve küçük harfe çevrilir; basit biçim denetimi (`invalid_email`). Kullanıcı yoksa açılır: sağlayıcı `email`, `sub` küçük harfli adres, `emailVerified = true`. Aynı adresle Google'dan giren ayrı hesaptır (birleştirme yok).
+- Kod kuralları: `crypto/rand` ile 6 rakam, 10 dakika geçerli, en çok 5 deneme. Beşinci yanlış denemede ve sonrasında `code_attempts_exceeded`; yeni kod istenmeli. Yanlış, süresi dolmuş ya da kullanılmış kod `code_invalid`.
+- Yeni kod 60 saniyede bir, adres başına saatte en çok 5 kod; IP başına saatte 20 istek. Aşımda 429 `too_many_requests` ve `Retry-After` (saniye).
+- Kod düz saklanmaz: `JWT_SECRET`'tan türetilen anahtarla HMAC-SHA256 özeti (amaç ve adrese bağlı) `verificationCodes` koleksiyonunda durur; başarılı doğrulamada silinir. Kayıt, sınırlar sürsün diye son gönderimden bir saat sonra TTL ile silinir.
+- Gönderici yoksa ya da gönderim başarısızsa 503 `unavailable`.
+
+**Yanıt (üçü için aynı)**
 
 ```json
 {
@@ -124,7 +158,18 @@ Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://acco
 - Kullanıcı sağlayıcı + `sub` ile tanınır. Aynı e-postalı Apple ve Google hesapları v0'da ayrı kullanıcıdır.
 - Erişim token'ı: HS256, `sub` kullanıcı kimliği, `sid` oturum, `aud "yabidi-app"`, `iss "api.yabidi.com"`. Bellekte tut.
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
-- Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur.
+- Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
+
+## Telefon doğrulaması (zorunlu)
+
+Girişten sonra, oturumla:
+
+1. `POST /v1/phone/start {"phone":"+905321234567"}` → **204**. Numara katı E.164 biçiminde olmalı (`^\+[1-9][0-9]{7,14}$`; boşluk, tire yok), değilse `invalid_phone`. SMS: "yabidi doğrulama kodun: 123456. Kimseyle paylaşma."
+2. `POST /v1/phone/verify {"phone":"+905321234567","code":"123456"}` → **200** `{"phone":"+905321234567","phoneVerifiedAt":"2026-09-26T12:00:00Z"}`. Kullanıcıya `phone`, `phoneVerified = true`, `phoneVerifiedAt` yazılır.
+
+- Kod kuralları e-postadakiyle aynıdır (numara başına); kod, isteyen kullanıcıya bağlıdır. Kullanıcı başına saatte en çok 10 kod isteği.
+- Doğrulanmış bir numara tek hesaba aittir (`users.phone` üzerinde `phoneVerified: true` kısmi tekil indeks). Başka hesapta doğrulanmışsa doğrulama **409** `phone_in_use` döner. `start` bunu söylemez: numara taranamaz.
+- Zorunluluk sunucudadır. Numarası doğrulanmamış kullanıcıya GraphQL `finance` ve `syncFinance` `PHONE_VERIFICATION_REQUIRED` hata kodu, `POST /v1/chat` **403** `phone_verification_required` döner. Serbest: `me`, `registerDevice`, `unregisterDevice`, `deleteMyAccount`, giriş, yenileme ve çıkış. Dev token kullanıcısı doğrulanmış sayılır (`me.phoneVerified` true, `phone` null).
 
 ## Sohbet protokolü (`POST /v1/chat`)
 
@@ -295,6 +340,9 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 
 - `me`, `conversations(first, after)`, `messages(conversationId, first, after)`, `memory`
 - `deleteMemoryItem(id)`, `deleteAllMemory`, `deleteChatHistory`
+- `User`: `emailVerified`, `phone`, `phoneVerified` alanları; `AuthProvider`'da `EMAIL`. Uygulama girişten sonra `me { phoneVerified }` ile telefon adımını gösterip göstermeyeceğine karar verir.
+
+`graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı. Telefon doğrulaması gerekmez.
 
 Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `toolCalls` kartları yeniden çizmek için kanonik girdiyi taşır. Yalnızca POST; karmaşıklık (1500) ve derinlik (8) sınırı açık; şema sorgulama yalnızca dev'de.
 
@@ -302,7 +350,8 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 
 `graph/schema/finance.graphqls`. Sunucu tek kaynaktır; uygulama telefonda finans verisi tutmaz. Karar ve istemci akışı: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md). Biçim `spec/mock-data.json` ile birebir aynıdır.
 
-- `finance`: tüm veri (profil, hesaplar, hareketler, bütçeler, hedefler, tekrarlayanlar, bildirimler) ve `serverTime`. Listeler eklenme sırasıyla gelir: yeni kimlik sona eklenir, upsert kaydın yerini değiştirmez. Yazılmamış profil alanı varsayılanla gelir; `userName` girişteki adın ilk kelimesidir.
+- `finance`: tüm veri (profil, hesaplar, hareketler, bütçeler, hedefler, tekrarlayanlar, bildirimler) ve `serverTime`. Listeler eklenme sırasıyla gelir: yeni kimlik sona eklenir, upsert kaydın yerini değiştirmez. Yazılmamış profil alanı varsayılanla gelir; `userName` girişteki adın ilk kelimesidir. Sunucunun yazdığı hatırlatmalar `notifications` listesinde gelir.
+- Profilde bildirim tercihleri (uygulamanın Ayarlar anahtarları; girdide hepsi isteğe bağlı, eski istemciler için geriye uyumlu): `notifyPayments` (varsayılan true), `paymentReminderDays` (3; 0–7), `notifyBudget` (true), `notifyWeekly` (false), `timeZone` ("Europe/Istanbul"; IANA adı, `time.LoadLocation` ile denetlenir; uygulama her açılışta yazar).
 - `syncFinance(changes)`: toplu upsert ve delete. Upsert kaydı kimliğe göre ekler ya da tamamen değiştirir (gönderilmeyen isteğe bağlı alan silinir). Delete olmayan kimliği yok sayar. Profilde yalnızca gönderilen alanlar yazılır; `netWorthSnapshots` listenin tamamının yerine geçer. İdempotenttir: ağ hatasında aynı parti yeniden gönderilir. Dönüş `{upserted, deleted, serverTime}`; profil sayılmaz.
 - `deleteMyAccount`: finans verisini, profili, sohbetleri, hafızayı, oturumları ve en son kullanıcı kaydını siler.
 
@@ -312,8 +361,9 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 
 | Kod | Ne zaman |
 | --- | --- |
-| `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
+| `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; `paymentReminderDays` 0–7; `timeZone` tanınan IANA adı; aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
 | `TOO_MANY_CHANGES` | Partide 500'den çok kayıt var (upsert + delete; profil sayılmaz). |
+| `PHONE_VERIFICATION_REQUIRED` | `finance` ve `syncFinance`: kullanıcının telefonu doğrulanmamış. Hiçbir şey yazılmaz. |
 
 Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL_VALIDATION_FAILED` döner; bu durumda da hiçbir şey yazılmaz.
 
@@ -321,9 +371,41 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
 
+## Otomatik bildirimler
+
+Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygulamanın açık olması gerekmez (`internal/reminder`). Zamanlayıcı API sürecinde `REMINDER_INTERVAL`'de bir (varsayılan 5 dakika) tüm kullanıcıları dolaşır; tek sunucu varsayılır. Gereken küçük hesaplar (bu ayın kategori harcaması ve bütçe durumu, son ödeme günleri, haftalık toplam) `internal/reminder/calc.go`'dadır ve paket dışına kapalıdır: iOS kurallarının (AppStore, Rules, Formatting) aynısı, `spec/` fikstürleriyle (`format.json`, `budget-thresholds.json`, `due-badges.json`, `turkish-suffix.json`) denenir. Sunucunun tam hesap motoru (`internal/calc`) gelince onların yerini alacak. Tutarlar `money.Format` ile yazılır (`textfmt`'nin biçimleyicisi). Her hatırlatma kullanıcının `timeZone`'uyla hesaplanır.
+
+| Kural | Ne zaman | Anahtar | `kind` · `tone` | Bağlantı |
+| --- | --- | --- | --- | --- |
+| Kart son ödeme, kredi taksiti (arşivsiz, borç > 0, `nextPaymentDate` dolu) | `paymentReminderDays` gün önce ve son gün, 09:00 | `payment:<hesap>:<YYYY-MM-DD>:d<n>` | `payment` · `warning` | `yabidi://debt/<hesap>` |
+| Tekrarlayan gider (duraklatılmamış, gelir değil) | `nextDate`'ten 1 gün önce 09:00 | `recurring:<kayıt>:<YYYY-MM-DD>:d1` | `payment` · `warning` | `yabidi://recurring` |
+| Bütçe %80 (bu ay, kategori) | her tur denetlenir (en geç 5 dk) | `budget:<kategori>:<YYYY-MM>:80` | `budget` · `warning` | `yabidi://budget` |
+| Bütçe aşımı | her tur denetlenir | `budget:<kategori>:<YYYY-MM>:100` | `budget` · `over` | `yabidi://budget` |
+| Haftalık özet (Pazartesi başlayan hafta) | Pazar 19:00 | `weekly:<Pazar YYYY-MM-DD>` | `assistant` · `normal` | `yabidi://report` |
+
+- Tercihler: ödemeler ve tekrarlayanlar `notifyPayments`, bütçe `notifyBudget`, özet `notifyWeekly` ile açılıp kapanır.
+- Bütçe durumu uygulamanınkiyle aynıdır (`BudgetState.classify`): %80 ve üstü uyarı, limiti aşan (1 kuruş bile) aşım. Sabit giderler (kira) için bildirim gitmez: dolmaları ödendi demektir.
+- Haftalık özet için yeni bir tür yok; `assistant` (nötr, "Garanti Bonus ekstresi okundu" gibi özet bildirimleri) kullanılır.
+- Örnek metinler (tutarlar uygulamadaki gibi, simgeden önce bölünmez boşluk): "Garanti Bonus son ödeme 3 gün sonra" / "Asgari 1.748,46 ₺ · son gün 12 Eki"; "Kira ödemesi yarın" / "12.500,00 ₺ · aylık ödeme"; "Yeme-içme bütçesinin %82’si doldu" / "Ay sonuna 4 gün var, 540 ₺ kaldı."; "Eğlence bütçesi aşıldı" / "1.720 / 1.500 ₺"; "Haftalık özet" / "Bu hafta 2.242,50 ₺ harcadın; en çok Market (1.842,50 ₺)."
+- Aynı hatırlatma bir kez gider: `sentReminders`'ta `(userId, key)` tekildir (90 gün TTL). Önce kayıt açılır, sonra bildirim listesine yazılır (yazılamazsa kayıt bırakılır, sonraki tur yeniden dener), sonra cihazlara iletilir.
+- Sunucu kapalı kaldıysa 24 saatten eski hatırlatma gönderilmez. Açılışta hemen bir tur çalışır.
+- Her hatırlatma iki yerde görünür: `finance.notifications`'a yazılan kayıt (yeni UUID, `isRead: false`) ve APNs anlık bildirimi. Uygulama öne gelince `finance`'i yeniden yükler.
+- APNs: token tabanlı (ES256 JWT, `.p8`; yaklaşık 50 dakika önbellekte), HTTP/2; cihazın `environment` alanına göre `api.sandbox.push.apple.com` ya da `api.push.apple.com`. Gövde: `{"aps":{"alert":{"title","body"},"sound":"default"},"link":"yabidi://…"}`, `apns-topic: com.yabidi.app`, 24 saat geçerli. 410, `BadDeviceToken` ya da `Unregistered` gelirse cihaz kaydı silinir. Android (FCM) henüz yok.
+
+Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla çağıranın hatırlatmalarını hemen çalıştırır ve üretileni döndürür. Tekillik geçerlidir; aynı an ikinci çağrıda `generated` boştur.
+
+```text
+→ POST /v1/dev/notifications/run {"now":"2026-10-09T09:05:00+03:00"}
+← {"now":"2026-10-09T06:05:00Z","generated":[{"key":"payment:0A…05:2026-10-12:d3","at":"2026-10-09T06:00:00Z",
+   "kind":"payment","tone":"warning","title":"Garanti Bonus son ödeme 3 gün sonra",
+   "body":"Asgari 1.748,46 ₺ · son gün 12 Eki","link":"yabidi://debt/0A…05","notificationId":"…","devices":1,"pushed":1}]}
+```
+
 ## Veri
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
+- Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL). `users.phone` doğrulanmış numarada tekildir (kısmi indeks).
+- `deleteMyAccount` bunları da siler: cihazlar, telefon kodları, e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları. Silinen hesabın numarası boşa çıkar.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -343,6 +425,9 @@ go test ./...
 - Aynı depo testleri bellek deposunda da koşar. GraphQL testleri `spec/mock-data.json`'un tamamını `syncFinance` ile gönderip `finance` ile birebir geri okur; Mongo varsa aynısını orada da yapar.
 - Sohbet döngüsü, Anthropic Messages akış API'sinin yerel sahtesiyle (`internal/aitest`) test edilir; anahtar gerekmez.
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
+- Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
+- Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
+- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, telefon kapısı, doğrulama, eşitleme, dev tetikleyici.
 
 **Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
 
@@ -360,6 +445,9 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünl
 2. **Google**: Google Cloud Console'da OAuth izin ekranını ve "iOS" türünde bir OAuth istemcisi aç (bundle id `com.yabidi.app`). İstemci kimliğini `GOOGLE_CLIENT_IDS`'e yaz; `Info.plist`'e `GIDClientID` ve ters istemci kimliği URL şemasını ekle.
 3. **Anthropic**: Console'dan bir API anahtarı al, `.env.local`'daki `ANTHROPIC_API_KEY`'e yaz.
 4. `.env.local`'da `JWT_SECRET` ve `DEV_TOKEN` için yeni rastgele değerler üret.
+5. **Resend**: hesap aç, `yabidi.com` alan adını ekle ve verdiği DKIM/SPF kayıtlarını Namecheap DNS'ine gir. API anahtarını `.env.local`'daki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı.
+6. **SMS sağlayıcısı**: seçilip bağlanacak (Türkiye'de yerli firma ya da Twilio; gönderici adı kaydı gerekebilir). Bağlanana kadar dev dışında telefon doğrulaması, dolayısıyla finans ve sohbet açılmaz.
+7. **APNs**: Apple Developer › Keys'te Apple Push Notifications açık bir `.p8` anahtarı oluştur (aynı anahtarda Sign in with Apple da açık olsun; hesap silmede token iptali için). Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE`'a yaz. Xcode'da Push Notifications yeteneğini ekle.
 
 ## Açık konular
 
@@ -367,6 +455,9 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünl
 - iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
-- Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir.
+- Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
+- IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir; ters vekil gelince gerçek istemci IP'si okunmalı.
+- SMS sağlayıcısı yok; Android anlık bildirimi (FCM) yok.
+- Hatırlatma ve bütçe tutarları uygulamadaki gibi hareket tutarının kendisiyle toplanır (döviz hareketinde `approxTRY` kullanılmaz).
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

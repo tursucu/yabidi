@@ -1,13 +1,17 @@
-// Komut api yabidi API v0 sunucusudur.
+// Komut api yabidi API sunucusudur.
 //
 //	GET  /healthz                      canlılık (+ mongo ve ai durumu)
 //	GET  /readyz                       hazır olma (mongo yoksa 503)
 //	POST /v1/auth/apple|google         giriş
+//	POST /v1/auth/email/start|verify   e-postayla kodlu giriş
 //	POST /v1/auth/refresh|logout       token döndürme, çıkış
-//	POST /v1/chat                      sohbet (application/x-ndjson akışı)
+//	POST /v1/phone/start|verify        telefon doğrulaması (SMS kodu)
+//	POST /v1/chat                      sohbet (application/x-ndjson akışı; telefon doğrulanmış olmalı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
+//	POST /v1/dev/notifications/run     hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
+// Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL).
 // -healthcheck bayrağı Docker HEALTHCHECK içindir (imajda kabuk yok).
 package main
 
@@ -22,8 +26,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata" // IANA saat dilimleri ikilide: imajda zoneinfo olmasa da hatırlatmalar yerel saatle hesaplanır
 
-	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
 
@@ -33,6 +37,11 @@ import (
 	"github.com/tursucu/yabidi/api/internal/config"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/memory"
+	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/phone"
+	"github.com/tursucu/yabidi/api/internal/push"
+	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store/mongostore"
 )
 
@@ -127,31 +136,32 @@ func run() error {
 		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6
 	}
 
-	mux := http.NewServeMux()
-	health := &healthHandler{store: st, ai: cfg.AIEnabled()}
-	mux.HandleFunc("GET /healthz", health.live)
-	mux.HandleFunc("GET /readyz", health.ready)
-
-	authHandler := &auth.Handler{Service: authSvc}
-	authLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "auth")
-	mux.Handle("POST /v1/auth/apple", authLimit(http.HandlerFunc(authHandler.Apple)))
-	mux.Handle("POST /v1/auth/google", authLimit(http.HandlerFunc(authHandler.Google)))
-	mux.Handle("POST /v1/auth/refresh", authLimit(http.HandlerFunc(authHandler.Refresh)))
-	mux.Handle("POST /v1/auth/logout", authLimit(http.HandlerFunc(authHandler.Logout)))
-
-	requireAuth := httpx.RequireAuth(authSvc)
-	chatLimit := httpx.RateLimit(httpx.NewRateLimiter(20, 5), "chat")
-	mux.Handle("POST /v1/chat", requireAuth(chatLimit(chatHandler)))
-	memoryLimit := httpx.RateLimit(httpx.NewRateLimiter(6, 3), "memory")
-	mux.Handle("POST /v1/chat/memory/extract", requireAuth(memoryLimit(&memory.Handler{Service: memSvc})))
-
-	gql := graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev())
-	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
-	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.
-	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(1<<20, gql))))
-	if cfg.IsDev() {
-		mux.Handle("GET /playground", playground.Handler("yabidi GraphQL", "/graphql"))
+	// Doğrulama kodları: e-postayla giriş ve telefon. Sağlayıcı yoksa dev'de
+	// kod günlüğe yazılır; dev dışında uçlar 503 döner (gönderici nil).
+	codes := otp.NewService(st, cfg.JWTSecret)
+	authSvc.Codes = codes
+	switch {
+	case cfg.MailEnabled():
+		authSvc.Mailer = &sender.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom}
+	case cfg.IsDev():
+		authSvc.Mailer = sender.DevMailer{Logger: logger}
 	}
+	phoneSvc := &phone.Service{Users: st, Codes: codes, Logger: logger}
+	if cfg.IsDev() {
+		phoneSvc.SMS = sender.DevSMS{Logger: logger} // SMS sağlayıcısı sonra seçilecek
+	}
+
+	pusher, err := newPusher(cfg, logger)
+	if err != nil {
+		return err
+	}
+	scheduler := &reminder.Scheduler{Store: st, Push: pusher, Interval: cfg.ReminderInterval, Logger: logger}
+	scheduler.Start(ctx)
+
+	mux := (&server{
+		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, phone: phoneSvc, chat: chatHandler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
+	}).routes()
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
@@ -196,11 +206,21 @@ func connect(ctx context.Context, cfg config.Config, logger *slog.Logger) (*mong
 	}
 }
 
-func maxBody(n int64, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		r.Body = http.MaxBytesReader(w, r.Body, n)
-		next.ServeHTTP(w, r)
-	})
+// newPusher anlık bildirim göndericisini seçer: APNs ayarı varsa APNs, yoksa
+// dev'de günlük, dev dışında hiçbir şey (uygulama içi bildirim yine yazılır).
+func newPusher(cfg config.Config, logger *slog.Logger) (push.Sender, error) {
+	switch {
+	case cfg.APNSEnabled():
+		key, err := push.LoadKey(cfg.APNSKeyFile)
+		if err != nil {
+			return nil, err
+		}
+		return push.NewAPNs(push.APNsConfig{KeyID: cfg.APNSKeyID, TeamID: cfg.APNSTeamID, Topic: cfg.APNSTopic, Key: key})
+	case cfg.IsDev():
+		return push.LogSender{Logger: logger}, nil
+	default:
+		return push.Disabled{}, nil
+	}
 }
 
 type healthHandler struct {

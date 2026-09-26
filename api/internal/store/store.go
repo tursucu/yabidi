@@ -2,9 +2,11 @@
 //
 // Kural: kullanıcı verisine dokunan her yöntem ilk argüman olarak userID alır
 // ve bunu her filtreye ekler. userID almadan kullanıcı verisi okuyan bir yol
-// yoktur. İki istisna kimlik doğrulama ilkelleridir: UpsertUser (sağlayıcı +
-// sub ile kimliği bulur) ve SessionByTokenHash (yenileme token'ının özetiyle
-// oturumu bulur). İkisi de yalnızca auth paketinden çağrılır.
+// yoktur. İstisnalar kimlik doğrulama ilkelleridir: UpsertUser (sağlayıcı +
+// sub ile kimliği bulur), SessionByTokenHash (yenileme token'ının özetiyle
+// oturumu bulur) ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
+// Ayrıca RegisterDevice aynı token'ı başka kullanıcıdan siler ve
+// ReminderUserIDs zamanlayıcı için yalnızca kimlikleri sayfalar.
 package store
 
 import (
@@ -27,6 +29,8 @@ var (
 	ErrNotFound = errors.New("store: kayıt bulunamadı")
 	// ErrBusy konuşmada başka bir istek sürüyor.
 	ErrBusy = errors.New("store: konuşma meşgul")
+	// ErrPhoneInUse numara başka bir kullanıcıda doğrulanmış.
+	ErrPhoneInUse = errors.New("store: numara başka bir hesapta doğrulanmış")
 )
 
 // ID Mongo ObjectID'sidir; bellek deposu da aynısını kullanır.
@@ -48,27 +52,43 @@ func ParseID(s string) (ID, error) {
 const (
 	ProviderApple  = "apple"
 	ProviderGoogle = "google"
-	ProviderDev    = "dev"
+	// ProviderEmail e-postayla kodlu giriştir; sub küçük harfe çevrilmiş adrestir.
+	ProviderEmail = "email"
+	ProviderDev   = "dev"
 )
 
-// User sağlayıcı + sub ile anahtarlanır. v0'da e-postaya göre otomatik
-// hesap birleştirme yoktur.
+// User sağlayıcı + sub ile anahtarlanır. E-postaya göre otomatik hesap
+// birleştirme yoktur: aynı adresle Google'dan ve e-postadan giren iki ayrı
+// kullanıcıdır.
+//
+// Phone yalnızca SMS koduyla doğrulandıktan sonra yazılır (PhoneVerified
+// true); doğrulanmış bir numara tek kullanıcıya aittir (tekil indeks).
 type User struct {
-	ID          ID        `bson:"_id"`
-	Provider    string    `bson:"provider"`
-	ProviderSub string    `bson:"providerSub"`
-	Email       string    `bson:"email,omitempty"`
-	DisplayName string    `bson:"displayName,omitempty"`
-	CreatedAt   time.Time `bson:"createdAt"`
-	UpdatedAt   time.Time `bson:"updatedAt"`
-	LastLoginAt time.Time `bson:"lastLoginAt"`
+	ID              ID         `bson:"_id"`
+	Provider        string     `bson:"provider"`
+	ProviderSub     string     `bson:"providerSub"`
+	Email           string     `bson:"email,omitempty"`
+	EmailVerified   bool       `bson:"emailVerified,omitempty"`
+	DisplayName     string     `bson:"displayName,omitempty"`
+	Phone           string     `bson:"phone,omitempty"`
+	PhoneVerified   bool       `bson:"phoneVerified,omitempty"`
+	PhoneVerifiedAt *time.Time `bson:"phoneVerifiedAt,omitempty"`
+	CreatedAt       time.Time  `bson:"createdAt"`
+	UpdatedAt       time.Time  `bson:"updatedAt"`
+	LastLoginAt     time.Time  `bson:"lastLoginAt"`
 }
+
+// PhoneOK telefon zorunluluğu karşılanmışsa true: numara doğrulanmıştır ya da
+// kullanıcı geliştirici kullanıcısıdır (dev token doğrulanmış sayılır).
+func (u User) PhoneOK() bool { return u.PhoneVerified || u.Provider == ProviderDev }
 
 // Profile girişte gelen isteğe bağlı bilgiler. Boş alanlar yazılmaz;
 // DisplayName yalnızca daha önce boşsa yazılır (Apple adı bir kez verir).
+// EmailVerified yalnızca Email doluyken, onunla birlikte yazılır.
 type Profile struct {
-	Email       string
-	DisplayName string
+	Email         string
+	EmailVerified bool
+	DisplayName   string
 }
 
 // Session bir yenileme token'ıdır. Her yenilemede yeni kayıt açılır; aynı
@@ -217,6 +237,10 @@ type Identity interface {
 	// SessionActive erişim token'ındaki oturum iptal edilmemiş ve süresi
 	// dolmamışsa true.
 	SessionActive(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
+	// SetUserPhone SMS koduyla doğrulanmış numarayı kullanıcıya yazar (phone,
+	// phoneVerified, phoneVerifiedAt). Numara başka bir kullanıcıda
+	// doğrulanmışsa ErrPhoneInUse döner.
+	SetUserPhone(ctx context.Context, userID ID, phone string, now time.Time) (User, error)
 }
 
 // Chats sohbet ve mesaj deposu.
@@ -256,9 +280,13 @@ type Memory interface {
 // Store tüm depo arayüzü.
 type Store interface {
 	Identity
+	Codes
 	Chats
 	Memory
 	Finance
+	FinanceOps
+	Devices
+	Reminders
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

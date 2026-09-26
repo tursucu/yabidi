@@ -1,0 +1,33 @@
+# Anlık bildirim cihazları (docs/decisions/auth-and-notifications.md §3).
+#
+# Uygulama bildirim iznini aldıktan sonra cihaz token'ını registerDevice ile kaydeder; çıkışta
+# unregisterDevice çağırır. Sunucu hatırlatmaları hem bildirim listesine (finance.notifications) yazar
+# hem de kayıtlı cihazlara APNs ile gönderir. APNs "geçersiz token" derse kayıt silinir.
+# Telefon doğrulaması gerekmez.
+
+enum DevicePlatform {
+  ios
+  android
+}
+
+"APNs ortamı: geliştirme derlemesi sandbox, TestFlight ve App Store production."
+enum PushEnvironment {
+  sandbox
+  production
+}
+
+input DeviceInput {
+  "iOS'ta APNs cihaz token'ının hex yazımı; Android'de FCM token'ı."
+  token: String!
+  platform: DevicePlatform!
+  environment: PushEnvironment!
+  "Cihaz dili, BCP 47 (ör. tr-TR)."
+  locale: String!
+}
+
+extend type Mutation {
+  "Cihazı kaydeder ya da günceller. Aynı token başka hesapta kayıtlıysa oradan silinir. Hesap başına en çok 10 cihaz."
+  registerDevice(input: DeviceInput!): Boolean!
+  "Cihazı siler (çıkışta çağrılır). Kayıt yoksa false."
+  unregisterDevice(token: String!): Boolean!
+}

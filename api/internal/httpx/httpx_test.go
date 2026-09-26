@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -74,6 +75,48 @@ func TestRateLimiter(t *testing.T) {
 	now = now.Add(time.Second)
 	if ok, _ := l.Allow("k"); !ok {
 		t.Fatal("bir saniye sonra jeton dolmalı")
+	}
+}
+
+func TestRateLimiterPerHour(t *testing.T) {
+	l := NewRateLimiterPer(20, time.Hour)
+	now := time.Unix(1000, 0)
+	l.now = func() time.Time { return now }
+	for i := 0; i < 20; i++ {
+		if ok, _ := l.Allow("ip"); !ok {
+			t.Fatalf("istek %d geçmeli", i+1)
+		}
+	}
+	ok, wait := l.Allow("ip")
+	if ok || wait != 3*time.Minute {
+		t.Fatalf("21. istek durmalı, bir jeton 3 dakikada dolar: %v %v", ok, wait)
+	}
+	// Temizlik dolmamış kovayı silmez: 11 dakika boşta kalınca sınır sıfırlanmamalı.
+	now = now.Add(11 * time.Minute)
+	for i := 0; i < 2000; i++ {
+		l.Allow("başka-" + strconv.Itoa(i)) // temizliği tetikler
+	}
+	allowed := 0
+	for i := 0; i < 20; i++ {
+		if ok, _ := l.Allow("ip"); ok {
+			allowed++
+		}
+	}
+	if allowed != 3 { // 11 dakikada 3,67 jeton
+		t.Fatalf("11 dakika sonra 3 istek geçmeli: %d", allowed)
+	}
+}
+
+func TestRateLimitCode(t *testing.T) {
+	h := RateLimitCode(NewRateLimiter(1, 1), "kod", "too_many_requests")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	h.ServeHTTP(httptest.NewRecorder(), req)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusTooManyRequests || !strings.Contains(rec.Body.String(), `"code":"too_many_requests"`) || rec.Header().Get("Retry-After") != "60" {
+		t.Fatalf("too_many_requests bekleniyordu: %d %s %q", rec.Code, rec.Body, rec.Header().Get("Retry-After"))
 	}
 }
 

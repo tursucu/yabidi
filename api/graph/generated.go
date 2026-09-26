@@ -31,6 +31,7 @@ func NewExecutableSchema(cfg Config) graphql.ExecutableSchema {
 type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 type ResolverRoot interface {
+	FinanceView() FinanceViewResolver
 	Mutation() MutationResolver
 	Query() QueryResolver
 }
@@ -64,11 +65,83 @@ type ComplexityRoot struct {
 		StatementDay           func(childComplexity int) int
 	}
 
+	AccountGroup struct {
+		AccountIDs  func(childComplexity int) int
+		IsLiability func(childComplexity int) int
+		Kind        func(childComplexity int) int
+		Kinds       func(childComplexity int) int
+		Total       func(childComplexity int) int
+	}
+
+	AccountStat struct {
+		AccountID       func(childComplexity int) int
+		AssetShare      func(childComplexity int) int
+		DueDaysLeft     func(childComplexity int) int
+		DueTone         func(childComplexity int) int
+		MonthChange     func(childComplexity int) int
+		MonthIn         func(childComplexity int) int
+		MonthOut        func(childComplexity int) int
+		MonthStartValue func(childComplexity int) int
+	}
+
 	Budget struct {
 		Category func(childComplexity int) int
 		ID       func(childComplexity int) int
 		IsFixed  func(childComplexity int) int
 		Limit    func(childComplexity int) int
+	}
+
+	BudgetAlert struct {
+		Over    func(childComplexity int) int
+		Warning func(childComplexity int) int
+	}
+
+	BudgetLine struct {
+		BudgetID       func(childComplexity int) int
+		Category       func(childComplexity int) int
+		IsFixed        func(childComplexity int) int
+		Limit          func(childComplexity int) int
+		Progress       func(childComplexity int) int
+		Remaining      func(childComplexity int) int
+		Spent          func(childComplexity int) int
+		State          func(childComplexity int) int
+		SuggestedLimit func(childComplexity int) int
+		UsedPercent    func(childComplexity int) int
+	}
+
+	BudgetOverview struct {
+		DaysLeft   func(childComplexity int) int
+		LimitTotal func(childComplexity int) int
+		Lines      func(childComplexity int) int
+		Month      func(childComplexity int) int
+		Progress   func(childComplexity int) int
+		Remaining  func(childComplexity int) int
+		SpentTotal func(childComplexity int) int
+		State      func(childComplexity int) int
+		Suggestion func(childComplexity int) int
+		TopAlert   func(childComplexity int) int
+	}
+
+	BudgetSuggestion struct {
+		Average        func(childComplexity int) int
+		Category       func(childComplexity int) int
+		Limit          func(childComplexity int) int
+		Months         func(childComplexity int) int
+		SuggestedLimit func(childComplexity int) int
+	}
+
+	CardStatement struct {
+		Amount  func(childComplexity int) int
+		CutDate func(childComplexity int) int
+		IsCut   func(childComplexity int) int
+	}
+
+	CategorySpend struct {
+		Amount         func(childComplexity int) int
+		Category       func(childComplexity int) int
+		Change         func(childComplexity int) int
+		PreviousAmount func(childComplexity int) int
+		Share          func(childComplexity int) int
 	}
 
 	Conversation struct {
@@ -89,14 +162,99 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	Dashboard struct {
+		Budget                  func(childComplexity int) int
+		Month                   func(childComplexity int) int
+		NetWorth                func(childComplexity int) int
+		TodayTotal              func(childComplexity int) int
+		TodayTransactionIDs     func(childComplexity int) int
+		UnreadNotificationCount func(childComplexity int) int
+		UpcomingPayments        func(childComplexity int) int
+	}
+
+	DayTotal struct {
+		Count func(childComplexity int) int
+		Day   func(childComplexity int) int
+		Total func(childComplexity int) int
+	}
+
+	DebtAmount struct {
+		AccountID func(childComplexity int) int
+		Amount    func(childComplexity int) int
+	}
+
+	DebtPayoff struct {
+		AccountID func(childComplexity int) int
+		Date      func(childComplexity int) int
+		Month     func(childComplexity int) int
+	}
+
+	DebtPlan struct {
+		CumulativeInterest func(childComplexity int) int
+		DebtFreeDate       func(childComplexity int) int
+		FirstMonthPayments func(childComplexity int) int
+		IsFeasible         func(childComplexity int) int
+		MonthlyBudget      func(childComplexity int) int
+		Months             func(childComplexity int) int
+		Order              func(childComplexity int) int
+		Payoffs            func(childComplexity int) int
+		Strategy           func(childComplexity int) int
+		TotalBalance       func(childComplexity int) int
+		TotalInterest      func(childComplexity int) int
+	}
+
+	DebtStatus struct {
+		AccountID         func(childComplexity int) int
+		CardAvailable     func(childComplexity int) int
+		CardUtilization   func(childComplexity int) int
+		ClosedAmount      func(childComplexity int) int
+		DueDaysLeft       func(childComplexity int) int
+		DueTone           func(childComplexity int) int
+		InstallmentsLeft  func(childComplexity int) int
+		IsClosed          func(childComplexity int) int
+		LastPaymentAmount func(childComplexity int) int
+		MonthlyInterest   func(childComplexity int) int
+		NextInstallments  func(childComplexity int) int
+		Order             func(childComplexity int) int
+		Owed              func(childComplexity int) int
+		PaidRatio         func(childComplexity int) int
+		PayoffDate        func(childComplexity int) int
+		PayoffMonth       func(childComplexity int) int
+		PlannedThisMonth  func(childComplexity int) int
+		Statement         func(childComplexity int) int
+	}
+
+	DebtsOverview struct {
+		Avalanche          func(childComplexity int) int
+		BudgetMax          func(childComplexity int) int
+		BudgetMin          func(childComplexity int) int
+		BudgetStep         func(childComplexity int) int
+		ClosedCount        func(childComplexity int) int
+		InterestDifference func(childComplexity int) int
+		Items              func(childComplexity int) int
+		LiabilitiesTotal   func(childComplexity int) int
+		MinimumTotal       func(childComplexity int) int
+		OriginalTotal      func(childComplexity int) int
+		PaidRatio          func(childComplexity int) int
+		Plan               func(childComplexity int) int
+		QuickWinAccountID  func(childComplexity int) int
+		Snowball           func(childComplexity int) int
+	}
+
 	FinanceProfile struct {
-		AiMessagesUsed    func(childComplexity int) int
-		AmountsHidden     func(childComplexity int) int
-		DebtMonthlyBudget func(childComplexity int) int
-		DebtStrategy      func(childComplexity int) int
-		NetWorthSnapshots func(childComplexity int) int
-		Onboarded         func(childComplexity int) int
-		UserName          func(childComplexity int) int
+		AiMessagesUsed      func(childComplexity int) int
+		AmountsHidden       func(childComplexity int) int
+		BaseCurrency        func(childComplexity int) int
+		DebtMonthlyBudget   func(childComplexity int) int
+		DebtStrategy        func(childComplexity int) int
+		NetWorthSnapshots   func(childComplexity int) int
+		NotifyBudget        func(childComplexity int) int
+		NotifyPayments      func(childComplexity int) int
+		NotifyWeekly        func(childComplexity int) int
+		Onboarded           func(childComplexity int) int
+		PaymentReminderDays func(childComplexity int) int
+		TimeZone            func(childComplexity int) int
+		UserName            func(childComplexity int) int
 	}
 
 	FinanceState struct {
@@ -110,6 +268,35 @@ type ComplexityRoot struct {
 		Transactions  func(childComplexity int) int
 	}
 
+	FinanceView struct {
+		AccountGroups     func(childComplexity int) int
+		AccountStats      func(childComplexity int) int
+		Accounts          func(childComplexity int) int
+		Budget            func(childComplexity int, month *string) int
+		Budgets           func(childComplexity int) int
+		CurrentMonth      func(childComplexity int) int
+		Dashboard         func(childComplexity int) int
+		DayTotals         func(childComplexity int) int
+		DaysLeftInMonth   func(childComplexity int) int
+		Debts             func(childComplexity int) int
+		Goals             func(childComplexity int) int
+		GoalsOverview     func(childComplexity int) int
+		History           func(childComplexity int) int
+		MonthSummary      func(childComplexity int, month *string) int
+		NetWorth          func(childComplexity int) int
+		Notifications     func(childComplexity int) int
+		Profile           func(childComplexity int) int
+		Recurring         func(childComplexity int) int
+		RecurringOverview func(childComplexity int) int
+		Report            func(childComplexity int, period model.ReportPeriod) int
+		ServerTime        func(childComplexity int) int
+		Spending          func(childComplexity int, month *string) int
+		TimeZone          func(childComplexity int) int
+		Today             func(childComplexity int) int
+		TransactionTotals func(childComplexity int, ids []string) int
+		Transactions      func(childComplexity int) int
+	}
+
 	Goal struct {
 		AccountID      func(childComplexity int) int
 		CompletedAt    func(childComplexity int) int
@@ -120,6 +307,39 @@ type ComplexityRoot struct {
 		SavedThisMonth func(childComplexity int) int
 		Symbol         func(childComplexity int) int
 		Target         func(childComplexity int) int
+	}
+
+	GoalPreview struct {
+		MonthlyNeeded func(childComplexity int) int
+		Months        func(childComplexity int) int
+	}
+
+	GoalStatus struct {
+		DeadlinePassed  func(childComplexity int) int
+		GoalID          func(childComplexity int) int
+		IsCompleted     func(childComplexity int) int
+		MonthlyNeeded   func(childComplexity int) int
+		MonthsLeft      func(childComplexity int) int
+		Progress        func(childComplexity int) int
+		ProgressPercent func(childComplexity int) int
+		Remaining       func(childComplexity int) int
+		SavedThisMonth  func(childComplexity int) int
+	}
+
+	GoalsOverview struct {
+		ActiveCount    func(childComplexity int) int
+		CompletedCount func(childComplexity int) int
+		Items          func(childComplexity int) int
+		NextGoalID     func(childComplexity int) int
+		SavedThisMonth func(childComplexity int) int
+		TotalSaved     func(childComplexity int) int
+	}
+
+	Installment struct {
+		Amount   func(childComplexity int) int
+		Date     func(childComplexity int) int
+		DaysLeft func(childComplexity int) int
+		Number   func(childComplexity int) int
 	}
 
 	MemoryItem struct {
@@ -146,12 +366,71 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	MonthSummary struct {
+		Expense       func(childComplexity int) int
+		ExpenseChange func(childComplexity int) int
+		Income        func(childComplexity int) int
+		Month         func(childComplexity int) int
+		Net           func(childComplexity int) int
+		NetWorth      func(childComplexity int) int
+		SavingsRate   func(childComplexity int) int
+	}
+
 	Mutation struct {
-		DeleteAllMemory   func(childComplexity int) int
-		DeleteChatHistory func(childComplexity int) int
-		DeleteMemoryItem  func(childComplexity int, id string) int
-		DeleteMyAccount   func(childComplexity int) int
-		SyncFinance       func(childComplexity int, changes model.FinanceChanges) int
+		AddAccount               func(childComplexity int, input model.AccountFormInput) int
+		AddGoal                  func(childComplexity int, input model.GoalFormInput) int
+		AddMoneyToGoal           func(childComplexity int, goalID string, contributionID string, amount decimal.Decimal) int
+		AddRecurring             func(childComplexity int, input model.RecurringFormInput) int
+		AddTransaction           func(childComplexity int, input model.TransactionFormInput) int
+		AddTransactions          func(childComplexity int, inputs []model.TransactionFormInput) int
+		AdjustBalance            func(childComplexity int, id string, balance decimal.Decimal) int
+		CreateDefaultBudgets     func(childComplexity int, total decimal.Decimal) int
+		DeleteAccount            func(childComplexity int, id string) int
+		DeleteAllMemory          func(childComplexity int) int
+		DeleteBudget             func(childComplexity int, category model.CategoryKey) int
+		DeleteChatHistory        func(childComplexity int) int
+		DeleteGoal               func(childComplexity int, id string) int
+		DeleteMemoryItem         func(childComplexity int, id string) int
+		DeleteMyAccount          func(childComplexity int) int
+		DeleteNotification       func(childComplexity int, id string) int
+		DeleteRecurring          func(childComplexity int, id string) int
+		DeleteTransaction        func(childComplexity int, id string) int
+		DeleteTransactions       func(childComplexity int, ids []string) int
+		DuplicateTransaction     func(childComplexity int, id string, newID string) int
+		MarkAllNotificationsRead func(childComplexity int) int
+		MarkNotificationRead     func(childComplexity int, id string) int
+		MarkTransactionReviewed  func(childComplexity int, id string) int
+		ReconnectAccount         func(childComplexity int, id string) int
+		RecordDebtPayment        func(childComplexity int, input model.DebtPaymentInput) int
+		RegisterDevice           func(childComplexity int, input model.DeviceInput) int
+		RemoveGoalContribution   func(childComplexity int, goalID string, contributionID string) int
+		RescaleBudgets           func(childComplexity int, total decimal.Decimal) int
+		RestoreAccount           func(childComplexity int, account model.AccountInput) int
+		RestoreRecurring         func(childComplexity int, recurring model.RecurringPaymentInput) int
+		RestoreTransaction       func(childComplexity int, transaction model.TransactionInput) int
+		RevertSplit              func(childComplexity int, original model.TransactionInput, partIDs []string) int
+		SetAccountArchived       func(childComplexity int, id string, archived bool) int
+		SetBudget                func(childComplexity int, category model.CategoryKey, limit decimal.Decimal, isFixed *bool) int
+		SetDebtStrategy          func(childComplexity int, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal) int
+		SetReceiptMatched        func(childComplexity int, id string, matched bool) int
+		SetRecurringPaused       func(childComplexity int, id string, paused bool) int
+		SetTransactionCategory   func(childComplexity int, id string, category model.CategoryKey) int
+		SetTransactionRecurring  func(childComplexity int, id string, isRecurring bool, recurringID *string) int
+		SplitTransaction         func(childComplexity int, id string, parts []model.SplitPartInput) int
+		SyncFinance              func(childComplexity int, changes model.FinanceChanges) int
+		UnregisterDevice         func(childComplexity int, token string) int
+		UpdateAccount            func(childComplexity int, input model.AccountFormInput) int
+		UpdateGoal               func(childComplexity int, input model.GoalFormInput) int
+		UpdateProfile            func(childComplexity int, input model.ProfileUpdateInput) int
+		UpdateRecurring          func(childComplexity int, input model.RecurringFormInput) int
+		UpdateTransaction        func(childComplexity int, input model.TransactionFormInput) int
+	}
+
+	NetWorth struct {
+		Assets          func(childComplexity int) int
+		ChangeThisMonth func(childComplexity int) int
+		Liabilities     func(childComplexity int) int
+		Value           func(childComplexity int) int
 	}
 
 	NetWorthSnapshot struct {
@@ -165,6 +444,7 @@ type ComplexityRoot struct {
 		ID     func(childComplexity int) int
 		IsRead func(childComplexity int) int
 		Kind   func(childComplexity int) int
+		Link   func(childComplexity int) int
 		Title  func(childComplexity int) int
 		Tone   func(childComplexity int) int
 	}
@@ -174,12 +454,39 @@ type ComplexityRoot struct {
 		HasNextPage func(childComplexity int) int
 	}
 
+	PaymentPreview struct {
+		ClosesDebt        func(childComplexity int) int
+		DebtRemaining     func(childComplexity int) int
+		InsufficientFunds func(childComplexity int) int
+		SourceRemaining   func(childComplexity int) int
+	}
+
+	PriceChange struct {
+		Difference       func(childComplexity int) int
+		NewAmount        func(childComplexity int) int
+		PreviousAmount   func(childComplexity int) int
+		YearlyDifference func(childComplexity int) int
+	}
+
 	Query struct {
-		Conversations func(childComplexity int, first *int, after *string) int
-		Finance       func(childComplexity int) int
-		Me            func(childComplexity int) int
-		Memory        func(childComplexity int) int
-		Messages      func(childComplexity int, conversationID string, first *int, after *string) int
+		Conversations      func(childComplexity int, first *int, after *string) int
+		DebtPlan           func(childComplexity int, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal, extraMonthly *decimal.Decimal) int
+		Finance            func(childComplexity int) int
+		FinanceView        func(childComplexity int) int
+		GoalPreview        func(childComplexity int, target decimal.Decimal, saved *decimal.Decimal, deadline *time.Time) int
+		Me                 func(childComplexity int) int
+		Memory             func(childComplexity int) int
+		Messages           func(childComplexity int, conversationID string, first *int, after *string) int
+		PaymentPreview     func(childComplexity int, debtID string, amount decimal.Decimal, fromAccountID *string) int
+		TransactionPreview func(childComplexity int, input model.TransactionPreviewInput) int
+	}
+
+	RecurringOverview struct {
+		ActiveCount        func(childComplexity int) int
+		IncomeSharePercent func(childComplexity int) int
+		Items              func(childComplexity int) int
+		MonthlyTotal       func(childComplexity int) int
+		PaidTotal          func(childComplexity int) int
 	}
 
 	RecurringPayment struct {
@@ -193,6 +500,63 @@ type ComplexityRoot struct {
 		IsSubscription func(childComplexity int) int
 		NextDate       func(childComplexity int) int
 		Title          func(childComplexity int) int
+	}
+
+	RecurringStatus struct {
+		DaysLeft          func(childComplexity int) int
+		DueTone           func(childComplexity int) int
+		PaidTransactionID func(childComplexity int) int
+		PriceChange       func(childComplexity int) int
+		RecurringID       func(childComplexity int) int
+		State             func(childComplexity int) int
+	}
+
+	Report struct {
+		Bars          func(childComplexity int) int
+		Categories    func(childComplexity int) int
+		CategoryTotal func(childComplexity int) int
+		Expense       func(childComplexity int) int
+		From          func(childComplexity int) int
+		Income        func(childComplexity int) int
+		Merchants     func(childComplexity int) int
+		Net           func(childComplexity int) int
+		Period        func(childComplexity int) int
+		SavingsRate   func(childComplexity int) int
+		Series        func(childComplexity int) int
+		To            func(childComplexity int) int
+		XMax          func(childComplexity int) int
+	}
+
+	ReportBar struct {
+		Expense   func(childComplexity int) int
+		Income    func(childComplexity int) int
+		IsCurrent func(childComplexity int) int
+		Key       func(childComplexity int) int
+	}
+
+	ReportMerchant struct {
+		Category            func(childComplexity int) int
+		Count               func(childComplexity int) int
+		LatestTransactionID func(childComplexity int) int
+		Title               func(childComplexity int) int
+		Total               func(childComplexity int) int
+	}
+
+	ReportPoint struct {
+		Key   func(childComplexity int) int
+		Value func(childComplexity int) int
+		X     func(childComplexity int) int
+	}
+
+	ReportSeries struct {
+		ID     func(childComplexity int) int
+		Points func(childComplexity int) int
+	}
+
+	ReportSlice struct {
+		Amount   func(childComplexity int) int
+		Category func(childComplexity int) int
+		Share    func(childComplexity int) int
 	}
 
 	SyncResult struct {
@@ -209,31 +573,62 @@ type ComplexityRoot struct {
 	}
 
 	Transaction struct {
-		AccountID          func(childComplexity int) int
-		Amount             func(childComplexity int) int
-		ApproxTry          func(childComplexity int) int
-		Category           func(childComplexity int) int
-		Currency           func(childComplexity int) int
-		Date               func(childComplexity int) int
-		ID                 func(childComplexity int) int
-		InstallmentCurrent func(childComplexity int) int
-		InstallmentTotal   func(childComplexity int) int
-		IsRecurring        func(childComplexity int) int
-		Kind               func(childComplexity int) int
-		NeedsReview        func(childComplexity int) int
-		Note               func(childComplexity int) int
-		ReceiptMatched     func(childComplexity int) int
-		Source             func(childComplexity int) int
-		Title              func(childComplexity int) int
-		ToAccountID        func(childComplexity int) int
+		AccountID              func(childComplexity int) int
+		Amount                 func(childComplexity int) int
+		ApproxTry              func(childComplexity int) int
+		Category               func(childComplexity int) int
+		Currency               func(childComplexity int) int
+		Date                   func(childComplexity int) int
+		ID                     func(childComplexity int) int
+		InstallmentCurrent     func(childComplexity int) int
+		InstallmentTotal       func(childComplexity int) int
+		InstallmentTotalAmount func(childComplexity int) int
+		IsRecurring            func(childComplexity int) int
+		Kind                   func(childComplexity int) int
+		NeedsReview            func(childComplexity int) int
+		Note                   func(childComplexity int) int
+		ReceiptMatched         func(childComplexity int) int
+		Source                 func(childComplexity int) int
+		Title                  func(childComplexity int) int
+		ToAccountID            func(childComplexity int) int
+	}
+
+	TransactionPreview struct {
+		ApproxTry         func(childComplexity int) int
+		FxRate            func(childComplexity int) int
+		InstallmentAmount func(childComplexity int) int
+		Installments      func(childComplexity int) int
+		StatementMonth    func(childComplexity int) int
+	}
+
+	TransactionTotals struct {
+		Count   func(childComplexity int) int
+		Days    func(childComplexity int) int
+		Expense func(childComplexity int) int
+		Income  func(childComplexity int) int
+		Total   func(childComplexity int) int
+	}
+
+	UpcomingPayment struct {
+		AccountID   func(childComplexity int) int
+		Amount      func(childComplexity int) int
+		Date        func(childComplexity int) int
+		DaysLeft    func(childComplexity int) int
+		Institution func(childComplexity int) int
+		IsSoon      func(childComplexity int) int
+		Kind        func(childComplexity int) int
+		Title       func(childComplexity int) int
 	}
 
 	User struct {
-		CreatedAt   func(childComplexity int) int
-		DisplayName func(childComplexity int) int
-		Email       func(childComplexity int) int
-		ID          func(childComplexity int) int
-		Provider    func(childComplexity int) int
+		CreatedAt     func(childComplexity int) int
+		DisplayName   func(childComplexity int) int
+		Email         func(childComplexity int) int
+		EmailVerified func(childComplexity int) int
+		ID            func(childComplexity int) int
+		Phone         func(childComplexity int) int
+		PhoneVerified func(childComplexity int) int
+		Provider      func(childComplexity int) int
 	}
 }
 
@@ -241,12 +636,70 @@ type ComplexityRoot struct {
 
 // region    ************************** generated!.gotpl **************************
 
+type FinanceViewResolver interface {
+	Dashboard(ctx context.Context, obj *model.FinanceView) (*model.Dashboard, error)
+	NetWorth(ctx context.Context, obj *model.FinanceView) (*model.NetWorth, error)
+	History(ctx context.Context, obj *model.FinanceView) ([]model.MonthSummary, error)
+	MonthSummary(ctx context.Context, obj *model.FinanceView, month *string) (*model.MonthSummary, error)
+	Spending(ctx context.Context, obj *model.FinanceView, month *string) ([]model.CategorySpend, error)
+	Budget(ctx context.Context, obj *model.FinanceView, month *string) (*model.BudgetOverview, error)
+	GoalsOverview(ctx context.Context, obj *model.FinanceView) (*model.GoalsOverview, error)
+	Debts(ctx context.Context, obj *model.FinanceView) (*model.DebtsOverview, error)
+	AccountStats(ctx context.Context, obj *model.FinanceView) ([]model.AccountStat, error)
+	AccountGroups(ctx context.Context, obj *model.FinanceView) ([]model.AccountGroup, error)
+	RecurringOverview(ctx context.Context, obj *model.FinanceView) (*model.RecurringOverview, error)
+	Report(ctx context.Context, obj *model.FinanceView, period model.ReportPeriod) (*model.Report, error)
+	DayTotals(ctx context.Context, obj *model.FinanceView) ([]model.DayTotal, error)
+	TransactionTotals(ctx context.Context, obj *model.FinanceView, ids []string) (*model.TransactionTotals, error)
+}
 type MutationResolver interface {
 	DeleteMemoryItem(ctx context.Context, id string) (bool, error)
 	DeleteAllMemory(ctx context.Context) (int, error)
 	DeleteChatHistory(ctx context.Context) (int, error)
+	RegisterDevice(ctx context.Context, input model.DeviceInput) (bool, error)
+	UnregisterDevice(ctx context.Context, token string) (bool, error)
 	SyncFinance(ctx context.Context, changes model.FinanceChanges) (*model.SyncResult, error)
 	DeleteMyAccount(ctx context.Context) (bool, error)
+	AddTransaction(ctx context.Context, input model.TransactionFormInput) (*model.FinanceView, error)
+	AddTransactions(ctx context.Context, inputs []model.TransactionFormInput) (*model.FinanceView, error)
+	UpdateTransaction(ctx context.Context, input model.TransactionFormInput) (*model.FinanceView, error)
+	DeleteTransaction(ctx context.Context, id string) (*model.FinanceView, error)
+	DeleteTransactions(ctx context.Context, ids []string) (*model.FinanceView, error)
+	RestoreTransaction(ctx context.Context, transaction model.TransactionInput) (*model.FinanceView, error)
+	SplitTransaction(ctx context.Context, id string, parts []model.SplitPartInput) (*model.FinanceView, error)
+	RevertSplit(ctx context.Context, original model.TransactionInput, partIDs []string) (*model.FinanceView, error)
+	DuplicateTransaction(ctx context.Context, id string, newID string) (*model.FinanceView, error)
+	SetTransactionCategory(ctx context.Context, id string, category model.CategoryKey) (*model.FinanceView, error)
+	MarkTransactionReviewed(ctx context.Context, id string) (*model.FinanceView, error)
+	SetReceiptMatched(ctx context.Context, id string, matched bool) (*model.FinanceView, error)
+	SetTransactionRecurring(ctx context.Context, id string, isRecurring bool, recurringID *string) (*model.FinanceView, error)
+	AddAccount(ctx context.Context, input model.AccountFormInput) (*model.FinanceView, error)
+	UpdateAccount(ctx context.Context, input model.AccountFormInput) (*model.FinanceView, error)
+	RestoreAccount(ctx context.Context, account model.AccountInput) (*model.FinanceView, error)
+	DeleteAccount(ctx context.Context, id string) (*model.FinanceView, error)
+	SetAccountArchived(ctx context.Context, id string, archived bool) (*model.FinanceView, error)
+	AdjustBalance(ctx context.Context, id string, balance decimal.Decimal) (*model.FinanceView, error)
+	ReconnectAccount(ctx context.Context, id string) (*model.FinanceView, error)
+	SetBudget(ctx context.Context, category model.CategoryKey, limit decimal.Decimal, isFixed *bool) (*model.FinanceView, error)
+	DeleteBudget(ctx context.Context, category model.CategoryKey) (*model.FinanceView, error)
+	CreateDefaultBudgets(ctx context.Context, total decimal.Decimal) (*model.FinanceView, error)
+	RescaleBudgets(ctx context.Context, total decimal.Decimal) (*model.FinanceView, error)
+	AddGoal(ctx context.Context, input model.GoalFormInput) (*model.FinanceView, error)
+	UpdateGoal(ctx context.Context, input model.GoalFormInput) (*model.FinanceView, error)
+	DeleteGoal(ctx context.Context, id string) (*model.FinanceView, error)
+	AddMoneyToGoal(ctx context.Context, goalID string, contributionID string, amount decimal.Decimal) (*model.FinanceView, error)
+	RemoveGoalContribution(ctx context.Context, goalID string, contributionID string) (*model.FinanceView, error)
+	RecordDebtPayment(ctx context.Context, input model.DebtPaymentInput) (*model.FinanceView, error)
+	SetDebtStrategy(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal) (*model.FinanceView, error)
+	AddRecurring(ctx context.Context, input model.RecurringFormInput) (*model.FinanceView, error)
+	UpdateRecurring(ctx context.Context, input model.RecurringFormInput) (*model.FinanceView, error)
+	DeleteRecurring(ctx context.Context, id string) (*model.FinanceView, error)
+	SetRecurringPaused(ctx context.Context, id string, paused bool) (*model.FinanceView, error)
+	RestoreRecurring(ctx context.Context, recurring model.RecurringPaymentInput) (*model.FinanceView, error)
+	MarkNotificationRead(ctx context.Context, id string) (*model.FinanceView, error)
+	MarkAllNotificationsRead(ctx context.Context) (*model.FinanceView, error)
+	DeleteNotification(ctx context.Context, id string) (*model.FinanceView, error)
+	UpdateProfile(ctx context.Context, input model.ProfileUpdateInput) (*model.FinanceView, error)
 }
 type QueryResolver interface {
 	Me(ctx context.Context) (*model.User, error)
@@ -254,6 +707,11 @@ type QueryResolver interface {
 	Messages(ctx context.Context, conversationID string, first *int, after *string) (*model.MessageConnection, error)
 	Memory(ctx context.Context) ([]model.MemoryItem, error)
 	Finance(ctx context.Context) (*model.FinanceState, error)
+	FinanceView(ctx context.Context) (*model.FinanceView, error)
+	DebtPlan(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal, extraMonthly *decimal.Decimal) (*model.DebtPlan, error)
+	GoalPreview(ctx context.Context, target decimal.Decimal, saved *decimal.Decimal, deadline *time.Time) (*model.GoalPreview, error)
+	PaymentPreview(ctx context.Context, debtID string, amount decimal.Decimal, fromAccountID *string) (*model.PaymentPreview, error)
+	TransactionPreview(ctx context.Context, input model.TransactionPreviewInput) (*model.TransactionPreview, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -407,6 +865,86 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Account.StatementDay(childComplexity), true
 
+	case "AccountGroup.accountIDs":
+		if e.ComplexityRoot.AccountGroup.AccountIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountGroup.AccountIDs(childComplexity), true
+	case "AccountGroup.isLiability":
+		if e.ComplexityRoot.AccountGroup.IsLiability == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountGroup.IsLiability(childComplexity), true
+	case "AccountGroup.kind":
+		if e.ComplexityRoot.AccountGroup.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountGroup.Kind(childComplexity), true
+	case "AccountGroup.kinds":
+		if e.ComplexityRoot.AccountGroup.Kinds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountGroup.Kinds(childComplexity), true
+	case "AccountGroup.total":
+		if e.ComplexityRoot.AccountGroup.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountGroup.Total(childComplexity), true
+
+	case "AccountStat.accountID":
+		if e.ComplexityRoot.AccountStat.AccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.AccountID(childComplexity), true
+	case "AccountStat.assetShare":
+		if e.ComplexityRoot.AccountStat.AssetShare == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.AssetShare(childComplexity), true
+	case "AccountStat.dueDaysLeft":
+		if e.ComplexityRoot.AccountStat.DueDaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.DueDaysLeft(childComplexity), true
+	case "AccountStat.dueTone":
+		if e.ComplexityRoot.AccountStat.DueTone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.DueTone(childComplexity), true
+	case "AccountStat.monthChange":
+		if e.ComplexityRoot.AccountStat.MonthChange == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.MonthChange(childComplexity), true
+	case "AccountStat.monthIn":
+		if e.ComplexityRoot.AccountStat.MonthIn == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.MonthIn(childComplexity), true
+	case "AccountStat.monthOut":
+		if e.ComplexityRoot.AccountStat.MonthOut == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.MonthOut(childComplexity), true
+	case "AccountStat.monthStartValue":
+		if e.ComplexityRoot.AccountStat.MonthStartValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccountStat.MonthStartValue(childComplexity), true
+
 	case "Budget.category":
 		if e.ComplexityRoot.Budget.Category == nil {
 			break
@@ -431,6 +969,222 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Budget.Limit(childComplexity), true
+
+	case "BudgetAlert.over":
+		if e.ComplexityRoot.BudgetAlert.Over == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetAlert.Over(childComplexity), true
+	case "BudgetAlert.warning":
+		if e.ComplexityRoot.BudgetAlert.Warning == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetAlert.Warning(childComplexity), true
+
+	case "BudgetLine.budgetID":
+		if e.ComplexityRoot.BudgetLine.BudgetID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.BudgetID(childComplexity), true
+	case "BudgetLine.category":
+		if e.ComplexityRoot.BudgetLine.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.Category(childComplexity), true
+	case "BudgetLine.isFixed":
+		if e.ComplexityRoot.BudgetLine.IsFixed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.IsFixed(childComplexity), true
+	case "BudgetLine.limit":
+		if e.ComplexityRoot.BudgetLine.Limit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.Limit(childComplexity), true
+	case "BudgetLine.progress":
+		if e.ComplexityRoot.BudgetLine.Progress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.Progress(childComplexity), true
+	case "BudgetLine.remaining":
+		if e.ComplexityRoot.BudgetLine.Remaining == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.Remaining(childComplexity), true
+	case "BudgetLine.spent":
+		if e.ComplexityRoot.BudgetLine.Spent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.Spent(childComplexity), true
+	case "BudgetLine.state":
+		if e.ComplexityRoot.BudgetLine.State == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.State(childComplexity), true
+	case "BudgetLine.suggestedLimit":
+		if e.ComplexityRoot.BudgetLine.SuggestedLimit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.SuggestedLimit(childComplexity), true
+	case "BudgetLine.usedPercent":
+		if e.ComplexityRoot.BudgetLine.UsedPercent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetLine.UsedPercent(childComplexity), true
+
+	case "BudgetOverview.daysLeft":
+		if e.ComplexityRoot.BudgetOverview.DaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.DaysLeft(childComplexity), true
+	case "BudgetOverview.limitTotal":
+		if e.ComplexityRoot.BudgetOverview.LimitTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.LimitTotal(childComplexity), true
+	case "BudgetOverview.lines":
+		if e.ComplexityRoot.BudgetOverview.Lines == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.Lines(childComplexity), true
+	case "BudgetOverview.month":
+		if e.ComplexityRoot.BudgetOverview.Month == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.Month(childComplexity), true
+	case "BudgetOverview.progress":
+		if e.ComplexityRoot.BudgetOverview.Progress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.Progress(childComplexity), true
+	case "BudgetOverview.remaining":
+		if e.ComplexityRoot.BudgetOverview.Remaining == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.Remaining(childComplexity), true
+	case "BudgetOverview.spentTotal":
+		if e.ComplexityRoot.BudgetOverview.SpentTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.SpentTotal(childComplexity), true
+	case "BudgetOverview.state":
+		if e.ComplexityRoot.BudgetOverview.State == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.State(childComplexity), true
+	case "BudgetOverview.suggestion":
+		if e.ComplexityRoot.BudgetOverview.Suggestion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.Suggestion(childComplexity), true
+	case "BudgetOverview.topAlert":
+		if e.ComplexityRoot.BudgetOverview.TopAlert == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetOverview.TopAlert(childComplexity), true
+
+	case "BudgetSuggestion.average":
+		if e.ComplexityRoot.BudgetSuggestion.Average == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetSuggestion.Average(childComplexity), true
+	case "BudgetSuggestion.category":
+		if e.ComplexityRoot.BudgetSuggestion.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetSuggestion.Category(childComplexity), true
+	case "BudgetSuggestion.limit":
+		if e.ComplexityRoot.BudgetSuggestion.Limit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetSuggestion.Limit(childComplexity), true
+	case "BudgetSuggestion.months":
+		if e.ComplexityRoot.BudgetSuggestion.Months == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetSuggestion.Months(childComplexity), true
+	case "BudgetSuggestion.suggestedLimit":
+		if e.ComplexityRoot.BudgetSuggestion.SuggestedLimit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BudgetSuggestion.SuggestedLimit(childComplexity), true
+
+	case "CardStatement.amount":
+		if e.ComplexityRoot.CardStatement.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CardStatement.Amount(childComplexity), true
+	case "CardStatement.cutDate":
+		if e.ComplexityRoot.CardStatement.CutDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CardStatement.CutDate(childComplexity), true
+	case "CardStatement.isCut":
+		if e.ComplexityRoot.CardStatement.IsCut == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CardStatement.IsCut(childComplexity), true
+
+	case "CategorySpend.amount":
+		if e.ComplexityRoot.CategorySpend.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CategorySpend.Amount(childComplexity), true
+	case "CategorySpend.category":
+		if e.ComplexityRoot.CategorySpend.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CategorySpend.Category(childComplexity), true
+	case "CategorySpend.change":
+		if e.ComplexityRoot.CategorySpend.Change == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CategorySpend.Change(childComplexity), true
+	case "CategorySpend.previousAmount":
+		if e.ComplexityRoot.CategorySpend.PreviousAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CategorySpend.PreviousAmount(childComplexity), true
+	case "CategorySpend.share":
+		if e.ComplexityRoot.CategorySpend.Share == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CategorySpend.Share(childComplexity), true
 
 	case "Conversation.createdAt":
 		if e.ComplexityRoot.Conversation.CreatedAt == nil {
@@ -489,6 +1243,361 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ConversationEdge.Node(childComplexity), true
 
+	case "Dashboard.budget":
+		if e.ComplexityRoot.Dashboard.Budget == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.Budget(childComplexity), true
+	case "Dashboard.month":
+		if e.ComplexityRoot.Dashboard.Month == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.Month(childComplexity), true
+	case "Dashboard.netWorth":
+		if e.ComplexityRoot.Dashboard.NetWorth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.NetWorth(childComplexity), true
+	case "Dashboard.todayTotal":
+		if e.ComplexityRoot.Dashboard.TodayTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.TodayTotal(childComplexity), true
+	case "Dashboard.todayTransactionIDs":
+		if e.ComplexityRoot.Dashboard.TodayTransactionIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.TodayTransactionIDs(childComplexity), true
+	case "Dashboard.unreadNotificationCount":
+		if e.ComplexityRoot.Dashboard.UnreadNotificationCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.UnreadNotificationCount(childComplexity), true
+	case "Dashboard.upcomingPayments":
+		if e.ComplexityRoot.Dashboard.UpcomingPayments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Dashboard.UpcomingPayments(childComplexity), true
+
+	case "DayTotal.count":
+		if e.ComplexityRoot.DayTotal.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DayTotal.Count(childComplexity), true
+	case "DayTotal.day":
+		if e.ComplexityRoot.DayTotal.Day == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DayTotal.Day(childComplexity), true
+	case "DayTotal.total":
+		if e.ComplexityRoot.DayTotal.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DayTotal.Total(childComplexity), true
+
+	case "DebtAmount.accountID":
+		if e.ComplexityRoot.DebtAmount.AccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtAmount.AccountID(childComplexity), true
+	case "DebtAmount.amount":
+		if e.ComplexityRoot.DebtAmount.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtAmount.Amount(childComplexity), true
+
+	case "DebtPayoff.accountID":
+		if e.ComplexityRoot.DebtPayoff.AccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPayoff.AccountID(childComplexity), true
+	case "DebtPayoff.date":
+		if e.ComplexityRoot.DebtPayoff.Date == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPayoff.Date(childComplexity), true
+	case "DebtPayoff.month":
+		if e.ComplexityRoot.DebtPayoff.Month == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPayoff.Month(childComplexity), true
+
+	case "DebtPlan.cumulativeInterest":
+		if e.ComplexityRoot.DebtPlan.CumulativeInterest == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.CumulativeInterest(childComplexity), true
+	case "DebtPlan.debtFreeDate":
+		if e.ComplexityRoot.DebtPlan.DebtFreeDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.DebtFreeDate(childComplexity), true
+	case "DebtPlan.firstMonthPayments":
+		if e.ComplexityRoot.DebtPlan.FirstMonthPayments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.FirstMonthPayments(childComplexity), true
+	case "DebtPlan.isFeasible":
+		if e.ComplexityRoot.DebtPlan.IsFeasible == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.IsFeasible(childComplexity), true
+	case "DebtPlan.monthlyBudget":
+		if e.ComplexityRoot.DebtPlan.MonthlyBudget == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.MonthlyBudget(childComplexity), true
+	case "DebtPlan.months":
+		if e.ComplexityRoot.DebtPlan.Months == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.Months(childComplexity), true
+	case "DebtPlan.order":
+		if e.ComplexityRoot.DebtPlan.Order == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.Order(childComplexity), true
+	case "DebtPlan.payoffs":
+		if e.ComplexityRoot.DebtPlan.Payoffs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.Payoffs(childComplexity), true
+	case "DebtPlan.strategy":
+		if e.ComplexityRoot.DebtPlan.Strategy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.Strategy(childComplexity), true
+	case "DebtPlan.totalBalance":
+		if e.ComplexityRoot.DebtPlan.TotalBalance == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.TotalBalance(childComplexity), true
+	case "DebtPlan.totalInterest":
+		if e.ComplexityRoot.DebtPlan.TotalInterest == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtPlan.TotalInterest(childComplexity), true
+
+	case "DebtStatus.accountID":
+		if e.ComplexityRoot.DebtStatus.AccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.AccountID(childComplexity), true
+	case "DebtStatus.cardAvailable":
+		if e.ComplexityRoot.DebtStatus.CardAvailable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.CardAvailable(childComplexity), true
+	case "DebtStatus.cardUtilization":
+		if e.ComplexityRoot.DebtStatus.CardUtilization == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.CardUtilization(childComplexity), true
+	case "DebtStatus.closedAmount":
+		if e.ComplexityRoot.DebtStatus.ClosedAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.ClosedAmount(childComplexity), true
+	case "DebtStatus.dueDaysLeft":
+		if e.ComplexityRoot.DebtStatus.DueDaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.DueDaysLeft(childComplexity), true
+	case "DebtStatus.dueTone":
+		if e.ComplexityRoot.DebtStatus.DueTone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.DueTone(childComplexity), true
+	case "DebtStatus.installmentsLeft":
+		if e.ComplexityRoot.DebtStatus.InstallmentsLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.InstallmentsLeft(childComplexity), true
+	case "DebtStatus.isClosed":
+		if e.ComplexityRoot.DebtStatus.IsClosed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.IsClosed(childComplexity), true
+	case "DebtStatus.lastPaymentAmount":
+		if e.ComplexityRoot.DebtStatus.LastPaymentAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.LastPaymentAmount(childComplexity), true
+	case "DebtStatus.monthlyInterest":
+		if e.ComplexityRoot.DebtStatus.MonthlyInterest == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.MonthlyInterest(childComplexity), true
+	case "DebtStatus.nextInstallments":
+		if e.ComplexityRoot.DebtStatus.NextInstallments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.NextInstallments(childComplexity), true
+	case "DebtStatus.order":
+		if e.ComplexityRoot.DebtStatus.Order == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.Order(childComplexity), true
+	case "DebtStatus.owed":
+		if e.ComplexityRoot.DebtStatus.Owed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.Owed(childComplexity), true
+	case "DebtStatus.paidRatio":
+		if e.ComplexityRoot.DebtStatus.PaidRatio == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.PaidRatio(childComplexity), true
+	case "DebtStatus.payoffDate":
+		if e.ComplexityRoot.DebtStatus.PayoffDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.PayoffDate(childComplexity), true
+	case "DebtStatus.payoffMonth":
+		if e.ComplexityRoot.DebtStatus.PayoffMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.PayoffMonth(childComplexity), true
+	case "DebtStatus.plannedThisMonth":
+		if e.ComplexityRoot.DebtStatus.PlannedThisMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.PlannedThisMonth(childComplexity), true
+	case "DebtStatus.statement":
+		if e.ComplexityRoot.DebtStatus.Statement == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtStatus.Statement(childComplexity), true
+
+	case "DebtsOverview.avalanche":
+		if e.ComplexityRoot.DebtsOverview.Avalanche == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.Avalanche(childComplexity), true
+	case "DebtsOverview.budgetMax":
+		if e.ComplexityRoot.DebtsOverview.BudgetMax == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.BudgetMax(childComplexity), true
+	case "DebtsOverview.budgetMin":
+		if e.ComplexityRoot.DebtsOverview.BudgetMin == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.BudgetMin(childComplexity), true
+	case "DebtsOverview.budgetStep":
+		if e.ComplexityRoot.DebtsOverview.BudgetStep == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.BudgetStep(childComplexity), true
+	case "DebtsOverview.closedCount":
+		if e.ComplexityRoot.DebtsOverview.ClosedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.ClosedCount(childComplexity), true
+	case "DebtsOverview.interestDifference":
+		if e.ComplexityRoot.DebtsOverview.InterestDifference == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.InterestDifference(childComplexity), true
+	case "DebtsOverview.items":
+		if e.ComplexityRoot.DebtsOverview.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.Items(childComplexity), true
+	case "DebtsOverview.liabilitiesTotal":
+		if e.ComplexityRoot.DebtsOverview.LiabilitiesTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.LiabilitiesTotal(childComplexity), true
+	case "DebtsOverview.minimumTotal":
+		if e.ComplexityRoot.DebtsOverview.MinimumTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.MinimumTotal(childComplexity), true
+	case "DebtsOverview.originalTotal":
+		if e.ComplexityRoot.DebtsOverview.OriginalTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.OriginalTotal(childComplexity), true
+	case "DebtsOverview.paidRatio":
+		if e.ComplexityRoot.DebtsOverview.PaidRatio == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.PaidRatio(childComplexity), true
+	case "DebtsOverview.plan":
+		if e.ComplexityRoot.DebtsOverview.Plan == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.Plan(childComplexity), true
+	case "DebtsOverview.quickWinAccountID":
+		if e.ComplexityRoot.DebtsOverview.QuickWinAccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.QuickWinAccountID(childComplexity), true
+	case "DebtsOverview.snowball":
+		if e.ComplexityRoot.DebtsOverview.Snowball == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.Snowball(childComplexity), true
+
 	case "FinanceProfile.aiMessagesUsed":
 		if e.ComplexityRoot.FinanceProfile.AiMessagesUsed == nil {
 			break
@@ -501,6 +1610,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceProfile.AmountsHidden(childComplexity), true
+	case "FinanceProfile.baseCurrency":
+		if e.ComplexityRoot.FinanceProfile.BaseCurrency == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.BaseCurrency(childComplexity), true
 	case "FinanceProfile.debtMonthlyBudget":
 		if e.ComplexityRoot.FinanceProfile.DebtMonthlyBudget == nil {
 			break
@@ -519,12 +1634,42 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceProfile.NetWorthSnapshots(childComplexity), true
+	case "FinanceProfile.notifyBudget":
+		if e.ComplexityRoot.FinanceProfile.NotifyBudget == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyBudget(childComplexity), true
+	case "FinanceProfile.notifyPayments":
+		if e.ComplexityRoot.FinanceProfile.NotifyPayments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyPayments(childComplexity), true
+	case "FinanceProfile.notifyWeekly":
+		if e.ComplexityRoot.FinanceProfile.NotifyWeekly == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.NotifyWeekly(childComplexity), true
 	case "FinanceProfile.onboarded":
 		if e.ComplexityRoot.FinanceProfile.Onboarded == nil {
 			break
 		}
 
 		return e.ComplexityRoot.FinanceProfile.Onboarded(childComplexity), true
+	case "FinanceProfile.paymentReminderDays":
+		if e.ComplexityRoot.FinanceProfile.PaymentReminderDays == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.PaymentReminderDays(childComplexity), true
+	case "FinanceProfile.timeZone":
+		if e.ComplexityRoot.FinanceProfile.TimeZone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.TimeZone(childComplexity), true
 	case "FinanceProfile.userName":
 		if e.ComplexityRoot.FinanceProfile.UserName == nil {
 			break
@@ -581,6 +1726,188 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.FinanceState.Transactions(childComplexity), true
 
+	case "FinanceView.accountGroups":
+		if e.ComplexityRoot.FinanceView.AccountGroups == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.AccountGroups(childComplexity), true
+	case "FinanceView.accountStats":
+		if e.ComplexityRoot.FinanceView.AccountStats == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.AccountStats(childComplexity), true
+	case "FinanceView.accounts":
+		if e.ComplexityRoot.FinanceView.Accounts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Accounts(childComplexity), true
+	case "FinanceView.budget":
+		if e.ComplexityRoot.FinanceView.Budget == nil {
+			break
+		}
+
+		args, err := ec.field_FinanceView_budget_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.FinanceView.Budget(childComplexity, args["month"].(*string)), true
+	case "FinanceView.budgets":
+		if e.ComplexityRoot.FinanceView.Budgets == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Budgets(childComplexity), true
+	case "FinanceView.currentMonth":
+		if e.ComplexityRoot.FinanceView.CurrentMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.CurrentMonth(childComplexity), true
+	case "FinanceView.dashboard":
+		if e.ComplexityRoot.FinanceView.Dashboard == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Dashboard(childComplexity), true
+	case "FinanceView.dayTotals":
+		if e.ComplexityRoot.FinanceView.DayTotals == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.DayTotals(childComplexity), true
+	case "FinanceView.daysLeftInMonth":
+		if e.ComplexityRoot.FinanceView.DaysLeftInMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.DaysLeftInMonth(childComplexity), true
+	case "FinanceView.debts":
+		if e.ComplexityRoot.FinanceView.Debts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Debts(childComplexity), true
+	case "FinanceView.goals":
+		if e.ComplexityRoot.FinanceView.Goals == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Goals(childComplexity), true
+	case "FinanceView.goalsOverview":
+		if e.ComplexityRoot.FinanceView.GoalsOverview == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.GoalsOverview(childComplexity), true
+	case "FinanceView.history":
+		if e.ComplexityRoot.FinanceView.History == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.History(childComplexity), true
+	case "FinanceView.monthSummary":
+		if e.ComplexityRoot.FinanceView.MonthSummary == nil {
+			break
+		}
+
+		args, err := ec.field_FinanceView_monthSummary_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.FinanceView.MonthSummary(childComplexity, args["month"].(*string)), true
+	case "FinanceView.netWorth":
+		if e.ComplexityRoot.FinanceView.NetWorth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.NetWorth(childComplexity), true
+	case "FinanceView.notifications":
+		if e.ComplexityRoot.FinanceView.Notifications == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Notifications(childComplexity), true
+	case "FinanceView.profile":
+		if e.ComplexityRoot.FinanceView.Profile == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Profile(childComplexity), true
+	case "FinanceView.recurring":
+		if e.ComplexityRoot.FinanceView.Recurring == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Recurring(childComplexity), true
+	case "FinanceView.recurringOverview":
+		if e.ComplexityRoot.FinanceView.RecurringOverview == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.RecurringOverview(childComplexity), true
+	case "FinanceView.report":
+		if e.ComplexityRoot.FinanceView.Report == nil {
+			break
+		}
+
+		args, err := ec.field_FinanceView_report_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.FinanceView.Report(childComplexity, args["period"].(model.ReportPeriod)), true
+	case "FinanceView.serverTime":
+		if e.ComplexityRoot.FinanceView.ServerTime == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.ServerTime(childComplexity), true
+	case "FinanceView.spending":
+		if e.ComplexityRoot.FinanceView.Spending == nil {
+			break
+		}
+
+		args, err := ec.field_FinanceView_spending_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.FinanceView.Spending(childComplexity, args["month"].(*string)), true
+	case "FinanceView.timeZone":
+		if e.ComplexityRoot.FinanceView.TimeZone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.TimeZone(childComplexity), true
+	case "FinanceView.today":
+		if e.ComplexityRoot.FinanceView.Today == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Today(childComplexity), true
+	case "FinanceView.transactionTotals":
+		if e.ComplexityRoot.FinanceView.TransactionTotals == nil {
+			break
+		}
+
+		args, err := ec.field_FinanceView_transactionTotals_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.FinanceView.TransactionTotals(childComplexity, args["ids"].([]string)), true
+	case "FinanceView.transactions":
+		if e.ComplexityRoot.FinanceView.Transactions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.Transactions(childComplexity), true
+
 	case "Goal.accountID":
 		if e.ComplexityRoot.Goal.AccountID == nil {
 			break
@@ -635,6 +1962,136 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Goal.Target(childComplexity), true
+
+	case "GoalPreview.monthlyNeeded":
+		if e.ComplexityRoot.GoalPreview.MonthlyNeeded == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalPreview.MonthlyNeeded(childComplexity), true
+	case "GoalPreview.months":
+		if e.ComplexityRoot.GoalPreview.Months == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalPreview.Months(childComplexity), true
+
+	case "GoalStatus.deadlinePassed":
+		if e.ComplexityRoot.GoalStatus.DeadlinePassed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.DeadlinePassed(childComplexity), true
+	case "GoalStatus.goalID":
+		if e.ComplexityRoot.GoalStatus.GoalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.GoalID(childComplexity), true
+	case "GoalStatus.isCompleted":
+		if e.ComplexityRoot.GoalStatus.IsCompleted == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.IsCompleted(childComplexity), true
+	case "GoalStatus.monthlyNeeded":
+		if e.ComplexityRoot.GoalStatus.MonthlyNeeded == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.MonthlyNeeded(childComplexity), true
+	case "GoalStatus.monthsLeft":
+		if e.ComplexityRoot.GoalStatus.MonthsLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.MonthsLeft(childComplexity), true
+	case "GoalStatus.progress":
+		if e.ComplexityRoot.GoalStatus.Progress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.Progress(childComplexity), true
+	case "GoalStatus.progressPercent":
+		if e.ComplexityRoot.GoalStatus.ProgressPercent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.ProgressPercent(childComplexity), true
+	case "GoalStatus.remaining":
+		if e.ComplexityRoot.GoalStatus.Remaining == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.Remaining(childComplexity), true
+	case "GoalStatus.savedThisMonth":
+		if e.ComplexityRoot.GoalStatus.SavedThisMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalStatus.SavedThisMonth(childComplexity), true
+
+	case "GoalsOverview.activeCount":
+		if e.ComplexityRoot.GoalsOverview.ActiveCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.ActiveCount(childComplexity), true
+	case "GoalsOverview.completedCount":
+		if e.ComplexityRoot.GoalsOverview.CompletedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.CompletedCount(childComplexity), true
+	case "GoalsOverview.items":
+		if e.ComplexityRoot.GoalsOverview.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.Items(childComplexity), true
+	case "GoalsOverview.nextGoalID":
+		if e.ComplexityRoot.GoalsOverview.NextGoalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.NextGoalID(childComplexity), true
+	case "GoalsOverview.savedThisMonth":
+		if e.ComplexityRoot.GoalsOverview.SavedThisMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.SavedThisMonth(childComplexity), true
+	case "GoalsOverview.totalSaved":
+		if e.ComplexityRoot.GoalsOverview.TotalSaved == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.TotalSaved(childComplexity), true
+
+	case "Installment.amount":
+		if e.ComplexityRoot.Installment.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Installment.Amount(childComplexity), true
+	case "Installment.date":
+		if e.ComplexityRoot.Installment.Date == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Installment.Date(childComplexity), true
+	case "Installment.daysLeft":
+		if e.ComplexityRoot.Installment.DaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Installment.DaysLeft(childComplexity), true
+	case "Installment.number":
+		if e.ComplexityRoot.Installment.Number == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Installment.Number(childComplexity), true
 
 	case "MemoryItem.createdAt":
 		if e.ComplexityRoot.MemoryItem.CreatedAt == nil {
@@ -712,18 +2169,182 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.MessageEdge.Node(childComplexity), true
 
+	case "MonthSummary.expense":
+		if e.ComplexityRoot.MonthSummary.Expense == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.Expense(childComplexity), true
+	case "MonthSummary.expenseChange":
+		if e.ComplexityRoot.MonthSummary.ExpenseChange == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.ExpenseChange(childComplexity), true
+	case "MonthSummary.income":
+		if e.ComplexityRoot.MonthSummary.Income == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.Income(childComplexity), true
+	case "MonthSummary.month":
+		if e.ComplexityRoot.MonthSummary.Month == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.Month(childComplexity), true
+	case "MonthSummary.net":
+		if e.ComplexityRoot.MonthSummary.Net == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.Net(childComplexity), true
+	case "MonthSummary.netWorth":
+		if e.ComplexityRoot.MonthSummary.NetWorth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.NetWorth(childComplexity), true
+	case "MonthSummary.savingsRate":
+		if e.ComplexityRoot.MonthSummary.SavingsRate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MonthSummary.SavingsRate(childComplexity), true
+
+	case "Mutation.addAccount":
+		if e.ComplexityRoot.Mutation.AddAccount == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addAccount_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddAccount(childComplexity, args["input"].(model.AccountFormInput)), true
+	case "Mutation.addGoal":
+		if e.ComplexityRoot.Mutation.AddGoal == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addGoal_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddGoal(childComplexity, args["input"].(model.GoalFormInput)), true
+	case "Mutation.addMoneyToGoal":
+		if e.ComplexityRoot.Mutation.AddMoneyToGoal == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addMoneyToGoal_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddMoneyToGoal(childComplexity, args["goalID"].(string), args["contributionID"].(string), args["amount"].(decimal.Decimal)), true
+	case "Mutation.addRecurring":
+		if e.ComplexityRoot.Mutation.AddRecurring == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addRecurring_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddRecurring(childComplexity, args["input"].(model.RecurringFormInput)), true
+	case "Mutation.addTransaction":
+		if e.ComplexityRoot.Mutation.AddTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddTransaction(childComplexity, args["input"].(model.TransactionFormInput)), true
+	case "Mutation.addTransactions":
+		if e.ComplexityRoot.Mutation.AddTransactions == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addTransactions_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddTransactions(childComplexity, args["inputs"].([]model.TransactionFormInput)), true
+	case "Mutation.adjustBalance":
+		if e.ComplexityRoot.Mutation.AdjustBalance == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_adjustBalance_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AdjustBalance(childComplexity, args["id"].(string), args["balance"].(decimal.Decimal)), true
+	case "Mutation.createDefaultBudgets":
+		if e.ComplexityRoot.Mutation.CreateDefaultBudgets == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createDefaultBudgets_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateDefaultBudgets(childComplexity, args["total"].(decimal.Decimal)), true
+	case "Mutation.deleteAccount":
+		if e.ComplexityRoot.Mutation.DeleteAccount == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteAccount_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteAccount(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteAllMemory":
 		if e.ComplexityRoot.Mutation.DeleteAllMemory == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteAllMemory(childComplexity), true
+	case "Mutation.deleteBudget":
+		if e.ComplexityRoot.Mutation.DeleteBudget == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteBudget_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteBudget(childComplexity, args["category"].(model.CategoryKey)), true
 	case "Mutation.deleteChatHistory":
 		if e.ComplexityRoot.Mutation.DeleteChatHistory == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteChatHistory(childComplexity), true
+	case "Mutation.deleteGoal":
+		if e.ComplexityRoot.Mutation.DeleteGoal == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteGoal_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteGoal(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteMemoryItem":
 		if e.ComplexityRoot.Mutation.DeleteMemoryItem == nil {
 			break
@@ -741,6 +2362,276 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteMyAccount(childComplexity), true
+	case "Mutation.deleteNotification":
+		if e.ComplexityRoot.Mutation.DeleteNotification == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteNotification_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteNotification(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteRecurring":
+		if e.ComplexityRoot.Mutation.DeleteRecurring == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteRecurring_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteRecurring(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteTransaction":
+		if e.ComplexityRoot.Mutation.DeleteTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteTransaction(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteTransactions":
+		if e.ComplexityRoot.Mutation.DeleteTransactions == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteTransactions_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteTransactions(childComplexity, args["ids"].([]string)), true
+	case "Mutation.duplicateTransaction":
+		if e.ComplexityRoot.Mutation.DuplicateTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_duplicateTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DuplicateTransaction(childComplexity, args["id"].(string), args["newID"].(string)), true
+	case "Mutation.markAllNotificationsRead":
+		if e.ComplexityRoot.Mutation.MarkAllNotificationsRead == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.MarkAllNotificationsRead(childComplexity), true
+	case "Mutation.markNotificationRead":
+		if e.ComplexityRoot.Mutation.MarkNotificationRead == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_markNotificationRead_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.MarkNotificationRead(childComplexity, args["id"].(string)), true
+	case "Mutation.markTransactionReviewed":
+		if e.ComplexityRoot.Mutation.MarkTransactionReviewed == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_markTransactionReviewed_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.MarkTransactionReviewed(childComplexity, args["id"].(string)), true
+	case "Mutation.reconnectAccount":
+		if e.ComplexityRoot.Mutation.ReconnectAccount == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_reconnectAccount_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ReconnectAccount(childComplexity, args["id"].(string)), true
+	case "Mutation.recordDebtPayment":
+		if e.ComplexityRoot.Mutation.RecordDebtPayment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_recordDebtPayment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RecordDebtPayment(childComplexity, args["input"].(model.DebtPaymentInput)), true
+	case "Mutation.registerDevice":
+		if e.ComplexityRoot.Mutation.RegisterDevice == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_registerDevice_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RegisterDevice(childComplexity, args["input"].(model.DeviceInput)), true
+	case "Mutation.removeGoalContribution":
+		if e.ComplexityRoot.Mutation.RemoveGoalContribution == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeGoalContribution_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveGoalContribution(childComplexity, args["goalID"].(string), args["contributionID"].(string)), true
+	case "Mutation.rescaleBudgets":
+		if e.ComplexityRoot.Mutation.RescaleBudgets == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_rescaleBudgets_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RescaleBudgets(childComplexity, args["total"].(decimal.Decimal)), true
+	case "Mutation.restoreAccount":
+		if e.ComplexityRoot.Mutation.RestoreAccount == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_restoreAccount_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RestoreAccount(childComplexity, args["account"].(model.AccountInput)), true
+	case "Mutation.restoreRecurring":
+		if e.ComplexityRoot.Mutation.RestoreRecurring == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_restoreRecurring_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RestoreRecurring(childComplexity, args["recurring"].(model.RecurringPaymentInput)), true
+	case "Mutation.restoreTransaction":
+		if e.ComplexityRoot.Mutation.RestoreTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_restoreTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RestoreTransaction(childComplexity, args["transaction"].(model.TransactionInput)), true
+	case "Mutation.revertSplit":
+		if e.ComplexityRoot.Mutation.RevertSplit == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_revertSplit_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RevertSplit(childComplexity, args["original"].(model.TransactionInput), args["partIDs"].([]string)), true
+	case "Mutation.setAccountArchived":
+		if e.ComplexityRoot.Mutation.SetAccountArchived == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setAccountArchived_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetAccountArchived(childComplexity, args["id"].(string), args["archived"].(bool)), true
+	case "Mutation.setBudget":
+		if e.ComplexityRoot.Mutation.SetBudget == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setBudget_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetBudget(childComplexity, args["category"].(model.CategoryKey), args["limit"].(decimal.Decimal), args["isFixed"].(*bool)), true
+	case "Mutation.setDebtStrategy":
+		if e.ComplexityRoot.Mutation.SetDebtStrategy == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setDebtStrategy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetDebtStrategy(childComplexity, args["strategy"].(*model.PayoffStrategy), args["monthlyBudget"].(*decimal.Decimal)), true
+	case "Mutation.setReceiptMatched":
+		if e.ComplexityRoot.Mutation.SetReceiptMatched == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setReceiptMatched_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetReceiptMatched(childComplexity, args["id"].(string), args["matched"].(bool)), true
+	case "Mutation.setRecurringPaused":
+		if e.ComplexityRoot.Mutation.SetRecurringPaused == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setRecurringPaused_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetRecurringPaused(childComplexity, args["id"].(string), args["paused"].(bool)), true
+	case "Mutation.setTransactionCategory":
+		if e.ComplexityRoot.Mutation.SetTransactionCategory == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTransactionCategory_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTransactionCategory(childComplexity, args["id"].(string), args["category"].(model.CategoryKey)), true
+	case "Mutation.setTransactionRecurring":
+		if e.ComplexityRoot.Mutation.SetTransactionRecurring == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setTransactionRecurring_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetTransactionRecurring(childComplexity, args["id"].(string), args["isRecurring"].(bool), args["recurringID"].(*string)), true
+	case "Mutation.splitTransaction":
+		if e.ComplexityRoot.Mutation.SplitTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_splitTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SplitTransaction(childComplexity, args["id"].(string), args["parts"].([]model.SplitPartInput)), true
 	case "Mutation.syncFinance":
 		if e.ComplexityRoot.Mutation.SyncFinance == nil {
 			break
@@ -752,6 +2643,97 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SyncFinance(childComplexity, args["changes"].(model.FinanceChanges)), true
+	case "Mutation.unregisterDevice":
+		if e.ComplexityRoot.Mutation.UnregisterDevice == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_unregisterDevice_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UnregisterDevice(childComplexity, args["token"].(string)), true
+	case "Mutation.updateAccount":
+		if e.ComplexityRoot.Mutation.UpdateAccount == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateAccount_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateAccount(childComplexity, args["input"].(model.AccountFormInput)), true
+	case "Mutation.updateGoal":
+		if e.ComplexityRoot.Mutation.UpdateGoal == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateGoal_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateGoal(childComplexity, args["input"].(model.GoalFormInput)), true
+	case "Mutation.updateProfile":
+		if e.ComplexityRoot.Mutation.UpdateProfile == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateProfile_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateProfile(childComplexity, args["input"].(model.ProfileUpdateInput)), true
+	case "Mutation.updateRecurring":
+		if e.ComplexityRoot.Mutation.UpdateRecurring == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateRecurring_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateRecurring(childComplexity, args["input"].(model.RecurringFormInput)), true
+	case "Mutation.updateTransaction":
+		if e.ComplexityRoot.Mutation.UpdateTransaction == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateTransaction_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateTransaction(childComplexity, args["input"].(model.TransactionFormInput)), true
+
+	case "NetWorth.assets":
+		if e.ComplexityRoot.NetWorth.Assets == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NetWorth.Assets(childComplexity), true
+	case "NetWorth.changeThisMonth":
+		if e.ComplexityRoot.NetWorth.ChangeThisMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NetWorth.ChangeThisMonth(childComplexity), true
+	case "NetWorth.liabilities":
+		if e.ComplexityRoot.NetWorth.Liabilities == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NetWorth.Liabilities(childComplexity), true
+	case "NetWorth.value":
+		if e.ComplexityRoot.NetWorth.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NetWorth.Value(childComplexity), true
 
 	case "NetWorthSnapshot.month":
 		if e.ComplexityRoot.NetWorthSnapshot.Month == nil {
@@ -796,6 +2778,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Notification.Kind(childComplexity), true
+	case "Notification.link":
+		if e.ComplexityRoot.Notification.Link == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Notification.Link(childComplexity), true
 	case "Notification.title":
 		if e.ComplexityRoot.Notification.Title == nil {
 			break
@@ -822,6 +2810,56 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.PageInfo.HasNextPage(childComplexity), true
 
+	case "PaymentPreview.closesDebt":
+		if e.ComplexityRoot.PaymentPreview.ClosesDebt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PaymentPreview.ClosesDebt(childComplexity), true
+	case "PaymentPreview.debtRemaining":
+		if e.ComplexityRoot.PaymentPreview.DebtRemaining == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PaymentPreview.DebtRemaining(childComplexity), true
+	case "PaymentPreview.insufficientFunds":
+		if e.ComplexityRoot.PaymentPreview.InsufficientFunds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PaymentPreview.InsufficientFunds(childComplexity), true
+	case "PaymentPreview.sourceRemaining":
+		if e.ComplexityRoot.PaymentPreview.SourceRemaining == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PaymentPreview.SourceRemaining(childComplexity), true
+
+	case "PriceChange.difference":
+		if e.ComplexityRoot.PriceChange.Difference == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PriceChange.Difference(childComplexity), true
+	case "PriceChange.newAmount":
+		if e.ComplexityRoot.PriceChange.NewAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PriceChange.NewAmount(childComplexity), true
+	case "PriceChange.previousAmount":
+		if e.ComplexityRoot.PriceChange.PreviousAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PriceChange.PreviousAmount(childComplexity), true
+	case "PriceChange.yearlyDifference":
+		if e.ComplexityRoot.PriceChange.YearlyDifference == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PriceChange.YearlyDifference(childComplexity), true
+
 	case "Query.conversations":
 		if e.ComplexityRoot.Query.Conversations == nil {
 			break
@@ -833,12 +2871,40 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Conversations(childComplexity, args["first"].(*int), args["after"].(*string)), true
+	case "Query.debtPlan":
+		if e.ComplexityRoot.Query.DebtPlan == nil {
+			break
+		}
+
+		args, err := ec.field_Query_debtPlan_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DebtPlan(childComplexity, args["strategy"].(*model.PayoffStrategy), args["monthlyBudget"].(*decimal.Decimal), args["extraMonthly"].(*decimal.Decimal)), true
 	case "Query.finance":
 		if e.ComplexityRoot.Query.Finance == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Query.Finance(childComplexity), true
+	case "Query.financeView":
+		if e.ComplexityRoot.Query.FinanceView == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.FinanceView(childComplexity), true
+	case "Query.goalPreview":
+		if e.ComplexityRoot.Query.GoalPreview == nil {
+			break
+		}
+
+		args, err := ec.field_Query_goalPreview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.GoalPreview(childComplexity, args["target"].(decimal.Decimal), args["saved"].(*decimal.Decimal), args["deadline"].(*time.Time)), true
 
 	case "Query.me":
 		if e.ComplexityRoot.Query.Me == nil {
@@ -863,6 +2929,59 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Messages(childComplexity, args["conversationId"].(string), args["first"].(*int), args["after"].(*string)), true
+	case "Query.paymentPreview":
+		if e.ComplexityRoot.Query.PaymentPreview == nil {
+			break
+		}
+
+		args, err := ec.field_Query_paymentPreview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.PaymentPreview(childComplexity, args["debtID"].(string), args["amount"].(decimal.Decimal), args["fromAccountID"].(*string)), true
+	case "Query.transactionPreview":
+		if e.ComplexityRoot.Query.TransactionPreview == nil {
+			break
+		}
+
+		args, err := ec.field_Query_transactionPreview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.TransactionPreview(childComplexity, args["input"].(model.TransactionPreviewInput)), true
+
+	case "RecurringOverview.activeCount":
+		if e.ComplexityRoot.RecurringOverview.ActiveCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringOverview.ActiveCount(childComplexity), true
+	case "RecurringOverview.incomeSharePercent":
+		if e.ComplexityRoot.RecurringOverview.IncomeSharePercent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringOverview.IncomeSharePercent(childComplexity), true
+	case "RecurringOverview.items":
+		if e.ComplexityRoot.RecurringOverview.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringOverview.Items(childComplexity), true
+	case "RecurringOverview.monthlyTotal":
+		if e.ComplexityRoot.RecurringOverview.MonthlyTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringOverview.MonthlyTotal(childComplexity), true
+	case "RecurringOverview.paidTotal":
+		if e.ComplexityRoot.RecurringOverview.PaidTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringOverview.PaidTotal(childComplexity), true
 
 	case "RecurringPayment.accountID":
 		if e.ComplexityRoot.RecurringPayment.AccountID == nil {
@@ -924,6 +3043,229 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RecurringPayment.Title(childComplexity), true
+
+	case "RecurringStatus.daysLeft":
+		if e.ComplexityRoot.RecurringStatus.DaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.DaysLeft(childComplexity), true
+	case "RecurringStatus.dueTone":
+		if e.ComplexityRoot.RecurringStatus.DueTone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.DueTone(childComplexity), true
+	case "RecurringStatus.paidTransactionID":
+		if e.ComplexityRoot.RecurringStatus.PaidTransactionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.PaidTransactionID(childComplexity), true
+	case "RecurringStatus.priceChange":
+		if e.ComplexityRoot.RecurringStatus.PriceChange == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.PriceChange(childComplexity), true
+	case "RecurringStatus.recurringID":
+		if e.ComplexityRoot.RecurringStatus.RecurringID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.RecurringID(childComplexity), true
+	case "RecurringStatus.state":
+		if e.ComplexityRoot.RecurringStatus.State == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RecurringStatus.State(childComplexity), true
+
+	case "Report.bars":
+		if e.ComplexityRoot.Report.Bars == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Bars(childComplexity), true
+	case "Report.categories":
+		if e.ComplexityRoot.Report.Categories == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Categories(childComplexity), true
+	case "Report.categoryTotal":
+		if e.ComplexityRoot.Report.CategoryTotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.CategoryTotal(childComplexity), true
+	case "Report.expense":
+		if e.ComplexityRoot.Report.Expense == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Expense(childComplexity), true
+	case "Report.from":
+		if e.ComplexityRoot.Report.From == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.From(childComplexity), true
+	case "Report.income":
+		if e.ComplexityRoot.Report.Income == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Income(childComplexity), true
+	case "Report.merchants":
+		if e.ComplexityRoot.Report.Merchants == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Merchants(childComplexity), true
+	case "Report.net":
+		if e.ComplexityRoot.Report.Net == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Net(childComplexity), true
+	case "Report.period":
+		if e.ComplexityRoot.Report.Period == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Period(childComplexity), true
+	case "Report.savingsRate":
+		if e.ComplexityRoot.Report.SavingsRate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.SavingsRate(childComplexity), true
+	case "Report.series":
+		if e.ComplexityRoot.Report.Series == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.Series(childComplexity), true
+	case "Report.to":
+		if e.ComplexityRoot.Report.To == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.To(childComplexity), true
+	case "Report.xMax":
+		if e.ComplexityRoot.Report.XMax == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Report.XMax(childComplexity), true
+
+	case "ReportBar.expense":
+		if e.ComplexityRoot.ReportBar.Expense == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportBar.Expense(childComplexity), true
+	case "ReportBar.income":
+		if e.ComplexityRoot.ReportBar.Income == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportBar.Income(childComplexity), true
+	case "ReportBar.isCurrent":
+		if e.ComplexityRoot.ReportBar.IsCurrent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportBar.IsCurrent(childComplexity), true
+	case "ReportBar.key":
+		if e.ComplexityRoot.ReportBar.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportBar.Key(childComplexity), true
+
+	case "ReportMerchant.category":
+		if e.ComplexityRoot.ReportMerchant.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMerchant.Category(childComplexity), true
+	case "ReportMerchant.count":
+		if e.ComplexityRoot.ReportMerchant.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMerchant.Count(childComplexity), true
+	case "ReportMerchant.latestTransactionID":
+		if e.ComplexityRoot.ReportMerchant.LatestTransactionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMerchant.LatestTransactionID(childComplexity), true
+	case "ReportMerchant.title":
+		if e.ComplexityRoot.ReportMerchant.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMerchant.Title(childComplexity), true
+	case "ReportMerchant.total":
+		if e.ComplexityRoot.ReportMerchant.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMerchant.Total(childComplexity), true
+
+	case "ReportPoint.key":
+		if e.ComplexityRoot.ReportPoint.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportPoint.Key(childComplexity), true
+	case "ReportPoint.value":
+		if e.ComplexityRoot.ReportPoint.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportPoint.Value(childComplexity), true
+	case "ReportPoint.x":
+		if e.ComplexityRoot.ReportPoint.X == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportPoint.X(childComplexity), true
+
+	case "ReportSeries.id":
+		if e.ComplexityRoot.ReportSeries.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportSeries.ID(childComplexity), true
+	case "ReportSeries.points":
+		if e.ComplexityRoot.ReportSeries.Points == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportSeries.Points(childComplexity), true
+
+	case "ReportSlice.amount":
+		if e.ComplexityRoot.ReportSlice.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportSlice.Amount(childComplexity), true
+	case "ReportSlice.category":
+		if e.ComplexityRoot.ReportSlice.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportSlice.Category(childComplexity), true
+	case "ReportSlice.share":
+		if e.ComplexityRoot.ReportSlice.Share == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportSlice.Share(childComplexity), true
 
 	case "SyncResult.deleted":
 		if e.ComplexityRoot.SyncResult.Deleted == nil {
@@ -1023,6 +3365,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Transaction.InstallmentTotal(childComplexity), true
+	case "Transaction.installmentTotalAmount":
+		if e.ComplexityRoot.Transaction.InstallmentTotalAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Transaction.InstallmentTotalAmount(childComplexity), true
 	case "Transaction.isRecurring":
 		if e.ComplexityRoot.Transaction.IsRecurring == nil {
 			break
@@ -1072,6 +3420,117 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Transaction.ToAccountID(childComplexity), true
 
+	case "TransactionPreview.approxTRY":
+		if e.ComplexityRoot.TransactionPreview.ApproxTry == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionPreview.ApproxTry(childComplexity), true
+	case "TransactionPreview.fxRate":
+		if e.ComplexityRoot.TransactionPreview.FxRate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionPreview.FxRate(childComplexity), true
+	case "TransactionPreview.installmentAmount":
+		if e.ComplexityRoot.TransactionPreview.InstallmentAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionPreview.InstallmentAmount(childComplexity), true
+	case "TransactionPreview.installments":
+		if e.ComplexityRoot.TransactionPreview.Installments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionPreview.Installments(childComplexity), true
+	case "TransactionPreview.statementMonth":
+		if e.ComplexityRoot.TransactionPreview.StatementMonth == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionPreview.StatementMonth(childComplexity), true
+
+	case "TransactionTotals.count":
+		if e.ComplexityRoot.TransactionTotals.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionTotals.Count(childComplexity), true
+	case "TransactionTotals.days":
+		if e.ComplexityRoot.TransactionTotals.Days == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionTotals.Days(childComplexity), true
+	case "TransactionTotals.expense":
+		if e.ComplexityRoot.TransactionTotals.Expense == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionTotals.Expense(childComplexity), true
+	case "TransactionTotals.income":
+		if e.ComplexityRoot.TransactionTotals.Income == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionTotals.Income(childComplexity), true
+	case "TransactionTotals.total":
+		if e.ComplexityRoot.TransactionTotals.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TransactionTotals.Total(childComplexity), true
+
+	case "UpcomingPayment.accountID":
+		if e.ComplexityRoot.UpcomingPayment.AccountID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.AccountID(childComplexity), true
+	case "UpcomingPayment.amount":
+		if e.ComplexityRoot.UpcomingPayment.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.Amount(childComplexity), true
+	case "UpcomingPayment.date":
+		if e.ComplexityRoot.UpcomingPayment.Date == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.Date(childComplexity), true
+	case "UpcomingPayment.daysLeft":
+		if e.ComplexityRoot.UpcomingPayment.DaysLeft == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.DaysLeft(childComplexity), true
+	case "UpcomingPayment.institution":
+		if e.ComplexityRoot.UpcomingPayment.Institution == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.Institution(childComplexity), true
+	case "UpcomingPayment.isSoon":
+		if e.ComplexityRoot.UpcomingPayment.IsSoon == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.IsSoon(childComplexity), true
+	case "UpcomingPayment.kind":
+		if e.ComplexityRoot.UpcomingPayment.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.Kind(childComplexity), true
+	case "UpcomingPayment.title":
+		if e.ComplexityRoot.UpcomingPayment.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UpcomingPayment.Title(childComplexity), true
+
 	case "User.createdAt":
 		if e.ComplexityRoot.User.CreatedAt == nil {
 			break
@@ -1090,12 +3549,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.User.Email(childComplexity), true
+	case "User.emailVerified":
+		if e.ComplexityRoot.User.EmailVerified == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.EmailVerified(childComplexity), true
 	case "User.id":
 		if e.ComplexityRoot.User.ID == nil {
 			break
 		}
 
 		return e.ComplexityRoot.User.ID(childComplexity), true
+	case "User.phone":
+		if e.ComplexityRoot.User.Phone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Phone(childComplexity), true
+	case "User.phoneVerified":
+		if e.ComplexityRoot.User.PhoneVerified == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.PhoneVerified(childComplexity), true
 	case "User.provider":
 		if e.ComplexityRoot.User.Provider == nil {
 			break
@@ -1111,15 +3588,24 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputAccountFormInput,
 		ec.unmarshalInputAccountInput,
 		ec.unmarshalInputBudgetInput,
+		ec.unmarshalInputDebtPaymentInput,
+		ec.unmarshalInputDeviceInput,
 		ec.unmarshalInputFinanceChanges,
 		ec.unmarshalInputFinanceProfileInput,
+		ec.unmarshalInputGoalFormInput,
 		ec.unmarshalInputGoalInput,
 		ec.unmarshalInputNetWorthSnapshotInput,
 		ec.unmarshalInputNotificationInput,
+		ec.unmarshalInputProfileUpdateInput,
+		ec.unmarshalInputRecurringFormInput,
 		ec.unmarshalInputRecurringPaymentInput,
+		ec.unmarshalInputSplitPartInput,
+		ec.unmarshalInputTransactionFormInput,
 		ec.unmarshalInputTransactionInput,
+		ec.unmarshalInputTransactionPreviewInput,
 	)
 	first := true
 
@@ -1194,7 +3680,7 @@ func newExecutionContext(
 	}
 }
 
-//go:embed "schema/finance.graphqls" "schema/schema.graphqls"
+//go:embed "schema/devices.graphqls" "schema/finance.graphqls" "schema/finance_views.graphqls" "schema/schema.graphqls"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -1206,7 +3692,9 @@ func sourceData(filename string) string {
 }
 
 var sources = []*ast.Source{
+	{Name: "schema/devices.graphqls", Input: sourceData("schema/devices.graphqls"), BuiltIn: false},
 	{Name: "schema/finance.graphqls", Input: sourceData("schema/finance.graphqls"), BuiltIn: false},
+	{Name: "schema/finance_views.graphqls", Input: sourceData("schema/finance_views.graphqls"), BuiltIn: false},
 	{Name: "schema/schema.graphqls", Input: sourceData("schema/schema.graphqls"), BuiltIn: false},
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
@@ -1265,6 +3753,44 @@ func (ec *executionContext) childFields_Account(ctx context.Context, field graph
 	return nil, fmt.Errorf("no field named %q was found under type Account", field.Name)
 }
 
+func (ec *executionContext) childFields_AccountGroup(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "kind":
+		return ec.fieldContext_AccountGroup_kind(ctx, field)
+	case "kinds":
+		return ec.fieldContext_AccountGroup_kinds(ctx, field)
+	case "accountIDs":
+		return ec.fieldContext_AccountGroup_accountIDs(ctx, field)
+	case "total":
+		return ec.fieldContext_AccountGroup_total(ctx, field)
+	case "isLiability":
+		return ec.fieldContext_AccountGroup_isLiability(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccountGroup", field.Name)
+}
+
+func (ec *executionContext) childFields_AccountStat(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accountID":
+		return ec.fieldContext_AccountStat_accountID(ctx, field)
+	case "monthIn":
+		return ec.fieldContext_AccountStat_monthIn(ctx, field)
+	case "monthOut":
+		return ec.fieldContext_AccountStat_monthOut(ctx, field)
+	case "monthStartValue":
+		return ec.fieldContext_AccountStat_monthStartValue(ctx, field)
+	case "monthChange":
+		return ec.fieldContext_AccountStat_monthChange(ctx, field)
+	case "dueDaysLeft":
+		return ec.fieldContext_AccountStat_dueDaysLeft(ctx, field)
+	case "dueTone":
+		return ec.fieldContext_AccountStat_dueTone(ctx, field)
+	case "assetShare":
+		return ec.fieldContext_AccountStat_assetShare(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccountStat", field.Name)
+}
+
 func (ec *executionContext) childFields_Budget(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -1277,6 +3803,112 @@ func (ec *executionContext) childFields_Budget(ctx context.Context, field graphq
 		return ec.fieldContext_Budget_isFixed(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Budget", field.Name)
+}
+
+func (ec *executionContext) childFields_BudgetAlert(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "over":
+		return ec.fieldContext_BudgetAlert_over(ctx, field)
+	case "warning":
+		return ec.fieldContext_BudgetAlert_warning(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BudgetAlert", field.Name)
+}
+
+func (ec *executionContext) childFields_BudgetLine(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "budgetID":
+		return ec.fieldContext_BudgetLine_budgetID(ctx, field)
+	case "category":
+		return ec.fieldContext_BudgetLine_category(ctx, field)
+	case "limit":
+		return ec.fieldContext_BudgetLine_limit(ctx, field)
+	case "spent":
+		return ec.fieldContext_BudgetLine_spent(ctx, field)
+	case "remaining":
+		return ec.fieldContext_BudgetLine_remaining(ctx, field)
+	case "progress":
+		return ec.fieldContext_BudgetLine_progress(ctx, field)
+	case "usedPercent":
+		return ec.fieldContext_BudgetLine_usedPercent(ctx, field)
+	case "state":
+		return ec.fieldContext_BudgetLine_state(ctx, field)
+	case "isFixed":
+		return ec.fieldContext_BudgetLine_isFixed(ctx, field)
+	case "suggestedLimit":
+		return ec.fieldContext_BudgetLine_suggestedLimit(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BudgetLine", field.Name)
+}
+
+func (ec *executionContext) childFields_BudgetOverview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "month":
+		return ec.fieldContext_BudgetOverview_month(ctx, field)
+	case "lines":
+		return ec.fieldContext_BudgetOverview_lines(ctx, field)
+	case "limitTotal":
+		return ec.fieldContext_BudgetOverview_limitTotal(ctx, field)
+	case "spentTotal":
+		return ec.fieldContext_BudgetOverview_spentTotal(ctx, field)
+	case "remaining":
+		return ec.fieldContext_BudgetOverview_remaining(ctx, field)
+	case "progress":
+		return ec.fieldContext_BudgetOverview_progress(ctx, field)
+	case "state":
+		return ec.fieldContext_BudgetOverview_state(ctx, field)
+	case "daysLeft":
+		return ec.fieldContext_BudgetOverview_daysLeft(ctx, field)
+	case "topAlert":
+		return ec.fieldContext_BudgetOverview_topAlert(ctx, field)
+	case "suggestion":
+		return ec.fieldContext_BudgetOverview_suggestion(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BudgetOverview", field.Name)
+}
+
+func (ec *executionContext) childFields_BudgetSuggestion(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "category":
+		return ec.fieldContext_BudgetSuggestion_category(ctx, field)
+	case "months":
+		return ec.fieldContext_BudgetSuggestion_months(ctx, field)
+	case "average":
+		return ec.fieldContext_BudgetSuggestion_average(ctx, field)
+	case "limit":
+		return ec.fieldContext_BudgetSuggestion_limit(ctx, field)
+	case "suggestedLimit":
+		return ec.fieldContext_BudgetSuggestion_suggestedLimit(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BudgetSuggestion", field.Name)
+}
+
+func (ec *executionContext) childFields_CardStatement(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "cutDate":
+		return ec.fieldContext_CardStatement_cutDate(ctx, field)
+	case "isCut":
+		return ec.fieldContext_CardStatement_isCut(ctx, field)
+	case "amount":
+		return ec.fieldContext_CardStatement_amount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CardStatement", field.Name)
+}
+
+func (ec *executionContext) childFields_CategorySpend(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "category":
+		return ec.fieldContext_CategorySpend_category(ctx, field)
+	case "amount":
+		return ec.fieldContext_CategorySpend_amount(ctx, field)
+	case "previousAmount":
+		return ec.fieldContext_CategorySpend_previousAmount(ctx, field)
+	case "change":
+		return ec.fieldContext_CategorySpend_change(ctx, field)
+	case "share":
+		return ec.fieldContext_CategorySpend_share(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CategorySpend", field.Name)
 }
 
 func (ec *executionContext) childFields_Conversation(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1315,6 +3947,164 @@ func (ec *executionContext) childFields_ConversationEdge(ctx context.Context, fi
 	return nil, fmt.Errorf("no field named %q was found under type ConversationEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_Dashboard(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "netWorth":
+		return ec.fieldContext_Dashboard_netWorth(ctx, field)
+	case "month":
+		return ec.fieldContext_Dashboard_month(ctx, field)
+	case "budget":
+		return ec.fieldContext_Dashboard_budget(ctx, field)
+	case "upcomingPayments":
+		return ec.fieldContext_Dashboard_upcomingPayments(ctx, field)
+	case "todayTransactionIDs":
+		return ec.fieldContext_Dashboard_todayTransactionIDs(ctx, field)
+	case "todayTotal":
+		return ec.fieldContext_Dashboard_todayTotal(ctx, field)
+	case "unreadNotificationCount":
+		return ec.fieldContext_Dashboard_unreadNotificationCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Dashboard", field.Name)
+}
+
+func (ec *executionContext) childFields_DayTotal(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "day":
+		return ec.fieldContext_DayTotal_day(ctx, field)
+	case "total":
+		return ec.fieldContext_DayTotal_total(ctx, field)
+	case "count":
+		return ec.fieldContext_DayTotal_count(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DayTotal", field.Name)
+}
+
+func (ec *executionContext) childFields_DebtAmount(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accountID":
+		return ec.fieldContext_DebtAmount_accountID(ctx, field)
+	case "amount":
+		return ec.fieldContext_DebtAmount_amount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DebtAmount", field.Name)
+}
+
+func (ec *executionContext) childFields_DebtPayoff(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accountID":
+		return ec.fieldContext_DebtPayoff_accountID(ctx, field)
+	case "month":
+		return ec.fieldContext_DebtPayoff_month(ctx, field)
+	case "date":
+		return ec.fieldContext_DebtPayoff_date(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DebtPayoff", field.Name)
+}
+
+func (ec *executionContext) childFields_DebtPlan(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "strategy":
+		return ec.fieldContext_DebtPlan_strategy(ctx, field)
+	case "monthlyBudget":
+		return ec.fieldContext_DebtPlan_monthlyBudget(ctx, field)
+	case "months":
+		return ec.fieldContext_DebtPlan_months(ctx, field)
+	case "debtFreeDate":
+		return ec.fieldContext_DebtPlan_debtFreeDate(ctx, field)
+	case "totalInterest":
+		return ec.fieldContext_DebtPlan_totalInterest(ctx, field)
+	case "isFeasible":
+		return ec.fieldContext_DebtPlan_isFeasible(ctx, field)
+	case "order":
+		return ec.fieldContext_DebtPlan_order(ctx, field)
+	case "payoffs":
+		return ec.fieldContext_DebtPlan_payoffs(ctx, field)
+	case "firstMonthPayments":
+		return ec.fieldContext_DebtPlan_firstMonthPayments(ctx, field)
+	case "cumulativeInterest":
+		return ec.fieldContext_DebtPlan_cumulativeInterest(ctx, field)
+	case "totalBalance":
+		return ec.fieldContext_DebtPlan_totalBalance(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DebtPlan", field.Name)
+}
+
+func (ec *executionContext) childFields_DebtStatus(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accountID":
+		return ec.fieldContext_DebtStatus_accountID(ctx, field)
+	case "isClosed":
+		return ec.fieldContext_DebtStatus_isClosed(ctx, field)
+	case "owed":
+		return ec.fieldContext_DebtStatus_owed(ctx, field)
+	case "paidRatio":
+		return ec.fieldContext_DebtStatus_paidRatio(ctx, field)
+	case "cardUtilization":
+		return ec.fieldContext_DebtStatus_cardUtilization(ctx, field)
+	case "cardAvailable":
+		return ec.fieldContext_DebtStatus_cardAvailable(ctx, field)
+	case "monthlyInterest":
+		return ec.fieldContext_DebtStatus_monthlyInterest(ctx, field)
+	case "installmentsLeft":
+		return ec.fieldContext_DebtStatus_installmentsLeft(ctx, field)
+	case "dueDaysLeft":
+		return ec.fieldContext_DebtStatus_dueDaysLeft(ctx, field)
+	case "dueTone":
+		return ec.fieldContext_DebtStatus_dueTone(ctx, field)
+	case "plannedThisMonth":
+		return ec.fieldContext_DebtStatus_plannedThisMonth(ctx, field)
+	case "payoffMonth":
+		return ec.fieldContext_DebtStatus_payoffMonth(ctx, field)
+	case "payoffDate":
+		return ec.fieldContext_DebtStatus_payoffDate(ctx, field)
+	case "order":
+		return ec.fieldContext_DebtStatus_order(ctx, field)
+	case "nextInstallments":
+		return ec.fieldContext_DebtStatus_nextInstallments(ctx, field)
+	case "statement":
+		return ec.fieldContext_DebtStatus_statement(ctx, field)
+	case "lastPaymentAmount":
+		return ec.fieldContext_DebtStatus_lastPaymentAmount(ctx, field)
+	case "closedAmount":
+		return ec.fieldContext_DebtStatus_closedAmount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DebtStatus", field.Name)
+}
+
+func (ec *executionContext) childFields_DebtsOverview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "items":
+		return ec.fieldContext_DebtsOverview_items(ctx, field)
+	case "liabilitiesTotal":
+		return ec.fieldContext_DebtsOverview_liabilitiesTotal(ctx, field)
+	case "originalTotal":
+		return ec.fieldContext_DebtsOverview_originalTotal(ctx, field)
+	case "paidRatio":
+		return ec.fieldContext_DebtsOverview_paidRatio(ctx, field)
+	case "minimumTotal":
+		return ec.fieldContext_DebtsOverview_minimumTotal(ctx, field)
+	case "budgetMin":
+		return ec.fieldContext_DebtsOverview_budgetMin(ctx, field)
+	case "budgetMax":
+		return ec.fieldContext_DebtsOverview_budgetMax(ctx, field)
+	case "budgetStep":
+		return ec.fieldContext_DebtsOverview_budgetStep(ctx, field)
+	case "closedCount":
+		return ec.fieldContext_DebtsOverview_closedCount(ctx, field)
+	case "plan":
+		return ec.fieldContext_DebtsOverview_plan(ctx, field)
+	case "avalanche":
+		return ec.fieldContext_DebtsOverview_avalanche(ctx, field)
+	case "snowball":
+		return ec.fieldContext_DebtsOverview_snowball(ctx, field)
+	case "interestDifference":
+		return ec.fieldContext_DebtsOverview_interestDifference(ctx, field)
+	case "quickWinAccountID":
+		return ec.fieldContext_DebtsOverview_quickWinAccountID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DebtsOverview", field.Name)
+}
+
 func (ec *executionContext) childFields_FinanceProfile(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "userName":
@@ -1331,6 +4121,18 @@ func (ec *executionContext) childFields_FinanceProfile(ctx context.Context, fiel
 		return ec.fieldContext_FinanceProfile_amountsHidden(ctx, field)
 	case "netWorthSnapshots":
 		return ec.fieldContext_FinanceProfile_netWorthSnapshots(ctx, field)
+	case "notifyPayments":
+		return ec.fieldContext_FinanceProfile_notifyPayments(ctx, field)
+	case "paymentReminderDays":
+		return ec.fieldContext_FinanceProfile_paymentReminderDays(ctx, field)
+	case "notifyBudget":
+		return ec.fieldContext_FinanceProfile_notifyBudget(ctx, field)
+	case "notifyWeekly":
+		return ec.fieldContext_FinanceProfile_notifyWeekly(ctx, field)
+	case "timeZone":
+		return ec.fieldContext_FinanceProfile_timeZone(ctx, field)
+	case "baseCurrency":
+		return ec.fieldContext_FinanceProfile_baseCurrency(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type FinanceProfile", field.Name)
 }
@@ -1357,6 +4159,64 @@ func (ec *executionContext) childFields_FinanceState(ctx context.Context, field 
 	return nil, fmt.Errorf("no field named %q was found under type FinanceState", field.Name)
 }
 
+func (ec *executionContext) childFields_FinanceView(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "serverTime":
+		return ec.fieldContext_FinanceView_serverTime(ctx, field)
+	case "timeZone":
+		return ec.fieldContext_FinanceView_timeZone(ctx, field)
+	case "today":
+		return ec.fieldContext_FinanceView_today(ctx, field)
+	case "currentMonth":
+		return ec.fieldContext_FinanceView_currentMonth(ctx, field)
+	case "daysLeftInMonth":
+		return ec.fieldContext_FinanceView_daysLeftInMonth(ctx, field)
+	case "profile":
+		return ec.fieldContext_FinanceView_profile(ctx, field)
+	case "accounts":
+		return ec.fieldContext_FinanceView_accounts(ctx, field)
+	case "transactions":
+		return ec.fieldContext_FinanceView_transactions(ctx, field)
+	case "budgets":
+		return ec.fieldContext_FinanceView_budgets(ctx, field)
+	case "goals":
+		return ec.fieldContext_FinanceView_goals(ctx, field)
+	case "recurring":
+		return ec.fieldContext_FinanceView_recurring(ctx, field)
+	case "notifications":
+		return ec.fieldContext_FinanceView_notifications(ctx, field)
+	case "dashboard":
+		return ec.fieldContext_FinanceView_dashboard(ctx, field)
+	case "netWorth":
+		return ec.fieldContext_FinanceView_netWorth(ctx, field)
+	case "history":
+		return ec.fieldContext_FinanceView_history(ctx, field)
+	case "monthSummary":
+		return ec.fieldContext_FinanceView_monthSummary(ctx, field)
+	case "spending":
+		return ec.fieldContext_FinanceView_spending(ctx, field)
+	case "budget":
+		return ec.fieldContext_FinanceView_budget(ctx, field)
+	case "goalsOverview":
+		return ec.fieldContext_FinanceView_goalsOverview(ctx, field)
+	case "debts":
+		return ec.fieldContext_FinanceView_debts(ctx, field)
+	case "accountStats":
+		return ec.fieldContext_FinanceView_accountStats(ctx, field)
+	case "accountGroups":
+		return ec.fieldContext_FinanceView_accountGroups(ctx, field)
+	case "recurringOverview":
+		return ec.fieldContext_FinanceView_recurringOverview(ctx, field)
+	case "report":
+		return ec.fieldContext_FinanceView_report(ctx, field)
+	case "dayTotals":
+		return ec.fieldContext_FinanceView_dayTotals(ctx, field)
+	case "transactionTotals":
+		return ec.fieldContext_FinanceView_transactionTotals(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type FinanceView", field.Name)
+}
+
 func (ec *executionContext) childFields_Goal(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -1379,6 +4239,72 @@ func (ec *executionContext) childFields_Goal(ctx context.Context, field graphql.
 		return ec.fieldContext_Goal_accountID(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Goal", field.Name)
+}
+
+func (ec *executionContext) childFields_GoalPreview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "months":
+		return ec.fieldContext_GoalPreview_months(ctx, field)
+	case "monthlyNeeded":
+		return ec.fieldContext_GoalPreview_monthlyNeeded(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type GoalPreview", field.Name)
+}
+
+func (ec *executionContext) childFields_GoalStatus(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "goalID":
+		return ec.fieldContext_GoalStatus_goalID(ctx, field)
+	case "progress":
+		return ec.fieldContext_GoalStatus_progress(ctx, field)
+	case "progressPercent":
+		return ec.fieldContext_GoalStatus_progressPercent(ctx, field)
+	case "remaining":
+		return ec.fieldContext_GoalStatus_remaining(ctx, field)
+	case "savedThisMonth":
+		return ec.fieldContext_GoalStatus_savedThisMonth(ctx, field)
+	case "isCompleted":
+		return ec.fieldContext_GoalStatus_isCompleted(ctx, field)
+	case "monthsLeft":
+		return ec.fieldContext_GoalStatus_monthsLeft(ctx, field)
+	case "monthlyNeeded":
+		return ec.fieldContext_GoalStatus_monthlyNeeded(ctx, field)
+	case "deadlinePassed":
+		return ec.fieldContext_GoalStatus_deadlinePassed(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type GoalStatus", field.Name)
+}
+
+func (ec *executionContext) childFields_GoalsOverview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "items":
+		return ec.fieldContext_GoalsOverview_items(ctx, field)
+	case "totalSaved":
+		return ec.fieldContext_GoalsOverview_totalSaved(ctx, field)
+	case "savedThisMonth":
+		return ec.fieldContext_GoalsOverview_savedThisMonth(ctx, field)
+	case "activeCount":
+		return ec.fieldContext_GoalsOverview_activeCount(ctx, field)
+	case "completedCount":
+		return ec.fieldContext_GoalsOverview_completedCount(ctx, field)
+	case "nextGoalID":
+		return ec.fieldContext_GoalsOverview_nextGoalID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type GoalsOverview", field.Name)
+}
+
+func (ec *executionContext) childFields_Installment(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "number":
+		return ec.fieldContext_Installment_number(ctx, field)
+	case "date":
+		return ec.fieldContext_Installment_date(ctx, field)
+	case "amount":
+		return ec.fieldContext_Installment_amount(ctx, field)
+	case "daysLeft":
+		return ec.fieldContext_Installment_daysLeft(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Installment", field.Name)
 }
 
 func (ec *executionContext) childFields_MemoryItem(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1429,6 +4355,40 @@ func (ec *executionContext) childFields_MessageEdge(ctx context.Context, field g
 	return nil, fmt.Errorf("no field named %q was found under type MessageEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_MonthSummary(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "month":
+		return ec.fieldContext_MonthSummary_month(ctx, field)
+	case "income":
+		return ec.fieldContext_MonthSummary_income(ctx, field)
+	case "expense":
+		return ec.fieldContext_MonthSummary_expense(ctx, field)
+	case "net":
+		return ec.fieldContext_MonthSummary_net(ctx, field)
+	case "savingsRate":
+		return ec.fieldContext_MonthSummary_savingsRate(ctx, field)
+	case "expenseChange":
+		return ec.fieldContext_MonthSummary_expenseChange(ctx, field)
+	case "netWorth":
+		return ec.fieldContext_MonthSummary_netWorth(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MonthSummary", field.Name)
+}
+
+func (ec *executionContext) childFields_NetWorth(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "value":
+		return ec.fieldContext_NetWorth_value(ctx, field)
+	case "assets":
+		return ec.fieldContext_NetWorth_assets(ctx, field)
+	case "liabilities":
+		return ec.fieldContext_NetWorth_liabilities(ctx, field)
+	case "changeThisMonth":
+		return ec.fieldContext_NetWorth_changeThisMonth(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type NetWorth", field.Name)
+}
+
 func (ec *executionContext) childFields_NetWorthSnapshot(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "month":
@@ -1455,6 +4415,8 @@ func (ec *executionContext) childFields_Notification(ctx context.Context, field 
 		return ec.fieldContext_Notification_isRead(ctx, field)
 	case "tone":
 		return ec.fieldContext_Notification_tone(ctx, field)
+	case "link":
+		return ec.fieldContext_Notification_link(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Notification", field.Name)
 }
@@ -1467,6 +4429,50 @@ func (ec *executionContext) childFields_PageInfo(ctx context.Context, field grap
 		return ec.fieldContext_PageInfo_endCursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type PageInfo", field.Name)
+}
+
+func (ec *executionContext) childFields_PaymentPreview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "debtRemaining":
+		return ec.fieldContext_PaymentPreview_debtRemaining(ctx, field)
+	case "closesDebt":
+		return ec.fieldContext_PaymentPreview_closesDebt(ctx, field)
+	case "sourceRemaining":
+		return ec.fieldContext_PaymentPreview_sourceRemaining(ctx, field)
+	case "insufficientFunds":
+		return ec.fieldContext_PaymentPreview_insufficientFunds(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type PaymentPreview", field.Name)
+}
+
+func (ec *executionContext) childFields_PriceChange(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "previousAmount":
+		return ec.fieldContext_PriceChange_previousAmount(ctx, field)
+	case "newAmount":
+		return ec.fieldContext_PriceChange_newAmount(ctx, field)
+	case "difference":
+		return ec.fieldContext_PriceChange_difference(ctx, field)
+	case "yearlyDifference":
+		return ec.fieldContext_PriceChange_yearlyDifference(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type PriceChange", field.Name)
+}
+
+func (ec *executionContext) childFields_RecurringOverview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "monthlyTotal":
+		return ec.fieldContext_RecurringOverview_monthlyTotal(ctx, field)
+	case "incomeSharePercent":
+		return ec.fieldContext_RecurringOverview_incomeSharePercent(ctx, field)
+	case "activeCount":
+		return ec.fieldContext_RecurringOverview_activeCount(ctx, field)
+	case "paidTotal":
+		return ec.fieldContext_RecurringOverview_paidTotal(ctx, field)
+	case "items":
+		return ec.fieldContext_RecurringOverview_items(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RecurringOverview", field.Name)
 }
 
 func (ec *executionContext) childFields_RecurringPayment(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1493,6 +4499,120 @@ func (ec *executionContext) childFields_RecurringPayment(ctx context.Context, fi
 		return ec.fieldContext_RecurringPayment_isPaused(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RecurringPayment", field.Name)
+}
+
+func (ec *executionContext) childFields_RecurringStatus(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "recurringID":
+		return ec.fieldContext_RecurringStatus_recurringID(ctx, field)
+	case "state":
+		return ec.fieldContext_RecurringStatus_state(ctx, field)
+	case "paidTransactionID":
+		return ec.fieldContext_RecurringStatus_paidTransactionID(ctx, field)
+	case "daysLeft":
+		return ec.fieldContext_RecurringStatus_daysLeft(ctx, field)
+	case "dueTone":
+		return ec.fieldContext_RecurringStatus_dueTone(ctx, field)
+	case "priceChange":
+		return ec.fieldContext_RecurringStatus_priceChange(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RecurringStatus", field.Name)
+}
+
+func (ec *executionContext) childFields_Report(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "period":
+		return ec.fieldContext_Report_period(ctx, field)
+	case "from":
+		return ec.fieldContext_Report_from(ctx, field)
+	case "to":
+		return ec.fieldContext_Report_to(ctx, field)
+	case "income":
+		return ec.fieldContext_Report_income(ctx, field)
+	case "expense":
+		return ec.fieldContext_Report_expense(ctx, field)
+	case "net":
+		return ec.fieldContext_Report_net(ctx, field)
+	case "savingsRate":
+		return ec.fieldContext_Report_savingsRate(ctx, field)
+	case "bars":
+		return ec.fieldContext_Report_bars(ctx, field)
+	case "categories":
+		return ec.fieldContext_Report_categories(ctx, field)
+	case "categoryTotal":
+		return ec.fieldContext_Report_categoryTotal(ctx, field)
+	case "series":
+		return ec.fieldContext_Report_series(ctx, field)
+	case "xMax":
+		return ec.fieldContext_Report_xMax(ctx, field)
+	case "merchants":
+		return ec.fieldContext_Report_merchants(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Report", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportBar(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_ReportBar_key(ctx, field)
+	case "income":
+		return ec.fieldContext_ReportBar_income(ctx, field)
+	case "expense":
+		return ec.fieldContext_ReportBar_expense(ctx, field)
+	case "isCurrent":
+		return ec.fieldContext_ReportBar_isCurrent(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportBar", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportMerchant(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "title":
+		return ec.fieldContext_ReportMerchant_title(ctx, field)
+	case "category":
+		return ec.fieldContext_ReportMerchant_category(ctx, field)
+	case "count":
+		return ec.fieldContext_ReportMerchant_count(ctx, field)
+	case "total":
+		return ec.fieldContext_ReportMerchant_total(ctx, field)
+	case "latestTransactionID":
+		return ec.fieldContext_ReportMerchant_latestTransactionID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportMerchant", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportPoint(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "x":
+		return ec.fieldContext_ReportPoint_x(ctx, field)
+	case "key":
+		return ec.fieldContext_ReportPoint_key(ctx, field)
+	case "value":
+		return ec.fieldContext_ReportPoint_value(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportPoint", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportSeries(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_ReportSeries_id(ctx, field)
+	case "points":
+		return ec.fieldContext_ReportSeries_points(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportSeries", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportSlice(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "category":
+		return ec.fieldContext_ReportSlice_category(ctx, field)
+	case "amount":
+		return ec.fieldContext_ReportSlice_amount(ctx, field)
+	case "share":
+		return ec.fieldContext_ReportSlice_share(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportSlice", field.Name)
 }
 
 func (ec *executionContext) childFields_SyncResult(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1557,8 +4677,64 @@ func (ec *executionContext) childFields_Transaction(ctx context.Context, field g
 		return ec.fieldContext_Transaction_currency(ctx, field)
 	case "approxTRY":
 		return ec.fieldContext_Transaction_approxTRY(ctx, field)
+	case "installmentTotalAmount":
+		return ec.fieldContext_Transaction_installmentTotalAmount(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Transaction", field.Name)
+}
+
+func (ec *executionContext) childFields_TransactionPreview(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "installments":
+		return ec.fieldContext_TransactionPreview_installments(ctx, field)
+	case "installmentAmount":
+		return ec.fieldContext_TransactionPreview_installmentAmount(ctx, field)
+	case "approxTRY":
+		return ec.fieldContext_TransactionPreview_approxTRY(ctx, field)
+	case "fxRate":
+		return ec.fieldContext_TransactionPreview_fxRate(ctx, field)
+	case "statementMonth":
+		return ec.fieldContext_TransactionPreview_statementMonth(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TransactionPreview", field.Name)
+}
+
+func (ec *executionContext) childFields_TransactionTotals(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "count":
+		return ec.fieldContext_TransactionTotals_count(ctx, field)
+	case "total":
+		return ec.fieldContext_TransactionTotals_total(ctx, field)
+	case "income":
+		return ec.fieldContext_TransactionTotals_income(ctx, field)
+	case "expense":
+		return ec.fieldContext_TransactionTotals_expense(ctx, field)
+	case "days":
+		return ec.fieldContext_TransactionTotals_days(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TransactionTotals", field.Name)
+}
+
+func (ec *executionContext) childFields_UpcomingPayment(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accountID":
+		return ec.fieldContext_UpcomingPayment_accountID(ctx, field)
+	case "title":
+		return ec.fieldContext_UpcomingPayment_title(ctx, field)
+	case "institution":
+		return ec.fieldContext_UpcomingPayment_institution(ctx, field)
+	case "kind":
+		return ec.fieldContext_UpcomingPayment_kind(ctx, field)
+	case "amount":
+		return ec.fieldContext_UpcomingPayment_amount(ctx, field)
+	case "date":
+		return ec.fieldContext_UpcomingPayment_date(ctx, field)
+	case "daysLeft":
+		return ec.fieldContext_UpcomingPayment_daysLeft(ctx, field)
+	case "isSoon":
+		return ec.fieldContext_UpcomingPayment_isSoon(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UpcomingPayment", field.Name)
 }
 
 func (ec *executionContext) childFields_User(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1569,6 +4745,12 @@ func (ec *executionContext) childFields_User(ctx context.Context, field graphql.
 		return ec.fieldContext_User_displayName(ctx, field)
 	case "email":
 		return ec.fieldContext_User_email(ctx, field)
+	case "emailVerified":
+		return ec.fieldContext_User_emailVerified(ctx, field)
+	case "phone":
+		return ec.fieldContext_User_phone(ctx, field)
+	case "phoneVerified":
+		return ec.fieldContext_User_phoneVerified(ctx, field)
 	case "provider":
 		return ec.fieldContext_User_provider(ctx, field)
 	case "createdAt":
@@ -1693,6 +4875,254 @@ func (ec *executionContext) childFields___Type(ctx context.Context, field graphq
 
 // region    ***************************** args.gotpl *****************************
 
+func (ec *executionContext) field_FinanceView_budget_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "month",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["month"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_FinanceView_monthSummary_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "month",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["month"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_FinanceView_report_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "period",
+		func(ctx context.Context, v any) (model.ReportPeriod, error) {
+			return ec.unmarshalNReportPeriod2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPeriod(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["period"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_FinanceView_spending_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "month",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["month"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_FinanceView_transactionTotals_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids",
+		func(ctx context.Context, v any) ([]string, error) {
+			return ec.unmarshalNID2ᚕstringᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["ids"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addAccount_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.AccountFormInput, error) {
+			return ec.unmarshalNAccountFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addGoal_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.GoalFormInput, error) {
+			return ec.unmarshalNGoalFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addMoneyToGoal_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "goalID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["goalID"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "contributionID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["contributionID"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "amount",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["amount"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addRecurring_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.RecurringFormInput, error) {
+			return ec.unmarshalNRecurringFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.TransactionFormInput, error) {
+			return ec.unmarshalNTransactionFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_addTransactions_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "inputs",
+		func(ctx context.Context, v any) ([]model.TransactionFormInput, error) {
+			return ec.unmarshalNTransactionFormInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInputᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["inputs"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_adjustBalance_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "balance",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["balance"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_createDefaultBudgets_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "total",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["total"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteAccount_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteBudget_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "category",
+		func(ctx context.Context, v any) (model.CategoryKey, error) {
+			return ec.unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["category"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteGoal_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_deleteMemoryItem_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -1707,6 +5137,446 @@ func (ec *executionContext) field_Mutation_deleteMemoryItem_args(ctx context.Con
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_deleteNotification_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteRecurring_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_deleteTransactions_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ids",
+		func(ctx context.Context, v any) ([]string, error) {
+			return ec.unmarshalNID2ᚕstringᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["ids"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_duplicateTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "newID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["newID"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_markNotificationRead_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_markTransactionReviewed_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_reconnectAccount_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_recordDebtPayment_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.DebtPaymentInput, error) {
+			return ec.unmarshalNDebtPaymentInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPaymentInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_registerDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.DeviceInput, error) {
+			return ec.unmarshalNDeviceInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDeviceInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_removeGoalContribution_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "goalID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["goalID"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "contributionID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["contributionID"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_rescaleBudgets_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "total",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["total"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_restoreAccount_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "account",
+		func(ctx context.Context, v any) (model.AccountInput, error) {
+			return ec.unmarshalNAccountInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["account"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_restoreRecurring_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "recurring",
+		func(ctx context.Context, v any) (model.RecurringPaymentInput, error) {
+			return ec.unmarshalNRecurringPaymentInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["recurring"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_restoreTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "transaction",
+		func(ctx context.Context, v any) (model.TransactionInput, error) {
+			return ec.unmarshalNTransactionInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["transaction"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_revertSplit_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "original",
+		func(ctx context.Context, v any) (model.TransactionInput, error) {
+			return ec.unmarshalNTransactionInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["original"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "partIDs",
+		func(ctx context.Context, v any) ([]string, error) {
+			return ec.unmarshalNID2ᚕstringᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["partIDs"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setAccountArchived_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "archived",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["archived"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setBudget_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "category",
+		func(ctx context.Context, v any) (model.CategoryKey, error) {
+			return ec.unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["category"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "isFixed",
+		func(ctx context.Context, v any) (*bool, error) {
+			return ec.unmarshalOBoolean2ᚖbool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["isFixed"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setDebtStrategy_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "strategy",
+		func(ctx context.Context, v any) (*model.PayoffStrategy, error) {
+			return ec.unmarshalOPayoffStrategy2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["strategy"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "monthlyBudget",
+		func(ctx context.Context, v any) (*decimal.Decimal, error) {
+			return ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["monthlyBudget"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setReceiptMatched_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "matched",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["matched"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setRecurringPaused_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "paused",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["paused"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTransactionCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "category",
+		func(ctx context.Context, v any) (model.CategoryKey, error) {
+			return ec.unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["category"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setTransactionRecurring_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "isRecurring",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["isRecurring"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "recurringID",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOID2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["recurringID"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_splitTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "parts",
+		func(ctx context.Context, v any) ([]model.SplitPartInput, error) {
+			return ec.unmarshalNSplitPartInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSplitPartInputᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["parts"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_syncFinance_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -1718,6 +5588,90 @@ func (ec *executionContext) field_Mutation_syncFinance_args(ctx context.Context,
 		return nil, err
 	}
 	args["changes"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_unregisterDevice_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "token",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["token"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateAccount_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.AccountFormInput, error) {
+			return ec.unmarshalNAccountFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateGoal_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.GoalFormInput, error) {
+			return ec.unmarshalNGoalFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateProfile_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.ProfileUpdateInput, error) {
+			return ec.unmarshalNProfileUpdateInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐProfileUpdateInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateRecurring_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.RecurringFormInput, error) {
+			return ec.unmarshalNRecurringFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateTransaction_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.TransactionFormInput, error) {
+			return ec.unmarshalNTransactionFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -1757,6 +5711,66 @@ func (ec *executionContext) field_Query_conversations_args(ctx context.Context, 
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_debtPlan_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "strategy",
+		func(ctx context.Context, v any) (*model.PayoffStrategy, error) {
+			return ec.unmarshalOPayoffStrategy2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["strategy"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "monthlyBudget",
+		func(ctx context.Context, v any) (*decimal.Decimal, error) {
+			return ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["monthlyBudget"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "extraMonthly",
+		func(ctx context.Context, v any) (*decimal.Decimal, error) {
+			return ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["extraMonthly"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_goalPreview_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "target",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["target"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "saved",
+		func(ctx context.Context, v any) (*decimal.Decimal, error) {
+			return ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["saved"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "deadline",
+		func(ctx context.Context, v any) (*time.Time, error) {
+			return ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["deadline"] = arg2
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_messages_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -1784,6 +5798,50 @@ func (ec *executionContext) field_Query_messages_args(ctx context.Context, rawAr
 		return nil, err
 	}
 	args["after"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_paymentPreview_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "debtID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["debtID"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "amount",
+		func(ctx context.Context, v any) (decimal.Decimal, error) {
+			return ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["amount"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "fromAccountID",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOID2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["fromAccountID"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_transactionPreview_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.TransactionPreviewInput, error) {
+			return ec.unmarshalNTransactionPreviewInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionPreviewInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -2353,6 +6411,305 @@ func (ec *executionContext) fieldContext_Account_installmentsTotal(_ context.Con
 	return graphql.NewScalarFieldContext("Account", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
+func (ec *executionContext) _AccountGroup_kind(ctx context.Context, field graphql.CollectedField, obj *model.AccountGroup) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountGroup_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.AccountKind) graphql.Marshaler {
+			return ec.marshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountGroup_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountGroup", field, false, false, errors.New("field of type AccountKind does not have child fields"))
+}
+
+func (ec *executionContext) _AccountGroup_kinds(ctx context.Context, field graphql.CollectedField, obj *model.AccountGroup) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountGroup_kinds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kinds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.AccountKind) graphql.Marshaler {
+			return ec.marshalNAccountKind2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKindᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountGroup_kinds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountGroup", field, false, false, errors.New("field of type AccountKind does not have child fields"))
+}
+
+func (ec *executionContext) _AccountGroup_accountIDs(ctx context.Context, field graphql.CollectedField, obj *model.AccountGroup) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountGroup_accountIDs(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountIDs, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalNID2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountGroup_accountIDs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountGroup", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _AccountGroup_total(ctx context.Context, field graphql.CollectedField, obj *model.AccountGroup) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountGroup_total(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Total, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountGroup_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountGroup", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _AccountGroup_isLiability(ctx context.Context, field graphql.CollectedField, obj *model.AccountGroup) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountGroup_isLiability(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsLiability, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountGroup_isLiability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountGroup", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_accountID(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_accountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_monthIn(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_monthIn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthIn, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_monthIn(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_monthOut(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_monthOut(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthOut, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_monthOut(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_monthStartValue(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_monthStartValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthStartValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_monthStartValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_monthChange(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_monthChange(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthChange, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_monthChange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_dueDaysLeft(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_dueDaysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueDaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_dueDaysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_dueTone(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_dueTone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueTone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DueTone) graphql.Marshaler {
+			return ec.marshalODueTone2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_dueTone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type DueTone does not have child fields"))
+}
+
+func (ec *executionContext) _AccountStat_assetShare(ctx context.Context, field graphql.CollectedField, obj *model.AccountStat) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AccountStat_assetShare(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AssetShare, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AccountStat_assetShare(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
 func (ec *executionContext) _Budget_id(ctx context.Context, field graphql.CollectedField, obj *model.Budget) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2443,6 +6800,856 @@ func (ec *executionContext) _Budget_isFixed(ctx context.Context, field graphql.C
 }
 func (ec *executionContext) fieldContext_Budget_isFixed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Budget", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetAlert_over(ctx context.Context, field graphql.CollectedField, obj *model.BudgetAlert) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetAlert_over(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Over, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetLine) graphql.Marshaler {
+			return ec.marshalOBudgetLine2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLine(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetAlert_over(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BudgetAlert",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetLine(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BudgetAlert_warning(ctx context.Context, field graphql.CollectedField, obj *model.BudgetAlert) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetAlert_warning(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Warning, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetLine) graphql.Marshaler {
+			return ec.marshalOBudgetLine2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLine(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetAlert_warning(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BudgetAlert",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetLine(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BudgetLine_budgetID(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_budgetID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BudgetID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_budgetID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_category(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_category(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Category, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.CategoryKey) graphql.Marshaler {
+			return ec.marshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type CategoryKey does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_limit(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_limit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Limit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_limit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_spent(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_spent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Spent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_spent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_remaining(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_remaining(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Remaining, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_remaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_progress(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_progress(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Progress, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_progress(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_usedPercent(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_usedPercent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UsedPercent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_usedPercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_state(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_state(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.State, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.BudgetState) graphql.Marshaler {
+			return ec.marshalNBudgetState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetState(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type BudgetState does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_isFixed(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_isFixed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsFixed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_isFixed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetLine_suggestedLimit(ctx context.Context, field graphql.CollectedField, obj *model.BudgetLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetLine_suggestedLimit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SuggestedLimit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetLine_suggestedLimit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetLine", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_month(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_month(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Month, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_lines(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_lines(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Lines, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.BudgetLine) graphql.Marshaler {
+			return ec.marshalNBudgetLine2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLineᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_lines(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BudgetOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetLine(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BudgetOverview_limitTotal(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_limitTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LimitTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_limitTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_spentTotal(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_spentTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SpentTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_spentTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_remaining(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_remaining(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Remaining, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_remaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_progress(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_progress(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Progress, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_progress(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_state(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_state(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.State, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.BudgetState) graphql.Marshaler {
+			return ec.marshalNBudgetState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetState(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type BudgetState does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_daysLeft(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_daysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_daysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetOverview_topAlert(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_topAlert(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TopAlert, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetAlert) graphql.Marshaler {
+			return ec.marshalNBudgetAlert2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetAlert(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_topAlert(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BudgetOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetAlert(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BudgetOverview_suggestion(ctx context.Context, field graphql.CollectedField, obj *model.BudgetOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetOverview_suggestion(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Suggestion, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetSuggestion) graphql.Marshaler {
+			return ec.marshalOBudgetSuggestion2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetSuggestion(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetOverview_suggestion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BudgetOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetSuggestion(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BudgetSuggestion_category(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetSuggestion_category(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Category, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.CategoryKey) graphql.Marshaler {
+			return ec.marshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetSuggestion_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetSuggestion", field, false, false, errors.New("field of type CategoryKey does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetSuggestion_months(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetSuggestion_months(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Months, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetSuggestion_months(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetSuggestion", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetSuggestion_average(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetSuggestion_average(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Average, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetSuggestion_average(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetSuggestion", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetSuggestion_limit(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetSuggestion_limit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Limit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetSuggestion_limit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetSuggestion", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _BudgetSuggestion_suggestedLimit(ctx context.Context, field graphql.CollectedField, obj *model.BudgetSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BudgetSuggestion_suggestedLimit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SuggestedLimit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BudgetSuggestion_suggestedLimit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BudgetSuggestion", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _CardStatement_cutDate(ctx context.Context, field graphql.CollectedField, obj *model.CardStatement) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CardStatement_cutDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CutDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CardStatement_cutDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CardStatement", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _CardStatement_isCut(ctx context.Context, field graphql.CollectedField, obj *model.CardStatement) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CardStatement_isCut(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsCut, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CardStatement_isCut(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CardStatement", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _CardStatement_amount(ctx context.Context, field graphql.CollectedField, obj *model.CardStatement) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CardStatement_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CardStatement_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CardStatement", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _CategorySpend_category(ctx context.Context, field graphql.CollectedField, obj *model.CategorySpend) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CategorySpend_category(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Category, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.CategoryKey) graphql.Marshaler {
+			return ec.marshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CategorySpend_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CategorySpend", field, false, false, errors.New("field of type CategoryKey does not have child fields"))
+}
+
+func (ec *executionContext) _CategorySpend_amount(ctx context.Context, field graphql.CollectedField, obj *model.CategorySpend) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CategorySpend_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CategorySpend_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CategorySpend", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _CategorySpend_previousAmount(ctx context.Context, field graphql.CollectedField, obj *model.CategorySpend) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CategorySpend_previousAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PreviousAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CategorySpend_previousAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CategorySpend", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _CategorySpend_change(ctx context.Context, field graphql.CollectedField, obj *model.CategorySpend) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CategorySpend_change(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Change, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_CategorySpend_change(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CategorySpend", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _CategorySpend_share(ctx context.Context, field graphql.CollectedField, obj *model.CategorySpend) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CategorySpend_share(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Share, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CategorySpend_share(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CategorySpend", field, false, false, errors.New("field of type Float does not have child fields"))
 }
 
 func (ec *executionContext) _Conversation_id(ctx context.Context, field graphql.CollectedField, obj *model.Conversation) (ret graphql.Marshaler) {
@@ -2679,6 +7886,1448 @@ func (ec *executionContext) fieldContext_ConversationEdge_node(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _Dashboard_netWorth(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_netWorth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NetWorth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.NetWorth) graphql.Marshaler {
+			return ec.marshalNNetWorth2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNetWorth(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_netWorth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dashboard",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_NetWorth(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dashboard_month(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_month(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Month, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MonthSummary) graphql.Marshaler {
+			return ec.marshalNMonthSummary2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummary(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dashboard",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MonthSummary(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dashboard_budget(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_budget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Budget, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetOverview) graphql.Marshaler {
+			return ec.marshalNBudgetOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetOverview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_budget(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dashboard",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetOverview(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dashboard_upcomingPayments(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_upcomingPayments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UpcomingPayments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.UpcomingPayment) graphql.Marshaler {
+			return ec.marshalNUpcomingPayment2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐUpcomingPaymentᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_upcomingPayments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dashboard",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_UpcomingPayment(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dashboard_todayTransactionIDs(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_todayTransactionIDs(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TodayTransactionIDs, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalNID2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_todayTransactionIDs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Dashboard", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _Dashboard_todayTotal(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_todayTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TodayTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_todayTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Dashboard", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Dashboard_unreadNotificationCount(ctx context.Context, field graphql.CollectedField, obj *model.Dashboard) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Dashboard_unreadNotificationCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UnreadNotificationCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Dashboard_unreadNotificationCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Dashboard", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DayTotal_day(ctx context.Context, field graphql.CollectedField, obj *model.DayTotal) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DayTotal_day(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Day, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DayTotal_day(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DayTotal", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _DayTotal_total(ctx context.Context, field graphql.CollectedField, obj *model.DayTotal) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DayTotal_total(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Total, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DayTotal_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DayTotal", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DayTotal_count(ctx context.Context, field graphql.CollectedField, obj *model.DayTotal) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DayTotal_count(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DayTotal_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DayTotal", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtAmount_accountID(ctx context.Context, field graphql.CollectedField, obj *model.DebtAmount) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtAmount_accountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtAmount_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtAmount", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _DebtAmount_amount(ctx context.Context, field graphql.CollectedField, obj *model.DebtAmount) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtAmount_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtAmount_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtAmount", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPayoff_accountID(ctx context.Context, field graphql.CollectedField, obj *model.DebtPayoff) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPayoff_accountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPayoff_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPayoff", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPayoff_month(ctx context.Context, field graphql.CollectedField, obj *model.DebtPayoff) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPayoff_month(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Month, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPayoff_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPayoff", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPayoff_date(ctx context.Context, field graphql.CollectedField, obj *model.DebtPayoff) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPayoff_date(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Date, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPayoff_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPayoff", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_strategy(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_strategy(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Strategy, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.PayoffStrategy) graphql.Marshaler {
+			return ec.marshalNPayoffStrategy2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_strategy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type PayoffStrategy does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_monthlyBudget(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_monthlyBudget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthlyBudget, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_monthlyBudget(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_months(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_months(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Months, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_months(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_debtFreeDate(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_debtFreeDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtFreeDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_debtFreeDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_totalInterest(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_totalInterest(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalInterest, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_totalInterest(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_isFeasible(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_isFeasible(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsFeasible, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_isFeasible(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_order(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_order(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Order, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalNID2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_order(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_payoffs(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_payoffs(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Payoffs, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DebtPayoff) graphql.Marshaler {
+			return ec.marshalNDebtPayoff2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPayoffᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_payoffs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtPlan",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtPayoff(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtPlan_firstMonthPayments(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_firstMonthPayments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.FirstMonthPayments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DebtAmount) graphql.Marshaler {
+			return ec.marshalNDebtAmount2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtAmountᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_firstMonthPayments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtPlan",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtAmount(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtPlan_cumulativeInterest(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_cumulativeInterest(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CumulativeInterest, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_cumulativeInterest(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtPlan_totalBalance(ctx context.Context, field graphql.CollectedField, obj *model.DebtPlan) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtPlan_totalBalance(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalBalance, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtPlan_totalBalance(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtPlan", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_accountID(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_accountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_isClosed(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_isClosed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsClosed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_isClosed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_owed(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_owed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Owed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_owed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_paidRatio(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_paidRatio(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaidRatio, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_paidRatio(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_cardUtilization(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_cardUtilization(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CardUtilization, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_cardUtilization(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_cardAvailable(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_cardAvailable(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CardAvailable, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_cardAvailable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_monthlyInterest(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_monthlyInterest(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthlyInterest, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_monthlyInterest(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_installmentsLeft(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_installmentsLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InstallmentsLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_installmentsLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_dueDaysLeft(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_dueDaysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueDaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_dueDaysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_dueTone(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_dueTone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueTone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DueTone) graphql.Marshaler {
+			return ec.marshalODueTone2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_dueTone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type DueTone does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_plannedThisMonth(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_plannedThisMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PlannedThisMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_plannedThisMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_payoffMonth(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_payoffMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PayoffMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_payoffMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_payoffDate(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_payoffDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PayoffDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_payoffDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_order(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_order(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Order, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_order(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_nextInstallments(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_nextInstallments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NextInstallments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Installment) graphql.Marshaler {
+			return ec.marshalNInstallment2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInstallmentᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_nextInstallments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Installment(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtStatus_statement(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_statement(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Statement, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.CardStatement) graphql.Marshaler {
+			return ec.marshalOCardStatement2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCardStatement(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_statement(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CardStatement(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtStatus_lastPaymentAmount(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_lastPaymentAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LastPaymentAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_lastPaymentAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtStatus_closedAmount(ctx context.Context, field graphql.CollectedField, obj *model.DebtStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtStatus_closedAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ClosedAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtStatus_closedAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_items(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_items(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Items, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DebtStatus) graphql.Marshaler {
+			return ec.marshalNDebtStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtStatusᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtsOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtStatus(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtsOverview_liabilitiesTotal(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_liabilitiesTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LiabilitiesTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_liabilitiesTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_originalTotal(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_originalTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.OriginalTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_originalTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_paidRatio(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_paidRatio(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaidRatio, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_paidRatio(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_minimumTotal(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_minimumTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MinimumTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_minimumTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_budgetMin(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_budgetMin(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BudgetMin, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_budgetMin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_budgetMax(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_budgetMax(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BudgetMax, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_budgetMax(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_budgetStep(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_budgetStep(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BudgetStep, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_budgetStep(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_closedCount(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_closedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ClosedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_closedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_plan(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_plan(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Plan, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtsOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtsOverview_avalanche(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_avalanche(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Avalanche, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_avalanche(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtsOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtsOverview_snowball(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_snowball(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Snowball, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_snowball(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DebtsOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DebtsOverview_interestDifference(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_interestDifference(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InterestDifference, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_interestDifference(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _DebtsOverview_quickWinAccountID(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_quickWinAccountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.QuickWinAccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOID2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_quickWinAccountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
 func (ec *executionContext) _FinanceProfile_userName(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2847,6 +9496,144 @@ func (ec *executionContext) fieldContext_FinanceProfile_netWorthSnapshots(_ cont
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _FinanceProfile_notifyPayments(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyPayments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyPayments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyPayments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_paymentReminderDays(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_paymentReminderDays(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaymentReminderDays, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_paymentReminderDays(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_notifyBudget(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyBudget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyBudget, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyBudget(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_notifyWeekly(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_notifyWeekly(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NotifyWeekly, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_notifyWeekly(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_timeZone(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_timeZone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TimeZone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_timeZone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_baseCurrency(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_baseCurrency(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BaseCurrency, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_baseCurrency(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _FinanceState_profile(ctx context.Context, field graphql.CollectedField, obj *model.FinanceState) (ret graphql.Marshaler) {
@@ -3096,6 +9883,853 @@ func (ec *executionContext) fieldContext_FinanceState_serverTime(_ context.Conte
 	return graphql.NewScalarFieldContext("FinanceState", field, false, false, errors.New("field of type Time does not have child fields"))
 }
 
+func (ec *executionContext) _FinanceView_serverTime(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_serverTime(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ServerTime, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_serverTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceView_timeZone(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_timeZone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TimeZone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_timeZone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceView_today(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_today(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Today, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_today(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceView_currentMonth(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_currentMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CurrentMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_currentMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceView_daysLeftInMonth(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_daysLeftInMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DaysLeftInMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_daysLeftInMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceView_profile(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_profile(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Profile, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceProfile) graphql.Marshaler {
+			return ec.marshalNFinanceProfile2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceProfile(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_profile(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceProfile(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_accounts(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_accounts(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Accounts, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Account) graphql.Marshaler {
+			return ec.marshalNAccount2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_accounts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Account(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_transactions(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_transactions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Transactions, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Transaction) graphql.Marshaler {
+			return ec.marshalNTransaction2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_transactions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Transaction(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_budgets(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_budgets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Budgets, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Budget) graphql.Marshaler {
+			return ec.marshalNBudget2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_budgets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Budget(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_goals(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_goals(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Goals, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Goal) graphql.Marshaler {
+			return ec.marshalNGoal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_goals(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Goal(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_recurring(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_recurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Recurring, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.RecurringPayment) graphql.Marshaler {
+			return ec.marshalNRecurringPayment2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_recurring(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RecurringPayment(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_notifications(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_notifications(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Notifications, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Notification) graphql.Marshaler {
+			return ec.marshalNNotification2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNotificationᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_notifications(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Notification(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_dashboard(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_dashboard(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().Dashboard(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Dashboard) graphql.Marshaler {
+			return ec.marshalNDashboard2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDashboard(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_dashboard(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Dashboard(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_netWorth(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_netWorth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().NetWorth(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.NetWorth) graphql.Marshaler {
+			return ec.marshalNNetWorth2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNetWorth(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_netWorth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_NetWorth(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_history(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_history(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().History(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.MonthSummary) graphql.Marshaler {
+			return ec.marshalNMonthSummary2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummaryᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_history(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MonthSummary(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_monthSummary(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_monthSummary(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.FinanceView().MonthSummary(ctx, obj, fc.Args["month"].(*string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MonthSummary) graphql.Marshaler {
+			return ec.marshalNMonthSummary2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummary(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_monthSummary(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MonthSummary(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_FinanceView_monthSummary_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_spending(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_spending(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.FinanceView().Spending(ctx, obj, fc.Args["month"].(*string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.CategorySpend) graphql.Marshaler {
+			return ec.marshalNCategorySpend2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategorySpendᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_spending(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CategorySpend(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_FinanceView_spending_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_budget(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_budget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.FinanceView().Budget(ctx, obj, fc.Args["month"].(*string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BudgetOverview) graphql.Marshaler {
+			return ec.marshalNBudgetOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetOverview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_budget(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BudgetOverview(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_FinanceView_budget_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_goalsOverview(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_goalsOverview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().GoalsOverview(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.GoalsOverview) graphql.Marshaler {
+			return ec.marshalNGoalsOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalsOverview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_goalsOverview(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_GoalsOverview(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_debts(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_debts(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().Debts(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtsOverview) graphql.Marshaler {
+			return ec.marshalNDebtsOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtsOverview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_debts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtsOverview(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_accountStats(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_accountStats(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().AccountStats(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.AccountStat) graphql.Marshaler {
+			return ec.marshalNAccountStat2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountStatᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_accountStats(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AccountStat(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_accountGroups(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_accountGroups(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().AccountGroups(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.AccountGroup) graphql.Marshaler {
+			return ec.marshalNAccountGroup2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountGroupᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_accountGroups(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AccountGroup(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_recurringOverview(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_recurringOverview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().RecurringOverview(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.RecurringOverview) graphql.Marshaler {
+			return ec.marshalNRecurringOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringOverview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_recurringOverview(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RecurringOverview(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_report(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_report(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.FinanceView().Report(ctx, obj, fc.Args["period"].(model.ReportPeriod))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Report) graphql.Marshaler {
+			return ec.marshalNReport2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReport(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_report(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Report(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_FinanceView_report_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_dayTotals(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_dayTotals(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.FinanceView().DayTotals(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DayTotal) graphql.Marshaler {
+			return ec.marshalNDayTotal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDayTotalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_dayTotals(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DayTotal(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FinanceView_transactionTotals(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_transactionTotals(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.FinanceView().TransactionTotals(ctx, obj, fc.Args["ids"].([]string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TransactionTotals) graphql.Marshaler {
+			return ec.marshalNTransactionTotals2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionTotals(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_transactionTotals(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TransactionTotals(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_FinanceView_transactionTotals_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Goal_id(ctx context.Context, field graphql.CollectedField, obj *model.Goal) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3301,6 +10935,498 @@ func (ec *executionContext) _Goal_accountID(ctx context.Context, field graphql.C
 }
 func (ec *executionContext) fieldContext_Goal_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Goal", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _GoalPreview_months(ctx context.Context, field graphql.CollectedField, obj *model.GoalPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalPreview_months(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Months, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_GoalPreview_months(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalPreview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _GoalPreview_monthlyNeeded(ctx context.Context, field graphql.CollectedField, obj *model.GoalPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalPreview_monthlyNeeded(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthlyNeeded, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_GoalPreview_monthlyNeeded(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_goalID(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_goalID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.GoalID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_goalID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_progress(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_progress(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Progress, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_progress(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_progressPercent(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_progressPercent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ProgressPercent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_progressPercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_remaining(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_remaining(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Remaining, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_remaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_savedThisMonth(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_savedThisMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SavedThisMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_savedThisMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_isCompleted(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_isCompleted(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsCompleted, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_isCompleted(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_monthsLeft(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_monthsLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthsLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_monthsLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_monthlyNeeded(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_monthlyNeeded(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthlyNeeded, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_monthlyNeeded(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalStatus_deadlinePassed(ctx context.Context, field graphql.CollectedField, obj *model.GoalStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalStatus_deadlinePassed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DeadlinePassed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalStatus_deadlinePassed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalStatus", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_items(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_items(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Items, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.GoalStatus) graphql.Marshaler {
+			return ec.marshalNGoalStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalStatusᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "GoalsOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_GoalStatus(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _GoalsOverview_totalSaved(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_totalSaved(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalSaved, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_totalSaved(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_savedThisMonth(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_savedThisMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SavedThisMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_savedThisMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_activeCount(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_activeCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ActiveCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_activeCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_completedCount(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_completedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CompletedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_completedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_nextGoalID(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_nextGoalID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NextGoalID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOID2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_nextGoalID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _Installment_number(ctx context.Context, field graphql.CollectedField, obj *model.Installment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Installment_number(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Number, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Installment_number(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Installment", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _Installment_date(ctx context.Context, field graphql.CollectedField, obj *model.Installment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Installment_date(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Date, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Installment_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Installment", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _Installment_amount(ctx context.Context, field graphql.CollectedField, obj *model.Installment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Installment_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Installment_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Installment", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Installment_daysLeft(ctx context.Context, field graphql.CollectedField, obj *model.Installment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Installment_daysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Installment_daysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Installment", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
 func (ec *executionContext) _MemoryItem_id(ctx context.Context, field graphql.CollectedField, obj *model.MemoryItem) (ret graphql.Marshaler) {
@@ -3615,6 +11741,167 @@ func (ec *executionContext) fieldContext_MessageEdge_node(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _MonthSummary_month(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_month(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Month, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_income(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_income(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Income, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_income(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_expense(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_expense(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Expense, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_expense(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_net(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_net(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Net, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_net(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_savingsRate(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_savingsRate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SavingsRate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_savingsRate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_expenseChange(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_expenseChange(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ExpenseChange, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_expenseChange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _MonthSummary_netWorth(ctx context.Context, field graphql.CollectedField, obj *model.MonthSummary) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MonthSummary_netWorth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NetWorth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MonthSummary_netWorth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MonthSummary", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
 func (ec *executionContext) _Mutation_deleteMemoryItem(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3705,6 +11992,94 @@ func (ec *executionContext) fieldContext_Mutation_deleteChatHistory(_ context.Co
 	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Int does not have child fields"))
 }
 
+func (ec *executionContext) _Mutation_registerDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_registerDevice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RegisterDevice(ctx, fc.Args["input"].(model.DeviceInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_registerDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_registerDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_unregisterDevice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_unregisterDevice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UnregisterDevice(ctx, fc.Args["token"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_unregisterDevice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_unregisterDevice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_syncFinance(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3770,6 +12145,1846 @@ func (ec *executionContext) _Mutation_deleteMyAccount(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_Mutation_deleteMyAccount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _Mutation_addTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddTransaction(ctx, fc.Args["input"].(model.TransactionFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addTransactions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addTransactions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddTransactions(ctx, fc.Args["inputs"].([]model.TransactionFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addTransactions_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateTransaction(ctx, fc.Args["input"].(model.TransactionFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteTransaction(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteTransactions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteTransactions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteTransactions(ctx, fc.Args["ids"].([]string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteTransactions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteTransactions_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_restoreTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_restoreTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RestoreTransaction(ctx, fc.Args["transaction"].(model.TransactionInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_restoreTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_restoreTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_splitTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_splitTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SplitTransaction(ctx, fc.Args["id"].(string), fc.Args["parts"].([]model.SplitPartInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_splitTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_splitTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_revertSplit(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_revertSplit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RevertSplit(ctx, fc.Args["original"].(model.TransactionInput), fc.Args["partIDs"].([]string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_revertSplit(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_revertSplit_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_duplicateTransaction(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_duplicateTransaction(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DuplicateTransaction(ctx, fc.Args["id"].(string), fc.Args["newID"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_duplicateTransaction(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_duplicateTransaction_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTransactionCategory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTransactionCategory(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTransactionCategory(ctx, fc.Args["id"].(string), fc.Args["category"].(model.CategoryKey))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTransactionCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTransactionCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_markTransactionReviewed(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_markTransactionReviewed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().MarkTransactionReviewed(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_markTransactionReviewed(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_markTransactionReviewed_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setReceiptMatched(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setReceiptMatched(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetReceiptMatched(ctx, fc.Args["id"].(string), fc.Args["matched"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setReceiptMatched(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setReceiptMatched_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setTransactionRecurring(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setTransactionRecurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetTransactionRecurring(ctx, fc.Args["id"].(string), fc.Args["isRecurring"].(bool), fc.Args["recurringID"].(*string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setTransactionRecurring(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setTransactionRecurring_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addAccount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddAccount(ctx, fc.Args["input"].(model.AccountFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addAccount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addAccount_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateAccount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateAccount(ctx, fc.Args["input"].(model.AccountFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateAccount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateAccount_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_restoreAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_restoreAccount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RestoreAccount(ctx, fc.Args["account"].(model.AccountInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_restoreAccount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_restoreAccount_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteAccount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteAccount(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteAccount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteAccount_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setAccountArchived(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setAccountArchived(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetAccountArchived(ctx, fc.Args["id"].(string), fc.Args["archived"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setAccountArchived(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setAccountArchived_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_adjustBalance(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_adjustBalance(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AdjustBalance(ctx, fc.Args["id"].(string), fc.Args["balance"].(decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_adjustBalance(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_adjustBalance_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_reconnectAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_reconnectAccount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().ReconnectAccount(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_reconnectAccount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_reconnectAccount_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setBudget(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setBudget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetBudget(ctx, fc.Args["category"].(model.CategoryKey), fc.Args["limit"].(decimal.Decimal), fc.Args["isFixed"].(*bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setBudget(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setBudget_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteBudget(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteBudget(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteBudget(ctx, fc.Args["category"].(model.CategoryKey))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteBudget(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteBudget_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createDefaultBudgets(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_createDefaultBudgets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateDefaultBudgets(ctx, fc.Args["total"].(decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_createDefaultBudgets(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createDefaultBudgets_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_rescaleBudgets(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_rescaleBudgets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RescaleBudgets(ctx, fc.Args["total"].(decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_rescaleBudgets(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_rescaleBudgets_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addGoal(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addGoal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddGoal(ctx, fc.Args["input"].(model.GoalFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addGoal(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addGoal_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateGoal(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateGoal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateGoal(ctx, fc.Args["input"].(model.GoalFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateGoal(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateGoal_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteGoal(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteGoal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteGoal(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteGoal(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteGoal_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addMoneyToGoal(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addMoneyToGoal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddMoneyToGoal(ctx, fc.Args["goalID"].(string), fc.Args["contributionID"].(string), fc.Args["amount"].(decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addMoneyToGoal(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addMoneyToGoal_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_removeGoalContribution(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_removeGoalContribution(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RemoveGoalContribution(ctx, fc.Args["goalID"].(string), fc.Args["contributionID"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_removeGoalContribution(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_removeGoalContribution_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_recordDebtPayment(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_recordDebtPayment(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RecordDebtPayment(ctx, fc.Args["input"].(model.DebtPaymentInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_recordDebtPayment(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_recordDebtPayment_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setDebtStrategy(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setDebtStrategy(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetDebtStrategy(ctx, fc.Args["strategy"].(*model.PayoffStrategy), fc.Args["monthlyBudget"].(*decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setDebtStrategy(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setDebtStrategy_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_addRecurring(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_addRecurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddRecurring(ctx, fc.Args["input"].(model.RecurringFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_addRecurring(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addRecurring_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateRecurring(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateRecurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateRecurring(ctx, fc.Args["input"].(model.RecurringFormInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateRecurring(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateRecurring_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteRecurring(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteRecurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteRecurring(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteRecurring(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteRecurring_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setRecurringPaused(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setRecurringPaused(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetRecurringPaused(ctx, fc.Args["id"].(string), fc.Args["paused"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setRecurringPaused(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setRecurringPaused_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_restoreRecurring(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_restoreRecurring(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RestoreRecurring(ctx, fc.Args["recurring"].(model.RecurringPaymentInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_restoreRecurring(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_restoreRecurring_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_markNotificationRead(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_markNotificationRead(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().MarkNotificationRead(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_markNotificationRead(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_markNotificationRead_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_markAllNotificationsRead(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_markAllNotificationsRead(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().MarkAllNotificationsRead(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_markAllNotificationsRead(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteNotification(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteNotification(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteNotification(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteNotification(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteNotification_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateProfile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateProfile(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateProfile(ctx, fc.Args["input"].(model.ProfileUpdateInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateProfile(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateProfile_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _NetWorth_value(ctx context.Context, field graphql.CollectedField, obj *model.NetWorth) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NetWorth_value(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Value, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NetWorth_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NetWorth", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _NetWorth_assets(ctx context.Context, field graphql.CollectedField, obj *model.NetWorth) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NetWorth_assets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Assets, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NetWorth_assets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NetWorth", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _NetWorth_liabilities(ctx context.Context, field graphql.CollectedField, obj *model.NetWorth) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NetWorth_liabilities(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Liabilities, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NetWorth_liabilities(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NetWorth", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _NetWorth_changeThisMonth(ctx context.Context, field graphql.CollectedField, obj *model.NetWorth) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NetWorth_changeThisMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ChangeThisMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_NetWorth_changeThisMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NetWorth", field, false, false, errors.New("field of type Decimal does not have child fields"))
 }
 
 func (ec *executionContext) _NetWorthSnapshot_month(ctx context.Context, field graphql.CollectedField, obj *model.NetWorthSnapshot) (ret graphql.Marshaler) {
@@ -3979,6 +14194,29 @@ func (ec *executionContext) fieldContext_Notification_tone(_ context.Context, fi
 	return graphql.NewScalarFieldContext("Notification", field, false, false, errors.New("field of type BudgetState does not have child fields"))
 }
 
+func (ec *executionContext) _Notification_link(ctx context.Context, field graphql.CollectedField, obj *model.Notification) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Notification_link(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Link, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Notification_link(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Notification", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
 func (ec *executionContext) _PageInfo_hasNextPage(ctx context.Context, field graphql.CollectedField, obj *model.PageInfo) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -4023,6 +14261,190 @@ func (ec *executionContext) _PageInfo_endCursor(ctx context.Context, field graph
 }
 func (ec *executionContext) fieldContext_PageInfo_endCursor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("PageInfo", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _PaymentPreview_debtRemaining(ctx context.Context, field graphql.CollectedField, obj *model.PaymentPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PaymentPreview_debtRemaining(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtRemaining, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PaymentPreview_debtRemaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PaymentPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _PaymentPreview_closesDebt(ctx context.Context, field graphql.CollectedField, obj *model.PaymentPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PaymentPreview_closesDebt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ClosesDebt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PaymentPreview_closesDebt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PaymentPreview", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _PaymentPreview_sourceRemaining(ctx context.Context, field graphql.CollectedField, obj *model.PaymentPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PaymentPreview_sourceRemaining(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SourceRemaining, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_PaymentPreview_sourceRemaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PaymentPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _PaymentPreview_insufficientFunds(ctx context.Context, field graphql.CollectedField, obj *model.PaymentPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PaymentPreview_insufficientFunds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InsufficientFunds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PaymentPreview_insufficientFunds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PaymentPreview", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _PriceChange_previousAmount(ctx context.Context, field graphql.CollectedField, obj *model.PriceChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PriceChange_previousAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PreviousAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PriceChange_previousAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PriceChange", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _PriceChange_newAmount(ctx context.Context, field graphql.CollectedField, obj *model.PriceChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PriceChange_newAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PriceChange_newAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PriceChange", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _PriceChange_difference(ctx context.Context, field graphql.CollectedField, obj *model.PriceChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PriceChange_difference(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Difference, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PriceChange_difference(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PriceChange", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _PriceChange_yearlyDifference(ctx context.Context, field graphql.CollectedField, obj *model.PriceChange) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PriceChange_yearlyDifference(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.YearlyDifference, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PriceChange_yearlyDifference(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PriceChange", field, false, false, errors.New("field of type Decimal does not have child fields"))
 }
 
 func (ec *executionContext) _Query_me(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -4209,6 +14631,214 @@ func (ec *executionContext) fieldContext_Query_finance(_ context.Context, field 
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_financeView(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_financeView(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().FinanceView(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+			return ec.marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_financeView(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_FinanceView(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_debtPlan(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_debtPlan(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().DebtPlan(ctx, fc.Args["strategy"].(*model.PayoffStrategy), fc.Args["monthlyBudget"].(*decimal.Decimal), fc.Args["extraMonthly"].(*decimal.Decimal))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_debtPlan(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DebtPlan(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_debtPlan_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_goalPreview(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_goalPreview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().GoalPreview(ctx, fc.Args["target"].(decimal.Decimal), fc.Args["saved"].(*decimal.Decimal), fc.Args["deadline"].(*time.Time))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.GoalPreview) graphql.Marshaler {
+			return ec.marshalNGoalPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalPreview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_goalPreview(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_GoalPreview(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_goalPreview_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_paymentPreview(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_paymentPreview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().PaymentPreview(ctx, fc.Args["debtID"].(string), fc.Args["amount"].(decimal.Decimal), fc.Args["fromAccountID"].(*string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PaymentPreview) graphql.Marshaler {
+			return ec.marshalNPaymentPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPaymentPreview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_paymentPreview(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_PaymentPreview(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_paymentPreview_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_transactionPreview(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_transactionPreview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().TransactionPreview(ctx, fc.Args["input"].(model.TransactionPreviewInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TransactionPreview) graphql.Marshaler {
+			return ec.marshalNTransactionPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionPreview(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_transactionPreview(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TransactionPreview(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_transactionPreview_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -4280,6 +14910,130 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields___Schema(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RecurringOverview_monthlyTotal(ctx context.Context, field graphql.CollectedField, obj *model.RecurringOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringOverview_monthlyTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MonthlyTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringOverview_monthlyTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringOverview_incomeSharePercent(ctx context.Context, field graphql.CollectedField, obj *model.RecurringOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringOverview_incomeSharePercent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IncomeSharePercent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringOverview_incomeSharePercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringOverview_activeCount(ctx context.Context, field graphql.CollectedField, obj *model.RecurringOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringOverview_activeCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ActiveCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringOverview_activeCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringOverview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringOverview_paidTotal(ctx context.Context, field graphql.CollectedField, obj *model.RecurringOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringOverview_paidTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaidTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringOverview_paidTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringOverview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringOverview_items(ctx context.Context, field graphql.CollectedField, obj *model.RecurringOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringOverview_items(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Items, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.RecurringStatus) graphql.Marshaler {
+			return ec.marshalNRecurringStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringStatusᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringOverview_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RecurringOverview",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RecurringStatus(ctx, field)
 		},
 	}
 	return fc, nil
@@ -4513,6 +15267,888 @@ func (ec *executionContext) _RecurringPayment_isPaused(ctx context.Context, fiel
 }
 func (ec *executionContext) fieldContext_RecurringPayment_isPaused(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("RecurringPayment", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_recurringID(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_recurringID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecurringID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_recurringID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringStatus", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_state(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_state(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.State, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.RecurringState) graphql.Marshaler {
+			return ec.marshalNRecurringState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringState(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringStatus", field, false, false, errors.New("field of type RecurringState does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_paidTransactionID(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_paidTransactionID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaidTransactionID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOID2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_paidTransactionID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringStatus", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_daysLeft(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_daysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_daysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringStatus", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_dueTone(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_dueTone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueTone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.DueTone) graphql.Marshaler {
+			return ec.marshalNDueTone2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_dueTone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RecurringStatus", field, false, false, errors.New("field of type DueTone does not have child fields"))
+}
+
+func (ec *executionContext) _RecurringStatus_priceChange(ctx context.Context, field graphql.CollectedField, obj *model.RecurringStatus) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RecurringStatus_priceChange(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PriceChange, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PriceChange) graphql.Marshaler {
+			return ec.marshalOPriceChange2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPriceChange(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RecurringStatus_priceChange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RecurringStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_PriceChange(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Report_period(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_period(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Period, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.ReportPeriod) graphql.Marshaler {
+			return ec.marshalNReportPeriod2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPeriod(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_period(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type ReportPeriod does not have child fields"))
+}
+
+func (ec *executionContext) _Report_from(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_from(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.From, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_from(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _Report_to(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_to(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.To, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_to(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _Report_income(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_income(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Income, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_income(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Report_expense(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_expense(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Expense, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_expense(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Report_net(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_net(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Net, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_net(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Report_savingsRate(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_savingsRate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SavingsRate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Report_savingsRate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _Report_bars(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_bars(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Bars, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ReportBar) graphql.Marshaler {
+			return ec.marshalNReportBar2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportBarᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_bars(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Report",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReportBar(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Report_categories(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_categories(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Categories, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ReportSlice) graphql.Marshaler {
+			return ec.marshalNReportSlice2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSliceᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_categories(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Report",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReportSlice(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Report_categoryTotal(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_categoryTotal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CategoryTotal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_categoryTotal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Report_series(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_series(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Series, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ReportSeries) graphql.Marshaler {
+			return ec.marshalNReportSeries2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSeriesᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_series(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Report",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReportSeries(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Report_xMax(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_xMax(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.XMax, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_xMax(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Report", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _Report_merchants(ctx context.Context, field graphql.CollectedField, obj *model.Report) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Report_merchants(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Merchants, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ReportMerchant) graphql.Marshaler {
+			return ec.marshalNReportMerchant2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportMerchantᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Report_merchants(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Report",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReportMerchant(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ReportBar_key(ctx context.Context, field graphql.CollectedField, obj *model.ReportBar) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportBar_key(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Key, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportBar_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportBar", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _ReportBar_income(ctx context.Context, field graphql.CollectedField, obj *model.ReportBar) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportBar_income(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Income, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportBar_income(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportBar", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _ReportBar_expense(ctx context.Context, field graphql.CollectedField, obj *model.ReportBar) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportBar_expense(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Expense, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportBar_expense(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportBar", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _ReportBar_isCurrent(ctx context.Context, field graphql.CollectedField, obj *model.ReportBar) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportBar_isCurrent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsCurrent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportBar_isCurrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportBar", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _ReportMerchant_title(ctx context.Context, field graphql.CollectedField, obj *model.ReportMerchant) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportMerchant_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportMerchant_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportMerchant", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _ReportMerchant_category(ctx context.Context, field graphql.CollectedField, obj *model.ReportMerchant) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportMerchant_category(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Category, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.CategoryKey) graphql.Marshaler {
+			return ec.marshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportMerchant_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportMerchant", field, false, false, errors.New("field of type CategoryKey does not have child fields"))
+}
+
+func (ec *executionContext) _ReportMerchant_count(ctx context.Context, field graphql.CollectedField, obj *model.ReportMerchant) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportMerchant_count(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportMerchant_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportMerchant", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _ReportMerchant_total(ctx context.Context, field graphql.CollectedField, obj *model.ReportMerchant) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportMerchant_total(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Total, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportMerchant_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportMerchant", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _ReportMerchant_latestTransactionID(ctx context.Context, field graphql.CollectedField, obj *model.ReportMerchant) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportMerchant_latestTransactionID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LatestTransactionID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportMerchant_latestTransactionID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportMerchant", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _ReportPoint_x(ctx context.Context, field graphql.CollectedField, obj *model.ReportPoint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportPoint_x(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.X, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportPoint_x(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportPoint", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _ReportPoint_key(ctx context.Context, field graphql.CollectedField, obj *model.ReportPoint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportPoint_key(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Key, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportPoint_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportPoint", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _ReportPoint_value(ctx context.Context, field graphql.CollectedField, obj *model.ReportPoint) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportPoint_value(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Value, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportPoint_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportPoint", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _ReportSeries_id(ctx context.Context, field graphql.CollectedField, obj *model.ReportSeries) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportSeries_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportSeries_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportSeries", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _ReportSeries_points(ctx context.Context, field graphql.CollectedField, obj *model.ReportSeries) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportSeries_points(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Points, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ReportPoint) graphql.Marshaler {
+			return ec.marshalNReportPoint2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPointᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportSeries_points(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ReportSeries",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReportPoint(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ReportSlice_category(ctx context.Context, field graphql.CollectedField, obj *model.ReportSlice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportSlice_category(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Category, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.CategoryKey) graphql.Marshaler {
+			return ec.marshalOCategoryKey2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_ReportSlice_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportSlice", field, false, false, errors.New("field of type CategoryKey does not have child fields"))
+}
+
+func (ec *executionContext) _ReportSlice_amount(ctx context.Context, field graphql.CollectedField, obj *model.ReportSlice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportSlice_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportSlice_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportSlice", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _ReportSlice_share(ctx context.Context, field graphql.CollectedField, obj *model.ReportSlice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReportSlice_share(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Share, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReportSlice_share(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReportSlice", field, false, false, errors.New("field of type Float does not have child fields"))
 }
 
 func (ec *executionContext) _SyncResult_upserted(ctx context.Context, field graphql.CollectedField, obj *model.SyncResult) (ret graphql.Marshaler) {
@@ -5067,6 +16703,452 @@ func (ec *executionContext) fieldContext_Transaction_approxTRY(_ context.Context
 	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type Decimal does not have child fields"))
 }
 
+func (ec *executionContext) _Transaction_installmentTotalAmount(ctx context.Context, field graphql.CollectedField, obj *model.Transaction) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Transaction_installmentTotalAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InstallmentTotalAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Transaction_installmentTotalAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Transaction", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionPreview_installments(ctx context.Context, field graphql.CollectedField, obj *model.TransactionPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionPreview_installments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Installments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionPreview_installments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionPreview", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionPreview_installmentAmount(ctx context.Context, field graphql.CollectedField, obj *model.TransactionPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionPreview_installmentAmount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InstallmentAmount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionPreview_installmentAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionPreview_approxTRY(ctx context.Context, field graphql.CollectedField, obj *model.TransactionPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionPreview_approxTRY(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ApproxTry, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionPreview_approxTRY(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionPreview_fxRate(ctx context.Context, field graphql.CollectedField, obj *model.TransactionPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionPreview_fxRate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.FxRate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionPreview_fxRate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionPreview", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionPreview_statementMonth(ctx context.Context, field graphql.CollectedField, obj *model.TransactionPreview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionPreview_statementMonth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StatementMonth, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionPreview_statementMonth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionPreview", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionTotals_count(ctx context.Context, field graphql.CollectedField, obj *model.TransactionTotals) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionTotals_count(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionTotals_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionTotals", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionTotals_total(ctx context.Context, field graphql.CollectedField, obj *model.TransactionTotals) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionTotals_total(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Total, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionTotals_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionTotals", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionTotals_income(ctx context.Context, field graphql.CollectedField, obj *model.TransactionTotals) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionTotals_income(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Income, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionTotals_income(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionTotals", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionTotals_expense(ctx context.Context, field graphql.CollectedField, obj *model.TransactionTotals) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionTotals_expense(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Expense, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionTotals_expense(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TransactionTotals", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _TransactionTotals_days(ctx context.Context, field graphql.CollectedField, obj *model.TransactionTotals) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TransactionTotals_days(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Days, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DayTotal) graphql.Marshaler {
+			return ec.marshalNDayTotal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDayTotalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TransactionTotals_days(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TransactionTotals",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DayTotal(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _UpcomingPayment_accountID(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_accountID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccountID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_accountID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_title(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_title(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Title, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_institution(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_institution(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Institution, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_institution(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_kind(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.AccountKind) graphql.Marshaler {
+			return ec.marshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type AccountKind does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_amount(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_amount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Amount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_date(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_date(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Date, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_daysLeft(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_daysLeft(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DaysLeft, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_daysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _UpcomingPayment_isSoon(ctx context.Context, field graphql.CollectedField, obj *model.UpcomingPayment) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpcomingPayment_isSoon(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsSoon, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UpcomingPayment_isSoon(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UpcomingPayment", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
 func (ec *executionContext) _User_id(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -5134,6 +17216,75 @@ func (ec *executionContext) _User_email(ctx context.Context, field graphql.Colle
 }
 func (ec *executionContext) fieldContext_User_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _User_emailVerified(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_emailVerified(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EmailVerified, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_emailVerified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _User_phone(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_phone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Phone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_User_phone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _User_phoneVerified(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_phoneVerified(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PhoneVerified, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_phoneVerified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type Boolean does not have child fields"))
 }
 
 func (ec *executionContext) _User_provider(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -6241,6 +18392,134 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputAccountFormInput(ctx context.Context, obj any) (model.AccountFormInput, error) {
+	var it model.AccountFormInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "kind", "name", "institution", "lastFour", "balance", "currency", "note", "cardLimit", "statementDay", "dueDay", "monthlyInterestPercent", "minimumPaymentPercent", "remainingInstallments", "installmentAmount"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "kind":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("kind"))
+			data, err := ec.unmarshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Kind = data
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "institution":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("institution"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Institution = data
+		case "lastFour":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lastFour"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LastFour = data
+		case "balance":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("balance"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Balance = data
+		case "currency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("currency"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Currency = data
+		case "note":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("note"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Note = data
+		case "cardLimit":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cardLimit"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.CardLimit = data
+		case "statementDay":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("statementDay"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.StatementDay = data
+		case "dueDay":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dueDay"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DueDay = data
+		case "monthlyInterestPercent":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("monthlyInterestPercent"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.MonthlyInterestPercent = data
+		case "minimumPaymentPercent":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("minimumPaymentPercent"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.MinimumPaymentPercent = data
+		case "remainingInstallments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("remainingInstallments"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.RemainingInstallments = data
+		case "installmentAmount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installmentAmount"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.InstallmentAmount = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputAccountInput(ctx context.Context, obj any) (model.AccountInput, error) {
 	var it model.AccountInput
 	if obj == nil {
@@ -6469,6 +18748,115 @@ func (ec *executionContext) unmarshalInputBudgetInput(ctx context.Context, obj a
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputDebtPaymentInput(ctx context.Context, obj any) (model.DebtPaymentInput, error) {
+	var it model.DebtPaymentInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "debtID", "amount", "fromAccountID", "date"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "debtID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("debtID"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DebtID = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		case "fromAccountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fromAccountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FromAccountID = data
+		case "date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("date"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Date = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputDeviceInput(ctx context.Context, obj any) (model.DeviceInput, error) {
+	var it model.DeviceInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"token", "platform", "environment", "locale"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "token":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("token"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Token = data
+		case "platform":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("platform"))
+			data, err := ec.unmarshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Platform = data
+		case "environment":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("environment"))
+			data, err := ec.unmarshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Environment = data
+		case "locale":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("locale"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Locale = data
+		}
+	}
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputFinanceChanges(ctx context.Context, obj any) (model.FinanceChanges, error) {
 	var it model.FinanceChanges
 	if obj == nil {
@@ -6594,7 +18982,7 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots"}
+	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone", "baseCurrency"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -6650,6 +19038,113 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 				return it, err
 			}
 			it.NetWorthSnapshots = data
+		case "notifyPayments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyPayments"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyPayments = data
+		case "paymentReminderDays":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("paymentReminderDays"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PaymentReminderDays = data
+		case "notifyBudget":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyBudget"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyBudget = data
+		case "notifyWeekly":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyWeekly"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyWeekly = data
+		case "timeZone":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("timeZone"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TimeZone = data
+		case "baseCurrency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("baseCurrency"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BaseCurrency = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputGoalFormInput(ctx context.Context, obj any) (model.GoalFormInput, error) {
+	var it model.GoalFormInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "name", "symbol", "target", "deadline", "accountID"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "symbol":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("symbol"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Symbol = data
+		case "target":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("target"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Target = data
+		case "deadline":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deadline"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Deadline = data
+		case "accountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("accountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AccountID = data
 		}
 	}
 	return it, nil
@@ -6789,7 +19284,7 @@ func (ec *executionContext) unmarshalInputNotificationInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "body", "date", "kind", "isRead", "tone"}
+	fieldsInOrder := [...]string{"id", "title", "body", "date", "kind", "isRead", "tone", "link"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -6845,6 +19340,185 @@ func (ec *executionContext) unmarshalInputNotificationInput(ctx context.Context,
 				return it, err
 			}
 			it.Tone = data
+		case "link":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("link"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Link = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputProfileUpdateInput(ctx context.Context, obj any) (model.ProfileUpdateInput, error) {
+	var it model.ProfileUpdateInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"userName", "onboarded", "amountsHidden", "baseCurrency", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "userName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("userName"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.UserName = data
+		case "onboarded":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("onboarded"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Onboarded = data
+		case "amountsHidden":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amountsHidden"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AmountsHidden = data
+		case "baseCurrency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("baseCurrency"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BaseCurrency = data
+		case "notifyPayments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyPayments"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyPayments = data
+		case "paymentReminderDays":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("paymentReminderDays"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PaymentReminderDays = data
+		case "notifyBudget":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyBudget"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyBudget = data
+		case "notifyWeekly":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyWeekly"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyWeekly = data
+		case "timeZone":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("timeZone"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TimeZone = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputRecurringFormInput(ctx context.Context, obj any) (model.RecurringFormInput, error) {
+	var it model.RecurringFormInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "title", "amount", "category", "accountID", "frequency", "nextDate", "isSubscription", "isIncome"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Title = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		case "category":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category"))
+			data, err := ec.unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Category = data
+		case "accountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("accountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AccountID = data
+		case "frequency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("frequency"))
+			data, err := ec.unmarshalNRecurrenceFrequency2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Frequency = data
+		case "nextDate":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("nextDate"))
+			data, err := ec.unmarshalNTime2timeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NextDate = data
+		case "isSubscription":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isSubscription"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsSubscription = data
+		case "isIncome":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isIncome"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsIncome = data
 		}
 	}
 	return it, nil
@@ -6938,6 +19612,185 @@ func (ec *executionContext) unmarshalInputRecurringPaymentInput(ctx context.Cont
 				return it, err
 			}
 			it.IsPaused = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputSplitPartInput(ctx context.Context, obj any) (model.SplitPartInput, error) {
+	var it model.SplitPartInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "category", "amount"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "category":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category"))
+			data, err := ec.unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Category = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputTransactionFormInput(ctx context.Context, obj any) (model.TransactionFormInput, error) {
+	var it model.TransactionFormInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "title", "amount", "kind", "category", "accountID", "toAccountID", "date", "note", "source", "isRecurring", "recurringID", "installments", "installmentCurrent", "installmentTotal", "currency"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "title":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("title"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Title = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		case "kind":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("kind"))
+			data, err := ec.unmarshalNTransactionKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionKind(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Kind = data
+		case "category":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category"))
+			data, err := ec.unmarshalOCategoryKey2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Category = data
+		case "accountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("accountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AccountID = data
+		case "toAccountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("toAccountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ToAccountID = data
+		case "date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("date"))
+			data, err := ec.unmarshalNTime2timeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Date = data
+		case "note":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("note"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Note = data
+		case "source":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("source"))
+			data, err := ec.unmarshalOTransactionSource2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionSource(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Source = data
+		case "isRecurring":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isRecurring"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsRecurring = data
+		case "recurringID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("recurringID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.RecurringID = data
+		case "installments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installments"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Installments = data
+		case "installmentCurrent":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installmentCurrent"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.InstallmentCurrent = data
+		case "installmentTotal":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installmentTotal"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.InstallmentTotal = data
+		case "currency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("currency"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Currency = data
 		}
 	}
 	return it, nil
@@ -7080,6 +19933,71 @@ func (ec *executionContext) unmarshalInputTransactionInput(ctx context.Context, 
 				return it, err
 			}
 			it.ApproxTry = data
+		}
+	}
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputTransactionPreviewInput(ctx context.Context, obj any) (model.TransactionPreviewInput, error) {
+	var it model.TransactionPreviewInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"kind", "amount", "accountID", "date", "installments", "currency"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "kind":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("kind"))
+			data, err := ec.unmarshalNTransactionKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionKind(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Kind = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		case "accountID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("accountID"))
+			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AccountID = data
+		case "date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("date"))
+			data, err := ec.unmarshalNTime2timeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Date = data
+		case "installments":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installments"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Installments = data
+		case "currency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("currency"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Currency = data
 		}
 	}
 	return it, nil
@@ -7236,6 +20154,137 @@ func (ec *executionContext) _Account(ctx context.Context, sel ast.SelectionSet, 
 	return out
 }
 
+var accountGroupImplementors = []string{"AccountGroup"}
+
+func (ec *executionContext) _AccountGroup(ctx context.Context, sel ast.SelectionSet, obj *model.AccountGroup) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, accountGroupImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AccountGroup")
+		case "kind":
+			out.Values[i] = ec._AccountGroup_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kinds":
+			out.Values[i] = ec._AccountGroup_kinds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "accountIDs":
+			out.Values[i] = ec._AccountGroup_accountIDs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "total":
+			out.Values[i] = ec._AccountGroup_total(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isLiability":
+			out.Values[i] = ec._AccountGroup_isLiability(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var accountStatImplementors = []string{"AccountStat"}
+
+func (ec *executionContext) _AccountStat(ctx context.Context, sel ast.SelectionSet, obj *model.AccountStat) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, accountStatImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AccountStat")
+		case "accountID":
+			out.Values[i] = ec._AccountStat_accountID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "monthIn":
+			out.Values[i] = ec._AccountStat_monthIn(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "monthOut":
+			out.Values[i] = ec._AccountStat_monthOut(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "monthStartValue":
+			out.Values[i] = ec._AccountStat_monthStartValue(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "monthChange":
+			out.Values[i] = ec._AccountStat_monthChange(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "dueDaysLeft":
+			out.Values[i] = ec._AccountStat_dueDaysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "dueTone":
+			out.Values[i] = ec._AccountStat_dueTone(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "assetShare":
+			out.Values[i] = ec._AccountStat_assetShare(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var budgetImplementors = []string{"Budget"}
 
 func (ec *executionContext) _Budget(ctx context.Context, sel ast.SelectionSet, obj *model.Budget) graphql.Marshaler {
@@ -7265,6 +20314,379 @@ func (ec *executionContext) _Budget(ctx context.Context, sel ast.SelectionSet, o
 			}
 		case "isFixed":
 			out.Values[i] = ec._Budget_isFixed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var budgetAlertImplementors = []string{"BudgetAlert"}
+
+func (ec *executionContext) _BudgetAlert(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetAlert) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, budgetAlertImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BudgetAlert")
+		case "over":
+			out.Values[i] = ec._BudgetAlert_over(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "warning":
+			out.Values[i] = ec._BudgetAlert_warning(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var budgetLineImplementors = []string{"BudgetLine"}
+
+func (ec *executionContext) _BudgetLine(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetLine) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, budgetLineImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BudgetLine")
+		case "budgetID":
+			out.Values[i] = ec._BudgetLine_budgetID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "category":
+			out.Values[i] = ec._BudgetLine_category(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "limit":
+			out.Values[i] = ec._BudgetLine_limit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "spent":
+			out.Values[i] = ec._BudgetLine_spent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "remaining":
+			out.Values[i] = ec._BudgetLine_remaining(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "progress":
+			out.Values[i] = ec._BudgetLine_progress(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "usedPercent":
+			out.Values[i] = ec._BudgetLine_usedPercent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "state":
+			out.Values[i] = ec._BudgetLine_state(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isFixed":
+			out.Values[i] = ec._BudgetLine_isFixed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "suggestedLimit":
+			out.Values[i] = ec._BudgetLine_suggestedLimit(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var budgetOverviewImplementors = []string{"BudgetOverview"}
+
+func (ec *executionContext) _BudgetOverview(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetOverview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, budgetOverviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BudgetOverview")
+		case "month":
+			out.Values[i] = ec._BudgetOverview_month(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lines":
+			out.Values[i] = ec._BudgetOverview_lines(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "limitTotal":
+			out.Values[i] = ec._BudgetOverview_limitTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "spentTotal":
+			out.Values[i] = ec._BudgetOverview_spentTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "remaining":
+			out.Values[i] = ec._BudgetOverview_remaining(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "progress":
+			out.Values[i] = ec._BudgetOverview_progress(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "state":
+			out.Values[i] = ec._BudgetOverview_state(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daysLeft":
+			out.Values[i] = ec._BudgetOverview_daysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "topAlert":
+			out.Values[i] = ec._BudgetOverview_topAlert(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "suggestion":
+			out.Values[i] = ec._BudgetOverview_suggestion(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var budgetSuggestionImplementors = []string{"BudgetSuggestion"}
+
+func (ec *executionContext) _BudgetSuggestion(ctx context.Context, sel ast.SelectionSet, obj *model.BudgetSuggestion) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, budgetSuggestionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BudgetSuggestion")
+		case "category":
+			out.Values[i] = ec._BudgetSuggestion_category(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "months":
+			out.Values[i] = ec._BudgetSuggestion_months(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "average":
+			out.Values[i] = ec._BudgetSuggestion_average(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "limit":
+			out.Values[i] = ec._BudgetSuggestion_limit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "suggestedLimit":
+			out.Values[i] = ec._BudgetSuggestion_suggestedLimit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var cardStatementImplementors = []string{"CardStatement"}
+
+func (ec *executionContext) _CardStatement(ctx context.Context, sel ast.SelectionSet, obj *model.CardStatement) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, cardStatementImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CardStatement")
+		case "cutDate":
+			out.Values[i] = ec._CardStatement_cutDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isCut":
+			out.Values[i] = ec._CardStatement_isCut(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._CardStatement_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var categorySpendImplementors = []string{"CategorySpend"}
+
+func (ec *executionContext) _CategorySpend(ctx context.Context, sel ast.SelectionSet, obj *model.CategorySpend) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, categorySpendImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CategorySpend")
+		case "category":
+			out.Values[i] = ec._CategorySpend_category(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._CategorySpend_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "previousAmount":
+			out.Values[i] = ec._CategorySpend_previousAmount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "change":
+			out.Values[i] = ec._CategorySpend_change(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "share":
+			out.Values[i] = ec._CategorySpend_share(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -7433,6 +20855,527 @@ func (ec *executionContext) _ConversationEdge(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var dashboardImplementors = []string{"Dashboard"}
+
+func (ec *executionContext) _Dashboard(ctx context.Context, sel ast.SelectionSet, obj *model.Dashboard) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, dashboardImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Dashboard")
+		case "netWorth":
+			out.Values[i] = ec._Dashboard_netWorth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "month":
+			out.Values[i] = ec._Dashboard_month(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "budget":
+			out.Values[i] = ec._Dashboard_budget(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "upcomingPayments":
+			out.Values[i] = ec._Dashboard_upcomingPayments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "todayTransactionIDs":
+			out.Values[i] = ec._Dashboard_todayTransactionIDs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "todayTotal":
+			out.Values[i] = ec._Dashboard_todayTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unreadNotificationCount":
+			out.Values[i] = ec._Dashboard_unreadNotificationCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var dayTotalImplementors = []string{"DayTotal"}
+
+func (ec *executionContext) _DayTotal(ctx context.Context, sel ast.SelectionSet, obj *model.DayTotal) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, dayTotalImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DayTotal")
+		case "day":
+			out.Values[i] = ec._DayTotal_day(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "total":
+			out.Values[i] = ec._DayTotal_total(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "count":
+			out.Values[i] = ec._DayTotal_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var debtAmountImplementors = []string{"DebtAmount"}
+
+func (ec *executionContext) _DebtAmount(ctx context.Context, sel ast.SelectionSet, obj *model.DebtAmount) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, debtAmountImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DebtAmount")
+		case "accountID":
+			out.Values[i] = ec._DebtAmount_accountID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._DebtAmount_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var debtPayoffImplementors = []string{"DebtPayoff"}
+
+func (ec *executionContext) _DebtPayoff(ctx context.Context, sel ast.SelectionSet, obj *model.DebtPayoff) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, debtPayoffImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DebtPayoff")
+		case "accountID":
+			out.Values[i] = ec._DebtPayoff_accountID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "month":
+			out.Values[i] = ec._DebtPayoff_month(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "date":
+			out.Values[i] = ec._DebtPayoff_date(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var debtPlanImplementors = []string{"DebtPlan"}
+
+func (ec *executionContext) _DebtPlan(ctx context.Context, sel ast.SelectionSet, obj *model.DebtPlan) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, debtPlanImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DebtPlan")
+		case "strategy":
+			out.Values[i] = ec._DebtPlan_strategy(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "monthlyBudget":
+			out.Values[i] = ec._DebtPlan_monthlyBudget(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "months":
+			out.Values[i] = ec._DebtPlan_months(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "debtFreeDate":
+			out.Values[i] = ec._DebtPlan_debtFreeDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalInterest":
+			out.Values[i] = ec._DebtPlan_totalInterest(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isFeasible":
+			out.Values[i] = ec._DebtPlan_isFeasible(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "order":
+			out.Values[i] = ec._DebtPlan_order(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "payoffs":
+			out.Values[i] = ec._DebtPlan_payoffs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "firstMonthPayments":
+			out.Values[i] = ec._DebtPlan_firstMonthPayments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "cumulativeInterest":
+			out.Values[i] = ec._DebtPlan_cumulativeInterest(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalBalance":
+			out.Values[i] = ec._DebtPlan_totalBalance(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var debtStatusImplementors = []string{"DebtStatus"}
+
+func (ec *executionContext) _DebtStatus(ctx context.Context, sel ast.SelectionSet, obj *model.DebtStatus) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, debtStatusImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DebtStatus")
+		case "accountID":
+			out.Values[i] = ec._DebtStatus_accountID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isClosed":
+			out.Values[i] = ec._DebtStatus_isClosed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "owed":
+			out.Values[i] = ec._DebtStatus_owed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paidRatio":
+			out.Values[i] = ec._DebtStatus_paidRatio(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "cardUtilization":
+			out.Values[i] = ec._DebtStatus_cardUtilization(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "cardAvailable":
+			out.Values[i] = ec._DebtStatus_cardAvailable(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "monthlyInterest":
+			out.Values[i] = ec._DebtStatus_monthlyInterest(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "installmentsLeft":
+			out.Values[i] = ec._DebtStatus_installmentsLeft(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "dueDaysLeft":
+			out.Values[i] = ec._DebtStatus_dueDaysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "dueTone":
+			out.Values[i] = ec._DebtStatus_dueTone(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "plannedThisMonth":
+			out.Values[i] = ec._DebtStatus_plannedThisMonth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "payoffMonth":
+			out.Values[i] = ec._DebtStatus_payoffMonth(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "payoffDate":
+			out.Values[i] = ec._DebtStatus_payoffDate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "order":
+			out.Values[i] = ec._DebtStatus_order(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "nextInstallments":
+			out.Values[i] = ec._DebtStatus_nextInstallments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "statement":
+			out.Values[i] = ec._DebtStatus_statement(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "lastPaymentAmount":
+			out.Values[i] = ec._DebtStatus_lastPaymentAmount(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "closedAmount":
+			out.Values[i] = ec._DebtStatus_closedAmount(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var debtsOverviewImplementors = []string{"DebtsOverview"}
+
+func (ec *executionContext) _DebtsOverview(ctx context.Context, sel ast.SelectionSet, obj *model.DebtsOverview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, debtsOverviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DebtsOverview")
+		case "items":
+			out.Values[i] = ec._DebtsOverview_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "liabilitiesTotal":
+			out.Values[i] = ec._DebtsOverview_liabilitiesTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "originalTotal":
+			out.Values[i] = ec._DebtsOverview_originalTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paidRatio":
+			out.Values[i] = ec._DebtsOverview_paidRatio(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "minimumTotal":
+			out.Values[i] = ec._DebtsOverview_minimumTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "budgetMin":
+			out.Values[i] = ec._DebtsOverview_budgetMin(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "budgetMax":
+			out.Values[i] = ec._DebtsOverview_budgetMax(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "budgetStep":
+			out.Values[i] = ec._DebtsOverview_budgetStep(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closedCount":
+			out.Values[i] = ec._DebtsOverview_closedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "plan":
+			out.Values[i] = ec._DebtsOverview_plan(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "avalanche":
+			out.Values[i] = ec._DebtsOverview_avalanche(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "snowball":
+			out.Values[i] = ec._DebtsOverview_snowball(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "interestDifference":
+			out.Values[i] = ec._DebtsOverview_interestDifference(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "quickWinAccountID":
+			out.Values[i] = ec._DebtsOverview_quickWinAccountID(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var financeProfileImplementors = []string{"FinanceProfile"}
 
 func (ec *executionContext) _FinanceProfile(ctx context.Context, sel ast.SelectionSet, obj *model.FinanceProfile) graphql.Marshaler {
@@ -7477,6 +21420,36 @@ func (ec *executionContext) _FinanceProfile(ctx context.Context, sel ast.Selecti
 			}
 		case "netWorthSnapshots":
 			out.Values[i] = ec._FinanceProfile_netWorthSnapshots(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notifyPayments":
+			out.Values[i] = ec._FinanceProfile_notifyPayments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paymentReminderDays":
+			out.Values[i] = ec._FinanceProfile_paymentReminderDays(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notifyBudget":
+			out.Values[i] = ec._FinanceProfile_notifyBudget(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "notifyWeekly":
+			out.Values[i] = ec._FinanceProfile_notifyWeekly(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "timeZone":
+			out.Values[i] = ec._FinanceProfile_timeZone(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "baseCurrency":
+			out.Values[i] = ec._FinanceProfile_baseCurrency(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -7574,6 +21547,631 @@ func (ec *executionContext) _FinanceState(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var financeViewImplementors = []string{"FinanceView"}
+
+func (ec *executionContext) _FinanceView(ctx context.Context, sel ast.SelectionSet, obj *model.FinanceView) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, financeViewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FinanceView")
+		case "serverTime":
+			out.Values[i] = ec._FinanceView_serverTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "timeZone":
+			out.Values[i] = ec._FinanceView_timeZone(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "today":
+			out.Values[i] = ec._FinanceView_today(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "currentMonth":
+			out.Values[i] = ec._FinanceView_currentMonth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "daysLeftInMonth":
+			out.Values[i] = ec._FinanceView_daysLeftInMonth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "profile":
+			out.Values[i] = ec._FinanceView_profile(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "accounts":
+			out.Values[i] = ec._FinanceView_accounts(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "transactions":
+			out.Values[i] = ec._FinanceView_transactions(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "budgets":
+			out.Values[i] = ec._FinanceView_budgets(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "goals":
+			out.Values[i] = ec._FinanceView_goals(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "recurring":
+			out.Values[i] = ec._FinanceView_recurring(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "notifications":
+			out.Values[i] = ec._FinanceView_notifications(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "dashboard":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_dashboard(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "netWorth":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_netWorth(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "history":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_history(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "monthSummary":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_monthSummary(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "spending":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_spending(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "budget":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_budget(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "goalsOverview":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_goalsOverview(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "debts":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_debts(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "accountStats":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_accountStats(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "accountGroups":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_accountGroups(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "recurringOverview":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_recurringOverview(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "report":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_report(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "dayTotals":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_dayTotals(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "transactionTotals":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FinanceView_transactionTotals(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var goalImplementors = []string{"Goal"}
 
 func (ec *executionContext) _Goal(ctx context.Context, sel ast.SelectionSet, obj *model.Goal) graphql.Marshaler {
@@ -7629,6 +22227,243 @@ func (ec *executionContext) _Goal(ctx context.Context, sel ast.SelectionSet, obj
 		case "accountID":
 			out.Values[i] = ec._Goal_accountID(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var goalPreviewImplementors = []string{"GoalPreview"}
+
+func (ec *executionContext) _GoalPreview(ctx context.Context, sel ast.SelectionSet, obj *model.GoalPreview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, goalPreviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("GoalPreview")
+		case "months":
+			out.Values[i] = ec._GoalPreview_months(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "monthlyNeeded":
+			out.Values[i] = ec._GoalPreview_monthlyNeeded(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var goalStatusImplementors = []string{"GoalStatus"}
+
+func (ec *executionContext) _GoalStatus(ctx context.Context, sel ast.SelectionSet, obj *model.GoalStatus) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, goalStatusImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("GoalStatus")
+		case "goalID":
+			out.Values[i] = ec._GoalStatus_goalID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "progress":
+			out.Values[i] = ec._GoalStatus_progress(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "progressPercent":
+			out.Values[i] = ec._GoalStatus_progressPercent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "remaining":
+			out.Values[i] = ec._GoalStatus_remaining(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "savedThisMonth":
+			out.Values[i] = ec._GoalStatus_savedThisMonth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isCompleted":
+			out.Values[i] = ec._GoalStatus_isCompleted(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "monthsLeft":
+			out.Values[i] = ec._GoalStatus_monthsLeft(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "monthlyNeeded":
+			out.Values[i] = ec._GoalStatus_monthlyNeeded(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "deadlinePassed":
+			out.Values[i] = ec._GoalStatus_deadlinePassed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var goalsOverviewImplementors = []string{"GoalsOverview"}
+
+func (ec *executionContext) _GoalsOverview(ctx context.Context, sel ast.SelectionSet, obj *model.GoalsOverview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, goalsOverviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("GoalsOverview")
+		case "items":
+			out.Values[i] = ec._GoalsOverview_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalSaved":
+			out.Values[i] = ec._GoalsOverview_totalSaved(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "savedThisMonth":
+			out.Values[i] = ec._GoalsOverview_savedThisMonth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "activeCount":
+			out.Values[i] = ec._GoalsOverview_activeCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "completedCount":
+			out.Values[i] = ec._GoalsOverview_completedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "nextGoalID":
+			out.Values[i] = ec._GoalsOverview_nextGoalID(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var installmentImplementors = []string{"Installment"}
+
+func (ec *executionContext) _Installment(ctx context.Context, sel ast.SelectionSet, obj *model.Installment) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, installmentImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Installment")
+		case "number":
+			out.Values[i] = ec._Installment_number(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "date":
+			out.Values[i] = ec._Installment_date(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._Installment_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daysLeft":
+			out.Values[i] = ec._Installment_daysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		default:
@@ -7844,6 +22679,74 @@ func (ec *executionContext) _MessageEdge(ctx context.Context, sel ast.SelectionS
 	return out
 }
 
+var monthSummaryImplementors = []string{"MonthSummary"}
+
+func (ec *executionContext) _MonthSummary(ctx context.Context, sel ast.SelectionSet, obj *model.MonthSummary) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, monthSummaryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MonthSummary")
+		case "month":
+			out.Values[i] = ec._MonthSummary_month(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "income":
+			out.Values[i] = ec._MonthSummary_income(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expense":
+			out.Values[i] = ec._MonthSummary_expense(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "net":
+			out.Values[i] = ec._MonthSummary_net(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "savingsRate":
+			out.Values[i] = ec._MonthSummary_savingsRate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "expenseChange":
+			out.Values[i] = ec._MonthSummary_expenseChange(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "netWorth":
+			out.Values[i] = ec._MonthSummary_netWorth(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -7885,6 +22788,20 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "registerDevice":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_registerDevice(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unregisterDevice":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_unregisterDevice(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "syncFinance":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_syncFinance(ctx, field)
@@ -7896,6 +22813,339 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_deleteMyAccount(ctx, field)
 			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addTransactions":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addTransactions(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteTransactions":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteTransactions(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "restoreTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_restoreTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "splitTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_splitTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "revertSplit":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_revertSplit(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "duplicateTransaction":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_duplicateTransaction(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTransactionCategory":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTransactionCategory(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "markTransactionReviewed":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_markTransactionReviewed(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setReceiptMatched":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setReceiptMatched(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setTransactionRecurring":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setTransactionRecurring(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addAccount":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addAccount(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateAccount":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateAccount(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "restoreAccount":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_restoreAccount(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteAccount":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteAccount(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setAccountArchived":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setAccountArchived(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "adjustBalance":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_adjustBalance(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "reconnectAccount":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_reconnectAccount(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setBudget":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setBudget(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteBudget":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteBudget(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createDefaultBudgets":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createDefaultBudgets(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "rescaleBudgets":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_rescaleBudgets(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addGoal":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addGoal(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateGoal":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateGoal(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteGoal":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteGoal(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addMoneyToGoal":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addMoneyToGoal(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "removeGoalContribution":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_removeGoalContribution(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "recordDebtPayment":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_recordDebtPayment(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setDebtStrategy":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setDebtStrategy(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "addRecurring":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addRecurring(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateRecurring":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateRecurring(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteRecurring":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteRecurring(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setRecurringPaused":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setRecurringPaused(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "restoreRecurring":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_restoreRecurring(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "markNotificationRead":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_markNotificationRead(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "markAllNotificationsRead":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_markAllNotificationsRead(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteNotification":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteNotification(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateProfile":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateProfile(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var netWorthImplementors = []string{"NetWorth"}
+
+func (ec *executionContext) _NetWorth(ctx context.Context, sel ast.SelectionSet, obj *model.NetWorth) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, netWorthImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("NetWorth")
+		case "value":
+			out.Values[i] = ec._NetWorth_value(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "assets":
+			out.Values[i] = ec._NetWorth_assets(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "liabilities":
+			out.Values[i] = ec._NetWorth_liabilities(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "changeThisMonth":
+			out.Values[i] = ec._NetWorth_changeThisMonth(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -8010,6 +23260,11 @@ func (ec *executionContext) _Notification(ctx context.Context, sel ast.Selection
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "link":
+			out.Values[i] = ec._Notification_link(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -8051,6 +23306,112 @@ func (ec *executionContext) _PageInfo(ctx context.Context, sel ast.SelectionSet,
 		case "endCursor":
 			out.Values[i] = ec._PageInfo_endCursor(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var paymentPreviewImplementors = []string{"PaymentPreview"}
+
+func (ec *executionContext) _PaymentPreview(ctx context.Context, sel ast.SelectionSet, obj *model.PaymentPreview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, paymentPreviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PaymentPreview")
+		case "debtRemaining":
+			out.Values[i] = ec._PaymentPreview_debtRemaining(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closesDebt":
+			out.Values[i] = ec._PaymentPreview_closesDebt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sourceRemaining":
+			out.Values[i] = ec._PaymentPreview_sourceRemaining(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "insufficientFunds":
+			out.Values[i] = ec._PaymentPreview_insufficientFunds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var priceChangeImplementors = []string{"PriceChange"}
+
+func (ec *executionContext) _PriceChange(ctx context.Context, sel ast.SelectionSet, obj *model.PriceChange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, priceChangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PriceChange")
+		case "previousAmount":
+			out.Values[i] = ec._PriceChange_previousAmount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newAmount":
+			out.Values[i] = ec._PriceChange_newAmount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "difference":
+			out.Values[i] = ec._PriceChange_difference(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "yearlyDifference":
+			out.Values[i] = ec._PriceChange_yearlyDifference(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		default:
@@ -8204,6 +23565,116 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "financeView":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_financeView(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "debtPlan":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_debtPlan(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "goalPreview":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_goalPreview(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "paymentPreview":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_paymentPreview(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "transactionPreview":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_transactionPreview(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -8217,6 +23688,64 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			})
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var recurringOverviewImplementors = []string{"RecurringOverview"}
+
+func (ec *executionContext) _RecurringOverview(ctx context.Context, sel ast.SelectionSet, obj *model.RecurringOverview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, recurringOverviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RecurringOverview")
+		case "monthlyTotal":
+			out.Values[i] = ec._RecurringOverview_monthlyTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "incomeSharePercent":
+			out.Values[i] = ec._RecurringOverview_incomeSharePercent(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "activeCount":
+			out.Values[i] = ec._RecurringOverview_activeCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paidTotal":
+			out.Values[i] = ec._RecurringOverview_paidTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "items":
+			out.Values[i] = ec._RecurringOverview_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
@@ -8298,6 +23827,417 @@ func (ec *executionContext) _RecurringPayment(ctx context.Context, sel ast.Selec
 			}
 		case "isPaused":
 			out.Values[i] = ec._RecurringPayment_isPaused(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var recurringStatusImplementors = []string{"RecurringStatus"}
+
+func (ec *executionContext) _RecurringStatus(ctx context.Context, sel ast.SelectionSet, obj *model.RecurringStatus) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, recurringStatusImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RecurringStatus")
+		case "recurringID":
+			out.Values[i] = ec._RecurringStatus_recurringID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "state":
+			out.Values[i] = ec._RecurringStatus_state(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paidTransactionID":
+			out.Values[i] = ec._RecurringStatus_paidTransactionID(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "daysLeft":
+			out.Values[i] = ec._RecurringStatus_daysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "dueTone":
+			out.Values[i] = ec._RecurringStatus_dueTone(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "priceChange":
+			out.Values[i] = ec._RecurringStatus_priceChange(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportImplementors = []string{"Report"}
+
+func (ec *executionContext) _Report(ctx context.Context, sel ast.SelectionSet, obj *model.Report) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Report")
+		case "period":
+			out.Values[i] = ec._Report_period(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "from":
+			out.Values[i] = ec._Report_from(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "to":
+			out.Values[i] = ec._Report_to(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "income":
+			out.Values[i] = ec._Report_income(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expense":
+			out.Values[i] = ec._Report_expense(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "net":
+			out.Values[i] = ec._Report_net(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "savingsRate":
+			out.Values[i] = ec._Report_savingsRate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "bars":
+			out.Values[i] = ec._Report_bars(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "categories":
+			out.Values[i] = ec._Report_categories(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "categoryTotal":
+			out.Values[i] = ec._Report_categoryTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "series":
+			out.Values[i] = ec._Report_series(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "xMax":
+			out.Values[i] = ec._Report_xMax(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "merchants":
+			out.Values[i] = ec._Report_merchants(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportBarImplementors = []string{"ReportBar"}
+
+func (ec *executionContext) _ReportBar(ctx context.Context, sel ast.SelectionSet, obj *model.ReportBar) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportBarImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReportBar")
+		case "key":
+			out.Values[i] = ec._ReportBar_key(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "income":
+			out.Values[i] = ec._ReportBar_income(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expense":
+			out.Values[i] = ec._ReportBar_expense(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isCurrent":
+			out.Values[i] = ec._ReportBar_isCurrent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportMerchantImplementors = []string{"ReportMerchant"}
+
+func (ec *executionContext) _ReportMerchant(ctx context.Context, sel ast.SelectionSet, obj *model.ReportMerchant) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportMerchantImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReportMerchant")
+		case "title":
+			out.Values[i] = ec._ReportMerchant_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "category":
+			out.Values[i] = ec._ReportMerchant_category(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "count":
+			out.Values[i] = ec._ReportMerchant_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "total":
+			out.Values[i] = ec._ReportMerchant_total(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "latestTransactionID":
+			out.Values[i] = ec._ReportMerchant_latestTransactionID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportPointImplementors = []string{"ReportPoint"}
+
+func (ec *executionContext) _ReportPoint(ctx context.Context, sel ast.SelectionSet, obj *model.ReportPoint) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportPointImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReportPoint")
+		case "x":
+			out.Values[i] = ec._ReportPoint_x(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "key":
+			out.Values[i] = ec._ReportPoint_key(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "value":
+			out.Values[i] = ec._ReportPoint_value(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportSeriesImplementors = []string{"ReportSeries"}
+
+func (ec *executionContext) _ReportSeries(ctx context.Context, sel ast.SelectionSet, obj *model.ReportSeries) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportSeriesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReportSeries")
+		case "id":
+			out.Values[i] = ec._ReportSeries_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "points":
+			out.Values[i] = ec._ReportSeries_points(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var reportSliceImplementors = []string{"ReportSlice"}
+
+func (ec *executionContext) _ReportSlice(ctx context.Context, sel ast.SelectionSet, obj *model.ReportSlice) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reportSliceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReportSlice")
+		case "category":
+			out.Values[i] = ec._ReportSlice_category(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._ReportSlice_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "share":
+			out.Values[i] = ec._ReportSlice_share(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -8520,6 +24460,200 @@ func (ec *executionContext) _Transaction(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "installmentTotalAmount":
+			out.Values[i] = ec._Transaction_installmentTotalAmount(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var transactionPreviewImplementors = []string{"TransactionPreview"}
+
+func (ec *executionContext) _TransactionPreview(ctx context.Context, sel ast.SelectionSet, obj *model.TransactionPreview) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, transactionPreviewImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TransactionPreview")
+		case "installments":
+			out.Values[i] = ec._TransactionPreview_installments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "installmentAmount":
+			out.Values[i] = ec._TransactionPreview_installmentAmount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "approxTRY":
+			out.Values[i] = ec._TransactionPreview_approxTRY(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "fxRate":
+			out.Values[i] = ec._TransactionPreview_fxRate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "statementMonth":
+			out.Values[i] = ec._TransactionPreview_statementMonth(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var transactionTotalsImplementors = []string{"TransactionTotals"}
+
+func (ec *executionContext) _TransactionTotals(ctx context.Context, sel ast.SelectionSet, obj *model.TransactionTotals) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, transactionTotalsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TransactionTotals")
+		case "count":
+			out.Values[i] = ec._TransactionTotals_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "total":
+			out.Values[i] = ec._TransactionTotals_total(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "income":
+			out.Values[i] = ec._TransactionTotals_income(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expense":
+			out.Values[i] = ec._TransactionTotals_expense(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "days":
+			out.Values[i] = ec._TransactionTotals_days(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var upcomingPaymentImplementors = []string{"UpcomingPayment"}
+
+func (ec *executionContext) _UpcomingPayment(ctx context.Context, sel ast.SelectionSet, obj *model.UpcomingPayment) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, upcomingPaymentImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("UpcomingPayment")
+		case "accountID":
+			out.Values[i] = ec._UpcomingPayment_accountID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._UpcomingPayment_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "institution":
+			out.Values[i] = ec._UpcomingPayment_institution(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kind":
+			out.Values[i] = ec._UpcomingPayment_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._UpcomingPayment_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "date":
+			out.Values[i] = ec._UpcomingPayment_date(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daysLeft":
+			out.Values[i] = ec._UpcomingPayment_daysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isSoon":
+			out.Values[i] = ec._UpcomingPayment_isSoon(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -8566,6 +24700,21 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		case "email":
 			out.Values[i] = ec._User_email(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "emailVerified":
+			out.Values[i] = ec._User_emailVerified(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "phone":
+			out.Values[i] = ec._User_phone(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "phoneVerified":
+			out.Values[i] = ec._User_phoneVerified(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "provider":
@@ -9011,6 +25160,31 @@ func (ec *executionContext) marshalNAccount2ᚕgithubᚗcomᚋtursucuᚋyabidi�
 	return ret
 }
 
+func (ec *executionContext) unmarshalNAccountFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountFormInput(ctx context.Context, v any) (model.AccountFormInput, error) {
+	res, err := ec.unmarshalInputAccountFormInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNAccountGroup2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountGroup(ctx context.Context, sel ast.SelectionSet, v model.AccountGroup) graphql.Marshaler {
+	return ec._AccountGroup(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAccountGroup2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountGroupᚄ(ctx context.Context, sel ast.SelectionSet, v []model.AccountGroup) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAccountGroup2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountGroup(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalNAccountInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountInput(ctx context.Context, v any) (model.AccountInput, error) {
 	res, err := ec.unmarshalInputAccountInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -9024,6 +25198,56 @@ func (ec *executionContext) unmarshalNAccountKind2githubᚗcomᚋtursucuᚋyabid
 
 func (ec *executionContext) marshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx context.Context, sel ast.SelectionSet, v model.AccountKind) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) unmarshalNAccountKind2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKindᚄ(ctx context.Context, v any) ([]model.AccountKind, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]model.AccountKind, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNAccountKind2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKindᚄ(ctx context.Context, sel ast.SelectionSet, v []model.AccountKind) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAccountKind2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountKind(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNAccountStat2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountStat(ctx context.Context, sel ast.SelectionSet, v model.AccountStat) graphql.Marshaler {
+	return ec._AccountStat(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAccountStat2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountStatᚄ(ctx context.Context, sel ast.SelectionSet, v []model.AccountStat) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAccountStat2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccountStat(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalNAuthProvider2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAuthProvider(ctx context.Context, v any) (model.AuthProvider, error) {
@@ -9072,9 +25296,53 @@ func (ec *executionContext) marshalNBudget2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋ
 	return ret
 }
 
+func (ec *executionContext) marshalNBudgetAlert2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetAlert(ctx context.Context, sel ast.SelectionSet, v *model.BudgetAlert) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._BudgetAlert(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNBudgetInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetInput(ctx context.Context, v any) (model.BudgetInput, error) {
 	res, err := ec.unmarshalInputBudgetInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNBudgetLine2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLine(ctx context.Context, sel ast.SelectionSet, v model.BudgetLine) graphql.Marshaler {
+	return ec._BudgetLine(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBudgetLine2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLineᚄ(ctx context.Context, sel ast.SelectionSet, v []model.BudgetLine) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNBudgetLine2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLine(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNBudgetOverview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetOverview(ctx context.Context, sel ast.SelectionSet, v model.BudgetOverview) graphql.Marshaler {
+	return ec._BudgetOverview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBudgetOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetOverview(ctx context.Context, sel ast.SelectionSet, v *model.BudgetOverview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._BudgetOverview(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNBudgetState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetState(ctx context.Context, v any) (model.BudgetState, error) {
@@ -9095,6 +25363,26 @@ func (ec *executionContext) unmarshalNCategoryKey2githubᚗcomᚋtursucuᚋyabid
 
 func (ec *executionContext) marshalNCategoryKey2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx context.Context, sel ast.SelectionSet, v model.CategoryKey) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNCategorySpend2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategorySpend(ctx context.Context, sel ast.SelectionSet, v model.CategorySpend) graphql.Marshaler {
+	return ec._CategorySpend(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNCategorySpend2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategorySpendᚄ(ctx context.Context, sel ast.SelectionSet, v []model.CategorySpend) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNCategorySpend2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategorySpend(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) marshalNConversation2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐConversation(ctx context.Context, sel ast.SelectionSet, v *model.Conversation) graphql.Marshaler {
@@ -9141,6 +25429,133 @@ func (ec *executionContext) marshalNConversationEdge2ᚕgithubᚗcomᚋtursucu�
 	return ret
 }
 
+func (ec *executionContext) marshalNDashboard2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDashboard(ctx context.Context, sel ast.SelectionSet, v model.Dashboard) graphql.Marshaler {
+	return ec._Dashboard(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDashboard2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDashboard(ctx context.Context, sel ast.SelectionSet, v *model.Dashboard) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Dashboard(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNDayTotal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDayTotal(ctx context.Context, sel ast.SelectionSet, v model.DayTotal) graphql.Marshaler {
+	return ec._DayTotal(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDayTotal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDayTotalᚄ(ctx context.Context, sel ast.SelectionSet, v []model.DayTotal) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDayTotal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDayTotal(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDebtAmount2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtAmount(ctx context.Context, sel ast.SelectionSet, v model.DebtAmount) graphql.Marshaler {
+	return ec._DebtAmount(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDebtAmount2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtAmountᚄ(ctx context.Context, sel ast.SelectionSet, v []model.DebtAmount) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDebtAmount2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtAmount(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNDebtPaymentInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPaymentInput(ctx context.Context, v any) (model.DebtPaymentInput, error) {
+	res, err := ec.unmarshalInputDebtPaymentInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDebtPayoff2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPayoff(ctx context.Context, sel ast.SelectionSet, v model.DebtPayoff) graphql.Marshaler {
+	return ec._DebtPayoff(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDebtPayoff2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPayoffᚄ(ctx context.Context, sel ast.SelectionSet, v []model.DebtPayoff) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDebtPayoff2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPayoff(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDebtPlan2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx context.Context, sel ast.SelectionSet, v model.DebtPlan) graphql.Marshaler {
+	return ec._DebtPlan(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx context.Context, sel ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._DebtPlan(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNDebtStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtStatus(ctx context.Context, sel ast.SelectionSet, v model.DebtStatus) graphql.Marshaler {
+	return ec._DebtStatus(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDebtStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []model.DebtStatus) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNDebtStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtStatus(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNDebtsOverview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtsOverview(ctx context.Context, sel ast.SelectionSet, v model.DebtsOverview) graphql.Marshaler {
+	return ec._DebtsOverview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNDebtsOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtsOverview(ctx context.Context, sel ast.SelectionSet, v *model.DebtsOverview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._DebtsOverview(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx context.Context, v any) (decimal.Decimal, error) {
 	var res decimal.Decimal
 	err := res.UnmarshalGQL(v)
@@ -9148,6 +25563,60 @@ func (ec *executionContext) unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋ
 }
 
 func (ec *executionContext) marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx context.Context, sel ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNDecimal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimalᚄ(ctx context.Context, v any) ([]decimal.Decimal, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]decimal.Decimal, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNDecimal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimalᚄ(ctx context.Context, sel ast.SelectionSet, v []decimal.Decimal) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNDeviceInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDeviceInput(ctx context.Context, v any) (model.DeviceInput, error) {
+	res, err := ec.unmarshalInputDeviceInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx context.Context, v any) (model.DevicePlatform, error) {
+	var res model.DevicePlatform
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDevicePlatform2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDevicePlatform(ctx context.Context, sel ast.SelectionSet, v model.DevicePlatform) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNDueTone2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx context.Context, v any) (model.DueTone, error) {
+	var res model.DueTone
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNDueTone2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx context.Context, sel ast.SelectionSet, v model.DueTone) graphql.Marshaler {
 	return v
 }
 
@@ -9180,6 +25649,36 @@ func (ec *executionContext) marshalNFinanceState2ᚖgithubᚗcomᚋtursucuᚋyab
 	return ec._FinanceState(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNFinanceView2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx context.Context, sel ast.SelectionSet, v model.FinanceView) graphql.Marshaler {
+	return ec._FinanceView(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFinanceView2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐFinanceView(ctx context.Context, sel ast.SelectionSet, v *model.FinanceView) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FinanceView(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNFloat2float64(ctx context.Context, v any) (float64, error) {
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNFloat2float64(ctx context.Context, sel ast.SelectionSet, v float64) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalFloatContext(v)
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return graphql.WrapContextMarshaler(ctx, res)
+}
+
 func (ec *executionContext) marshalNGoal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoal(ctx context.Context, sel ast.SelectionSet, v model.Goal) graphql.Marshaler {
 	return ec._Goal(ctx, sel, &v)
 }
@@ -9200,9 +25699,62 @@ func (ec *executionContext) marshalNGoal2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋap
 	return ret
 }
 
+func (ec *executionContext) unmarshalNGoalFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalFormInput(ctx context.Context, v any) (model.GoalFormInput, error) {
+	res, err := ec.unmarshalInputGoalFormInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) unmarshalNGoalInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalInput(ctx context.Context, v any) (model.GoalInput, error) {
 	res, err := ec.unmarshalInputGoalInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNGoalPreview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalPreview(ctx context.Context, sel ast.SelectionSet, v model.GoalPreview) graphql.Marshaler {
+	return ec._GoalPreview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNGoalPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalPreview(ctx context.Context, sel ast.SelectionSet, v *model.GoalPreview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._GoalPreview(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNGoalStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalStatus(ctx context.Context, sel ast.SelectionSet, v model.GoalStatus) graphql.Marshaler {
+	return ec._GoalStatus(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNGoalStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []model.GoalStatus) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNGoalStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalStatus(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNGoalsOverview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalsOverview(ctx context.Context, sel ast.SelectionSet, v model.GoalsOverview) graphql.Marshaler {
+	return ec._GoalsOverview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNGoalsOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐGoalsOverview(ctx context.Context, sel ast.SelectionSet, v *model.GoalsOverview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._GoalsOverview(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNID2string(ctx context.Context, v any) (string, error) {
@@ -9219,6 +25771,55 @@ func (ec *executionContext) marshalNID2string(ctx context.Context, sel ast.Selec
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNID2ᚕstringᚄ(ctx context.Context, v any) ([]string, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNID2string(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNID2ᚕstringᚄ(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNID2string(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNInstallment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInstallment(ctx context.Context, sel ast.SelectionSet, v model.Installment) graphql.Marshaler {
+	return ec._Installment(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNInstallment2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInstallmentᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Installment) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNInstallment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInstallment(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalNInt2int(ctx context.Context, v any) (int, error) {
@@ -9311,6 +25912,50 @@ func (ec *executionContext) marshalNMessageRole2githubᚗcomᚋtursucuᚋyabidi�
 	return v
 }
 
+func (ec *executionContext) marshalNMonthSummary2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummary(ctx context.Context, sel ast.SelectionSet, v model.MonthSummary) graphql.Marshaler {
+	return ec._MonthSummary(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNMonthSummary2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummaryᚄ(ctx context.Context, sel ast.SelectionSet, v []model.MonthSummary) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNMonthSummary2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummary(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNMonthSummary2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMonthSummary(ctx context.Context, sel ast.SelectionSet, v *model.MonthSummary) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MonthSummary(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNNetWorth2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNetWorth(ctx context.Context, sel ast.SelectionSet, v model.NetWorth) graphql.Marshaler {
+	return ec._NetWorth(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNNetWorth2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNetWorth(ctx context.Context, sel ast.SelectionSet, v *model.NetWorth) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._NetWorth(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNNetWorthSnapshot2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐNetWorthSnapshot(ctx context.Context, sel ast.SelectionSet, v model.NetWorthSnapshot) graphql.Marshaler {
 	return ec._NetWorthSnapshot(ctx, sel, &v)
 }
@@ -9381,6 +26026,20 @@ func (ec *executionContext) marshalNPageInfo2ᚖgithubᚗcomᚋtursucuᚋyabidi�
 	return ec._PageInfo(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNPaymentPreview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPaymentPreview(ctx context.Context, sel ast.SelectionSet, v model.PaymentPreview) graphql.Marshaler {
+	return ec._PaymentPreview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNPaymentPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPaymentPreview(ctx context.Context, sel ast.SelectionSet, v *model.PaymentPreview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._PaymentPreview(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNPayoffStrategy2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx context.Context, v any) (model.PayoffStrategy, error) {
 	var res model.PayoffStrategy
 	err := res.UnmarshalGQL(v)
@@ -9388,6 +26047,21 @@ func (ec *executionContext) unmarshalNPayoffStrategy2githubᚗcomᚋtursucuᚋya
 }
 
 func (ec *executionContext) marshalNPayoffStrategy2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPayoffStrategy(ctx context.Context, sel ast.SelectionSet, v model.PayoffStrategy) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNProfileUpdateInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐProfileUpdateInput(ctx context.Context, v any) (model.ProfileUpdateInput, error) {
+	res, err := ec.unmarshalInputProfileUpdateInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx context.Context, v any) (model.PushEnvironment, error) {
+	var res model.PushEnvironment
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPushEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPushEnvironment(ctx context.Context, sel ast.SelectionSet, v model.PushEnvironment) graphql.Marshaler {
 	return v
 }
 
@@ -9399,6 +26073,25 @@ func (ec *executionContext) unmarshalNRecurrenceFrequency2githubᚗcomᚋtursucu
 
 func (ec *executionContext) marshalNRecurrenceFrequency2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx context.Context, sel ast.SelectionSet, v model.RecurrenceFrequency) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) unmarshalNRecurringFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringFormInput(ctx context.Context, v any) (model.RecurringFormInput, error) {
+	res, err := ec.unmarshalInputRecurringFormInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRecurringOverview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringOverview(ctx context.Context, sel ast.SelectionSet, v model.RecurringOverview) graphql.Marshaler {
+	return ec._RecurringOverview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRecurringOverview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringOverview(ctx context.Context, sel ast.SelectionSet, v *model.RecurringOverview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._RecurringOverview(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNRecurringPayment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPayment(ctx context.Context, sel ast.SelectionSet, v model.RecurringPayment) graphql.Marshaler {
@@ -9424,6 +26117,179 @@ func (ec *executionContext) marshalNRecurringPayment2ᚕgithubᚗcomᚋtursucu�
 func (ec *executionContext) unmarshalNRecurringPaymentInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentInput(ctx context.Context, v any) (model.RecurringPaymentInput, error) {
 	res, err := ec.unmarshalInputRecurringPaymentInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNRecurringState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringState(ctx context.Context, v any) (model.RecurringState, error) {
+	var res model.RecurringState
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRecurringState2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringState(ctx context.Context, sel ast.SelectionSet, v model.RecurringState) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) marshalNRecurringStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringStatus(ctx context.Context, sel ast.SelectionSet, v model.RecurringStatus) graphql.Marshaler {
+	return ec._RecurringStatus(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRecurringStatus2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []model.RecurringStatus) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNRecurringStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringStatus(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNReport2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReport(ctx context.Context, sel ast.SelectionSet, v model.Report) graphql.Marshaler {
+	return ec._Report(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReport2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReport(ctx context.Context, sel ast.SelectionSet, v *model.Report) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Report(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNReportBar2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportBar(ctx context.Context, sel ast.SelectionSet, v model.ReportBar) graphql.Marshaler {
+	return ec._ReportBar(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReportBar2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportBarᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ReportBar) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNReportBar2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportBar(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNReportMerchant2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportMerchant(ctx context.Context, sel ast.SelectionSet, v model.ReportMerchant) graphql.Marshaler {
+	return ec._ReportMerchant(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReportMerchant2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportMerchantᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ReportMerchant) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNReportMerchant2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportMerchant(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNReportPeriod2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPeriod(ctx context.Context, v any) (model.ReportPeriod, error) {
+	var res model.ReportPeriod
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNReportPeriod2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPeriod(ctx context.Context, sel ast.SelectionSet, v model.ReportPeriod) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) marshalNReportPoint2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPoint(ctx context.Context, sel ast.SelectionSet, v model.ReportPoint) graphql.Marshaler {
+	return ec._ReportPoint(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReportPoint2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPointᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ReportPoint) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNReportPoint2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportPoint(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNReportSeries2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSeries(ctx context.Context, sel ast.SelectionSet, v model.ReportSeries) graphql.Marshaler {
+	return ec._ReportSeries(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReportSeries2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSeriesᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ReportSeries) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNReportSeries2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSeries(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNReportSlice2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSlice(ctx context.Context, sel ast.SelectionSet, v model.ReportSlice) graphql.Marshaler {
+	return ec._ReportSlice(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNReportSlice2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSliceᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ReportSlice) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNReportSlice2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐReportSlice(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNSplitPartInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSplitPartInput(ctx context.Context, v any) (model.SplitPartInput, error) {
+	res, err := ec.unmarshalInputSplitPartInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNSplitPartInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSplitPartInputᚄ(ctx context.Context, v any) ([]model.SplitPartInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]model.SplitPartInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNSplitPartInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSplitPartInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v any) (string, error) {
@@ -9522,6 +26388,25 @@ func (ec *executionContext) marshalNTransaction2ᚕgithubᚗcomᚋtursucuᚋyabi
 	return ret
 }
 
+func (ec *executionContext) unmarshalNTransactionFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInput(ctx context.Context, v any) (model.TransactionFormInput, error) {
+	res, err := ec.unmarshalInputTransactionFormInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNTransactionFormInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInputᚄ(ctx context.Context, v any) ([]model.TransactionFormInput, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]model.TransactionFormInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTransactionFormInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionFormInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
 func (ec *executionContext) unmarshalNTransactionInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionInput(ctx context.Context, v any) (model.TransactionInput, error) {
 	res, err := ec.unmarshalInputTransactionInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -9537,6 +26422,25 @@ func (ec *executionContext) marshalNTransactionKind2githubᚗcomᚋtursucuᚋyab
 	return v
 }
 
+func (ec *executionContext) marshalNTransactionPreview2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionPreview(ctx context.Context, sel ast.SelectionSet, v model.TransactionPreview) graphql.Marshaler {
+	return ec._TransactionPreview(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTransactionPreview2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionPreview(ctx context.Context, sel ast.SelectionSet, v *model.TransactionPreview) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._TransactionPreview(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNTransactionPreviewInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionPreviewInput(ctx context.Context, v any) (model.TransactionPreviewInput, error) {
+	res, err := ec.unmarshalInputTransactionPreviewInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) unmarshalNTransactionSource2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionSource(ctx context.Context, v any) (model.TransactionSource, error) {
 	var res model.TransactionSource
 	err := res.UnmarshalGQL(v)
@@ -9545,6 +26449,40 @@ func (ec *executionContext) unmarshalNTransactionSource2githubᚗcomᚋtursucu�
 
 func (ec *executionContext) marshalNTransactionSource2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionSource(ctx context.Context, sel ast.SelectionSet, v model.TransactionSource) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNTransactionTotals2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionTotals(ctx context.Context, sel ast.SelectionSet, v model.TransactionTotals) graphql.Marshaler {
+	return ec._TransactionTotals(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTransactionTotals2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionTotals(ctx context.Context, sel ast.SelectionSet, v *model.TransactionTotals) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._TransactionTotals(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNUpcomingPayment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐUpcomingPayment(ctx context.Context, sel ast.SelectionSet, v model.UpcomingPayment) graphql.Marshaler {
+	return ec._UpcomingPayment(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNUpcomingPayment2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐUpcomingPaymentᚄ(ctx context.Context, sel ast.SelectionSet, v []model.UpcomingPayment) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNUpcomingPayment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐUpcomingPayment(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) marshalNUser2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v model.User) graphql.Marshaler {
@@ -9765,6 +26703,43 @@ func (ec *executionContext) unmarshalOBudgetInput2ᚕgithubᚗcomᚋtursucuᚋya
 	return res, nil
 }
 
+func (ec *executionContext) marshalOBudgetLine2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetLine(ctx context.Context, sel ast.SelectionSet, v *model.BudgetLine) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._BudgetLine(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOBudgetSuggestion2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐBudgetSuggestion(ctx context.Context, sel ast.SelectionSet, v *model.BudgetSuggestion) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._BudgetSuggestion(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOCardStatement2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCardStatement(ctx context.Context, sel ast.SelectionSet, v *model.CardStatement) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._CardStatement(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOCategoryKey2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx context.Context, v any) (*model.CategoryKey, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.CategoryKey)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCategoryKey2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐCategoryKey(ctx context.Context, sel ast.SelectionSet, v *model.CategoryKey) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx context.Context, v any) (*decimal.Decimal, error) {
 	if v == nil {
 		return nil, nil
@@ -9775,6 +26750,22 @@ func (ec *executionContext) unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidi
 }
 
 func (ec *executionContext) marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx context.Context, sel ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalODueTone2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx context.Context, v any) (*model.DueTone, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.DueTone)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalODueTone2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDueTone(ctx context.Context, sel ast.SelectionSet, v *model.DueTone) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -9944,6 +26935,13 @@ func (ec *executionContext) marshalOPayoffStrategy2ᚖgithubᚗcomᚋtursucuᚋy
 	return v
 }
 
+func (ec *executionContext) marshalOPriceChange2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPriceChange(ctx context.Context, sel ast.SelectionSet, v *model.PriceChange) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._PriceChange(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalORecurringPaymentInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentInputᚄ(ctx context.Context, v any) ([]model.RecurringPaymentInput, error) {
 	if v == nil {
 		return nil, nil
@@ -10012,6 +27010,22 @@ func (ec *executionContext) unmarshalOTransactionInput2ᚕgithubᚗcomᚋtursucu
 		}
 	}
 	return res, nil
+}
+
+func (ec *executionContext) unmarshalOTransactionSource2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionSource(ctx context.Context, v any) (*model.TransactionSource, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.TransactionSource)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTransactionSource2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐTransactionSource(ctx context.Context, sel ast.SelectionSet, v *model.TransactionSource) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.EnumValue) graphql.Marshaler {

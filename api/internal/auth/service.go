@@ -1,5 +1,5 @@
-// Package auth Apple ve Google ile girişi, kendi erişim/yenileme
-// token'larımızı ve geliştirici token'ını yönetir.
+// Package auth Apple ve Google ile girişi, e-postayla kodlu girişi, kendi
+// erişim/yenileme token'larımızı ve geliştirici token'ını yönetir.
 //
 // Erişim token'ı: HS256 JWT, 15 dakika; sub=kullanıcı kimliği, sid=oturum,
 // aud "yabidi-app", iss "api.yabidi.com". Yenileme token'ı: 32 rastgele bayt
@@ -25,6 +25,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -51,6 +53,9 @@ type Service struct {
 	Secret     []byte
 	AccessTTL  time.Duration
 	RefreshTTL time.Duration
+	// Codes ve Mailer e-postayla kodlu giriş içindir; Mailer nil ise uç 503 döner.
+	Codes  *otp.Service
+	Mailer sender.Mailer
 	// DevToken boş değilse (yalnızca APP_ENV=dev) sabit geliştirici kullanıcısına eşlenir.
 	DevToken string
 	Now      func() time.Time
@@ -117,9 +122,11 @@ func (s *Service) SignInApple(ctx context.Context, req AppleRequest, meta Meta) 
 	if err != nil {
 		return TokenResponse{}, err
 	}
-	profile := store.Profile{Email: id.Email}
+	// emailVerified token'daki email_verified'dır; istemcinin gövdede yolladığı
+	// adres (token'da e-posta yokken) doğrulanmamış sayılır.
+	profile := store.Profile{Email: id.Email, EmailVerified: id.EmailVerified}
 	if profile.Email == "" && validEmail(req.Email) {
-		profile.Email = req.Email
+		profile.Email, profile.EmailVerified = req.Email, false
 	}
 	if req.FullName != nil {
 		profile.DisplayName = clip(strings.TrimSpace(strings.TrimSpace(req.FullName.GivenName)+" "+strings.TrimSpace(req.FullName.FamilyName)), 100)
@@ -140,7 +147,8 @@ func (s *Service) SignInGoogle(ctx context.Context, req GoogleRequest, meta Meta
 	if err != nil {
 		return TokenResponse{}, err
 	}
-	user, err := s.Store.UpsertUser(ctx, store.ProviderGoogle, id.Subject, store.Profile{Email: id.Email}, s.now())
+	user, err := s.Store.UpsertUser(ctx, store.ProviderGoogle, id.Subject,
+		store.Profile{Email: id.Email, EmailVerified: id.EmailVerified}, s.now())
 	if err != nil {
 		return TokenResponse{}, err
 	}

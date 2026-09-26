@@ -1,16 +1,25 @@
 // Package config ortam değişkenlerini okur ve doğrular.
 //
-// Sırlar (JWT_SECRET, DEV_TOKEN, ANTHROPIC_API_KEY) hiçbir zaman loglanmaz;
-// String() yöntemi bunları gizler.
+// Sırlar (JWT_SECRET, DEV_TOKEN, ANTHROPIC_API_KEY, RESEND_API_KEY ve
+// APNS_KEY_FILE'daki anahtar) hiçbir zaman loglanmaz; String() yöntemi
+// bunları gizler.
 package config
 
 import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/mail"
 	"net/url"
 	"strings"
 	"time"
+)
+
+// Bildirim ve gönderim varsayılanları.
+const (
+	DefaultMailFrom         = "yabidi <notify@yabidi.com>"
+	DefaultAPNSTopic        = "com.yabidi.app"
+	DefaultReminderInterval = 5 * time.Minute
 )
 
 // .env.example'daki yer tutucular. Geliştirme dışında bunlarla açılmaz.
@@ -47,6 +56,16 @@ type Config struct {
 	AccessTTL            time.Duration
 	RefreshTTL           time.Duration
 	LogLevel             slog.Level
+	// E-postayla giriş (Resend). Anahtar boşsa dev'de kod günlüğe yazılır, dev dışında uç 503 döner.
+	ResendAPIKey string
+	MailFrom     string
+	// APNs (token tabanlı, .p8). Üçü birlikte verilir; yoksa dev'de bildirim günlüğe yazılır.
+	APNSKeyID   string
+	APNSTeamID  string
+	APNSKeyFile string
+	APNSTopic   string
+	// ReminderInterval otomatik hatırlatma turlarının aralığı; 0 döngüyü kapatır.
+	ReminderInterval time.Duration
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 }
@@ -60,10 +79,34 @@ func (c Config) AIEnabled() bool { return c.AnthropicAPIKey != "" }
 // DevTokenEnabled geliştirme ortamında DEV_TOKEN tanımlıysa true.
 func (c Config) DevTokenEnabled() bool { return c.IsDev() && c.DevToken != "" }
 
+// MailEnabled Resend anahtarı varsa true.
+func (c Config) MailEnabled() bool { return c.ResendAPIKey != "" }
+
+// APNSEnabled APNs ayarları tamsa true.
+func (c Config) APNSEnabled() bool {
+	return c.APNSKeyID != "" && c.APNSTeamID != "" && c.APNSKeyFile != ""
+}
+
 // String sırları gizleyerek özet verir (loglamak için güvenli).
 func (c Config) String() string {
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d",
-		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs))
+	// Gönderim kipi: sağlayıcı adı, dev'de günlük, yoksa kapalı.
+	mode := func(provider string, enabled bool) string {
+		switch {
+		case enabled:
+			return provider
+		case c.IsDev():
+			return "dev-log"
+		default:
+			return "off"
+		}
+	}
+	reminders := "off"
+	if c.ReminderInterval > 0 {
+		reminders = c.ReminderInterval.String()
+	}
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s",
+		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
+		mode("resend", c.MailEnabled()), mode("", false), mode("apns", c.APNSEnabled()), reminders)
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -92,6 +135,12 @@ func Load(getenv func(string) string) (Config, error) {
 		AccessTTL:            15 * time.Minute,
 		RefreshTTL:           60 * 24 * time.Hour,
 		ChatMaxTokens:        8192,
+		ResendAPIKey:         get("RESEND_API_KEY", ""),
+		MailFrom:             get("MAIL_FROM", DefaultMailFrom),
+		APNSKeyID:            get("APNS_KEY_ID", ""),
+		APNSTeamID:           get("APNS_TEAM_ID", ""),
+		APNSKeyFile:          get("APNS_KEY_FILE", ""),
+		APNSTopic:            get("APNS_TOPIC", DefaultAPNSTopic),
 	}
 	var errs []error
 
@@ -162,6 +211,39 @@ func Load(getenv func(string) string) (Config, error) {
 		c.Warnings = append(c.Warnings, "ANTHROPIC_API_KEY boş; sohbet ai_unavailable döner")
 	}
 
+	if _, err := mail.ParseAddress(c.MailFrom); err != nil {
+		errs = append(errs, fmt.Errorf("MAIL_FROM geçerli bir adres olmalı (ör. %q)", DefaultMailFrom))
+	}
+	if !c.MailEnabled() && !c.IsDev() {
+		c.Warnings = append(c.Warnings, "RESEND_API_KEY boş; e-postayla giriş unavailable (503) döner")
+	}
+	if !c.IsDev() {
+		// SMS sağlayıcısı henüz seçilmedi: dev dışında telefon doğrulaması, dolayısıyla finans ve sohbet açılmaz.
+		c.Warnings = append(c.Warnings, "SMS sağlayıcısı yok; telefon doğrulaması unavailable (503) döner")
+	}
+	switch set := countSet(c.APNSKeyID, c.APNSTeamID, c.APNSKeyFile); {
+	case set > 0 && set < 3:
+		errs = append(errs, errors.New("APNS_KEY_ID, APNS_TEAM_ID ve APNS_KEY_FILE birlikte verilmeli"))
+	case set == 0 && c.IsDev():
+		c.Warnings = append(c.Warnings, "APNS ayarları yok; anlık bildirimler günlüğe yazılır")
+	case set == 0:
+		c.Warnings = append(c.Warnings, "APNS ayarları yok; anlık bildirim gönderilmez (uygulama içi bildirim yazılır)")
+	}
+
+	// Hatırlatma döngüsü: varsayılan 5 dakika; APP_ENV=test'te kapalı. "0" kapatır.
+	defInterval := DefaultReminderInterval.String()
+	if c.Env == "test" {
+		defInterval = "0"
+	}
+	switch d, err := time.ParseDuration(get("REMINDER_INTERVAL", defInterval)); {
+	case err != nil || d < 0:
+		errs = append(errs, errors.New(`REMINDER_INTERVAL süre olmalı (ör. "5m"; "0" kapatır)`))
+	case d > 0 && d < time.Minute:
+		errs = append(errs, errors.New("REMINDER_INTERVAL en az 1 dakika olmalı"))
+	default:
+		c.ReminderInterval = d
+	}
+
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {
 	case "debug":
 		c.LogLevel = slog.LevelDebug
@@ -177,4 +259,14 @@ func Load(getenv func(string) string) (Config, error) {
 		return Config{}, err
 	}
 	return c, nil
+}
+
+func countSet(values ...string) int {
+	n := 0
+	for _, v := range values {
+		if v != "" {
+			n++
+		}
+	}
+	return n
 }

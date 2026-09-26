@@ -37,6 +37,11 @@ const (
 	colRecurring     = "recurring"
 	colNotifications = "notifications"
 	colProfiles      = "financeProfiles"
+
+	// Giriş, telefon doğrulaması ve bildirimler.
+	colCodes         = "verificationCodes"
+	colDevices       = "devices"
+	colSentReminders = "sentReminders"
 )
 
 // Store MongoDB deposudur.
@@ -57,6 +62,10 @@ type Store struct {
 	recurring     *mongo.Collection
 	notifications *mongo.Collection
 	profiles      *mongo.Collection
+
+	codes         *mongo.Collection
+	devices       *mongo.Collection
+	sentReminders *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -94,6 +103,10 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		recurring:     db.Collection(colRecurring),
 		notifications: db.Collection(colNotifications),
 		profiles:      db.Collection(colProfiles),
+
+		codes:         db.Collection(colCodes),
+		devices:       db.Collection(colDevices),
+		sentReminders: db.Collection(colSentReminders),
 	}, nil
 }
 
@@ -112,6 +125,7 @@ func (s *Store) DropDatabase(ctx context.Context) error { return s.db.Drop(ctx) 
 func (s *Store) EnsureSchema(ctx context.Context) error {
 	schemas := validators()
 	maps.Copy(schemas, financeValidators())
+	maps.Copy(schemas, notifyValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -120,6 +134,10 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	indexes := map[*mongo.Collection][]mongo.IndexModel{
 		s.users: {
 			{Keys: bson.D{{Key: "provider", Value: 1}, {Key: "providerSub", Value: 1}}, Options: options.Index().SetUnique(true)},
+			// Doğrulanmış numara tek hesaba aittir.
+			{Keys: bson.D{{Key: "phone", Value: 1}}, Options: options.Index().SetUnique(true).
+				SetName("phone_verified_unique").
+				SetPartialFilterExpression(bson.D{{Key: "phoneVerified", Value: true}})},
 		},
 		s.sessions: {
 			{Keys: bson.D{{Key: "tokenHash", Value: 1}}, Options: options.Index().SetUnique(true)},
@@ -147,6 +165,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "id", Value: 1}}, Options: options.Index().SetUnique(true)},
 		}
 	}
+	maps.Copy(indexes, s.notifyIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {
@@ -187,11 +206,15 @@ func validators() map[string]bson.M {
 			"bsonType": "object",
 			"required": bson.A{"provider", "providerSub", "createdAt"},
 			"properties": bson.M{
-				"provider":    bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderDev}},
-				"providerSub": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 255},
-				"email":       bson.M{"bsonType": "string", "maxLength": 320},
-				"displayName": bson.M{"bsonType": "string", "maxLength": 200},
-				"createdAt":   date,
+				"provider":        bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderEmail, store.ProviderDev}},
+				"providerSub":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
+				"email":           bson.M{"bsonType": "string", "maxLength": 320},
+				"emailVerified":   bson.M{"bsonType": "bool"},
+				"displayName":     bson.M{"bsonType": "string", "maxLength": 200},
+				"phone":           bson.M{"bsonType": "string", "pattern": `^\+[1-9][0-9]{7,14}$`},
+				"phoneVerified":   bson.M{"bsonType": "bool"},
+				"phoneVerifiedAt": date,
+				"createdAt":       date,
 			},
 		},
 		colSessions: {
@@ -252,7 +275,7 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 	filter := bson.D{{Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}}
 	set := bson.D{{Key: "updatedAt", Value: now}, {Key: "lastLoginAt", Value: now}}
 	if p.Email != "" {
-		set = append(set, bson.E{Key: "email", Value: p.Email})
+		set = append(set, bson.E{Key: "email", Value: p.Email}, bson.E{Key: "emailVerified", Value: p.EmailVerified})
 	}
 	update := bson.D{
 		{Key: "$set", Value: set},
@@ -283,6 +306,25 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 func (s *Store) GetUser(ctx context.Context, userID store.ID) (store.User, error) {
 	var u store.User
 	err := s.users.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&u)
+	return u, notFound(err)
+}
+
+// SetUserPhone numarayı yazar; tekil kısmi indeks (phoneVerified: true) başka
+// kullanıcının aynı doğrulanmış numarasını reddeder.
+func (s *Store) SetUserPhone(ctx context.Context, userID store.ID, phone string, now time.Time) (store.User, error) {
+	now = now.UTC().Truncate(time.Millisecond)
+	var u store.User
+	err := s.users.FindOneAndUpdate(ctx, bson.D{{Key: "_id", Value: userID}},
+		bson.D{{Key: "$set", Value: bson.D{
+			{Key: "phone", Value: phone},
+			{Key: "phoneVerified", Value: true},
+			{Key: "phoneVerifiedAt", Value: now},
+			{Key: "updatedAt", Value: now},
+		}}},
+		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&u)
+	if mongo.IsDuplicateKeyError(err) {
+		return store.User{}, store.ErrPhoneInUse
+	}
 	return u, notFound(err)
 }
 

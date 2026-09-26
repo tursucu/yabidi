@@ -17,6 +17,9 @@ func (r *mutationResolver) SyncFinance(ctx context.Context, changes model.Financ
 	if err != nil {
 		return nil, err
 	}
+	if err := r.requirePhone(ctx, p); err != nil {
+		return nil, err
+	}
 	if n := changeCount(changes); n > maxSyncChanges {
 		return nil, tooManyChanges(ctx, n)
 	}
@@ -49,6 +52,9 @@ func (r *mutationResolver) DeleteMyAccount(ctx context.Context) (bool, error) {
 func (r *queryResolver) Finance(ctx context.Context) (*model.FinanceState, error) {
 	p, err := principal(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := r.requirePhone(ctx, p); err != nil {
 		return nil, err
 	}
 	now := r.now()

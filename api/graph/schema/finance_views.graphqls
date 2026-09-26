@@ -1,0 +1,826 @@
+# yabidi API v1: sunucuda hesaplanan görünümler ve işlem mutasyonları.
+#
+# Kurucu kararı (docs/decisions/server-calculations.md): bütün hesaplar sunucuda yapılır, telefon yalnızca
+# gösterir. Bu dosya o sözleşmedir:
+# - `financeView` kullanıcının ham kayıtlarını (finance.graphqls tipleri; bakiyeleri sunucu tutar) ve
+#   hesaplanmış blokları döndürür. Bloklar kayıtlara kimlikle bağlanır (accountID, goalID…).
+# - Her kullanıcı işlemi ayrı bir mutasyondur ve hepsi yeniden hesaplanmış `FinanceView` döndürür; telefon
+#   hâlini onunla değiştirir. Aya ya da döneme bağlı bloklar argümanlı alanlardır (`budget(month:)`,
+#   `report(period:)`…): aynı seçim kümesi mutasyon yanıtında da kullanılır, mutasyonlar ay almaz.
+# - Önizleme sorguları (`debtPlan`, `goalPreview`, `paymentPreview`, `transactionPreview`) hiçbir şey yazmaz.
+# - `finance` ve `syncFinance` telefon bu sözleşmeye geçene kadar çalışır.
+#
+# Kablo biçimi finance.graphqls ile aynıdır: Decimal ondalık metin ("8742.30"), Time RFC 3339 (sunucu UTC
+# döndürür), kimlik istemcinin ürettiği UUID (sunucu büyük harfe çevirir), enum değerleri iOS rawValue'ları.
+# Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihlerde (borçsuz olma, kapanış, taksit,
+# ekstre kesimi) yalnızca gün anlamlıdır (kullanıcının saat diliminde); telefon saati göstermez.
+#
+# Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta Pazartesi başlar.
+# Ay "YYYY-MM", gün "YYYY-MM-DD" metnidir. Ay argümanı boşsa içinde bulunulan ay.
+#
+# İdempotentlik: yeni kayıt açan her işlem istemcinin ürettiği kimliği alır. Aynı kimlik tekrar gelirse (ağ
+# hatasında yeniden gönderme) hiçbir şey değişmez ve güncel görünüm döner. Silmeler olmayan kimliği yok
+# sayar. Aynı değerle tekrarlanan düzenleme sonucu değiştirmez.
+#
+# Bakiyeler sunucunundur: hesap açılırken girilen bakiye taban olur, hareketler etkisini ekler (gider ve
+# gelir, transfer; kart, kredi ve kişi borcunda yön tersine), düzeltmeler (adjustBalance) tabanı kaydırır.
+# Hareketi düzenlemek, silmek, geri koymak ve bölmek bakiyeyi buna göre değiştirir.
+#
+# Hatalar: geçersiz alan INVALID_INPUT (extensions.field, ör. "input.amount"), olmayan kayıt NOT_FOUND,
+# telefonu doğrulanmamış kullanıcı PHONE_VERIFICATION_REQUIRED.
+
+directive @goExtraField(name: String, type: String!, overrideTags: String, description: String) repeatable on OBJECT | INPUT_OBJECT
+
+directive @goField(forceResolver: Boolean, name: String, omittable: Boolean, type: String) on INPUT_FIELD_DEFINITION | FIELD_DEFINITION
+
+# ---------------------------------------------------------------------------------------------------------
+# Görünüm
+# ---------------------------------------------------------------------------------------------------------
+
+extend type Transaction {
+  "Taksitli harekette toplam tutar (amount × installmentTotal; düzenleme formu). Yalnızca financeView ve işlem yanıtlarında dolu."
+  installmentTotalAmount: Decimal
+}
+
+"Kullanıcının finans görünümü: ham kayıtlar ve sunucunun hesapladığı bloklar."
+type FinanceView
+  @goExtraField(name: "State", type: "*github.com/tursucu/yabidi/api/internal/store.FinanceState", overrideTags: "json:\"-\"", description: "Görünümün kurulduğu hâl (bakiyeler hesaplanmış).")
+  @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.")
+  @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).") {
+  "Sunucu saati (UTC, milisaniye)."
+  serverTime: Time!
+  "Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul)."
+  timeZone: String!
+  "Bugün (YYYY-MM-DD)."
+  today: String!
+  "İçinde bulunulan ay (YYYY-MM)."
+  currentMonth: String!
+  "Bu ayın bugünden sonra kalan günü: 26 Eylül → 4."
+  daysLeftInMonth: Int!
+
+  profile: FinanceProfile!
+  "Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar."
+  accounts: [Account!]!
+  "Eklenme sırasıyla."
+  transactions: [Transaction!]!
+  budgets: [Budget!]!
+  "Eklenme sırasıyla (en eski önce)."
+  goals: [Goal!]!
+  recurring: [RecurringPayment!]!
+  notifications: [Notification!]!
+
+  "Özet ekranı."
+  dashboard: Dashboard! @goField(forceResolver: true)
+  "Net değer (arşivdekiler hariç)."
+  netWorth: NetWorth! @goField(forceResolver: true)
+  "Önceki aylar, eskiden yeniye, en çok 6; bu ay dahil değil. İlk hareketin ayından öncesi yoktur."
+  history: [MonthSummary!]! @goField(forceResolver: true)
+  "Ay özeti."
+  monthSummary(month: String): MonthSummary! @goField(forceResolver: true)
+  "Gider kategorileri (income hariç 10 kategori, sabit sırayla: market, food, transport, home, bills, health, shopping, entertainment, education, other) ve önceki ayla karşılaştırma."
+  spending(month: String): [CategorySpend!]! @goField(forceResolver: true)
+  "Bütçe durumu."
+  budget(month: String): BudgetOverview! @goField(forceResolver: true)
+  "Hedefler."
+  goalsOverview: GoalsOverview! @goField(forceResolver: true)
+  "Borçlar ve borç planı (profildeki yöntem ve aylık bütçeyle)."
+  debts: DebtsOverview! @goField(forceResolver: true)
+  "Hesap başına bu ayın akışı ve rozetler; arşivdekiler dahil, accounts sırasıyla."
+  accountStats: [AccountStat!]! @goField(forceResolver: true)
+  "Hesaplar ekranının grupları (arşivsiz): bank, cash, investment, creditCard (kart ve kredi), person."
+  accountGroups: [AccountGroup!]! @goField(forceResolver: true)
+  "Tekrarlayan ödemeler."
+  recurringOverview: RecurringOverview! @goField(forceResolver: true)
+  "Dönem raporu."
+  report(period: ReportPeriod!): Report! @goField(forceResolver: true)
+  "Hareketi olan her günün toplamı (süzgeçsiz liste başlıkları), yeniden eskiye."
+  dayTotals: [DayTotal!]! @goField(forceResolver: true)
+  "Verilen hareketlerin toplamları (süzülmüş liste, arama sonucu). Bilinmeyen kimlik yok sayılır."
+  transactionTotals(ids: [ID!]!): TransactionTotals! @goField(forceResolver: true)
+}
+
+"Özet ekranının bütün rakamları."
+type Dashboard {
+  netWorth: NetWorth!
+  "Bu ay."
+  month: MonthSummary!
+  "Bu ayın bütçesi (en önemli uyarı topAlert'te)."
+  budget: BudgetOverview!
+  "30 gün içinde ödemesi olan borçlar (arşivsiz kart, kredi ve kişi; bakiyesi > 0; tarihi ve tutarı olan), tarihe göre."
+  upcomingPayments: [UpcomingPayment!]!
+  "Bugünün hareketleri, yeniden eskiye."
+  todayTransactionIDs: [ID!]!
+  "Bugünün gelir − gideri (transferler 0)."
+  todayTotal: Decimal!
+  unreadNotificationCount: Int!
+}
+
+type NetWorth {
+  "Varlıklar − borçlar."
+  value: Decimal!
+  "Arşivsiz varlık hesaplarının bakiyeleri (banka, nakit, yatırım)."
+  assets: Decimal!
+  "Arşivsiz borç hesaplarının bakiyeleri (kart, kredi, kişi)."
+  liabilities: Decimal!
+  "Geçen ay sonuna göre değişim; geçmiş yoksa 0."
+  changeThisMonth: Decimal!
+}
+
+"Bir ayın gelir ve gideri."
+type MonthSummary {
+  "YYYY-MM"
+  month: String!
+  income: Decimal!
+  expense: Decimal!
+  "income − expense"
+  net: Decimal!
+  "net / income; gelir yoksa null."
+  savingsRate: Float
+  "Önceki aya göre gider değişimi: (bu ay − önceki) / önceki; −0.068 = %6,8 az. Önceki ay gideri yoksa 0."
+  expenseChange: Float!
+  "Ay sonu net değeri: bu ay için bugünkü değer; geçmiş ayda kayıtlı ay sonu değeri, yoksa bugünkü değerden o aydan sonraki net akış çıkarılarak."
+  netWorth: Decimal!
+}
+
+"Bir gider kategorisinin ay içindeki tutarı."
+type CategorySpend {
+  category: CategoryKey!
+  amount: Decimal!
+  "Önceki aydaki gider."
+  previousAmount: Decimal!
+  "(amount − previousAmount) / previousAmount; önceki ay 0 ise null."
+  change: Float
+  "Ayın toplam giderindeki payı (0…1); gider yoksa 0."
+  share: Float!
+}
+
+type BudgetOverview {
+  "YYYY-MM"
+  month: String!
+  "Bütçe sırasıyla, her kategori bütçesi için bir satır."
+  lines: [BudgetLine!]!
+  limitTotal: Decimal!
+  "Yalnızca bütçesi olan kategorilerin gideri."
+  spentTotal: Decimal!
+  "limitTotal − spentTotal; aşımda eksi."
+  remaining: Decimal!
+  "spentTotal / limitTotal; limit yoksa 0."
+  progress: Float!
+  "Halka durumu: 1'in üstü over, 0.8 ve üstü warning, yoksa normal."
+  state: BudgetState!
+  "Ay bu aysa kalan gün (daysLeftInMonth), geçmiş ayda 0, gelecek ayda ayın gün sayısı."
+  daysLeft: Int!
+  "En önemli uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe."
+  topAlert: BudgetAlert!
+  "Asistan önerisi: son 3 ayın ortalaması bütçenin üstündeyse (yalnızca bu ay için); yoksa null."
+  suggestion: BudgetSuggestion
+}
+
+type BudgetLine {
+  budgetID: ID!
+  category: CategoryKey!
+  limit: Decimal!
+  spent: Decimal!
+  "limit − spent; aşımda eksi."
+  remaining: Decimal!
+  "spent / limit; limit 0 ise 0."
+  progress: Float!
+  "spent / limit yüzdesi, yarım yukarı (72.5 → 73); limit 0 ise 0."
+  usedPercent: Int!
+  "Sabit gider dolduysa done; aşıldıysa over; %80 ve üstü warning; yoksa normal."
+  state: BudgetState!
+  isFixed: Boolean!
+  "Aşılan bütçe için asistanın önerdiği yeni limit: harcama 250'ye yukarı yuvarlanır; aşım yoksa null."
+  suggestedLimit: Decimal
+}
+
+type BudgetAlert {
+  over: BudgetLine
+  warning: BudgetLine
+}
+
+"Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan."
+type BudgetSuggestion {
+  category: CategoryKey!
+  "Ortalamaya giren ay sayısı (1–3)."
+  months: Int!
+  average: Decimal!
+  limit: Decimal!
+  suggestedLimit: Decimal!
+}
+
+type UpcomingPayment {
+  accountID: ID!
+  title: String!
+  institution: String!
+  kind: AccountKind!
+  "Hesabın nextPaymentAmount'u."
+  amount: Decimal!
+  date: Time!
+  "Bugünden son güne kalan takvim günü (0 = bugün)."
+  daysLeft: Int!
+  "7 gün ve daha yakın."
+  isSoon: Boolean!
+}
+
+type GoalsOverview {
+  "goals sırasıyla."
+  items: [GoalStatus!]!
+  "Tamamlanmamış hedeflerin birikimi."
+  totalSaved: Decimal!
+  "Tamamlanmamış hedeflere bu ay eklenen."
+  savedThisMonth: Decimal!
+  activeCount: Int!
+  completedCount: Int!
+  "Tamamlanmamış hedeflerden ilerlemesi en yüksek olan (kutlama ekranındaki \"sıradaki\")."
+  nextGoalID: ID
+}
+
+type GoalStatus {
+  goalID: ID!
+  "min(1, saved / target)."
+  progress: Float!
+  "progress yüzdesi, yarım yukarı, en çok 100."
+  progressPercent: Int!
+  "max(target − saved, 0)."
+  remaining: Decimal!
+  "Bu ay eklenen (ay değişince 0'dan başlar)."
+  savedThisMonth: Decimal!
+  "completedAt dolu ya da saved ≥ target."
+  isCompleted: Boolean!
+  "Tarihe kalan tam ay (en az 1); tarih yoksa ya da tamamlandıysa null."
+  monthsLeft: Int
+  "Tarihe kadar gereken aylık birikim: (target − saved) / monthsLeft, tam liraya yuvarlanmış; tarih yoksa ya da tamamlandıysa null."
+  monthlyNeeded: Decimal
+  "Tarih geçti ve tamamlanmadı."
+  deadlinePassed: Boolean!
+}
+
+"Son ödeme rozetinin tonu (spec/due-badges.json)."
+enum DueTone {
+  neutral
+  warning
+  negative
+}
+
+type DebtsOverview {
+  "Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler."
+  items: [DebtStatus!]!
+  "Arşivsiz borçların toplamı."
+  liabilitiesTotal: Decimal!
+  "Σ (originalBalance ?? balance), arşivsiz borçlar."
+  originalTotal: Decimal!
+  "(originalTotal − liabilitiesTotal) / originalTotal; 0 ise 0."
+  paidRatio: Float!
+  "Açık borçların asgari ödemeleri toplamı."
+  minimumTotal: Decimal!
+  "Aylık borç bütçesi kaydırıcısı: en az max(500, minimumTotal 500'e yukarı), en çok 100.000, adım 500."
+  budgetMin: Decimal!
+  budgetMax: Decimal!
+  budgetStep: Decimal!
+  "Arşivsiz, kapanmış borç sayısı."
+  closedCount: Int!
+  "Kayıtlı yöntem ve aylık bütçeyle plan."
+  plan: DebtPlan!
+  "Aynı bütçeyle çığ (karşılaştırma kartı)."
+  avalanche: DebtPlan!
+  "Aynı bütçeyle kartopu."
+  snowball: DebtPlan!
+  "snowball.totalInterest − avalanche.totalInterest."
+  interestDifference: Decimal!
+  "Kartopunda çığdan önce kapanan ilk borç (\"hızlı kazanım\"); yoksa null."
+  quickWinAccountID: ID
+}
+
+type DebtStatus {
+  accountID: ID!
+  "Bakiye ≤ 0."
+  isClosed: Boolean!
+  "max(balance, 0)."
+  owed: Decimal!
+  "originalBalance'a göre ödenen (0…1); originalBalance yoksa null."
+  paidRatio: Float
+  "Kart: min(1, borç / limit); limit yoksa null."
+  cardUtilization: Float
+  "Kart: max(limit − borç, 0); limit yoksa null."
+  cardAvailable: Decimal
+  "Bu ay işleyecek faiz: borç × aylık oran / 100, kuruşa yuvarlanmış; faizsizse 0."
+  monthlyInterest: Decimal!
+  "Kredi: max(installmentsTotal − installmentsPaid, 0)."
+  installmentsLeft: Int
+  "nextPaymentDate'e kalan gün (geçtiyse eksi); tarih yoksa null."
+  dueDaysLeft: Int
+  "30 günlük pencereyle rozet tonu; kapandıysa ya da tarih yoksa null."
+  dueTone: DueTone
+  "Kayıtlı plana göre bu ay ödenecek (planın ilk ayı); planda yoksa 0."
+  plannedThisMonth: Decimal!
+  "Planda kapanış ayı (1 = önümüzdeki ay); kapanmıyorsa null."
+  payoffMonth: Int
+  payoffDate: Time
+  "Kayıtlı plandaki kapanış sırası (1'den); planda yoksa null."
+  order: Int
+  "Kredi: sıradaki taksitler (en çok 6); kapandıysa boş."
+  nextInstallments: [Installment!]!
+  "Kart: bu ayın ekstresi (statementDay yoksa null)."
+  statement: CardStatement
+  "Bu borca yapılan son ödeme (gelen transfer)."
+  lastPaymentAmount: Decimal
+  "Kapandıysa kapanan tutar: max(balance + lastPaymentAmount, 0)."
+  closedAmount: Decimal
+}
+
+type Installment {
+  "Taksit numarası (installmentsPaid + 1 + k)."
+  number: Int!
+  date: Time!
+  amount: Decimal!
+  daysLeft: Int!
+}
+
+type CardStatement {
+  "Bu ayın kesim tarihi (statementDay, kısa ayda ayın son günü)."
+  cutDate: Time!
+  "Kesim tarihi geçti mi."
+  isCut: Boolean!
+  "Kesildiyse nextPaymentAmount ?? balance, açık dönemde balance (en az 0)."
+  amount: Decimal!
+}
+
+"DebtPlanner sonucu. Simülasyondur, tavsiye değildir."
+type DebtPlan {
+  strategy: PayoffStrategy!
+  monthlyBudget: Decimal!
+  "Simülasyonun ay sayısı."
+  months: Int!
+  "Bugün + months ay."
+  debtFreeDate: Time!
+  totalInterest: Decimal!
+  "Bütçe asgari ödemelere yetmiyorsa false."
+  isFeasible: Boolean!
+  "Kapanış sırası (ilk kapanan önce)."
+  order: [ID!]!
+  payoffs: [DebtPayoff!]!
+  "İlk ayda her borca yapılacak ödeme."
+  firstMonthPayments: [DebtAmount!]!
+  "Ay ay birikimli faiz (0. eleman başlangıç, 0)."
+  cumulativeInterest: [Decimal!]!
+  "Ay ay kalan toplam borç (0. eleman başlangıç)."
+  totalBalance: [Decimal!]!
+}
+
+type DebtPayoff {
+  accountID: ID!
+  "1 = önümüzdeki ay."
+  month: Int!
+  date: Time!
+}
+
+type DebtAmount {
+  accountID: ID!
+  amount: Decimal!
+}
+
+type AccountStat {
+  accountID: ID!
+  "Bu ay giren: gelir + gelen transfer."
+  monthIn: Decimal!
+  "Bu ay çıkan: gider + giden transfer."
+  monthOut: Decimal!
+  "Yatırım: ay başı değeri = bakiye / (1 + monthChangePercent / 100), kuruşa yuvarlanmış; yüzde yoksa null."
+  monthStartValue: Decimal
+  "Yatırım: bakiye − ay başı değeri; yüzde yoksa null."
+  monthChange: Decimal
+  "Borç: nextPaymentDate'e kalan gün; tarih yoksa ya da borç değilse null."
+  dueDaysLeft: Int
+  "Borç: 30 günlük pencereyle ton; kapandıysa ya da tarih yoksa null."
+  dueTone: DueTone
+  "Arşivsiz varlık hesabının varlıklar toplamındaki payı (0…1, TRY karşılığıyla); diğerlerinde null."
+  assetShare: Float
+}
+
+type AccountGroup {
+  "Grubun ilk türü (bank, cash, investment, creditCard, person); kimlik olarak kullanılır."
+  kind: AccountKind!
+  kinds: [AccountKind!]!
+  "accounts sırasıyla."
+  accountIDs: [ID!]!
+  total: Decimal!
+  isLiability: Boolean!
+}
+
+enum RecurringState {
+  "Bu ay eşleşen hareket var."
+  paid
+  upcoming
+  paused
+}
+
+type RecurringOverview {
+  "Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış)."
+  monthlyTotal: Decimal!
+  "monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı (\"Gelirinin %35'i\"); gelir yoksa null."
+  incomeSharePercent: Int
+  "Duraklatılmamış gider sayısı."
+  activeCount: Int!
+  "Bu ay ödenen giderlerin planlanan tutarları."
+  paidTotal: Decimal!
+  "recurring sırasıyla."
+  items: [RecurringStatus!]!
+}
+
+type RecurringStatus {
+  recurringID: ID!
+  state: RecurringState!
+  "Bu ay eşleşen en son hareket (aynı tür, giderde aynı kategori, başlıklar birbirinin başı ya da aynı)."
+  paidTransactionID: ID
+  "nextDate'e kalan gün (geçtiyse eksi)."
+  daysLeft: Int!
+  "7 günlük pencereyle ton."
+  dueTone: DueTone!
+  "Bu ay çekilen tutar geçen ay eşleşen hareketten fazlaysa; yoksa null."
+  priceChange: PriceChange
+}
+
+type PriceChange {
+  previousAmount: Decimal!
+  newAmount: Decimal!
+  difference: Decimal!
+  "difference × 12"
+  yearlyDifference: Decimal!
+}
+
+enum ReportPeriod {
+  "Son 7 gün (bugün dahil)."
+  week
+  "Bu ay."
+  month
+  "Bu yıl (1 Ocak'tan bugüne)."
+  year
+}
+
+type Report {
+  period: ReportPeriod!
+  "Dönemin ilk ve son günü (YYYY-MM-DD, ikisi dahil)."
+  from: String!
+  to: String!
+  income: Decimal!
+  expense: Decimal!
+  "income − expense"
+  net: Decimal!
+  "net / income; gelir yoksa null."
+  savingsRate: Float
+  "Gelir ve gider çubukları: hafta 7 gün; ay önceki en çok 5 ay + bu ay; yıl bu yılın ayları (ilk hareketin ayından) + bu ay. Sonuncusu isCurrent."
+  bars: [ReportBar!]!
+  "Gider dilimleri: other hariç en büyük 4 kategori, sonra kalanların toplamı (category null)."
+  categories: [ReportSlice!]!
+  "Dönemin gideri (dilimlerin toplamı)."
+  categoryTotal: Decimal!
+  "Çizgiler: hafta son 7 gün (main) ve önceki 7 gün (alt) birikimli harcama; ay bu ay bugüne kadar (main) ve geçen ayın tamamı (alt, o ay harcama yoksa yok) birikimli harcama; yıl ay sonu net değerleri ve bugün (main)."
+  series: [ReportSeries!]!
+  "x ekseninin son değeri (hafta 7; ay ayın gün sayısı ile geçen ayın uzunluğunun büyüğü; yıl nokta sayısı, en az 2)."
+  xMax: Int!
+  "En çok harcanan 3 yer (başlığa göre gruplanır)."
+  merchants: [ReportMerchant!]!
+}
+
+type ReportBar {
+  "Gün (YYYY-MM-DD, hafta) ya da ay (YYYY-MM)."
+  key: String!
+  income: Decimal!
+  expense: Decimal!
+  isCurrent: Boolean!
+}
+
+type ReportSlice {
+  "null: kalanların toplamı (\"Diğer\")."
+  category: CategoryKey
+  amount: Decimal!
+  "amount / categoryTotal."
+  share: Float!
+}
+
+type ReportSeries {
+  "main (bu dönem) ya da alt (karşılaştırma)."
+  id: String!
+  points: [ReportPoint!]!
+}
+
+type ReportPoint {
+  "1'den başlar."
+  x: Int!
+  "Noktanın günü (YYYY-MM-DD) ya da ayı (YYYY-MM, yıl)."
+  key: String!
+  value: Decimal!
+}
+
+type ReportMerchant {
+  title: String!
+  "En son hareketin kategorisi."
+  category: CategoryKey!
+  count: Int!
+  total: Decimal!
+  latestTransactionID: ID!
+}
+
+type TransactionTotals {
+  "Bulunan hareket sayısı."
+  count: Int!
+  "Gelir − gider (transferler 0)."
+  total: Decimal!
+  income: Decimal!
+  expense: Decimal!
+  "Günlere göre, yeniden eskiye."
+  days: [DayTotal!]!
+}
+
+type DayTotal {
+  "YYYY-MM-DD"
+  day: String!
+  "Gelir − gider (transferler 0)."
+  total: Decimal!
+  count: Int!
+}
+
+# ---------------------------------------------------------------------------------------------------------
+# Önizlemeler
+# ---------------------------------------------------------------------------------------------------------
+
+type GoalPreview {
+  "Tarihe kalan tam ay (en az 1); tarih yoksa null."
+  months: Int
+  "(target − saved) / months, tam liraya yuvarlanmış; tarih yoksa null."
+  monthlyNeeded: Decimal
+}
+
+type PaymentPreview {
+  "max(borç − tutar, 0)."
+  debtRemaining: Decimal!
+  "Tutar borcu kapatıyor."
+  closesDebt: Boolean!
+  "Kaynak hesabın ödeme sonrası bakiyesi; kaynak yoksa null."
+  sourceRemaining: Decimal
+  "Kaynak bakiyesi yetmiyor."
+  insufficientFunds: Boolean!
+}
+
+input TransactionPreviewInput {
+  kind: TransactionKind!
+  "Toplam tutar; boş ya da 0 olabilir (ekstre ayı yine döner)."
+  amount: Decimal
+  accountID: ID
+  date: Time!
+  installments: Int
+  currency: String
+}
+
+type TransactionPreview {
+  "Geçerli taksit sayısı (kart gideri değilse 1)."
+  installments: Int!
+  "Taksit başına tutar: toplam / taksit, kuruşa yuvarlanmış."
+  installmentAmount: Decimal!
+  "TRY dışında taksit başına TL karşılığı."
+  approxTRY: Decimal
+  "Kullanılan kur (1 birim = fxRate TRY); TRY'de null."
+  fxRate: Decimal
+  "Kart harcamasının gireceği ekstre ayı (YYYY-MM): gün ≤ kesim günüyse bu ayın kesimi, değilse gelecek ayınki; ekstre kesimden sonraki aydır. Kart değilse null."
+  statementMonth: String
+}
+
+extend type Query {
+  "Oturumdaki kullanıcının finans görünümü. Telefonu doğrulanmamış kullanıcıda PHONE_VERIFICATION_REQUIRED."
+  financeView: FinanceView!
+  """
+  Borç planı simülasyonu (yazmaz): verilmeyen yöntem ve bütçe profildekidir; extraMonthly bütçeye eklenir
+  (asistanın "ayda 1.000 fazla ödersem" kartı).
+  """
+  debtPlan(strategy: PayoffStrategy, monthlyBudget: Decimal, extraMonthly: Decimal): DebtPlan!
+  "Yeni hedef formu: kalan ay ve aylık birikim."
+  goalPreview(target: Decimal!, saved: Decimal, deadline: Time): GoalPreview!
+  "Ödeme formu: kalan borç ve kaynak bakiyesi."
+  paymentPreview(debtID: ID!, amount: Decimal!, fromAccountID: ID): PaymentPreview!
+  "Hareket formu: taksit tutarı, TL karşılığı, ekstre ayı."
+  transactionPreview(input: TransactionPreviewInput!): TransactionPreview!
+}
+
+# ---------------------------------------------------------------------------------------------------------
+# İşlemler
+# ---------------------------------------------------------------------------------------------------------
+
+"""
+Hareket formu (ekleme ve düzenleme). Sunucu türetir: taksit tutarı, kategori (gelirde income, transferde
+other), boş başlık, approxTRY, tekrarlayan ödeme bağlantısı. needsReview kayıtta false olur.
+"""
+input TransactionFormInput {
+  "Yeni harekette istemcinin ürettiği UUID; düzenlemede hareketin kimliği."
+  id: ID!
+  "Boşsa: gider → kategori adı, gelir → \"Gelir\", transfer → \"<hedef> ödemesi\" (hedef borçsa) ya da \"<hedef> transferi\"."
+  title: String!
+  "Tutar (> 0). Taksitli kart giderinde toplam tutar; sunucu taksite böler."
+  amount: Decimal!
+  kind: TransactionKind!
+  "Giderde zorunlu; gelirde income, transferde other yazılır."
+  category: CategoryKey
+  "Gider: banka, nakit, kart; gelir: banka, nakit, yatırım; transfer kaynağı: banka, nakit, yatırım. Transferde zorunlu."
+  accountID: ID
+  "Yalnızca transferde (zorunlu): kaynaktan farklı, arşivsiz herhangi bir hesap."
+  toAccountID: ID
+  date: Time!
+  note: String
+  "Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur."
+  source: TransactionSource
+  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir."
+  isRecurring: Boolean
+  "Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir."
+  recurringID: ID
+  "Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır."
+  installments: Int
+  "Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez."
+  installmentCurrent: Int
+  installmentTotal: Int
+  "Para birimi (3 büyük harf, varsayılan TRY)."
+  currency: String
+}
+
+input SplitPartInput {
+  "İlk parça bölünen hareketin kimliğidir; diğerleri istemcinin ürettiği yeni UUID."
+  id: ID!
+  category: CategoryKey!
+  amount: Decimal!
+}
+
+"""
+Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
+"Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
+taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
+"""
+input AccountFormInput {
+  id: ID!
+  kind: AccountKind!
+  name: String!
+  "Banka, kart ve kredide zorunlu."
+  institution: String
+  "4 rakam."
+  lastFour: String
+  "Varlıkta bakiye (nakit ve yatırımda ≥ 0); kartta güncel borç (0…limit); kredide kalan borç (> 0); kişide borç (> 0)."
+  balance: Decimal!
+  "3 büyük harf, varsayılan TRY."
+  currency: String
+  "Yatırımda açıklama; kişide ödeme notu (\"Faizsiz · <not>\" yazılır)."
+  note: String
+  "Kart: limit (> 0)."
+  cardLimit: Decimal
+  "Kart: hesap kesim günü (1–31)."
+  statementDay: Int
+  "Kart son ödeme günü ya da kredi taksit günü (1–31)."
+  dueDay: Int
+  "Kart ve kredi: aylık faiz yüzdesi (0–20)."
+  monthlyInterestPercent: Decimal
+  "Kart: asgari ödeme oranı (1–100, varsayılan 20)."
+  minimumPaymentPercent: Decimal
+  "Kredi: kalan taksit sayısı (1–480)."
+  remainingInstallments: Int
+  "Kredi: taksit tutarı (> 0)."
+  installmentAmount: Decimal
+}
+
+input GoalFormInput {
+  "Yeni hedefte istemcinin ürettiği UUID."
+  id: ID!
+  name: String!
+  "SF Symbol adı."
+  symbol: String!
+  "> 0"
+  target: Decimal!
+  "En erken yarın (yeni hedefte)."
+  deadline: Time
+  "Birikeceği hesap (arşivsiz banka ya da nakit)."
+  accountID: ID
+}
+
+input RecurringFormInput {
+  "Yeni kayıtta istemcinin ürettiği UUID."
+  id: ID!
+  title: String!
+  "> 0"
+  amount: Decimal!
+  "Gelirde income."
+  category: CategoryKey!
+  accountID: ID
+  frequency: RecurrenceFrequency!
+  nextDate: Time!
+  isSubscription: Boolean
+  isIncome: Boolean
+}
+
+input DebtPaymentInput {
+  "Ödeme hareketinin kimliği (istemci üretir); geri alma deleteTransaction(id)."
+  id: ID!
+  "Kart, kredi ya da kişi borcu."
+  debtID: ID!
+  "> 0"
+  amount: Decimal!
+  "Kaynak hesap (arşivsiz banka, nakit); boşsa kaynaksız."
+  fromAccountID: ID
+  "Boşsa şimdi."
+  date: Time
+}
+
+"Verilen alanlar yazılır."
+input ProfileUpdateInput {
+  userName: String
+  onboarded: Boolean
+  amountsHidden: Boolean
+  "ISO 4217 (3 büyük harf)."
+  baseCurrency: String
+  notifyPayments: Boolean
+  "0–7"
+  paymentReminderDays: Int
+  notifyBudget: Boolean
+  notifyWeekly: Boolean
+  "IANA adı (ör. \"Europe/Istanbul\")."
+  timeZone: String
+}
+
+extend type Mutation {
+  # Hareketler
+  "Hareket ekler (kimlik zaten varsa değişiklik yok)."
+  addTransaction(input: TransactionFormInput!): FinanceView!
+  "Birden çok hareket (asistan onay kartı, ekstre); en çok 200. Biri geçersizse hiçbiri yazılmaz."
+  addTransactions(inputs: [TransactionFormInput!]!): FinanceView!
+  "Hareketi formdaki değerlerle değiştirir; bakiyeler eski etkiyi geri alıp yenisini uygular."
+  updateTransaction(input: TransactionFormInput!): FinanceView!
+  deleteTransaction(id: ID!): FinanceView!
+  "En çok 200."
+  deleteTransactions(ids: [ID!]!): FinanceView!
+  "Silinen ya da değiştirilen hareketi aynen geri koyar (geri alma); bakiye etkisi yeniden uygulanır."
+  restoreTransaction(transaction: TransactionInput!): FinanceView!
+  "Kategorilere böler: 2–6 parça, her biri > 0, toplamı hareketin tutarına eşit. İlk parça hareketi günceller, diğerleri yeni hareket olur (başlık, tür, hesap, tarih, not ve kaynak kopyalanır)."
+  splitTransaction(id: ID!, parts: [SplitPartInput!]!): FinanceView!
+  "Bölmeyi geri alır: yeni parçaları siler, hareketi eski hâline koyar."
+  revertSplit(original: TransactionInput!, partIDs: [ID!]!): FinanceView!
+  "Bugünün tarihiyle kopyalar (kaynak manual; taksit, tekrarlayan ve fiş bilgisi kopyalanmaz)."
+  duplicateTransaction(id: ID!, newID: ID!): FinanceView!
+  setTransactionCategory(id: ID!, category: CategoryKey!): FinanceView!
+  "needsReview false olur."
+  markTransactionReviewed(id: ID!): FinanceView!
+  "Fiş eşleşmesi (asistan)."
+  setReceiptMatched(id: ID!, matched: Boolean!): FinanceView!
+  "Tekrarlayan yap ya da kaldır; açılırsa eşleşen seri yoksa recurringID ile aylık seri açılır, kapanırsa eşleşen seri silinir."
+  setTransactionRecurring(id: ID!, isRecurring: Boolean!, recurringID: ID): FinanceView!
+
+  # Hesaplar
+  "Hesap ekler; girilen bakiye açılış bakiyesidir."
+  addAccount(input: AccountFormInput!): FinanceView!
+  updateAccount(input: AccountFormInput!): FinanceView!
+  "Hesabı değiştirilmeden önceki hâline koyar (düzenlemeyi geri alma); bakiye farkı düzeltme sayılır."
+  restoreAccount(account: AccountInput!): FinanceView!
+  "Yalnızca hareketi olmayan hesap silinir (eklemeyi geri alma); hareketi varsa INVALID_INPUT."
+  deleteAccount(id: ID!): FinanceView!
+  setAccountArchived(id: ID!, archived: Boolean!): FinanceView!
+  "Bakiyeyi düzeltir (fark hareket olarak eklenmez). Yatırımda bu ayki değişim yüzdesi yeniden hesaplanır."
+  adjustBalance(id: ID!, balance: Decimal!): FinanceView!
+  "Bağlantıyı yeniler (connectionBroken false)."
+  reconnectAccount(id: ID!): FinanceView!
+
+  # Bütçeler
+  "Kategori bütçesini ekler ya da limitini değiştirir (limit > 0). isFixed verilmezse korunur (yenide false)."
+  setBudget(category: CategoryKey!, limit: Decimal!, isFixed: Boolean): FinanceView!
+  deleteBudget(category: CategoryKey!): FinanceView!
+  "Hiç bütçe yokken toplamı varsayılan paylarla böler (ev %30, market %18, yeme-içme %10, fatura %10, ulaşım %8, alışveriş %8, eğlence %5, sağlık %4, diğer %4, eğitim %3; 50'ye yuvarlanır, kalan eve). Bütçe varsa değişiklik yok."
+  createDefaultBudgets(total: Decimal!): FinanceView!
+  "Var olan bütçeleri yeni toplama oranla dağıtır: sabitler korunur (hedef sabitlerin toplamından küçükse hepsi ölçeklenir), 10'a yuvarlanır, kalan en büyüğe eklenir. Bütçe yoksa değişiklik yok."
+  rescaleBudgets(total: Decimal!): FinanceView!
+
+  # Hedefler
+  addGoal(input: GoalFormInput!): FinanceView!
+  "Ad, sembol, hedef, tarih ve hesabı değiştirir; birikim korunur."
+  updateGoal(input: GoalFormInput!): FinanceView!
+  deleteGoal(id: ID!): FinanceView!
+  "Hedefe para ekler (contributionID istemcinin ürettiği UUID). Hedefe ulaşılırsa completedAt yazılır."
+  addMoneyToGoal(goalID: ID!, contributionID: ID!, amount: Decimal!): FinanceView!
+  "Eklemeyi geri alır; hedef artık tamam değilse completedAt silinir."
+  removeGoalContribution(goalID: ID!, contributionID: ID!): FinanceView!
+
+  # Borçlar
+  "Borca ödeme: kaynaktan borca \"<borç> ödemesi\" transferi (kategori other)."
+  recordDebtPayment(input: DebtPaymentInput!): FinanceView!
+  "Borç planı ayarı; verilen alanlar yazılır. monthlyBudget ≥ 0, tam lira."
+  setDebtStrategy(strategy: PayoffStrategy, monthlyBudget: Decimal): FinanceView!
+
+  # Tekrarlayan ödemeler
+  addRecurring(input: RecurringFormInput!): FinanceView!
+  updateRecurring(input: RecurringFormInput!): FinanceView!
+  deleteRecurring(id: ID!): FinanceView!
+  setRecurringPaused(id: ID!, paused: Boolean!): FinanceView!
+  "Silinen ya da değiştirilen kaydı aynen geri koyar (geri alma)."
+  restoreRecurring(recurring: RecurringPaymentInput!): FinanceView!
+
+  # Bildirimler
+  markNotificationRead(id: ID!): FinanceView!
+  markAllNotificationsRead: FinanceView!
+  deleteNotification(id: ID!): FinanceView!
+
+  # Profil
+  updateProfile(input: ProfileUpdateInput!): FinanceView!
+}

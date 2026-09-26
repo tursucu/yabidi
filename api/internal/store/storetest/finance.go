@@ -273,7 +273,7 @@ func testFinanceProfile(t *testing.T, s store.Store) {
 		t.Fatal(err)
 	}
 	other := mustUser(t, s, "fin-profile-2")
-	want := store.FinanceProfile{UserName: "Ayşe", DebtStrategy: "avalanche", DebtMonthlyBudget: "0", NetWorthSnapshots: []store.NetWorthSnapshot{}}
+	want := withNotifyDefaults(store.FinanceProfile{UserName: "Ayşe", DebtStrategy: "avalanche", DebtMonthlyBudget: "0", NetWorthSnapshots: []store.NetWorthSnapshot{}})
 	if p := state(t, s, u.ID).Profile; !reflect.DeepEqual(p, want) {
 		t.Fatalf("varsayılan profil:\n%+v\n%+v", p, want)
 	}
@@ -292,8 +292,8 @@ func testFinanceProfile(t *testing.T, s store.Store) {
 		UserName: ptr("Ayşe Y."), DebtStrategy: ptr("snowball"), DebtMonthlyBudget: ptr(dec("1500.00")),
 		AIMessagesUsed: ptr(7), AmountsHidden: ptr(true), NetWorthSnapshots: &three,
 	}})
-	want = store.FinanceProfile{UserName: "Ayşe Y.", Onboarded: true, DebtStrategy: "snowball", DebtMonthlyBudget: "1500.00",
-		AIMessagesUsed: 7, AmountsHidden: true, NetWorthSnapshots: three}
+	want = withNotifyDefaults(store.FinanceProfile{UserName: "Ayşe Y.", Onboarded: true, DebtStrategy: "snowball", DebtMonthlyBudget: "1500.00",
+		AIMessagesUsed: 7, AmountsHidden: true, NetWorthSnapshots: three})
 	if p := state(t, s, u.ID).Profile; !reflect.DeepEqual(p, want) {
 		t.Fatalf("tüm alanlar:\n%+v\n%+v", p, want)
 	}
@@ -317,6 +317,31 @@ func testFinanceProfile(t *testing.T, s store.Store) {
 	if p := state(t, s, other.ID).Profile; p.Onboarded || p.DebtStrategy != "avalanche" {
 		t.Fatalf("başka kullanıcının profili değişmemeli: %+v", p)
 	}
+
+	// Bildirim tercihleri: yalnızca gönderilen yazılır; false ve 0 da yazılır.
+	apply(t, s, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{
+		NotifyPayments: ptr(false), PaymentReminderDays: ptr(0), NotifyWeekly: ptr(true), TimeZone: ptr("America/New_York"),
+	}})
+	p = state(t, s, u.ID).Profile
+	if p.NotifyPayments || p.PaymentReminderDays != 0 || !p.NotifyBudget || !p.NotifyWeekly || p.TimeZone != "America/New_York" {
+		t.Fatalf("tercihler: %+v", p)
+	}
+	apply(t, s, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{NotifyBudget: ptr(false)}})
+	p = state(t, s, u.ID).Profile
+	if p.NotifyBudget || p.NotifyPayments || p.TimeZone != "America/New_York" || p.UserName != "" {
+		t.Fatalf("yalnızca notifyBudget değişmeli: %+v", p)
+	}
+	if p := state(t, s, other.ID).Profile; !p.NotifyPayments || p.PaymentReminderDays != 3 || p.TimeZone != "Europe/Istanbul" {
+		t.Fatalf("başka kullanıcının tercihleri varsayılan kalmalı: %+v", p)
+	}
+}
+
+// withNotifyDefaults profile bildirim tercihlerinin varsayılanlarını yazar.
+func withNotifyDefaults(p store.FinanceProfile) store.FinanceProfile {
+	p.NotifyPayments, p.PaymentReminderDays = store.DefaultNotifyPayments, store.DefaultPaymentReminderDays
+	p.NotifyBudget, p.NotifyWeekly, p.TimeZone = store.DefaultNotifyBudget, store.DefaultNotifyWeekly, store.DefaultTimeZone
+	p.BaseCurrency = store.DefaultBaseCurrency
+	return p
 }
 
 func testDeleteUserData(t *testing.T, s store.Store) {
@@ -326,7 +351,7 @@ func testDeleteUserData(t *testing.T, s store.Store) {
 		conv store.Conversation
 		hash string
 	}
-	seed := func(sub string) seeded {
+	seed := func(sub, phone string) seeded {
 		u, err := s.UpsertUser(ctx, store.ProviderGoogle, sub, store.Profile{DisplayName: "Ali Veli"}, t0)
 		if err != nil {
 			t.Fatal(err)
@@ -351,9 +376,18 @@ func testDeleteUserData(t *testing.T, s store.Store) {
 			CreatedAt: t0, ExpiresAt: t0.Add(time.Hour)}); err != nil {
 			t.Fatal(err)
 		}
+		if err := s.RegisterDevice(ctx, u.ID, sampleDevice("tok-"+sub), t0); err != nil {
+			t.Fatal(err)
+		}
+		if ok, err := s.SaveVerificationCode(ctx, sampleCode(store.CodePhone, phone, &u.ID), nil); !ok || err != nil {
+			t.Fatalf("telefon kodu: %v %v", ok, err)
+		}
+		if ok, err := s.ClaimReminder(ctx, u.ID, "weekly:2026-09-27", t0); !ok || err != nil {
+			t.Fatalf("hatırlatma: %v %v", ok, err)
+		}
 		return seeded{user: u, conv: c, hash: h}
 	}
-	a, b := seed("del-a"), seed("del-b")
+	a, b := seed("del-a", "+905320000001"), seed("del-b", "+905320000002")
 
 	if err := s.DeleteUserData(ctx, a.user.ID); err != nil {
 		t.Fatal(err)
@@ -383,6 +417,15 @@ func testDeleteUserData(t *testing.T, s store.Store) {
 	if _, err := s.GetUser(ctx, a.user.ID); !errors.Is(err, store.ErrNotFound) {
 		t.Fatalf("A'nın kullanıcı kaydı silinmeli: %v", err)
 	}
+	if list, _ := s.ListDevices(ctx, a.user.ID); len(list) != 0 {
+		t.Fatal("A'nın cihazları silinmeli")
+	}
+	if _, err := s.VerificationCode(ctx, store.CodePhone, "+905320000001"); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("A'nın telefon kodu silinmeli: %v", err)
+	}
+	if ok, _ := s.ClaimReminder(ctx, a.user.ID, "weekly:2026-09-27", t0); !ok {
+		t.Fatal("A'nın hatırlatma kayıtları silinmeli")
+	}
 
 	stB := state(t, s, b.user.ID)
 	if counts(stB) != [6]int{1, 1, 1, 1, 1, 1} || !stB.Profile.Onboarded || stB.Profile.UserName != "Ali" {
@@ -402,5 +445,34 @@ func testDeleteUserData(t *testing.T, s store.Store) {
 	}
 	if _, err := s.GetUser(ctx, b.user.ID); err != nil {
 		t.Fatalf("B'nin kaydı kalmalı: %v", err)
+	}
+	if list, _ := s.ListDevices(ctx, b.user.ID); len(list) != 1 {
+		t.Fatal("B'nin cihazı kalmalı")
+	}
+	if _, err := s.VerificationCode(ctx, store.CodePhone, "+905320000002"); err != nil {
+		t.Fatalf("B'nin telefon kodu kalmalı: %v", err)
+	}
+	if ok, _ := s.ClaimReminder(ctx, b.user.ID, "weekly:2026-09-27", t0); ok {
+		t.Fatal("B'nin hatırlatma kaydı kalmalı")
+	}
+
+	// E-posta kullanıcısı: adresine giden giriş kodu da silinir, başka adresinki kalır.
+	e, err := s.UpsertUser(ctx, store.ProviderEmail, "sil@ornek.com", store.Profile{Email: "sil@ornek.com", EmailVerified: true}, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range []string{"sil@ornek.com", "kal@ornek.com"} {
+		if ok, err := s.SaveVerificationCode(ctx, sampleCode(store.CodeEmail, target, nil), nil); !ok || err != nil {
+			t.Fatalf("e-posta kodu: %v %v", ok, err)
+		}
+	}
+	if err := s.DeleteUserData(ctx, e.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.VerificationCode(ctx, store.CodeEmail, "sil@ornek.com"); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("silinen kullanıcının giriş kodu silinmeli: %v", err)
+	}
+	if _, err := s.VerificationCode(ctx, store.CodeEmail, "kal@ornek.com"); err != nil {
+		t.Fatalf("başka adresin kodu kalmalı: %v", err)
 	}
 }

@@ -9,6 +9,7 @@ package graph
 import (
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -16,6 +17,9 @@ import (
 type Resolver struct {
 	Store store.Store
 	Now   func() time.Time
+	// DemoFixed doluysa finans görünümleri örnek veri modunun sabit serilerini
+	// kullanır (spec/mock-view.json üretimi); gerçek sunucuda nil.
+	DemoFixed *calc.Fixed
 }
 
 func (r *Resolver) now() time.Time {
