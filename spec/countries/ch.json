@@ -9,6 +9,9 @@
   "timeZone": "Europe/Zurich",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "13th monthly salary (13. Monatslohn / 13e salaire)", "months": [12], "note": "Contractual; sometimes split between June/July and December."}
+    ],
     "note": "Salaries are paid monthly, usually around the 25th. A 13th monthly salary is very common by contract, paid in December or split between June/July and December."
   },
   "institutions": [

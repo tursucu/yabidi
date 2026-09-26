@@ -9,6 +9,10 @@
   "timeZone": "Europe/Berlin",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "Holiday pay (Urlaubsgeld)", "months": [5, 6, 7], "note": "Only under a collective or individual agreement."},
+      {"name": "Christmas bonus (Weihnachtsgeld)", "months": [11], "note": "Only under a collective or individual agreement; 85.8% of employees covered by collective agreements received it in 2024 (Destatis)."}
+    ],
     "note": "Salaries are paid monthly, usually at the end of the month (civil servants are paid in advance at the start of the month). Christmas bonus (Weihnachtsgeld, usually November) and holiday pay (Urlaubsgeld, usually May–July) exist only under collective or individual agreements: 85.8% of employees covered by collective agreements received Weihnachtsgeld in 2024 (Destatis), about half of all employees in 2025 (WSI).",
     "sources": [
       "https://www.destatis.de/DE/Presse/Pressemitteilungen/2024/11/PD24_421_622.html",

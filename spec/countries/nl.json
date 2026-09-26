@@ -8,7 +8,11 @@
   "weekStart": "monday",
   "timeZone": "Europe/Amsterdam",
   "payFrequency": {
-    "common": ["monthly"],
+    "common": ["monthly", "fourWeekly"],
+    "extraPayments": [
+      {"name": "Holiday allowance (vakantiegeld, at least 8%)", "months": [5, 6], "note": "Statutory; paid once a year unless the employer pays it monthly."},
+      {"name": "13th month (dertiende maand)", "months": [12], "note": "Only where a collective agreement or the contract provides it."}
+    ],
     "note": "Most salaries are paid monthly around the 25th; some sectors pay every four weeks (13 periods a year), which the app's frequencies do not cover yet. By law employees receive holiday pay (vakantiegeld) of at least 8% of gross annual salary, usually in May or June; many collective agreements add a 13th month (dertiende maand) in December."
   },
   "institutions": [

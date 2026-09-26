@@ -9,6 +9,9 @@
   "timeZone": "Europe/Luxembourg",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "13th month", "months": [12], "note": "In sectors whose collective agreements provide it (e.g. banking)."}
+    ],
     "note": "Salaries are paid monthly, usually at month end; a 13th month is paid in sectors whose collective agreements provide it (e.g. banking). Nearly half of the workforce commutes from France, Belgium and Germany, so many users are cross-border workers with foreign bank accounts."
   },
   "institutions": [

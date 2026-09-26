@@ -9,6 +9,10 @@
   "timeZone": "Europe/Madrid",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "Summer extra pay (paga extra de verano)", "months": [6, 7], "note": "Statutory unless prorated into the monthly pay."},
+      {"name": "Christmas extra pay (paga extra de Navidad)", "months": [12], "note": "Statutory unless prorated into the monthly pay."}
+    ],
     "note": "Salaries are paid monthly (the payslip is the 'nómina', usually paid on the last working day). By law employees receive two extraordinary payments a year (pagas extra: one at Christmas, the other usually in June/July), so pay comes as 14 payments unless the agreement prorates them into 12.",
     "sources": ["https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430"]
   },

@@ -81,7 +81,7 @@ Merchant lists are above the requested 60–100 in most countries. Each extra en
 1. **Card minimum should not default to Türkiye's 20%.** In DE, AT, CH, FR, BE, NL, LU and IT, credit cards are charge or deferred-debit cards collected in full each month, and Spanish bank cards default to full payment at month end.
    - Portugal is the exception: each holder picks 100%, a percentage or a fixed amount, and revolving balances are common. The file keeps 100% with `chargeCardsCommon: false`, and the app should ask.
 2. **Usury caps.**
-   - IT caps every loan quarterly (tassi soglia = TEGM × 1.25 + 4 points, maximum TEGM + 8). The only `rateCaps` block is Italy's revolving credit threshold of 23.18% for Q3 2025. This is the latest quarter in Banca d'Italia's downloadable series, which ended at Q3 2025 when fetched.
+   - IT caps every loan quarterly (tassi soglia = TEGM × 1.25 + 4 points, maximum TEGM + 8). Italy has the only `rateCaps` block, listed per product: revolving credit is 23.18% for Q3 2025. This is the latest quarter in Banca d'Italia's downloadable series, which ended at Q3 2025 when fetched.
    - FR (taux d'usure), PT (quarterly maximum TAEG), BE (maximum JKP/TAEG), NL (statutory interest + 10 points) and CH (KKG maximum) also have caps. Their current values could not be fetched, so no numbers are given.
    - DE, AT, ES and LU have no statutory cap; courts decide usury.
 3. **Extra salary payments are the norm.**
@@ -97,7 +97,7 @@ Merchant lists are above the requested 60–100 in most countries. Each extra en
    | CH | 13th salary |
    | DE | Weihnachtsgeld only under collective agreements |
 
-   BE blue-collar workers are paid twice a month. Some Dutch payrolls pay every 4 weeks, and the schema's frequency list has no four-weekly value (see Schema gaps).
+   BE blue-collar workers are paid twice a month. Some Dutch payrolls pay every 4 weeks (`fourWeekly`), which the app itself does not support yet. Every file lists these payments in `payFrequency.extraPayments` with the months they arrive.
 4. **Broadcast fees.**
 
    | Country | Fee and billing |
@@ -183,10 +183,27 @@ Facts from general knowledge that were not re-verified after the search budget r
   - the contribuição audiovisual amount (not given)
 - LU: the art. 111bis ceiling (4,500 EUR) and the share of cross-border workers.
 
-## Schema gaps (sent to countries-a)
-- **Frequencies:** `frequency` has no four-weekly (NL payroll) or every-two-months value (AT ORF-Beitrag billed 6 times a year; bi-monthly utility bills in IT and PT).
-- **Pay months:** `payFrequency` could carry the months when extra salary payments arrive (e.g. `extraPayments: [{month, share}]`), so income forecasts include the 13th and 14th salaries.
-- **Rate caps by product:** Italian usury thresholds are per product type (revolving, card instalments, credit lines, personal loans, salary-assignment loans). `rateCaps.tiers` only models amount bands, so only the revolving threshold is encoded.
+## Schema gaps (raised with countries-a, now closed)
+countries-a added all three to `schema.json`, and the set-B files use them:
+- **Frequencies:** `fourWeekly` and `bimonthly` now exist.
+  - NL payroll is `["monthly", "fourWeekly"]`.
+  - IT household electricity and gas are `bimonthly`.
+  - The AT ORF-Beitrag is `yearly`, which is the standard payment slip; direct debit allows 6 or 2 instalments a year.
+- **Pay months:** every file now has `payFrequency.extraPayments` with the months the 13th/14th salaries and holiday pay usually arrive, so income forecasts can include them.
+- **Rate caps by product:** `rateCaps.tiers[].product` lets the Italian usury thresholds be listed per product (Q3 2025):
+
+  | Product | Threshold |
+  |---|---|
+  | revolving | 23.18% |
+  | cardInstallment | 17.88% |
+  | overdraft up to 5,000 EUR | 16.73% |
+  | overdraft above 5,000 EUR | 15.14% |
+  | unarrangedOverdraft | 22.89% |
+  | personal | 17.78% |
+  | salaryAssignment up to 15,000 EUR | 20.41% |
+  | salaryAssignment above 15,000 EUR | 15.29% |
+
+The app itself still supports only weekly, monthly and yearly recurrences.
 
 ## Numbers that expire soon
 
