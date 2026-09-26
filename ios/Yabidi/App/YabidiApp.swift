@@ -3,6 +3,7 @@ import UIKit
 
 @main
 struct YabidiApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store: AppStore
     @State private var router = Router()
     @State private var connectivity: Connectivity
@@ -34,5 +35,23 @@ struct YabidiApp: App {
                 .environment(sync)
                 .environment(connectivity)
         }
+    }
+}
+
+/// SwiftUI yaşam döngüsünde karşılığı olmayan UIKit olayları: bildirim temsilcisi (uygulamayı açan dokunuş dahil,
+/// açılış bitmeden bağlanmalı) ve APNs cihaz token'ı. İş `PushService`'tedir; örnek veride hiçbir şey yapılmaz.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        PushService.shared.configure()
+        return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        PushService.shared.didRegister(deviceToken: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        PushService.shared.didFailToRegister(error)
     }
 }

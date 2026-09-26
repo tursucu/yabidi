@@ -28,15 +28,18 @@ enum AppearancePreference: String, CaseIterable, Identifiable {
 
 /// Oturum akışı.
 /// - Örnek veri: açılış animasyonu → kurulum → uygulama (`yb.session`); ağ yok.
-/// - Gerçek veri: oturum yoksa açılış (Apple/Google ile giriş); oturum varsa sunucudan yükleme → kurulum (profilde
-///   yapılmamış ve hiç hesap yoksa) → uygulama. Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen değişiklikler
-///   gönderilemezken `ConnectionRequiredView` her şeyin üstünde durur.
-/// Face ID açıksa uygulama kilitle açılır.
+/// - Gerçek veri: oturum yoksa açılış (Apple, Google ya da e-postayla kod); oturum varsa `me` ile telefon doğrulaması
+///   sorulur. Doğrulanmamışsa telefon ekranı (numara → SMS kodu), sonra sunucudan yükleme → kurulum (profilde
+///   yapılmamış ve hiç hesap yoksa) → uygulama. Sunucu PHONE_VERIFICATION_REQUIRED döndürürse de telefon ekranı açılır.
+///   Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen değişiklikler gönderilemezken `ConnectionRequiredView`
+///   her şeyin üstünde durur.
+/// Face ID açıksa uygulama kilitle açılır. Bildirime dokunulunca bağlantısı uygulama ekranı açılınca iletilir.
 struct RootView: View {
     @AppStorage("yb.session") private var sessionRaw = SessionState.signedOut.rawValue
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
     @AppStorage("yb.faceID") private var faceIDEnabled = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(FinanceSync.self) private var sync
@@ -45,9 +48,11 @@ struct RootView: View {
     @State private var backgroundedAt: Date?
 
     private enum Screen {
-        case launch, loading, onboarding, main
+        case launch, loading, phone, onboarding, main
     }
 
+    private var auth: AuthService { .shared }
+    private var push: PushService { .shared }
     private var session: SessionState { SessionState(rawValue: sessionRaw) ?? .signedOut }
     private var appearance: AppearancePreference { AppearancePreference(rawValue: appearanceRaw) ?? .system }
     private var isLive: Bool { store.mode == .live }
@@ -63,6 +68,7 @@ struct RootView: View {
             }
         }
         guard sync.isSignedIn else { return .launch }
+        if phoneStatus == .required { return .phone }
         switch sync.status {
         case .idle, .loading, .loadFailed: return .loading
         case .synced, .syncing, .offline: return sync.needsOnboarding ? .onboarding : .main
@@ -73,6 +79,21 @@ struct RootView: View {
     private var needsConnection: Bool {
         guard signedIn else { return false }
         return !connectivity.isOnline || sync.status == .loadFailed || (sync.status == .offline && sync.hasPendingChanges)
+    }
+
+    /// Telefon doğrulaması (gerçek mod). Örnek veride oturum servisine dokunulmaz.
+    private var phoneStatus: AuthService.PhoneStatus { isLive ? auth.phoneStatus : .unknown }
+
+    /// İlk yükleme başarısız ve telefon durumu bilinmiyor (girişteki `me` sunucuya ulaşamadı): neden telefon doğrulaması
+    /// olabilir; `me` yeniden sorulur.
+    private var needsPhoneProbe: Bool {
+        signedIn && sync.status == .loadFailed && phoneStatus == .unknown
+    }
+
+    /// Bildirimden gelen bağlantı (gerçek mod): uygulama ekranı açık, kilitsiz ve öndeyken iletilir.
+    private var deliverableLink: URL? {
+        guard isLive, screen == .main, !locked, scenePhase == .active else { return nil }
+        return push.pendingLink
     }
 
     var body: some View {
@@ -86,6 +107,14 @@ struct RootView: View {
             case .loading:
                 LoadingView()
                     .transition(.opacity)
+            case .phone:
+                PhoneVerificationView {
+                    Task { await sync.signOut() }
+                } onDeleteAccount: {
+                    try await sync.deleteMyAccount()
+                    await sync.signOut()
+                }
+                .transition(.opacity)
             case .onboarding:
                 OnboardingFlow(onFinish: finishOnboarding, onExit: isLive ? { Task { await sync.signOut() } } : nil)
                     .transition(.move(edge: .trailing))
@@ -117,12 +146,33 @@ struct RootView: View {
             ConnectionRequiredView(sync: sync, connectivity: connectivity)
         }
         .task { await startLive() }
+        .task(id: needsPhoneProbe) { await probePhoneStatus() }
         .onChange(of: signedIn) { _, isSignedIn in
             if isSignedIn {
-                Task { await sync.load() }
+                Task { await beginLiveSession() }
             } else {
                 endLiveSession()
             }
+        }
+        .onChange(of: phoneStatus) { old, new in
+            switch new {
+            case .required:
+                // Finans verisi yüklenemez: süren yükleme ve yeniden denemeler durur, telefon ekranı açılır.
+                if sync.status != .idle { sync.reset() }
+            case .verified where old == .required:
+                Task { await sync.load() }
+            default:
+                break
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .ybPhoneVerificationRequired)) { _ in
+            if signedIn { auth.markPhoneVerificationRequired() }
+        }
+        .onChange(of: deliverableLink, initial: true) { _, link in
+            guard let link else { return }
+            push.pendingLink = nil
+            // Derin bağlantılar tek yerde işlenir: sistem bağlantıyı uygulamaya geri verir (MainTabView.onOpenURL).
+            openURL(link)
         }
         .onChange(of: sync.rejectionCount) {
             router.showToast(String(localized: "Değişiklik kaydedilemedi"), systemImage: "exclamationmark.circle.fill")
@@ -136,18 +186,41 @@ struct RootView: View {
             case .active:
                 if faceIDEnabled, let at = backgroundedAt, Date().timeIntervalSince(at) > 300 { locked = true }
                 backgroundedAt = nil
+                // İzin Ayarlar'dan sonradan verilmiş ya da token değişmiş olabilir.
+                if isLive { push.refreshRegistration() }
             default:
                 break
             }
         }
     }
 
-    /// Gerçek mod açılışı: bağlantı izlenir, oturum varsa veri sunucudan yüklenir.
+    /// Gerçek mod açılışı: bağlantı izlenir, bildirim kaydı yenilenir, oturum varsa oturum başlar.
     private func startLive() async {
         guard isLive else { return }
         sync.start()
+        push.refreshRegistration()
         if ProcessInfo.processInfo.arguments.contains("-ybResetSession") { await sync.signOut() }
-        if sync.isSignedIn && sync.status == .idle { await sync.load() }
+        if sync.isSignedIn && sync.status == .idle { await beginLiveSession() }
+    }
+
+    /// Oturum açıldı (giriş ya da açılış): cihaz bu hesaba kaydedilir, telefon doğrulaması `me` ile öğrenilir.
+    /// Doğrulanmamışsa telefon ekranı açılır; doğrulanmışsa ya da sunucuya ulaşılamadıysa finans verisi yüklenir
+    /// (ulaşılamadıysa bağlantı ekranı ve yeniden deneme devreye girer, telefon durumu yeniden sorulur).
+    private func beginLiveSession() async {
+        push.syncRegistration()
+        let status = await auth.refreshPhoneStatus()
+        guard sync.isSignedIn, status != .required, sync.status == .idle else { return }
+        await sync.load()
+    }
+
+    /// Yükleme başarısızken telefon durumu bilinmiyorsa `me` birkaç saniyede bir sorulur; doğrulama gerekiyorsa telefon
+    /// ekranı açılır (`phoneStatus` → `.required`), değilse sorun bağlantıdır ve yeniden deneme sürer.
+    private func probePhoneStatus() async {
+        guard needsPhoneProbe else { return }
+        while !Task.isCancelled, auth.phoneStatus == .unknown {
+            if await auth.refreshPhoneStatus() != .unknown { return }
+            try? await Task.sleep(for: .seconds(5))
+        }
     }
 
     private func finishOnboarding() {
@@ -162,6 +235,7 @@ struct RootView: View {
     private func endLiveSession() {
         sync.reset()
         store.clearAll()
+        push.sessionDidEnd()
         locked = false
         let router = router
         // Sekme görünümü kalktıktan sonra; sonraki giriş Özet kökünden, açık sayfa olmadan başlar.

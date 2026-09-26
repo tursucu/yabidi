@@ -1,8 +1,8 @@
 import SwiftUI
-import UserNotifications
 
-/// `YbOnbNotify`: bildirim izni ön ekranı. "Bildirimlere izin ver" sistem iznini ister, sonra kurulum biter;
-/// "Şimdi değil" doğrudan bitirir.
+/// `YbOnbNotify`: bildirim izni ön ekranı (`PermissionPrimer`). "Bildirimlere izin ver" sistem iznini ister; gerçek
+/// veride izin verilirse cihaz APNs'e ve hesaba kaydedilir (`PushService`), hatırlatmalar sunucudan gelir. Sonra kurulum
+/// biter. "Şimdi değil" istemi hiç göstermeden bitirir; izin sonra Ayarlar'dan verilebilir.
 struct OnbNotifyStep: View {
     var onFinish: () -> Void
 
@@ -59,12 +59,12 @@ struct OnbNotifyStep: View {
         }
     }
 
-    /// Sistem izin penceresi; sonuç ne olursa olsun kurulum biter.
+    /// Sistem izin penceresi; sonuç ne olursa olsun kurulum biter. İzin verilirse (gerçek veride) cihaz kaydı başlar.
     private func requestPermission() {
         guard !requesting else { return }
         requesting = true
         Task {
-            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])
+            await PushService.shared.requestAuthorization()
             requesting = false
             onFinish()
         }
