@@ -1,0 +1,6 @@
+# Doldurulmuş ortam dosyaları ve anahtarlar repoya girmez; örnek dosya girer.
+.env
+.env.*
+!.env.production.example
+secrets/
+*.p8
