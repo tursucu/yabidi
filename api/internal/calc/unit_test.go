@@ -285,6 +285,33 @@ func TestBudgetEdges(t *testing.T) {
 	}
 }
 
+// OnbBudgetStep: son 3 ayın ortalaması 100'e yuvarlanır; hazır tutarlar 5.000 katları.
+func TestBudgetStart(t *testing.T) {
+	b := demoBook(t)
+	s := b.BudgetStart()
+	var presets []string
+	for _, p := range s.Presets {
+		presets = append(presets, string(p))
+	}
+	if s.AverageExpense == nil || *s.AverageExpense != "35200.00" || s.AverageMonths != 3 || s.SuggestedTotal != "37500.00" ||
+		!reflect.DeepEqual(presets, []string{"30000.00", "35000.00", "37500.00"}) {
+		t.Errorf("örnek %+v %v", s, presets)
+	}
+	empty := NewBook(store.FinanceState{}, refClock(), nil).BudgetStart()
+	if empty.AverageExpense != nil || empty.SuggestedTotal != "0.00" || empty.Presets != nil {
+		t.Errorf("boş %+v", empty)
+	}
+	small := NewBook(store.FinanceState{Budgets: []store.Budget{{Limit: "5000.49"}}}, refClock(), nil).BudgetStart()
+	if small.SuggestedTotal != "5000.00" || len(small.Presets) != 1 || small.Presets[0] != "5000.00" {
+		t.Errorf("küçük %+v", small)
+	}
+	// Tek ay: (34.249 / 1 / 100) yarım yukarı → 34.200; 34.250 → 34.300.
+	st := store.FinanceState{Transactions: []store.Transaction{{Kind: KindExpense, Amount: "34250", Date: refClock().Date(2026, 8, 5, 12, 0)}}}
+	if one := NewBook(st, refClock(), nil).BudgetStart(); one.AverageMonths != 1 || *one.AverageExpense != "34300.00" {
+		t.Errorf("tek ay %+v", one)
+	}
+}
+
 func TestNetWorthSnapshotLimit(t *testing.T) {
 	clk := refClock()
 	var snaps []store.NetWorthSnapshot
