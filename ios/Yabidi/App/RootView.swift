@@ -28,11 +28,9 @@ enum AppearancePreference: String, CaseIterable, Identifiable {
 
 /// Oturum akışı.
 /// - Örnek veri: açılış animasyonu → kurulum → uygulama (`yb.session`); ağ yok.
-/// - Gerçek veri: oturum yoksa açılış (Apple, Google ya da e-postayla kod); oturum varsa `me` ile telefon doğrulaması
-///   sorulur. Doğrulanmamışsa telefon ekranı (numara → SMS kodu), sonra sunucudan yükleme → kurulum (profilde
-///   yapılmamış ve hiç hesap yoksa) → uygulama. Sunucu PHONE_VERIFICATION_REQUIRED döndürürse de telefon ekranı açılır.
-///   Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen değişiklikler gönderilemezken `ConnectionRequiredView`
-///   her şeyin üstünde durur.
+/// - Gerçek veri: oturum yoksa açılış (Apple, Google ya da e-postayla kod); oturum varsa sunucudan yükleme → kurulum
+///   (profilde yapılmamış ve hiç hesap yoksa) → uygulama. Bağlantı yokken, ilk yükleme başarısızken ya da bekleyen
+///   değişiklikler gönderilemezken `ConnectionRequiredView` her şeyin üstünde durur.
 /// Face ID açıksa uygulama kilitle açılır. Bildirime dokunulunca bağlantısı uygulama ekranı açılınca iletilir.
 struct RootView: View {
     @AppStorage("yb.session") private var sessionRaw = SessionState.signedOut.rawValue
@@ -48,10 +46,9 @@ struct RootView: View {
     @State private var backgroundedAt: Date?
 
     private enum Screen {
-        case launch, loading, phone, onboarding, main
+        case launch, loading, onboarding, main
     }
 
-    private var auth: AuthService { .shared }
     private var push: PushService { .shared }
     private var session: SessionState { SessionState(rawValue: sessionRaw) ?? .signedOut }
     private var appearance: AppearancePreference { AppearancePreference(rawValue: appearanceRaw) ?? .system }
@@ -68,28 +65,16 @@ struct RootView: View {
             }
         }
         guard sync.isSignedIn else { return .launch }
-        if phoneStatus == .required { return .phone }
         switch sync.status {
         case .idle, .loading, .loadFailed: return .loading
         case .synced, .syncing, .offline: return sync.needsOnboarding ? .onboarding : .main
         }
     }
 
-    /// Bağlantı ekranı: bağlantı yok, ilk yükleme başarısız ya da bekleyen değişiklikler gönderilemiyor. Telefon
-    /// ekranında yalnızca bağlantı yokken (yükleme PHONE_VERIFICATION_REQUIRED ile başarısız olduysa neden bağlantı değil).
+    /// Bağlantı ekranı: bağlantı yok, ilk yükleme başarısız ya da bekleyen değişiklikler gönderilemiyor.
     private var needsConnection: Bool {
         guard signedIn else { return false }
-        if phoneStatus == .required { return !connectivity.isOnline }
         return !connectivity.isOnline || sync.status == .loadFailed || (sync.status == .offline && sync.hasPendingChanges)
-    }
-
-    /// Telefon doğrulaması (gerçek mod). Örnek veride oturum servisine dokunulmaz.
-    private var phoneStatus: AuthService.PhoneStatus { isLive ? auth.phoneStatus : .unknown }
-
-    /// İlk yükleme başarısız ve telefon durumu bilinmiyor (girişteki `me` sunucuya ulaşamadı): neden telefon doğrulaması
-    /// olabilir; `me` yeniden sorulur.
-    private var needsPhoneProbe: Bool {
-        signedIn && sync.status == .loadFailed && phoneStatus == .unknown
     }
 
     /// Bildirimden gelen bağlantı (gerçek mod): uygulama ekranı açık, kilitsiz ve öndeyken iletilir.
@@ -109,14 +94,6 @@ struct RootView: View {
             case .loading:
                 LoadingView()
                     .transition(.opacity)
-            case .phone:
-                PhoneVerificationView {
-                    Task { await sync.signOut() }
-                } onDeleteAccount: {
-                    try await sync.deleteMyAccount()
-                    await sync.signOut()
-                }
-                .transition(.opacity)
             case .onboarding:
                 OnboardingFlow(onFinish: finishOnboarding, onExit: isLive ? { Task { await sync.signOut() } } : nil)
                     .transition(.move(edge: .trailing))
@@ -148,27 +125,12 @@ struct RootView: View {
             ConnectionRequiredView(sync: sync, connectivity: connectivity)
         }
         .task { await startLive() }
-        .task(id: needsPhoneProbe) { await probePhoneStatus() }
         .onChange(of: signedIn) { _, isSignedIn in
             if isSignedIn {
                 Task { await beginLiveSession() }
             } else {
                 endLiveSession()
             }
-        }
-        .onChange(of: phoneStatus) { old, new in
-            switch new {
-            case .required:
-                // Finans verisi yüklenemez: süren yükleme ve yeniden denemeler durur, telefon ekranı açılır.
-                if sync.status != .idle { sync.reset() }
-            case .verified where old == .required:
-                Task { await sync.load() }
-            default:
-                break
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .ybPhoneVerificationRequired)) { _ in
-            if signedIn { auth.markPhoneVerificationRequired() }
         }
         .onChange(of: deliverableLink, initial: true) { _, link in
             guard let link else { return }
@@ -205,24 +167,12 @@ struct RootView: View {
         if sync.isSignedIn && sync.status == .idle { await beginLiveSession() }
     }
 
-    /// Oturum açıldı (giriş ya da açılış): cihaz bu hesaba kaydedilir, telefon doğrulaması `me` ile öğrenilir.
-    /// Doğrulanmamışsa telefon ekranı açılır; doğrulanmışsa ya da sunucuya ulaşılamadıysa finans verisi yüklenir
-    /// (ulaşılamadıysa bağlantı ekranı ve yeniden deneme devreye girer, telefon durumu yeniden sorulur).
+    /// Oturum açıldı (giriş ya da açılış): cihaz bu hesaba kaydedilir, finans verisi sunucudan yüklenir (sunucuya
+    /// ulaşılamazsa bağlantı ekranı ve yeniden deneme devreye girer).
     private func beginLiveSession() async {
         push.syncRegistration()
-        let status = await auth.refreshPhoneStatus()
-        guard sync.isSignedIn, status != .required, sync.status == .idle else { return }
+        guard sync.isSignedIn, sync.status == .idle else { return }
         await sync.load()
-    }
-
-    /// Yükleme başarısızken telefon durumu bilinmiyorsa `me` birkaç saniyede bir sorulur; doğrulama gerekiyorsa telefon
-    /// ekranı açılır (`phoneStatus` → `.required`), değilse sorun bağlantıdır ve yeniden deneme sürer.
-    private func probePhoneStatus() async {
-        guard needsPhoneProbe else { return }
-        while !Task.isCancelled, auth.phoneStatus == .unknown {
-            if await auth.refreshPhoneStatus() != .unknown { return }
-            try? await Task.sleep(for: .seconds(5))
-        }
     }
 
     private func finishOnboarding() {

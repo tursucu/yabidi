@@ -58,9 +58,9 @@ nonisolated final class APIClient: Sendable {
 
     // MARK: - v0 GraphQL
 
-    /// Oturumdaki kullanıcı. Telefon doğrulanmamışsa finans ve sohbet PHONE_VERIFICATION_REQUIRED döner; `me` serbesttir.
+    /// Oturumdaki kullanıcı.
     func me() async throws -> UserProfile {
-        try await graphQL(query: "query Me { me { id displayName email emailVerified phone phoneVerified provider createdAt } }",
+        try await graphQL(query: "query Me { me { id displayName email emailVerified provider createdAt } }",
                           as: MeData.self).me
     }
 
@@ -98,14 +98,10 @@ nonisolated struct UserProfile: Decodable, Sendable, Equatable {
     let email: String?
     /// E-postayla girişte true; Apple ve Google'da kimlik token'ındaki `email_verified`.
     let emailVerified: Bool
-    /// SMS koduyla doğrulanmış numara (E.164); doğrulanmadıysa nil.
-    let phone: String?
-    /// Dev token kullanıcısı doğrulanmış sayılır (numarası nil olsa da).
-    let phoneVerified: Bool
     let provider: AuthProvider
     let createdAt: Date?
 
-    enum CodingKeys: String, CodingKey { case id, displayName, email, emailVerified, phone, phoneVerified, provider, createdAt }
+    enum CodingKeys: String, CodingKey { case id, displayName, email, emailVerified, provider, createdAt }
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -113,8 +109,6 @@ nonisolated struct UserProfile: Decodable, Sendable, Equatable {
         displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
         email = try c.decodeIfPresent(String.self, forKey: .email)
         emailVerified = try c.decode(Bool.self, forKey: .emailVerified)
-        phone = try c.decodeIfPresent(String.self, forKey: .phone)
-        phoneVerified = try c.decode(Bool.self, forKey: .phoneVerified)
         provider = try c.decode(AuthProvider.self, forKey: .provider)
         createdAt = try c.decodeIfPresent(String.self, forKey: .createdAt).flatMap(APIDate.timestamp)
     }
