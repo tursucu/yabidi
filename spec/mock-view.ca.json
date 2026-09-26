@@ -1,0 +1,3407 @@
+{
+  "about": "Kanada örnek veri modunun görünümü: uygulamanın financeView sorgusunun yanıtı (spec/mock-data.ca.json, 26 Eylül 2026, America/Toronto; toplamlar CAD) ve örnek sayfaların önizlemeleri. Telefon bu değerleri yalnızca gösterir.",
+  "financeView": {
+    "accountGroups": [
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000001",
+          "0A000000-0000-0000-0000-000000000002"
+        ],
+        "isLiability": false,
+        "kind": "bank",
+        "kinds": [
+          "bank"
+        ],
+        "total": "11065.80"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000003"
+        ],
+        "isLiability": false,
+        "kind": "investment",
+        "kinds": [
+          "investment"
+        ],
+        "total": "21480.00"
+      },
+      {
+        "accountIDs": [
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000006"
+        ],
+        "isLiability": true,
+        "kind": "creditCard",
+        "kinds": [
+          "creditCard",
+          "loan"
+        ],
+        "total": "21823.33"
+      }
+    ],
+    "accountStats": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "assetShare": 0.1295343792440192,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "5092.60",
+        "monthOut": "3845.96",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000002",
+        "assetShare": 0.21047262626821275,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": null,
+        "monthIn": "250.00",
+        "monthOut": "0.00",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "assetShare": 0.6599929944877678,
+        "dueDaysLeft": null,
+        "dueTone": null,
+        "monthChange": "275.66",
+        "monthIn": "300.00",
+        "monthOut": "0.00",
+        "monthStartValue": "21204.34"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "assetShare": null,
+        "dueDaysLeft": 9,
+        "dueTone": "warning",
+        "monthChange": null,
+        "monthIn": "600.00",
+        "monthOut": "1257.33",
+        "monthStartValue": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000006",
+        "assetShare": null,
+        "dueDaysLeft": 5,
+        "dueTone": "warning",
+        "monthChange": null,
+        "monthIn": "468.72",
+        "monthOut": "0.00",
+        "monthStartValue": null
+      }
+    ],
+    "accounts": [
+      {
+        "balance": "4215.80",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "CAD",
+        "id": "0A000000-0000-0000-0000-000000000001",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "RBC Royal Bank",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "bank",
+        "lastFour": "3308",
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Chequing",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": null,
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "6850.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "CAD",
+        "id": "0A000000-0000-0000-0000-000000000002",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "TD Canada Trust",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "bank",
+        "lastFour": "7715",
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": null,
+        "name": "Savings",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": null,
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "21480.00",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "CAD",
+        "id": "0A000000-0000-0000-0000-000000000003",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "Wealthsimple",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "investment",
+        "lastFour": null,
+        "minimumPayment": null,
+        "minimumPaymentPercent": null,
+        "monthChangePercent": 1.3,
+        "monthlyInterestPercent": null,
+        "name": "TFSA",
+        "nextPaymentAmount": null,
+        "nextPaymentDate": null,
+        "note": "ETF portfolio",
+        "originalBalance": null,
+        "statementDay": null
+      },
+      {
+        "balance": "3677.17",
+        "cardLimit": "7500.00",
+        "connectionBroken": false,
+        "currency": "CAD",
+        "id": "0A000000-0000-0000-0000-000000000005",
+        "installmentsPaid": null,
+        "installmentsTotal": null,
+        "institution": "CIBC",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "creditCard",
+        "lastFour": "2046",
+        "minimumPayment": "110.32",
+        "minimumPaymentPercent": "3.00",
+        "monthChangePercent": null,
+        "monthlyInterestPercent": "1.7492",
+        "name": "Dividend Visa",
+        "nextPaymentAmount": "2918.30",
+        "nextPaymentDate": "2026-10-05T16:00:00Z",
+        "note": null,
+        "originalBalance": "6200.00",
+        "statementDay": 14
+      },
+      {
+        "balance": "18146.16",
+        "cardLimit": null,
+        "connectionBroken": false,
+        "currency": "CAD",
+        "id": "0A000000-0000-0000-0000-000000000006",
+        "installmentsPaid": 28,
+        "installmentsTotal": 72,
+        "institution": "TD Auto Finance",
+        "isArchived": false,
+        "isManual": false,
+        "kind": "loan",
+        "lastFour": null,
+        "minimumPayment": "468.72",
+        "minimumPaymentPercent": null,
+        "monthChangePercent": null,
+        "monthlyInterestPercent": "0.5825",
+        "name": "Car loan",
+        "nextPaymentAmount": "468.72",
+        "nextPaymentDate": "2026-10-01T16:00:00Z",
+        "note": null,
+        "originalBalance": "27500.00",
+        "statementDay": null
+      }
+    ],
+    "budgetStart": {
+      "averageExpense": "3700.00",
+      "averageMonths": 3,
+      "presets": [
+        "4600.00"
+      ],
+      "suggestedTotal": "4600.00"
+    },
+    "budgets": [
+      {
+        "category": "home",
+        "id": "0D000000-0000-0000-0000-000000000001",
+        "isFixed": true,
+        "limit": "1850.00"
+      },
+      {
+        "category": "market",
+        "id": "0D000000-0000-0000-0000-000000000002",
+        "isFixed": false,
+        "limit": "700.00"
+      },
+      {
+        "category": "food",
+        "id": "0D000000-0000-0000-0000-000000000003",
+        "isFixed": false,
+        "limit": "350.00"
+      },
+      {
+        "category": "transport",
+        "id": "0D000000-0000-0000-0000-000000000004",
+        "isFixed": false,
+        "limit": "350.00"
+      },
+      {
+        "category": "bills",
+        "id": "0D000000-0000-0000-0000-000000000005",
+        "isFixed": false,
+        "limit": "400.00"
+      },
+      {
+        "category": "health",
+        "id": "0D000000-0000-0000-0000-000000000006",
+        "isFixed": false,
+        "limit": "150.00"
+      },
+      {
+        "category": "shopping",
+        "id": "0D000000-0000-0000-0000-000000000007",
+        "isFixed": false,
+        "limit": "400.00"
+      },
+      {
+        "category": "entertainment",
+        "id": "0D000000-0000-0000-0000-000000000008",
+        "isFixed": false,
+        "limit": "150.00"
+      },
+      {
+        "category": "other",
+        "id": "0D000000-0000-0000-0000-000000000009",
+        "isFixed": false,
+        "limit": "250.00"
+      }
+    ],
+    "currentMonth": "2026-09",
+    "dashboard": {
+      "budget": {
+        "daysLeft": 4,
+        "limitTotal": "4600.00",
+        "lines": [
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000001",
+            "category": "home",
+            "isFixed": true,
+            "limit": "1850.00",
+            "progress": 1,
+            "remaining": "0.00",
+            "spent": "1850.00",
+            "state": "done",
+            "suggestedLimit": null,
+            "usedPercent": 100
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000002",
+            "category": "market",
+            "isFixed": false,
+            "limit": "700.00",
+            "progress": 0.6542857142857142,
+            "remaining": "242.00",
+            "spent": "458.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 65
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000003",
+            "category": "food",
+            "isFixed": false,
+            "limit": "350.00",
+            "progress": 0.8524285714285715,
+            "remaining": "51.65",
+            "spent": "298.35",
+            "state": "warning",
+            "suggestedLimit": null,
+            "usedPercent": 85
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000004",
+            "category": "transport",
+            "isFixed": false,
+            "limit": "350.00",
+            "progress": 0.5848,
+            "remaining": "145.32",
+            "spent": "204.68",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 58
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000005",
+            "category": "bills",
+            "isFixed": false,
+            "limit": "400.00",
+            "progress": 0.723125,
+            "remaining": "110.75",
+            "spent": "289.25",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 72
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000006",
+            "category": "health",
+            "isFixed": false,
+            "limit": "150.00",
+            "progress": 0.47573333333333334,
+            "remaining": "78.64",
+            "spent": "71.36",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 48
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000007",
+            "category": "shopping",
+            "isFixed": false,
+            "limit": "400.00",
+            "progress": 0.41612499999999997,
+            "remaining": "233.55",
+            "spent": "166.45",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 42
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000008",
+            "category": "entertainment",
+            "isFixed": false,
+            "limit": "150.00",
+            "progress": 0.4232,
+            "remaining": "86.52",
+            "spent": "63.48",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 42
+          },
+          {
+            "budgetID": "0D000000-0000-0000-0000-000000000009",
+            "category": "other",
+            "isFixed": false,
+            "limit": "250.00",
+            "progress": 0.332,
+            "remaining": "167.00",
+            "spent": "83.00",
+            "state": "normal",
+            "suggestedLimit": null,
+            "usedPercent": 33
+          }
+        ],
+        "month": "2026-09",
+        "progress": 0.7575152173913045,
+        "remaining": "1115.43",
+        "spentTotal": "3484.57",
+        "state": "normal",
+        "suggestion": null,
+        "topAlert": {
+          "over": null,
+          "warning": {
+            "budgetID": "0D000000-0000-0000-0000-000000000003",
+            "category": "food",
+            "isFixed": false,
+            "limit": "350.00",
+            "progress": 0.8524285714285715,
+            "remaining": "51.65",
+            "spent": "298.35",
+            "state": "warning",
+            "suggestedLimit": null,
+            "usedPercent": 85
+          }
+        }
+      },
+      "month": {
+        "expense": "3484.57",
+        "expenseChange": -0.04589313779715128,
+        "income": "5092.60",
+        "month": "2026-09",
+        "net": "1608.03",
+        "netWorth": "10722.47",
+        "savingsRate": 0.3157581588972234
+      },
+      "netWorth": {
+        "assets": "32545.80",
+        "changeThisMonth": "1272.47",
+        "liabilities": "21823.33",
+        "value": "10722.47"
+      },
+      "todayTotal": "-308.94",
+      "todayTransactionIDs": [
+        "0B000000-0000-0000-0000-000000000001",
+        "0B000000-0000-0000-0000-000000000002",
+        "0B000000-0000-0000-0000-000000000003",
+        "0B000000-0000-0000-0000-000000000004",
+        "0B000000-0000-0000-0000-000000000005"
+      ],
+      "unreadNotificationCount": 3,
+      "upcomingPayments": [
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000006",
+          "amount": "468.72",
+          "date": "2026-10-01T16:00:00Z",
+          "daysLeft": 5,
+          "institution": "TD Auto Finance",
+          "isSoon": true,
+          "kind": "loan",
+          "title": "Car loan"
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "amount": "2918.30",
+          "date": "2026-10-05T16:00:00Z",
+          "daysLeft": 9,
+          "institution": "CIBC",
+          "isSoon": false,
+          "kind": "creditCard",
+          "title": "Dividend Visa"
+        }
+      ]
+    },
+    "dayTotals": [
+      {
+        "count": 5,
+        "day": "2026-09-26",
+        "total": "-308.94"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-25",
+        "total": "2460.58"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-24",
+        "total": "-95.09"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-23",
+        "total": "-3.85"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-21",
+        "total": "-49.35"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-20",
+        "total": "-109.72"
+      },
+      {
+        "count": 3,
+        "day": "2026-09-19",
+        "total": "-161.15"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-18",
+        "total": "-135.60"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-17",
+        "total": "-3.85"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-16",
+        "total": "-36.45"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-15",
+        "total": "-58.40"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-14",
+        "total": "-38.00"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-13",
+        "total": "-97.95"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-12",
+        "total": "-151.70"
+      },
+      {
+        "count": 4,
+        "day": "2026-09-11",
+        "total": "2546.30"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-10",
+        "total": "-4.35"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-09",
+        "total": "-35.84"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-08",
+        "total": "-16.75"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-07",
+        "total": "-18.99"
+      },
+      {
+        "count": 2,
+        "day": "2026-09-05",
+        "total": "-94.03"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-03",
+        "total": "-3.85"
+      },
+      {
+        "count": 1,
+        "day": "2026-09-02",
+        "total": "-27.70"
+      },
+      {
+        "count": 4,
+        "day": "2026-09-01",
+        "total": "-1947.29"
+      }
+    ],
+    "daysLeftInMonth": 4,
+    "debts": {
+      "avalanche": {
+        "cumulativeInterest": [
+          "0.00",
+          "170.02",
+          "329.76",
+          "479.06",
+          "617.77",
+          "745.72",
+          "862.75",
+          "968.70",
+          "1063.40",
+          "1150.12",
+          "1231.52",
+          "1307.56",
+          "1378.22",
+          "1443.47",
+          "1503.27",
+          "1557.60",
+          "1606.42",
+          "1649.70",
+          "1687.41",
+          "1719.51",
+          "1745.97",
+          "1766.76",
+          "1781.85",
+          "1791.20",
+          "1794.78"
+        ],
+        "debtFreeDate": "2028-09-26T04:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "531.28"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "468.72"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "1000.00",
+        "months": 24,
+        "order": [
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000006"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2027-05-26T04:00:00Z",
+            "month": 8
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2028-09-26T04:00:00Z",
+            "month": 24
+          }
+        ],
+        "strategy": "avalanche",
+        "totalBalance": [
+          "21823.33",
+          "20993.35",
+          "20153.09",
+          "19302.39",
+          "18441.10",
+          "17569.05",
+          "16686.08",
+          "15792.03",
+          "14886.73",
+          "13973.45",
+          "13054.85",
+          "12130.89",
+          "11201.55",
+          "10266.80",
+          "9326.60",
+          "8380.93",
+          "7429.75",
+          "6473.03",
+          "5510.74",
+          "4542.84",
+          "3569.30",
+          "2590.09",
+          "1605.18",
+          "614.53",
+          "0.00"
+        ],
+        "totalInterest": "1794.78"
+      },
+      "budgetMax": "100000.00",
+      "budgetMin": "1000.00",
+      "budgetStep": "500.00",
+      "closedCount": 0,
+      "interestDifference": "0.00",
+      "items": [
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "cardAvailable": "3822.83",
+          "cardUtilization": 0.4902893333333333,
+          "closedAmount": null,
+          "dueDaysLeft": 9,
+          "dueTone": "warning",
+          "installmentsLeft": null,
+          "isClosed": false,
+          "lastPaymentAmount": "600.00",
+          "monthlyInterest": "64.32",
+          "nextInstallments": [],
+          "order": 1,
+          "owed": "3677.17",
+          "paidRatio": 0.4069080645161291,
+          "payoffDate": "2027-05-26T04:00:00Z",
+          "payoffMonth": 8,
+          "plannedThisMonth": "531.28",
+          "statement": {
+            "amount": "2918.30",
+            "cutDate": "2026-09-14T04:00:00Z",
+            "isCut": true
+          }
+        },
+        {
+          "accountID": "0A000000-0000-0000-0000-000000000006",
+          "cardAvailable": null,
+          "cardUtilization": null,
+          "closedAmount": null,
+          "dueDaysLeft": 5,
+          "dueTone": "warning",
+          "installmentsLeft": 44,
+          "isClosed": false,
+          "lastPaymentAmount": "468.72",
+          "monthlyInterest": "105.70",
+          "nextInstallments": [
+            {
+              "amount": "468.72",
+              "date": "2026-10-01T04:00:00Z",
+              "daysLeft": 5,
+              "number": 29
+            },
+            {
+              "amount": "468.72",
+              "date": "2026-11-01T04:00:00Z",
+              "daysLeft": 36,
+              "number": 30
+            },
+            {
+              "amount": "468.72",
+              "date": "2026-12-01T05:00:00Z",
+              "daysLeft": 66,
+              "number": 31
+            },
+            {
+              "amount": "468.72",
+              "date": "2027-01-01T05:00:00Z",
+              "daysLeft": 97,
+              "number": 32
+            },
+            {
+              "amount": "468.72",
+              "date": "2027-02-01T05:00:00Z",
+              "daysLeft": 128,
+              "number": 33
+            },
+            {
+              "amount": "468.72",
+              "date": "2027-03-01T05:00:00Z",
+              "daysLeft": 156,
+              "number": 34
+            }
+          ],
+          "order": 2,
+          "owed": "18146.16",
+          "paidRatio": 0.3401396363636364,
+          "payoffDate": "2028-09-26T04:00:00Z",
+          "payoffMonth": 24,
+          "plannedThisMonth": "468.72",
+          "statement": null
+        }
+      ],
+      "liabilitiesTotal": "21823.33",
+      "minimumTotal": "579.04",
+      "originalTotal": "33700.00",
+      "paidRatio": 0.35242344213649823,
+      "plan": {
+        "cumulativeInterest": [
+          "0.00",
+          "170.02",
+          "329.76",
+          "479.06",
+          "617.77",
+          "745.72",
+          "862.75",
+          "968.70",
+          "1063.40",
+          "1150.12",
+          "1231.52",
+          "1307.56",
+          "1378.22",
+          "1443.47",
+          "1503.27",
+          "1557.60",
+          "1606.42",
+          "1649.70",
+          "1687.41",
+          "1719.51",
+          "1745.97",
+          "1766.76",
+          "1781.85",
+          "1791.20",
+          "1794.78"
+        ],
+        "debtFreeDate": "2028-09-26T04:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "531.28"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "468.72"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "1000.00",
+        "months": 24,
+        "order": [
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000006"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2027-05-26T04:00:00Z",
+            "month": 8
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2028-09-26T04:00:00Z",
+            "month": 24
+          }
+        ],
+        "strategy": "avalanche",
+        "totalBalance": [
+          "21823.33",
+          "20993.35",
+          "20153.09",
+          "19302.39",
+          "18441.10",
+          "17569.05",
+          "16686.08",
+          "15792.03",
+          "14886.73",
+          "13973.45",
+          "13054.85",
+          "12130.89",
+          "11201.55",
+          "10266.80",
+          "9326.60",
+          "8380.93",
+          "7429.75",
+          "6473.03",
+          "5510.74",
+          "4542.84",
+          "3569.30",
+          "2590.09",
+          "1605.18",
+          "614.53",
+          "0.00"
+        ],
+        "totalInterest": "1794.78"
+      },
+      "quickWinAccountID": null,
+      "snowball": {
+        "cumulativeInterest": [
+          "0.00",
+          "170.02",
+          "329.76",
+          "479.06",
+          "617.77",
+          "745.72",
+          "862.75",
+          "968.70",
+          "1063.40",
+          "1150.12",
+          "1231.52",
+          "1307.56",
+          "1378.22",
+          "1443.47",
+          "1503.27",
+          "1557.60",
+          "1606.42",
+          "1649.70",
+          "1687.41",
+          "1719.51",
+          "1745.97",
+          "1766.76",
+          "1781.85",
+          "1791.20",
+          "1794.78"
+        ],
+        "debtFreeDate": "2028-09-26T04:00:00Z",
+        "firstMonthPayments": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "amount": "531.28"
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "amount": "468.72"
+          }
+        ],
+        "isFeasible": true,
+        "monthlyBudget": "1000.00",
+        "months": 24,
+        "order": [
+          "0A000000-0000-0000-0000-000000000005",
+          "0A000000-0000-0000-0000-000000000006"
+        ],
+        "payoffs": [
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000005",
+            "date": "2027-05-26T04:00:00Z",
+            "month": 8
+          },
+          {
+            "accountID": "0A000000-0000-0000-0000-000000000006",
+            "date": "2028-09-26T04:00:00Z",
+            "month": 24
+          }
+        ],
+        "strategy": "snowball",
+        "totalBalance": [
+          "21823.33",
+          "20993.35",
+          "20153.09",
+          "19302.39",
+          "18441.10",
+          "17569.05",
+          "16686.08",
+          "15792.03",
+          "14886.73",
+          "13973.45",
+          "13054.85",
+          "12130.89",
+          "11201.55",
+          "10266.80",
+          "9326.60",
+          "8380.93",
+          "7429.75",
+          "6473.03",
+          "5510.74",
+          "4542.84",
+          "3569.30",
+          "2590.09",
+          "1605.18",
+          "614.53",
+          "0.00"
+        ],
+        "totalInterest": "1794.78"
+      }
+    },
+    "goals": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000002",
+        "completedAt": null,
+        "deadline": "2027-06-30T16:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000001",
+        "name": "Emergency fund",
+        "saved": "6850.00",
+        "savedThisMonth": "250.00",
+        "symbol": "lifepreserver",
+        "target": "12000.00"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000003",
+        "completedAt": null,
+        "deadline": "2029-06-30T16:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000002",
+        "name": "Down payment",
+        "saved": "14500.00",
+        "savedThisMonth": "300.00",
+        "symbol": "house",
+        "target": "40000.00"
+      },
+      {
+        "accountID": null,
+        "completedAt": "2025-11-18T17:00:00Z",
+        "deadline": "2025-11-30T17:00:00Z",
+        "id": "0C000000-0000-0000-0000-000000000003",
+        "name": "Winter tires",
+        "saved": "1100.00",
+        "savedThisMonth": "0.00",
+        "symbol": "car",
+        "target": "1100.00"
+      }
+    ],
+    "goalsOverview": {
+      "activeCount": 2,
+      "completedCount": 1,
+      "items": [
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000001",
+          "isCompleted": false,
+          "monthlyNeeded": "572.00",
+          "monthsLeft": 9,
+          "progress": 0.5708333333333334,
+          "progressPercent": 57,
+          "remaining": "5150.00",
+          "savedThisMonth": "250.00"
+        },
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000002",
+          "isCompleted": false,
+          "monthlyNeeded": "773.00",
+          "monthsLeft": 33,
+          "progress": 0.3625,
+          "progressPercent": 36,
+          "remaining": "25500.00",
+          "savedThisMonth": "300.00"
+        },
+        {
+          "deadlinePassed": false,
+          "goalID": "0C000000-0000-0000-0000-000000000003",
+          "isCompleted": true,
+          "monthlyNeeded": null,
+          "monthsLeft": null,
+          "progress": 1,
+          "progressPercent": 100,
+          "remaining": "0.00",
+          "savedThisMonth": "0.00"
+        }
+      ],
+      "nextGoalID": "0C000000-0000-0000-0000-000000000001",
+      "savedThisMonth": "550.00",
+      "totalSaved": "21350.00"
+    },
+    "history": [
+      {
+        "expense": "3612.40",
+        "expenseChange": 0,
+        "income": "5092.60",
+        "month": "2026-04",
+        "net": "1480.20",
+        "netWorth": "5920.00",
+        "savingsRate": 0.29065703177159014
+      },
+      {
+        "expense": "3548.95",
+        "expenseChange": -0.017564500055364855,
+        "income": "5092.60",
+        "month": "2026-05",
+        "net": "1543.65",
+        "netWorth": "6850.00",
+        "savingsRate": 0.30311628637631066
+      },
+      {
+        "expense": "3690.10",
+        "expenseChange": 0.03977232702630355,
+        "income": "5092.60",
+        "month": "2026-06",
+        "net": "1402.50",
+        "netWorth": "7780.00",
+        "savingsRate": 0.2753995994187645
+      },
+      {
+        "expense": "3745.80",
+        "expenseChange": 0.01509444188504377,
+        "income": "7638.90",
+        "month": "2026-07",
+        "net": "3893.10",
+        "netWorth": "9040.00",
+        "savingsRate": 0.509641440521541
+      },
+      {
+        "expense": "3652.18",
+        "expenseChange": -0.02499332585829464,
+        "income": "5092.60",
+        "month": "2026-08",
+        "net": "1440.42",
+        "netWorth": "9450.00",
+        "savingsRate": 0.28284569767898515
+      }
+    ],
+    "notifications": [
+      {
+        "body": "4 days left, $51.65 remaining.",
+        "date": "2026-09-26T14:12:00Z",
+        "id": "0F000000-0000-0000-0000-000000000001",
+        "isRead": false,
+        "kind": "budget",
+        "link": null,
+        "title": "Dining budget is 85% used",
+        "tone": "warning"
+      },
+      {
+        "body": "18 transactions categorized.",
+        "date": "2026-09-26T13:30:00Z",
+        "id": "0F000000-0000-0000-0000-000000000002",
+        "isRead": false,
+        "kind": "assistant",
+        "link": null,
+        "title": "CIBC statement read",
+        "tone": "normal"
+      },
+      {
+        "body": "+$2,546.30 · Chequing",
+        "date": "2026-09-25T13:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000003",
+        "isRead": true,
+        "kind": "income",
+        "link": null,
+        "title": "Paycheque deposited",
+        "tone": "normal"
+      },
+      {
+        "body": "TD Auto Finance · $468.72",
+        "date": "2026-09-25T12:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000004",
+        "isRead": false,
+        "kind": "payment",
+        "link": null,
+        "title": "Car payment due Oct 1",
+        "tone": "warning"
+      },
+      {
+        "body": "You added $250 this month.",
+        "date": "2026-09-11T13:00:00Z",
+        "id": "0F000000-0000-0000-0000-000000000005",
+        "isRead": true,
+        "kind": "goal",
+        "link": null,
+        "title": "Emergency fund is 57% there",
+        "tone": "done"
+      },
+      {
+        "body": "$16.49 → $18.99 a month.",
+        "date": "2026-09-07T11:05:00Z",
+        "id": "0F000000-0000-0000-0000-000000000006",
+        "isRead": true,
+        "kind": "assistant",
+        "link": null,
+        "title": "Netflix price went up",
+        "tone": "normal"
+      }
+    ],
+    "profile": {
+      "aiMessagesUsed": 7,
+      "amountsHidden": false,
+      "baseCurrency": "CAD",
+      "debtMonthlyBudget": "1000.00",
+      "debtStrategy": "avalanche",
+      "netWorthSnapshots": [],
+      "notifyBudget": true,
+      "notifyPayments": true,
+      "notifyWeekly": false,
+      "onboarded": true,
+      "paymentReminderDays": 3,
+      "timeZone": "America/Toronto",
+      "userName": "Sophie"
+    },
+    "recurring": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "1850.00",
+        "category": "home",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000001",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-01T16:00:00Z",
+        "title": "Rent"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "49.99",
+        "category": "health",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000002",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-01T16:00:00Z",
+        "title": "GoodLife Fitness"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "18.99",
+        "category": "entertainment",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000003",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": true,
+        "nextDate": "2026-10-07T16:00:00Z",
+        "title": "Netflix"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "11.99",
+        "category": "entertainment",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000004",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": true,
+        "nextDate": "2026-10-09T16:00:00Z",
+        "title": "Spotify"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "135.60",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000005",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-18T16:00:00Z",
+        "title": "Rogers"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "41.25",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000006",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-20T16:00:00Z",
+        "title": "Enbridge Gas"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "112.40",
+        "category": "bills",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000007",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-26T16:00:00Z",
+        "title": "Hydro One"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "168.00",
+        "category": "other",
+        "frequency": "monthly",
+        "id": "0E000000-0000-0000-0000-000000000008",
+        "isIncome": false,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-09-30T16:00:00Z",
+        "title": "Intact Insurance"
+      }
+    ],
+    "recurringOverview": {
+      "activeCount": 8,
+      "incomeSharePercent": 47,
+      "items": [
+        {
+          "daysLeft": 5,
+          "dueTone": "warning",
+          "paidTransactionID": "0B000000-0000-0000-0000-00000000002A",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000001",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 5,
+          "dueTone": "warning",
+          "paidTransactionID": "0B000000-0000-0000-0000-00000000002C",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000002",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 11,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000025",
+          "priceChange": {
+            "difference": "2.50",
+            "newAmount": "18.99",
+            "previousAmount": "16.49",
+            "yearlyDifference": "30.00"
+          },
+          "recurringID": "0E000000-0000-0000-0000-000000000003",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 13,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000022",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000004",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 22,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000014",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000005",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 24,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-00000000000F",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000006",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 30,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000002",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000007",
+          "state": "paid"
+        },
+        {
+          "daysLeft": 4,
+          "dueTone": "warning",
+          "paidTransactionID": null,
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000008",
+          "state": "upcoming"
+        }
+      ],
+      "monthlyTotal": "2388.22",
+      "paidTotal": "2220.22"
+    },
+    "reportMonth": {
+      "bars": [
+        {
+          "expense": "3612.40",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-04"
+        },
+        {
+          "expense": "3548.95",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-05"
+        },
+        {
+          "expense": "3690.10",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-06"
+        },
+        {
+          "expense": "3745.80",
+          "income": "7638.90",
+          "isCurrent": false,
+          "key": "2026-07"
+        },
+        {
+          "expense": "3652.18",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-08"
+        },
+        {
+          "expense": "3484.57",
+          "income": "5092.60",
+          "isCurrent": true,
+          "key": "2026-09"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "1850.00",
+          "category": "home",
+          "share": 0.5309119920104921
+        },
+        {
+          "amount": "458.00",
+          "category": "market",
+          "share": 0.13143659045448933
+        },
+        {
+          "amount": "298.35",
+          "category": "food",
+          "share": 0.0856203204412596
+        },
+        {
+          "amount": "289.25",
+          "category": "bills",
+          "share": 0.08300880739947825
+        },
+        {
+          "amount": "588.97",
+          "category": null,
+          "share": 0.16902228969428074
+        }
+      ],
+      "categoryTotal": "3484.57",
+      "expense": "3484.57",
+      "from": "2026-09-01",
+      "income": "5092.60",
+      "merchants": [
+        {
+          "category": "home",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-00000000002A",
+          "title": "Rent",
+          "total": "1850.00"
+        },
+        {
+          "category": "market",
+          "count": 3,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000001",
+          "title": "Loblaws",
+          "total": "317.70"
+        },
+        {
+          "category": "transport",
+          "count": 3,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000004",
+          "title": "Petro-Canada",
+          "total": "149.23"
+        }
+      ],
+      "net": "1608.03",
+      "savingsRate": 0.3157581588972234,
+      "series": [
+        {
+          "id": "alt",
+          "points": [
+            {
+              "key": "2026-08-01",
+              "value": "166.08",
+              "x": 1
+            },
+            {
+              "key": "2026-08-02",
+              "value": "309.92",
+              "x": 2
+            },
+            {
+              "key": "2026-08-03",
+              "value": "446.41",
+              "x": 3
+            },
+            {
+              "key": "2026-08-04",
+              "value": "578.34",
+              "x": 4
+            },
+            {
+              "key": "2026-08-05",
+              "value": "706.97",
+              "x": 5
+            },
+            {
+              "key": "2026-08-06",
+              "value": "833.03",
+              "x": 6
+            },
+            {
+              "key": "2026-08-07",
+              "value": "957.01",
+              "x": 7
+            },
+            {
+              "key": "2026-08-08",
+              "value": "1079.21",
+              "x": 8
+            },
+            {
+              "key": "2026-08-09",
+              "value": "1199.90",
+              "x": 9
+            },
+            {
+              "key": "2026-08-10",
+              "value": "1319.25",
+              "x": 10
+            },
+            {
+              "key": "2026-08-11",
+              "value": "1437.41",
+              "x": 11
+            },
+            {
+              "key": "2026-08-12",
+              "value": "1554.50",
+              "x": 12
+            },
+            {
+              "key": "2026-08-13",
+              "value": "1670.61",
+              "x": 13
+            },
+            {
+              "key": "2026-08-14",
+              "value": "1785.84",
+              "x": 14
+            },
+            {
+              "key": "2026-08-15",
+              "value": "1900.24",
+              "x": 15
+            },
+            {
+              "key": "2026-08-16",
+              "value": "2013.88",
+              "x": 16
+            },
+            {
+              "key": "2026-08-17",
+              "value": "2126.82",
+              "x": 17
+            },
+            {
+              "key": "2026-08-18",
+              "value": "2239.09",
+              "x": 18
+            },
+            {
+              "key": "2026-08-19",
+              "value": "2350.74",
+              "x": 19
+            },
+            {
+              "key": "2026-08-20",
+              "value": "2461.80",
+              "x": 20
+            },
+            {
+              "key": "2026-08-21",
+              "value": "2572.31",
+              "x": 21
+            },
+            {
+              "key": "2026-08-22",
+              "value": "2682.30",
+              "x": 22
+            },
+            {
+              "key": "2026-08-23",
+              "value": "2791.78",
+              "x": 23
+            },
+            {
+              "key": "2026-08-24",
+              "value": "2900.79",
+              "x": 24
+            },
+            {
+              "key": "2026-08-25",
+              "value": "3009.35",
+              "x": 25
+            },
+            {
+              "key": "2026-08-26",
+              "value": "3117.47",
+              "x": 26
+            },
+            {
+              "key": "2026-08-27",
+              "value": "3225.18",
+              "x": 27
+            },
+            {
+              "key": "2026-08-28",
+              "value": "3332.49",
+              "x": 28
+            },
+            {
+              "key": "2026-08-29",
+              "value": "3439.42",
+              "x": 29
+            },
+            {
+              "key": "2026-08-30",
+              "value": "3545.98",
+              "x": 30
+            },
+            {
+              "key": "2026-08-31",
+              "value": "3652.18",
+              "x": 31
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-09-01",
+              "value": "1947.29",
+              "x": 1
+            },
+            {
+              "key": "2026-09-02",
+              "value": "1974.99",
+              "x": 2
+            },
+            {
+              "key": "2026-09-03",
+              "value": "1978.84",
+              "x": 3
+            },
+            {
+              "key": "2026-09-04",
+              "value": "1978.84",
+              "x": 4
+            },
+            {
+              "key": "2026-09-05",
+              "value": "2072.87",
+              "x": 5
+            },
+            {
+              "key": "2026-09-06",
+              "value": "2072.87",
+              "x": 6
+            },
+            {
+              "key": "2026-09-07",
+              "value": "2091.86",
+              "x": 7
+            },
+            {
+              "key": "2026-09-08",
+              "value": "2108.61",
+              "x": 8
+            },
+            {
+              "key": "2026-09-09",
+              "value": "2144.45",
+              "x": 9
+            },
+            {
+              "key": "2026-09-10",
+              "value": "2148.80",
+              "x": 10
+            },
+            {
+              "key": "2026-09-11",
+              "value": "2148.80",
+              "x": 11
+            },
+            {
+              "key": "2026-09-12",
+              "value": "2300.50",
+              "x": 12
+            },
+            {
+              "key": "2026-09-13",
+              "value": "2398.45",
+              "x": 13
+            },
+            {
+              "key": "2026-09-14",
+              "value": "2436.45",
+              "x": 14
+            },
+            {
+              "key": "2026-09-15",
+              "value": "2494.85",
+              "x": 15
+            },
+            {
+              "key": "2026-09-16",
+              "value": "2531.30",
+              "x": 16
+            },
+            {
+              "key": "2026-09-17",
+              "value": "2535.15",
+              "x": 17
+            },
+            {
+              "key": "2026-09-18",
+              "value": "2670.75",
+              "x": 18
+            },
+            {
+              "key": "2026-09-19",
+              "value": "2831.90",
+              "x": 19
+            },
+            {
+              "key": "2026-09-20",
+              "value": "2941.62",
+              "x": 20
+            },
+            {
+              "key": "2026-09-21",
+              "value": "2990.97",
+              "x": 21
+            },
+            {
+              "key": "2026-09-22",
+              "value": "2990.97",
+              "x": 22
+            },
+            {
+              "key": "2026-09-23",
+              "value": "2994.82",
+              "x": 23
+            },
+            {
+              "key": "2026-09-24",
+              "value": "3089.91",
+              "x": 24
+            },
+            {
+              "key": "2026-09-25",
+              "value": "3175.63",
+              "x": 25
+            },
+            {
+              "key": "2026-09-26",
+              "value": "3484.57",
+              "x": 26
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 31
+    },
+    "reportWeek": {
+      "bars": [
+        {
+          "expense": "109.72",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-20"
+        },
+        {
+          "expense": "49.35",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-21"
+        },
+        {
+          "expense": "0.00",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-22"
+        },
+        {
+          "expense": "3.85",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-23"
+        },
+        {
+          "expense": "95.09",
+          "income": "0.00",
+          "isCurrent": false,
+          "key": "2026-09-24"
+        },
+        {
+          "expense": "85.72",
+          "income": "2546.30",
+          "isCurrent": false,
+          "key": "2026-09-25"
+        },
+        {
+          "expense": "308.94",
+          "income": "0.00",
+          "isCurrent": true,
+          "key": "2026-09-26"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "165.46",
+          "category": "market",
+          "share": 0.2535124948289334
+        },
+        {
+          "amount": "153.65",
+          "category": "bills",
+          "share": 0.23541759235141807
+        },
+        {
+          "amount": "111.46",
+          "category": "shopping",
+          "share": 0.17077543015612787
+        },
+        {
+          "amount": "71.78",
+          "category": "transport",
+          "share": 0.10997900930025897
+        },
+        {
+          "amount": "150.32",
+          "category": null,
+          "share": 0.2303154733632616
+        }
+      ],
+      "categoryTotal": "652.67",
+      "expense": "652.67",
+      "from": "2026-09-20",
+      "income": "2546.30",
+      "merchants": [
+        {
+          "category": "market",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000001",
+          "title": "Loblaws",
+          "total": "118.64"
+        },
+        {
+          "category": "bills",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000002",
+          "title": "Hydro One",
+          "total": "112.40"
+        },
+        {
+          "category": "shopping",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000010",
+          "title": "Canadian Tire",
+          "total": "68.47"
+        }
+      ],
+      "net": "1893.63",
+      "savingsRate": 0.7436790637395435,
+      "series": [
+        {
+          "id": "alt",
+          "points": [
+            {
+              "key": "2026-09-13",
+              "value": "97.95",
+              "x": 1
+            },
+            {
+              "key": "2026-09-14",
+              "value": "135.95",
+              "x": 2
+            },
+            {
+              "key": "2026-09-15",
+              "value": "194.35",
+              "x": 3
+            },
+            {
+              "key": "2026-09-16",
+              "value": "230.80",
+              "x": 4
+            },
+            {
+              "key": "2026-09-17",
+              "value": "234.65",
+              "x": 5
+            },
+            {
+              "key": "2026-09-18",
+              "value": "370.25",
+              "x": 6
+            },
+            {
+              "key": "2026-09-19",
+              "value": "531.40",
+              "x": 7
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-09-20",
+              "value": "109.72",
+              "x": 1
+            },
+            {
+              "key": "2026-09-21",
+              "value": "159.07",
+              "x": 2
+            },
+            {
+              "key": "2026-09-22",
+              "value": "159.07",
+              "x": 3
+            },
+            {
+              "key": "2026-09-23",
+              "value": "162.92",
+              "x": 4
+            },
+            {
+              "key": "2026-09-24",
+              "value": "258.01",
+              "x": 5
+            },
+            {
+              "key": "2026-09-25",
+              "value": "343.73",
+              "x": 6
+            },
+            {
+              "key": "2026-09-26",
+              "value": "652.67",
+              "x": 7
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 7
+    },
+    "reportYear": {
+      "bars": [
+        {
+          "expense": "3612.40",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-04"
+        },
+        {
+          "expense": "3548.95",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-05"
+        },
+        {
+          "expense": "3690.10",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-06"
+        },
+        {
+          "expense": "3745.80",
+          "income": "7638.90",
+          "isCurrent": false,
+          "key": "2026-07"
+        },
+        {
+          "expense": "3652.18",
+          "income": "5092.60",
+          "isCurrent": false,
+          "key": "2026-08"
+        },
+        {
+          "expense": "3484.57",
+          "income": "5092.60",
+          "isCurrent": true,
+          "key": "2026-09"
+        }
+      ],
+      "categories": [
+        {
+          "amount": "3700.00",
+          "category": "home",
+          "share": 0.5184432689949907
+        },
+        {
+          "amount": "970.30",
+          "category": "market",
+          "share": 0.13595824429887554
+        },
+        {
+          "amount": "635.20",
+          "category": "food",
+          "share": 0.0890040985042211
+        },
+        {
+          "amount": "565.88",
+          "category": "bills",
+          "share": 0.0792909937996987
+        },
+        {
+          "amount": "1265.37",
+          "category": null,
+          "share": 0.1773033944022139
+        }
+      ],
+      "categoryTotal": "7136.75",
+      "expense": "21734.00",
+      "from": "2026-01-01",
+      "income": "33101.90",
+      "merchants": [
+        {
+          "category": "home",
+          "count": 1,
+          "latestTransactionID": "0B000000-0000-0000-0000-00000000002A",
+          "title": "Rent",
+          "total": "1850.00"
+        },
+        {
+          "category": "market",
+          "count": 3,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000001",
+          "title": "Loblaws",
+          "total": "317.70"
+        },
+        {
+          "category": "transport",
+          "count": 3,
+          "latestTransactionID": "0B000000-0000-0000-0000-000000000004",
+          "title": "Petro-Canada",
+          "total": "149.23"
+        }
+      ],
+      "net": "11367.90",
+      "savingsRate": 0.3434213746038747,
+      "series": [
+        {
+          "id": "main",
+          "points": [
+            {
+              "key": "2026-04",
+              "value": "5920.00",
+              "x": 1
+            },
+            {
+              "key": "2026-05",
+              "value": "6850.00",
+              "x": 2
+            },
+            {
+              "key": "2026-06",
+              "value": "7780.00",
+              "x": 3
+            },
+            {
+              "key": "2026-07",
+              "value": "9040.00",
+              "x": 4
+            },
+            {
+              "key": "2026-08",
+              "value": "9450.00",
+              "x": 5
+            },
+            {
+              "key": "2026-09",
+              "value": "10722.47",
+              "x": 6
+            }
+          ]
+        }
+      ],
+      "to": "2026-09-26",
+      "xMax": 6
+    },
+    "serverTime": "2026-09-26T16:00:00Z",
+    "spending": [
+      {
+        "amount": "458.00",
+        "category": "market",
+        "change": -0.10599258247120828,
+        "previousAmount": "512.30",
+        "share": 0.13143659045448933
+      },
+      {
+        "amount": "298.35",
+        "category": "food",
+        "change": -0.11429419622977581,
+        "previousAmount": "336.85",
+        "share": 0.0856203204412596
+      },
+      {
+        "amount": "204.68",
+        "category": "transport",
+        "change": -0.11547104580812448,
+        "previousAmount": "231.40",
+        "share": 0.05873895487822026
+      },
+      {
+        "amount": "1850.00",
+        "category": "home",
+        "change": 0,
+        "previousAmount": "1850.00",
+        "share": 0.5309119920104921
+      },
+      {
+        "amount": "289.25",
+        "category": "bills",
+        "change": 0.04562050392220655,
+        "previousAmount": "276.63",
+        "share": 0.08300880739947825
+      },
+      {
+        "amount": "71.36",
+        "category": "health",
+        "change": -0.008751215446589808,
+        "previousAmount": "71.99",
+        "share": 0.020478853918847954
+      },
+      {
+        "amount": "166.45",
+        "category": "shopping",
+        "change": -0.20171694403146131,
+        "previousAmount": "208.51",
+        "share": 0.04776773030818723
+      },
+      {
+        "amount": "63.48",
+        "category": "entertainment",
+        "change": -0.14791946308724832,
+        "previousAmount": "74.50",
+        "share": 0.01821745581233839
+      },
+      {
+        "amount": "0.00",
+        "category": "education",
+        "change": null,
+        "previousAmount": "0.00",
+        "share": 0
+      },
+      {
+        "amount": "83.00",
+        "category": "other",
+        "change": -0.0777777777777778,
+        "previousAmount": "90.00",
+        "share": 0.023819294776686938
+      }
+    ],
+    "timeZone": "America/Toronto",
+    "today": "2026-09-26",
+    "transactions": [
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "118.64",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-26T18:32:00Z",
+        "id": "0B000000-0000-0000-0000-000000000001",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": "Weekly groceries",
+        "receiptMatched": true,
+        "source": "receipt",
+        "title": "Loblaws",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "112.40",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "CAD",
+        "date": "2026-09-26T15:05:00Z",
+        "id": "0B000000-0000-0000-0000-000000000002",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Hydro One",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "21.37",
+        "approxTRY": null,
+        "category": "health",
+        "currency": "CAD",
+        "date": "2026-09-26T14:40:00Z",
+        "id": "0B000000-0000-0000-0000-000000000003",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Shoppers Drug Mart",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "52.18",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-26T12:55:00Z",
+        "id": "0B000000-0000-0000-0000-000000000004",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Petro-Canada",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "4.35",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-26T12:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000005",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "ai",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "2546.30",
+        "approxTRY": null,
+        "category": "income",
+        "currency": "CAD",
+        "date": "2026-09-25T13:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000006",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "income",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Paycheque",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "46.82",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-25T22:40:00Z",
+        "id": "0B000000-0000-0000-0000-000000000007",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "No Frills",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "38.90",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-26T00:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000008",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Boston Pizza",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "42.99",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "CAD",
+        "date": "2026-09-24T20:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000009",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Amazon.ca",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "19.60",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-25T03:10:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "statement",
+        "title": "Uber",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "32.50",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "CAD",
+        "date": "2026-09-25T00:15:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000B",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Cineplex",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "3.85",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-23T12:15:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000C",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "4.35",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-21T12:30:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000D",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "45.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-21T17:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000E",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Gift",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "41.25",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "CAD",
+        "date": "2026-09-20T13:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000000F",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Enbridge Gas",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "68.47",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "CAD",
+        "date": "2026-09-20T18:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000010",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Canadian Tire",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "102.35",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-19T21:45:00Z",
+        "id": "0B000000-0000-0000-0000-000000000011",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Loblaws",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "46.80",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-19T23:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000012",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Swiss Chalet",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "12.00",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-19T22:50:00Z",
+        "id": "0B000000-0000-0000-0000-000000000013",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Parking",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "135.60",
+        "approxTRY": null,
+        "category": "bills",
+        "currency": "CAD",
+        "date": "2026-09-18T13:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000014",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Rogers",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "3.85",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-17T12:10:00Z",
+        "id": "0B000000-0000-0000-0000-000000000015",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "36.45",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-17T00:15:00Z",
+        "id": "0B000000-0000-0000-0000-000000000016",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "SkipTheDishes",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "58.40",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-15T22:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000017",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "No Frills",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "38.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-14T15:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000018",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Haircut",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "48.20",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-13T15:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000019",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Brunch",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "49.75",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-13T20:45:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Petro-Canada",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "96.71",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-12T22:05:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001B",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Loblaws",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "54.99",
+        "approxTRY": null,
+        "category": "shopping",
+        "currency": "CAD",
+        "date": "2026-09-12T19:20:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001C",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Winners",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "2546.30",
+        "approxTRY": null,
+        "category": "income",
+        "currency": "CAD",
+        "date": "2026-09-11T13:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001D",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "income",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Paycheque",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "250.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-11T14:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001E",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Transfer to savings",
+        "toAccountID": "0A000000-0000-0000-0000-000000000002"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "300.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-11T14:05:00Z",
+        "id": "0B000000-0000-0000-0000-00000000001F",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "TFSA contribution",
+        "toAccountID": "0A000000-0000-0000-0000-000000000003"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "600.00",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-11T16:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000020",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Visa payment",
+        "toAccountID": "0A000000-0000-0000-0000-000000000005"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "4.35",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-10T12:25:00Z",
+        "id": "0B000000-0000-0000-0000-000000000021",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "11.99",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "CAD",
+        "date": "2026-09-09T11:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000022",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Spotify",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "23.85",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-09T16:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000023",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "407 ETR",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "16.75",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-08T17:05:00Z",
+        "id": "0B000000-0000-0000-0000-000000000024",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Harvey's",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "18.99",
+        "approxTRY": null,
+        "category": "entertainment",
+        "currency": "CAD",
+        "date": "2026-09-07T11:00:00Z",
+        "id": "0B000000-0000-0000-0000-000000000025",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Netflix",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "35.08",
+        "approxTRY": null,
+        "category": "market",
+        "currency": "CAD",
+        "date": "2026-09-05T21:30:00Z",
+        "id": "0B000000-0000-0000-0000-000000000026",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "No Frills",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "58.95",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-05T23:45:00Z",
+        "id": "0B000000-0000-0000-0000-000000000027",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Sushi",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "3.85",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-03T12:20:00Z",
+        "id": "0B000000-0000-0000-0000-000000000028",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Tim Hortons",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "27.70",
+        "approxTRY": null,
+        "category": "food",
+        "currency": "CAD",
+        "date": "2026-09-03T00:10:00Z",
+        "id": "0B000000-0000-0000-0000-000000000029",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Pizza Pizza",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "1850.00",
+        "approxTRY": null,
+        "category": "home",
+        "currency": "CAD",
+        "date": "2026-09-01T14:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000002A",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Rent",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "468.72",
+        "approxTRY": null,
+        "category": "other",
+        "currency": "CAD",
+        "date": "2026-09-01T13:30:00Z",
+        "id": "0B000000-0000-0000-0000-00000000002B",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "transfer",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Car payment",
+        "toAccountID": "0A000000-0000-0000-0000-000000000006"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "49.99",
+        "approxTRY": null,
+        "category": "health",
+        "currency": "CAD",
+        "date": "2026-09-01T11:00:00Z",
+        "id": "0B000000-0000-0000-0000-00000000002C",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": true,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "GoodLife Fitness",
+        "toAccountID": null
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000005",
+        "amount": "47.30",
+        "approxTRY": null,
+        "category": "transport",
+        "currency": "CAD",
+        "date": "2026-09-01T21:40:00Z",
+        "id": "0B000000-0000-0000-0000-00000000002D",
+        "installmentCurrent": null,
+        "installmentTotal": null,
+        "isRecurring": false,
+        "kind": "expense",
+        "needsReview": false,
+        "note": null,
+        "receiptMatched": false,
+        "source": "manual",
+        "title": "Petro-Canada",
+        "toAccountID": null
+      }
+    ],
+    "txExtras": [
+      {
+        "id": "0B000000-0000-0000-0000-000000000001",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000002",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000003",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000004",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000005",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000006",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000007",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000008",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000009",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000A",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000B",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000C",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000D",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000E",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000000F",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000010",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000011",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000012",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000013",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000014",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000015",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000016",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000017",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000018",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000019",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001A",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001B",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001C",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001D",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001E",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000001F",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000020",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000021",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000022",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000023",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000024",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000025",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000026",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000027",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000028",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-000000000029",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000002A",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000002B",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000002C",
+        "installmentTotalAmount": null
+      },
+      {
+        "id": "0B000000-0000-0000-0000-00000000002D",
+        "installmentTotalAmount": null
+      }
+    ]
+  },
+  "previews": {
+    "debtPlan": [
+      {
+        "extraMonthly": "250.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "170.02",
+            "325.39",
+            "465.87",
+            "591.23",
+            "701.23",
+            "796.03",
+            "884.10",
+            "965.40",
+            "1039.89",
+            "1107.54",
+            "1168.30",
+            "1222.13",
+            "1268.99",
+            "1308.85",
+            "1341.66",
+            "1367.38",
+            "1385.97",
+            "1397.38",
+            "1401.58"
+          ],
+          "debtFreeDate": "2028-04-26T04:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "781.28"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "468.72"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "1250.00",
+          "months": 19,
+          "order": [
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000006"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2027-02-26T05:00:00Z",
+              "month": 5
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2028-04-26T04:00:00Z",
+              "month": 19
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "21823.33",
+            "20743.35",
+            "19648.72",
+            "18539.20",
+            "17414.56",
+            "16274.56",
+            "15119.36",
+            "13957.43",
+            "12788.73",
+            "11613.22",
+            "10430.87",
+            "9241.63",
+            "8045.46",
+            "6842.32",
+            "5632.18",
+            "4414.99",
+            "3190.71",
+            "1959.30",
+            "720.71",
+            "0.00"
+          ],
+          "totalInterest": "1401.58"
+        }
+      },
+      {
+        "extraMonthly": "500.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "170.02",
+            "321.02",
+            "452.68",
+            "564.69",
+            "660.15",
+            "747.43",
+            "826.48",
+            "897.25",
+            "959.70",
+            "1013.77",
+            "1059.42",
+            "1096.60",
+            "1125.26",
+            "1145.35",
+            "1156.82",
+            "1159.62"
+          ],
+          "debtFreeDate": "2028-01-26T05:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "1031.28"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "468.72"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "1500.00",
+          "months": 16,
+          "order": [
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000006"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2027-01-26T05:00:00Z",
+              "month": 4
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2028-01-26T05:00:00Z",
+              "month": 16
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "21823.33",
+            "20493.35",
+            "19144.35",
+            "17776.01",
+            "16388.02",
+            "14983.48",
+            "13570.76",
+            "12149.81",
+            "10720.58",
+            "9283.03",
+            "7837.10",
+            "6382.75",
+            "4919.93",
+            "3448.59",
+            "1968.68",
+            "480.15",
+            "0.00"
+          ],
+          "totalInterest": "1159.62"
+        }
+      },
+      {
+        "extraMonthly": "1000.00",
+        "result": {
+          "cumulativeInterest": [
+            "0.00",
+            "170.02",
+            "312.27",
+            "426.28",
+            "520.93",
+            "604.49",
+            "676.88",
+            "738.04",
+            "787.91",
+            "826.42",
+            "853.50",
+            "869.09",
+            "873.12"
+          ],
+          "debtFreeDate": "2027-09-26T04:00:00Z",
+          "firstMonthPayments": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "amount": "1531.28"
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "amount": "468.72"
+            }
+          ],
+          "isFeasible": true,
+          "monthlyBudget": "2000.00",
+          "months": 12,
+          "order": [
+            "0A000000-0000-0000-0000-000000000005",
+            "0A000000-0000-0000-0000-000000000006"
+          ],
+          "payoffs": [
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000005",
+              "date": "2026-12-26T05:00:00Z",
+              "month": 3
+            },
+            {
+              "accountID": "0A000000-0000-0000-0000-000000000006",
+              "date": "2027-09-26T04:00:00Z",
+              "month": 12
+            }
+          ],
+          "strategy": "avalanche",
+          "totalBalance": [
+            "21823.33",
+            "19993.35",
+            "18135.60",
+            "16249.61",
+            "14344.26",
+            "12427.82",
+            "10500.21",
+            "8561.37",
+            "6611.24",
+            "4649.75",
+            "2676.83",
+            "692.42",
+            "0.00"
+          ],
+          "totalInterest": "873.12"
+        }
+      }
+    ],
+    "payment": [
+      {
+        "amount": "3677.17",
+        "debtID": "0A000000-0000-0000-0000-000000000005",
+        "fromAccountID": "0A000000-0000-0000-0000-000000000001",
+        "result": {
+          "closesDebt": true,
+          "debtRemaining": "0.00",
+          "insufficientFunds": false,
+          "sourceRemaining": "538.63"
+        }
+      }
+    ],
+    "transaction": [
+      {
+        "input": {
+          "accountID": "0A000000-0000-0000-0000-000000000005",
+          "amount": "0.00",
+          "currency": "CAD",
+          "date": "2026-09-26T09:41:00-04:00",
+          "installments": 1,
+          "kind": "expense"
+        },
+        "result": {
+          "approxTRY": null,
+          "fxRate": null,
+          "installmentAmount": "0.00",
+          "installments": 1,
+          "statementMonth": "2026-11"
+        }
+      }
+    ]
+  }
+}
