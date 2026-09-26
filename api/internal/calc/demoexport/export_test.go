@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -79,8 +80,13 @@ func TestMockViewMatchesSwift(t *testing.T) {
 	}
 	delete(got["financeView"].(map[string]any), "serverTime")
 	delete(want["financeView"].(map[string]any), "serverTime")
+	// Borç planı önizlemeleri Swift görünümünde yok; ayrıca denetlenir.
+	previews := got["previews"].(map[string]any)
+	plans, _ := previews["debtPlan"].([]any)
+	delete(previews, "debtPlan")
 	var out []string
 	compare("", got, want, &out)
+	checkDebtPlans(t, got["financeView"].(map[string]any), plans, &out)
 	sort.Strings(out)
 	if len(out) > 60 {
 		out = append(out[:60], fmt.Sprintf("… %d fark daha", len(out)-60))
@@ -88,6 +94,88 @@ func TestMockViewMatchesSwift(t *testing.T) {
 	for _, line := range out {
 		t.Error(line)
 	}
+}
+
+// checkDebtPlans borç planı önizlemeleri (previews.debtPlan: bütçe +500, +1.000,
+// +2.000 ₺): +1.000 ₺ olan Swift'in hesabıyla (swift-golden.json
+// demo.debtPlanAvalanchePlus1000) aynı; fazla arttıkça süre ve faiz artmaz.
+func checkDebtPlans(t *testing.T, view map[string]any, plans []any, out *[]string) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "testdata", "swift-golden.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var golden struct {
+		Demo struct {
+			Plus1000 map[string]any `json:"debtPlanAvalanchePlus1000"`
+		} `json:"demo"`
+	}
+	if err := json.Unmarshal(raw, &golden); err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]string{}
+	for _, a := range view["accounts"].([]any) {
+		m := a.(map[string]any)
+		names[fmt.Sprint(m["id"])] = fmt.Sprint(m["name"])
+	}
+	extras := []string{"500.00", "1000.00", "2000.00"}
+	if len(plans) != len(extras) {
+		*out = append(*out, fmt.Sprintf("previews.debtPlan: %d plan, beklenen %d", len(plans), len(extras)))
+		return
+	}
+	months, interest := math.Inf(1), math.Inf(1)
+	for i, p := range plans {
+		path := fmt.Sprintf("previews.debtPlan[%d]", i)
+		entry, _ := p.(map[string]any)
+		plan, _ := entry["result"].(map[string]any)
+		if entry["extraMonthly"] != extras[i] || plan == nil {
+			*out = append(*out, fmt.Sprintf("%s: %v, beklenen fazla %s", path, short(p), extras[i]))
+			continue
+		}
+		budget, _ := strconv.ParseFloat(fmt.Sprint(plan["monthlyBudget"]), 64)
+		extra, _ := strconv.ParseFloat(extras[i], 64)
+		m, _ := plan["months"].(float64)
+		ti, _ := strconv.ParseFloat(fmt.Sprint(plan["totalInterest"]), 64)
+		if budget != 7500+extra || plan["strategy"] != "avalanche" || plan["isFeasible"] != true || m > months || ti > interest {
+			*out = append(*out, fmt.Sprintf("%s: bütçe %v, yöntem %v, süre %v, faiz %v", path, plan["monthlyBudget"],
+				plan["strategy"], plan["months"], plan["totalInterest"]))
+		}
+		months, interest = m, ti
+		if extras[i] == "1000.00" {
+			compare(path, swiftPlan(plan, names), golden.Demo.Plus1000, out)
+		}
+	}
+}
+
+// swiftPlan planı Swift altın dosyasının biçimine çevirir: hesaplar adlarıyla,
+// ilk ay ödemeleri ve kapanışlar ada göre.
+func swiftPlan(plan map[string]any, names map[string]string) map[string]any {
+	s := map[string]any{}
+	for _, k := range []string{"strategy", "monthlyBudget", "months", "debtFreeDate", "totalInterest", "isFeasible",
+		"cumulativeInterest", "totalBalance"} {
+		s[k] = plan[k]
+	}
+	var order []any
+	for _, id := range asList(plan["order"]) {
+		order = append(order, names[fmt.Sprint(id)])
+	}
+	first, dates, months := map[string]any{}, map[string]any{}, map[string]any{}
+	for _, f := range asList(plan["firstMonthPayments"]) {
+		m, _ := f.(map[string]any)
+		first[names[fmt.Sprint(m["accountID"])]] = m["amount"]
+	}
+	for _, f := range asList(plan["payoffs"]) {
+		m, _ := f.(map[string]any)
+		n := names[fmt.Sprint(m["accountID"])]
+		dates[n], months[n] = m["date"], m["month"]
+	}
+	s["order"], s["firstMonthPayments"], s["payoffDates"], s["payoffMonth"] = order, first, dates, months
+	return s
+}
+
+func asList(v any) []any {
+	l, _ := v.([]any)
+	return l
 }
 
 func compare(path string, got, want any, out *[]string) {

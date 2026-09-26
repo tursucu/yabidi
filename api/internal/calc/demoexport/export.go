@@ -41,6 +41,13 @@ const (
 	transactionPreviewQuery = `query TransactionPreview($input: TransactionPreviewInput!) {
   transactionPreview(input: $input) { installments installmentAmount approxTRY fxRate statementMonth }
 }`
+	// Asistanın "Borçlarıma X ₺ fazla ayırsam?" kartı: profildeki yöntem ve bütçe + X.
+	debtPlanQuery = `query DebtPlan($extraMonthly: Decimal) {
+  debtPlan(extraMonthly: $extraMonthly) {
+    strategy monthlyBudget months debtFreeDate totalInterest isFeasible order
+    payoffs { accountID month date } firstMonthPayments { accountID amount } cumulativeInterest totalBalance
+  }
+}`
 	syncMutation = `mutation($c: FinanceChanges!) { syncFinance(changes: $c) { upserted } }`
 )
 
@@ -121,12 +128,21 @@ func Build(mockData []byte, viewQuery string) (map[string]any, error) {
 		return nil, fmt.Errorf("transactionPreview: %w", err)
 	}
 	payment["result"] = pp["paymentPreview"]
+	var plans []any
+	for _, extra := range []string{"500.00", "1000.00", "2000.00"} {
+		dp, err := run(debtPlanQuery, map[string]any{"extraMonthly": extra})
+		if err != nil {
+			return nil, fmt.Errorf("debtPlan(%s): %w", extra, err)
+		}
+		plans = append(plans, map[string]any{"extraMonthly": extra, "result": dp["debtPlan"]})
+	}
 	return map[string]any{
 		"about":       About,
 		"financeView": view["financeView"],
 		"previews": map[string]any{
 			"payment":     []any{payment},
 			"transaction": []any{map[string]any{"input": input, "result": tp["transactionPreview"]}},
+			"debtPlan":    plans,
 		},
 	}, nil
 }
