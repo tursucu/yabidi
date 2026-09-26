@@ -45,6 +45,10 @@ private struct AddTransactionSheet: View {
     @State private var showCategorySheet = false
     @State private var confirmDiscard = false
     @State private var savedFeedback = 0
+    /// Kayıt sunucuda sürüyor (Kaydet düğmesinde bekleme göstergesi).
+    @State private var saving = false
+    /// Sunucunun önizlemesi: taksit tutarı, TL karşılığı, kart ekstresinin ayı.
+    @State private var preview: TransactionPreview?
     @FocusState private var focus: AddField?
 
     init(seed: AddSeed, draft: TransactionDraft?, editingID: UUID?) {
@@ -59,7 +63,8 @@ private struct AddTransactionSheet: View {
     // MARK: Türetilen değerler
 
     private var editing: Transaction? { editingID.flatMap { store.transaction($0) } }
-    private var amount: Decimal { TxAmountFormat.parse(form.amountText) ?? 0 }
+    /// Yazılan tutar: "1250", "1.250,50", "1250.5" (yazarken biçimlenmez; odak kalkınca "1.250,50" olur).
+    private var amount: Decimal { AmountParser.parse(form.amountText).map { max($0, 0) } ?? 0 }
     private var selectedAccount: Account? { store.account(form.accountID) }
     private var installmentsAllowed: Bool { form.kind == .expense && selectedAccount?.kind == .creditCard }
     private var isDirty: Bool { form != initialForm }
@@ -127,13 +132,20 @@ private struct AddTransactionSheet: View {
             try? await Task.sleep(for: .milliseconds(450))
             focus = .amount
         }
-        .onChange(of: form.amountText) { old, new in
-            let normalized = TxAmountFormat.normalize(new, previous: old)
-            if normalized != new { form.amountText = normalized }
+        // Tutar alanı yazarken yeniden yazılmaz (araya binlik noktası girerken gelen tuş kaybolmasın); odağa girince
+        // gruplama kalkar, odak kalkınca Türkçe biçime döner ("1.250,50").
+        .onChange(of: focus) { old, new in
+            if new == .amount {
+                form.amountText = TxAmountFormat.editingText(form.amountText)
+            } else if old == .amount {
+                form.amountText = TxAmountFormat.displayText(form.amountText)
+            }
         }
         .onChange(of: form.kind) { _, _ in AddRules.normalize(&form, in: store) }
         .onChange(of: form.accountID) { _, _ in AddRules.normalize(&form, in: store) }
         .onChange(of: form.title) { _, title in suggestCategory(for: title) }
+        .task(id: previewRequest) { await loadPreview(previewRequest) }
+        .interactiveDismissDisabled(saving)
     }
 
     @ToolbarContentBuilder
@@ -148,11 +160,11 @@ private struct AddTransactionSheet: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(action: save) {
-                Image(systemName: "checkmark")
+                YBToolbarBusyIcon(systemImage: "checkmark", busy: saving)
             }
             .buttonStyle(.glassProminent)
             .tint(.ybPrimary)
-            .disabled(!canSave)
+            .disabled(!canSave || saving)
             .accessibilityLabel("Kaydet")
         }
         ToolbarItemGroup(placement: .keyboard) {
@@ -201,8 +213,9 @@ private struct AddTransactionSheet: View {
 
             currencyMenu
 
-            if let approx = TxFX.approxTRY(amount, currency: form.currency), amount > 0 {
-                Text("≈ \(Fmt.money(approx)) · \(TxFX.rateDateText)")
+            // TL karşılığı ve kur sunucudan (önizleme).
+            if form.currency != "TRY", amount > 0, let approx = preview?.approxTRY {
+                Text(preview?.fxRate.map { "≈ \(Fmt.money(approx)) · 1 \(form.currency) = \(Fmt.money($0))" } ?? "≈ \(Fmt.money(approx))")
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -423,24 +436,45 @@ private struct AddTransactionSheet: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// Taksit notu: taksit tutarı ve ekstre ayı sunucunun önizlemesinden; toplam kullanıcının yazdığı tutar.
     private var installmentNote: String {
         guard installmentsAllowed else { return "Taksit yalnızca kredi kartıyla yapılabilir." }
         if form.installments <= 1 {
             if let label = statementLabel { return "Tek çekim · " + label }
             return "Tek çekim"
         }
-        let part = (amount / Decimal(form.installments)).rounded(2)
-        return "\(form.installments) × \(Fmt.money(part, currency: form.currency)) · toplam \(Fmt.money(amount, currency: form.currency))"
+        let total = "toplam \(Fmt.money(amount, currency: form.currency))"
+        guard let part = currentPreview?.installmentAmount, part > 0 else { return "\(form.installments) taksit · " + total }
+        return "\(form.installments) × \(Fmt.money(part, currency: form.currency)) · " + total
     }
 
-    /// Kartın hesap kesim gününe göre "Eki ekstresinde".
+    /// Kartın hesap kesim gününe göre "Eki ekstresinde" (sunucu).
     private var statementLabel: String? {
-        guard let statementDay = selectedAccount?.statementDay else { return nil }
-        let date = finalDate
-        let day = AppClock.calendar.component(.day, from: date)
-        let monthStart = AppClock.startOfMonth(date)
-        let cutMonth = day <= statementDay ? monthStart : AppClock.addMonths(1, to: monthStart)
-        return Fmt.monthShort(AppClock.addMonths(1, to: cutMonth)) + " ekstresinde"
+        guard let month = currentPreview?.statementMonth else { return nil }
+        return Fmt.monthShort(month) + " ekstresinde"
+    }
+
+    // MARK: Önizleme
+
+    /// Formun önizleme isteği; değişince sunucudan yeni önizleme istenir.
+    private var previewRequest: FinancePreviewRequest {
+        .transaction(kind: form.kind, amount: amount, accountID: form.accountID, date: finalDate,
+                     installments: installmentsAllowed ? form.installments : 1, currency: form.currency)
+    }
+
+    /// Önizleme yalnızca istendiği formla eşleşiyorsa kullanılır (yazarken eski değer görünmesin).
+    private var currentPreview: TransactionPreview? {
+        previewKey == previewRequest ? preview : nil
+    }
+
+    @State private var previewKey: FinancePreviewRequest?
+
+    private func loadPreview(_ request: FinancePreviewRequest) async {
+        // Yazarken art arda istek gitmesin.
+        if preview != nil { try? await Task.sleep(for: .milliseconds(250)) }
+        guard !Task.isCancelled, case .transaction(let result)? = try? await store.preview(request) else { return }
+        preview = result
+        previewKey = request
     }
 
     // MARK: Not ve tekrarlayan
@@ -479,9 +513,11 @@ private struct AddTransactionSheet: View {
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
-            Button("Kaydet", action: save)
-                .buttonStyle(.yb(.primary, size: .block))
-                .disabled(!canSave)
+            Button(action: save) {
+                Text("Kaydet").ybBusy(saving)
+            }
+            .buttonStyle(.yb(.primary, size: .block))
+            .disabled(!canSave || saving)
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, YBSpace.s2)
@@ -505,12 +541,12 @@ private struct AddTransactionSheet: View {
 
     /// Aynı adla girilmiş en son giderin kategorisi.
     private func historyCategory(for title: String) -> Category? {
-        let key = TxRecurring.key(title)
+        let key = TxText.key(title)
         guard key.count >= 3 else { return nil }
         return store.transactions
             .filter { $0.kind == .expense && $0.id != editingID }
             .sorted { $0.date > $1.date }
-            .first { TxRecurring.key($0.title).hasPrefix(key) }?
+            .first { TxText.key($0.title).hasPrefix(key) }?
             .category
     }
 
@@ -540,71 +576,59 @@ private struct AddTransactionSheet: View {
         return cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: day) ?? day
     }
 
-    private func finalTitle(category: Category) -> String {
-        let trimmed = form.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { return trimmed }
-        switch form.kind {
-        case .expense: return category.title
-        case .income: return "Gelir"
-        case .transfer:
-            guard let destination = store.account(form.toAccountID) else { return "Transfer" }
-            return destination.isLiability ? destination.name + " ödemesi" : destination.name + " transferi"
-        }
-    }
-
+    /// Formdaki değerler sunucuya gider; taksit tutarını, TL karşılığını, boş başlığı ve tekrarlayan ödemeyi sunucu
+    /// kurar. Kayıt bitince sayfa kapanır ve "Geri al"lı bant görünür; kaydedilemezse sayfa açık kalır.
     private func save() {
-        guard canSave else { return }
+        guard canSave, !saving else { return }
         focus = nil
         let original = editing
-        let count = installmentsAllowed ? form.installments : 1
-        let partAmount = count > 1 ? (amount / Decimal(count)).rounded(2) : amount
-        let category: Category
-        switch form.kind {
-        case .expense: category = form.category ?? .other
-        case .income: category = .income
-        case .transfer: category = .other
-        }
         let note = form.note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let tx = Transaction(
+        // Tekrarlayan yeni açılıyorsa serinin kimliği (geri almada silinir).
+        let opensSeries = form.isRecurring && original?.isRecurring != true
+        let seriesID = opensSeries ? UUID() : nil
+        // Kapatılan serinin geri alma için kopyası: bu ay bu harekete eşleşen tekrarlayan ödeme.
+        let closedSeries = !form.isRecurring && original?.isRecurring == true
+            ? store.recurringOverview.items.first { $0.paidTransactionID == original?.id }.flatMap { store.recurringPayment($0.recurringID) }
+            : nil
+        let input = TransactionForm(
             id: original?.id ?? UUID(),
-            title: finalTitle(category: category),
-            amount: partAmount,
+            title: form.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            amount: amount,
             kind: form.kind,
-            category: category,
+            category: form.kind == .expense ? form.category : nil,
             accountID: form.accountID,
             toAccountID: form.kind == .transfer ? form.toAccountID : nil,
             date: finalDate,
             note: note.isEmpty ? nil : note,
-            source: original?.source ?? .manual,
+            source: original == nil ? .manual : nil,
             isRecurring: form.isRecurring,
-            installmentCurrent: count > 1 ? min(original?.installmentCurrent ?? 1, count) : nil,
-            installmentTotal: count > 1 ? count : nil,
-            needsReview: false,
-            receiptMatched: original?.receiptMatched ?? false,
-            currency: form.currency,
-            approxTRY: TxFX.approxTRY(partAmount, currency: form.currency)
+            recurringID: seriesID,
+            installments: installmentsAllowed ? form.installments : 1,
+            currency: form.currency
         )
-        let recurringBefore = store.recurring
-        let message = "Kaydedildi · \(tx.title)"
-        if let original {
-            store.update(tx)
-            TxRecurring.sync(tx, original: original, in: store)
-            store.highlightedTransactionID = tx.id
-            router.showToast(message, undo: {
-                store.update(original)
-                store.recurring = recurringBefore
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let saved = await router.perform {
+                try await store.perform(original == nil ? .addTransaction(input) : .updateTransaction(input))
+            }
+            saving = false
+            guard saved else { return }
+            store.highlightedTransactionID = input.id
+            let title = store.transaction(input.id)?.title ?? input.title
+            router.showToast("Kaydedildi · \(title)", undo: router.undo {
+                if let original {
+                    try await store.perform(.restoreTransaction(original))
+                    if let closedSeries { try await store.perform(.restoreRecurring(closedSeries)) }
+                } else {
+                    try await store.perform(.deleteTransaction(input.id))
+                }
+                if let seriesID { try await store.perform(.deleteRecurring(seriesID)) }
             })
-        } else {
-            store.add(tx)
-            TxRecurring.sync(tx, original: nil, in: store)
-            let id = tx.id
-            router.showToast(message, undo: {
-                store.delete(id)
-                store.recurring = recurringBefore
-            })
+            savedFeedback += 1
+            dismiss()
         }
-        savedFeedback += 1
-        dismiss()
     }
 }
 
@@ -643,8 +667,8 @@ private struct AddSeed {
         if let tx = editingID.flatMap({ store.transaction($0) }) {
             let count = tx.installmentTotal ?? 1
             form.kind = tx.kind
-            // Taksitli harekette kayıtlı tutar bir taksittir; formda toplam gösterilir.
-            form.amountText = TxAmountFormat.text(for: tx.amount * Decimal(count))
+            // Taksitli harekette kayıtlı tutar bir taksittir; formda toplam gösterilir (sunucu).
+            form.amountText = TxAmountFormat.text(for: store.installmentTotalAmount(tx.id) ?? tx.amount)
             form.currency = tx.currency
             form.title = tx.title
             form.category = tx.kind == .expense ? tx.category : nil

@@ -50,8 +50,20 @@ extension Router {
         }
     }
 
-    /// "Geri al" gibi arkada çalışan işlem: sonucu beklenmez.
-    func performInBackground(_ work: @escaping () async throws -> Void) {
-        Task { await perform(work) }
+    /// Arkada çalışan işlem ("Geri al", okundu işareti): sonucu beklenmez. Sunucu hataları `FinanceSync` tarafından
+    /// bildirilir; örnek veride sessiz kalır, yalnızca kullanıcının istediği geri almada uyarı çıkar.
+    func performInBackground(announceDemo: Bool = false, _ work: @escaping () async throws -> Void) {
+        Task {
+            do {
+                try await work()
+            } catch let error as FinanceOperationError where announceDemo {
+                showToast(error.message, systemImage: "info.circle.fill")
+            } catch {}
+        }
+    }
+
+    /// "Geri al" bandının eylemi: işlem arkada çalışır; örnek veride uyarı gösterilir.
+    func undo(_ work: @escaping () async throws -> Void) -> () -> Void {
+        { [weak self] in self?.performInBackground(announceDemo: true, work) }
     }
 }

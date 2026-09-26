@@ -16,6 +16,11 @@ struct PaymentView: View {
     @State private var date = AppClock.now
     @State private var askDiscard = false
     @State private var savedTick = 0
+    /// Ödeme sunucuda kaydediliyor.
+    @State private var saving = false
+    /// Sunucunun önizlemesi (kalan borç, kaynakta kalan) ve hangi istek için alındığı.
+    @State private var preview: PaymentPreview?
+    @State private var previewKey: FinancePreviewRequest?
 
     private enum Choice: Hashable { case planned, minimum, full, custom }
 
@@ -32,7 +37,7 @@ struct PaymentView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let debt = store.account(debtID), debt.balance > 0 {
+                if let debt = store.account(debtID), !(store.debtStatus(debtID)?.isClosed ?? (debt.balance <= 0)) {
                     form(debt)
                 } else {
                     YBEmptyState(systemImage: "checkmark.circle", title: "Bu borç kapandı", message: "Kaydedilecek ödeme kalmadı.")
@@ -54,6 +59,7 @@ struct PaymentView: View {
         }
         .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
         .ybSheet()
+        .interactiveDismissDisabled(saving)
         .sensoryFeedback(.success, trigger: savedTick)
     }
 
@@ -64,6 +70,8 @@ struct PaymentView: View {
         let selected = currentChoice(debt, options: options)
         let amount = amount(for: selected, options: options)
         let source = sourceAccount
+        let request = previewRequest(debt, amount: amount, source: source)
+        let result = previewKey == request ? preview : nil
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -83,9 +91,9 @@ struct PaymentView: View {
                 .accessibilityElement(children: .contain)
                 .sensoryFeedback(.selection, trigger: selected)
 
-                sourceAndDate(source: source, amount: amount)
+                sourceAndDate(source: source, amount: amount, preview: result)
 
-                noteBanner(noteText(debt, choice: selected, amount: amount))
+                noteBanner(noteText(debt, choice: selected, amount: amount, preview: result))
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.top, YBSpace.s2)
@@ -93,21 +101,26 @@ struct PaymentView: View {
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: selected)
         }
         .scrollDismissesKeyboard(.interactively)
+        .task(id: request) { await loadPreview(request) }
         .safeAreaInset(edge: .bottom) {
-            Button(ctaTitle(amount)) { save(debt, amount: amount, source: source) }
-                .buttonStyle(.yb(.primary, size: .block))
-                .disabled((amount ?? 0) <= 0)
-                .padding(.horizontal, YBSpace.s4)
-                .padding(.vertical, YBSpace.s2)
-                .background(Color.ybSurface)
+            Button {
+                save(debt, amount: amount, source: source)
+            } label: {
+                Text(ctaTitle(amount)).ybBusy(saving)
+            }
+            .buttonStyle(.yb(.primary, size: .block))
+            .disabled((amount ?? 0) <= 0 || saving)
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.vertical, YBSpace.s2)
+            .background(Color.ybSurface)
         }
     }
 
     private func options(for debt: Account) -> [Option] {
         let balance = debt.balance
         var list: [Option] = []
-        // Planın bu ayki ödemesi; borcu aşıyorsa ya da asgariyle aynıysa ayrı seçenek olarak gösterilmez.
-        if let planned = store.debtPlan().firstMonthPayments[debt.id], planned > 0, planned < balance,
+        // Kayıtlı planın bu ayki ödemesi (sunucu); borcu aşıyorsa ya da asgariyle aynıysa ayrı seçenek olarak gösterilmez.
+        if let planned = store.debtStatus(debt.id)?.plannedThisMonth, planned > 0, planned < balance,
            planned != debt.minimumPayment {
             list.append(Option(id: .planned, title: "Planlanan", subtitle: "Bu ayın planı", amount: planned))
         }
@@ -171,7 +184,7 @@ struct PaymentView: View {
         return sources.first { $0.kind == .bank } ?? sources.first
     }
 
-    private func sourceAndDate(source: Account?, amount: Decimal?) -> some View {
+    private func sourceAndDate(source: Account?, amount: Decimal?, preview: PaymentPreview?) -> some View {
         VStack(spacing: 0) {
             if let source {
                 Menu {
@@ -187,7 +200,7 @@ struct PaymentView: View {
                             Text(PlanText.ablative(source.name))
                                 .font(.body)
                                 .foregroundStyle(.ybText)
-                            afterPaymentText(source: source, amount: amount)
+                            afterPaymentText(source: source, amount: amount, preview: preview)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         YBChevron()
@@ -216,24 +229,30 @@ struct PaymentView: View {
         .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
 
+    /// Kaynak hesapta ödeme sonrası kalan (sunucu önizlemesi); önizleme gelene kadar bugünkü bakiye.
     @ViewBuilder
-    private func afterPaymentText(source: Account, amount: Decimal?) -> some View {
-        if let amount, amount > 0 {
-            let after = source.balance - amount
-            if after < 0 {
+    private func afterPaymentText(source: Account, amount: Decimal?, preview: PaymentPreview?) -> some View {
+        if let amount, amount > 0, let preview {
+            if preview.insufficientFunds {
                 Text("Bakiye yetmiyor · \(store.money(source.balance))")
                     .font(.footnote)
                     .foregroundStyle(.ybWarning)
-            } else {
+            } else if let after = preview.sourceRemaining {
                 Text("Ödeme sonrası \(store.money(after)) kalır")
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
+            } else {
+                balanceText(source)
             }
         } else {
-            Text("Bakiye \(store.money(source.balance))")
-                .font(.footnote)
-                .foregroundStyle(.ybTextSecondary)
+            balanceText(source)
         }
+    }
+
+    private func balanceText(_ source: Account) -> some View {
+        Text("Bakiye \(store.money(source.balance))")
+            .font(.footnote)
+            .foregroundStyle(.ybTextSecondary)
     }
 
     // MARK: Not bandı
@@ -255,10 +274,11 @@ struct PaymentView: View {
         .background(.ybPrimarySoft, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
     }
 
-    private func noteText(_ debt: Account, choice: Choice, amount: Decimal?) -> String {
+    /// Seçeneğe göre not; kalan borç ve borcun kapanıp kapanmadığı sunucu önizlemesinden. Önizleme gelene kadar
+    /// metinde tutar yer almaz.
+    private func noteText(_ debt: Account, choice: Choice, amount: Decimal?, preview: PaymentPreview?) -> String {
         let rate = PlanDebtInfo.rate(debt)
-        let remaining = debt.balance - (amount ?? 0)
-        let remainingText = store.money(max(remaining, 0))
+        let remainingText = preview.map { store.money($0.debtRemaining) }
 
         func fullText() -> String {
             switch debt.kind {
@@ -268,18 +288,31 @@ struct PaymentView: View {
             }
         }
         func partialText() -> String {
-            rate > 0
+            guard let remainingText else {
+                return rate > 0 ? "Kalan borç üzerinden aylık \(PlanText.rate(rate)) faiz işler." : "Kalan borç sonraki aya kalır."
+            }
+            return rate > 0
                 ? "Kalan \(remainingText) üzerinden aylık \(PlanText.rate(rate)) faiz işler."
                 : "Kalan borcun \(remainingText) olur."
         }
 
         switch choice {
         case .planned:
+            guard let remainingText else {
+                return rate > 0 ? "Plana uygun; kalan borç üzerinden faiz işler." : "Plana uygun."
+            }
             return rate > 0
                 ? "Plana uygun; kalan \(remainingText) üzerinden faiz işler."
                 : "Plana uygun; kalan borcun \(remainingText) olur."
         case .minimum:
-            if debt.kind == .loan { return "Bu ayın taksiti; kalan borcun \(remainingText) olur." }
+            if debt.kind == .loan {
+                return remainingText.map { "Bu ayın taksiti; kalan borcun \($0) olur." } ?? "Bu ayın taksiti."
+            }
+            guard let remainingText else {
+                return rate > 0
+                    ? "Asgari ödersen kalan borç üzerinden aylık \(PlanText.rate(rate)) faiz işler."
+                    : "Asgari ödersen kalan borç sonraki aya kalır."
+            }
             return rate > 0
                 ? "Asgari ödersen kalan \(remainingText) üzerinden aylık \(PlanText.rate(rate)) faiz işler."
                 : "Asgari ödersen kalan borcun \(remainingText) olur."
@@ -287,8 +320,25 @@ struct PaymentView: View {
             return fullText()
         case .custom:
             guard let amount, amount > 0 else { return "Tutarı yaz; kalan borç ve faiz buna göre hesaplanır." }
-            return amount >= debt.balance ? fullText() : partialText()
+            return preview?.closesDebt == true ? fullText() : partialText()
         }
+    }
+
+    // MARK: Önizleme
+
+    /// Ödeme önizlemesinin isteği; tutar yoksa istenmez.
+    private func previewRequest(_ debt: Account, amount: Decimal?, source: Account?) -> FinancePreviewRequest? {
+        guard let amount, amount > 0 else { return nil }
+        return .payment(debtID: debt.id, amount: amount, fromAccountID: source?.id)
+    }
+
+    private func loadPreview(_ request: FinancePreviewRequest?) async {
+        guard let request else { return }
+        // Yazarken art arda istek gitmesin.
+        if preview != nil { try? await Task.sleep(for: .milliseconds(250)) }
+        guard !Task.isCancelled, case .payment(let result)? = try? await store.preview(request) else { return }
+        preview = result
+        previewKey = request
     }
 
     // MARK: Kaydet
@@ -307,23 +357,28 @@ struct PaymentView: View {
     }
 
     private func save(_ debt: Account, amount: Decimal?, source: Account?) {
-        guard let amount, amount > 0 else { return }
-        let closed = store.recordPayment(debtID: debt.id, amount: amount, from: source?.id, date: paymentDate)
-        let transactionID = store.highlightedTransactionID
-        savedTick += 1
-        dismiss()
-
+        guard let amount, amount > 0, !saving else { return }
+        let payment = DebtPaymentForm(id: UUID(), debtID: debt.id, amount: amount, fromAccountID: source?.id, date: paymentDate)
+        let store = store
         let router = router
-        if closed {
-            let id = debt.id
-            Task { @MainActor in
+        saving = true
+        Task {
+            let saved = await router.perform { try await store.perform(.recordDebtPayment(payment)) }
+            saving = false
+            guard saved else { return }
+            store.highlightedTransactionID = payment.id
+            savedTick += 1
+            dismiss()
+
+            // Borcun kapandığını sunucunun yeni görünümü söyler.
+            if store.debtStatus(payment.debtID)?.isClosed == true {
                 // Sheet kapanma animasyonu bitince kutlamayı aç.
                 try? await Task.sleep(for: .milliseconds(600))
-                router.presentFullScreen(.paidOff(id))
-            }
-        } else {
-            router.showToast("Ödeme kaydedildi") { [store] in
-                if let transactionID { store.delete(transactionID) }
+                router.presentFullScreen(.paidOff(payment.debtID))
+            } else {
+                router.showToast("Ödeme kaydedildi", undo: router.undo {
+                    try await store.perform(.deleteTransaction(payment.id))
+                })
             }
         }
     }

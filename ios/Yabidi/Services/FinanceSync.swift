@@ -36,9 +36,9 @@ final class FinanceSync: FinanceBackend {
     }
 
     /// Telefon doğrulaması isteyen hata gelince gönderilen bildirim (RootView telefon adımını açar).
-    static let phoneVerificationRequired = Notification.Name("yb.phoneVerificationRequired")
+    static let phoneVerificationRequired = Notification.Name.ybPhoneVerificationRequired
     /// Uygulama öndeyken bildirim geldi (PushService gönderir); görünüm sessizce yenilenir.
-    static let remoteNotificationReceived = Notification.Name("yb.remoteNotificationReceived")
+    static let remoteNotificationReceived = Notification.Name.ybRemoteNotificationReceived
 
     private(set) var status: Status = .idle
     /// Sunucuya henüz ulaşmamış işlem var (gönderiliyor ya da yeniden denenecek).
@@ -118,6 +118,12 @@ final class FinanceSync: FinanceBackend {
         hasPendingChanges = false
         needsOnboarding = false
         status = .loading
+        await startFetch()?.value
+    }
+
+    /// Aşağı çekme: görünüm sunucudan yenilenir (yükleniyor ekranı yok); bitene kadar bekler.
+    func refresh() async {
+        guard store.mode == .live, auth.isSignedIn, loaded else { return }
         await startFetch()?.value
     }
 

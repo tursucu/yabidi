@@ -50,15 +50,21 @@ struct OnbBudgetStep: View {
             }
         }
         .onAppear { text = display(amount) }
+        // Yazarken metin yeniden yazılmaz: araya binlik noktası girerken gelen tuş kaybolmasın (hızlı yazış). Alan
+        // odaktayken yalnızca rakamlar durur; biçim ("30.000") odak kalkınca uygulanır.
         .onChange(of: text) { _, new in
             let digits = String(new.filter { $0 >= "0" && $0 <= "9" }.prefix(9))
             let value = Int(digits) ?? 0
             if value != amount { amount = value }
-            let formatted = display(value)
-            if formatted != new { text = formatted }
             if value > 0 { showError = false }
+            let shown = focused ? digits : display(value)
+            if shown != new { text = shown }
+        }
+        .onChange(of: focused) { _, isFocused in
+            text = isFocused ? (amount > 0 ? String(amount) : "") : display(amount)
         }
         .onChange(of: amount) { _, new in
+            guard !focused else { return }
             let formatted = display(new)
             if formatted != text { text = formatted }
         }
@@ -130,15 +136,11 @@ struct OnbBudgetStep: View {
         .accessibilityLabel("Para birimi, Türk lirası")
     }
 
-    /// "Gelirinin %88’i · aylık gelir 42.500 ₺"
+    /// "Aylık gelir 42.500 ₺" (sunucunun bu ayki geliri).
     private var approx: Text {
         let income = store.monthIncome
-        let incomeText = Fmt.money(income, decimals: false)
         guard income > 0 else { return Text("Aylık gelir henüz yok") }
-        guard amount > 0 else { return Text("Aylık gelir \(incomeText)") }
-        let pct = (Decimal(amount) / income * 100).doubleValue
-        let share = Fmt.percent(pct) + acctPossessiveSuffix(Int(pct.rounded()))
-        return Text("Gelirinin \(share) · aylık gelir \(incomeText)")
+        return Text("Aylık gelir \(Fmt.money(income, decimals: false))")
     }
 
     // MARK: Öneri

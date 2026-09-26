@@ -5,6 +5,7 @@ import SwiftUI
 struct NotificationsView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         YBPage {
@@ -33,7 +34,14 @@ struct NotificationsView: View {
                 .accessibilityLabel("Bildirim ayarları")
             }
         }
-        .onDisappear { store.markAllNotificationsRead() }
+        .onDisappear(perform: markAllRead)
+    }
+
+    /// Ekrandan çıkınca hepsi okundu sayılır (sunucuda).
+    private func markAllRead() {
+        guard store.unreadNotificationCount > 0 else { return }
+        let store = store
+        router.performInBackground { try await store.perform(.markAllNotificationsRead) }
     }
 
     // MARK: - Gruplama
@@ -90,17 +98,23 @@ struct NotificationsView: View {
 
     // MARK: - Dokunma
 
+    /// Okundu işaretlenir (sunucuda) ve bildirimin bağlantısı açılır; bağlantı yoksa türüne göre ilgili sekme.
     private func open(_ notification: AppNotification) {
-        if let index = store.notifications.firstIndex(where: { $0.id == notification.id }) {
-            store.notifications[index].isRead = true
+        if !notification.isRead {
+            let store = store
+            let id = notification.id
+            router.performInBackground { try await store.perform(.markNotificationRead(id)) }
+        }
+        if let link = notification.link, let url = URL(string: link), url.scheme == "yabidi" {
+            openURL(url)
+            return
         }
         switch notification.kind {
         case .budget: router.openPlans(.budget)
         case .goal: router.openPlans(.goals)
         case .assistant: router.tab = .assistant
-        case .income: router.open(.accountDetail(MockData.ID.maas), in: router.tab)
-        case .payment: router.open(.debtDetail(MockData.ID.akbank), in: router.tab)
-        case .account: router.tab = .accounts
+        case .income, .account: router.tab = .accounts
+        case .payment: router.openPlans(.debts)
         }
     }
 }

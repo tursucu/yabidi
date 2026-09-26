@@ -5,6 +5,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
+    /// Gerçek veride görünümü yenilemek için (önizlemelerde yok).
+    @Environment(FinanceSync.self) private var financeSync: FinanceSync?
     @State private var isSyncing = false
     @State private var visibilityToggles = 0
 
@@ -20,8 +22,8 @@ struct HomeView: View {
                 upcomingSection
                 todaySection
                 // Karşılaştıracak geçen ay verisi yoksa (yeni kullanıcı) içgörü gösterilmez.
-                if store.lastMonthByCategory[.market] ?? 0 > 0, store.spent(.market) > 0 {
-                    insightCard
+                if let market = store.categorySpend(.market), market.previousAmount > 0, market.amount > 0 {
+                    insightCard(market)
                 }
             }
         }
@@ -77,10 +79,14 @@ struct HomeView: View {
         return unread > 0 ? Text("Bildirimler, \(unread) yeni") : Text("Bildirimler")
     }
 
-    /// Aşağı çekme: hesapları eşitler (mock, 1 sn).
+    /// Aşağı çekme: görünüm sunucudan yenilenir (örnek veride kısa bir bekleme).
     private func sync() async {
         isSyncing = true
-        try? await Task.sleep(for: .seconds(1))
+        if let financeSync {
+            await financeSync.refresh()
+        } else {
+            try? await Task.sleep(for: .seconds(1))
+        }
         isSyncing = false
     }
 
@@ -223,7 +229,7 @@ struct HomeView: View {
 
     private var budgetCard: some View {
         let progress = store.budgetProgress
-        let state: BudgetState = progress > 1 ? .over : (progress >= 0.8 ? .warning : .normal)
+        let state = store.budgetState
         return Button {
             router.openPlans(.budget)
         } label: {
@@ -297,7 +303,7 @@ struct HomeView: View {
 
     /// Borç planındaki kart ödemesi "Planda · 16 gün", diğerleri "Akbank · 5 gün".
     private func upcomingSubtitle(_ payment: UpcomingPayment) -> Text {
-        let inPlan = store.account(payment.accountID)?.kind == .creditCard
+        let inPlan = payment.kind == .creditCard
         let days = payment.daysLeft
         switch (inPlan, days) {
         case (true, 0): return Text("Planda · bugün")
@@ -314,7 +320,7 @@ struct HomeView: View {
     @ViewBuilder
     private var todaySection: some View {
         let items = store.todaysTransactions
-        let total = items.reduce(Decimal(0)) { $0 + $1.signedAmount }
+        let total = store.todayTotal
         YBSectionHeader(title: String(localized: "Bugün"), trailing: items.isEmpty ? nil : store.money(total))
         YBList {
             if items.isEmpty {
@@ -336,10 +342,9 @@ struct HomeView: View {
 
     // MARK: - Asistan içgörüsü
 
-    private var insightCard: some View {
-        let current = store.spent(.market)
-        let last = store.lastMonthByCategory[.market] ?? 0
-        let change = last > 0 ? ((current - last) / last).doubleValue : 0
+    private func insightCard(_ market: CategorySpend) -> some View {
+        let current = market.amount
+        let change = market.change ?? 0
         return Button {
             router.tab = .assistant
         } label: {

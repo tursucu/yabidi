@@ -83,10 +83,12 @@ struct TransactionDetailView: View {
                     Text("Hareketi sil")
                         .font(.body)
                         .foregroundStyle(.ybNegative)
+                        .ybBusy(isDeleting, tint: .ybNegative)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.ybRow)
+                .disabled(isDeleting)
             }
         }
     }
@@ -107,7 +109,7 @@ struct TransactionDetailView: View {
                      style: .large,
                      colorPositive: tx.kind == .income)
             if tx.currency != "TRY", let approx = tx.approxTRY {
-                Text("≈ \(store.money(approx)) · \(TxFX.rateDateText)")
+                Text("≈ \(store.money(approx))")
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -227,7 +229,8 @@ struct TransactionDetailView: View {
             HStack(spacing: YBSpace.s3) {
                 IconTile(systemImage: "doc.text", primary: true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Fiş · 12 kalem")
+                    // Kalem sayısı fişi okuyan asistandan gelir; bugün yalnızca örnek fişte var.
+                    Text(store.mode == .demo ? "Fiş · 12 kalem" : "Fiş")
                         .font(.headline)
                         .foregroundStyle(.ybText)
                     Text(tx.receiptMatched ? "Asistan okudu, tutar eşleşti" : "Asistan okudu")
@@ -282,34 +285,42 @@ struct TransactionDetailView: View {
     }
 
     private func toggleRecurring(_ tx: Transaction) {
-        let isOn = !tx.isRecurring
-        let undo = TxRecurring.set(isOn, for: tx.id, in: store)
-        router.showToast(isOn ? "Tekrarlayan yapıldı" : "Tekrarlayanlardan çıkarıldı", undo: undo)
+        let store = store
+        let router = router
+        Task { await TxRecurring.set(!tx.isRecurring, for: tx, store: store, router: router) }
     }
 
     private func changeCategory(to category: Category) {
         guard let original = store.transaction(transactionID), original.category != category else { return }
-        var updated = original
-        updated.category = category
-        store.update(updated)
-        router.showToast("Kategori: \(category.title)", undo: { store.update(original) })
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.setTransactionCategory(id: original.id, category: category)) })
+            else { return }
+            router.showToast("Kategori: \(category.title)", undo: router.undo { try await store.perform(.restoreTransaction(original)) })
+        }
     }
 
     private func markReviewed(_ tx: Transaction) {
-        var updated = tx
-        updated.needsReview = false
-        store.update(updated)
-        router.showToast("Onaylandı", undo: { store.update(tx) })
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.markTransactionReviewed(tx.id)) }) else { return }
+            router.showToast("Onaylandı", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
+        }
     }
 
+    /// Silme sunucuda yapılır; bu sırada ekran silinen hareketi göstermeye devam eder, başarılıysa geri dönülür.
     private func delete(_ tx: Transaction) {
         snapshot = tx
         isDeleting = true
-        deleteFeedback += 1
-        let removed = store.delete(tx.id)
-        dismiss()
-        if let removed {
-            router.showToast("Silindi · \(removed.title)", undo: { store.restore(removed) })
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.deleteTransaction(tx.id)) }) else {
+                isDeleting = false
+                return
+            }
+            deleteFeedback += 1
+            dismiss()
+            router.showToast("Silindi · \(tx.title)", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
         }
     }
 }

@@ -77,7 +77,7 @@ struct DebtDetailView: View {
     }
 
     private func content(_ account: Account) -> some View {
-        let plan = store.debtPlan()
+        let status = store.debtStatus(account.id)
         return YBPage {
             if account.connectionBroken {
                 YBBanner(tone: .negative,
@@ -87,8 +87,8 @@ struct DebtDetailView: View {
                 }
             }
 
-            headerCard(account)
-            infoTiles(account, plan: plan)
+            headerCard(account, status: status)
+            infoTiles(account, status: status)
             actionButtons(account)
 
             Picker("Görünüm", selection: $tab) {
@@ -100,13 +100,13 @@ struct DebtDetailView: View {
             .labelsHidden()
 
             switch tab {
-            case .transactions: transactionsSection(account)
-            case .statements: statementsSection(account)
-            case .installments: installmentsSection(account)
-            case .info: infoSection(account)
+            case .transactions: transactionsSection(account, status: status)
+            case .statements: statementsSection(account, status: status)
+            case .installments: installmentsSection(account, status: status)
+            case .info: infoSection(account, status: status)
             }
 
-            footnote(account)
+            footnote(account, status: status)
         }
         .sensoryFeedback(.selection, trigger: tab)
     }
@@ -121,8 +121,8 @@ struct DebtDetailView: View {
 
     // MARK: Başlık kartı
 
-    private func headerCard(_ account: Account) -> some View {
-        let badge = PlanDebtInfo.dueBadge(account)
+    private func headerCard(_ account: Account, status: DebtStatus?) -> some View {
+        let badge = PlanDebtInfo.dueBadge(account, status: status)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: YBSpace.s3) {
                 Text(headerCaption(account))
@@ -133,8 +133,8 @@ struct DebtDetailView: View {
                 YBBadge(text: badge.text, systemImage: badge.symbol, tone: badge.tone)
                     .accessibilityLabel(badge.tone == .warning ? "Son ödemeye \(badge.text)" : badge.text)
             }
-            YBAmount(value: max(account.balance, 0), style: .large)
-            headerProgress(account)
+            YBAmount(value: status?.owed ?? account.balance, style: .large)
+            headerProgress(account, status: status)
         }
         .ybCard(large: true)
     }
@@ -144,16 +144,15 @@ struct DebtDetailView: View {
         return "Borç · " + account.institution
     }
 
+    /// Kart kullanımı ve kullanılabilir limit, kalan taksit ve ödenen oran sunucudan (`DebtStatus`).
     @ViewBuilder
-    private func headerProgress(_ account: Account) -> some View {
-        let owed = max(account.balance, 0)
-        if account.kind == .creditCard, let limit = account.cardLimit, limit > 0 {
-            let used = min(1, (owed / limit).doubleValue)
+    private func headerProgress(_ account: Account, status: DebtStatus?) -> some View {
+        if account.kind == .creditCard, let used = status?.cardUtilization, let available = status?.cardAvailable {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
                     Text("Kullanılan \(Fmt.percent(used * 100))")
                     Spacer(minLength: 0)
-                    Text("Kullanılabilir \(store.money(max(limit - owed, 0)))")
+                    Text("Kullanılabilir \(store.money(available))")
                 }
                 .font(.footnote)
                 .monospacedDigit()
@@ -161,12 +160,13 @@ struct DebtDetailView: View {
                 YBProgressBar(value: used, state: used >= 0.8 ? .warning : .normal)
             }
             .accessibilityElement(children: .combine)
-        } else if account.kind == .loan, let paid = account.installmentsPaid, let total = account.installmentsTotal, total > 0 {
+        } else if account.kind == .loan, let paid = account.installmentsPaid, let total = account.installmentsTotal, total > 0,
+                  let left = status?.installmentsLeft {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
                     Text("\(paid)/\(total) taksit ödendi")
                     Spacer(minLength: 0)
-                    Text("Kalan \(max(total - paid, 0)) taksit")
+                    Text("Kalan \(left) taksit")
                 }
                 .font(.footnote)
                 .monospacedDigit()
@@ -174,8 +174,7 @@ struct DebtDetailView: View {
                 YBProgressBar(value: Double(paid) / Double(total), state: .done)
             }
             .accessibilityElement(children: .combine)
-        } else if let original = account.originalBalance, original > 0 {
-            let paidRatio = max(0, min(1, ((original - owed) / original).doubleValue))
+        } else if let original = account.originalBalance, original > 0, let paidRatio = status?.paidRatio {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Ödenen \(Fmt.percent(paidRatio * 100)) · başlangıç \(PlanText.money(original, in: store))")
                     .font(.footnote)
@@ -188,22 +187,23 @@ struct DebtDetailView: View {
 
     // MARK: Bilgi karoları
 
-    private func infoTiles(_ account: Account, plan: DebtPlanResult) -> some View {
+    private func infoTiles(_ account: Account, status: DebtStatus?) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: YBSpace.s3), GridItem(.flexible(), spacing: YBSpace.s3)],
                   spacing: YBSpace.s3) {
-            ForEach(tileItems(account, plan: plan)) { item in
+            ForEach(tileItems(account, status: status)) { item in
                 KVItem(label: item.label, value: item.value)
                     .ybCard()
             }
         }
     }
 
-    private func tileItems(_ account: Account, plan: DebtPlanResult) -> [InfoItem] {
-        let paidOff = account.balance <= 0
+    /// "Planda bu ay" ve "Kapanış tahmini" sunucunun kayıtlı planından.
+    private func tileItems(_ account: Account, status: DebtStatus?) -> [InfoItem] {
+        let paidOff = status?.isClosed ?? (account.balance <= 0)
         let planned: String
         if paidOff {
             planned = "—"
-        } else if let value = plan.firstMonthPayments[account.id], value > 0 {
+        } else if let value = status?.plannedThisMonth, value > 0 {
             planned = store.money(value)
         } else {
             planned = "Ödeme yok"
@@ -211,12 +211,12 @@ struct DebtDetailView: View {
         let payoff: String
         if paidOff {
             payoff = "Kapandı"
-        } else if let date = plan.payoffDate(account.id) {
+        } else if let date = status?.payoffDate {
             payoff = Fmt.monthYearShort(date)
         } else {
             payoff = "Planda yok"
         }
-        let due = account.nextPaymentDate.map(Fmt.dayMonth) ?? "Tarih yok"
+        let due = account.nextPaymentDate.map { Fmt.dayMonth($0) } ?? "Tarih yok"
 
         switch account.kind {
         case .loan:
@@ -298,8 +298,12 @@ struct DebtDetailView: View {
             Divider()
             if account.isArchived {
                 Button("Arşivden çıkar") {
-                    store.setArchived(account.id, false)
-                    router.showToast("Arşivden çıkarıldı")
+                    let store = store
+                    Task {
+                        guard await router.perform({ try await store.perform(.setAccountArchived(id: account.id, archived: false)) })
+                        else { return }
+                        router.showToast("Arşivden çıkarıldı")
+                    }
                 }
             } else {
                 Button("Arşivle", role: .destructive) { confirmArchive = true }
@@ -311,16 +315,17 @@ struct DebtDetailView: View {
     }
 
     private func reconnect(_ account: Account) {
-        var updated = account
-        updated.connectionBroken = false
-        store.updateAccount(updated)
-        router.showToast("\(account.institution) yeniden bağlandı")
+        let store = store
+        Task {
+            guard await router.perform({ try await store.perform(.reconnectAccount(account.id)) }) else { return }
+            router.showToast("\(account.institution) yeniden bağlandı")
+        }
     }
 
     // MARK: Hareketler
 
     @ViewBuilder
-    private func transactionsSection(_ account: Account) -> some View {
+    private func transactionsSection(_ account: Account, status: DebtStatus?) -> some View {
         let list = store.transactions
             .filter { $0.accountID == account.id || $0.toAccountID == account.id }
             .sorted { $0.date > $1.date }
@@ -333,7 +338,7 @@ struct DebtDetailView: View {
         } else {
             let groups = Dictionary(grouping: list) { AppClock.startOfMonth($0.date) }
             ForEach(groups.keys.sorted(by: >), id: \.self) { month in
-                YBSectionHeader(title: Fmt.monthYear(month), trailing: statementCaption(account, month: month))
+                YBSectionHeader(title: Fmt.monthYear(month), trailing: statementCaption(status, month: month))
                 YBList {
                     ForEach(groups[month] ?? []) { tx in
                         NavigationLink(value: Route.transactionDetail(tx.id)) {
@@ -346,47 +351,42 @@ struct DebtDetailView: View {
         }
     }
 
-    private func statementCaption(_ account: Account, month: Date) -> String? {
-        guard account.kind == .creditCard, let day = account.statementDay else { return nil }
-        return "Kesim " + Fmt.dayMonth(PlanText.statementDate(day: day, in: month))
+    /// Bu ayın grubunda kartın kesim tarihi ("Kesim 30 Eyl", sunucu).
+    private func statementCaption(_ status: DebtStatus?, month: Date) -> String? {
+        guard let cut = status?.statement?.cutDate, AppClock.calendar.isDate(cut, equalTo: month, toGranularity: .month) else {
+            return nil
+        }
+        return "Kesim " + Fmt.dayMonth(cut)
     }
 
     // MARK: Ekstreler (kart)
 
-    private func statementsSection(_ account: Account) -> some View {
-        let day = account.statementDay ?? 1
-        let current = store.currentMonth
-        let cut = PlanText.statementDate(day: day, in: current)
-        let isCut = cut < AppClock.today
-        let currentSubtitle: String = {
-            var text = "Kesim " + Fmt.dayMonth(cut)
-            if isCut, let due = account.nextPaymentDate { text += " · son ödeme " + Fmt.dayMonth(due) }
-            if !isCut { text += " · açık dönem" }
-            return text
-        }()
-
-        return VStack(alignment: .leading, spacing: YBSpace.s4) {
-            YBList {
-                YBRow(title: isCut ? "\(Fmt.monthYear(current)) ekstresi" : "\(Fmt.monthYear(current)) dönemi") {
-                    YBIconBadge(systemImage: "doc.text")
-                } subtitle: {
-                    Text(currentSubtitle)
-                } trailing: {
-                    YBAmount(value: max(isCut ? (account.nextPaymentAmount ?? account.balance) : account.balance, 0))
-                }
-                .accessibilityElement(children: .combine)
-
-                ForEach(1...3, id: \.self) { back in
-                    let month = AppClock.addMonths(-back, to: current)
-                    YBRow(title: "\(Fmt.monthYear(month)) ekstresi") {
+    /// Bu ayın ekstresi sunucudan (kesim tarihi, kesildi mi, tutar). Geçmiş ekstreler henüz tutulmadığı için gösterilmez.
+    @ViewBuilder
+    private func statementsSection(_ account: Account, status: DebtStatus?) -> some View {
+        VStack(alignment: .leading, spacing: YBSpace.s4) {
+            if let statement = status?.statement {
+                let current = store.currentMonth
+                let subtitle: String = {
+                    var text = "Kesim " + Fmt.dayMonth(statement.cutDate)
+                    if statement.isCut, let due = account.nextPaymentDate { text += " · son ödeme " + Fmt.dayMonth(due) }
+                    if !statement.isCut { text += " · açık dönem" }
+                    return text
+                }()
+                YBList {
+                    YBRow(title: statement.isCut ? "\(Fmt.monthYear(current)) ekstresi" : "\(Fmt.monthYear(current)) dönemi") {
                         YBIconBadge(systemImage: "doc.text")
                     } subtitle: {
-                        Text("Kesim " + Fmt.dayMonth(PlanText.statementDate(day: day, in: month)))
+                        Text(subtitle)
                     } trailing: {
-                        YBBadge(text: "Ödendi", systemImage: "checkmark.circle.fill", tone: .positive)
+                        YBAmount(value: statement.amount)
                     }
                     .accessibilityElement(children: .combine)
                 }
+            } else {
+                Text("Kesim günü eklenince ekstre dönemi burada görünür.")
+                    .font(.subheadline)
+                    .foregroundStyle(.ybTextSecondary)
             }
             Button {
                 router.tab = .assistant
@@ -399,29 +399,26 @@ struct DebtDetailView: View {
 
     // MARK: Taksitler (kredi)
 
-    private func installmentsSection(_ account: Account) -> some View {
-        let paid = account.installmentsPaid ?? 0
-        let total = account.installmentsTotal ?? 0
-        let left = max(total - paid, 0)
-        let amount = account.nextPaymentAmount ?? account.minimumPayment ?? 0
-        let start = account.nextPaymentDate ?? AppClock.today
-        let count = min(6, left)
+    /// Sıradaki taksitler sunucudan (numara, tarih, tutar, kalan gün).
+    private func installmentsSection(_ account: Account, status: DebtStatus?) -> some View {
+        let installments = status?.nextInstallments ?? []
+        let left = status?.installmentsLeft ?? 0
+        // İlk taksit, Özet'teki yaklaşan ödemelerde "yakın" (7 gün) sayılıyorsa uyarı tonunda.
+        let isSoon = store.upcomingPayments.first { $0.accountID == account.id }?.isSoon ?? false
 
         return VStack(alignment: .leading, spacing: YBSpace.s4) {
             YBSectionHeader(title: "Sıradaki taksitler", trailing: "Kalan \(left) taksit")
-            if count == 0 || account.balance <= 0 {
+            if installments.isEmpty {
                 YBEmptyState(systemImage: "checkmark.circle", title: "Taksit kalmadı", message: "Bu kredinin tüm taksitleri ödendi.")
             } else {
                 YBList {
-                    ForEach(0..<count, id: \.self) { k in
-                        let date = AppClock.addMonths(k, to: start)
-                        let days = AppClock.daysBetween(AppClock.today, date)
-                        YBRow(title: "\(paid + 1 + k). taksit", strong: k == 0) {
-                            DateTile(date: date, tone: k == 0 && days <= 7 ? .warning : .normal, compact: true)
+                    ForEach(Array(installments.enumerated()), id: \.offset) { k, installment in
+                        YBRow(title: "\(installment.number). taksit", strong: k == 0) {
+                            DateTile(date: installment.date, tone: k == 0 && isSoon ? .warning : .normal, compact: true)
                         } subtitle: {
-                            Text(k == 0 ? dueText(days) : Fmt.dayMonthYear(date))
+                            Text(k == 0 ? dueText(installment.daysLeft) : Fmt.dayMonthYear(installment.date))
                         } trailing: {
-                            YBAmount(value: amount)
+                            YBAmount(value: installment.amount)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -441,16 +438,16 @@ struct DebtDetailView: View {
 
     // MARK: Bilgiler
 
-    private func infoSection(_ account: Account) -> some View {
+    private func infoSection(_ account: Account, status: DebtStatus?) -> some View {
         YBList(separatorInset: YBSpace.s4) {
-            ForEach(infoItems(account)) { item in
+            ForEach(infoItems(account, status: status)) { item in
                 YBValueRow(title: item.label, value: item.value, chevron: false)
                     .accessibilityElement(children: .combine)
             }
         }
     }
 
-    private func infoItems(_ account: Account) -> [InfoItem] {
+    private func infoItems(_ account: Account, status: DebtStatus?) -> [InfoItem] {
         let rate = PlanDebtInfo.rate(account)
         let rateText = rate > 0 ? PlanText.rate(rate) : "Faizsiz"
         var items: [InfoItem] = []
@@ -460,7 +457,9 @@ struct DebtDetailView: View {
             if let last = account.lastFour { items.append(InfoItem(label: "Kart numarası", value: "•••• " + last)) }
             if let limit = account.cardLimit {
                 items.append(InfoItem(label: "Kart limiti", value: store.money(limit)))
-                items.append(InfoItem(label: "Kullanılabilir", value: store.money(max(limit - max(account.balance, 0), 0))))
+                if let available = status?.cardAvailable {
+                    items.append(InfoItem(label: "Kullanılabilir", value: store.money(available)))
+                }
             }
             items.append(InfoItem(label: "Aylık faiz", value: rateText))
             if let day = account.statementDay { items.append(InfoItem(label: "Kesim günü", value: "Her ayın " + PlanText.possessive(day))) }
@@ -480,7 +479,7 @@ struct DebtDetailView: View {
         default:
             items.append(InfoItem(label: "Kişi", value: account.name))
             items.append(InfoItem(label: "Faiz", value: rateText))
-            items.append(InfoItem(label: "Son ödeme", value: account.nextPaymentDate.map(Fmt.dayMonthYear) ?? "Tarih yok"))
+            items.append(InfoItem(label: "Son ödeme", value: account.nextPaymentDate.map { Fmt.dayMonthYear($0) } ?? "Tarih yok"))
             if let note = account.note { items.append(InfoItem(label: "Not", value: note)) }
         }
         if let original = account.originalBalance {
@@ -491,13 +490,14 @@ struct DebtDetailView: View {
 
     // MARK: Dipnot
 
-    private func footnote(_ account: Account) -> some View {
+    private func footnote(_ account: Account, status: DebtStatus?) -> some View {
         let rate = PlanDebtInfo.rate(account)
+        let closed = status?.isClosed ?? (account.balance <= 0)
         let text: String
-        if account.balance <= 0 {
+        if closed {
             text = "Bu borç kapandı. Yeni harcama olursa plana yeniden eklenir."
-        } else if rate > 0 {
-            text = "Aylık faiz \(PlanText.rate(rate)). Bu ay yaklaşık \(store.money(PlanDebtInfo.monthlyInterest(account))) faiz işler."
+        } else if rate > 0, let interest = status?.monthlyInterest {
+            text = "Aylık faiz \(PlanText.rate(rate)). Bu ay yaklaşık \(store.money(interest)) faiz işler."
         } else {
             text = "Faizsiz borç; kalan tutara faiz işlemez."
         }
@@ -505,7 +505,7 @@ struct DebtDetailView: View {
             Text(text)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
-            if account.balance > 0 {
+            if !closed {
                 SimulationNote()
             }
         }
