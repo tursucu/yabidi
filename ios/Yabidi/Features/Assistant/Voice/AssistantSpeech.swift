@@ -2,26 +2,33 @@ import Foundation
 
 // MARK: - Dil
 
-/// Asistanın konuştuğu dil: uygulamanın arayüz dili (bugün Türkçe) ve cihazın bölgesi. Konuşma tanıma, sesli okuma ve
-/// sohbet isteğinin `locale` alanı aynı kaynaktan okunur; İngilizce yerelleştirme gelince kendiliğinden İngilizce olur.
+/// Asistanın konuştuğu dil: cihazın tercih ettiği dil (Ayarlar › Dil ve Bölge; BCP 47, ör. "tr-TR", "en-US",
+/// "fr-CA"). Konuşma tanıma, sesli okuma ve sohbet isteğinin `locale` alanı aynı kaynaktan okunur. Sunucu dile göre
+/// istemi seçer: "tr" Türkçe, diğer her dil İngilizce istemle kullanıcının dilinde cevap (api/internal/chat/locale.go).
+/// Cihazdaki kural tabanlı asistan yalnızca Türkçe anlar (`supportsLocalEngine`).
 nonisolated enum AsstLanguage {
-    /// "tr", "en"…
-    static var code: String {
-        let preferred = Bundle.main.preferredLocalizations.first ?? "tr"
-        return Locale(identifier: preferred).language.languageCode?.identifier ?? "tr"
-    }
+    /// "tr", "en", "fr"…
+    static var code: String { locale.language.languageCode?.identifier ?? "tr" }
 
-    /// Konuşma tanıma ve sesli okuma dili: "tr-TR", "en-US"… Bölge cihazdan; dil Türkçeyse ve bölge yoksa TR.
-    static var locale: Locale {
-        let language = code
-        if let region = Locale.current.region?.identifier, !region.isEmpty {
-            return Locale(identifier: "\(language)-\(region)")
-        }
-        return Locale(identifier: language == "tr" ? "tr-TR" : language)
-    }
+    /// Konuşma tanıma ve sesli okuma dili: "tr-TR", "en-US", "fr-CA"…
+    static var locale: Locale { resolve(preferred: Locale.preferredLanguages.first, region: Locale.current.region?.identifier) }
 
-    /// Sohbet isteğinin `locale` alanı (BCP 47). Sunucu "en" ile başlayanda İngilizce, diğerlerinde Türkçe konuşur.
+    /// Sohbet isteğinin `locale` alanı (BCP 47).
     static var chatLocale: String { locale.identifier(.bcp47) }
+
+    /// Cihazdaki kural tabanlı asistan (örnek veri ve sunucuya ulaşılamadığında yedek) yalnızca Türkçe cümle çözer.
+    static var supportsLocalEngine: Bool { code == "tr" }
+
+    /// Tercih edilen dil ve cihaz bölgesinden dil: bölgesi olmayan dile cihazın bölgesi eklenir ("en" + CA → "en-CA");
+    /// dil yoksa "tr-TR".
+    static func resolve(preferred: String?, region: String?) -> Locale {
+        guard let preferred, !preferred.isEmpty else { return Locale(identifier: "tr-TR") }
+        var components = Locale.Components(locale: Locale(identifier: preferred))
+        if components.languageComponents.region == nil, let region, !region.isEmpty {
+            components.languageComponents.region = Locale.Region(region)
+        }
+        return Locale(components: components)
+    }
 }
 
 // MARK: - Sesli okuma metni
@@ -39,20 +46,26 @@ enum AsstSpeech {
 
     static func speakable(_ source: String, hidden: Bool, language: String = AsstLanguage.code) -> Output {
         var masked = 0
-        var text = replaceTokens(source) { value, sign, decimals in
+        var text = replaceTokens(source) { money in
             if hidden {
                 masked += 1
                 return hiddenWord
             }
-            return amount(value, sign: sign, decimals: decimals, language: language)
+            return amount(money.value, sign: money.sign, decimals: money.decimals, currency: money.currency, language: language)
         }
         text = replaceLooseAmounts(text) { match in
             if hidden {
                 masked += 1
                 return hiddenWord
             }
-            guard match.currency == "TRY", let value = match.value else { return match.original }
-            return amount(value, sign: match.negative ? .auto : .never, decimals: match.hasFraction, language: language)
+            guard let value = match.value else { return match.original }
+            return amount(value, sign: match.negative ? .auto : .never, decimals: match.hasFraction, currency: match.currency,
+                          language: language)
+        }
+        if hidden {
+            let bare = maskBareAmounts(text, with: hiddenWord)
+            text = bare.text
+            masked += bare.count
         }
         if language == "tr" { text = expandMonths(text) }
         text = text
@@ -72,9 +85,11 @@ enum AsstSpeech {
 
     private static var approximately: String { String(localized: "yaklaşık") }
 
-    /// Tek tutarın söylenişi: "1748 lira 46 kuruş", "eksi 640 lira 50 kuruş", "artı 42500 lira". Rakamlar gruplamasız
-    /// yazılır; sentezleyici sayıyı dilin kurallarıyla okur ("bin yedi yüz kırk sekiz").
-    static func amount(_ value: Decimal, sign: SignDisplay, decimals: Bool, language: String = AsstLanguage.code) -> String {
+    /// Tek tutarın söylenişi: "1748 lira 46 kuruş", "eksi 640 lira 50 kuruş", "artı 42500 lira"; İngilizcede
+    /// "1748 dollars and 46 cents", Fransızcada "1748 dollars et 46 cents". Rakamlar gruplamasız yazılır; sentezleyici
+    /// sayıyı dilin kurallarıyla okur ("bin yedi yüz kırk sekiz").
+    static func amount(_ value: Decimal, sign: SignDisplay, decimals: Bool, currency: String = "TRY",
+                       language: String = AsstLanguage.code) -> String {
         let negative = value < 0
         let magnitude = negative ? -value : value
         let rounded = decimals ? magnitude.rounded(2) : magnitude.rounded(0)
@@ -83,27 +98,78 @@ enum AsstSpeech {
         NSDecimalRound(&whole, &copy, 0, .down)
         let fraction = NSDecimalNumber(decimal: (rounded - whole) * 100).intValue
         let wholeText = NSDecimalNumber(decimal: whole).stringValue
+        let words = CurrencyWords(currency: currency, language: language)
         let prefix: String = switch sign {
         case .never: ""
-        case .auto: negative ? minusWord(language) : ""
-        case .always: negative ? minusWord(language) : (value > 0 ? plusWord(language) : "")
+        case .auto: negative ? words.minus : ""
+        case .always: negative ? words.minus : (value > 0 ? words.plus : "")
         }
-        let body: String
-        if language == "tr" {
-            body = fraction > 0 ? "\(wholeText) lira \(fraction) kuruş" : "\(wholeText) lira"
-        } else {
-            body = fraction > 0 ? "\(wholeText) lira \(fraction) kurus" : "\(wholeText) lira"
+        var body = "\(wholeText) \(whole == 1 ? words.one : words.many)"
+        if fraction > 0 {
+            body += "\(words.joiner)\(fraction) \(fraction == 1 ? words.minorOne : words.minorMany)"
         }
         return prefix + body
     }
 
-    private static func minusWord(_ language: String) -> String { language == "tr" ? "eksi " : "minus " }
-    private static func plusWord(_ language: String) -> String { language == "tr" ? "artı " : "plus " }
+    /// Para biriminin okunuşu (dil: tr, en, fr; diğer diller İngilizce). Bilinmeyen para biriminde kodun kendisi ve
+    /// küsurat "virgül" ile.
+    struct CurrencyWords: Equatable {
+        var one: String
+        var many: String
+        var minorOne: String
+        var minorMany: String
+        var joiner: String
+        var minus: String
+        var plus: String
+
+        init(currency: String, language: String) {
+            let code = currency.uppercased()
+            switch language {
+            case "tr":
+                (joiner, minus, plus) = (" ", "eksi ", "artı ")
+                let (major, minor): (String, String) = switch code {
+                case "TRY": ("lira", "kuruş")
+                case "USD": ("dolar", "sent")
+                case "CAD": ("Kanada doları", "sent")
+                case "EUR": ("avro", "sent")
+                case "GBP": ("sterlin", "peni")
+                default: (code, "")
+                }
+                (one, many, minorOne, minorMany) = (major, major, minor, minor)
+            case "fr":
+                (joiner, minus, plus) = (" et ", "moins ", "plus ")
+                (one, many, minorOne, minorMany) = switch code {
+                case "TRY": ("livre turque", "livres turques", "kurus", "kurus")
+                case "USD", "CAD": ("dollar", "dollars", "cent", "cents")
+                case "EUR": ("euro", "euros", "centime", "centimes")
+                case "GBP": ("livre sterling", "livres sterling", "penny", "pence")
+                default: (code, code, "", "")
+                }
+            default:
+                (joiner, minus, plus) = (" and ", "minus ", "plus ")
+                (one, many, minorOne, minorMany) = switch code {
+                case "TRY": ("lira", "lira", "kurus", "kurus")
+                case "USD", "CAD": ("dollar", "dollars", "cent", "cents")
+                case "EUR": ("euro", "euros", "cent", "cents")
+                case "GBP": ("pound", "pounds", "penny", "pence")
+                default: (code, code, "", "")
+                }
+            }
+            if minorMany.isEmpty {
+                joiner = switch language {
+                case "tr": " virgül "
+                case "fr": " virgule "
+                default: " point "
+                }
+            }
+        }
+    }
 
     // MARK: Belirteçler
 
-    /// `⟪değer|işaret|kuruş⟫` belirteçlerini `replace` sonucuyla değiştirir; kapanmamış belirteç atılır (akışta yarım).
-    static func replaceTokens(_ source: String, _ replace: (Decimal, SignDisplay, Bool) -> String) -> String {
+    /// `⟪değer|işaret|kuruş⟫` ve `⟪değer|işaret|kuruş|USD⟫` belirteçlerini `replace` sonucuyla değiştirir; kapanmamış
+    /// belirteç atılır (akışta yarım).
+    static func replaceTokens(_ source: String, _ replace: (AsstText.MoneyToken) -> String) -> String {
         guard source.contains("⟪") else { return source }
         var output = ""
         var rest = Substring(source)
@@ -111,10 +177,8 @@ enum AsstSpeech {
             output += rest[..<open]
             guard let close = rest[open...].firstIndex(of: "⟫") else { return output }
             let token = rest[rest.index(after: open)..<close]
-            let parts = token.split(separator: "|")
-            if parts.count == 3, let value = Decimal(string: String(parts[0]), locale: Locale(identifier: "en_US_POSIX")) {
-                let sign: SignDisplay = parts[1] == "s" ? .always : (parts[1] == "a" ? .auto : .never)
-                output += replace(value, sign, parts[2] == "1")
+            if let money = AsstText.parseToken(token) {
+                output += replace(money)
             } else {
                 output += token
             }
@@ -128,19 +192,23 @@ enum AsstSpeech {
 
     struct LooseAmount {
         let original: String
-        /// "TRY", "USD", "EUR", "GBP".
+        /// "TRY", "USD", "CAD", "EUR", "GBP"…
         let currency: String
         let value: Decimal?
         let negative: Bool
         let hasFraction: Bool
     }
 
-    private static let number = #"\d{1,3}(?:[.  ]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?"#
+    /// Türkçe ("1.748,46", "1 748,46") ve İngilizce ("1,748.46") biçimli sayı.
+    private static let number = #"\d{1,3}(?:[.,\x{0020}\x{00A0}\x{202F}]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"#
+    /// Para birimi kodları büyük harfle (İngilizce "try" kelimesi tutar sayılmasın).
+    private static let codes = #"(?-i:TRY|USD|EUR|GBP|CAD|AUD|CHF|JPY)"#
+    /// Sunucunun düz metin yazdığı tutarlar: "1.748,46 ₺", "₺1,748.46", "$100.50", "CAD1,500.00", "1.500,00 CAD".
     private static let looseRegex: NSRegularExpression? = try? NSRegularExpression(pattern:
-        #"(?<![\p{L}\d.,])([−\-+]?)(?:([$€£])\s?(\#(number))|(\#(number))\s?(₺|TL\b|TRY\b|lira(?:ya|dan|lık|lik)?\b|\$|€|£|USD\b|EUR\b|GBP\b|dolar\b|euro\b|avro\b))"#,
+        #"(?<![\p{L}\d.,])([−\-+]?)(?:([$€£₺]|\#(codes)(?!\p{L}))\s?(\#(number))|(\#(number))\s?(₺|\$|€|£|(?-i:TL)\b|\#(codes)\b|lira(?:ya|dan|lık|lik)?\b|dolar\b|dollars?\b|euros?\b|avro\b))"#,
         options: [.caseInsensitive])
 
-    /// Metinde belirteçsiz yazılmış tutarları bulur ve değiştirir ("1.748,46 ₺", "−640,50 ₺", "85 lira", "100,50 $").
+    /// Metinde belirteçsiz yazılmış tutarları bulur ve değiştirir ("1.748,46 ₺", "−640,50 ₺", "85 lira", "$100.50").
     static func replaceLooseAmounts(_ text: String, _ replace: (LooseAmount) -> String) -> String {
         guard let regex = looseRegex else { return text }
         let ns = text as NSString
@@ -157,20 +225,18 @@ enum AsstSpeech {
             let digits = group(3) ?? group(4) ?? ""
             let symbol = (group(2) ?? group(5) ?? "").lowercased()
             let currency: String = switch symbol {
-            case "$", "usd", "dolar": "USD"
-            case "€", "eur", "euro", "avro": "EUR"
-            case "£", "gbp": "GBP"
-            default: "TRY"
+            case "$", "dolar", "dollar", "dollars": "USD"
+            case "€", "euro", "euros", "avro": "EUR"
+            case "£": "GBP"
+            case "₺", "tl": "TRY"
+            case let s where s.hasPrefix("lira"): "TRY"
+            default: symbol.uppercased()
             }
-            let normalized = digits
-                .replacingOccurrences(of: ".", with: "")
-                .replacingOccurrences(of: "\u{00A0}", with: "")
-                .replacingOccurrences(of: " ", with: "")
-                .replacingOccurrences(of: ",", with: ".")
-            let value = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX"))
+            let parsed = parseNumber(digits)
+            let negative = sign == "−" || sign == "-"
             let amount = LooseAmount(original: original, currency: currency,
-                                     value: value.map { sign == "−" || sign == "-" ? -$0 : $0 },
-                                     negative: sign == "−" || sign == "-", hasFraction: digits.contains(","))
+                                     value: parsed.map { negative ? -$0.value : $0.value },
+                                     negative: negative, hasFraction: parsed?.fraction ?? false)
             output += replace(amount)
             cursor = match.range.location + match.range.length
         }
@@ -178,9 +244,91 @@ enum AsstSpeech {
         return output
     }
 
+    /// Ayırıcılı sayıyı çözer: iki ayırıcı türü varsa sondaki ondalıktır ("1.748,46", "1,748.46"); tek tür bir kez ve
+    /// ardında bir ya da iki rakamla geçiyorsa ondalık ("100,50", "100.50"), değilse binlik ("12.500", "1,500").
+    static func parseNumber(_ raw: String) -> (value: Decimal, fraction: Bool)? {
+        let compact = raw.filter { $0.isNumber || $0 == "." || $0 == "," }
+        let separators = compact.filter { $0 == "." || $0 == "," }
+        var decimalSeparator: Character?
+        if Set(separators).count == 2 {
+            decimalSeparator = separators.last
+        } else if separators.count == 1, let only = separators.first, let index = compact.lastIndex(of: only),
+                  (1...2).contains(compact.distance(from: compact.index(after: index), to: compact.endIndex)) {
+            decimalSeparator = only
+        }
+        var normalized = ""
+        for c in compact {
+            if c == decimalSeparator {
+                normalized.append(".")
+            } else if c.isNumber {
+                normalized.append(c)
+            }
+        }
+        guard !normalized.isEmpty, let value = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")) else {
+            return nil
+        }
+        return (value, decimalSeparator != nil)
+    }
+
     /// Gizli modda ekranda da belirteçsiz tutarlar gizlenir ("1.748,46 ₺" → "••••").
     static func maskLooseAmounts(_ text: String) -> String {
         replaceLooseAmounts(text) { _ in Fmt.hidden }
+    }
+
+    // MARK: Para birimsiz tutarlar (gizli mod güvenlik ağı)
+
+    /// Model tutarı işaretlemeyi unutup çıplak yazdıysa ("**31860.40**", "**12500**", "1.748,46") gizli modda bunlar da
+    /// gizlenir. Tutar sayılanlar: kalın yazılmış en az üç haneli sayılar (yıl gibi görünenler hariç), iki ondalıklı
+    /// sayılar ve binlik ayırıcılı sayılar. Yüzde, tarih, adet ve yıl ("%82", "9 ay", "2027") dokunulmaz.
+    static func maskBareAmounts(_ text: String, with replacement: String) -> (text: String, count: Int) {
+        var count = 0
+        var output = replace(boldNumberRegex, in: text) { match in
+            guard looksLikeAmount(match, allowPlainInteger: true) else { return nil }
+            count += 1
+            return "**" + replacement + "**"
+        }
+        output = replace(bareNumberRegex, in: output) { match in
+            guard looksLikeAmount(match, allowPlainInteger: false) else { return nil }
+            count += 1
+            return replacement
+        }
+        return (output, count)
+    }
+
+    private static let boldNumberRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"\*\*[−\-+]?\d[\d.,]*\*\*"#)
+    private static let bareNumberRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"(?<![\p{L}\d.,%/:])[−\-+]?\d+(?:[.,]\d+)*(?![\d%]|[.,]\d)"#)
+
+    /// Sayı tutar gibi mi: iki ondalıklı ("31860.40", "1.748,46") ya da binlik ayırıcılı ("12.500", "1,500");
+    /// `allowPlainInteger` ise (kalın yazılmışsa) en az üç haneli düz sayı ("12500"), 1900–2100 arası yıl hariç.
+    private static func looksLikeAmount(_ raw: String, allowPlainInteger: Bool) -> Bool {
+        let number = raw.replacingOccurrences(of: "*", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "−-+"))
+        let digits = number.filter(\.isNumber)
+        guard digits.count >= 3 else { return false }
+        let groups = number.split(whereSeparator: { $0 == "." || $0 == "," })
+        if groups.count >= 2, groups.last?.count == 2 { return true }                        // 31860.40, 1.748,46
+        if groups.count >= 2, groups.dropFirst().allSatisfy({ $0.count == 3 }) { return true } // 12.500, 1,500
+        guard allowPlainInteger, groups.count == 1 else { return false }
+        if digits.count == 4, let value = Int(digits), (1900...2100).contains(value) { return false }
+        return true
+    }
+
+    private static func replace(_ regex: NSRegularExpression?, in text: String, _ transform: (String) -> String?) -> String {
+        guard let regex else { return text }
+        let ns = text as NSString
+        var output = ""
+        var cursor = 0
+        for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let original = ns.substring(with: match.range)
+            guard let replacement = transform(original) else { continue }
+            output += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            output += replacement
+            cursor = match.range.location + match.range.length
+        }
+        output += ns.substring(from: cursor)
+        return output
     }
 
     // MARK: Tarih kısaltmaları

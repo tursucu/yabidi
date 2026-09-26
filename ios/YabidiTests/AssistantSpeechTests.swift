@@ -95,8 +95,74 @@ import Testing
         #expect(detector.shouldFinish(at: 1.2))
     }
 
-    @Test func languageFollowsTheApp() {
-        #expect(AsstLanguage.code == "tr")
-        #expect(AsstLanguage.chatLocale.hasPrefix("tr"))
+    // MARK: Dil
+
+    @Test func languageFollowsTheDevice() {
+        #expect(AsstLanguage.resolve(preferred: "tr-TR", region: "TR").identifier(.bcp47) == "tr-TR")
+        #expect(AsstLanguage.resolve(preferred: "en-US", region: "TR").identifier(.bcp47) == "en-US")
+        #expect(AsstLanguage.resolve(preferred: "fr-CA", region: "CA").identifier(.bcp47) == "fr-CA")
+        // Bölgesiz dile cihazın bölgesi eklenir; dil yoksa Türkçe.
+        #expect(AsstLanguage.resolve(preferred: "en", region: "CA").identifier(.bcp47) == "en-CA")
+        #expect(AsstLanguage.resolve(preferred: nil, region: "US").identifier(.bcp47) == "tr-TR")
+        // İstek varsayılanı cihazın dili (sabit "tr-TR" değil).
+        #expect(ChatRequest(message: "x").locale == AsstLanguage.chatLocale)
+    }
+
+    // MARK: Para birimli belirteç
+
+    @Test func fourFieldTokensCarryTheCurrency() {
+        let usd = AsstText.parseToken("1500|n|0|USD")
+        #expect(usd == AsstText.MoneyToken(value: 1500, sign: .never, decimals: false, currency: "USD"))
+        #expect(AsstText.parseToken("1748.46|a|1")?.currency == "TRY")
+        #expect(AsstText.parseToken("1748.46|a|1|US") == nil)
+        #expect(AsstText.parseToken("1748.46|a") == nil)
+        #expect(AsstText.money(1500, decimals: false, currency: "CAD") == "⟪1500|n|0|CAD⟫")
+        #expect(AsstText.money(1500, decimals: false) == "⟪1500|n|0⟫")
+        // Ekranda tutar kendi para birimiyle; gizli modda gizli.
+        #expect(AsstText.resolve("Kira ⟪1500|n|0|USD⟫.", hidden: false) == "Kira " + Fmt.money(1500, currency: "USD", sign: .never, decimals: false) + ".")
+        #expect(AsstText.resolve("Kira ⟪1500|n|0|USD⟫.", hidden: true) == "Kira ••••.")
+    }
+
+    @Test func currenciesAreSpokenInTheirOwnWords() {
+        let source = "You spent ⟪1748.46|n|1|USD⟫ and ⟪1|n|0|CAD⟫; refund ⟪-0.01|a|1|USD⟫."
+        #expect(AsstSpeech.speakable(source, hidden: false, language: "en").text
+                == "You spent 1748 dollars and 46 cents and 1 dollar; refund minus 0 dollars and 1 cent.")
+        #expect(AsstSpeech.speakable("Loyer ⟪1500.5|n|1|CAD⟫.", hidden: false, language: "fr").text
+                == "Loyer 1500 dollars et 50 cents.")
+        #expect(AsstSpeech.speakable("Kira ⟪1500|n|0|USD⟫.", hidden: false, language: "tr").text == "Kira 1500 dolar.")
+        #expect(AsstSpeech.amount(12, sign: .never, decimals: true, currency: "CHF", language: "en") == "12 CHF")
+    }
+
+    @Test func englishFormattedLooseAmounts() {
+        // Sunucu taban dışındaki tutarı düz metin yazar: en biçimi "$1,748.46", "CAD1,500.00".
+        #expect(AsstSpeech.speakable("Paid $1,748.46 and CAD1,500.00.", hidden: false, language: "en").text
+                == "Paid 1748 dollars and 46 cents and 1500 dollars.")
+        #expect(AsstText.resolve("Paid $1,748.46, €100.50 and CAD1,500.00.", hidden: true) == "Paid ••••, •••• and ••••.")
+        #expect(AsstText.resolve("Kira 1.500,00 CAD ve −₺640,50.", hidden: true) == "Kira •••• ve ••••.")
+        // "try" kelimesi para birimi değildir.
+        #expect(AsstText.resolve("Let's try 100 more ideas.", hidden: true) == "Let's try 100 more ideas.")
+        #expect(AsstSpeech.parseNumber("1,748.46")?.value == Decimal(string: "1748.46"))
+        #expect(AsstSpeech.parseNumber("1.748,46")?.value == Decimal(string: "1748.46"))
+        #expect(AsstSpeech.parseNumber("12.500")?.value == 12500)
+        #expect(AsstSpeech.parseNumber("1,500")?.value == 1500)
+        #expect(AsstSpeech.parseNumber("100,5")?.value == Decimal(string: "100.5"))
+    }
+
+    // MARK: Gizli mod güvenlik ağı
+
+    @Test func bareAmountsAreHiddenOnScreenAndInSpeech() {
+        let source = "Eylül’de **31860.40** harcadın; kira **12500**, faiz %4,25, 3 taksit, Haziran 2027."
+        #expect(AsstText.resolve(source, hidden: true) == "Eylül’de **••••** harcadın; kira **••••**, faiz %4,25, 3 taksit, Haziran 2027.")
+        #expect(AsstText.resolve(source, hidden: false) == source)
+        let spoken = AsstSpeech.speakable(source, hidden: true, language: "tr")
+        #expect(spoken.maskedAmounts == 2)
+        #expect(!spoken.text.contains("31860") && !spoken.text.contains("12500"))
+        #expect(spoken.text.contains("2027"))
+    }
+
+    @Test func streamingHiddenTextWaitsForTheNumberToFinish() {
+        #expect(AsstText.resolve("Eylül’de 31.86", hidden: true, streaming: true) == "Eylül’de ")
+        #expect(AsstText.resolve("Eylül’de 31.86", hidden: false, streaming: true) == "Eylül’de 31.86")
+        #expect(AsstText.resolve("Eylül’de 31.860,40 harcadın", hidden: true, streaming: true) == "Eylül’de •••• harcadın")
     }
 }

@@ -7,19 +7,42 @@ import UIKit
 
 /// Asistan metinleri tutarları belirteçle taşır; balon çizilirken gizli moda göre ("••••") biçimlenir.
 enum AsstText {
-    /// Tutar belirteci: `⟪642.5|n|1⟫` (değer | işaret a/s/n | kuruş 1/0).
-    static func money(_ value: Decimal, sign: SignDisplay = .never, decimals: Bool = true) -> String {
+    /// Tutar belirteci: `⟪642.5|n|1⟫` (değer | işaret a/s/n | kuruş 1/0), TRY dışında dördüncü alan para birimi:
+    /// `⟪1500|n|0|USD⟫` (sunucu kullanıcının taban para birimiyle gönderir; api/README.md › Tutar belirteci).
+    static func money(_ value: Decimal, sign: SignDisplay = .never, decimals: Bool = true, currency: String = "TRY") -> String {
         let code: String = switch sign {
         case .auto: "a"
         case .always: "s"
         case .never: "n"
         }
-        return "⟪\(value)|\(code)|\(decimals ? 1 : 0)⟫"
+        let suffix = currency == "TRY" ? "" : "|\(currency)"
+        return "⟪\(value)|\(code)|\(decimals ? 1 : 0)\(suffix)⟫"
+    }
+
+    /// Çözülmüş tutar belirteci.
+    struct MoneyToken: Equatable {
+        var value: Decimal
+        var sign: SignDisplay
+        var decimals: Bool
+        /// ISO 4217; üç alanlı belirteçte TRY.
+        var currency: String
+    }
+
+    /// `⟪…⟫` içindeki metni çözer (üç ya da dört alan); tanınmazsa nil.
+    static func parseToken(_ token: Substring) -> MoneyToken? {
+        let parts = token.split(separator: "|", omittingEmptySubsequences: false)
+        guard parts.count == 3 || parts.count == 4,
+              let value = Decimal(string: String(parts[0]), locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        let currency = parts.count == 4 ? parts[3].uppercased() : "TRY"
+        guard currency.count == 3, currency.allSatisfy({ $0.isASCII && $0.isLetter }) else { return nil }
+        let sign: SignDisplay = parts[1] == "s" ? .always : (parts[1] == "a" ? .auto : .never)
+        return MoneyToken(value: value, sign: sign, decimals: parts[2] == "1", currency: currency)
     }
 
     /// Belirteçleri `Fmt.money` ile (gizli modda "••••" ya da sesli "gizli tutar") değiştirir. Gizli modda belirteçsiz
-    /// yazılmış tutarlar da ("1.748,46 ₺", "100,50 $") gizlenir. `streaming`: cevap akarken sonda yarım kalan belirteç
-    /// gösterilmez ve açık kalan kalın işareti kapatılır.
+    /// yazılmış tutarlar da ("1.748,46 ₺", "$100.50") ve modelin işaretlemeyi unuttuğu çıplak tutarlar da
+    /// ("**31860.40**") gizlenir. `streaming`: cevap akarken sonda yarım kalan belirteç gösterilmez, açık kalan kalın
+    /// işareti kapatılır; gizli modda sonda henüz bitmemiş sayı da gösterilmez (tamamlanınca tutar olup olmadığı belli olur).
     static func resolve(_ source: String, hidden: Bool, spoken: Bool = false, streaming: Bool = false) -> String {
         var output = ""
         if source.contains("⟪") {
@@ -40,7 +63,12 @@ enum AsstText {
             output = source
         }
         if hidden {
-            output = AsstSpeech.replaceLooseAmounts(output) { _ in spoken ? AsstSpeech.hiddenWord : Fmt.hidden }
+            let mask = spoken ? AsstSpeech.hiddenWord : Fmt.hidden
+            if streaming, let tail = output.range(of: #"[−\-+]?\d[\d.,\x{0020}\x{00A0}\x{202F}]*$"#, options: .regularExpression) {
+                output.removeSubrange(tail)
+            }
+            output = AsstSpeech.replaceLooseAmounts(output) { _ in mask }
+            output = AsstSpeech.maskBareAmounts(output, with: mask).text
         }
         if streaming, output.components(separatedBy: "**").count % 2 == 0 {
             output += "**"
@@ -49,11 +77,9 @@ enum AsstText {
     }
 
     private static func render(_ token: Substring, hidden: Bool, spoken: Bool) -> String {
-        let parts = token.split(separator: "|")
-        guard parts.count == 3, let value = Decimal(string: String(parts[0])) else { return String(token) }
-        if hidden { return spoken ? String(localized: "gizli tutar") : Fmt.hidden }
-        let sign: SignDisplay = parts[1] == "s" ? .always : (parts[1] == "a" ? .auto : .never)
-        return Fmt.money(value, sign: sign, decimals: parts[2] == "1")
+        guard let money = parseToken(token) else { return String(token) }
+        if hidden { return spoken ? AsstSpeech.hiddenWord : Fmt.hidden }
+        return Fmt.money(money.value, currency: money.currency, sign: money.sign, decimals: money.decimals)
     }
 
     enum Block {

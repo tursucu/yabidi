@@ -15,7 +15,49 @@ struct AssistantEngineTests {
         let engine = server.engine()
         let model = AssistantModel(engine: engine, fallback: LocalAssistantEngine.instant())
         model.textThrottle = .zero
+        // Simülatörün dilinden bağımsız: yedek motor Türkçe kullanıcıda açık.
+        model.allowsLocalFallback = true
         return (model, engine)
+    }
+
+    @Test func unavailableOutsideTurkishShowsRetryInsteadOfLocalEngine() async throws {
+        let server = FakeChatServer()
+        server.scripts = [[.event(.line(#"{"v":1,"type":"error","code":"ai_unavailable","message":"The assistant isn’t available right now."}"#))]]
+        let (model, _) = makeModel(server)
+        model.allowsLocalFallback = false
+        let cards = model.cards.count
+
+        model.send("How much did I spend this month?", store: AppStore(mode: .demo))
+        #expect(await waitUntil { model.turnTick == 1 })
+        #expect(!model.messages.contains { if case .notice = $0.body { true } else { false } })
+        let failure = model.messages.compactMap { message -> AsstFailure? in
+            if case .failure(let failure) = message.body { failure } else { nil }
+        }.last
+        #expect(failure?.message == AssistantModel.unavailableMessage)
+        #expect(failure?.retryText == "How much did I spend this month?")
+        #expect(model.cards.count == cards)
+    }
+
+    /// Hazır soru çipleri niyetini taşır: cihazdaki asistan arayüz dili ne olursa olsun doğru cevaplar; metin
+    /// kullanıcı balonu olur (Claude'a da bu metin gider).
+    @Test func questionChipsCarryTheirIntent() async throws {
+        let model = AssistantModel(engine: LocalAssistantEngine.instant(), fallback: LocalAssistantEngine.instant())
+        model.textThrottle = .zero
+        let store = AppStore(mode: .demo)
+
+        model.send("How is my budget?", intent: AsstQuestion.budget.intent, store: store)
+        #expect(await waitUntil { model.turnTick == 1 })
+        #expect(model.assistantTexts.last?.contains("bütçen") == true)
+        // İngilizce "1,000" Türkçe çözümleyicide 1 olurdu; niyetle simülasyon 1.000 ile kurulur.
+        model.send("What if I put 1,000 more toward my debts?", intent: AsstQuestion.extraForDebts(1_000).intent, store: store)
+        #expect(await waitUntil { model.turnTick == 2 })
+        guard case .simulation(let simulation)? = model.cards.last?.card.kind else {
+            Issue.record("simülasyon kartı bekleniyordu")
+            return
+        }
+        #expect(simulation.extra == 1_000)
+        #expect(AsstQuestion.whereSpent.chip().action == .ask(.whereSpent))
+        #expect(AsstQuestion.extraMonthlyForDebts(500).text.contains("ayda"))
     }
 
     @Test func streamedTextAndToolBecomeBubbleAndCard() async throws {

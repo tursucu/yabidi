@@ -77,6 +77,8 @@ struct AsstChip: Identifiable, Hashable {
 enum AsstChipAction: Hashable {
     /// Metni (yoksa çip başlığını) kullanıcı mesajı olarak gönderir.
     case send(String?)
+    /// Hazır soru: metni kullanıcı mesajı olarak gider, cihazdaki asistan niyetinden cevaplar (dilden bağımsız).
+    case ask(AsstQuestion)
     case addTransaction
     case camera
     case statementDemo
@@ -94,7 +96,7 @@ enum AsstChipAction: Hashable {
     /// Asistana iş gönderen (kotadan düşen) eylemler.
     var needsQuota: Bool {
         switch self {
-        case .send, .camera, .statementDemo: true
+        case .send, .ask, .camera, .statementDemo: true
         default: false
         }
     }
@@ -102,9 +104,51 @@ enum AsstChipAction: Hashable {
     /// Kullanıcı adına cevap yazan (bir kez kullanılan) eylemler.
     var answers: Bool {
         switch self {
-        case .send, .updateBalance, .keepBalance: true
+        case .send, .ask, .updateBalance, .keepBalance: true
         default: false
         }
+    }
+}
+
+/// Asistanın hazır soruları (çipler). Metin arayüz dilindedir ve kullanıcı mesajı olarak gider (sunucudaki Claude
+/// metni okur); niyet dilden bağımsızdır, böylece cihazdaki Türkçe asistan İngilizce arayüzde de çipi doğru cevaplar.
+enum AsstQuestion: Hashable {
+    case whereSpent
+    case budget
+    case debts
+    case portfolio
+    case goals
+    /// "Borçlarıma 1.000 ₺ fazla ayırsam?"
+    case extraForDebts(Decimal)
+    /// "Borçlarıma ayda 500 ₺ fazla ayırsam?" (simülasyon kartındaki "Başka tutar dene")
+    case extraMonthlyForDebts(Decimal)
+
+    var text: String {
+        switch self {
+        case .whereSpent: String(localized: "Bu ay nereye harcadım?")
+        case .budget: String(localized: "Bütçem nasıl?")
+        case .debts: String(localized: "Borçlarım ne durumda?")
+        case .portfolio: String(localized: "Portföy dağılımım")
+        case .goals: String(localized: "Birikim hedeflerim")
+        case .extraForDebts(let amount): String(localized: "Borçlarıma \(Fmt.money(amount, decimals: false)) fazla ayırsam?")
+        case .extraMonthlyForDebts(let amount): String(localized: "Borçlarıma ayda \(Fmt.money(amount, decimals: false)) fazla ayırsam?")
+        }
+    }
+
+    var intent: AsstIntent {
+        switch self {
+        case .whereSpent: .summary
+        case .budget: .budget
+        case .debts: .debts
+        case .portfolio: .portfolio
+        case .goals: .goals
+        case .extraForDebts(let amount), .extraMonthlyForDebts(let amount): .simulation(amount)
+        }
+    }
+
+    /// Soru çipi; başlık verilmezse sorunun metni.
+    func chip(title: String? = nil, systemImage: String? = "sparkles") -> AsstChip {
+        AsstChip(title: title ?? text, systemImage: systemImage, action: .ask(self))
     }
 }
 
@@ -427,6 +471,12 @@ final class AssistantModel {
     @ObservationIgnored weak var turnObserver: (any AssistantTurnObserver)?
     /// Sesli sohbet cevabı okurken VoiceOver duyurusu yapılmaz.
     @ObservationIgnored var suppressAnnouncements = false
+    /// Sunucuya ulaşılamayınca cihazdaki asistan cevaplar mı: yalnızca Türkçede (kural tabanlı asistan Türkçe anlar);
+    /// diğer dillerde hata satırı ve "Tekrar dene".
+    @ObservationIgnored var allowsLocalFallback = AsstLanguage.supportsLocalEngine
+
+    /// Sunucuya ulaşılamadı ve cihazdaki asistan bu dili anlamıyor.
+    static var unavailableMessage: String { String(localized: "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene.") }
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
@@ -450,6 +500,8 @@ final class AssistantModel {
 
     private struct Queued {
         let text: String
+        /// Hazır sorunun niyeti (çip); cihazdaki asistan metni çözmeden bunu cevaplar.
+        var intent: AsstIntent? = nil
         /// Kullanıcı balonu (402'de kaldırılır); "Tekrar dene"de nil.
         let userMessageID: UUID?
     }
@@ -523,15 +575,15 @@ final class AssistantModel {
         return String(localized: "Bu ayki \(store.aiMessagesLimit) ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin.")
     }
 
-    /// Kullanıcı mesajı gönderir (`text` nil ise taslak). Gönderildiyse true.
+    /// Kullanıcı mesajı gönderir (`text` nil ise taslak). `intent` hazır sorudan gelir (çip). Gönderildiyse true.
     @discardableResult
-    func send(_ text: String? = nil, store: AppStore) -> Bool {
+    func send(_ text: String? = nil, intent: AsstIntent? = nil, store: AppStore) -> Bool {
         let raw = text ?? draft
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if quota != nil, canSend(store) { quota = nil }   // yeni ay ya da ücretli plan
         guard !message.isEmpty, canSend(store) else { return false }
         if needsConsent {
-            withConsent { [weak self] in self?.send(text, store: store) }
+            withConsent { [weak self] in self?.send(text, intent: intent, store: store) }
             return false
         }
         if text == nil { draft = "" }
@@ -539,7 +591,7 @@ final class AssistantModel {
         let userID = append(.userText(message))
         // Örnek veride sayaç yereldir; gerçek veride sunucu sayar (cevap başlayınca bant da güncellenir).
         if !engine.isRemote { store.countAssistantMessage() }
-        enqueue(Queued(text: message, userMessageID: userID), store: store)
+        enqueue(Queued(text: message, intent: intent, userMessageID: userID), store: store)
         return true
     }
 
@@ -559,6 +611,8 @@ final class AssistantModel {
         switch chip.action {
         case .send(let text):
             send(text ?? chip.title, store: store)
+        case .ask(let question):
+            send(question.text, intent: question.intent, store: store)
         case .addTransaction:
             router.present(.addTransaction())
         case .camera:
@@ -680,10 +734,14 @@ final class AssistantModel {
         let state = TurnState(text: item.text, userMessageID: item.userMessageID, remote: engine.isRemote)
         turn = state
         do {
-            try await consume(engine.respond(to: item.text, store: store), state: state, store: store, generation: generation)
+            try await consume(engine.respond(to: item.text, intent: item.intent, store: store), state: state, store: store,
+                              generation: generation)
         } catch let error as AssistantEngineError {
             guard generation == self.generation else { return }
             switch error {
+            case .unavailable where !allowsLocalFallback:
+                // Cihazdaki asistan yalnızca Türkçe anlar; başka dilde "Tekrar dene".
+                fail(Self.unavailableMessage, retryText: item.text, state: state)
             case .unavailable:
                 // Asistan kapalı ya da sunucuya ulaşılamadı: cihazdaki asistan cevaplar (kotadan düşmez).
                 endStreaming()
@@ -691,8 +749,8 @@ final class AssistantModel {
                 state.items.append(append(.notice(note)))
                 state.notes.append(note)
                 state.remote = false
-                try? await consume(fallback.respond(to: item.text, store: store), state: state, store: store,
-                                   generation: generation)
+                try? await consume(fallback.respond(to: item.text, intent: item.intent, store: store), state: state,
+                                   store: store, generation: generation)
             case .quotaExceeded(let info):
                 handleQuota(info, state: state)
             case .failed(let message, let retryable, _):
@@ -1082,8 +1140,7 @@ final class AssistantModel {
             self?.append(.text(String(localized: "Hangi tutarı deneyelim?")))
             self?.append(.chips(AsstChipSet(chips: amounts.map { amount in
                 let money = Fmt.money(amount, decimals: false)
-                return AsstChip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil,
-                                action: .send(String(localized: "Borçlarıma ayda \(money) fazla ayırsam?")))
+                return AsstQuestion.extraMonthlyForDebts(amount).chip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil)
             })))
         }
     }
@@ -1391,8 +1448,8 @@ final class AssistantModel {
             chips.append(AsstChip(title: String(localized: "Fiş gönder"), systemImage: "camera", action: .camera))
             chips.append(AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo))
         }
-        chips.append(AsstChip(title: String(localized: "Bu ay nereye harcadım?")))
-        chips.append(AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")))
+        chips.append(AsstQuestion.whereSpent.chip())
+        chips.append(AsstQuestion.extraForDebts(1_000).chip())
         return chips
     }
 
