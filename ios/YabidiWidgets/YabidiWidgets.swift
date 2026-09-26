@@ -6,14 +6,15 @@ import AppIntents
 
 /// Widget'ın gösterdiği özet. Gerçek veride finans verisi yalnızca sunucuda ve uygulamanın belleğindedir; widget'ın
 /// okuyabileceği bir kopya yok (ortak Keychain ve App Group gelene kadar). Bu yüzden gerçek modda `summary` boştur ve
-/// widget "yabidi’yi aç" der; galeri önizlemesi ve örnek veri modu örnek verilerle çizilir.
+/// widget "yabidi’yi aç" der; galeri önizlemesi ve örnek veri modu sunucunun önceden hesapladığı örnek görünümle
+/// (spec/mock-view.json) çizilir. Widget hiçbir rakamı kendisi hesaplamaz.
 struct YabidiEntry: TimelineEntry {
     let date: Date
     let summary: YabidiSummary?
 
-    /// Galeri ve yer tutucu: örnek veriler.
+    /// Galeri ve yer tutucu: örnek görünüm.
     static func sample() -> YabidiEntry {
-        YabidiEntry(date: .now, summary: YabidiSummary(store: AppStore(mode: .demo)))
+        YabidiEntry(date: .now, summary: FinanceView.demo.map { YabidiSummary(view: $0) })
     }
 
     /// Ana ekrandaki widget: örnek veri modunda örnek veriler, gerçek modda "yabidi’yi aç".
@@ -26,6 +27,7 @@ struct YabidiSummary {
     let todayTotal: Decimal
     let todayCount: Int
     let budgetProgress: Double
+    let budgetState: BudgetState
     let budgetRemaining: Decimal
     let daysLeft: Int
     let critical: [BudgetStatus]
@@ -33,20 +35,22 @@ struct YabidiSummary {
     let netWorthChange: Decimal
     let nextPayment: UpcomingPayment?
 
-    init(store: AppStore) {
-        let today = store.todaysTransactions
-        let critical = store.budgetStatuses
+    /// Bütün değerler sunucunun görünümünden; burada yalnızca seçilir ve sıralanır.
+    init(view: FinanceView) {
+        let dashboard = view.dashboard
+        let critical = dashboard.budget.lines
             .filter { $0.state == .over || $0.state == .warning }
             .sorted { $0.progress > $1.progress }
-        todayTotal = today.reduce(0) { $0 + $1.signedAmount }
-        todayCount = today.count
-        budgetProgress = store.budgetProgress
-        budgetRemaining = store.budgetRemaining
-        daysLeft = store.daysLeftInMonth
-        self.critical = Array(critical.prefix(2))
-        netWorth = store.netWorth
-        netWorthChange = store.netWorthChangeThisMonth
-        nextPayment = store.upcomingPayments.first
+        todayTotal = dashboard.todayTotal
+        todayCount = dashboard.todayTransactionIDs.count
+        budgetProgress = dashboard.budget.progress
+        budgetState = dashboard.budget.state
+        budgetRemaining = dashboard.budget.remaining
+        daysLeft = view.daysLeftInMonth
+        self.critical = critical.prefix(2).map { BudgetStatus($0) }
+        netWorth = dashboard.netWorth.value
+        netWorthChange = dashboard.netWorth.changeThisMonth
+        nextPayment = dashboard.upcomingPayments.first
     }
 }
 
@@ -93,10 +97,6 @@ private struct WidgetRing: View {
         }
         .frame(width: size, height: size)
     }
-}
-
-private func budgetState(_ progress: Double) -> BudgetState {
-    progress > 1 ? .over : (progress >= 0.8 ? .warning : .normal)
 }
 
 /// Gösterilecek veri yokken (gerçek mod): işaret ve "yabidi’yi aç"; dokununca uygulama açılır.
@@ -187,7 +187,7 @@ private struct BudgetWidgetView: View {
         VStack(alignment: .leading, spacing: 8) {
             WidgetHeader(title: Fmt.monthName(AppClock.today) + " bütçesi")
             HStack(spacing: 16) {
-                WidgetRing(value: summary.budgetProgress, state: budgetState(summary.budgetProgress), size: 64)
+                WidgetRing(value: summary.budgetProgress, state: summary.budgetState, size: 64)
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(summary.critical) { status in
                         VStack(alignment: .leading, spacing: 4) {
@@ -251,9 +251,12 @@ private struct NetWorthWidgetView: View {
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
                 .foregroundStyle(.ybText)
-            Label(Fmt.money(summary.netWorthChange, sign: .always), systemImage: "arrow.up.right")
+            // Bu ayki değişim: artışta yukarı ok ve pozitif renk, azalışta aşağı ok ve ikincil renk (Hesaplar ekranı gibi).
+            let rising = summary.netWorthChange >= 0
+            Label(Fmt.money(summary.netWorthChange, sign: .always), systemImage: rising ? "arrow.up.right" : "arrow.down.right")
                 .font(.footnote)
-                .foregroundStyle(.ybPositive)
+                .monospacedDigit()
+                .foregroundStyle(rising ? Color.ybPositive : Color.ybTextSecondary)
         }
         .widgetURL(URL(string: "yabidi://accounts"))
     }
@@ -299,7 +302,7 @@ private struct LockScreenView: View {
         case .accessoryRectangular:
             if let p = summary.nextPayment {
                 VStack(alignment: .leading, spacing: 1) {
-                    Label("\(Fmt.dayMonth(p.date)) · \(p.daysLeft) gün", systemImage: "calendar")
+                    Label("\(Fmt.dayMonth(p.date)) · \(DueRule.text(daysLeft: p.daysLeft))", systemImage: "calendar")
                         .font(.caption.weight(.semibold))
                     Text(p.title).font(.subheadline.weight(.semibold))
                     Text(Fmt.money(p.amount)).font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()

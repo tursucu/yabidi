@@ -30,6 +30,7 @@ nonisolated struct HTTPTransport: Sendable {
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         request.setValue(accept, forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        if let key = config.clientKey { request.setValue(key, forHTTPHeaderField: "X-Yabidi-Key") }
         return request
     }
 

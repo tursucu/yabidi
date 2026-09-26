@@ -31,126 +31,24 @@ enum PlanText {
     /// Tutar alanına yazılacak metin: "150.000" ya da "1.250,50".
     static func inputString(_ value: Decimal) -> String { number(value) }
 
-    /// "1.250,50", "1250,5", "1250.50", "150.000" gibi girişleri çözer.
+    /// "1.250,50", "1250,5", "1250.50", "150.000" gibi girişleri çözer (kuruşa yuvarlanır).
     static func parseAmount(_ raw: String) -> Decimal? {
-        var s = raw.replacingOccurrences(of: "₺", with: "")
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: Fmt.nbsp, with: "")
-        guard !s.isEmpty else { return nil }
-        if s.contains(",") {
-            s = s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else if s.filter({ $0 == "." }).count > 1 {
-            s = s.replacingOccurrences(of: ".", with: "")
-        } else if let dot = s.lastIndex(of: "."), s.distance(from: dot, to: s.endIndex) == 4 {
-            s.remove(at: dot) // "1.250" → binlik ayırıcı
-        }
-        guard s.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }),
-              let value = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
-        return value.rounded(2)
+        AmountParser.parse(raw).map { $0.rounded(2) }
     }
 
-    /// Adımın katına yukarı yuvarlar (3.240 → 3.500).
-    static func roundUp(_ value: Decimal, step: Decimal) -> Decimal {
-        guard step > 0 else { return value }
-        var quotient = value / step
-        var result = Decimal()
-        NSDecimalRound(&result, &quotient, 0, .up)
-        return result * step
-    }
-
-    /// Ayın kesim günü ("Kesim 30 Eyl"); gün ayın son gününü aşarsa son güne çekilir.
-    static func statementDate(day: Int, in month: Date) -> Date {
-        let cal = AppClock.calendar
-        let start = AppClock.startOfMonth(month)
-        let days = cal.range(of: .day, in: .month, for: start)?.count ?? 28
-        var comps = cal.dateComponents([.year, .month], from: start)
-        comps.day = min(max(day, 1), days)
-        comps.hour = 12
-        return cal.date(from: comps) ?? start
-    }
-
-    // MARK: Türkçe ekler (ünlü uyumu ve ünsüz benzeşmesi)
-
-    private static let frontVowels: Set<Character> = ["e", "i", "ö", "ü"]
-    private static let backVowels: Set<Character> = ["a", "ı", "o", "u"]
-    private static let voiceless: Set<Character> = ["ç", "f", "h", "k", "p", "s", "ş", "t"]
-
-    private static func lastToken(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        return trimmed.split(separator: " ").last.map(String.init) ?? trimmed
-    }
-
-    private static func isNumeric(_ token: String) -> Bool {
-        !token.isEmpty && token.allSatisfy { $0.isNumber || $0 == "." }
-    }
-
-    /// Sayının okunuşundaki son kelime (2027 → "yedi", 30 → "otuz").
-    private static func numberWord(_ n: Int) -> String {
-        let ones = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
-        let tens = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
-        let n = abs(n)
-        if n == 0 { return "sıfır" }
-        if n % 10 != 0 { return ones[n % 10] }
-        if n % 100 != 0 { return tens[(n / 10) % 10] }
-        if n % 1000 != 0 { return "yüz" }
-        if n % 1_000_000 != 0 { return "bin" }
-        return "milyon"
-    }
-
-    /// Ekin bağlanacağı kelimenin okunuşu (küçük harf).
-    private static func spokenTail(_ text: String) -> String {
-        let token = lastToken(text)
-        if isNumeric(token), let n = Int(token.filter(\.isNumber)) { return numberWord(n) }
-        return token.lowercased(with: Fmt.locale)
-    }
-
-    private static func lastVowel(_ word: String) -> Character? {
-        word.last { frontVowels.contains($0) || backVowels.contains($0) }
-    }
-
-    private static func isFront(_ word: String) -> Bool { lastVowel(word).map { frontVowels.contains($0) } ?? false }
-    private static func endsWithVowel(_ word: String) -> Bool {
-        word.last.map { frontVowels.contains($0) || backVowels.contains($0) } ?? false
-    }
-    private static func endsVoiceless(_ word: String) -> Bool { word.last.map { voiceless.contains($0) } ?? false }
+    // MARK: Türkçe ekler (TurkishSuffix; spec/turkish-suffix.json)
 
     /// Bulunma hâli, kesme işaretiyle: "Eki’de", "Kas’ta", "Mayıs 2027’de", "Ağu 2026’da".
-    static func locative(_ text: String) -> String {
-        let word = spokenTail(text)
-        return text + "’" + (endsVoiceless(word) ? "t" : "d") + (isFront(word) ? "e" : "a")
-    }
+    static func locative(_ text: String) -> String { TurkishSuffix.locative(text) }
 
     /// Yönelme hâli (özel ad): "Ablam’a", "Ayşe’ye".
-    static func dative(_ name: String) -> String {
-        let word = spokenTail(name)
-        return name + "’" + (endsWithVowel(word) ? "y" : "") + (isFront(word) ? "e" : "a")
-    }
+    static func dative(_ name: String) -> String { TurkishSuffix.dative(name) }
 
     /// Sayıya iyelik eki: "1’i", "2’si", "30’u".
-    static func possessive(_ n: Int) -> String {
-        let word = numberWord(n)
-        let vowel: String
-        switch lastVowel(word) ?? "ü" {
-        case "a", "ı": vowel = "ı"
-        case "e", "i": vowel = "i"
-        case "o", "u": vowel = "u"
-        default: vowel = "ü"
-        }
-        return "\(n)’" + (endsWithVowel(word) ? "s" : "") + vowel
-    }
+    static func possessive(_ n: Int) -> String { TurkishSuffix.possessive(n) }
 
     /// Ayrılma hâli (hesap adı): "Maaş hesabından", "Cüzdandan", "Nakitten".
-    static func ablative(_ name: String) -> String {
-        let token = lastToken(name)
-        let word = spokenTail(name)
-        let vowel = isFront(word) ? "e" : "a"
-        if isNumeric(token) {
-            return name + "’" + (endsVoiceless(word) ? "t" : "d") + vowel + "n"
-        }
-        let compound = name.split(separator: " ").count > 1 && ["ı", "i", "u", "ü"].contains(word.last ?? " ")
-        if compound { return name + "nd" + vowel + "n" }
-        return name + (endsVoiceless(word) ? "t" : "d") + vowel + "n"
-    }
+    static func ablative(_ name: String) -> String { TurkishSuffix.ablativeNoun(name) }
 }
 
 // MARK: - Borç yardımcıları
@@ -159,20 +57,20 @@ enum PlanDebtInfo {
     /// Aylık faiz yüzdesi (faizsizse 0).
     static func rate(_ account: Account) -> Decimal { account.monthlyInterestPercent ?? 0 }
 
-    /// Bu ay işleyecek yaklaşık faiz.
-    static func monthlyInterest(_ account: Account) -> Decimal {
-        (max(account.balance, 0) * rate(account) / 100).rounded(2)
+    /// Son ödeme rozeti: "16 gün" (sunucunun 30 günlük penceresinde uyarı), "Gecikti", "Kapandı", "Tarih yok".
+    static func dueBadge(_ account: Account, status: DebtStatus?) -> (text: String, symbol: String, tone: YBBadgeTone) {
+        if status?.isClosed ?? (account.balance <= 0) { return ("Kapandı", "checkmark.circle.fill", .positive) }
+        guard let days = status?.dueDaysLeft else { return ("Tarih yok", "calendar", .neutral) }
+        return (DueRule.text(daysLeft: days), DueRule.symbol(daysLeft: days), tone(status?.dueTone))
     }
 
-    /// Son ödeme rozeti: "16 gün" (30 gün içindeyse uyarı), "Gecikti", "Kapandı", "Tarih yok".
-    static func dueBadge(_ account: Account) -> (text: String, symbol: String, tone: YBBadgeTone) {
-        if account.balance <= 0 { return ("Kapandı", "checkmark.circle.fill", .positive) }
-        guard let due = account.nextPaymentDate else { return ("Tarih yok", "calendar", .neutral) }
-        let days = AppClock.daysBetween(AppClock.today, due)
-        if days < 0 { return ("Gecikti", "exclamationmark.circle.fill", .negative) }
-        if days == 0 { return ("Bugün", "calendar", .warning) }
-        if days == 1 { return ("Yarın", "calendar", .warning) }
-        return ("\(days) gün", "calendar", days <= 30 ? .warning : .neutral)
+    /// Sunucunun vade tonu rozet tonuna.
+    static func tone(_ due: DueTone?) -> YBBadgeTone {
+        switch due {
+        case .negative: .negative
+        case .warning: .warning
+        case .neutral, nil: .neutral
+        }
     }
 
     /// "Kart kapanır", "Kredi kapanır", "Borç kapanır"

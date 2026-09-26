@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// `YbAccountDetail`: hesap kartı (bakiye, IBAN), bu ayın giren/çıkanı, hızlı eylemler ve son hareketler.
-/// Nakitte bakiye elle güncellenir; yatırımda değer geçmişi grafiği ve "Değeri güncelle" vardır.
+/// Nakitte bakiye elle güncellenir; yatırımda "Değeri güncelle" vardır. Rakamlar sunucudan (`accountStats`); değer
+/// geçmişi sunucuda tutulmadığı için grafiği yalnızca örnek veride (tasarımdaki hazır değerler) görünür.
 struct AccountDetailView: View {
     let accountID: UUID
 
@@ -18,7 +19,6 @@ struct AccountDetailView: View {
     @State private var confirmArchive = false
     @State private var savedTick = 0
     @State private var archivedTick = 0
-    private let sync = AcctSyncState.shared
 
     var body: some View {
         Group {
@@ -40,8 +40,8 @@ struct AccountDetailView: View {
     private func content(_ account: Account) -> some View {
         YBPage {
             headerCard(account)
-            if account.kind == .investment {
-                valueHistoryCard(account)
+            if account.kind == .investment, let points = AcctDemoValueHistory.points(for: account, in: store) {
+                valueHistoryCard(points, currency: account.currency)
             }
             monthCard(account)
             actions(account)
@@ -56,10 +56,7 @@ struct AccountDetailView: View {
                     Button("Bakiyeyi düzelt") { ask(account.kind == .investment ? .updateValue : .fixBalance, account) }
                     Divider()
                     if account.isArchived {
-                        Button("Arşivden çıkar") {
-                            store.setArchived(account.id, false)
-                            router.showToast("Arşivden çıkarıldı")
-                        }
+                        Button("Arşivden çıkar") { unarchive(account) }
                     } else {
                         Button("Arşivle", role: .destructive) { confirmArchive = true }
                     }
@@ -130,25 +127,30 @@ struct AccountDetailView: View {
                         .foregroundStyle(.ybTextSecondary)
                         .accessibilityLabel("IBAN, son dört hane " + lastFour)
                     Spacer(minLength: YBSpace.s3)
-                    Button("IBAN’ı kopyala") { copyIBAN(account) }
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.ybPrimary)
-                        // Dokunma alanı 44 pt; yerleşim yüksekliği değişmez.
-                        .padding(.vertical, 12)
-                        .contentShape(Rectangle())
-                        .padding(.vertical, -12)
+                    // Tam IBAN tutulmuyor: kopyalama yalnızca örnek veride (örnek IBAN).
+                    if store.mode == .demo {
+                        Button("IBAN’ı kopyala") { copyIBAN(account) }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.ybPrimary)
+                            // Dokunma alanı 44 pt; yerleşim yüksekliği değişmez.
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                            .padding(.vertical, -12)
+                    }
                 }
             }
         }
         .ybCard(large: true)
     }
 
+    /// Bu ayki değişim: yüzde hesabın kaydında, tutar sunucudan (bakiye − ay başı değeri).
     private func changeLine(pct: Double, account: Account) -> some View {
-        let delta = account.balance - monthStartValue(account)
         let sign = pct > 0 ? "+" : (pct < 0 ? Fmt.minus : "")
+        let delta = store.accountStat(account.id)?.monthChange
         return HStack(spacing: YBSpace.s1) {
             Image(systemName: pct >= 0 ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.bold))
-            Text(sign + Fmt.percent(abs(pct), fraction: 1) + " · " + store.money(delta, sign: .always) + " bu ay")
+            Text(sign + Fmt.percent(abs(pct), fraction: 1)
+                 + (delta.map { " · " + store.money($0, sign: .always) } ?? "") + " bu ay")
                 .monospacedDigit()
         }
         .font(.footnote)
@@ -165,51 +167,23 @@ struct AccountDetailView: View {
         }
     }
 
+    /// Son eşitleme saati yalnızca örnek veride (banka bağlantısı henüz yok).
     private func headerTime(_ account: Account) -> Date? {
         switch account.kind {
-        case .bank, .creditCard, .loan: sync.lastSync
-        case .investment: sync.valuationTime(for: account.id)
+        case .bank, .creditCard, .loan, .investment: acctSyncTime(store)
         case .cash, .person: nil
         }
     }
 
-    // MARK: Yatırım değer geçmişi
+    // MARK: Yatırım değer geçmişi (örnek veri)
 
-    private func valueHistoryCard(_ account: Account) -> some View {
+    private func valueHistoryCard(_ points: [AcctTrendPoint], currency: String) -> some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
             Text("Değer geçmişi").font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
-            if account.monthChangePercent != nil {
-                let points = valuePoints(account)
-                AcctTrendChart(points: points, currency: account.currency, summary: valueSummary(points))
-            } else {
-                Text("Değeri güncelledikçe geçmiş burada oluşur.")
-                    .font(.subheadline)
-                    .foregroundStyle(.ybTextSecondary)
-            }
+            AcctTrendChart(points: points, currency: currency, summary: valueSummary(points))
             SimulationNote(text: "Yalnızca takip içindir, tavsiye değildir.")
         }
         .ybCard()
-    }
-
-    /// Ay başı değeri: bu ayki değişimden (mağaza) geriye doğru.
-    private func monthStartValue(_ account: Account) -> Decimal {
-        guard let pct = account.monthChangePercent, pct > -100 else { return account.balance }
-        return (account.balance / Decimal(1 + pct / 100)).rounded(2)
-    }
-
-    /// Hesap bazında değer geçmişi mağazada yok: son iki nokta mağazadan (ay başı ve güncel değer), önceki aylar
-    /// örnek aylık getirilerle (Ağu, Tem, Haz, May) geriye doğru hesaplanır.
-    private func valuePoints(_ account: Account) -> [AcctTrendPoint] {
-        let illustrativeReturns: [Double] = [1.2, 2.1, -0.9, 1.8]
-        var values: [Decimal] = [account.balance, monthStartValue(account)]
-        for r in illustrativeReturns {
-            values.append((values[values.count - 1] / Decimal(1 + r / 100)).rounded(2))
-        }
-        values.reverse()
-        let first = AppClock.addMonths(-(values.count - 1), to: store.currentMonth)
-        return values.enumerated().map { i, v in
-            AcctTrendPoint(index: i, month: AppClock.addMonths(i, to: first), value: v)
-        }
     }
 
     private func valueSummary(_ points: [AcctTrendPoint]) -> String {
@@ -221,29 +195,18 @@ struct AccountDetailView: View {
 
     // MARK: Bu ay
 
-    /// Bu ayki giren (gelir + gelen transfer) ve çıkan (gider + giden transfer).
-    private func monthFlow(_ account: Account) -> (incoming: Decimal, outgoing: Decimal) {
-        store.transactions(in: store.currentMonth).reduce((Decimal(0), Decimal(0))) { acc, tx in
-            var (i, o) = acc
-            switch tx.kind {
-            case .income: if tx.accountID == account.id { i += tx.amount }
-            case .expense: if tx.accountID == account.id { o += tx.amount }
-            case .transfer:
-                if tx.toAccountID == account.id { i += tx.amount }
-                if tx.accountID == account.id { o += tx.amount }
-            }
-            return (i, o)
-        }
-    }
-
+    /// Bu ayki giren (gelir + gelen transfer) ve çıkan (gider + giden transfer); sunucudan.
     private func monthCard(_ account: Account) -> some View {
-        let flow = monthFlow(account)
+        let stat = store.accountStat(account.id)
+        let incoming = stat?.monthIn ?? 0
+        let outgoing = stat?.monthOut ?? 0
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
             Text("Bu ay").font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                KVItem(label: "Giren", value: store.money(flow.incoming, currency: account.currency, sign: .always),
-                       valueColor: flow.incoming > 0 ? .ybPositive : .ybText)
-                KVItem(label: "Çıkan", value: store.money(-flow.outgoing, currency: account.currency))
+                KVItem(label: "Giren", value: store.money(incoming, currency: account.currency, sign: .always),
+                       valueColor: incoming > 0 ? .ybPositive : .ybText)
+                // Çıkan tutar eksi işaretiyle gösterilir.
+                KVItem(label: "Çıkan", value: store.money(-outgoing, currency: account.currency))
             }
         }
         .ybCard()
@@ -350,31 +313,37 @@ struct AccountDetailView: View {
         prompt = kind
     }
 
+    /// Bakiye ya da değer sunucuda güncellenir (fark hareket olarak eklenmez; yatırımda bu ayki değişimi sunucu yeniden
+    /// hesaplar). "Geri al" hesabın önceki kaydını geri koyar.
     private func apply(_ kind: AmountPrompt, to account: Account) {
         guard let value = acctParseAmount(amountText), value >= 0 else {
             router.showToast("Tutar okunamadı, tekrar dene", systemImage: "exclamationmark.circle.fill")
             return
         }
-        guard var updated = store.account(account.id), updated.balance != value else { return }
-        let old = (balance: updated.balance, pct: updated.monthChangePercent)
-        if kind == .updateValue {
-            let base = monthStartValue(updated)
-            if base > 0 { updated.monthChangePercent = ((value / base) - 1).doubleValue * 100 }
-            sync.valuedAt[account.id] = AppClock.now
+        guard let original = store.account(account.id), original.balance != value else { return }
+        let store = store
+        let router = router
+        Task {
+            guard await router.perform({ try await store.perform(.adjustBalance(id: original.id, balance: value)) }) else { return }
+            savedTick += 1
+            router.showToast(kind == .updateValue ? "Değer güncellendi" : "Bakiye güncellendi", undo: router.undo {
+                try await store.perform(.restoreAccount(original))
+            })
         }
-        updated.balance = value
-        store.updateAccount(updated)
-        savedTick += 1
-        router.showToast(kind == .updateValue ? "Değer güncellendi" : "Bakiye güncellendi") { [store] in
-            guard var current = store.account(account.id) else { return }
-            current.balance = old.balance
-            current.monthChangePercent = old.pct
-            store.updateAccount(current)
+    }
+
+    private func unarchive(_ account: Account) {
+        let store = store
+        let router = router
+        Task {
+            guard await router.perform({ try await store.perform(.setAccountArchived(id: account.id, archived: false)) }) else { return }
+            router.showToast("Arşivden çıkarıldı")
         }
     }
 
     // MARK: IBAN, arşiv
 
+    /// Yalnızca örnek veride: hesaba özgü örnek IBAN.
     private func copyIBAN(_ account: Account) {
         UIPasteboard.general.string = acctMockIBAN(for: account)
         router.showToast("IBAN kopyalandı", systemImage: "doc.on.doc")

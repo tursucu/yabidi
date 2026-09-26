@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// `YbNewGoal`: yeni hedef (tam sheet). Ad, simge, hedef tutar, isteğe bağlı tarih, birikeceği hesap, aylık hatırlatma;
-/// asistan kartı ay sayısını ve aylık gereken tutarı hesaplar. Kaydedilmemiş veri varken kapatmak onay ister.
+/// asistan kartı ay sayısını ve aylık gereken tutarı gösterir (sunucu önizlemesi). Kaydedilmemiş veri varken kapatmak
+/// onay ister.
 struct NewGoalView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
@@ -18,6 +19,12 @@ struct NewGoalView: View {
     @State private var didSetDefaults = false
     @State private var askDiscard = false
     @State private var savedTick = 0
+    /// Hedef sunucuda oluşturuluyor.
+    @State private var saving = false
+    /// Sunucunun önizlemesi (ay sayısı, ayda gereken) ve hangi istek için alındığı; alınamadıysa `previewFailed`.
+    @State private var preview: GoalPreview?
+    @State private var previewKey: FinancePreviewRequest?
+    @State private var previewFailed: FinancePreviewRequest?
 
     /// 12 ay sonrasının son günü.
     private static var defaultDeadline: Date {
@@ -61,14 +68,17 @@ struct NewGoalView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Color.ybSurface)
             .safeAreaInset(edge: .bottom) {
-                Button("Hedefi oluştur", action: save)
-                    .buttonStyle(.yb(.primary, size: .block))
-                    .disabled(!canSave)
-                    .padding(.horizontal, YBSpace.s4)
-                    .padding(.top, YBSpace.s2)
-                    .padding(.bottom, YBSpace.s2)
-                    .background(Color.ybSurface)
+                Button(action: save) {
+                    Text("Hedefi oluştur").ybBusy(saving)
+                }
+                .buttonStyle(.yb(.primary, size: .block))
+                .disabled(!canSave || saving)
+                .padding(.horizontal, YBSpace.s4)
+                .padding(.top, YBSpace.s2)
+                .padding(.bottom, YBSpace.s2)
+                .background(Color.ybSurface)
             }
+            .task(id: previewRequest) { await loadPreview(previewRequest) }
             .navigationTitle("Yeni hedef")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -82,6 +92,7 @@ struct NewGoalView: View {
         }
         .ybDiscardGuard(isDirty: isDirty, isAsking: $askDiscard) { dismiss() }
         .ybSheet()
+        .interactiveDismissDisabled(saving)
         .sensoryFeedback(.success, trigger: savedTick)
         .sensoryFeedback(.selection, trigger: symbol)
         .onAppear(perform: setDefaults)
@@ -224,10 +235,38 @@ struct NewGoalView: View {
         guard hasDeadline else {
             return Text("Tarih seçersen aylık tutarı hesaplarım. \(netText)")
         }
-        let preview = Goal(id: UUID(), name: trimmedName, symbol: symbol, target: amount, saved: 0, deadline: deadline)
-        let months = max(1, AppClock.calendar.dateComponents([.month], from: AppClock.today, to: deadline).month ?? 1)
-        let monthly = PlanText.money(preview.monthlyNeeded ?? amount, in: store)
-        return Text("\(months) ay · ayda yaklaşık \(Text(monthly).bold()). \(netText)")
+        if let request = previewRequest, previewKey == request, let preview, let months = preview.months,
+           let monthlyNeeded = preview.monthlyNeeded {
+            let monthly = PlanText.money(monthlyNeeded, in: store)
+            return Text("\(months) ay · ayda yaklaşık \(Text(monthly).bold()). \(netText)")
+        }
+        if previewFailed != nil, previewFailed == previewRequest {
+            return Text("Ayda gereken tutarı hedefi oluşturunca görürsün. \(netText)")
+        }
+        return Text("Ayda gereken tutar hesaplanıyor. \(netText)")
+    }
+
+    // MARK: Önizleme
+
+    /// Ay sayısı ve ayda gereken tutar için sunucu önizlemesinin isteği; tutar ya da tarih yoksa istenmez.
+    private var previewRequest: FinancePreviewRequest? {
+        guard let amount, amount > 0, hasDeadline else { return nil }
+        return .goal(target: amount, deadline: deadline)
+    }
+
+    private func loadPreview(_ request: FinancePreviewRequest?) async {
+        guard let request else { return }
+        // Yazarken art arda istek gitmesin.
+        if preview != nil { try? await Task.sleep(for: .milliseconds(250)) }
+        guard !Task.isCancelled else { return }
+        do {
+            guard case .goal(let result) = try await store.preview(request) else { return }
+            preview = result
+            previewKey = request
+        } catch {
+            guard !Task.isCancelled else { return }
+            previewFailed = request
+        }
     }
 
     // MARK: Kaydet
@@ -240,16 +279,23 @@ struct NewGoalView: View {
     }
 
     private func save() {
-        guard canSave, let amount else { return }
-        let goal = Goal(id: UUID(), name: trimmedName, symbol: symbol, target: amount, saved: 0,
-                        deadline: hasDeadline ? deadline : nil, accountID: accountID)
-        store.addGoal(goal)
-        router.plansSection = .goals
-        savedTick += 1
-        router.showToast("Hedef oluşturuldu") { [store] in
-            store.goals.removeAll { $0.id == goal.id }
+        guard canSave, let amount, !saving else { return }
+        let form = GoalForm(id: UUID(), name: trimmedName, symbol: symbol, target: amount,
+                            deadline: hasDeadline ? deadline : nil, accountID: accountID)
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let saved = await router.perform { try await store.perform(.addGoal(form)) }
+            saving = false
+            guard saved else { return }
+            router.plansSection = .goals
+            savedTick += 1
+            router.showToast("Hedef oluşturuldu", undo: router.undo {
+                try await store.perform(.deleteGoal(form.id))
+            })
+            dismiss()
         }
-        dismiss()
     }
 }
 

@@ -1,35 +1,14 @@
 import Foundation
 
-// Ekranlarda tekrar eden kuralların tek kopyası. Saf fonksiyonlar; SwiftUI yok.
+// Ekranlarda tekrar eden gösterim kurallarının tek kopyası (metin, tutar girişi, Türkçe ekler, grafik ekseni).
+// Saf fonksiyonlar; SwiftUI yok. Finansal kurallar (bütçe durumu, vade penceresi, borç planı) sunucudadır.
 // Davranış spec/ klasöründeki fikstürlerle sabitlenir (iOS, Android ve API aynı dosyaları geçer).
 
 // MARK: - Son ödeme
 
-/// Son ödeme rozetinin tonu. Arayüz kendi tonuna çevirir: rozet için nötr / uyarı / negatif,
-/// tarih karosu için normal / uyarı / aşım.
-enum DueTone: String, CaseIterable, Hashable, Sendable {
-    case neutral, warning, negative
-}
-
-/// Son ödeme ve yaklaşan ödeme rozetlerinin kuralı. `daysLeft`, bugünden son güne kalan takvim günüdür
-/// (İstanbul saatiyle); geçmişse eksidir.
+/// Son ödeme rozetinin metni ve sembolü. Kalan gün ve rozetin durumu (pencere, gecikme) sunucudan gelir
+/// (`UpcomingPayment.daysLeft`, `DebtStatus.dueInDays` ve `dueState`); burada yalnızca gösterim var.
 enum DueRule {
-    /// Kart ve kredi son ödemesi: 30 gün ve daha yakınsa uyarı.
-    static let debtWindow = 30
-    /// Tekrarlayan ödeme, taksit ve Özet'teki yaklaşan ödeme: 7 gün ve daha yakınsa uyarı.
-    static let soonWindow = 7
-
-    /// Bugünden `date`'e kalan gün: 26 Eyl → 12 Eki = 16, dün = −1.
-    static func daysLeft(until date: Date, from today: Date = AppClock.today) -> Int {
-        AppClock.daysBetween(today, date)
-    }
-
-    /// Geçtiyse `negative`; bugünden `window` güne kadar (ikisi dahil) `warning`; daha uzaksa `neutral`.
-    static func tone(daysLeft: Int, window: Int) -> DueTone {
-        if daysLeft < 0 { return .negative }
-        return daysLeft <= window ? .warning : .neutral
-    }
-
     /// "Gecikti", "Bugün", "Yarın", "16 gün".
     static func text(daysLeft: Int) -> String {
         switch daysLeft {
@@ -43,31 +22,6 @@ enum DueRule {
     /// Rozet sembolü: geçtiyse "exclamationmark.circle.fill", değilse "calendar".
     static func symbol(daysLeft: Int) -> String {
         daysLeft < 0 ? "exclamationmark.circle.fill" : "calendar"
-    }
-}
-
-// MARK: - Bütçe durumu
-
-extension BudgetState {
-    /// Uyarı eşiği: harcama limitin %80'ine ulaşınca.
-    static let warningPercent: Decimal = 80
-
-    /// Kategori bütçesinin durumu. Sırayla: sabit gider (kira) dolduysa `done`; limit aşıldıysa `over`;
-    /// limitin %80'i ve üstüyse `warning`; yoksa `normal`. Limit 0 ya da eksiyse oran yoktur (`normal`).
-    /// Karşılaştırmalar Decimal ile yapılır, kuruşta tam sonuç verir.
-    static func classify(spent: Decimal, limit: Decimal, isFixed: Bool) -> BudgetState {
-        if isFixed && spent >= limit { return .done }
-        guard limit > 0 else { return .normal }
-        if spent > limit { return .over }
-        if spent * 100 >= limit * warningPercent { return .warning }
-        return .normal
-    }
-
-    /// Yalnızca oran bilinirken (toplam bütçe halkası, widget): 1'in üstü `over`, 0,8 ve üstü `warning`.
-    static func classify(progress: Double) -> BudgetState {
-        if progress > 1 { return .over }
-        if progress >= (warningPercent / 100).doubleValue { return .warning }
-        return .normal
     }
 }
 

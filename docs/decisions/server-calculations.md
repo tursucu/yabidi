@@ -44,7 +44,7 @@ Kaynak: `ios/Shared/Model/AppStore.swift`, `DebtPlanner.swift`, `Rules.swift`.
 - **Borç ödemesi:**
   - Kredide taksit tutarı kadar ödeme yapılınca ödenen taksit sayısı bir artar, sonraki ödeme tarihi bir ay ileri gider.
   - Kartta dönem ödemesi tamamlanınca son ödeme tarihi gelecek aya geçer, sonraki ödeme tutarı kalan borç olur, asgari ödeme yeniden hesaplanır.
-  - Borç biterse takvim temizlenir.
+  - Kredi bitince takvim temizlenir. Kartta borç sıfırlanınca ödenecek tutar boşalır, asgari 0 olur, dönem tarihi devam eder; ödenecek tutar olmadığı için hatırlatma gitmez.
 - **Ay sonu net değer kaydı:** her işlemden sonra ve ay sonunda sunucu yazar.
 - **Kurlar:** toplamlar TL'ye çevrilir. Şimdilik uygulamadaki sabit kurlar kullanılır (USD 46,20, EUR 50,10); canlıdan önce TCMB günlük kurlarına geçilir. Hareketin bakiyeye etkisi yazıldığı anda saklanır, sonradan kur değişince bakiye kaymaz.
 
