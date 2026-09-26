@@ -9,6 +9,10 @@
   "timeZone": "Europe/Brussels",
   "payFrequency": {
     "common": ["monthly", "semimonthly"],
+    "extraPayments": [
+      {"name": "Double holiday pay (dubbel vakantiegeld / double pécule de vacances)", "months": [5, 6]},
+      {"name": "End-of-year premium (eindejaarspremie / prime de fin d'année)", "months": [12], "note": "Under sector agreements."}
+    ],
     "note": "White-collar employees (bedienden / employés) are paid monthly at month end; blue-collar workers (arbeiders / ouvriers) are usually paid twice a month (an advance mid-month plus the balance). Extra payments are customary: double holiday pay (dubbel vakantiegeld / double pécule) around May–June and an end-of-year premium (eindejaarspremie, '13th month') in December under sector agreements."
   },
   "institutions": [

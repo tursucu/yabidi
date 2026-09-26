@@ -9,6 +9,9 @@
   "timeZone": "Europe/Paris",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "13th month (13e mois)", "months": [12], "note": "Only where a collective agreement or the contract provides it."}
+    ],
     "note": "Salaries are paid monthly (monthly pay, mensualisation, is the legal norm for employees), usually in the last days of the month. A 13th month (13e mois, often paid in December) exists only where a collective agreement or the contract provides it."
   },
   "institutions": [

@@ -9,6 +9,10 @@
   "timeZone": "Europe/Vienna",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "Holiday bonus (Urlaubszuschuss, 14th salary)", "months": [6], "note": "Under collective agreements; taxed at a reduced rate."},
+      {"name": "Christmas bonus (Weihnachtsremuneration, 13th salary)", "months": [11], "note": "Under collective agreements; taxed at a reduced rate."}
+    ],
     "note": "Salaries are paid monthly, usually at month end. Collective agreements give most employees 14 salaries a year: a holiday bonus (Urlaubszuschuss, usually paid around June) and a Christmas bonus (Weihnachtsremuneration, usually November), both taxed at a reduced rate."
   },
   "institutions": [
@@ -198,7 +202,7 @@
     {"name": "Gas / district heating (Fernwärme)", "kind": "utility", "category": "bills", "frequency": "monthly"},
     {"name": "Municipal charges (water, sewage, waste)", "kind": "tax", "category": "other", "proposedCategory": "taxes", "pattern": "MAGISTRAT", "frequency": "quarterly"},
     {"name": "Property tax (Grundsteuer)", "kind": "tax", "category": "other", "proposedCategory": "taxes", "frequency": "quarterly"},
-    {"name": "ORF-Beitrag", "kind": "tax", "category": "bills", "pattern": "ORF BEITRAG", "frequency": "semiannual", "note": "15.30 EUR/month per main residence since 1 Jan 2024, plus a Landesabgabe in Burgenland (4.60), Styria (4.70), Carinthia (4.60) and Tyrol (3.10); billed 6×, 2× or 1× a year (obs.at)."},
+    {"name": "ORF-Beitrag", "kind": "tax", "category": "bills", "pattern": "ORF BEITRAG", "frequency": "yearly", "note": "15.30 EUR/month per main residence since 1 Jan 2024, plus a Landesabgabe in Burgenland (4.60), Styria (4.70), Carinthia (4.60) and Tyrol (3.10); the standard is one yearly payment slip, while direct debit allows 6 or 2 instalments a year (obs.at)."},
     {"name": "Internet", "kind": "telecom", "category": "bills", "frequency": "monthly"},
     {"name": "Mobile plan", "kind": "telecom", "category": "bills", "frequency": "monthly"},
     {"name": "Household insurance (Haushaltsversicherung)", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "frequency": "yearly"},

@@ -9,6 +9,10 @@
   "timeZone": "Europe/Lisbon",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "Holiday subsidy (subsídio de férias)", "months": [6, 7], "note": "Statutory; paid before the holidays, or in twelfths (duodécimos) if agreed."},
+      {"name": "Christmas subsidy (subsídio de Natal)", "months": [12], "note": "Statutory; due by 15 December, or in twelfths if agreed."}
+    ],
     "note": "Salaries are paid monthly. By law employees receive 14 payments a year: a holiday subsidy (subsídio de férias, usually June/July) and a Christmas subsidy (subsídio de Natal, by 15 December); either can be paid in twelfths (duodécimos) with the monthly salary if agreed."
   },
   "institutions": [

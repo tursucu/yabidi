@@ -9,6 +9,10 @@
   "timeZone": "Europe/Rome",
   "payFrequency": {
     "common": ["monthly"],
+    "extraPayments": [
+      {"name": "13th salary (tredicesima)", "months": [12], "note": "Under the national collective agreements; pensioners also receive it."},
+      {"name": "14th salary (quattordicesima)", "months": [6, 7], "note": "In many collective agreements, e.g. commerce."}
+    ],
     "note": "Salaries are paid monthly, usually around the 27th. National collective agreements (CCNL) add a 13th monthly salary (tredicesima) paid in December and, in many sectors such as commerce, a 14th (quattordicesima) paid in June or July; pensioners also receive a December tredicesima."
   },
   "institutions": [
@@ -72,9 +76,16 @@
       "effective": "2025-07-01",
       "basis": "annual",
       "tiers": [
-        {"percent": "23.18", "note": "Revolving credit (credito revolving, incl. revolving cards): usury threshold for 1 Jul–30 Sep 2025; TEGM 15.34%."}
+        {"product": "revolving", "percent": "23.18", "note": "Revolving credit incl. revolving cards (credito revolving); TEGM 15.34%."},
+        {"product": "cardInstallment", "percent": "17.88", "note": "Instalment financing via credit cards; TEGM 11.10%."},
+        {"product": "overdraft", "upTo": "5000", "percent": "16.73", "note": "Current-account credit lines (aperture di credito) up to 5,000 EUR; TEGM 10.18%."},
+        {"product": "overdraft", "percent": "15.14", "note": "Current-account credit lines above 5,000 EUR; TEGM 8.91%."},
+        {"product": "unarrangedOverdraft", "percent": "22.89", "note": "Overdrafts without a credit line (scoperti senza affidamento) up to 1,500 EUR; 22.90% above; TEGM 15.11%."},
+        {"product": "personal", "percent": "17.78", "note": "Personal loans (credito personale); TEGM 11.02%."},
+        {"product": "salaryAssignment", "upTo": "15000", "percent": "20.41", "note": "Cessione del quinto up to 15,000 EUR; TEGM 13.13%."},
+        {"product": "salaryAssignment", "percent": "15.29", "note": "Cessione del quinto above 15,000 EUR; TEGM 9.03%."}
       ],
-      "note": "Usury thresholds (tassi soglia) equal TEGM × 1.25 + 4 points, capped at TEGM + 8 points, and are set quarterly by MEF decree. Other Q3 2025 thresholds: instalment financing via credit cards 17.88%, credit lines up to 5,000 EUR 16.73%, personal loans 17.78%. The Banca d'Italia downloadable series available on 2026-09-26 ended at Q3 2025; later quarters were not re-verified.",
+      "note": "Usury thresholds (tassi soglia) equal TEGM × 1.25 + 4 points, capped at TEGM + 8 points, set quarterly by MEF decree and applying to every loan. Values are for 1 Jul–30 Sep 2025, the latest quarter in the Banca d'Italia downloadable series available on 2026-09-26; later quarters were not re-verified.",
       "sources": [
         "https://www.bancaditalia.it/compiti/vigilanza/compiti-vigilanza/tegm/index.html",
         "https://www.bancaditalia.it/compiti/vigilanza/compiti-vigilanza/tegm/TEGM_serie_storica.zip"
@@ -239,8 +250,8 @@
   "recurring": [
     {"name": "Rent (affitto)", "kind": "rent", "category": "home", "frequency": "monthly"},
     {"name": "Condominium fees (spese condominiali)", "kind": "other", "category": "home", "frequency": "quarterly"},
-    {"name": "Electricity (luce)", "kind": "utility", "category": "bills", "frequency": "monthly", "note": "Billed monthly or every two months; the regulated 'tutela' market has ended for households."},
-    {"name": "Gas", "kind": "utility", "category": "bills", "frequency": "monthly"},
+    {"name": "Electricity (luce)", "kind": "utility", "category": "bills", "frequency": "bimonthly", "note": "Household bills usually arrive every two months (monthly for high consumption); the regulated 'tutela' market has ended for households."},
+    {"name": "Gas", "kind": "utility", "category": "bills", "frequency": "bimonthly", "note": "Billing interval depends on yearly consumption (every two months for typical heated homes)."},
     {"name": "Water (acqua)", "kind": "utility", "category": "bills", "frequency": "quarterly"},
     {"name": "TV licence (canone RAI)", "kind": "tax", "category": "bills", "frequency": "monthly", "note": "Charged in instalments on the household electricity bill (January–October); the yearly amount was not re-verified for 2026."},
     {"name": "Waste tax (TARI)", "kind": "tax", "category": "other", "proposedCategory": "taxes", "pattern": "PAGOPA", "frequency": "irregular"},
