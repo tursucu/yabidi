@@ -4,7 +4,8 @@
 // uygulamanın açık olması gerekmez. Her hatırlatma kullanıcının saat
 // diliminde (profil timeZone) hesaplanır ve iki yerde görünür: bildirim
 // listesine sunucunun yazdığı kayıt (finance.notifications) ve kayıtlı
-// cihazlara anlık bildirim (APNs). Gereken küçük hesaplar calc.go'dadır.
+// cihazlara anlık bildirim (APNs). Hesaplar sunucunun hesap motorundandır
+// (internal/calc; uyarlaması calc.go'da), metinler calc/tr ile biçimlenir.
 //
 // Kurallar (v1) ve anahtarlar; tür ve ton GraphQL NotificationKind ve BudgetState'tir:
 //
@@ -27,6 +28,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -72,16 +74,16 @@ type Input struct {
 // işidir. Planlanan anı gelmemiş ya da 24 saatten eski olanlar yoktur. Sıra:
 // planlanan an, sonra anahtar.
 func Plan(in Input, now time.Time) []Reminder {
-	loc := location(in.Profile.TimeZone)
+	clk := calc.NewClock(now, location(in.Profile.TimeZone))
 	var out []Reminder
 	if in.Profile.NotifyPayments {
-		out = append(out, paymentReminders(in, loc, now)...)
+		out = append(out, paymentReminders(in, clk, now)...)
 	}
 	if in.Profile.NotifyBudget {
-		out = append(out, budgetReminders(in, loc, now)...)
+		out = append(out, budgetReminders(in, clk, now)...)
 	}
 	if in.Profile.NotifyWeekly {
-		if r, ok := weeklyReminder(in, loc, now); ok {
+		if r, ok := weeklyReminder(in, clk, now); ok {
 			out = append(out, r)
 		}
 	}
@@ -98,12 +100,13 @@ func Plan(in Input, now time.Time) []Reminder {
 func isDue(at, now time.Time) bool { return !at.After(now) && now.Sub(at) <= MaxAge }
 
 // atHour day'in yerel gününde saat h:00.
-func atHour(day time.Time, h int, loc *time.Location) time.Time {
-	y, m, d := day.In(loc).Date()
-	return time.Date(y, m, d, h, 0, 0, 0, loc)
+func atHour(day time.Time, h int, clk calc.Clock) time.Time {
+	y, m, d := day.In(clk.Location()).Date()
+	return clk.Date(y, m, d, h, 0)
 }
 
-func paymentReminders(in Input, loc *time.Location, now time.Time) []Reminder {
+func paymentReminders(in Input, clk calc.Clock, now time.Time) []Reminder {
+	loc := clk.Location()
 	days := min(max(in.Profile.PaymentReminderDays, 0), store.MaxPaymentReminderDays)
 	offsets := []int{days}
 	if days != 0 {
@@ -112,14 +115,14 @@ func paymentReminders(in Input, loc *time.Location, now time.Time) []Reminder {
 	var out []Reminder
 	for _, d := range debtDues(in.Accounts, loc) {
 		for _, off := range offsets {
-			at := atHour(addDays(d.day, -off, loc), PaymentHour, loc)
+			at := atHour(clk.AddDays(-off, d.day), PaymentHour, clk)
 			if isDue(at, now) {
 				out = append(out, debtReminder(d, off, at, loc))
 			}
 		}
 	}
 	for _, d := range recurringDues(in.Recurring, in.Accounts, loc) {
-		at := atHour(addDays(d.day, -1, loc), PaymentHour, loc)
+		at := atHour(clk.AddDays(-1, d.day), PaymentHour, clk)
 		if isDue(at, now) {
 			out = append(out, recurringReminder(d, at))
 		}
@@ -129,10 +132,10 @@ func paymentReminders(in Input, loc *time.Location, now time.Time) []Reminder {
 
 // budgetReminders bu ayın eşiklerini denetler. Sabit giderler (kira) için
 // bildirim gitmez: dolmaları ödendi demektir (done).
-func budgetReminders(in Input, loc *time.Location, now time.Time) []Reminder {
-	month := startOfMonth(now, loc).Format("2006-01")
+func budgetReminders(in Input, clk calc.Clock, now time.Time) []Reminder {
+	month := clk.MonthKey(now)
 	var out []Reminder
-	for _, st := range budgetStatuses(in.Budgets, in.Transactions, now, loc) {
+	for _, st := range budgetStatuses(in.Budgets, in.Transactions, now, clk.Location()) {
 		if st.isFixed {
 			continue
 		}
@@ -145,7 +148,7 @@ func budgetReminders(in Input, loc *time.Location, now time.Time) []Reminder {
 		default:
 			continue
 		}
-		r := budgetReminder(st, daysLeftInMonth(now, loc))
+		r := budgetReminder(st, calc.DaysLeftInMonth(clk))
 		r.Key = fmt.Sprintf("budget:%s:%s:%d", st.category, month, threshold)
 		r.At = now
 		out = append(out, r)
@@ -154,17 +157,17 @@ func budgetReminders(in Input, loc *time.Location, now time.Time) []Reminder {
 }
 
 // weeklyReminder en son Pazar 19:00'ın özetidir (Pazartesi başlayan hafta).
-func weeklyReminder(in Input, loc *time.Location, now time.Time) (Reminder, bool) {
-	today := startOfDay(now, loc)
-	sunday := addDays(today, -int(today.Weekday()), loc)
-	at := atHour(sunday, WeeklyHour, loc)
+func weeklyReminder(in Input, clk calc.Clock, now time.Time) (Reminder, bool) {
+	today := clk.Today()
+	sunday := clk.AddDays(-int(today.Weekday()), today)
+	at := atHour(sunday, WeeklyHour, clk)
 	if at.After(now) {
-		at = atHour(addDays(sunday, -7, loc), WeeklyHour, loc)
+		at = atHour(clk.AddDays(-7, sunday), WeeklyHour, clk)
 	}
 	if !isDue(at, now) {
 		return Reminder{}, false
 	}
-	r := weeklySummary(weekSpending(in.Transactions, at, loc))
+	r := weeklySummary(weekSpending(in.Transactions, at, clk.Location()))
 	r.Key = "weekly:" + at.Format("2006-01-02")
 	r.At = at
 	return r, true

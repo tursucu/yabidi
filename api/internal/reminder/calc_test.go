@@ -9,9 +9,37 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
+	"github.com/tursucu/yabidi/api/internal/calc/tr"
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
+
+// Takvim ve bütçe yardımcıları: hatırlatmaların kullandığı calc hesaplarına
+// bağlanır (calc.Clock kullanıcının saat dilimiyle); fikstürler aynı kalır.
+func classify(spent, limit decimal.Decimal, isFixed bool) string {
+	return string(calc.ClassifyBudget(spent, limit, isFixed))
+}
+
+func daysBetween(a, b time.Time, loc *time.Location) int {
+	return calc.NewClock(a, loc).DaysBetween(a, b)
+}
+
+func startOfMonth(t time.Time, loc *time.Location) time.Time {
+	return calc.NewClock(t, loc).StartOfMonth(t)
+}
+
+func addDays(t time.Time, n int, loc *time.Location) time.Time {
+	return calc.NewClock(t, loc).AddDays(n, t)
+}
+
+func startOfWeek(t time.Time, loc *time.Location) time.Time {
+	return calc.NewClock(t, loc).WeekStart(t)
+}
+
+func daysLeftInMonth(today time.Time, loc *time.Location) int {
+	return calc.DaysLeftInMonth(calc.NewClock(today, loc))
+}
 
 // Ortak fikstürler (spec/): hesapların uygulamayla aynı olduğunu denetler.
 
@@ -77,7 +105,7 @@ func TestBudgetThresholdsFixture(t *testing.T) {
 	}
 	for _, row := range fx.Mock.Rows {
 		s := byCat[row.Category]
-		if rat(s.spent).Cmp(rat(decimal.MustParse(row.Spent))) != 0 || s.state != row.Expected || s.isFixed != row.IsFixed {
+		if calc.Cmp(s.spent, decimal.MustParse(row.Spent)) != 0 || s.state != row.Expected || s.isFixed != row.IsFixed {
 			t.Errorf("%s: harcama %s durum %s, beklenen %s / %s", row.Category, s.spent, s.state, row.Spent, row.Expected)
 		}
 	}
@@ -122,7 +150,7 @@ func TestTurkishSuffixFixture(t *testing.T) {
 	}
 	readSpec(t, "turkish-suffix.json", &fx)
 	for _, c := range fx.PossessiveNumber {
-		if got := groupThousands(c.Input) + "’" + possessiveSuffix(c.Input); got != c.Expected {
+		if got := tr.PossessiveNumber(c.Input); got != c.Expected {
 			t.Errorf("%d: %q, beklenen %q", c.Input, got, c.Expected)
 		}
 	}
@@ -160,12 +188,12 @@ func TestFormatFixtureDatesAndMoney(t *testing.T) {
 	ist := loc(t, "Europe/Istanbul")
 	for _, c := range fx.Date {
 		if c.Locale == "tr" && !c.Pending && c.Style == "dayMonth" {
-			if got := dayMonth(rfc(t, c.Date), ist); got != c.Expected {
+			if got := tr.DayMonth(rfc(t, c.Date), ist); got != c.Expected {
 				t.Errorf("dayMonth(%s): %q, beklenen %q", c.Date, got, c.Expected)
 			}
 		}
 		if c.Locale == "tr" && !c.Pending && c.Style == "monthShort" {
-			if got := monthShorts[rfc(t, c.Date).In(ist).Month()-1]; got != c.Expected {
+			if got := tr.MonthShort(rfc(t, c.Date), ist); got != c.Expected {
 				t.Errorf("monthShort(%s): %q, beklenen %q", c.Date, got, c.Expected)
 			}
 		}
