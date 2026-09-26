@@ -33,6 +33,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("EpostaKullanicisi", func(t *testing.T) { testEmailUser(t, newStore(t)) })
 	t.Run("Cihazlar", func(t *testing.T) { testDevices(t, newStore(t)) })
 	t.Run("Hatirlatmalar", func(t *testing.T) { testReminders(t, newStore(t)) })
+	runFinanceOps(t, newStore) // finance_ops.go: işlem katmanı
 }
 
 var t0 = time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

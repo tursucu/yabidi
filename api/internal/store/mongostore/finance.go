@@ -258,7 +258,7 @@ func financeValidators() map[string]bson.M {
 			}),
 		colNotifications: entity(
 			[]string{"title", "body", "date", "kind", "isRead", "tone"},
-			bson.M{"title": str, "body": str, "date": date, "kind": str, "isRead": boolean, "tone": str}),
+			bson.M{"title": str, "body": str, "date": date, "kind": str, "isRead": boolean, "tone": str, "link": str}),
 		colProfiles: {
 			"bsonType": "object",
 			"required": bson.A{"_id", "updatedAt"},
@@ -276,6 +276,7 @@ func financeValidators() map[string]bson.M {
 				"notifyBudget": boolean,
 				"notifyWeekly": boolean,
 				"timeZone":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 64},
+				"baseCurrency": currency,
 				"netWorthSnapshots": bson.M{
 					"bsonType": "array",
 					"maxItems": 120,

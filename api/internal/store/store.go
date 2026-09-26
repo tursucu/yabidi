@@ -284,6 +284,7 @@ type Store interface {
 	Chats
 	Memory
 	Finance
+	FinanceOps
 	Devices
 	Reminders
 	Ping(ctx context.Context) error
