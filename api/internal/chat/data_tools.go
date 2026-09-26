@@ -16,7 +16,8 @@ import (
 // yalnızca gösterir): query_transactions hareketleri süzer ve toplar,
 // simulate_debt_extra borç planını ek ödemeyle yeniden çalıştırır. Sonuç
 // modele araç sonucu olarak hemen gider; tutarlar taban para birimindedir
-// (TRY, calc.Rates ile çevrilmiş), iki ondalıklı metindir.
+// (kullanıcının profile.baseCurrency'si, calc.Rates ile çevrilmiş), iki
+// ondalıklı metindir.
 
 const resultNoData = `{"status":"unavailable","reason":"no_finance_data"}`
 
@@ -141,7 +142,7 @@ func optionalAmountText(d decimal.Decimal) string {
 // satırlar, değilse gruplar döner; toplamlar süzülen hareketlerin hepsinindir.
 func queryTransactions(b *calc.Book, in queryInput) queryResult {
 	clk := b.Clock
-	out := queryResult{Currency: calc.BaseCurrency, From: in.From, To: in.To, GroupBy: in.GroupBy}
+	out := queryResult{Currency: b.Rates.Base(), From: in.From, To: in.To, GroupBy: in.GroupBy}
 	var lower, upper time.Time
 	if t, err := time.ParseInLocation(dayLayout, in.From, clk.Location()); err == nil {
 		lower = clk.StartOfDay(t)
@@ -206,7 +207,7 @@ func queryTransactions(b *calc.Book, in queryInput) queryResult {
 			}
 			row := queryRow{Date: day(clk, m.tx.Date), Title: calc.CleanName(m.tx.Title, calc.CategoryTitle(m.tx.Category)),
 				Amount: amountText(m.amount), Kind: m.tx.Kind, CategoryKey: m.tx.Category}
-			if c := lineCurrency(m.tx.Currency); c != "" {
+			if c := lineCurrency(m.tx.Currency, out.Currency); c != "" {
 				row.OriginalAmount, row.Currency = amountText(m.tx.Amount), c
 			}
 			out.Rows = append(out.Rows, row)
@@ -342,7 +343,7 @@ type simulationCard struct {
 // ek ödemeyle planı çalıştırır (calc.SimulateDebtPlan); yöntem verilmezse
 // kayıtlı yöntem.
 func simulateDebtExtra(b *calc.Book, in simulationInput) debtSimulation {
-	out := debtSimulation{Currency: calc.BaseCurrency, ExtraMonthly: amountText(decimal.Decimal(in.ExtraMonthly))}
+	out := debtSimulation{Currency: b.Rates.Base(), ExtraMonthly: amountText(decimal.Decimal(in.ExtraMonthly))}
 	inputs := b.DebtInputs()
 	if len(inputs) == 0 {
 		out.Status = "no_debts"

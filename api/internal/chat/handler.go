@@ -69,7 +69,8 @@ type Handler struct {
 	HistoryLimit int
 	LockTTL      time.Duration
 	TurnTimeout  time.Duration
-	// Rates TRY dışı tutarların çevrimi; nil ise calc.PhoneRates (GraphQL görünümleriyle aynı).
+	// Rates kur tablosu; nil ise calc.PhoneRates (GraphQL görünümleriyle aynı).
+	// Toplamlar kullanıcının taban para biriminde hesaplanır: Rates.In(profile.baseCurrency).
 	Rates calc.Rates
 	// Quota ücretsiz planın aylık mesaj sınırı; nil ise sayılmaz (testler, eval).
 	Quota *Quota
@@ -247,7 +248,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	specs := allowedTools(req.Tools)
 	run := &turnRun{
 		h: h, st: st, userID: p.UserID, conv: conv, locale: locale, tx: tx,
-		currency: book.State.Profile.BaseCurrency,
+		currency: book.Rates.Base(),
 		allowed:  map[string]bool{},
 		cards:    cardTools(req.Tools),
 		book:     book,
@@ -285,7 +286,9 @@ func (h *Handler) loadBook(ctx context.Context, userID store.ID, now time.Time) 
 		return nil, err
 	}
 	derived := ledger.Derive(userID, raw, now, h.Rates)
-	return calc.NewBook(derived.State, derived.Clock, h.Rates), nil
+	// Toplamlar, anlık görüntü ve veri araçları kullanıcının taban para biriminde
+	// (profile.baseCurrency; boşsa TRY). Bakiyeler hesabın kendi biriminde kalır.
+	return calc.NewBook(derived.State, derived.Clock, h.Rates.In(derived.State.Profile.BaseCurrency)), nil
 }
 
 func (h *Handler) internal(w http.ResponseWriter, r *http.Request, what string, err error) {
