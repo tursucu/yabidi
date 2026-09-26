@@ -211,13 +211,13 @@ struct SettingsView: View {
         YBList {
             YBSettingsRow(title: Text("Son ödeme hatırlatmaları"), subtitle: Text(reminderText(profile.paymentReminderDays)),
                           systemImage: "calendar",
-                          accessory: .toggle(profileBinding(\.notifyPayments, profile.notifyPayments)))
+                          accessory: .toggle(notifyBinding(\.notifyPayments, profile.notifyPayments)))
             YBSettingsRow("Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",
                           systemImage: "exclamationmark.triangle",
-                          accessory: .toggle(profileBinding(\.notifyBudget, profile.notifyBudget)))
+                          accessory: .toggle(notifyBinding(\.notifyBudget, profile.notifyBudget)))
             YBSettingsRow("Haftalık özet", subtitle: "Pazar 19.00",
                           systemImage: "sparkles",
-                          accessory: .toggle(profileBinding(\.notifyWeekly, profile.notifyWeekly)))
+                          accessory: .toggle(notifyBinding(\.notifyWeekly, profile.notifyWeekly)))
         }
     }
 
@@ -242,6 +242,18 @@ struct SettingsView: View {
             var change = ProfileChange()
             change[keyPath: key] = value
             update(change) { pending, change in pending[keyPath: key] = change[keyPath: key] }
+        })
+    }
+
+    /// Bildirim anahtarı: açılınca (gerçek veride) sistem bildirim izni de istenir. İzin daha önce verildiyse ya da
+    /// reddedildiyse pencere açılmaz; hatırlatmaları sunucu gönderir.
+    private func notifyBinding(_ key: WritableKeyPath<ProfileChange, Bool?>, _ current: Bool) -> Binding<Bool> {
+        let base = profileBinding(key, current)
+        let isLive = store.mode == .live
+        return Binding(get: { base.wrappedValue }, set: { value in
+            base.wrappedValue = value
+            guard value, isLive else { return }
+            Task { await PushService.shared.requestAuthorization() }
         })
     }
 
