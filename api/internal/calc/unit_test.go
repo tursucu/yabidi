@@ -120,7 +120,7 @@ func TestClockRules(t *testing.T) {
 }
 
 func TestCurrencies(t *testing.T) {
-	rates := Rates{"USD": "46.20", "EUR": "50.10"}
+	rates := NewRates(map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10"})
 	accounts := []store.Account{
 		{ID: "TRY", Kind: AccountBank, Balance: "1000.00", Currency: "TRY"},
 		{ID: "USD", Kind: AccountBank, Balance: "100.00", Currency: "USD"},
@@ -171,8 +171,82 @@ func TestCurrencies(t *testing.T) {
 	if v, ok := EffectAmount(withAccount(txs[1], "K"), card, rates); !ok || v != "501.00" {
 		t.Errorf("EffectAmount %s %v", v, ok)
 	}
-	if PhoneRates()["USD"] != "46.20" || CurrencyOf("") != "TRY" || CurrencyOf("usd") != "USD" {
+	if v, _ := PhoneRates().ToBase("1", "USD"); v != "46.20" || CurrencyOf("") != "TRY" || CurrencyOf("usd") != "USD" {
 		t.Error("kurlar")
+	}
+}
+
+// TestBaseCurrency toplamlar kurların tabanında (profile.baseCurrency): tabanla
+// aynı birimdeki tutara kur gerekmez, diğerleri TRY üzerinden çapraz kurla
+// çevrilir; approxTRY yalnızca TRY tabanında kullanılır; nil ve TRY taban
+// bugünkü sonucu verir.
+func TestBaseCurrency(t *testing.T) {
+	var none Rates
+	if none.Base() != "TRY" || PhoneRates().Base() != "TRY" || none.In("usd").Base() != "USD" || none.In("").Base() != "TRY" {
+		t.Error("taban")
+	}
+	phone := PhoneRates()
+	usd := phone.In("USD")
+	if phone.Base() != "TRY" {
+		t.Error("In alıcıyı değiştirmemeli")
+	}
+	accounts := []store.Account{
+		{ID: "USD", Kind: AccountBank, Balance: "100.00", Currency: "USD"},
+		{ID: "TRY", Kind: AccountBank, Balance: "4620.00", Currency: "TRY"},
+		{ID: "EUR", Kind: AccountBank, Balance: "10.00", Currency: "EUR"},
+		{ID: "CARD", Kind: AccountCreditCard, Balance: "25.50", Currency: "USD"},
+	}
+	// 10 EUR = 10 × 50,10 / 46,20 = 10,84 $.
+	if nw := NetWorthOf(accounts, usd); nw.Assets != "210.84" || nw.Liabilities != "25.50" || nw.Net != "185.34" || len(nw.MissingRates) > 0 {
+		t.Errorf("USD net değer %+v", nw)
+	}
+	// Aynı hesaplar TRY tabanda bugünkü gibi.
+	if nw := NetWorthOf(accounts, nil); nw.Assets != "9741.00" || nw.Liabilities != "1178.10" {
+		t.Errorf("TRY net değer %+v", nw)
+	}
+	clk := refClock()
+	day := clk.Date(2026, 9, 10, 12, 0)
+	txs := []store.Transaction{
+		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "12.50", Currency: "USD", ApproxTRY: ptr(decimal.Decimal("600.00")), Date: day},
+		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "462.00", Currency: "TRY", Date: day},
+		{ID: "c", Kind: KindIncome, Category: CategoryIncome, Amount: "2500.00", Currency: "USD", Date: day},
+	}
+	// USD tabanda approxTRY kullanılmaz: 12,50 + 462 / 46,20 = 22,50 $.
+	if f := MonthFlowsOf(txs, day, clk, usd); f.Expense != "22.50" || f.Income != "2500.00" || f.Net != "2477.50" {
+		t.Errorf("USD ay %+v", f)
+	}
+	// TRY tabanda kayıtlı approxTRY önce gelir.
+	if f := MonthFlowsOf(txs, day, clk, nil); f.Expense != "1062.00" || f.Income != "115500.00" {
+		t.Errorf("TRY ay %+v", f)
+	}
+	// Tablo tabanı içermiyorsa yalnızca tabanla aynı birimdeki tutarlar toplanır.
+	cad := phone.In("CAD")
+	cadTxs := []store.Transaction{
+		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "CAD", Date: day},
+		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
+	}
+	if f := MonthFlowsOf(cadTxs, day, clk, cad); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
+		t.Errorf("CAD ay %+v", f)
+	}
+	// Önizleme: taban birimi çevrilmez; diğerinde taban karşılığı ve 1 birimin taban karşılığı.
+	if p := PreviewTransaction(TransactionPreviewInput{Kind: KindExpense, Amount: "40.00", Currency: "USD", Installments: 1}, clk, usd); p.ApproxTRY != nil || p.FXRate != nil {
+		t.Errorf("USD önizleme %+v", p)
+	}
+	p := PreviewTransaction(TransactionPreviewInput{Kind: KindExpense, Amount: "40.00", Currency: "EUR", Installments: 1}, clk, usd)
+	if p.ApproxTRY == nil || *p.ApproxTRY != "43.38" || p.FXRate == nil || *p.FXRate != "1.08441558" {
+		t.Errorf("EUR önizleme %+v", p)
+	}
+	// approxTRY ve Convert tabandan bağımsız.
+	if v, ok := ApproxTRY("12.34", "USD", usd); !ok || v != "570.11" {
+		t.Errorf("approxTRY %s %v", v, ok)
+	}
+	if v, ok := usd.Convert("100", "USD", "EUR"); !ok || v != "92.22" {
+		t.Errorf("USD→EUR %s", v)
+	}
+	// Borç planı ve ay toplamı hesap defterinde aynı tabanla.
+	state := store.FinanceState{Accounts: accounts, Transactions: txs}
+	if o := NewBook(state, clk, usd).Overview(); o.NetWorth.Net != "185.34" || o.Flows.Expense != "22.50" || len(o.MissingRates) > 0 {
+		t.Errorf("hesap defteri %+v %+v", o.NetWorth, o.Flows)
 	}
 }
 
