@@ -103,12 +103,7 @@ struct NewGoalView: View {
                             .foregroundStyle(selected ? Color.ybPrimary : Color.ybText)
                             .frame(maxWidth: .infinity)
                             .frame(height: YBSize.controlMd)
-                            .background(selected ? Color.ybPrimarySoft : Color.ybSurface2,
-                                        in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous)
-                                    .strokeBorder(selected ? Color.ybPrimary : Color.clear, lineWidth: 2)
-                            }
+                            .ybSelectable(isSelected: selected, radius: YBRadius.md, fill: .ybSurface2, border: nil)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

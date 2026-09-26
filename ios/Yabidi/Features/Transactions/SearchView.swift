@@ -120,7 +120,7 @@ struct SearchView: View {
                         query = term
                         fieldFocused = false
                     } label: {
-                        TxChipLabel(title: term, systemImage: "clock.arrow.circlepath")
+                        YBChipLabel(title: term, systemImage: "clock.arrow.circlepath")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Son arama: \(term)")
@@ -225,7 +225,7 @@ struct SearchView: View {
                         }
                     }
                 } label: {
-                    TxChipLabel(title: monthTitle, trailingSymbol: "chevron.down", isSelected: monthScope != nil)
+                    YBChipLabel(title: monthTitle, trailingSymbol: "chevron.down", isSelected: monthScope != nil)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
@@ -245,7 +245,7 @@ struct SearchView: View {
                         }
                     }
                 } label: {
-                    TxChipLabel(title: accountTitle, trailingSymbol: "chevron.down", isSelected: accountScope != nil)
+                    YBChipLabel(title: accountTitle, trailingSymbol: "chevron.down", isSelected: accountScope != nil)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)

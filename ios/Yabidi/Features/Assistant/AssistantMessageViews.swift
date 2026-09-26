@@ -241,7 +241,10 @@ struct AsstChipRow: View {
         YBFlowLayout {
             ForEach(set.chips) { chip in
                 if chip.action.needsQuota && !model.canSend(store) {
-                    AsstDisabledChip(title: chip.title, systemImage: chip.systemImage)
+                    // Mesaj hakkı dolunca pasif çip (`yb-chip-ai.is-disabled`).
+                    YBAIChip(title: chip.title, systemImage: chip.systemImage)
+                        .disabled(true)
+                        .accessibilityValue(Text("Mesaj hakkın doldu"))
                 } else {
                     YBAIChip(title: chip.title, systemImage: chip.systemImage) {
                         model.tap(chip, in: messageID, store: store, router: router)
@@ -249,28 +252,6 @@ struct AsstChipRow: View {
                 }
             }
         }
-    }
-}
-
-/// Pasif AI çipi (`yb-chip-ai.is-disabled`): mesaj hakkı dolduğunda.
-private struct AsstDisabledChip: View {
-    let title: String
-    let systemImage: String?
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: YBSpace.s1) {
-            if let systemImage { Image(systemName: systemImage).font(.footnote.weight(.semibold)) }
-            Text(title).multilineTextAlignment(.leading)
-        }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.ybTextDisabled)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(minHeight: YBSize.controlSm)
-        .background(.ybSurface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(Text("Mesaj hakkın doldu"))
     }
 }
 

@@ -232,7 +232,7 @@ struct TransactionsView: View {
                 }
             }
         } label: {
-            TxChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: filter.month != store.currentMonth)
+            YBChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: filter.month != store.currentMonth)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -264,7 +264,7 @@ struct TransactionsView: View {
                 }
             }
         } label: {
-            TxChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: !filter.accountIDs.isEmpty)
+            YBChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: !filter.accountIDs.isEmpty)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

@@ -127,6 +127,23 @@ extension ButtonStyle where Self == PressableRowStyle {
     static func ybPressable(radius: CGFloat) -> PressableRowStyle { PressableRowStyle(radius: radius) }
 }
 
+// MARK: - Seçilebilir kart (`app-choice`)
+
+extension View {
+    /// Seçilebilir kart ya da karo: seçiliyken `primary-soft` zemin ve 2 pt `primary` çerçeve; değilken `fill` zemin ve
+    /// 1 pt `border` çerçeve (`border` nil ise çerçevesiz). Dokunma alanı kartın şeklidir.
+    func ybSelectable(isSelected: Bool, radius: CGFloat = YBRadius.lg, fill: Color = .ybSurface,
+                      border: Color? = .ybBorder) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(isSelected ? Color.ybPrimarySoft : fill, in: shape)
+            .overlay {
+                shape.strokeBorder(isSelected ? Color.ybPrimary : (border ?? Color.clear),
+                                   lineWidth: isSelected || border == nil ? 2 : 1)
+            }
+            .contentShape(shape)
+    }
+}
+
 // MARK: - Çip (`yb-chip`)
 
 struct YBChip: View {
@@ -138,24 +155,7 @@ struct YBChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: YBSpace.s1) {
-                if let systemImage {
-                    Image(systemName: systemImage).font(.footnote.weight(.semibold))
-                }
-                Text(title)
-                if let trailingSymbol {
-                    Image(systemName: trailingSymbol).font(.caption2.weight(.bold))
-                }
-            }
-            .font(.subheadline.weight(isSelected ? .semibold : .medium))
-            .lineLimit(1)
-            .foregroundStyle(isSelected ? Color.ybPrimary : Color.ybText)
-            .padding(.horizontal, 12)
-            .frame(minHeight: YBSize.controlSm)
-            .background(isSelected ? Color.ybPrimarySoft : Color.clear, in: Capsule())
-            .overlay(Capsule().strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorderStrong, lineWidth: 1))
-            .frame(minHeight: YBSize.touchMin)
-            .contentShape(Rectangle())
+            YBChipLabel(title: title, systemImage: systemImage, trailingSymbol: trailingSymbol, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isSelected)
@@ -163,11 +163,52 @@ struct YBChip: View {
     }
 }
 
+/// `yb-chip` görünümü (düğmesiz): `YBChip`'in içi; `Menu` etiketinde ya da özel çip düğmesinde doğrudan kullanılır.
+struct YBChipLabel: View {
+    let title: String
+    var systemImage: String?
+    var trailingSymbol: String?
+    var isSelected = false
+    /// Kategori çipinde baştaki 22 pt mini rozet (varsa `systemImage` yerine).
+    var category: Category?
+
+    var body: some View {
+        HStack(spacing: category == nil ? YBSpace.s1 : 6) {
+            if let category {
+                Image(systemName: category.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(category.tint?.fg ?? Color.ybPositive)
+                    .frame(width: 22, height: 22)
+                    .background(category.tint?.bg ?? Color.ybPositiveSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            } else if let systemImage {
+                Image(systemName: systemImage).font(.footnote.weight(.semibold))
+            }
+            Text(title)
+            if let trailingSymbol {
+                Image(systemName: trailingSymbol).font(.caption2.weight(.bold))
+            }
+        }
+        .font(.subheadline.weight(isSelected ? .semibold : .medium))
+        .lineLimit(1)
+        .foregroundStyle(isSelected ? Color.ybPrimary : Color.ybText)
+        .padding(.leading, category == nil ? 12 : 6)
+        .padding(.trailing, 12)
+        .frame(minHeight: YBSize.controlSm)
+        .background(isSelected ? Color.ybPrimarySoft : Color.clear, in: Capsule())
+        .overlay(Capsule().strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorderStrong, lineWidth: 1))
+        .frame(minHeight: YBSize.touchMin)
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
 /// AI öneri çipi (`yb-chip-ai`): `primary-soft` zemin, çok satırlı olabilir.
+/// Pasifken (`.disabled`, ör. mesaj hakkı dolunca) `surface-2` zemin ve `text-disabled` yazı (`is-disabled`).
 struct YBAIChip: View {
     let title: String
     var systemImage: String? = "sparkles"
     var action: () -> Void = {}
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
@@ -176,11 +217,11 @@ struct YBAIChip: View {
                 Text(title).multilineTextAlignment(.leading)
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.ybPrimary)
+            .foregroundStyle(isEnabled ? Color.ybPrimary : Color.ybTextDisabled)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: YBSize.controlSm)
-            .background(.ybPrimarySoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(isEnabled ? Color.ybPrimarySoft : Color.ybSurface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.ybPressable(radius: 16))

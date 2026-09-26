@@ -105,7 +105,7 @@ struct OnbAccountsStep: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.vertical, YBSpace.s3)
                 .padding(.horizontal, 14)
-                .modifier(OnbChoiceBackground(isSelected: isRecommended))
+                .ybSelectable(isSelected: isRecommended)
         }
         .buttonStyle(OnbPressStyle())
         .accessibilityElement(children: .combine)

@@ -99,7 +99,7 @@ private struct FilterSheet: View {
                     }
                 }
             } label: {
-                TxChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : "Özel",
+                YBChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : "Özel",
                             systemImage: "calendar", isSelected: isCustom)
             }
             .menuStyle(.button)
@@ -115,7 +115,7 @@ private struct FilterSheet: View {
                 Button {
                     if selected { draft.categories.remove(category) } else { draft.categories.insert(category) }
                 } label: {
-                    TxChipLabel(title: category.title, isSelected: selected, category: category)
+                    YBChipLabel(title: category.title, isSelected: selected, category: category)
                 }
                 .buttonStyle(.plain)
             }
@@ -164,7 +164,7 @@ private struct FilterSheet: View {
                 Button {
                     if selected { draft.sources.remove(source) } else { draft.sources.insert(source) }
                 } label: {
-                    TxChipLabel(title: title, systemImage: selected ? "checkmark" : symbol, isSelected: selected)
+                    YBChipLabel(title: title, systemImage: selected ? "checkmark" : symbol, isSelected: selected)
                 }
                 .buttonStyle(.plain)
             }
@@ -222,7 +222,7 @@ private struct FilterSheet: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TxChipLabel(title: title, systemImage: selected ? "checkmark" : nil, isSelected: selected)
+            YBChipLabel(title: title, systemImage: selected ? "checkmark" : nil, isSelected: selected)
         }
         .buttonStyle(.plain)
     }

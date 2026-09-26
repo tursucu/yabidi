@@ -154,12 +154,7 @@ struct PaymentView: View {
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 14)
-            .background(isSelected ? Color.ybPrimarySoft : Color.ybSurface,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous)
-                    .strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorder, lineWidth: isSelected ? 2 : 1)
-            }
+            .ybSelectable(isSelected: isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

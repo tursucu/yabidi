@@ -27,47 +27,6 @@ enum TxSearchSeed {
     }
 }
 
-// MARK: - Çip görünümü (Menu etiketi ve özel çipler için)
-
-/// `yb-chip` görünümü; `YBChip` bir buton olduğundan `Menu` etiketi ya da özel çip içinde bu kullanılır.
-struct TxChipLabel: View {
-    let title: String
-    var systemImage: String?
-    var trailingSymbol: String?
-    var isSelected = false
-    /// Kategori çipinde baştaki 22 pt mini rozet.
-    var category: Category?
-
-    var body: some View {
-        HStack(spacing: category == nil ? YBSpace.s1 : 6) {
-            if let category {
-                Image(systemName: category.symbol)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(category.tint?.fg ?? Color.ybPositive)
-                    .frame(width: 22, height: 22)
-                    .background(category.tint?.bg ?? Color.ybPositiveSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            } else if let systemImage {
-                Image(systemName: systemImage).font(.footnote.weight(.semibold))
-            }
-            Text(title)
-            if let trailingSymbol {
-                Image(systemName: trailingSymbol).font(.caption2.weight(.bold))
-            }
-        }
-        .font(.subheadline.weight(isSelected ? .semibold : .medium))
-        .lineLimit(1)
-        .foregroundStyle(isSelected ? Color.ybPrimary : Color.ybText)
-        .padding(.leading, category == nil ? 12 : 6)
-        .padding(.trailing, 12)
-        .frame(minHeight: YBSize.controlSm)
-        .background(isSelected ? Color.ybPrimarySoft : Color.clear, in: Capsule())
-        .overlay(Capsule().strokeBorder(isSelected ? Color.ybPrimary : Color.ybBorderStrong, lineWidth: 1))
-        .frame(minHeight: YBSize.touchMin)
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
 // MARK: - Hareket rozeti
 
 /// Hareketin önündeki rozet: gider kategori rozeti, gelir `positive` ok, transfer nötr ok.
