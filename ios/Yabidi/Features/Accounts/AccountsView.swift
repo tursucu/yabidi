@@ -37,21 +37,11 @@ struct AccountsView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    store.amountsHidden.toggle()
-                } label: {
-                    Image(systemName: store.amountsHidden ? "eye" : "eye.slash")
-                }
-                .accessibilityLabel(store.amountsHidden ? "Tutarları göster" : "Tutarları gizle")
+                YBHideAmountsButton()
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: addAccount) {
-                    Image(systemName: "plus")
-                }
-                .buttonStyle(.glassProminent)
-                .tint(.ybPrimary)
-                .accessibilityLabel("Hesap ekle")
+                YBToolbarAddButton("Hesap ekle", action: addAccount)
             }
         }
         .refreshable { await syncAccounts() }

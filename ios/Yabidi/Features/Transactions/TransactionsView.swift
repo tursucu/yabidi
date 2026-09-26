@@ -68,14 +68,7 @@ struct TransactionsView: View {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                router.present(.addTransaction())
-            } label: {
-                Image(systemName: "plus")
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.ybPrimary)
-            .accessibilityLabel("Hareket ekle")
+            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
         }
     }
 

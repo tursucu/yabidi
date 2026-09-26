@@ -41,13 +41,7 @@ struct HomeView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button {
-                store.amountsHidden.toggle()
-                visibilityToggles += 1
-            } label: {
-                Image(systemName: store.amountsHidden ? "eye" : "eye.slash")
-            }
-            .accessibilityLabel(store.amountsHidden ? Text("Tutarları göster") : Text("Tutarları gizle"))
+            YBHideAmountsButton { visibilityToggles += 1 }
 
             NavigationLink(value: Route.notifications) {
                 Image(systemName: "bell")
@@ -71,14 +65,7 @@ struct HomeView: View {
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
 
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                router.present(.addTransaction())
-            } label: {
-                Image(systemName: "plus")
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.ybPrimary)
-            .accessibilityLabel("Hareket ekle")
+            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
         }
     }
 
