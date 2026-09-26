@@ -9,7 +9,9 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/store"
 )
 
 type Account struct {
@@ -44,6 +46,50 @@ type Account struct {
 	InstallmentsTotal     *int             `json:"installmentsTotal,omitempty"`
 }
 
+// Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
+// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+// tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
+// taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
+type AccountFormInput struct {
+	ID   string      `json:"id"`
+	Kind AccountKind `json:"kind"`
+	Name string      `json:"name"`
+	// Banka, kart ve kredide zorunlu.
+	Institution *string `json:"institution,omitempty"`
+	// 4 rakam.
+	LastFour *string `json:"lastFour,omitempty"`
+	// Varlıkta bakiye (nakit ve yatırımda ≥ 0); kartta güncel borç (0…limit); kredide kalan borç (> 0); kişide borç (> 0).
+	Balance decimal.Decimal `json:"balance"`
+	// 3 büyük harf, varsayılan TRY.
+	Currency *string `json:"currency,omitempty"`
+	// Yatırımda açıklama; kişide ödeme notu ("Faizsiz · <not>" yazılır).
+	Note *string `json:"note,omitempty"`
+	// Kart: limit (> 0).
+	CardLimit *decimal.Decimal `json:"cardLimit,omitempty"`
+	// Kart: hesap kesim günü (1–31).
+	StatementDay *int `json:"statementDay,omitempty"`
+	// Kart son ödeme günü ya da kredi taksit günü (1–31).
+	DueDay *int `json:"dueDay,omitempty"`
+	// Kart ve kredi: aylık faiz yüzdesi (0–20).
+	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
+	// Kart: asgari ödeme oranı (1–100, varsayılan 20).
+	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
+	// Kredi: kalan taksit sayısı (1–480).
+	RemainingInstallments *int `json:"remainingInstallments,omitempty"`
+	// Kredi: taksit tutarı (> 0).
+	InstallmentAmount *decimal.Decimal `json:"installmentAmount,omitempty"`
+}
+
+type AccountGroup struct {
+	// Grubun ilk türü (bank, cash, investment, creditCard, person); kimlik olarak kullanılır.
+	Kind  AccountKind   `json:"kind"`
+	Kinds []AccountKind `json:"kinds"`
+	// accounts sırasıyla.
+	AccountIDs  []string        `json:"accountIDs"`
+	Total       decimal.Decimal `json:"total"`
+	IsLiability bool            `json:"isLiability"`
+}
+
 type AccountInput struct {
 	ID                     string           `json:"id"`
 	Name                   string           `json:"name"`
@@ -69,6 +115,24 @@ type AccountInput struct {
 	InstallmentsTotal      *int             `json:"installmentsTotal,omitempty"`
 }
 
+type AccountStat struct {
+	AccountID string `json:"accountID"`
+	// Bu ay giren: gelir + gelen transfer.
+	MonthIn decimal.Decimal `json:"monthIn"`
+	// Bu ay çıkan: gider + giden transfer.
+	MonthOut decimal.Decimal `json:"monthOut"`
+	// Yatırım: ay başı değeri = bakiye / (1 + monthChangePercent / 100), kuruşa yuvarlanmış; yüzde yoksa null.
+	MonthStartValue *decimal.Decimal `json:"monthStartValue,omitempty"`
+	// Yatırım: bakiye − ay başı değeri; yüzde yoksa null.
+	MonthChange *decimal.Decimal `json:"monthChange,omitempty"`
+	// Borç: nextPaymentDate'e kalan gün; tarih yoksa ya da borç değilse null.
+	DueDaysLeft *int `json:"dueDaysLeft,omitempty"`
+	// Borç: 30 günlük pencereyle ton; kapandıysa ya da tarih yoksa null.
+	DueTone *DueTone `json:"dueTone,omitempty"`
+	// Arşivsiz varlık hesabının varlıklar toplamındaki payı (0…1, TRY karşılığıyla); diğerlerinde null.
+	AssetShare *float64 `json:"assetShare,omitempty"`
+}
+
 type Budget struct {
 	ID       string          `json:"id"`
 	Category CategoryKey     `json:"category"`
@@ -77,11 +141,87 @@ type Budget struct {
 	IsFixed bool `json:"isFixed"`
 }
 
+type BudgetAlert struct {
+	Over    *BudgetLine `json:"over,omitempty"`
+	Warning *BudgetLine `json:"warning,omitempty"`
+}
+
 type BudgetInput struct {
 	ID       string          `json:"id"`
 	Category CategoryKey     `json:"category"`
 	Limit    decimal.Decimal `json:"limit"`
 	IsFixed  bool            `json:"isFixed"`
+}
+
+type BudgetLine struct {
+	BudgetID string          `json:"budgetID"`
+	Category CategoryKey     `json:"category"`
+	Limit    decimal.Decimal `json:"limit"`
+	Spent    decimal.Decimal `json:"spent"`
+	// limit − spent; aşımda eksi.
+	Remaining decimal.Decimal `json:"remaining"`
+	// spent / limit; limit 0 ise 0.
+	Progress float64 `json:"progress"`
+	// spent / limit yüzdesi, yarım yukarı (72.5 → 73); limit 0 ise 0.
+	UsedPercent int `json:"usedPercent"`
+	// Sabit gider dolduysa done; aşıldıysa over; %80 ve üstü warning; yoksa normal.
+	State   BudgetState `json:"state"`
+	IsFixed bool        `json:"isFixed"`
+	// Aşılan bütçe için asistanın önerdiği yeni limit: harcama 250'ye yukarı yuvarlanır; aşım yoksa null.
+	SuggestedLimit *decimal.Decimal `json:"suggestedLimit,omitempty"`
+}
+
+type BudgetOverview struct {
+	// YYYY-MM
+	Month string `json:"month"`
+	// Bütçe sırasıyla, her kategori bütçesi için bir satır.
+	Lines      []BudgetLine    `json:"lines"`
+	LimitTotal decimal.Decimal `json:"limitTotal"`
+	// Yalnızca bütçesi olan kategorilerin gideri.
+	SpentTotal decimal.Decimal `json:"spentTotal"`
+	// limitTotal − spentTotal; aşımda eksi.
+	Remaining decimal.Decimal `json:"remaining"`
+	// spentTotal / limitTotal; limit yoksa 0.
+	Progress float64 `json:"progress"`
+	// Halka durumu: 1'in üstü over, 0.8 ve üstü warning, yoksa normal.
+	State BudgetState `json:"state"`
+	// Ay bu aysa kalan gün (daysLeftInMonth), geçmiş ayda 0, gelecek ayda ayın gün sayısı.
+	DaysLeft int `json:"daysLeft"`
+	// En önemli uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe.
+	TopAlert *BudgetAlert `json:"topAlert"`
+	// Asistan önerisi: son 3 ayın ortalaması bütçenin üstündeyse (yalnızca bu ay için); yoksa null.
+	Suggestion *BudgetSuggestion `json:"suggestion,omitempty"`
+}
+
+// Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
+type BudgetSuggestion struct {
+	Category CategoryKey `json:"category"`
+	// Ortalamaya giren ay sayısı (1–3).
+	Months         int             `json:"months"`
+	Average        decimal.Decimal `json:"average"`
+	Limit          decimal.Decimal `json:"limit"`
+	SuggestedLimit decimal.Decimal `json:"suggestedLimit"`
+}
+
+type CardStatement struct {
+	// Bu ayın kesim tarihi (statementDay, kısa ayda ayın son günü).
+	CutDate time.Time `json:"cutDate"`
+	// Kesim tarihi geçti mi.
+	IsCut bool `json:"isCut"`
+	// Kesildiyse nextPaymentAmount ?? balance, açık dönemde balance (en az 0).
+	Amount decimal.Decimal `json:"amount"`
+}
+
+// Bir gider kategorisinin ay içindeki tutarı.
+type CategorySpend struct {
+	Category CategoryKey     `json:"category"`
+	Amount   decimal.Decimal `json:"amount"`
+	// Önceki aydaki gider.
+	PreviousAmount decimal.Decimal `json:"previousAmount"`
+	// (amount − previousAmount) / previousAmount; önceki ay 0 ise null.
+	Change *float64 `json:"change,omitempty"`
+	// Ayın toplam giderindeki payı (0…1); gider yoksa 0.
+	Share float64 `json:"share"`
 }
 
 type Conversation struct {
@@ -100,6 +240,143 @@ type ConversationConnection struct {
 type ConversationEdge struct {
 	Cursor string        `json:"cursor"`
 	Node   *Conversation `json:"node"`
+}
+
+// Özet ekranının bütün rakamları.
+type Dashboard struct {
+	NetWorth *NetWorth `json:"netWorth"`
+	// Bu ay.
+	Month *MonthSummary `json:"month"`
+	// Bu ayın bütçesi (en önemli uyarı topAlert'te).
+	Budget *BudgetOverview `json:"budget"`
+	// 30 gün içinde ödemesi olan borçlar (arşivsiz kart, kredi ve kişi; bakiyesi > 0; tarihi ve tutarı olan), tarihe göre.
+	UpcomingPayments []UpcomingPayment `json:"upcomingPayments"`
+	// Bugünün hareketleri, yeniden eskiye.
+	TodayTransactionIDs []string `json:"todayTransactionIDs"`
+	// Bugünün gelir − gideri (transferler 0).
+	TodayTotal              decimal.Decimal `json:"todayTotal"`
+	UnreadNotificationCount int             `json:"unreadNotificationCount"`
+}
+
+type DayTotal struct {
+	// YYYY-MM-DD
+	Day string `json:"day"`
+	// Gelir − gider (transferler 0).
+	Total decimal.Decimal `json:"total"`
+	Count int             `json:"count"`
+}
+
+type DebtAmount struct {
+	AccountID string          `json:"accountID"`
+	Amount    decimal.Decimal `json:"amount"`
+}
+
+type DebtPaymentInput struct {
+	// Ödeme hareketinin kimliği (istemci üretir); geri alma deleteTransaction(id).
+	ID string `json:"id"`
+	// Kart, kredi ya da kişi borcu.
+	DebtID string `json:"debtID"`
+	// > 0
+	Amount decimal.Decimal `json:"amount"`
+	// Kaynak hesap (arşivsiz banka, nakit); boşsa kaynaksız.
+	FromAccountID *string `json:"fromAccountID,omitempty"`
+	// Boşsa şimdi.
+	Date *time.Time `json:"date,omitempty"`
+}
+
+type DebtPayoff struct {
+	AccountID string `json:"accountID"`
+	// 1 = önümüzdeki ay.
+	Month int       `json:"month"`
+	Date  time.Time `json:"date"`
+}
+
+// DebtPlanner sonucu. Simülasyondur, tavsiye değildir.
+type DebtPlan struct {
+	Strategy      PayoffStrategy  `json:"strategy"`
+	MonthlyBudget decimal.Decimal `json:"monthlyBudget"`
+	// Simülasyonun ay sayısı.
+	Months int `json:"months"`
+	// Bugün + months ay.
+	DebtFreeDate  time.Time       `json:"debtFreeDate"`
+	TotalInterest decimal.Decimal `json:"totalInterest"`
+	// Bütçe asgari ödemelere yetmiyorsa false.
+	IsFeasible bool `json:"isFeasible"`
+	// Kapanış sırası (ilk kapanan önce).
+	Order   []string     `json:"order"`
+	Payoffs []DebtPayoff `json:"payoffs"`
+	// İlk ayda her borca yapılacak ödeme.
+	FirstMonthPayments []DebtAmount `json:"firstMonthPayments"`
+	// Ay ay birikimli faiz (0. eleman başlangıç, 0).
+	CumulativeInterest []decimal.Decimal `json:"cumulativeInterest"`
+	// Ay ay kalan toplam borç (0. eleman başlangıç).
+	TotalBalance []decimal.Decimal `json:"totalBalance"`
+}
+
+type DebtStatus struct {
+	AccountID string `json:"accountID"`
+	// Bakiye ≤ 0.
+	IsClosed bool `json:"isClosed"`
+	// max(balance, 0).
+	Owed decimal.Decimal `json:"owed"`
+	// originalBalance'a göre ödenen (0…1); originalBalance yoksa null.
+	PaidRatio *float64 `json:"paidRatio,omitempty"`
+	// Kart: min(1, borç / limit); limit yoksa null.
+	CardUtilization *float64 `json:"cardUtilization,omitempty"`
+	// Kart: max(limit − borç, 0); limit yoksa null.
+	CardAvailable *decimal.Decimal `json:"cardAvailable,omitempty"`
+	// Bu ay işleyecek faiz: borç × aylık oran / 100, kuruşa yuvarlanmış; faizsizse 0.
+	MonthlyInterest decimal.Decimal `json:"monthlyInterest"`
+	// Kredi: max(installmentsTotal − installmentsPaid, 0).
+	InstallmentsLeft *int `json:"installmentsLeft,omitempty"`
+	// nextPaymentDate'e kalan gün (geçtiyse eksi); tarih yoksa null.
+	DueDaysLeft *int `json:"dueDaysLeft,omitempty"`
+	// 30 günlük pencereyle rozet tonu; kapandıysa ya da tarih yoksa null.
+	DueTone *DueTone `json:"dueTone,omitempty"`
+	// Kayıtlı plana göre bu ay ödenecek (planın ilk ayı); planda yoksa 0.
+	PlannedThisMonth decimal.Decimal `json:"plannedThisMonth"`
+	// Planda kapanış ayı (1 = önümüzdeki ay); kapanmıyorsa null.
+	PayoffMonth *int       `json:"payoffMonth,omitempty"`
+	PayoffDate  *time.Time `json:"payoffDate,omitempty"`
+	// Kayıtlı plandaki kapanış sırası (1'den); planda yoksa null.
+	Order *int `json:"order,omitempty"`
+	// Kredi: sıradaki taksitler (en çok 6); kapandıysa boş.
+	NextInstallments []Installment `json:"nextInstallments"`
+	// Kart: bu ayın ekstresi (statementDay yoksa null).
+	Statement *CardStatement `json:"statement,omitempty"`
+	// Bu borca yapılan son ödeme (gelen transfer).
+	LastPaymentAmount *decimal.Decimal `json:"lastPaymentAmount,omitempty"`
+	// Kapandıysa kapanan tutar: max(balance + lastPaymentAmount, 0).
+	ClosedAmount *decimal.Decimal `json:"closedAmount,omitempty"`
+}
+
+type DebtsOverview struct {
+	// Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler.
+	Items []DebtStatus `json:"items"`
+	// Arşivsiz borçların toplamı.
+	LiabilitiesTotal decimal.Decimal `json:"liabilitiesTotal"`
+	// Σ (originalBalance ?? balance), arşivsiz borçlar.
+	OriginalTotal decimal.Decimal `json:"originalTotal"`
+	// (originalTotal − liabilitiesTotal) / originalTotal; 0 ise 0.
+	PaidRatio float64 `json:"paidRatio"`
+	// Açık borçların asgari ödemeleri toplamı.
+	MinimumTotal decimal.Decimal `json:"minimumTotal"`
+	// Aylık borç bütçesi kaydırıcısı: en az max(500, minimumTotal 500'e yukarı), en çok 100.000, adım 500.
+	BudgetMin  decimal.Decimal `json:"budgetMin"`
+	BudgetMax  decimal.Decimal `json:"budgetMax"`
+	BudgetStep decimal.Decimal `json:"budgetStep"`
+	// Arşivsiz, kapanmış borç sayısı.
+	ClosedCount int `json:"closedCount"`
+	// Kayıtlı yöntem ve aylık bütçeyle plan.
+	Plan *DebtPlan `json:"plan"`
+	// Aynı bütçeyle çığ (karşılaştırma kartı).
+	Avalanche *DebtPlan `json:"avalanche"`
+	// Aynı bütçeyle kartopu.
+	Snowball *DebtPlan `json:"snowball"`
+	// snowball.totalInterest − avalanche.totalInterest.
+	InterestDifference decimal.Decimal `json:"interestDifference"`
+	// Kartopunda çığdan önce kapanan ilk borç ("hızlı kazanım"); yoksa null.
+	QuickWinAccountID *string `json:"quickWinAccountID,omitempty"`
 }
 
 type DeviceInput struct {
@@ -150,6 +427,8 @@ type FinanceProfile struct {
 	NotifyWeekly bool `json:"notifyWeekly"`
 	// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan "Europe/Istanbul".
 	TimeZone string `json:"timeZone"`
+	// Toplamların para birimi (ISO 4217). Varsayılan "TRY".
+	BaseCurrency string `json:"baseCurrency"`
 }
 
 // Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer.
@@ -168,6 +447,8 @@ type FinanceProfileInput struct {
 	NotifyWeekly        *bool `json:"notifyWeekly,omitempty"`
 	// IANA adı (ör. "Europe/Istanbul"); tanınmayan ad INVALID_INPUT.
 	TimeZone *string `json:"timeZone,omitempty"`
+	// 3 büyük harf (ör. "TRY").
+	BaseCurrency *string `json:"baseCurrency,omitempty"`
 }
 
 // Kullanıcının tüm finans verisi.
@@ -183,6 +464,66 @@ type FinanceState struct {
 	ServerTime    time.Time          `json:"serverTime"`
 }
 
+// Kullanıcının finans görünümü: ham kayıtlar ve sunucunun hesapladığı bloklar.
+type FinanceView struct {
+	// Sunucu saati (UTC, milisaniye).
+	ServerTime time.Time `json:"serverTime"`
+	// Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul).
+	TimeZone string `json:"timeZone"`
+	// Bugün (YYYY-MM-DD).
+	Today string `json:"today"`
+	// İçinde bulunulan ay (YYYY-MM).
+	CurrentMonth string `json:"currentMonth"`
+	// Bu ayın bugünden sonra kalan günü: 26 Eylül → 4.
+	DaysLeftInMonth int             `json:"daysLeftInMonth"`
+	Profile         *FinanceProfile `json:"profile"`
+	// Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar.
+	Accounts []Account `json:"accounts"`
+	// Eklenme sırasıyla.
+	Transactions []Transaction `json:"transactions"`
+	Budgets      []Budget      `json:"budgets"`
+	// Eklenme sırasıyla (en eski önce).
+	Goals         []Goal             `json:"goals"`
+	Recurring     []RecurringPayment `json:"recurring"`
+	Notifications []Notification     `json:"notifications"`
+	// Özet ekranı.
+	Dashboard *Dashboard `json:"dashboard"`
+	// Net değer (arşivdekiler hariç).
+	NetWorth *NetWorth `json:"netWorth"`
+	// Önceki aylar, eskiden yeniye, en çok 6; bu ay dahil değil. İlk hareketin ayından öncesi yoktur.
+	History []MonthSummary `json:"history"`
+	// Ay özeti.
+	MonthSummary *MonthSummary `json:"monthSummary"`
+	// Gider kategorileri (income hariç 10 kategori, sabit sırayla: market, food, transport, home, bills, health, shopping, entertainment, education, other) ve önceki ayla karşılaştırma.
+	Spending []CategorySpend `json:"spending"`
+	// Bütçe durumu.
+	Budget *BudgetOverview `json:"budget"`
+	// Hedefler.
+	GoalsOverview *GoalsOverview `json:"goalsOverview"`
+	// Borçlar ve borç planı (profildeki yöntem ve aylık bütçeyle).
+	Debts *DebtsOverview `json:"debts"`
+	// Hesap başına bu ayın akışı ve rozetler; arşivdekiler dahil, accounts sırasıyla.
+	AccountStats []AccountStat `json:"accountStats"`
+	// Hesaplar ekranının grupları (arşivsiz): bank, cash, investment, creditCard (kart ve kredi), person.
+	AccountGroups []AccountGroup `json:"accountGroups"`
+	// Tekrarlayan ödemeler.
+	RecurringOverview *RecurringOverview `json:"recurringOverview"`
+	// Dönem raporu.
+	Report *Report `json:"report"`
+	// Hareketi olan her günün toplamı (süzgeçsiz liste başlıkları), yeniden eskiye.
+	DayTotals []DayTotal `json:"dayTotals"`
+	// Verilen hareketlerin toplamları (süzülmüş liste, arama sonucu). Bilinmeyen kimlik yok sayılır.
+	TransactionTotals *TransactionTotals `json:"transactionTotals"`
+	// Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).
+	Fixed *calc.Fixed `json:"-"`
+	// Hesapların anı.
+	Now time.Time `json:"-"`
+	// TRY dışı tutarların kurları (nil: calc.PhoneRates).
+	Rates calc.Rates `json:"-"`
+	// Görünümün kurulduğu hâl (bakiyeler hesaplanmış).
+	State *store.FinanceState `json:"-"`
+}
+
 type Goal struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -196,6 +537,20 @@ type Goal struct {
 	AccountID      *string         `json:"accountID,omitempty"`
 }
 
+type GoalFormInput struct {
+	// Yeni hedefte istemcinin ürettiği UUID.
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// SF Symbol adı.
+	Symbol string `json:"symbol"`
+	// > 0
+	Target decimal.Decimal `json:"target"`
+	// En erken yarın (yeni hedefte).
+	Deadline *time.Time `json:"deadline,omitempty"`
+	// Birikeceği hesap (arşivsiz banka ya da nakit).
+	AccountID *string `json:"accountID,omitempty"`
+}
+
 type GoalInput struct {
 	ID             string          `json:"id"`
 	Name           string          `json:"name"`
@@ -206,6 +561,54 @@ type GoalInput struct {
 	SavedThisMonth decimal.Decimal `json:"savedThisMonth"`
 	CompletedAt    *time.Time      `json:"completedAt,omitempty"`
 	AccountID      *string         `json:"accountID,omitempty"`
+}
+
+type GoalPreview struct {
+	// Tarihe kalan tam ay (en az 1); tarih yoksa null.
+	Months *int `json:"months,omitempty"`
+	// (target − saved) / months, tam liraya yuvarlanmış; tarih yoksa null.
+	MonthlyNeeded *decimal.Decimal `json:"monthlyNeeded,omitempty"`
+}
+
+type GoalStatus struct {
+	GoalID string `json:"goalID"`
+	// min(1, saved / target).
+	Progress float64 `json:"progress"`
+	// progress yüzdesi, yarım yukarı, en çok 100.
+	ProgressPercent int `json:"progressPercent"`
+	// max(target − saved, 0).
+	Remaining decimal.Decimal `json:"remaining"`
+	// Bu ay eklenen (ay değişince 0'dan başlar).
+	SavedThisMonth decimal.Decimal `json:"savedThisMonth"`
+	// completedAt dolu ya da saved ≥ target.
+	IsCompleted bool `json:"isCompleted"`
+	// Tarihe kalan tam ay (en az 1); tarih yoksa ya da tamamlandıysa null.
+	MonthsLeft *int `json:"monthsLeft,omitempty"`
+	// Tarihe kadar gereken aylık birikim: (target − saved) / monthsLeft, tam liraya yuvarlanmış; tarih yoksa ya da tamamlandıysa null.
+	MonthlyNeeded *decimal.Decimal `json:"monthlyNeeded,omitempty"`
+	// Tarih geçti ve tamamlanmadı.
+	DeadlinePassed bool `json:"deadlinePassed"`
+}
+
+type GoalsOverview struct {
+	// goals sırasıyla.
+	Items []GoalStatus `json:"items"`
+	// Tamamlanmamış hedeflerin birikimi.
+	TotalSaved decimal.Decimal `json:"totalSaved"`
+	// Tamamlanmamış hedeflere bu ay eklenen.
+	SavedThisMonth decimal.Decimal `json:"savedThisMonth"`
+	ActiveCount    int             `json:"activeCount"`
+	CompletedCount int             `json:"completedCount"`
+	// Tamamlanmamış hedeflerden ilerlemesi en yüksek olan (kutlama ekranındaki "sıradaki").
+	NextGoalID *string `json:"nextGoalID,omitempty"`
+}
+
+type Installment struct {
+	// Taksit numarası (installmentsPaid + 1 + k).
+	Number   int             `json:"number"`
+	Date     time.Time       `json:"date"`
+	Amount   decimal.Decimal `json:"amount"`
+	DaysLeft int             `json:"daysLeft"`
 }
 
 type MemoryItem struct {
@@ -234,7 +637,34 @@ type MessageEdge struct {
 	Node   *Message `json:"node"`
 }
 
+// Bir ayın gelir ve gideri.
+type MonthSummary struct {
+	// YYYY-MM
+	Month   string          `json:"month"`
+	Income  decimal.Decimal `json:"income"`
+	Expense decimal.Decimal `json:"expense"`
+	// income − expense
+	Net decimal.Decimal `json:"net"`
+	// net / income; gelir yoksa null.
+	SavingsRate *float64 `json:"savingsRate,omitempty"`
+	// Önceki aya göre gider değişimi: (bu ay − önceki) / önceki; −0.068 = %6,8 az. Önceki ay gideri yoksa 0.
+	ExpenseChange float64 `json:"expenseChange"`
+	// Ay sonu net değeri: bu ay için bugünkü değer; geçmiş ayda kayıtlı ay sonu değeri, yoksa bugünkü değerden o aydan sonraki net akış çıkarılarak.
+	NetWorth decimal.Decimal `json:"netWorth"`
+}
+
 type Mutation struct {
+}
+
+type NetWorth struct {
+	// Varlıklar − borçlar.
+	Value decimal.Decimal `json:"value"`
+	// Arşivsiz varlık hesaplarının bakiyeleri (banka, nakit, yatırım).
+	Assets decimal.Decimal `json:"assets"`
+	// Arşivsiz borç hesaplarının bakiyeleri (kart, kredi, kişi).
+	Liabilities decimal.Decimal `json:"liabilities"`
+	// Geçen ay sonuna göre değişim; geçmiş yoksa 0.
+	ChangeThisMonth decimal.Decimal `json:"changeThisMonth"`
 }
 
 // Ay sonu net değeri (geçmiş grafiği).
@@ -257,6 +687,8 @@ type Notification struct {
 	Kind   NotificationKind `json:"kind"`
 	IsRead bool             `json:"isRead"`
 	Tone   BudgetState      `json:"tone"`
+	// Dokununca açılacak yer ("yabidi://debt/<hesap>", "yabidi://budget"…); yoksa null.
+	Link *string `json:"link,omitempty"`
 }
 
 type NotificationInput struct {
@@ -267,6 +699,7 @@ type NotificationInput struct {
 	Kind   NotificationKind `json:"kind"`
 	IsRead bool             `json:"isRead"`
 	Tone   BudgetState      `json:"tone"`
+	Link   *string          `json:"link,omitempty"`
 }
 
 type PageInfo struct {
@@ -274,7 +707,70 @@ type PageInfo struct {
 	EndCursor   *string `json:"endCursor,omitempty"`
 }
 
+type PaymentPreview struct {
+	// max(borç − tutar, 0).
+	DebtRemaining decimal.Decimal `json:"debtRemaining"`
+	// Tutar borcu kapatıyor.
+	ClosesDebt bool `json:"closesDebt"`
+	// Kaynak hesabın ödeme sonrası bakiyesi; kaynak yoksa null.
+	SourceRemaining *decimal.Decimal `json:"sourceRemaining,omitempty"`
+	// Kaynak bakiyesi yetmiyor.
+	InsufficientFunds bool `json:"insufficientFunds"`
+}
+
+type PriceChange struct {
+	PreviousAmount decimal.Decimal `json:"previousAmount"`
+	NewAmount      decimal.Decimal `json:"newAmount"`
+	Difference     decimal.Decimal `json:"difference"`
+	// difference × 12
+	YearlyDifference decimal.Decimal `json:"yearlyDifference"`
+}
+
+// Verilen alanlar yazılır.
+type ProfileUpdateInput struct {
+	UserName      *string `json:"userName,omitempty"`
+	Onboarded     *bool   `json:"onboarded,omitempty"`
+	AmountsHidden *bool   `json:"amountsHidden,omitempty"`
+	// ISO 4217 (3 büyük harf).
+	BaseCurrency   *string `json:"baseCurrency,omitempty"`
+	NotifyPayments *bool   `json:"notifyPayments,omitempty"`
+	// 0–7
+	PaymentReminderDays *int  `json:"paymentReminderDays,omitempty"`
+	NotifyBudget        *bool `json:"notifyBudget,omitempty"`
+	NotifyWeekly        *bool `json:"notifyWeekly,omitempty"`
+	// IANA adı (ör. "Europe/Istanbul").
+	TimeZone *string `json:"timeZone,omitempty"`
+}
+
 type Query struct {
+}
+
+type RecurringFormInput struct {
+	// Yeni kayıtta istemcinin ürettiği UUID.
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// > 0
+	Amount decimal.Decimal `json:"amount"`
+	// Gelirde income.
+	Category       CategoryKey         `json:"category"`
+	AccountID      *string             `json:"accountID,omitempty"`
+	Frequency      RecurrenceFrequency `json:"frequency"`
+	NextDate       time.Time           `json:"nextDate"`
+	IsSubscription *bool               `json:"isSubscription,omitempty"`
+	IsIncome       *bool               `json:"isIncome,omitempty"`
+}
+
+type RecurringOverview struct {
+	// Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış).
+	MonthlyTotal decimal.Decimal `json:"monthlyTotal"`
+	// monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı ("Gelirinin %35'i"); gelir yoksa null.
+	IncomeSharePercent *int `json:"incomeSharePercent,omitempty"`
+	// Duraklatılmamış gider sayısı.
+	ActiveCount int `json:"activeCount"`
+	// Bu ay ödenen giderlerin planlanan tutarları.
+	PaidTotal decimal.Decimal `json:"paidTotal"`
+	// recurring sırasıyla.
+	Items []RecurringStatus `json:"items"`
 }
 
 type RecurringPayment struct {
@@ -301,6 +797,90 @@ type RecurringPaymentInput struct {
 	IsSubscription bool                `json:"isSubscription"`
 	IsIncome       bool                `json:"isIncome"`
 	IsPaused       bool                `json:"isPaused"`
+}
+
+type RecurringStatus struct {
+	RecurringID string         `json:"recurringID"`
+	State       RecurringState `json:"state"`
+	// Bu ay eşleşen en son hareket (aynı tür, giderde aynı kategori, başlıklar birbirinin başı ya da aynı).
+	PaidTransactionID *string `json:"paidTransactionID,omitempty"`
+	// nextDate'e kalan gün (geçtiyse eksi).
+	DaysLeft int `json:"daysLeft"`
+	// 7 günlük pencereyle ton.
+	DueTone DueTone `json:"dueTone"`
+	// Bu ay çekilen tutar geçen ay eşleşen hareketten fazlaysa; yoksa null.
+	PriceChange *PriceChange `json:"priceChange,omitempty"`
+}
+
+type Report struct {
+	Period ReportPeriod `json:"period"`
+	// Dönemin ilk ve son günü (YYYY-MM-DD, ikisi dahil).
+	From    string          `json:"from"`
+	To      string          `json:"to"`
+	Income  decimal.Decimal `json:"income"`
+	Expense decimal.Decimal `json:"expense"`
+	// income − expense
+	Net decimal.Decimal `json:"net"`
+	// net / income; gelir yoksa null.
+	SavingsRate *float64 `json:"savingsRate,omitempty"`
+	// Gelir ve gider çubukları: hafta 7 gün; ay önceki en çok 5 ay + bu ay; yıl bu yılın ayları (ilk hareketin ayından) + bu ay. Sonuncusu isCurrent.
+	Bars []ReportBar `json:"bars"`
+	// Gider dilimleri: other hariç en büyük 4 kategori, sonra kalanların toplamı (category null).
+	Categories []ReportSlice `json:"categories"`
+	// Dönemin gideri (dilimlerin toplamı).
+	CategoryTotal decimal.Decimal `json:"categoryTotal"`
+	// Çizgiler: hafta son 7 gün (main) ve önceki 7 gün (alt) birikimli harcama; ay bu ay bugüne kadar (main) ve geçen ayın tamamı (alt, o ay harcama yoksa yok) birikimli harcama; yıl ay sonu net değerleri ve bugün (main).
+	Series []ReportSeries `json:"series"`
+	// x ekseninin son değeri (hafta 7; ay ayın gün sayısı ile geçen ayın uzunluğunun büyüğü; yıl nokta sayısı, en az 2).
+	XMax int `json:"xMax"`
+	// En çok harcanan 3 yer (başlığa göre gruplanır).
+	Merchants []ReportMerchant `json:"merchants"`
+}
+
+type ReportBar struct {
+	// Gün (YYYY-MM-DD, hafta) ya da ay (YYYY-MM).
+	Key       string          `json:"key"`
+	Income    decimal.Decimal `json:"income"`
+	Expense   decimal.Decimal `json:"expense"`
+	IsCurrent bool            `json:"isCurrent"`
+}
+
+type ReportMerchant struct {
+	Title string `json:"title"`
+	// En son hareketin kategorisi.
+	Category            CategoryKey     `json:"category"`
+	Count               int             `json:"count"`
+	Total               decimal.Decimal `json:"total"`
+	LatestTransactionID string          `json:"latestTransactionID"`
+}
+
+type ReportPoint struct {
+	// 1'den başlar.
+	X int `json:"x"`
+	// Noktanın günü (YYYY-MM-DD) ya da ayı (YYYY-MM, yıl).
+	Key   string          `json:"key"`
+	Value decimal.Decimal `json:"value"`
+}
+
+type ReportSeries struct {
+	// main (bu dönem) ya da alt (karşılaştırma).
+	ID     string        `json:"id"`
+	Points []ReportPoint `json:"points"`
+}
+
+type ReportSlice struct {
+	// null: kalanların toplamı ("Diğer").
+	Category *CategoryKey    `json:"category,omitempty"`
+	Amount   decimal.Decimal `json:"amount"`
+	// amount / categoryTotal.
+	Share float64 `json:"share"`
+}
+
+type SplitPartInput struct {
+	// İlk parça bölünen hareketin kimliğidir; diğerleri istemcinin ürettiği yeni UUID.
+	ID       string          `json:"id"`
+	Category CategoryKey     `json:"category"`
+	Amount   decimal.Decimal `json:"amount"`
 }
 
 type SyncResult struct {
@@ -342,6 +922,41 @@ type Transaction struct {
 	Currency       string `json:"currency"`
 	// Döviz hareketinde TL karşılığı.
 	ApproxTry *decimal.Decimal `json:"approxTRY,omitempty"`
+	// Taksitli harekette toplam tutar (amount × installmentTotal; düzenleme formu). Yalnızca financeView ve işlem yanıtlarında dolu.
+	InstallmentTotalAmount *decimal.Decimal `json:"installmentTotalAmount,omitempty"`
+}
+
+// Hareket formu (ekleme ve düzenleme). Sunucu türetir: taksit tutarı, kategori (gelirde income, transferde
+// other), boş başlık, approxTRY, tekrarlayan ödeme bağlantısı. needsReview kayıtta false olur.
+type TransactionFormInput struct {
+	// Yeni harekette istemcinin ürettiği UUID; düzenlemede hareketin kimliği.
+	ID string `json:"id"`
+	// Boşsa: gider → kategori adı, gelir → "Gelir", transfer → "<hedef> ödemesi" (hedef borçsa) ya da "<hedef> transferi".
+	Title string `json:"title"`
+	// Tutar (> 0). Taksitli kart giderinde toplam tutar; sunucu taksite böler.
+	Amount decimal.Decimal `json:"amount"`
+	Kind   TransactionKind `json:"kind"`
+	// Giderde zorunlu; gelirde income, transferde other yazılır.
+	Category *CategoryKey `json:"category,omitempty"`
+	// Gider: banka, nakit, kart; gelir: banka, nakit, yatırım; transfer kaynağı: banka, nakit, yatırım. Transferde zorunlu.
+	AccountID *string `json:"accountID,omitempty"`
+	// Yalnızca transferde (zorunlu): kaynaktan farklı, arşivsiz herhangi bir hesap.
+	ToAccountID *string   `json:"toAccountID,omitempty"`
+	Date        time.Time `json:"date"`
+	Note        *string   `json:"note,omitempty"`
+	// Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur.
+	Source *TransactionSource `json:"source,omitempty"`
+	// Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
+	IsRecurring *bool `json:"isRecurring,omitempty"`
+	// Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir.
+	RecurringID *string `json:"recurringID,omitempty"`
+	// Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır.
+	Installments *int `json:"installments,omitempty"`
+	// Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez.
+	InstallmentCurrent *int `json:"installmentCurrent,omitempty"`
+	InstallmentTotal   *int `json:"installmentTotal,omitempty"`
+	// Para birimi (3 büyük harf); yeni harekette varsayılan TRY, düzenlemede verilmezse eski değer. TRY dışında approxTRY sunucu kuruyla yazılır.
+	Currency *string `json:"currency,omitempty"`
 }
 
 type TransactionInput struct {
@@ -362,6 +977,54 @@ type TransactionInput struct {
 	ReceiptMatched     bool              `json:"receiptMatched"`
 	Currency           string            `json:"currency"`
 	ApproxTry          *decimal.Decimal  `json:"approxTRY,omitempty"`
+}
+
+type TransactionPreview struct {
+	// Geçerli taksit sayısı (kart gideri değilse 1).
+	Installments int `json:"installments"`
+	// Taksit başına tutar: toplam / taksit, kuruşa yuvarlanmış.
+	InstallmentAmount decimal.Decimal `json:"installmentAmount"`
+	// TRY dışında taksit başına TL karşılığı.
+	ApproxTry *decimal.Decimal `json:"approxTRY,omitempty"`
+	// Kullanılan kur (1 birim = fxRate TRY); TRY'de null.
+	FxRate *decimal.Decimal `json:"fxRate,omitempty"`
+	// Kart harcamasının gireceği ekstre ayı (YYYY-MM): gün ≤ kesim günüyse bu ayın kesimi, değilse gelecek ayınki; ekstre kesimden sonraki aydır. Kart değilse null.
+	StatementMonth *string `json:"statementMonth,omitempty"`
+}
+
+type TransactionPreviewInput struct {
+	Kind TransactionKind `json:"kind"`
+	// Toplam tutar; boş ya da 0 olabilir (ekstre ayı yine döner).
+	Amount       *decimal.Decimal `json:"amount,omitempty"`
+	AccountID    *string          `json:"accountID,omitempty"`
+	Date         time.Time        `json:"date"`
+	Installments *int             `json:"installments,omitempty"`
+	Currency     *string          `json:"currency,omitempty"`
+}
+
+type TransactionTotals struct {
+	// Bulunan hareket sayısı.
+	Count int `json:"count"`
+	// Gelir − gider (transferler 0).
+	Total   decimal.Decimal `json:"total"`
+	Income  decimal.Decimal `json:"income"`
+	Expense decimal.Decimal `json:"expense"`
+	// Günlere göre, yeniden eskiye.
+	Days []DayTotal `json:"days"`
+}
+
+type UpcomingPayment struct {
+	AccountID   string      `json:"accountID"`
+	Title       string      `json:"title"`
+	Institution string      `json:"institution"`
+	Kind        AccountKind `json:"kind"`
+	// Hesabın nextPaymentAmount'u.
+	Amount decimal.Decimal `json:"amount"`
+	Date   time.Time       `json:"date"`
+	// Bugünden son güne kalan takvim günü (0 = bugün).
+	DaysLeft int `json:"daysLeft"`
+	// 7 gün ve daha yakın.
+	IsSoon bool `json:"isSoon"`
 }
 
 type User struct {
@@ -692,6 +1355,64 @@ func (e DevicePlatform) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Son ödeme rozetinin tonu (spec/due-badges.json).
+type DueTone string
+
+const (
+	DueToneNeutral  DueTone = "neutral"
+	DueToneWarning  DueTone = "warning"
+	DueToneNegative DueTone = "negative"
+)
+
+var AllDueTone = []DueTone{
+	DueToneNeutral,
+	DueToneWarning,
+	DueToneNegative,
+}
+
+func (e DueTone) IsValid() bool {
+	switch e {
+	case DueToneNeutral, DueToneWarning, DueToneNegative:
+		return true
+	}
+	return false
+}
+
+func (e DueTone) String() string {
+	return string(e)
+}
+
+func (e *DueTone) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = DueTone(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid DueTone", str)
+	}
+	return nil
+}
+
+func (e DueTone) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *DueTone) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e DueTone) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type MessageRole string
 
 const (
@@ -975,6 +1696,124 @@ func (e *RecurrenceFrequency) UnmarshalJSON(b []byte) error {
 }
 
 func (e RecurrenceFrequency) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type RecurringState string
+
+const (
+	// Bu ay eşleşen hareket var.
+	RecurringStatePaid     RecurringState = "paid"
+	RecurringStateUpcoming RecurringState = "upcoming"
+	RecurringStatePaused   RecurringState = "paused"
+)
+
+var AllRecurringState = []RecurringState{
+	RecurringStatePaid,
+	RecurringStateUpcoming,
+	RecurringStatePaused,
+}
+
+func (e RecurringState) IsValid() bool {
+	switch e {
+	case RecurringStatePaid, RecurringStateUpcoming, RecurringStatePaused:
+		return true
+	}
+	return false
+}
+
+func (e RecurringState) String() string {
+	return string(e)
+}
+
+func (e *RecurringState) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = RecurringState(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid RecurringState", str)
+	}
+	return nil
+}
+
+func (e RecurringState) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *RecurringState) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e RecurringState) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ReportPeriod string
+
+const (
+	// Son 7 gün (bugün dahil).
+	ReportPeriodWeek ReportPeriod = "week"
+	// Bu ay.
+	ReportPeriodMonth ReportPeriod = "month"
+	// Bu yıl (1 Ocak'tan bugüne).
+	ReportPeriodYear ReportPeriod = "year"
+)
+
+var AllReportPeriod = []ReportPeriod{
+	ReportPeriodWeek,
+	ReportPeriodMonth,
+	ReportPeriodYear,
+}
+
+func (e ReportPeriod) IsValid() bool {
+	switch e {
+	case ReportPeriodWeek, ReportPeriodMonth, ReportPeriodYear:
+		return true
+	}
+	return false
+}
+
+func (e ReportPeriod) String() string {
+	return string(e)
+}
+
+func (e *ReportPeriod) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ReportPeriod(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ReportPeriod", str)
+	}
+	return nil
+}
+
+func (e ReportPeriod) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ReportPeriod) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ReportPeriod) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
