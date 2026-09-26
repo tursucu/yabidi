@@ -74,6 +74,32 @@ type DebtPlan struct {
 	Lines []DebtPlanLine
 }
 
+// DebtAmount borç kimliği ve tutar.
+type DebtAmount struct {
+	ID     string
+	Amount decimal.Decimal
+}
+
+// FirstMonthList ilk ay ödemeleri liste olarak: önce kapanış sırasıyla
+// (Order), sonra planda kapanmayanlar girdi sırasıyla. Örnek görünüm
+// (spec/mock-view.json) bu sırayı kullanır.
+func (p DebtPlan) FirstMonthList() []DebtAmount {
+	var out []DebtAmount
+	seen := map[string]bool{}
+	for _, id := range p.Order {
+		if v, ok := p.FirstMonthPayments[id]; ok {
+			out = append(out, DebtAmount{ID: id, Amount: v})
+			seen[id] = true
+		}
+	}
+	for _, l := range p.Lines {
+		if v, ok := p.FirstMonthPayments[l.ID]; ok && !seen[l.ID] {
+			out = append(out, DebtAmount{ID: l.ID, Amount: v})
+		}
+	}
+	return out
+}
+
 // PayoffDate borcun kapanış tarihi: bugün + kapanış ayı (DebtPlanResult.payoffDate).
 func (p DebtPlan) PayoffDate(id string, clk Clock) (time.Time, bool) {
 	m, ok := p.PayoffMonth[id]
