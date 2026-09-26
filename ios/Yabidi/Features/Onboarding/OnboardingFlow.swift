@@ -9,6 +9,7 @@ struct OnboardingFlow: View {
     var onExit: (() -> Void)? = nil
 
     @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("yb.session") private var sessionRaw = "onboarding"
 
@@ -19,6 +20,8 @@ struct OnboardingFlow: View {
     @State private var goals: Set<Int> = [0, 1, 3]
     @State private var accounts: [OnbAccountItem] = []
     @State private var budget = 0
+    /// Adımın seçimi sunucuya yazılıyor (hesaplar ya da bütçe); düğmede bekleme göstergesi.
+    @State private var committing = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -31,8 +34,8 @@ struct OnboardingFlow: View {
             .navigationDestination(for: OnbRoute.self) { route in
                 switch route {
                 case .addAccount:
-                    AddAccountView { account in
-                        accounts.append(OnbAccountItem(account: account, source: .manual, isNew: true))
+                    AddAccountView { form in
+                        accounts.append(OnbAccountItem(account: Account(draft: form), source: .manual, form: form))
                     }
                 }
             }
@@ -99,15 +102,13 @@ struct OnboardingFlow: View {
             OnbGoalsStep(selection: $goals, onContinue: next)
         case .accounts:
             OnbAccountsStep(items: $accounts,
+                            busy: committing,
                             onAddManually: { path.append(.addAccount) },
-                            onContinue: {
-                                commitAccounts()
-                                next()
-                            })
+                            onContinue: { commit(commitAccounts) })
         case .budget:
-            OnbBudgetStep(amount: $budget, onContinue: {
-                applyBudget(budget)
-                next()
+            OnbBudgetStep(amount: $budget, busy: committing, onContinue: {
+                let total = budget
+                commit { await applyBudget(total) }
             })
         case .notify:
             OnbNotifyStep(onFinish: onFinish)
@@ -131,8 +132,28 @@ struct OnboardingFlow: View {
 
     /// "Atla": adımın seçimini uygulamadan sonrakine geçer (elle eklenen hesaplar korunur); son adımda bitirir.
     private func skip() {
-        if step == .accounts { commitAccounts() }
-        next()
+        guard !committing else { return }
+        if step == .accounts {
+            commit(commitAccounts)
+        } else {
+            next()
+        }
+    }
+
+    /// Adımın seçimini sunucuya yazar, başarılıysa sonraki adıma geçer. Sunucu reddi ve bağlantı sorunları
+    /// `FinanceSync` tarafından bildirilir; kullanıcı aynı adımda kalır. Örnek veride kayıt yoktur, akış ilerler.
+    private func commit(_ work: @escaping () async -> Bool) {
+        guard !committing else { return }
+        guard store.mode == .live else {
+            next()
+            return
+        }
+        committing = true
+        Task {
+            let done = await work()
+            committing = false
+            if done { next() }
+        }
     }
 
     /// İlk adımda geri: karşılama ekranına (oturum kapanır, açılış yeniden oynar).
@@ -148,53 +169,46 @@ struct OnboardingFlow: View {
 
     // MARK: Veri
 
-    /// "Eklenenler" listesinin başlangıcı: belgeden bulunmuş gibi ilk banka hesabı, kart ve nakit.
+    /// "Eklenenler" listesinin başlangıcı: belgeden bulunmuş gibi ilk banka hesabı, kart ve nakit (yalnızca örnek
+    /// veride; gerçek veride kurulum boş hesapla başlar). Bütçe adımının başlangıcı sunucunun önerisidir.
     private func seed() {
         guard !seeded else { return }
         seeded = true
-        budget = NSDecimalNumber(decimal: store.budgetLimitTotal.rounded(0)).intValue
+        let suggested = store.budgetStart?.suggestedTotal ?? store.budgetLimitTotal
+        budget = NSDecimalNumber(decimal: suggested).intValue
         let picks: [(AccountKind, OnbAccountItem.Source)] = [(.bank, .document), (.creditCard, .statement), (.cash, .manual)]
         accounts = picks.compactMap { kind, source in
             store.activeAccounts.first { $0.kind == kind }.map { OnbAccountItem(account: $0, source: source) }
         }
     }
 
-    /// Elle eklenen ve işaretli hesaplar mağazaya eklenir; işareti kaldırılanlar çıkarılır.
-    /// (Belgeden bulunanlar örnek veride zaten kayıtlı; işaretleri yalnızca sayımı etkiler.)
-    private func commitAccounts() {
-        for item in accounts where item.isNew {
+    /// Elle eklenen ve işaretli hesaplar sunucuya eklenir; işareti kaldırılanlar silinir (henüz hareketleri yoktur).
+    /// Belgeden bulunanlar örnek veride zaten kayıtlı; işaretleri yalnızca sayımı etkiler.
+    private func commitAccounts() async -> Bool {
+        let store = store
+        for item in accounts {
+            guard let form = item.form else { continue }
             let stored = store.account(item.id) != nil
             if item.isOn && !stored {
-                store.addAccount(item.account)
+                guard await router.perform({ try await store.perform(.addAccount(form)) }) else { return false }
             } else if !item.isOn && stored {
-                store.accounts.removeAll { $0.id == item.id }
+                guard await router.perform({ try await store.perform(.deleteAccount(item.id)) }) else { return false }
             }
         }
+        return true
     }
 
-    /// Toplam değişirse kategori bütçeleri eski paylarına göre yeniden dağıtılır (kira gibi sabitler korunur).
-    private func applyBudget(_ total: Int) {
+    /// Hiç bütçe yoksa toplam kategorilere bölünür; varsa yeni toplama göre yeniden dağıtılır (kira gibi sabitler
+    /// korunur). İkisini de sunucu yapar.
+    private func applyBudget(_ total: Int) async -> Bool {
         let target = Decimal(total)
+        let store = store
+        guard target > 0 else { return true }
         if store.budgets.isEmpty {
-            store.createDefaultBudgets(total: target)
-            return
+            return await router.perform { try await store.perform(.createDefaultBudgets(total: target)) }
         }
-        let current = store.budgetLimitTotal
-        guard target > 0, current > 0, target != current else { return }
-        let fixedTotal = store.budgets.filter(\.isFixed).reduce(Decimal(0)) { $0 + $1.limit }
-        let scaleAll = target <= fixedTotal || fixedTotal >= current
-        let scaled = store.budgets.filter { scaleAll || !$0.isFixed }
-        let base = scaleAll ? current : current - fixedTotal
-        let goal = scaleAll ? target : target - fixedTotal
-        guard base > 0 else { return }
-        var limits = scaled.map { (category: $0.category, limit: ($0.limit * goal / base / 10).rounded(0) * 10) }
-        let remainder = goal - limits.reduce(Decimal(0)) { $0 + $1.limit }
-        if let i = limits.indices.max(by: { limits[$0].limit < limits[$1].limit }) {
-            limits[i].limit += remainder
-        }
-        for item in limits {
-            store.setBudget(item.category, limit: max(0, item.limit))
-        }
+        guard target != store.budgetLimitTotal else { return true }
+        return await router.perform { try await store.perform(.rescaleBudgets(total: target)) }
     }
 }
 
@@ -220,12 +234,23 @@ struct OnbAccountItem: Identifiable, Equatable {
         case manual
     }
 
+    /// Listede görünen hâl: kayıtlı hesap ya da elle eklenenin yazılanları.
     var account: Account
     var source: Source
     var isOn = true
-    /// Kurulumda elle eklendi (henüz mağazada değil).
-    var isNew = false
+    /// Kurulumda elle eklendi: "Devam"da sunucuya gönderilecek form.
+    var form: AccountForm? = nil
     var id: UUID { account.id }
+}
+
+extension Account {
+    /// Kurulumda henüz kaydedilmemiş hesabın listede görünen hâli: yalnızca kullanıcının yazdıkları (ad, tür, kurum,
+    /// bakiye, para birimi). Türetilen değerleri kayıttan sonra sunucu hesaplar.
+    init(draft form: AccountForm) {
+        self.init(id: form.id, name: form.name, institution: form.institution ?? "", kind: form.kind, balance: form.balance)
+        currency = form.currency ?? "TRY"
+        note = form.note
+    }
 }
 
 // MARK: - Ortak parçalar

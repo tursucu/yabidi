@@ -132,7 +132,7 @@ struct Account: Identifiable, Hashable, Sendable, Codable {
     // Borç bilgileri (kart, kredi, kişi) — borç planı aynı kaydı kullanır.
     /// Aylık faiz oranı yüzdesi (ör. 4.25). Faizsizse nil.
     var monthlyInterestPercent: Decimal? = nil
-    /// Kartta asgari tutar; kayıt anında borç × `minimumPaymentPercent` ile hesaplanıp saklanır. Kredide taksit tutarı.
+    /// Kartta asgari tutar; sunucu kayıt anında borç × `minimumPaymentPercent` ile hesaplayıp saklar. Kredide taksit tutarı.
     var minimumPayment: Decimal? = nil
     /// Kredi kartının asgari ödeme oranı (ör. 20). Ülkeye göre değiştiği için kullanıcı girer.
     var minimumPaymentPercent: Decimal? = nil

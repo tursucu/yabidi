@@ -581,9 +581,18 @@ struct DemoFile: Decodable, Sendable {
         var result: TransactionPreview
     }
 
+    /// Borç planı simülasyonu (asistanın "ayda X fazla" kartı); verilmeyen girdi kayıtlı plandakidir.
+    struct DebtPlanCase: Decodable, Sendable {
+        var strategy: PayoffStrategy?
+        var monthlyBudget: Decimal?
+        var extraMonthly: Decimal?
+        var result: DebtPlan
+    }
+
     struct Previews: Decodable, Sendable {
         var payment: [PaymentCase]?
         var transaction: [TransactionCase]?
+        var debtPlan: [DebtPlanCase]?
     }
 
     var financeView: FinanceView
@@ -627,6 +636,14 @@ extension DemoFile {
         case .goal, .transactionTotals:
             return nil
         }
+    }
+
+    /// Örnek ekranın borç planı simülasyonu (dosyada kayıtlıysa).
+    func debtPlan(for request: DebtPlanRequest) -> DebtPlan? {
+        previews?.debtPlan?.first {
+            $0.strategy == request.strategy && $0.monthlyBudget == request.monthlyBudget
+                && $0.extraMonthly == request.extraMonthly
+        }?.result
     }
 }
 

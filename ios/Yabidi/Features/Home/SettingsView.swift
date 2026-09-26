@@ -209,7 +209,7 @@ struct SettingsView: View {
         let profile = store.profile
         YBSectionHeader(title: String(localized: "Bildirimler"))
         YBList {
-            YBSettingsRow("Son ödeme hatırlatmaları", subtitle: reminderText(profile.paymentReminderDays),
+            YBSettingsRow(title: Text("Son ödeme hatırlatmaları"), subtitle: Text(reminderText(profile.paymentReminderDays)),
                           systemImage: "calendar",
                           accessory: .toggle(profileBinding(\.notifyPayments, profile.notifyPayments)))
             YBSettingsRow("Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",

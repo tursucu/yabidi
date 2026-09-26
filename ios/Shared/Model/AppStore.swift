@@ -185,7 +185,7 @@ final class AppStore {
 
     // MARK: - Bütçe
 
-    var budgetStatuses: [BudgetStatus] { view.dashboard.budget.lines.map(BudgetStatus.init) }
+    var budgetStatuses: [BudgetStatus] { view.dashboard.budget.lines.map { BudgetStatus($0) } }
     var budgetLimitTotal: Decimal { view.dashboard.budget.limitTotal }
     var budgetSpentTotal: Decimal { view.dashboard.budget.spentTotal }
     var budgetRemaining: Decimal { view.dashboard.budget.remaining }
@@ -199,7 +199,7 @@ final class AppStore {
     /// Özet'teki en önemli tek uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe.
     var topBudgetAlert: (over: BudgetStatus?, warning: BudgetStatus?) {
         let alert = view.dashboard.budget.topAlert
-        return (alert.over.map(BudgetStatus.init), alert.warning.map(BudgetStatus.init))
+        return (alert.over.map { BudgetStatus($0) }, alert.warning.map { BudgetStatus($0) })
     }
 
     // MARK: - Hareket listeleri
@@ -309,9 +309,11 @@ final class AppStore {
         apply(view)
     }
 
-    /// Borç planı simülasyonu ("ayda X fazla ödesem"); görünümü değiştirmez.
+    /// Borç planı simülasyonu ("ayda X fazla ödesem"); görünümü değiştirmez. Örnek veride yalnızca dosyada kayıtlı
+    /// simülasyonlar vardır.
     func simulateDebtPlan(_ request: DebtPlanRequest) async throws -> DebtPlan {
         guard let backend else {
+            if mode == .demo, let plan = FinanceView.demoFile?.debtPlan(for: request) { return plan }
             throw mode == .demo ? FinanceOperationError.demoReadOnly : FinanceOperationError.unavailable
         }
         return try await backend.debtPlan(request)

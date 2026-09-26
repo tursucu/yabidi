@@ -4,6 +4,8 @@ import SwiftUI
 /// "Eklenenler" satırları dokunarak işaretlenir/kaldırılır, düğme işaretli hesap sayısını gösterir.
 struct OnbAccountsStep: View {
     @Binding var items: [OnbAccountItem]
+    /// Hesaplar sunucuya ekleniyor (düğmede bekleme göstergesi).
+    var busy = false
     var onAddManually: () -> Void
     var onContinue: () -> Void
 
@@ -41,13 +43,17 @@ struct OnbAccountsStep: View {
                 .foregroundStyle(.ybTextSecondary)
         } dock: {
             Button(action: onContinue) {
-                if checkedCount > 0 {
-                    Text("\(checkedCount) hesapla devam et")
-                } else {
-                    Text("Hesap eklemeden devam et")
+                Group {
+                    if checkedCount > 0 {
+                        Text("\(checkedCount) hesapla devam et")
+                    } else {
+                        Text("Hesap eklemeden devam et")
+                    }
                 }
+                .ybBusy(busy)
             }
             .buttonStyle(.yb(.primary, size: .block))
+            .disabled(busy)
         }
         .sensoryFeedback(.success, trigger: foundTick)
         .sensoryFeedback(.selection, trigger: toggleTick)

@@ -157,7 +157,8 @@ private enum AsstInsights {
             parts.append("\(warning.category.title) \(Fmt.percent(warning.progress * 100))")
         }
         if let over = alert.over {
-            parts.append(String(localized: "\(over.category.title) \(store.money(over.spent - over.limit, decimals: false)) aşıldı"))
+            // Aşım: sunucunun kalan tutarı (eksi) işaretsiz.
+            parts.append(String(localized: "\(over.category.title) \(store.money(over.remaining, sign: .never, decimals: false)) aşıldı"))
         }
         guard !parts.isEmpty else { return nil }
         if alert.over == nil { return String(localized: "\(parts[0]) doldu") }
@@ -250,7 +251,7 @@ private struct AsstSpendingSummaryCard: View {
                         AsstInnerRow(title: entry.category.title) {
                             YBCategoryBadge(category: entry.category)
                         } subtitle: {
-                            Text(shareText(entry.spent))
+                            Text(shareText(entry.category))
                         } trailing: {
                             YBAmount(value: entry.spent, sign: .never)
                         }
@@ -269,12 +270,11 @@ private struct AsstSpendingSummaryCard: View {
         }
     }
 
-    /// "Giderin %39’u"
-    private func shareText(_ spent: Decimal) -> String {
-        guard store.monthExpense > 0 else { return "" }
-        let share = (spent / store.monthExpense).doubleValue * 100
-        let rounded = Int(share.rounded())
-        return String(localized: "Giderin \(Fmt.percent(share))’\(AsstTurkish.possessiveSuffix(rounded))")
+    /// "Giderin %39’u": kategorinin ayın giderindeki payı sunucudan.
+    private func shareText(_ category: Category) -> String {
+        guard let share = store.categorySpend(category)?.share, store.monthExpense > 0 else { return "" }
+        let percent = share * 100
+        return String(localized: "Giderin \(Fmt.percent(percent))’\(AsstTurkish.possessiveSuffix(Int(percent.rounded())))")
     }
 }
 
@@ -405,10 +405,10 @@ private struct AsstConfirmCard: View {
                 Button {
                     model.confirm(messageID, store: store, router: router)
                 } label: {
-                    primaryLabel
+                    primaryLabel.ybBusy(model.isBusy(messageID))
                 }
                 .buttonStyle(.yb(.primary, size: .compact))
-                .disabled(confirm.selected.isEmpty)
+                .disabled(confirm.selected.isEmpty || model.isBusy(messageID))
                 Button("Düzenle") { model.edit(messageID, store: store, router: router) }
                     .buttonStyle(.yb(.secondary, size: .compact))
                     .disabled(confirm.items.isEmpty)
@@ -529,30 +529,34 @@ private struct AsstItemRow: View {
 
 // MARK: - Onaydan sonra (tek satır)
 
-/// Onaylanan kart tek satıra küçülür ve "Kaydedildi" rozeti alır.
+/// Onaylanan kart tek satıra küçülür ve "Kaydedildi" rozeti alır. Birden çok hareketin net toplamı sunucudan.
 private struct AsstConfirmResult: View {
     let confirm: AsstConfirm
     let status: AsstCardStatus
     @Environment(AppStore.self) private var store
+    @State private var totals: (ids: [UUID], total: Decimal)?
 
     var body: some View {
         switch status {
         case .saved(let ids):
             let saved = ids.compactMap { store.transaction($0) }
             if saved.count == 1, let tx = saved.first {
-                AsstCollapsedLine(title: tx.title, amount: store.money(tx.signedAmount, sign: .always), amountColor: amountColor(tx.signedAmount),
+                AsstCollapsedLine(title: tx.title, amount: TxCopy.signedText(tx, store: store),
+                                  amountColor: tx.kind == .income ? .ybPositive : .ybText,
                                   badge: YBBadge(text: String(localized: "Kaydedildi"), systemImage: "checkmark.circle.fill", tone: .positive),
                                   transactionID: tx.id)
             } else {
-                let total = saved.reduce(Decimal(0)) { $0 + $1.signedAmount }
+                let total = totals?.ids == ids ? totals?.total : nil
                 AsstCollapsedLine(title: String(localized: "\(max(saved.count, ids.count)) hareket"),
-                                  amount: saved.isEmpty ? nil : store.money(total, sign: .always), amountColor: amountColor(total),
+                                  amount: saved.isEmpty ? nil : total.map { store.money($0, sign: .always) },
+                                  amountColor: amountColor(total ?? 0),
                                   badge: YBBadge(text: String(localized: "Kaydedildi"), systemImage: "checkmark.circle.fill", tone: .positive))
+                    .task(id: ids) { await loadTotal(ids) }
             }
         case .matched(let id):
             let tx = store.transaction(id)
             AsstCollapsedLine(title: tx?.title ?? confirm.items.first?.title ?? "",
-                              amount: tx.map { store.money($0.signedAmount, sign: .always) }, amountColor: .ybText,
+                              amount: tx.map { TxCopy.signedText($0, store: store) }, amountColor: .ybText,
                               badge: YBBadge(text: String(localized: "Fiş eşleşti"), systemImage: "checkmark.circle.fill", tone: .positive),
                               transactionID: tx?.id)
         default:
@@ -567,6 +571,11 @@ private struct AsstConfirmResult: View {
     }
 
     private func amountColor(_ value: Decimal) -> Color { value > 0 ? .ybPositive : .ybText }
+
+    private func loadTotal(_ ids: [UUID]) async {
+        guard case .transactionTotals(let result)? = try? await store.preview(.transactionTotals(ids: ids)) else { return }
+        totals = (ids, result.total)
+    }
 }
 
 /// Tek satırlık sonuç (dokunulunca hareket detayına gider).
@@ -676,17 +685,17 @@ private struct AsstSimulationCard: View {
     @Environment(Router.self) private var router
     @Environment(AssistantModel.self) private var model
 
-    private var current: DebtPlanResult { simulation.current }
-    private var proposed: DebtPlanResult { simulation.proposed }
-    private var newDate: Date { proposed.debtFreeDate() }
-    private var oldDate: Date { current.debtFreeDate() }
+    private var current: DebtPlan { simulation.current }
+    private var proposed: DebtPlan { simulation.proposed }
+    private var newDate: Date { proposed.debtFreeDate }
+    private var oldDate: Date { current.debtFreeDate }
 
     var body: some View {
         AsstCardBox {
             AsstCardHead(title: Text("Ayda \(store.money(simulation.extra, decimals: false)) fazla ödersen"))
             YBFlowLayout(spacing: 14, lineSpacing: 6) {
-                legendItem(dashed: false, text: String(localized: "\(store.money(simulation.baseBudget + simulation.extra, decimals: false))/ay"))
-                legendItem(dashed: true, text: String(localized: "Şu anki plan · \(store.money(simulation.baseBudget, decimals: false))/ay"))
+                legendItem(dashed: false, text: String(localized: "\(store.money(proposed.monthlyBudget, decimals: false))/ay"))
+                legendItem(dashed: true, text: String(localized: "Şu anki plan · \(store.money(current.monthlyBudget, decimals: false))/ay"))
             }
             .accessibilityHidden(true)
             chart
@@ -706,8 +715,13 @@ private struct AsstSimulationCard: View {
                 }
             } else {
                 YBFlowLayout {
-                    Button("Planı güncelle") { model.applyPlan(messageID, store: store, router: router) }
-                        .buttonStyle(.yb(.secondary, size: .compact))
+                    Button {
+                        model.applyPlan(messageID, store: store, router: router)
+                    } label: {
+                        Text("Planı güncelle").ybBusy(model.isBusy(messageID), tint: .ybPrimary)
+                    }
+                    .buttonStyle(.yb(.secondary, size: .compact))
+                    .disabled(model.isBusy(messageID))
                     Button("Başka tutar dene") { model.tryOtherAmount(messageID) }
                         .buttonStyle(.yb(.text, size: .compact))
                         .disabled(simulation.askedOther)
@@ -735,18 +749,18 @@ private struct AsstSimulationCard: View {
         let oldMonths = current.months
         let newMonths = proposed.months
         let maxX = max(oldMonths, newMonths, 1)
-        let maxY = max((current.totalBalance.first ?? 0).doubleValue, 1)
+        let maxY = max((current.totalBalance.first?.value ?? 0).doubleValue, 1)
         let currentPoints = Array(current.totalBalance.enumerated())
         let proposedPoints = Array(proposed.totalBalance.enumerated())
         return Chart {
             ForEach(currentPoints, id: \.offset) { point in
-                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.doubleValue),
+                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.value.doubleValue),
                          series: .value("Plan", "current"))
                     .foregroundStyle(Color.ybChartNeutral)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
             }
             ForEach(proposedPoints, id: \.offset) { point in
-                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.doubleValue),
+                LineMark(x: .value("Ay", point.offset), y: .value("Kalan borç", point.element.value.doubleValue),
                          series: .value("Plan", "proposed"))
                     .foregroundStyle(Color.ybPrimary)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
@@ -841,8 +855,9 @@ private struct AsstSuggestionCard: View {
     @Environment(Router.self) private var router
     @Environment(AssistantModel.self) private var model
 
-    private var progress: Double { suggestion.limit > 0 ? (suggestion.spent / suggestion.limit).doubleValue : 0 }
-    private var state: BudgetState { progress > 1 ? .over : (progress >= 0.8 ? .warning : .normal) }
+    /// Harcama oranı ve durum sunucudan (öneri kartı açılırken).
+    private var progress: Double { suggestion.progress }
+    private var state: BudgetState { suggestion.state }
 
     var body: some View {
         AsstCardBox {
@@ -869,8 +884,13 @@ private struct AsstSuggestionCard: View {
             .accessibilityElement(children: .combine)
             AsstRichText(source: question, font: .callout)
             YBFlowLayout {
-                Button("Uygula") { model.applySuggestion(messageID, store: store, router: router) }
-                    .buttonStyle(.yb(.primary, size: .compact))
+                Button {
+                    model.applySuggestion(messageID, store: store, router: router)
+                } label: {
+                    Text("Uygula").ybBusy(model.isBusy(messageID))
+                }
+                .buttonStyle(.yb(.primary, size: .compact))
+                .disabled(model.isBusy(messageID))
                 Button("Şimdi değil") { model.dismissSuggestion(messageID) }
                     .buttonStyle(.yb(.text, size: .compact))
             }

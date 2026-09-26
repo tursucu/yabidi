@@ -1,16 +1,18 @@
 import SwiftUI
 
 /// `YbAddAccount`: önce "Belgeden ekle" ya da hesap türü seçilir, sonra türe göre form açılır.
-/// Kaydedince hesap eklenir, ekran kapanır ve "Hesap eklendi" bandı görünür.
+/// Kaydedince hesap sunucuda eklenir, ekran kapanır ve "Hesap eklendi" bandı görünür.
 struct AddAccountView: View {
-    /// Kurulumda kullanılır: hesap mağazaya eklenmez, bu kapanışla geri verilir (bant gösterilmez).
-    var onSave: ((Account) -> Void)? = nil
+    /// Kurulumda kullanılır: form sunucuya gönderilmez, bu kapanışla geri verilir (kurulum "Devam"da ekler; bant yok).
+    var onSave: ((AccountForm) -> Void)? = nil
 
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var kind: AccountKind?
+    /// Hesap sunucuda ekleniyor.
+    @State private var saving = false
 
     var body: some View {
         ZStack {
@@ -20,7 +22,7 @@ struct AddAccountView: View {
                 .accessibilityHidden(kind != nil)
                 .allowsHitTesting(kind == nil)
             if let kind {
-                AcctAccountForm(kind: kind) { account in save(account) }
+                AcctAccountForm(kind: kind, busy: saving) { form in save(form) }
                     .id(kind)
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
@@ -112,16 +114,25 @@ struct AddAccountView: View {
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35)) { kind = newKind }
     }
 
-    private func save(_ account: Account) {
+    private func save(_ form: AccountForm) {
         if let onSave {
-            onSave(account)
-        } else {
-            store.addAccount(account)
-            router.showToast("Hesap eklendi") { [store] in
-                store.accounts.removeAll { $0.id == account.id }
-            }
+            onSave(form)
+            dismiss()
+            return
         }
-        dismiss()
+        guard !saving else { return }
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let saved = await router.perform { try await store.perform(.addAccount(form)) }
+            saving = false
+            guard saved else { return }
+            router.showToast("Hesap eklendi", undo: router.undo {
+                try await store.perform(.deleteAccount(form.id))
+            })
+            dismiss()
+        }
     }
 
     // MARK: Türler
@@ -153,12 +164,16 @@ struct AddAccountView: View {
 
 /// Türe göre hesap formu: ad, kurum, bakiye/borç, para birimi; kartta limit, kesim ve son ödeme günü, faiz, son 4 hane;
 /// kredide kalan taksit, taksit tutarı, faiz ve taksit günü; kişide not (faizsiz). Kaydet'e basınca satır içi hatalar.
+/// Yalnızca kullanıcının yazdıkları gönderilir (`AccountForm`); asgari ödeme, son ödeme tarihi, başlangıç borcu ve toplam
+/// taksit sayısını sunucu hesaplar.
 struct AcctAccountForm: View {
     let kind: AccountKind
     var existing: Account?
     var submitTitle: LocalizedStringKey
     @Binding var isDirty: Bool
-    var onSubmit: (Account) -> Void
+    /// Kayıt sürüyor: düğmede bekleme göstergesi.
+    var busy: Bool
+    var onSubmit: (AccountForm) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var fields: AcctFormFields
@@ -166,13 +181,16 @@ struct AcctAccountForm: View {
     @State private var attempted = false
     @State private var failTick = 0
     @State private var successTick = 0
+    /// Yeni hesabın kimliği: tekrar gönderilse de aynı kalır (sunucu ikinci kez eklemez).
+    @State private var newID = UUID()
 
     init(kind: AccountKind, existing: Account? = nil, submitTitle: LocalizedStringKey = "Hesabı ekle",
-         isDirty: Binding<Bool> = .constant(false), onSubmit: @escaping (Account) -> Void) {
+         isDirty: Binding<Bool> = .constant(false), busy: Bool = false, onSubmit: @escaping (AccountForm) -> Void) {
         self.kind = kind
         self.existing = existing
         self.submitTitle = submitTitle
         self._isDirty = isDirty
+        self.busy = busy
         self.onSubmit = onSubmit
         let start = AcctFormFields(kind: kind, account: existing)
         _fields = State(initialValue: start)
@@ -194,10 +212,13 @@ struct AcctAccountForm: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Color.ybBg.ignoresSafeArea())
         .safeAreaBar(edge: .bottom) {
-            Button(submitTitle, action: submit)
-                .buttonStyle(.yb(.primary, size: .block))
-                .padding(.horizontal, YBSpace.s4)
-                .padding(.vertical, YBSpace.s2)
+            Button(action: submit) {
+                Text(submitTitle).ybBusy(busy)
+            }
+            .buttonStyle(.yb(.primary, size: .block))
+            .disabled(busy)
+            .padding(.horizontal, YBSpace.s4)
+            .padding(.vertical, YBSpace.s2)
         }
         .onChange(of: fields) { _, new in isDirty = new != initial }
         .sensoryFeedback(.error, trigger: failTick)
@@ -393,6 +414,7 @@ struct AcctAccountForm: View {
     }
 
     private func submit() {
+        guard !busy else { return }
         acctHideKeyboard()
         attempted = true
         guard errors.isEmpty else {
@@ -400,86 +422,49 @@ struct AcctAccountForm: View {
             return
         }
         successTick += 1
-        onSubmit(buildAccount())
+        onSubmit(buildForm())
     }
 
     // MARK: Hesap
 
-    private func buildAccount() -> Account {
-        var a = existing ?? Account(id: UUID(), name: "", institution: "", kind: kind, balance: 0)
-        let amount = acctParseAmount(fields.amount) ?? 0
+    /// Sunucuya gidecek form: yalnızca kullanıcının yazdıkları. Nakitte kurum "Nakit", kişide "Faizsiz · not" ve
+    /// düzenlemede değişmeyen tarih ve asgari tutarın korunması sunucudadır.
+    private func buildForm() -> AccountForm {
         let institution = fields.institution.acctTrimmed
         let lastFour = fields.lastFour.acctTrimmed
+        let note = fields.note.acctTrimmed
         let rate = fields.rate.acctTrimmed.isEmpty ? nil : acctParseAmount(fields.rate)
-        a.name = fields.name.acctTrimmed
+        var form = AccountForm(id: existing?.id ?? newID, kind: kind, name: fields.name.acctTrimmed,
+                               balance: acctParseAmount(fields.amount) ?? 0)
         switch kind {
         case .bank:
-            a.institution = institution
-            a.lastFour = lastFour.isEmpty ? nil : lastFour
-            a.balance = amount
-            a.currency = fields.currency
+            form.institution = institution
+            form.lastFour = lastFour.isEmpty ? nil : lastFour
+            form.currency = fields.currency
         case .cash:
-            a.institution = "Nakit"
-            a.balance = amount
-            a.currency = fields.currency
-            a.isManual = true
-            a.note = a.note ?? "Elle güncelleniyor"
+            form.currency = fields.currency
         case .investment:
-            a.institution = institution.isEmpty ? "Aracı kurum" : institution
-            a.balance = amount
-            a.currency = fields.currency
-            a.isManual = true
-            a.note = fields.note.acctTrimmed.isEmpty ? nil : fields.note.acctTrimmed
+            form.institution = institution.isEmpty ? nil : institution
+            form.currency = fields.currency
+            form.note = note.isEmpty ? nil : note
         case .creditCard:
-            // Düzenlemede yalnızca değişen alanlar yazılır: son ödeme tarihi ve ekstre tutarı
-            // kullanıcı onlara dokunmadıkça korunur (ör. limit değişince son ödeme kaymaz).
-            let isNew = existing == nil
-            let balanceChanged = isNew || acctParseAmount(fields.amount) != acctParseAmount(initial.amount)
-            let percentChanged = isNew || acctParseAmount(fields.minimumPercent) != acctParseAmount(initial.minimumPercent)
-            let percent = acctParseAmount(fields.minimumPercent) ?? 20
-            a.institution = institution
-            a.lastFour = lastFour.isEmpty ? nil : lastFour
-            a.cardLimit = acctParseAmount(fields.limit)
-            a.statementDay = fields.statementDay
-            a.monthlyInterestPercent = rate
-            a.minimumPaymentPercent = percent
-            if balanceChanged {
-                a.balance = amount
-                a.nextPaymentAmount = amount
-            }
-            // Asgari tutar kayıt anında hesaplanıp saklanır; borç planı bu tutarı kullanır.
-            if balanceChanged || percentChanged || a.minimumPayment == nil {
-                a.minimumPayment = AppStore.minimumPayment(balance: a.balance, percent: percent)
-            }
-            if isNew || fields.dueDay != initial.dueDay {
-                a.nextPaymentDate = acctNextDate(day: fields.dueDay)
-            }
-            a.originalBalance = max(existing?.originalBalance ?? a.balance, a.balance)
+            form.institution = institution
+            form.lastFour = lastFour.isEmpty ? nil : lastFour
+            form.cardLimit = acctParseAmount(fields.limit)
+            form.statementDay = fields.statementDay
+            form.dueDay = fields.dueDay
+            form.monthlyInterestPercent = rate
+            form.minimumPaymentPercent = acctParseAmount(fields.minimumPercent)
         case .loan:
-            let isNew = existing == nil
-            let remaining = Int(fields.installments.acctTrimmed) ?? 1
-            let paid = existing?.installmentsPaid ?? 0
-            let installment = acctParseAmount(fields.installmentAmount) ?? 0
-            a.institution = institution
-            a.balance = amount
-            a.installmentsPaid = paid
-            a.installmentsTotal = paid + remaining
-            a.minimumPayment = installment
-            a.nextPaymentAmount = installment
-            a.monthlyInterestPercent = rate
-            if isNew || fields.paymentDay != initial.paymentDay {
-                a.nextPaymentDate = acctNextDate(day: fields.paymentDay)
-            }
-            a.originalBalance = max(existing?.originalBalance ?? amount, amount)
+            form.institution = institution
+            form.remainingInstallments = Int(fields.installments.acctTrimmed)
+            form.installmentAmount = acctParseAmount(fields.installmentAmount)
+            form.monthlyInterestPercent = rate
+            form.dueDay = fields.paymentDay
         case .person:
-            let note = fields.note.acctTrimmed
-            a.institution = "Kişisel"
-            a.balance = amount
-            a.note = "Faizsiz · " + (note.isEmpty ? "tarih yok" : note)
-            a.monthlyInterestPercent = nil
-            a.originalBalance = max(existing?.originalBalance ?? amount, amount)
+            form.note = note.isEmpty ? nil : note
         }
-        return a
+        return form
     }
 }
 
@@ -541,17 +526,14 @@ struct AcctEditAccountSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isDirty = false
     @State private var confirmDiscard = false
+    /// Değişiklik sunucuda kaydediliyor.
+    @State private var saving = false
 
     var body: some View {
         NavigationStack {
-            AcctAccountForm(kind: account.kind, existing: account, submitTitle: "Kaydet", isDirty: $isDirty) { updated in
-                store.updateAccount(updated)
-                let original = account
-                // Geri al, yalnızca hesap o arada başka bir yerden değişmediyse uygulanır.
-                router.showToast(acctUpdatedToast(account.kind)) { [store] in
-                    if store.account(updated.id) == updated { store.updateAccount(original) }
-                }
-                dismiss()
+            AcctAccountForm(kind: account.kind, existing: account, submitTitle: "Kaydet", isDirty: $isDirty,
+                            busy: saving) { form in
+                save(form)
             }
             .navigationTitle(acctEditTitle(account.kind))
             .navigationBarTitleDisplayMode(.inline)
@@ -560,6 +542,7 @@ struct AcctEditAccountSheet: View {
                     Button("Vazgeç") {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
+                    .disabled(saving)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -571,6 +554,25 @@ struct AcctEditAccountSheet: View {
         // Sürükleme tutamağı yok (ybSheet görünür tutamak ekler); bu yüzden sunum ayarları burada.
         .presentationCornerRadius(YBRadius.sheet)
         .presentationBackground(Color.ybBg)
+        .interactiveDismissDisabled(saving)
+    }
+
+    /// Hesap sunucuda güncellenir; "Geri al" önceki kaydı geri koyar.
+    private func save(_ form: AccountForm) {
+        guard !saving else { return }
+        let original = account
+        let store = store
+        let router = router
+        saving = true
+        Task {
+            let saved = await router.perform { try await store.perform(.updateAccount(form)) }
+            saving = false
+            guard saved else { return }
+            router.showToast(acctUpdatedToast(original.kind), undo: router.undo {
+                try await store.perform(.restoreAccount(original))
+            })
+            dismiss()
+        }
     }
 }
 

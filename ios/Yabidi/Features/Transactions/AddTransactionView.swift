@@ -581,6 +581,8 @@ private struct AddTransactionSheet: View {
     private func save() {
         guard canSave, !saving else { return }
         focus = nil
+        let store = store
+        let router = router
         let original = editing
         let note = form.note.trimmingCharacters(in: .whitespacesAndNewlines)
         // Tekrarlayan yeni açılıyorsa serinin kimliği (geri almada silinir).
@@ -606,8 +608,6 @@ private struct AddTransactionSheet: View {
             installments: installmentsAllowed ? form.installments : 1,
             currency: form.currency
         )
-        let store = store
-        let router = router
         saving = true
         Task {
             let saved = await router.perform {
