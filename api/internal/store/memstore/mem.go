@@ -26,6 +26,7 @@ type Store struct {
 	codes      map[string]store.VerificationCode // codeKey(amaç, hedef) → kayıt
 	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
 	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
+	widgets    map[store.ID]store.WidgetToken    // widget token kimliği → kayıt
 }
 
 var _ store.Store = (*Store)(nil)
@@ -43,6 +44,7 @@ func New() *Store {
 		codes:      map[string]store.VerificationCode{},
 		devices:    map[store.ID][]store.Device{},
 		reminders:  map[store.ID]map[string]time.Time{},
+		widgets:    map[store.ID]store.WidgetToken{},
 	}
 }
 
@@ -139,6 +141,7 @@ func (s *Store) RevokeSessionFamily(_ context.Context, userID, familyID store.ID
 			s.sessions[id] = sess
 		}
 	}
+	s.deleteWidgetTokens(userID, familyID)
 	return nil
 }
 

@@ -87,6 +87,8 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
+| `POST /v1/auth/widget-token` | Bearer | Bu oturum ailesi için widget token'ı; ailenin eskisini siler (aşağıda). |
+| `GET /v1/widget/summary` | widget token'ı | Widget özeti. Yalnızca widget token'ıyla açılır (aşağıda). |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
 
@@ -97,12 +99,12 @@ Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
 - 404 `not_found`, 409 `conversation_busy`, 413 `too_large`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
-- 503 `unavailable` (e-posta gönderilemiyor)
+- 503 `unavailable` (e-posta gönderilemiyor; widget token'ı depo yanıt vermediği için doğrulanamadı)
 - Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
 
 Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
 
-Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, widget token'ı 10/dk/kullanıcı, widget özeti 30/dk/kullanıcı (20'lik patlama). Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -162,6 +164,31 @@ Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://acco
 - Erişim token'ı: HS256, `sub` kullanıcı kimliği, `sid` oturum, `aud "yabidi-app"`, `iss "api.yabidi.com"`. Bellekte tut.
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
 - Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
+
+## Widget'lar
+
+Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan okur (karar: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md) › Widget'lar). Aşağıdaki örnek `spec/mock-data.json`'un 26 Eylül 2026 15:00 (İstanbul) özetidir.
+
+- **Token:** uygulama girişte ve her açılışta erişim token'ıyla `POST /v1/auth/widget-token` çağırır → `{"widgetToken":"ybw_…","expiresIn":2592000,"scope":"widget:read"}`. Token 30 gün geçerlidir ve oturum ailesine (cihazdaki girişe) bağlıdır; aynı ailenin eski widget token'ı silinir. Veritabanında (`widgetTokens`) yalnızca SHA-256 özeti durur.
+- **Kapsam:** widget token'ı yalnızca `GET /v1/widget/summary`'yi açar. Erişim token'ı, dev token ya da yenileme token'ı yerine geçmez (GraphQL, sohbet, yenileme ve yeni widget token'ı almak 401); özet ucu da başka token kabul etmez. Yenileme token'ı değildir: döndürülmez, widget onu kullanarak oturumu düşüremez.
+- **İptal:** çıkış ve yenileme token'ının tekrar kullanımı aileyi kapatır, ailenin widget token'ı da silinir; `deleteMyAccount` hepsini siler. Her istekte ailenin hâlâ etkin olduğu ayrıca denetlenir. Dev token'ıyla (yalnızca dev) alınan token'ın ailesi yoktur; dev token kapalıyken geçmez.
+- **Özet:** rakamlar `financeView.dashboard` ile aynı `internal/calc` hesaplarından gelir; widget hiçbir şey hesaplamaz. Gizli modda (`amountsHidden`) tutar alanları `null` gelir.
+
+```json
+{
+  "serverTime": "2026-09-26T12:00:00Z", "today": "2026-09-26", "currency": "TRY", "amountsHidden": false,
+  "todayTotal": "-1732.40", "todayCount": 5,
+  "budget": {"month": "2026-09", "count": 9, "limit": "37500.00", "spent": "31860.40", "remaining": "5639.60",
+             "progress": 0.8496106666666667, "state": "warning", "daysLeft": 4,
+             "critical": [{"category": "entertainment", "spent": "1720.00", "limit": "1500.00", "progress": 1.1466666666666665, "state": "over"},
+                          {"category": "food", "spent": "2460.00", "limit": "3000.00", "progress": 0.82, "state": "warning"}]},
+  "netWorth": {"value": "23397.70", "changeThisMonth": "0.00"},
+  "nextPayment": {"accountId": "0A000000-0000-0000-0000-000000000007", "title": "İhtiyaç kredisi", "kind": "loan", "currency": "TRY",
+                  "date": "2026-10-01T09:00:00Z", "daysLeft": 5, "amount": "2130.00"}
+}
+```
+
+`critical`: aşılan ya da %80'i geçen bütçeler, doluluğa göre, en çok 2. `nextPayment`: 30 gün içindeki ilk kart ya da kredi ödemesi, yoksa `null`. 401'de widget "yabidi'yi aç" der; ağ hatasında ve 5xx'te son görüntüsünü "güncellenemedi" ile korur.
 
 ## Sohbet protokolü (`POST /v1/chat`)
 
@@ -442,7 +469,8 @@ go test ./...
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 - Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
-- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici.
+- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
+- `internal/widget` özetin her rakamını aynı veride (`spec/mock-data.json`, 26 Eylül 2026) `financeView.dashboard` ile karşılaştırır; gizli modda tutarların gönderilmediğini de dener.
 
 **Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
 

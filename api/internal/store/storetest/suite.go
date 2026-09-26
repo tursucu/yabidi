@@ -18,6 +18,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("SohbetListesiSayfalama", func(t *testing.T) { testConversationPaging(t, newStore(t)) })
 	t.Run("Kilit", func(t *testing.T) { testLock(t, newStore(t)) })
 	t.Run("Oturumlar", func(t *testing.T) { testSessions(t, newStore(t)) })
+	t.Run("WidgetTokenlari", func(t *testing.T) { testWidgetTokens(t, newStore(t)) })
 	t.Run("KullaniciUpsert", func(t *testing.T) { testUpsert(t, newStore(t)) })
 	t.Run("Hafiza", func(t *testing.T) { testMemory(t, newStore(t)) })
 	t.Run("FinansKullaniciYalitimi", func(t *testing.T) { testFinanceIsolation(t, newStore(t)) })

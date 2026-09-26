@@ -174,7 +174,7 @@ func (s *Store) patchProfile(ctx context.Context, userID store.ID, p store.Finan
 
 func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	byUser := bson.D{{Key: "userId", Value: userID}}
-	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions,
+	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions, s.widgets,
 		s.devices, s.sentReminders, s.codes)
 	for _, coll := range colls {
 		if _, err := coll.DeleteMany(ctx, byUser); err != nil {

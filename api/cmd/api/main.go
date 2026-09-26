@@ -8,6 +8,8 @@
 //	POST /v1/chat                      sohbet (application/x-ndjson akışı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
+//	POST /v1/auth/widget-token         widget token'ı (erişim token'ıyla)
+//	GET  /v1/widget/summary            widget özeti (yalnızca widget token'ıyla)
 //	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
 // Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL);

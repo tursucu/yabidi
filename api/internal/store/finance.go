@@ -426,9 +426,10 @@ type Finance interface {
 	// deleted gerçekten silinen kayıt sayısıdır.
 	ApplyFinanceChanges(ctx context.Context, userID ID, changes FinanceChanges, now time.Time) (upserted, deleted int, err error)
 	// DeleteUserData kullanıcının finans verisini, profilini, sohbetlerini ve
-	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını, cihazlarını,
-	// doğrulama kodlarını (telefon kodları ve e-posta kullanıcısının adresine
-	// giden giriş kodu), gönderilmiş hatırlatma kayıtlarını ve en son kullanıcı
-	// kaydını siler. Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
+	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını ve widget
+	// token'larını, cihazlarını, doğrulama kodlarını (telefon kodları ve
+	// e-posta kullanıcısının adresine giden giriş kodu), gönderilmiş
+	// hatırlatma kayıtlarını ve en son kullanıcı kaydını siler. Başka
+	// kullanıcıya dokunmaz; tekrar çağrılabilir.
 	DeleteUserData(ctx context.Context, userID ID) error
 }

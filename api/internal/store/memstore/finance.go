@@ -129,6 +129,11 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 			delete(s.sessions, id)
 		}
 	}
+	for id, w := range s.widgets {
+		if w.UserID == userID {
+			delete(s.widgets, id)
+		}
+	}
 	delete(s.devices, userID)
 	delete(s.reminders, userID)
 	s.deleteUserCodes(s.users[userID], userID)
