@@ -15,6 +15,56 @@ func runFinanceOps(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("IslemTabaniVeEskiYazma", func(t *testing.T) { testLedgerBase(t, newStore(t)) })
 	t.Run("IslemKullaniciYalitimi", func(t *testing.T) { testLedgerIsolation(t, newStore(t)) })
 	t.Run("IslemHedefEklemeleri", func(t *testing.T) { testLedgerGoals(t, newStore(t)) })
+	t.Run("IslemHareketVeTekrarlayanTabanlari", func(t *testing.T) { testLedgerTxAndRecurring(t, newStore(t)) })
+}
+
+// Hareketin saklanan etkileri, tekrarlayanın ve borç takviminin tabanı belgede
+// durur; syncFinance kaydı değiştirince düşer.
+func testLedgerTxAndRecurring(t *testing.T, s store.Store) {
+	ctx := context.Background()
+	u := mustUser(t, s, "ledger-tx")
+	acc := uuid("0A", 1)
+	tx := store.LedgerTransaction{Transaction: sampleTransaction(uuid("0B", 1), acc),
+		Effects: []store.TransactionEffect{{AccountID: "0a000000-0000-0000-0000-000000000001", Currency: "USD", Amount: dec("13.91")}}}
+	if err := s.PutLedgerTransactions(ctx, u.ID, []store.LedgerTransaction{tx}, t0); err != nil {
+		t.Fatal(err)
+	}
+	next := time.Date(2026, 10, 5, 12, 0, 0, 0, istanbul)
+	rec := store.LedgerRecurring{
+		RecurringPayment: store.RecurringPayment{ID: uuid("0E", 1), Title: "Kira", Amount: dec("12500.00"), Category: "home", Frequency: "monthly", NextDate: next},
+		NextDateBase:     &next, Reflected: []string{"0b000000-0000-0000-0000-000000000001"},
+	}
+	if err := s.PutLedgerRecurring(ctx, u.ID, []store.LedgerRecurring{rec}, t0); err != nil {
+		t.Fatal(err)
+	}
+	day := time.Date(2026, 10, 12, 12, 0, 0, 0, istanbul)
+	card := store.LedgerAccount{Account: sampleAccount(acc), BaseBalance: dec("1.00").Ptr(),
+		Schedule: &store.DebtSchedule{InstallmentsPaid: ptr(2), NextPaymentDate: &day, NextPaymentAmount: dec("2190.00").Ptr(), DueDay: 31,
+			Reflected: []string{"0b000000-0000-0000-0000-000000000001"}}}
+	putAccounts(t, s, u.ID, card)
+
+	st := ledgerState(t, s, u.ID)
+	gotTx, gotRec, gotAcc := st.Transactions[0], st.Recurring[0], st.Accounts[0]
+	if len(gotTx.Effects) != 1 || gotTx.Effects[0].AccountID != acc || gotTx.Effects[0].Amount != "13.91" || gotTx.ID != uuid("0B", 1) {
+		t.Fatalf("hareket etkisi: %+v", gotTx)
+	}
+	if gotRec.NextDateBase == nil || !gotRec.NextDateBase.Equal(next) || gotRec.Reflected[0] != uuid("0B", 1) || !gotRec.NextDate.Equal(next) {
+		t.Fatalf("tekrarlayan tabanı: %+v", gotRec)
+	}
+	sc := gotAcc.Schedule
+	if sc == nil || *sc.InstallmentsPaid != 2 || !sc.NextPaymentDate.Equal(day) || *sc.NextPaymentAmount != "2190.00" || sc.DueDay != 31 || sc.Reflected[0] != uuid("0B", 1) {
+		t.Fatalf("borç takvimi tabanı: %+v", sc)
+	}
+	// Eski okuma ek alanları görmez.
+	if fin := state(t, s, u.ID); !reflect.DeepEqual(fin.Transactions[0], gotTx.Transaction) || !reflect.DeepEqual(fin.Recurring[0], gotRec.RecurringPayment) {
+		t.Fatalf("eski okuma:\n%+v\n%+v", fin.Transactions[0], gotTx.Transaction)
+	}
+	// syncFinance kaydı tamamen değiştirir: etkiler ve taban düşer.
+	apply(t, s, u.ID, store.FinanceChanges{UpsertTransactions: []store.Transaction{sampleTransaction(uuid("0B", 1), acc)}, UpsertRecurring: []store.RecurringPayment{rec.RecurringPayment}})
+	st = ledgerState(t, s, u.ID)
+	if len(st.Transactions[0].Effects) != 0 || st.Recurring[0].NextDateBase != nil || len(st.Recurring[0].Reflected) != 0 {
+		t.Fatalf("eski yazma ek alanları düşürmeli: %+v %+v", st.Transactions[0], st.Recurring[0])
+	}
 }
 
 func ledgerState(t *testing.T, s store.Store, userID store.ID) store.LedgerState {
