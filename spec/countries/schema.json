@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yabidi.com/spec/countries/schema.json",
+  "title": "yabidi country profile",
+  "description": "One file per country (spec/countries/<cc>.json). The API embeds these profiles and serves the one that matches FinanceProfile.country; the phone only displays. Every institution list and every rule is dated and sourced. Fields marked 'optional extension' were added on top of the agreed format; see spec/countries/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "country", "name", "asOf", "currency", "languages", "weekStart",
+    "institutions", "accountSubtypes", "cards", "loans", "merchants", "recurring", "support"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional pointer to this schema, e.g. \"./schema.json\"." },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2 code; also the file name in lower case (us.json) and the prefix of every id (us.chase)."
+    },
+    "name": {
+      "$ref": "#/$defs/localizedName",
+      "required": ["en", "local", "tr"],
+      "description": "Country name: English, local-language and Turkish forms are required; other language keys are allowed (e.g. \"fr\" for Canada)."
+    },
+    "asOf": { "$ref": "#/$defs/date", "description": "Date the profile was researched. Institutions, rules and merchants reflect this date." },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code; default baseCurrency for users of this country." },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+      "description": "BCP 47 language tags used in the country, most common first."
+    },
+    "weekStart": { "enum": ["monday", "sunday", "saturday"], "description": "First day of the week (CLDR weekData)." },
+    "timeZone": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+)+$",
+      "description": "Optional extension. Default IANA time zone when the device gives none (the most populous zone for multi-zone countries)."
+    },
+    "payFrequency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["common"],
+      "description": "Optional extension. How salaries are usually paid; drives the default frequency when a user adds income.",
+      "properties": {
+        "common": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/frequency" },
+          "description": "Most common first."
+        },
+        "note": { "type": "string" },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "categoryOrder": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/anyCategoryKey" },
+      "description": "Optional extension. Suggested display order of spending categories for this country. May include proposed keys; the API skips keys it does not support yet."
+    },
+    "institutions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/institution" }
+    },
+    "accountSubtypes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/accountSubtype" }
+    },
+    "cards": { "$ref": "#/$defs/cards" },
+    "loans": { "$ref": "#/$defs/loans" },
+    "merchants": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/merchant" }
+    },
+    "recurring": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/recurring" }
+    },
+    "support": { "$ref": "#/$defs/support" },
+    "notes": { "type": "string", "description": "Free text for developers: caveats, pending changes, what to re-check." }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "description": "Non-negative decimal text as elsewhere in spec/: dot separator, no grouping (\"25\", \"4.25\")."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/url" }
+    },
+    "localizedName": {
+      "type": "object",
+      "required": ["en", "local"],
+      "minProperties": 2,
+      "propertyNames": { "pattern": "^(en|local|[a-z]{2,3}(-[A-Z]{2})?)$" },
+      "additionalProperties": { "type": "string", "minLength": 1 },
+      "description": "Display names: \"en\" (English), \"local\" (main local language) and optional language keys such as \"fr\", \"tr\", \"ga\"."
+    },
+    "descriptor": {
+      "type": "string",
+      "minLength": 2,
+      "pattern": "^[^a-z]+$",
+      "description": "Upper-case text as it appears on statements and card descriptors. The matcher normalises both sides (README: 'Eşleştirme')."
+    },
+    "categoryKey": {
+      "enum": ["market", "food", "transport", "home", "bills", "health", "shopping", "entertainment", "education", "other", "income"],
+      "description": "The app's CategoryKey values today (api/graph/schema/finance.graphqls)."
+    },
+    "proposedCategoryKey": {
+      "enum": ["insurance", "travel", "kids", "pets", "personalCare", "giftsDonations", "fees", "taxes", "fuel", "savings"],
+      "description": "Candidate new keys. Not in the app yet; entries that use one keep \"category\": \"other\"."
+    },
+    "anyCategoryKey": {
+      "anyOf": [{ "$ref": "#/$defs/categoryKey" }, { "$ref": "#/$defs/proposedCategoryKey" }]
+    },
+    "accountKind": {
+      "enum": ["bank", "cash", "investment", "creditCard", "loan", "person"],
+      "description": "The app's AccountKind values."
+    },
+    "frequency": {
+      "enum": ["weekly", "biweekly", "semimonthly", "monthly", "quarterly", "semiannual", "yearly", "irregular"],
+      "description": "The app supports weekly, monthly and yearly today (RecurrenceFrequency); the others are listed so the gap is visible."
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$",
+      "description": "ISO 3166-2 subdivision, e.g. \"CA-QC\", \"US-NY\", \"GB-SCT\"."
+    },
+    "institution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "type", "kinds", "rank", "aliases", "sources"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]{2}\\.[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "<country>.<slug>, lower case, e.g. \"us.chase\", \"tr.isbank\". Stable: never reuse an id for a different institution."
+        },
+        "name": { "type": "string", "minLength": 1, "description": "Short consumer-facing name." },
+        "legalName": { "type": "string", "minLength": 1, "description": "Registered name of the licensed entity (as in the regulator's register)." },
+        "type": {
+          "enum": ["bank", "creditUnion", "neobank", "cardIssuer", "broker", "buildingSociety", "savingsBank", "cooperativeBank", "postBank", "bnpl", "wallet", "pensionProvider"],
+          "description": "pensionProvider is an optional extension: pension/life company or retirement-plan record-keeper (Turkish BES companies, Irish PRSA providers, Empower)."
+        },
+        "kinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/accountKind" },
+          "description": "Account kinds this institution offers. Empty only for pure transfer networks (Zelle, Interac), which are listed for statement matching, not as account providers."
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Suggestion order in the add-account list, unique within the file (1 = first). Blends size and consumer reach; not an official ranking."
+        },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/descriptor" },
+          "description": "How the name appears on statements, card descriptors and transfer lines, upper case. Include former names that still appear."
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^([a-z0-9-]+\\.)+[a-z]{2,}$",
+          "description": "Main consumer website host, no scheme."
+        },
+        "group": { "type": "string", "description": "Optional extension. Parent group when the brand belongs to another bank (e.g. \"Lloyds Banking Group\")." },
+        "regions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/region" },
+          "description": "Optional extension. Only for regional institutions (e.g. Desjardins: CA-QC, CA-ON)."
+        },
+        "note": { "type": "string", "description": "Optional extension. Mergers, renames, pending transactions, why it is listed." },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "accountSubtype": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "name"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/accountKind" },
+        "id": { "type": "string", "pattern": "^[a-z]{2}\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "$ref": "#/$defs/localizedName" },
+        "note": { "type": "string" },
+        "taxAdvantaged": { "type": "boolean", "description": "Optional extension. True for tax-sheltered wrappers (401(k), IRA, TFSA, ISA, BES…)." },
+        "sources": { "$ref": "#/$defs/sources", "description": "Optional extension." }
+      }
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["percent"],
+      "properties": {
+        "upTo": { "$ref": "#/$defs/decimal", "description": "Inclusive upper bound in the profile currency; omitted on the last tier." },
+        "percent": { "$ref": "#/$defs/decimal" },
+        "note": { "type": "string" }
+      }
+    },
+    "cards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interestBasis", "typicalRate", "minimumPayment", "chargeCardsCommon", "installments", "sources"],
+      "properties": {
+        "interestBasis": {
+          "enum": ["apr", "monthly", "annual"],
+          "description": "How banks quote and users know the card rate: apr (US/CA/UK/IE APR), monthly (Türkiye aylık akdi faiz), annual (nominal yearly rate that is not an APR)."
+        },
+        "typicalRate": { "type": "string", "description": "Plain-language typical rate with its date and source." },
+        "defaultRatePercent": {
+          "$ref": "#/$defs/decimal",
+          "description": "Optional extension. Machine-readable typical rate in interestBasis units, to prefill the rate field."
+        },
+        "minimumPayment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule"],
+          "properties": {
+            "rule": { "type": "string", "description": "Plain-language rule." },
+            "defaultPercent": { "$ref": "#/$defs/decimal", "description": "Percent of the statement balance the app should prefill." },
+            "plusInterestAndFees": {
+              "type": "boolean",
+              "description": "Optional extension. True when the minimum is defaultPercent of the balance PLUS the month's interest and fees (US and UK style)."
+            },
+            "flatEquivalentPercent": {
+              "$ref": "#/$defs/decimal",
+              "description": "Optional extension. Flat percent that approximates the rule for engines that only multiply the balance by one percent."
+            },
+            "floor": { "$ref": "#/$defs/decimal", "description": "Fixed minimum amount; the whole balance is due when it is below the floor." },
+            "floorCurrency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "tierBasis": { "enum": ["cardLimit", "balance"], "description": "Optional extension. What the tiers are measured against." },
+            "tiers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/tier" },
+              "description": "Optional extension. Regulated percent by limit or balance band (Türkiye)."
+            },
+            "regional": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["region", "rule"],
+                "properties": {
+                  "region": { "$ref": "#/$defs/region" },
+                  "rule": { "type": "string" },
+                  "defaultPercent": { "$ref": "#/$defs/decimal" },
+                  "floor": { "$ref": "#/$defs/decimal" },
+                  "sources": { "$ref": "#/$defs/sources" }
+                }
+              },
+              "description": "Optional extension. Sub-national rules that override the national default (e.g. Québec)."
+            },
+            "sources": { "$ref": "#/$defs/sources", "description": "Optional extension." }
+          }
+        },
+        "rateCaps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["effective", "basis", "tiers", "sources"],
+          "description": "Optional extension. Regulated maximum card rates (Türkiye: TCMB).",
+          "properties": {
+            "effective": { "$ref": "#/$defs/date" },
+            "basis": { "enum": ["monthly", "apr", "annual"] },
+            "measuredOn": { "enum": ["balance", "cardLimit"] },
+            "tiers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["percent"],
+                "properties": {
+                  "upTo": { "$ref": "#/$defs/decimal" },
+                  "percent": { "$ref": "#/$defs/decimal", "description": "Maximum contractual rate." },
+                  "latePercent": { "$ref": "#/$defs/decimal", "description": "Maximum late-payment (overdue) rate." },
+                  "note": { "type": "string" }
+                }
+              }
+            },
+            "cashAdvancePercent": { "$ref": "#/$defs/decimal" },
+            "note": { "type": "string" },
+            "sources": { "$ref": "#/$defs/sources" }
+          }
+        },
+        "chargeCardsCommon": { "type": "boolean", "description": "True when most cards are paid in full each month (charge/deferred debit), e.g. Germany." },
+        "installments": { "type": "string", "description": "Card installments (taksit) and BNPL practice." },
+        "notes": { "type": "string" },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "loans": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commonTypes", "notes"],
+      "properties": {
+        "commonTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][A-Za-z]*$" },
+          "description": "camelCase loan type keys, most common first. Shared vocabulary (README): mortgage, auto, student, personal, heloc, overdraft, lineOfCredit, cardInstallment, bnpl, payday, business."
+        },
+        "details": {
+          "type": "array",
+          "description": "Optional extension. One entry per type that needs explaining (how it is repaid, what the app lacks).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "note"],
+            "properties": {
+              "type": { "type": "string", "pattern": "^[a-z][A-Za-z]*$" },
+              "name": { "$ref": "#/$defs/localizedName" },
+              "note": { "type": "string" },
+              "appFit": {
+                "enum": ["fits", "partial", "missing"],
+                "description": "How well today's loan account (fixed installments, monthly rate) represents it."
+              },
+              "sources": { "$ref": "#/$defs/sources" }
+            }
+          }
+        },
+        "notes": { "type": "string" },
+        "sources": { "$ref": "#/$defs/sources", "description": "Optional extension." }
+      }
+    },
+    "merchant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "name", "category"],
+      "properties": {
+        "pattern": { "$ref": "#/$defs/descriptor", "description": "Primary match text (README: 'Eşleştirme'). Plain text, not a regex." },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/descriptor" },
+          "description": "Optional extension. More match texts for the same merchant."
+        },
+        "name": { "type": "string", "minLength": 1, "description": "Display name." },
+        "category": { "$ref": "#/$defs/categoryKey" },
+        "proposedCategory": { "$ref": "#/$defs/proposedCategoryKey", "description": "Better key if it existed; category must then be \"other\"." },
+        "altCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/anyCategoryKey" },
+          "description": "Optional extension. Other plausible categories for ambiguous merchants (Amazon, Costco, Target): the app should ask or learn."
+        },
+        "transactionKind": {
+          "enum": ["expense", "income", "transfer"],
+          "description": "Optional extension. Default expense. \"transfer\" for P2P and own-account moves (Zelle, Venmo, Interac e-Transfer) that are not spending."
+        },
+        "regions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/region" }, "description": "Optional extension." },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["gambling", "bnpl", "crypto", "atm", "processor"] },
+          "description": "Optional extension. gambling: betting, casinos, lotteries (the chat can offer support.gambling). bnpl: buy-now-pay-later purchase or repayment. crypto: crypto exchange. atm: cash withdrawal. processor: payment-processor prefix (SQ, TST, PAYPAL, IYZICO); strip it and match the rest."
+        },
+        "note": { "type": "string" }
+      },
+      "if": { "required": ["proposedCategory"] },
+      "then": { "properties": { "category": { "const": "other" } } }
+    },
+    "recurring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "category"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["subscription", "utility", "telecom", "insurance", "rent", "tax", "other"] },
+        "category": { "$ref": "#/$defs/categoryKey" },
+        "proposedCategory": { "$ref": "#/$defs/proposedCategoryKey" },
+        "pattern": { "$ref": "#/$defs/descriptor", "description": "Optional extension. Statement text that identifies the payment." },
+        "frequency": { "$ref": "#/$defs/frequency", "description": "Optional extension. Usual billing frequency." },
+        "regions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/region" }, "description": "Optional extension. For regional utilities." },
+        "note": { "type": "string" }
+      },
+      "if": { "required": ["proposedCategory"] },
+      "then": { "properties": { "category": { "const": "other" } } }
+    },
+    "supportEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "contact", "url", "verified", "source"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "contact": { "type": "string", "minLength": 1, "description": "What the user dials or texts, exactly as published (\"988\", \"116 123\", \"text SHOUT to 85258\")." },
+        "channels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["phone", "text", "chat", "web", "email"] },
+          "description": "Optional extension."
+        },
+        "hours": { "type": "string", "description": "Optional extension, as published (\"24/7\")." },
+        "free": { "type": "boolean", "description": "Optional extension. Free to call/use as stated by the source." },
+        "languages": { "type": "array", "items": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" }, "description": "Optional extension." },
+        "regions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/region" }, "description": "Optional extension. Omit for nationwide services." },
+        "url": { "$ref": "#/$defs/url" },
+        "verified": { "$ref": "#/$defs/date", "description": "Day the contact was checked against the source." },
+        "source": { "$ref": "#/$defs/url", "description": "Official page that states the contact." },
+        "note": { "type": "string" }
+      }
+    },
+    "support": {
+      "type": "object",
+      "required": ["crisis", "debt", "gambling"],
+      "properties": {
+        "crisis": { "type": "array", "items": { "$ref": "#/$defs/supportEntry" } },
+        "debt": { "type": "array", "items": { "$ref": "#/$defs/supportEntry" } },
+        "gambling": { "type": "array", "items": { "$ref": "#/$defs/supportEntry" } }
+      },
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/supportEntry" } },
+      "propertyNames": { "pattern": "^[a-z][A-Za-z]*$" },
+      "description": "Only numbers verified on an official source. Unverified lines are left out and listed as open in the README."
+    }
+  }
+}
