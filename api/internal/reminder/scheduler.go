@@ -44,7 +44,7 @@ type Jobs interface {
 
 // Scheduler hatırlatmaları ve zamanlı işleri API sürecinde çalıştırır:
 // Interval'de bir tüm kullanıcıları dolaşır (tek sunucu varsayılır). Interval
-// 0 ise döngü kapalıdır (testler ve APP_ENV=test); RunUser yine elle çağrılabilir.
+// 0 ise döngü kapalıdır (testler ya da REMINDER_INTERVAL=0); RunUser yine elle çağrılabilir.
 type Scheduler struct {
 	Store    Store
 	Push     push.Sender // nil ise yalnızca bildirim listesine yazılır
