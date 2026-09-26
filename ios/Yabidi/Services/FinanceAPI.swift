@@ -1,30 +1,50 @@
 import Foundation
 
-/// Finans verisinin GraphQL uçları (api/graph/schema/finance.graphqls). Seçimler tamdır: modellerin Codable'ı bütün
-/// alanları ister. Tutarlar ondalık metin, tarihler RFC 3339 gider ve gelir (modellerin Codable biçimi, spec/mock-data.json).
+/// Finans görünümü ve işlemlerinin GraphQL uçları (api/graph/schema/finance_views.graphqls; belgeler
+/// `FinanceDocuments`'ta). Telefon hesap yapmaz: `financeView` sunucunun hesapladığı her şeyi getirir, her kullanıcı
+/// eylemi bir işlem mutasyonudur ve aynı görünümü döndürür. Tutarlar ondalık metin, tarihler RFC 3339 gider ve gelir.
 struct FinanceAPI {
     let client: APIClient
 
-    /// Oturumdaki kullanıcının tüm finans verisi (arşivdeki hesaplar dahil).
-    func finance() async throws -> FinanceState {
-        try await client.graphQL(query: Self.financeQuery, as: FinanceData.self).finance
+    /// Oturumdaki kullanıcının görünümü (arşivdeki hesaplar dahil).
+    func financeView() async throws -> FinanceView {
+        try await client.graphQL(query: FinanceDocuments.financeViewQuery, as: FinanceViewData.self).financeView
     }
 
-    /// Bir partiyi uygular. İdempotenttir; ağ hatasında aynı değişiklikler yeniden gönderilebilir.
-    @discardableResult
-    func sync(_ changes: FinanceChanges) async throws -> SyncResult {
-        let variables: [String: JSONValue]
-        do {
-            variables = ["changes": try JSONValue(encoding: changes)]
-        } catch {
-            throw APIError.invalidResponse
+    /// Bir kullanıcı eylemi; yeniden hesaplanan görünümü döndürür.
+    func perform(_ operation: FinanceOperation) async throws -> FinanceView {
+        let request = try Self.encoded { try FinanceDocuments.mutation(operation) }
+        return try await client.graphQL(query: request.document, variables: request.variables, as: OperationData.self).result
+    }
+
+    /// Borç planı simülasyonu (yazmaz).
+    func debtPlan(_ request: DebtPlanRequest) async throws -> DebtPlan {
+        let encoded = try Self.encoded { try FinanceDocuments.debtPlan(request) }
+        return try await client.graphQL(query: encoded.document, variables: encoded.variables, as: DebtPlanData.self).debtPlan
+    }
+
+    /// Form önizlemesi ya da süzülmüş liste toplamı (yazmaz).
+    func preview(_ request: FinancePreviewRequest) async throws -> FinancePreview {
+        let encoded = try Self.encoded { try FinanceDocuments.preview(request) }
+        switch request {
+        case .transaction:
+            let data = try await client.graphQL(query: encoded.document, variables: encoded.variables, as: TransactionPreviewData.self)
+            return .transaction(data.transactionPreview)
+        case .payment:
+            let data = try await client.graphQL(query: encoded.document, variables: encoded.variables, as: PaymentPreviewData.self)
+            return .payment(data.paymentPreview)
+        case .goal:
+            let data = try await client.graphQL(query: encoded.document, variables: encoded.variables, as: GoalPreviewData.self)
+            return .goal(data.goalPreview)
+        case .transactionTotals:
+            let data = try await client.graphQL(query: encoded.document, variables: encoded.variables, as: TransactionTotalsData.self)
+            return .transactionTotals(data.financeView.transactionTotals)
         }
-        return try await client.graphQL(query: Self.syncMutation, variables: variables, as: SyncFinanceData.self).syncFinance
     }
 
     /// Kullanıcının tüm verisini (finans, sohbet, hafıza, oturumlar) ve hesabını siler.
     func deleteMyAccount() async throws -> Bool {
-        try await client.graphQL(query: Self.deleteMutation, as: DeleteMyAccountData.self).deleteMyAccount
+        try await client.graphQL(query: FinanceDocuments.deleteMyAccountMutation, as: DeleteMyAccountData.self).deleteMyAccount
     }
 
     /// Sunucuya ulaşılabiliyor mu (kimliksiz `GET /healthz`); herhangi bir HTTP yanıtı yeter.
@@ -33,51 +53,28 @@ struct FinanceAPI {
         _ = try await transport.data(for: transport.request("healthz", method: "GET"))
     }
 
-    // MARK: - Belgeler
-
-    static let financeQuery = """
-    query Finance {
-      finance {
-        profile {
-          userName onboarded debtStrategy debtMonthlyBudget aiMessagesUsed amountsHidden
-          netWorthSnapshots { month value }
+    /// Belge ve değişkenler (`JSONValue` nesnesi); kodlanamazsa istek gönderilmez.
+    private static func encoded(_ build: () throws -> FinanceDocuments.Request) throws
+        -> (document: String, variables: [String: JSONValue]) {
+        do {
+            let request = try build()
+            let variables = try JSONDecoder().decode([String: JSONValue].self, from: request.variables)
+            return (request.document, variables)
+        } catch {
+            throw APIError.invalidResponse
         }
-        accounts {
-          id name institution lastFour kind balance currency note monthChangePercent connectionBroken isManual isArchived
-          cardLimit statementDay monthlyInterestPercent minimumPayment minimumPaymentPercent nextPaymentAmount
-          nextPaymentDate originalBalance installmentsPaid installmentsTotal
-        }
-        transactions {
-          id title amount kind category accountID toAccountID date note source isRecurring installmentCurrent
-          installmentTotal needsReview receiptMatched currency approxTRY
-        }
-        budgets { id category limit isFixed }
-        goals { id name symbol target saved deadline savedThisMonth completedAt accountID }
-        recurring { id title amount category accountID frequency nextDate isSubscription isIncome isPaused }
-        notifications { id title body date kind isRead tone }
-        serverTime
-      }
     }
-    """
-
-    static let syncMutation = """
-    mutation SyncFinance($changes: FinanceChanges!) {
-      syncFinance(changes: $changes) { upserted deleted serverTime }
-    }
-    """
-
-    static let deleteMutation = "mutation DeleteMyAccount { deleteMyAccount }"
 }
 
-/// `SyncResult` (GraphQL). Saat çözümlenmez; yalnızca tanı için tutulur.
-struct SyncResult: Decodable {
-    /// Eklenen ya da değiştirilen kayıt sayısı.
-    let upserted: Int
-    /// Silinen kayıt sayısı (olmayanlar sayılmaz).
-    let deleted: Int
-    let serverTime: String?
-}
-
-private struct FinanceData: Decodable { let finance: FinanceState }
-private struct SyncFinanceData: Decodable { let syncFinance: SyncResult }
+private struct FinanceViewData: Decodable { let financeView: FinanceView }
+private struct OperationData: Decodable { let result: FinanceView }
+private struct DebtPlanData: Decodable { let debtPlan: DebtPlan }
+private struct TransactionPreviewData: Decodable { let transactionPreview: TransactionPreview }
+private struct PaymentPreviewData: Decodable { let paymentPreview: PaymentPreview }
+private struct GoalPreviewData: Decodable { let goalPreview: GoalPreview }
 private struct DeleteMyAccountData: Decodable { let deleteMyAccount: Bool }
+
+private struct TransactionTotalsData: Decodable {
+    struct View: Decodable { let transactionTotals: TransactionTotals }
+    let financeView: View
+}

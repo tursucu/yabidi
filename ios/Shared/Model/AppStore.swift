@@ -1,483 +1,293 @@
 import Foundation
 import Observation
 
-/// Özet'teki "en önemli tek uyarı" ve bütçe satırları için.
-struct BudgetStatus: Identifiable, Hashable {
+/// Bütçe satırı (Özet'teki en önemli uyarı, Planlar › Bütçe, asistan, widget). Bütün değerler sunucudan gelir.
+struct BudgetStatus: Identifiable, Hashable, Sendable {
     var id: Category { category }
     let category: Category
     let limit: Decimal
     let spent: Decimal
+    /// Limit − harcama; aşımda eksi.
+    let remaining: Decimal
+    /// Harcama / limit (tam oran; yüzde biçimi ekranda).
+    let progress: Double
     let state: BudgetState
     let isFixed: Bool
+    /// Aşılan bütçede asistanın önerdiği yeni limit.
+    let suggestedLimit: Decimal?
 
-    var progress: Double { limit > 0 ? (spent / limit).doubleValue : 0 }
-    var remaining: Decimal { limit - spent }
+    init(_ line: BudgetLine) {
+        category = line.category
+        limit = line.limit
+        spent = line.spent
+        remaining = line.remaining
+        progress = line.progress
+        state = line.state
+        isFixed = line.isFixed
+        suggestedLimit = line.suggestedLimit
+    }
 }
 
-struct UpcomingPayment: Identifiable, Hashable {
-    let id: UUID
-    let title: String
-    let institution: String
-    let amount: Decimal
-    let date: Date
-    let accountID: UUID
-    var daysLeft: Int { AppClock.daysBetween(AppClock.today, date) }
-    /// 7 gün ve daha yakınsa uyarı.
-    var isSoon: Bool { daysLeft <= 7 }
-}
-
+/// Liste gün başlığı: günün hareketleri ve sunucunun hesapladığı net toplamı (gelir − gider).
 struct DaySection: Identifiable, Hashable {
     var id: Date { day }
     let day: Date
     let items: [Transaction]
-    /// Gelir − gider (transferler hariç).
-    var total: Decimal { items.reduce(0) { $0 + $1.signedAmount } }
+    /// Toplam henüz gelmediyse nil (süzülmüş liste yüklenirken).
+    let total: Decimal?
 }
 
-/// Uygulamanın tek veri kaynağı. Tüm ekranlar buradan okur ve buraya yazar.
-/// Gerçek modda veri yalnızca bellektedir: girişten sonra sunucudan gelir (`apply`), değişiklikler sunucuya gider
-/// (`FinanceSync`, `financeState`); telefona yazılmaz. Örnek modda bellekteki örnek verilerle çalışır.
+/// Uygulamanın tek veri kaynağı. Telefon hesap yapmaz: sunucunun görünümünü (`FinanceView`) tutar ve ekranlara verir;
+/// her kullanıcı eylemi bir sunucu işlemidir (`FinanceOperation`) ve dönen görünüm belleğe yazılır.
+/// - Gerçek mod: görünüm girişten sonra sunucudan gelir (`FinanceSync`); telefona yazılmaz.
+/// - Örnek mod (geliştirici önizlemeleri ve ekran görüntüleri): sunucunun önceden hesapladığı spec/mock-view.json;
+///   değişiklik kaydedilmez.
 @Observable
 final class AppStore {
     /// Verinin kaynağı: kullanıcının kendi verisi ya da örnek veriler.
     let mode: DataMode
-    var userName = ""
-    /// Kurulum tamamlandı mı (sunucudaki profil). Gerçek modda kurulum, bu kapalı ve hiç hesap yokken açılır.
-    var onboarded = false
-    var accounts: [Account] = []
-    var transactions: [Transaction] = []
-    var budgets: [Budget] = []
-    var goals: [Goal] = []
-    var recurring: [RecurringPayment] = []
-    var notifications: [AppNotification] = []
-    /// Ay sonlarında kaydedilen net değer ("2026-08" → tutar); gerçek modda geçmiş grafiği için.
-    var netWorthSnapshots: [String: Decimal] = [:]
+    /// Sunucunun hesapladığı görünüm.
+    private(set) var view = FinanceView()
 
-    /// Gizli mod: tüm tutarlar "••••".
-    var amountsHidden = false
-    var isPremium = false
-    var debtStrategy: PayoffStrategy = .avalanche
-    var debtMonthlyBudget: Decimal = 0
-    /// Ücretsiz planda aylık asistan mesaj kotası.
-    var aiMessagesUsed = 0
-    var aiMessagesLimit = 10
     /// Kaydedilen satır listede 1,5 sn vurgulanır.
     var highlightedTransactionID: UUID?
+    /// Premium (satın alma henüz örnek; sunucuya gitmez).
+    var isPremium = false
+    /// Ücretsiz planda aylık asistan mesaj kotası.
+    let aiMessagesLimit = 10
+    /// Bu oturumda yerel asistanla gönderilen mesajlar (sayacı sohbet sunucusu tutacak; o zamana kadar oturumluk).
+    private(set) var aiMessagesSentLocally = 0
 
-    /// Sunucuya giden ay sonu net değeri kaydı sınırı.
-    static let netWorthSnapshotLimit = 120
+    /// İşlemleri yapan sunucu bağlantısı (gerçek modda `FinanceSync`); örnek modda yok.
+    @ObservationIgnored weak var backend: (any FinanceBackend)?
 
     /// Gerçek mod boş başlar; veri girişten sonra sunucudan gelir (`apply`).
     init(mode: DataMode = .current) {
         self.mode = mode
-        guard mode == .demo else { return }
-        userName = MockData.userName
-        onboarded = true
-        accounts = MockData.accounts
-        transactions = MockData.transactions
-        budgets = MockData.budgets
-        goals = MockData.goals
-        recurring = MockData.recurring
-        notifications = MockData.notifications
-        debtMonthlyBudget = 7_500
-        aiMessagesUsed = 7
+        if mode == .demo { view = FinanceView.demo ?? FinanceView() }
     }
 
-    // MARK: - Sunucu hâli (yalnızca gerçek mod)
+    // MARK: - Sunucu görünümü
 
-    /// Sunucudan gelen hâli belleğe yazar: girişten sonraki yükleme ve sunucu bir değişikliği reddettiğinde.
-    /// Sunucu listeleri ilk ekleniş sırasıyla döndürür. Hedefler bellekte yeniden eskiye durur (`addGoal` başa ekler);
-    /// bu yüzden sunucu biçiminde ters çevrilir.
-    func apply(_ state: FinanceState) {
-        let profile = state.profile
-        userName = profile.userName
-        onboarded = profile.onboarded
-        debtStrategy = profile.debtStrategy
-        debtMonthlyBudget = profile.debtMonthlyBudget
-        aiMessagesUsed = profile.aiMessagesUsed
-        amountsHidden = profile.amountsHidden
-        netWorthSnapshots = Dictionary(profile.netWorthSnapshots.map { ($0.month, $0.value) }, uniquingKeysWith: { _, last in last })
-        accounts = state.accounts
-        transactions = state.transactions
-        budgets = state.budgets
-        goals = state.goals.reversed()
-        recurring = state.recurring
-        notifications = state.notifications
-    }
-
-    /// Bellekteki hâl, sunucu biçiminde (eşitleme bunu tabanla karşılaştırır). Önce bu ayın net değeri kaydedilir;
-    /// geçmiş grafiği ay sonu değerlerini buradan okur.
-    var financeState: FinanceState {
-        let month = Self.monthKey(AppClock.today)
-        let worth = netWorth
-        if mode == .live, netWorthSnapshots[month] != worth { netWorthSnapshots[month] = worth }
-        let snapshots = netWorthSnapshots.sorted { $0.key < $1.key }.suffix(Self.netWorthSnapshotLimit)
-        let profile = FinanceProfile(
-            userName: userName, onboarded: onboarded, debtStrategy: debtStrategy, debtMonthlyBudget: debtMonthlyBudget,
-            aiMessagesUsed: aiMessagesUsed, amountsHidden: amountsHidden,
-            netWorthSnapshots: snapshots.map { NetWorthSnapshot(month: $0.key, value: $0.value) })
-        // Hedefler sunucu sırasıyla (eskiden yeniye): aynı partide eklenen yeni hedefler de sunucuda doğru sırada durur.
-        return FinanceState(profile: profile, accounts: accounts, transactions: transactions, budgets: budgets,
-                            goals: goals.reversed(), recurring: recurring, notifications: notifications)
-    }
-
-    /// Sunucuya giden alanların hepsini okur (`financeState` ile aynı liste). `withObservationTracking` içinde çağrılınca
-    /// bu alanlardan biri değişince haber alınır.
-    func accessSyncedFields() {
-        _ = (userName, onboarded, debtStrategy, debtMonthlyBudget, aiMessagesUsed, amountsHidden, netWorthSnapshots)
-        _ = (accounts, transactions, budgets, goals, recurring, notifications)
+    /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı.
+    func apply(_ view: FinanceView) {
+        if view.profile.aiMessagesUsed != self.view.profile.aiMessagesUsed { aiMessagesSentLocally = 0 }
+        self.view = view
     }
 
     /// Çıkışta belleği boşaltır; telefonda başka kopya yoktur.
     func clearAll() {
-        userName = ""
-        onboarded = false
-        accounts = []
-        transactions = []
-        budgets = []
-        goals = []
-        recurring = []
-        notifications = []
-        netWorthSnapshots = [:]
-        amountsHidden = false
-        isPremium = false
-        debtStrategy = .avalanche
-        debtMonthlyBudget = 0
-        aiMessagesUsed = 0
+        view = FinanceView()
         highlightedTransactionID = nil
+        isPremium = false
+        aiMessagesSentLocally = 0
     }
 
-    static func monthKey(_ date: Date) -> String {
-        let c = AppClock.calendar.dateComponents([.year, .month], from: date)
-        return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
-    }
+    // MARK: - Kayıtlar
 
-    // MARK: - Geçmiş aylar
-
-    /// Önceki aylar (en fazla 6). Örnek veride sabit; gerçek veride hareketlerden hesaplanır.
-    /// Geçmiş net değer: kayıtlı ay sonu değeri, yoksa bugünkü net değerden o aydan sonraki net akış çıkarılarak.
-    var history: [MonthSummary] {
-        if mode == .demo { return MockData.history }
-        let current = currentMonth
-        guard let first = transactions.map(\.date).min() else { return [] }
-        let firstMonth = AppClock.startOfMonth(first)
-        var result: [MonthSummary] = []
-        for back in stride(from: 6, through: 1, by: -1) {
-            let month = AppClock.addMonths(-back, to: current)
-            guard month >= firstMonth else { continue }
-            let end = AppClock.addMonths(1, to: month)
-            let flowAfter = transactions.filter { $0.date >= end }.reduce(Decimal(0)) { $0 + $1.signedAmount }
-            let worth = netWorthSnapshots[Self.monthKey(month)] ?? (netWorth - flowAfter)
-            result.append(MonthSummary(month: month, income: income(in: month), expense: expense(in: month), netWorth: worth))
-        }
-        return result
-    }
-
-    /// Geçen ayın kategori harcamaları (içgörü ve rapor karşılaştırması).
-    var lastMonthByCategory: [Category: Decimal] {
-        if mode == .demo { return MockData.lastMonthByCategory }
-        let last = AppClock.addMonths(-1, to: currentMonth)
-        var result: [Category: Decimal] = [:]
-        for tx in transactions(in: last) where tx.kind == .expense { result[tx.category, default: 0] += tx.amount }
-        return result
-    }
-
-    /// Geçen ay günlük birikimli harcama (rapor çizgisi).
-    var lastMonthCumulative: [Decimal] {
-        if mode == .demo { return MockData.lastMonthCumulative }
-        let last = AppClock.addMonths(-1, to: currentMonth)
-        let days = AppClock.calendar.range(of: .day, in: .month, for: last)?.count ?? 30
-        let expenses = transactions(in: last).filter { $0.kind == .expense }
-        var total: Decimal = 0
-        return (1...days).map { day in
-            total += expenses.filter { AppClock.calendar.component(.day, from: $0.date) == day }.reduce(0) { $0 + $1.amount }
-            return total
-        }
-    }
-
-    // MARK: - Arama
+    var profile: FinanceProfile { view.profile }
+    var userName: String { view.profile.userName }
+    var onboarded: Bool { view.profile.onboarded }
+    /// Arşivdekiler dahil (eski hareketlerdeki hesap adları için).
+    var accounts: [Account] { view.accounts }
+    var transactions: [Transaction] { view.transactions }
+    var budgets: [Budget] { view.budgets }
+    /// Eklenme sırasıyla.
+    var goals: [Goal] { view.goals }
+    var recurring: [RecurringPayment] { view.recurring }
+    var notifications: [AppNotification] { view.notifications }
 
     func account(_ id: UUID?) -> Account? {
         guard let id else { return nil }
-        return accounts.first { $0.id == id }
+        return view.accounts.first { $0.id == id }
     }
 
-    func transaction(_ id: UUID) -> Transaction? { transactions.first { $0.id == id } }
-    func goal(_ id: UUID) -> Goal? { goals.first { $0.id == id } }
+    func transaction(_ id: UUID) -> Transaction? { view.transactions.first { $0.id == id } }
+    func goal(_ id: UUID) -> Goal? { view.goals.first { $0.id == id } }
+    func recurringPayment(_ id: UUID) -> RecurringPayment? { view.recurring.first { $0.id == id } }
     func accountName(_ id: UUID?) -> String { account(id)?.name ?? "—" }
 
-    // MARK: - Net değer
+    /// Taksitli hareketin toplam tutarı (düzenleme formu).
+    func installmentTotalAmount(_ id: UUID) -> Decimal? {
+        view.txExtras.first { $0.id == id }?.installmentTotalAmount
+    }
 
-    /// Arşivlenmemiş hesaplar. Listeler, seçiciler, toplamlar ve borç planı bunu kullanır;
-    /// `accounts` ise eski hareketlerdeki hesap adları için arşivdekileri de tutar.
-    var activeAccounts: [Account] { accounts.filter { !$0.isArchived } }
+    /// Arşivlenmemiş hesaplar (listeler ve seçiciler).
+    var activeAccounts: [Account] { view.accounts.filter { !$0.isArchived } }
     var assetAccounts: [Account] { activeAccounts.filter { !$0.isLiability } }
     var debtAccounts: [Account] { activeAccounts.filter(\.isLiability) }
-    var assetsTotal: Decimal { assetAccounts.reduce(0) { $0 + $1.balance } }
-    var liabilitiesTotal: Decimal { debtAccounts.reduce(0) { $0 + $1.balance } }
-    var netWorth: Decimal { assetsTotal - liabilitiesTotal }
-    /// Bu ayki net değer değişimi (geçen ay sonuna göre).
-    var netWorthChangeThisMonth: Decimal { netWorth - (history.last?.netWorth ?? netWorth) }
 
-    // MARK: - Ay
+    // MARK: - Ayarlar (değişiklik sunucuya gider)
 
+    /// Gizli mod: tüm tutarlar "••••". Değişiklik hemen görünür ve sunucuya işlem olarak gider.
+    var amountsHidden: Bool {
+        get { view.profile.amountsHidden }
+        set {
+            guard newValue != view.profile.amountsHidden else { return }
+            view.profile.amountsHidden = newValue
+            guard backend != nil else { return }
+            Task { try? await self.updateProfile(ProfileChange(amountsHidden: newValue)) }
+        }
+    }
+
+    var debtStrategy: PayoffStrategy { view.profile.debtStrategy }
+    var debtMonthlyBudget: Decimal { view.profile.debtMonthlyBudget }
+
+    /// Kotadan düşen asistan mesajı sayısı.
+    var aiMessagesUsed: Int { view.profile.aiMessagesUsed + aiMessagesSentLocally }
+
+    /// Yerel asistan bir mesaj gönderdi (ücretsiz kota).
+    func countAssistantMessage() {
+        guard !isPremium, aiMessagesUsed < aiMessagesLimit else { return }
+        aiMessagesSentLocally += 1
+    }
+
+    // MARK: - Tarih
+
+    /// Uygulama takvimindeki bu ayın başı (tarih etiketleri için).
     var currentMonth: Date { AppClock.startOfMonth(AppClock.today) }
 
-    func transactions(in month: Date) -> [Transaction] {
-        let start = AppClock.startOfMonth(month)
-        let end = AppClock.addMonths(1, to: start)
-        return transactions.filter { $0.date >= start && $0.date < end }
+    /// Bu ayın bugünden sonra kalan günü (sunucu).
+    var daysLeftInMonth: Int { view.daysLeftInMonth }
+
+    // MARK: - Net değer ve ay
+
+    var netWorth: Decimal { view.dashboard.netWorth.value }
+    var assetsTotal: Decimal { view.dashboard.netWorth.assets }
+    var liabilitiesTotal: Decimal { view.dashboard.netWorth.liabilities }
+    /// Bu ayki net değer değişimi (geçen ay sonuna göre).
+    var netWorthChangeThisMonth: Decimal { view.dashboard.netWorth.changeThisMonth }
+
+    /// Önceki aylar (en çok 6, eskiden yeniye).
+    var history: [MonthSummary] { view.history }
+
+    var monthIncome: Decimal { view.dashboard.month.income }
+    var monthExpense: Decimal { view.dashboard.month.expense }
+    var monthNet: Decimal { view.dashboard.month.net }
+    /// Geçen aya göre gider değişimi (−0,068 = %6,8 az).
+    var expenseChangeVsLastMonth: Double { view.dashboard.month.expenseChange }
+
+    /// Bu ayın gider kategorisi (geçen ayla).
+    func categorySpend(_ category: Category) -> CategorySpend? {
+        view.spending.first { $0.category == category }
     }
 
-    func income(in month: Date) -> Decimal {
-        transactions(in: month).filter { $0.kind == .income }.reduce(0) { $0 + $1.amount }
-    }
+    /// Bu ay bir gider kategorisine harcanan.
+    func spent(_ category: Category) -> Decimal { categorySpend(category)?.amount ?? 0 }
 
-    func expense(in month: Date) -> Decimal {
-        transactions(in: month).filter { $0.kind == .expense }.reduce(0) { $0 + $1.amount }
-    }
-
-    var monthIncome: Decimal { income(in: currentMonth) }
-    var monthExpense: Decimal { expense(in: currentMonth) }
-    var monthNet: Decimal { monthIncome - monthExpense }
-    /// Birikim oranı (net / gelir).
-    var savingsRate: Double { monthIncome > 0 ? (monthNet / monthIncome).doubleValue : 0 }
-    /// Geçen aya göre gider değişimi (negatif = azaldı).
-    var expenseChangeVsLastMonth: Double {
-        guard let last = history.last, last.expense > 0 else { return 0 }
-        return ((monthExpense - last.expense) / last.expense).doubleValue
-    }
-
-    func spent(_ category: Category, in month: Date? = nil) -> Decimal {
-        transactions(in: month ?? currentMonth).filter { $0.kind == .expense && $0.category == category }.reduce(0) { $0 + $1.amount }
-    }
-
-    var daysLeftInMonth: Int {
-        let end = AppClock.addMonths(1, to: currentMonth)
-        return max(0, AppClock.daysBetween(AppClock.today, end) - 1)
+    /// Bu ay harcanan kategoriler, büyükten küçüğe (eşitlikte sunucu sırası).
+    var spendingCategories: [CategorySpend] {
+        view.spending.enumerated()
+            .filter { $0.element.amount > 0 }
+            .sorted { $0.element.amount == $1.element.amount ? $0.offset < $1.offset : $0.element.amount > $1.element.amount }
+            .map(\.element)
     }
 
     // MARK: - Bütçe
 
-    var budgetStatuses: [BudgetStatus] {
-        budgets.map { b in
-            let s = spent(b.category)
-            return BudgetStatus(category: b.category, limit: b.limit, spent: s,
-                                state: BudgetState.classify(spent: s, limit: b.limit, isFixed: b.isFixed), isFixed: b.isFixed)
-        }
-    }
+    var budgetStatuses: [BudgetStatus] { view.dashboard.budget.lines.map(BudgetStatus.init) }
+    var budgetLimitTotal: Decimal { view.dashboard.budget.limitTotal }
+    var budgetSpentTotal: Decimal { view.dashboard.budget.spentTotal }
+    var budgetRemaining: Decimal { view.dashboard.budget.remaining }
+    var budgetProgress: Double { view.dashboard.budget.progress }
+    /// Toplam halkanın durumu.
+    var budgetState: BudgetState { view.dashboard.budget.state }
+    var budgetSuggestion: BudgetSuggestion? { view.dashboard.budget.suggestion }
 
-    var budgetLimitTotal: Decimal { budgets.reduce(0) { $0 + $1.limit } }
-    var budgetSpentTotal: Decimal { budgetStatuses.reduce(0) { $0 + $1.spent } }
-    var budgetRemaining: Decimal { budgetLimitTotal - budgetSpentTotal }
-    var budgetProgress: Double { budgetLimitTotal > 0 ? (budgetSpentTotal / budgetLimitTotal).doubleValue : 0 }
-
-    /// Özet'teki en önemli tek uyarı: önce aşılan, sonra %80'i geçen bütçe.
+    /// Özet'teki en önemli tek uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe.
     var topBudgetAlert: (over: BudgetStatus?, warning: BudgetStatus?) {
-        let over = budgetStatuses.filter { $0.state == .over }.max { $0.progress < $1.progress }
-        let warning = budgetStatuses.filter { $0.state == .warning }.max { $0.progress < $1.progress }
-        return (over, warning)
-    }
-
-    /// Hiç kategori bütçesi yokken (yeni kullanıcı) toplamı genel bir başlangıç dağılımıyla kategorilere böler.
-    /// Tavsiye değil, başlangıç noktasıdır; kullanıcı Planlar'dan her birini değiştirir. 50'nin katlarına yuvarlanır,
-    /// kalan en büyük paya eklenir.
-    func createDefaultBudgets(total: Decimal) {
-        guard budgets.isEmpty, total > 0 else { return }
-        let shares: [(Category, Decimal)] = [
-            (.home, 30), (.market, 18), (.food, 10), (.bills, 10), (.transport, 8),
-            (.shopping, 8), (.entertainment, 5), (.health, 4), (.other, 4), (.education, 3),
-        ]
-        var limits = shares.map { category, percent in (category, (total * percent / 100 / 50).rounded(0) * 50) }
-        let remainder = total - limits.reduce(Decimal(0)) { $0 + $1.1 }
-        limits[0].1 += remainder
-        budgets = limits.filter { $0.1 > 0 }.map { Budget(id: UUID(), category: $0.0, limit: $0.1) }
-    }
-
-    func setBudget(_ category: Category, limit: Decimal) {
-        if let i = budgets.firstIndex(where: { $0.category == category }) {
-            budgets[i].limit = limit
-        } else {
-            budgets.append(Budget(id: UUID(), category: category, limit: limit))
-        }
+        let alert = view.dashboard.budget.topAlert
+        return (alert.over.map(BudgetStatus.init), alert.warning.map(BudgetStatus.init))
     }
 
     // MARK: - Hareket listeleri
 
-    func daySections(_ list: [Transaction]) -> [DaySection] {
+    /// Günlere göre gruplar (yeniden eskiye). Gün toplamı verilen sözlükten gelir; verilmezse süzgeçsiz gün toplamı.
+    func daySections(_ list: [Transaction], totals: [Date: Decimal]? = nil) -> [DaySection] {
+        let lookup = totals ?? dayTotals
         let groups = Dictionary(grouping: list) { AppClock.calendar.startOfDay(for: $0.date) }
         return groups.keys.sorted(by: >).map { day in
-            DaySection(day: day, items: groups[day]!.sorted { $0.date > $1.date })
+            DaySection(day: day, items: groups[day]!.sorted { $0.date > $1.date }, total: lookup[day])
         }
     }
 
-    var todaysTransactions: [Transaction] {
-        transactions.filter { AppClock.calendar.isDate($0.date, inSameDayAs: AppClock.today) }.sorted { $0.date > $1.date }
+    /// Süzgeçsiz gün toplamları (günün başı → gelir − gider).
+    var dayTotals: [Date: Decimal] { Self.dayLookup(view.dayTotals) }
+
+    /// Sunucunun gün toplamları sözlük olarak (günün başı → toplam).
+    static func dayLookup(_ days: [DayTotal]) -> [Date: Decimal] {
+        Dictionary(days.map { (AppClock.calendar.startOfDay(for: $0.day), $0.total) }, uniquingKeysWith: { first, _ in first })
     }
+
+    /// Bugünün hareketleri, yeniden eskiye (sunucunun listesi).
+    var todaysTransactions: [Transaction] {
+        view.dashboard.todayTransactionIDs.compactMap { transaction($0) }
+    }
+
+    /// Bugünün net toplamı.
+    var todayTotal: Decimal { view.dashboard.todayTotal }
 
     // MARK: - Yaklaşan ödemeler
 
-    /// 30 gün içindeki borç ödemeleri (kart son ödeme, kredi taksiti).
-    var upcomingPayments: [UpcomingPayment] {
-        debtAccounts.compactMap { a in
-            guard let date = a.nextPaymentDate, let amount = a.nextPaymentAmount, a.balance > 0 else { return nil }
-            let days = AppClock.daysBetween(AppClock.today, date)
-            guard days >= 0 && days <= 30 else { return nil }
-            return UpcomingPayment(id: a.id, title: a.name, institution: a.institution, amount: amount, date: date, accountID: a.id)
-        }
-        .sorted { $0.date < $1.date }
-    }
+    /// 30 gün içindeki borç ödemeleri (kart son ödeme, kredi taksiti), tarihe göre.
+    var upcomingPayments: [UpcomingPayment] { view.dashboard.upcomingPayments }
 
     // MARK: - Hedefler
 
-    var activeGoals: [Goal] { goals.filter { !$0.isCompleted } }
-    var totalSaved: Decimal { activeGoals.reduce(0) { $0 + $1.saved } }
-    var savedThisMonth: Decimal { activeGoals.reduce(0) { $0 + $1.savedThisMonth } }
-
-    func addGoal(_ goal: Goal) { goals.insert(goal, at: 0) }
-
-    /// Hedefe para ekler; hedef tamamlanırsa true döner.
-    @discardableResult
-    func addMoney(to goalID: UUID, amount: Decimal) -> Bool {
-        guard let i = goals.firstIndex(where: { $0.id == goalID }) else { return false }
-        let wasDone = goals[i].isCompleted
-        goals[i].saved += amount
-        goals[i].savedThisMonth += amount
-        if goals[i].saved >= goals[i].target && goals[i].completedAt == nil { goals[i].completedAt = AppClock.now }
-        return !wasDone && goals[i].isCompleted
-    }
+    func goalStatus(_ id: UUID) -> GoalStatus? { view.goalsOverview.items.first { $0.goalID == id } }
+    func isCompleted(_ goal: Goal) -> Bool { goalStatus(goal.id)?.isCompleted ?? false }
+    var activeGoals: [Goal] { view.goals.filter { !isCompleted($0) } }
+    var completedGoals: [Goal] { view.goals.filter { isCompleted($0) } }
+    var totalSaved: Decimal { view.goalsOverview.totalSaved }
+    var savedThisMonth: Decimal { view.goalsOverview.savedThisMonth }
+    var goalsOverview: GoalsOverview { view.goalsOverview }
 
     // MARK: - Borçlar
 
-    var debtOriginalTotal: Decimal { debtAccounts.reduce(0) { $0 + ($1.originalBalance ?? $1.balance) } }
-    var debtPaidRatio: Double {
-        let orig = debtOriginalTotal
-        return orig > 0 ? ((orig - liabilitiesTotal) / orig).doubleValue : 0
+    var debts: DebtsOverview { view.debts }
+    func debtStatus(_ id: UUID) -> DebtStatus? { view.debts.items.first { $0.accountID == id } }
+    var debtOriginalTotal: Decimal { view.debts.originalTotal }
+    var debtPaidRatio: Double { view.debts.paidRatio }
+
+    /// Kayıtlı yöntem ve bütçeyle plan.
+    var debtPlan: DebtPlan? { view.debts.plan }
+
+    /// Aynı bütçeyle verilen yöntemin planı (karşılaştırma kartı).
+    func debtPlan(for strategy: PayoffStrategy) -> DebtPlan? {
+        strategy == .avalanche ? view.debts.avalanche : view.debts.snowball
     }
 
-    var debtPlanInputs: [DebtPlanInput] {
-        debtAccounts.filter { $0.balance > 0 }.map { a in
-            DebtPlanInput(id: a.id, name: a.name, balance: a.balance, monthlyRatePercent: a.monthlyInterestPercent ?? 0,
-                          minimumPayment: a.minimumPayment ?? 0)
-        }
-    }
-
-    func debtPlan(strategy: PayoffStrategy? = nil, monthlyBudget: Decimal? = nil) -> DebtPlanResult {
-        DebtPlanner.simulate(debtPlanInputs, monthlyBudget: monthlyBudget ?? debtMonthlyBudget, strategy: strategy ?? debtStrategy)
-    }
-
-    /// Borca ödeme kaydeder; borç kapanırsa true döner.
-    @discardableResult
-    func recordPayment(debtID: UUID, amount: Decimal, from sourceID: UUID?, date: Date = AppClock.now) -> Bool {
-        guard let debt = account(debtID) else { return false }
-        let tx = Transaction(id: UUID(), title: debt.name + " ödemesi", amount: amount, kind: .transfer, category: .other,
-                             accountID: sourceID, toAccountID: debtID, date: date)
-        add(tx)
-        return (account(debtID)?.balance ?? 1) <= 0
-    }
-
-    // MARK: - Tekrarlayan
-
-    var recurringExpenses: [RecurringPayment] { recurring.filter { !$0.isIncome } }
-    var recurringMonthlyTotal: Decimal {
-        recurringExpenses.filter { !$0.isPaused }.reduce(0) { total, r in
-            switch r.frequency {
-            case .weekly: total + r.amount * 4
-            case .monthly: total + r.amount
-            case .yearly: total + (r.amount / 12).rounded(2)
-            }
-        }
+    /// Kapanmamış, arşivsiz borçlar (plan kurulabilir).
+    var openDebts: [Account] {
+        debtAccounts.filter { !(debtStatus($0.id)?.isClosed ?? ($0.balance <= 0)) }
     }
 
     // MARK: - Hesaplar
 
-    func addAccount(_ account: Account) { accounts.append(account) }
+    func accountStat(_ id: UUID) -> AccountStat? { view.accountStats.first { $0.accountID == id } }
+    var accountGroups: [AccountGroup] { view.accountGroups }
 
-    func updateAccount(_ account: Account) {
-        guard let i = accounts.firstIndex(where: { $0.id == account.id }) else { return }
-        accounts[i] = account
-    }
+    // MARK: - Tekrarlayan
 
-    /// Hesabı arşivler (silmez). Geri almak için `setArchived(id, false)`.
-    func setArchived(_ id: UUID, _ archived: Bool) {
-        guard let i = accounts.firstIndex(where: { $0.id == id }) else { return }
-        accounts[i].isArchived = archived
-    }
+    /// Giderler (gelir hariç), sunucu sırasıyla.
+    var recurringExpenses: [RecurringPayment] { view.recurring.filter { !$0.isIncome } }
+    var recurringOverview: RecurringOverview { view.recurringOverview }
+    var recurringMonthlyTotal: Decimal { view.recurringOverview.monthlyTotal }
+    func recurringStatus(_ id: UUID) -> RecurringStatus? { view.recurringOverview.items.first { $0.recurringID == id } }
 
-    /// Kart asgari ödemesi: borç × oran, kuruşa yuvarlanır.
-    static func minimumPayment(balance: Decimal, percent: Decimal) -> Decimal {
-        (max(balance, 0) * percent / 100).rounded(2)
-    }
+    // MARK: - Rapor
 
-    // MARK: - Hareket ekle / düzenle / sil
-
-    func add(_ tx: Transaction) {
-        transactions.append(tx)
-        applyBalanceEffect(of: tx, sign: 1)
-        highlightedTransactionID = tx.id
-    }
-
-    func update(_ tx: Transaction) {
-        guard let i = transactions.firstIndex(where: { $0.id == tx.id }) else { return }
-        applyBalanceEffect(of: transactions[i], sign: -1)
-        transactions[i] = tx
-        applyBalanceEffect(of: tx, sign: 1)
-    }
-
-    /// Siler ve geri alma için silinen hareketi döner.
-    @discardableResult
-    func delete(_ id: UUID) -> Transaction? {
-        guard let i = transactions.firstIndex(where: { $0.id == id }) else { return nil }
-        let tx = transactions.remove(at: i)
-        applyBalanceEffect(of: tx, sign: -1)
-        return tx
-    }
-
-    func restore(_ tx: Transaction) {
-        guard transaction(tx.id) == nil else { return }
-        transactions.append(tx)
-        applyBalanceEffect(of: tx, sign: 1)
-    }
-
-    /// Hareketi kategorilere böler: ilk parça orijinal kaydı günceller, diğerleri yeni kayıt olur.
-    func split(_ id: UUID, parts: [(category: Category, amount: Decimal)]) {
-        guard let original = transaction(id), let first = parts.first else { return }
-        var updated = original
-        updated.category = first.category
-        updated.amount = first.amount
-        update(updated)
-        for part in parts.dropFirst() {
-            var copy = original
-            copy = Transaction(id: UUID(), title: original.title, amount: part.amount, kind: original.kind, category: part.category,
-                               accountID: original.accountID, date: original.date, note: original.note, source: original.source)
-            add(copy)
-        }
-    }
-
-    private func applyBalanceEffect(of tx: Transaction, sign: Decimal) {
-        func change(_ id: UUID?, by delta: Decimal) {
-            guard let id, let i = accounts.firstIndex(where: { $0.id == id }) else { return }
-            accounts[i].balance += delta * sign
-        }
-        func isLiability(_ id: UUID?) -> Bool { account(id)?.isLiability ?? false }
-        switch tx.kind {
-        case .expense:
-            change(tx.accountID, by: isLiability(tx.accountID) ? tx.amount : -tx.amount)
-        case .income:
-            change(tx.accountID, by: isLiability(tx.accountID) ? -tx.amount : tx.amount)
-        case .transfer:
-            change(tx.accountID, by: isLiability(tx.accountID) ? tx.amount : -tx.amount)
-            change(tx.toAccountID, by: isLiability(tx.toAccountID) ? -tx.amount : tx.amount)
+    func report(_ period: ReportPeriod) -> Report {
+        switch period {
+        case .week: view.reportWeek
+        case .month: view.reportMonth
+        case .year: view.reportYear
         }
     }
 
     // MARK: - Bildirimler
 
-    var unreadNotificationCount: Int { notifications.filter { !$0.isRead }.count }
-
-    func markAllNotificationsRead() {
-        for i in notifications.indices { notifications[i].isRead = true }
-    }
+    var unreadNotificationCount: Int { view.dashboard.unreadNotificationCount }
 
     // MARK: - Tutar gösterimi
 
@@ -485,4 +295,57 @@ final class AppStore {
     func money(_ value: Decimal, currency: String = "TRY", sign: SignDisplay = .auto, decimals: Bool = true) -> String {
         amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency, sign: sign, decimals: decimals)
     }
+
+    // MARK: - İşlemler
+
+    /// Eylemi sunucuda yapar ve dönen görünümü belleğe yazar.
+    func perform(_ operation: FinanceOperation) async throws {
+        guard let backend else {
+            throw mode == .demo ? FinanceOperationError.demoReadOnly : FinanceOperationError.unavailable
+        }
+        let view = try await backend.perform(operation)
+        apply(view)
+    }
+
+    /// Borç planı simülasyonu ("ayda X fazla ödesem"); görünümü değiştirmez.
+    func simulateDebtPlan(_ request: DebtPlanRequest) async throws -> DebtPlan {
+        guard let backend else {
+            throw mode == .demo ? FinanceOperationError.demoReadOnly : FinanceOperationError.unavailable
+        }
+        return try await backend.debtPlan(request)
+    }
+
+    /// Form önizlemesi ya da süzülmüş liste toplamı; görünümü değiştirmez. Örnek veride yalnızca dosyada kayıtlı
+    /// önizlemeler vardır.
+    func preview(_ request: FinancePreviewRequest) async throws -> FinancePreview {
+        guard let backend else {
+            if mode == .demo, let preview = FinanceView.demoFile?.preview(for: request) { return preview }
+            throw mode == .demo ? FinanceOperationError.demoReadOnly : FinanceOperationError.unavailable
+        }
+        return try await backend.preview(request)
+    }
+
+    /// Profilde verilen alanları değiştirir.
+    func updateProfile(_ change: ProfileChange) async throws {
+        try await perform(.updateProfile(change))
+    }
+
+    /// Kurulum bitti (profilde işaretlenir).
+    func finishOnboarding() async throws {
+        try await updateProfile(ProfileChange(onboarded: true))
+    }
+
+    // MARK: - Önizleme ve testler
+
+    /// Önizleme ve testlerde görünümü doğrudan değiştirir (ör. boş liste, tamamlanmış hedef). Uygulama akışında
+    /// kullanılmaz: gerçek değişiklikler sunucu işlemidir.
+    func replaceViewForPreview(_ change: (inout FinanceView) -> Void) {
+        change(&view)
+    }
+}
+
+/// Rapor dönemi (GraphQL `ReportPeriod`).
+enum ReportPeriod: String, CaseIterable, Identifiable, Sendable {
+    case week, month, year
+    var id: Self { self }
 }

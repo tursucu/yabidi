@@ -2,21 +2,21 @@ import Foundation
 import Testing
 @testable import YabidiModel
 
-/// spec/budget-thresholds.json
+/// spec/budget-thresholds.json. Bütçe durumu kuralı (`cases`, `progress`) sunucudadır ve Go testleri geçer
+/// (api/internal/calc); telefon sunucunun verdiği durumu gösterir. Burada örnek görünümün (spec/mock-view.json) aynı
+/// fikstürün `mock` satırlarına uyduğu denetlenir.
 struct BudgetFixture: Decodable, Sendable {
-    struct Case: Decodable, Sendable, CustomTestStringConvertible {
+    struct Case: Decodable, Sendable {
         let name: String
         let spent: String
         let limit: String
         let isFixed: Bool?
         let expected: String
-        var testDescription: String { "\(name): \(spent) / \(limit)\(isFixed == true ? " sabit" : "")" }
     }
 
-    struct ProgressCase: Decodable, Sendable, CustomTestStringConvertible {
+    struct ProgressCase: Decodable, Sendable {
         let progress: Double
         let expected: String
-        var testDescription: String { "\(progress)" }
     }
 
     struct Mock: Decodable, Sendable {
@@ -39,26 +39,10 @@ struct BudgetFixture: Decodable, Sendable {
 
 @Suite("spec/budget-thresholds.json")
 struct BudgetTests {
-    @Test("Uyarı eşiği")
-    func threshold() throws {
-        #expect(BudgetState.warningPercent == Decimal(try Spec.budget().warningPercent))
-    }
-
-    @Test("BudgetState.classify(spent:limit:isFixed:)", arguments: try Spec.budget().cases)
-    func classify(_ c: BudgetFixture.Case) throws {
-        let expected = try #require(BudgetState(rawValue: c.expected))
-        #expect(BudgetState.classify(spent: try dec(c.spent), limit: try dec(c.limit), isFixed: c.isFixed ?? false) == expected)
-    }
-
-    @Test("BudgetState.classify(progress:)", arguments: try Spec.budget().progress)
-    func classifyProgress(_ c: BudgetFixture.ProgressCase) throws {
-        #expect(BudgetState.classify(progress: c.progress) == (try #require(BudgetState(rawValue: c.expected))))
-    }
-
-    @Test("MockData: AppStore.budgetStatuses")
-    func mockStore() throws {
+    @Test("Örnek görünümün bütçe satırları fikstürle aynı (harcama, limit, sabit, durum)")
+    func mockView() throws {
         let rows = try Spec.budget().mock.rows
-        let statuses = AppStore().budgetStatuses
+        let statuses = AppStore(mode: .demo).budgetStatuses
         #expect(statuses.map(\.category.rawValue) == rows.map(\.category))
         for (status, row) in zip(statuses, rows) {
             let expected = try #require(BudgetState(rawValue: row.expected))
@@ -66,6 +50,22 @@ struct BudgetTests {
             #expect(status.limit == (try dec(row.limit)), "\(row.category) limit")
             #expect(status.isFixed == (row.isFixed ?? false), "\(row.category) sabit")
             #expect(status.state == expected, "\(row.category) durum")
+        }
+    }
+
+    @Test("Toplam halka durumu fikstürün oran kuralına uyar")
+    func ringState() throws {
+        let store = AppStore(mode: .demo)
+        let progress = store.budgetProgress
+        let expected: BudgetState = progress > 1 ? .over : (progress * 100 >= Double(try Spec.budget().warningPercent) ? .warning : .normal)
+        #expect(store.budgetState == expected)
+    }
+
+    @Test("Fikstürün durum adları uygulamanın durumlarıdır")
+    func stateNames() throws {
+        let fixture = try Spec.budget()
+        for name in fixture.cases.map(\.expected) + fixture.progress.map(\.expected) {
+            #expect(BudgetState(rawValue: name) != nil, "\(name)")
         }
     }
 }
