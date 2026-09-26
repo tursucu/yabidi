@@ -93,7 +93,11 @@ func toUser(u store.User) *model.User {
 
 // requirePhone telefon zorunluluğunu uygular: numarası doğrulanmamış
 // kullanıcıya PHONE_VERIFICATION_REQUIRED döner (finance, syncFinance).
+// PhoneOptional ise hiçbir şey denetlemez.
 func (r *Resolver) requirePhone(ctx context.Context, p httpx.Principal) error {
+	if r.PhoneOptional {
+		return nil
+	}
 	u, err := r.Store.GetUser(ctx, p.UserID)
 	if errors.Is(err, store.ErrNotFound) {
 		return &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Oturum gerekli.", Extensions: map[string]any{"code": "UNAUTHENTICATED"}}

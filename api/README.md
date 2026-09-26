@@ -5,7 +5,7 @@ yabidi iOS uygulamasının sunucusu. Go 1.25, MongoDB 8, Claude.
 Neler var:
 
 - Apple, Google ve e-postayla (şifresiz, 6 haneli kodla) giriş; kendi erişim ve yenileme token'larımız.
-- Zorunlu telefon doğrulaması (SMS kodu): finans ve sohbet doğrulanmış numara ister.
+- Telefon doğrulaması (SMS kodu, Twilio): v1'de kapalı; `REQUIRE_PHONE_VERIFICATION=true` iken finans ve sohbet doğrulanmış numara ister.
 - `POST /v1/chat`: finans asistanı, `application/x-ndjson` akışı.
 - `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
 - `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
@@ -43,7 +43,7 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 
 | Değişken | Varsayılan | Açıklama |
 | --- | --- | --- |
-| `APP_ENV` | `dev` | `dev`, `test`, `staging`, `prod`. Playground, şema sorgulama ve `DEV_TOKEN` yalnızca `dev`'de açılır. |
+| `APP_ENV` | `dev` | `dev`, `staging` (test sunucusu) ya da `production`; başka değerle sunucu açılmaz. Playground, şema sorgulama, `DEV_TOKEN` ve `/v1/dev/*` yalnızca `dev`'de açılır; `staging` production gibi davranır. |
 | `PORT` | `8080` | Dinlenen port. |
 | `MONGO_URI` | (gerekli) | `mongodb://mongo:27017/yabidi`. Yoldaki ad veritabanıdır. |
 | `JWT_SECRET` | (gerekli) | Erişim token'larını imzalar (HS256). En az 32 karakter. `openssl rand -base64 48`. |
@@ -61,11 +61,17 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `MAIL_FROM` | `yabidi <notify@yabidi.com>` | Gönderen. Alan adında Resend'in DKIM/SPF kayıtları olmalı. |
 | `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_FILE` | boş | APNs token tabanlı kimlik: Key ID, Team ID ve `.p8` dosyasının yolu. Üçü birlikte verilir. Boşsa dev'de anlık bildirimler günlüğe yazılır; dev dışında gönderilmez (uygulama içi bildirim yine yazılır). |
 | `APNS_TOPIC` | `com.yabidi.app` | Uygulamanın bundle id'si. |
-| `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma turlarının aralığı (en az `1m`). `0` kapatır; `APP_ENV=test`'te varsayılan kapalıdır. |
+| `REMINDER_INTERVAL` | `5m` | Otomatik hatırlatma turlarının aralığı (en az `1m`). `0` kapatır. |
+| `REQUIRE_PHONE_VERIFICATION` | `false` | `true` ise `finance`, `syncFinance` ve `/v1/chat` doğrulanmış telefon ister. v1'de her ortamda kapalı; `/v1/phone/*` uçları ileride isteğe bağlı "telefon ekle" için durur. |
+| `OTP_TEST_CODE` | boş | Yalnızca `staging`: tam 6 rakam. Doluysa e-posta ve SMS gönderilmez, bu kod her adreste ve numarada geçer (önce `start` gerekir; bekleme, deneme hakkı, süre ve numara tekliği sürer). `production`'da doluysa sunucu açılmaz; `dev`'de yok sayılır. |
+| `TRUSTED_PROXIES` | boş | X-Forwarded-For'una güvenilen ters vekiller (IP ya da CIDR, virgülle; ör. Caddy'nin Docker ağı). Doluysa IP'ye göre hız sınırları gerçek istemci adresini kullanır; boşsa başlık yok sayılır. `0.0.0.0/0` reddedilir. |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID`, `TWILIO_FROM` | boş | SMS (Twilio Programmable Messaging). Verilirse eksiksiz olmalı: hesap SID'i; API anahtarı SID'i + sırrı (tercih edilen) ya da Auth Token; Messaging Service SID'i (tercih edilen, "YABIDI" göndericisini tutar) ya da `TWILIO_FROM` (ör. `YABIDI`). Eksikse sunucu açılmaz. |
 
-Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|off`, `sms=…`, `apns=…`, `reminders=5m0s` gibi).
+Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `sms=twilio|dev-log|test|off`, `apns=…`, `reminders=5m0s`, `otpTest=false`, `requirePhone=false` gibi).
 
-SMS sağlayıcısı henüz seçilmedi: dev'de kod günlüğe yazılır (`dev sms kodu`), dev dışında `POST /v1/phone/start` `503 unavailable` döner. Telefon doğrulaması zorunlu olduğu için sağlayıcı bağlanmadan canlıda finans ve sohbet açılmaz.
+SMS Twilio ile "YABIDI" gönderici adıyla gider (`TWILIO_*`). Sağlayıcı yoksa dev'de kod günlüğe yazılır (`dev sms kodu`), dev dışında `POST /v1/phone/start` `503 unavailable` döner. Twilio hatası istemciye ayrıntısız `503 unavailable` olarak döner; günlükte yalnızca Twilio hata kodu ve maskelenmiş numara durur.
+
+Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulum paketi: [`deploy/README.md`](../deploy/README.md).
 
 ## Uç noktalar
 
@@ -81,9 +87,9 @@ SMS sağlayıcısı henüz seçilmedi: dev'de kod günlüğe yazılır (`dev sms
 | `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
 | `POST /v1/phone/start` | Bearer | Numaraya SMS kodu gönderir, 204. |
 | `POST /v1/phone/verify` | Bearer | Kodu doğrular, numarayı yazar; `{phone, phoneVerifiedAt}`. |
-| `POST /v1/chat` | Bearer + telefon | Sohbet akışı (NDJSON). |
+| `POST /v1/chat` | Bearer (+ telefon, zorunluysa) | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. `finance` ve `syncFinance` doğrulanmış telefon ister. |
+| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. `REQUIRE_PHONE_VERIFICATION=true` iken `finance` ve `syncFinance` doğrulanmış telefon ister. |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın hatırlatmalarını hemen çalıştırır (aşağıda). |
 
@@ -91,7 +97,7 @@ Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."
 
 - 400: `invalid_request`, `unsupported_version`, `message_too_long`, `invalid_snapshot`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `invalid_phone`, `code_invalid`, `code_attempts_exceeded`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
-- 403 `phone_verification_required` (sohbet; telefon doğrulanmamış)
+- 403 `phone_verification_required` (sohbet; telefon zorunluyken ve doğrulanmamışken)
 - 404 `not_found`, 409 `conversation_busy`, `phone_in_use`, 413 `too_large`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
 - 503 `unavailable` (e-posta ya da SMS gönderilemiyor)
@@ -160,7 +166,7 @@ Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://acco
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
 - Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
 
-## Telefon doğrulaması (zorunlu)
+## Telefon doğrulaması (v1'de isteğe bağlı)
 
 Girişten sonra, oturumla:
 
@@ -169,7 +175,7 @@ Girişten sonra, oturumla:
 
 - Kod kuralları e-postadakiyle aynıdır (numara başına); kod, isteyen kullanıcıya bağlıdır. Kullanıcı başına saatte en çok 10 kod isteği.
 - Doğrulanmış bir numara tek hesaba aittir (`users.phone` üzerinde `phoneVerified: true` kısmi tekil indeks). Başka hesapta doğrulanmışsa doğrulama **409** `phone_in_use` döner. `start` bunu söylemez: numara taranamaz.
-- Zorunluluk sunucudadır. Numarası doğrulanmamış kullanıcıya GraphQL `finance` ve `syncFinance` `PHONE_VERIFICATION_REQUIRED` hata kodu, `POST /v1/chat` **403** `phone_verification_required` döner. Serbest: `me`, `registerDevice`, `unregisterDevice`, `deleteMyAccount`, giriş, yenileme ve çıkış. Dev token kullanıcısı doğrulanmış sayılır (`me.phoneVerified` true, `phone` null).
+- Zorunluluk `REQUIRE_PHONE_VERIFICATION=true` iken sunucudadır (v1'de kapalı: finans ve sohbet telefon istemez, uçlar yine çalışır). Açıkken numarası doğrulanmamış kullanıcıya GraphQL `finance` ve `syncFinance` `PHONE_VERIFICATION_REQUIRED` hata kodu, `POST /v1/chat` **403** `phone_verification_required` döner. Serbest: `me`, `registerDevice`, `unregisterDevice`, `deleteMyAccount`, giriş, yenileme ve çıkış. Dev token kullanıcısı doğrulanmış sayılır (`me.phoneVerified` true, `phone` null).
 
 ## Sohbet protokolü (`POST /v1/chat`)
 
@@ -363,7 +369,7 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 | --- | --- |
 | `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; `paymentReminderDays` 0–7; `timeZone` tanınan IANA adı; aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
 | `TOO_MANY_CHANGES` | Partide 500'den çok kayıt var (upsert + delete; profil sayılmaz). |
-| `PHONE_VERIFICATION_REQUIRED` | `finance` ve `syncFinance`: kullanıcının telefonu doğrulanmamış. Hiçbir şey yazılmaz. |
+| `PHONE_VERIFICATION_REQUIRED` | `finance` ve `syncFinance`: kullanıcının telefonu doğrulanmamış (yalnızca `REQUIRE_PHONE_VERIFICATION=true` iken). Hiçbir şey yazılmaz. |
 
 Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL_VALIDATION_FAILED` döner; bu durumda da hiçbir şey yazılmaz.
 
@@ -446,7 +452,7 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünl
 3. **Anthropic**: Console'dan bir API anahtarı al, `.env.local`'daki `ANTHROPIC_API_KEY`'e yaz.
 4. `.env.local`'da `JWT_SECRET` ve `DEV_TOKEN` için yeni rastgele değerler üret.
 5. **Resend**: hesap aç, `yabidi.com` alan adını ekle ve verdiği DKIM/SPF kayıtlarını Namecheap DNS'ine gir. API anahtarını `.env.local`'daki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı.
-6. **SMS sağlayıcısı**: seçilip bağlanacak (Türkiye'de yerli firma ya da Twilio; gönderici adı kaydı gerekebilir). Bağlanana kadar dev dışında telefon doğrulaması, dolayısıyla finans ve sohbet açılmaz.
+6. **SMS (Twilio)**: v1'de telefon doğrulaması kapalı olduğu için şimdilik gerekmez. Açılacağı zaman Twilio'da "YABIDI" alfanümerik göndericisi (Türkiye'de ön kayıt gerekir) ve bir Messaging Service kur, `TWILIO_*` değerlerini gir, `REQUIRE_PHONE_VERIFICATION=true` yap. Ayrıntı: [`deploy/README.md`](../deploy/README.md).
 7. **APNs**: Apple Developer › Keys'te Apple Push Notifications açık bir `.p8` anahtarı oluştur (aynı anahtarda Sign in with Apple da açık olsun; hesap silmede token iptali için). Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE`'a yaz. Xcode'da Push Notifications yeteneğini ekle.
 
 ## Açık konular

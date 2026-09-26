@@ -23,6 +23,9 @@ type Resolver struct {
 	// Rates TRY dışı tutarların kurları (para birimi → 1 birimin TRY karşılığı);
 	// nil ise telefondaki sabit kurlar (calc.PhoneRates: USD 46.20, EUR 50.10).
 	Rates calc.Rates
+	// PhoneOptional true ise telefon doğrulaması istenmez (REQUIRE_PHONE_VERIFICATION=false,
+	// v1 varsayılanı); false (sıfır değer) ise finans PHONE_VERIFICATION_REQUIRED döner.
+	PhoneOptional bool
 }
 
 func (r *Resolver) now() time.Time {

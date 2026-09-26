@@ -20,6 +20,7 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -95,6 +96,10 @@ type Config struct {
 	ReminderInterval time.Duration
 	// OTPTestCode yalnızca staging: 6 rakamlık sabit doğrulama kodu (bkz. OTPTestMode). dev'de yok sayılır.
 	OTPTestCode string
+	// RequirePhoneVerification true ise finans ve sohbet doğrulanmış telefon ister
+	// (REQUIRE_PHONE_VERIFICATION). Varsayılan her ortamda false: v1'de telefon
+	// doğrulaması yok; /v1/phone/* uçları ileride isteğe bağlı "telefon ekle" için durur.
+	RequirePhoneVerification bool
 	// TrustedProxies X-Forwarded-For'una güvenilen ters vekiller (Caddy). Boşsa başlık yok sayılır.
 	TrustedProxies []netip.Prefix
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
@@ -155,10 +160,10 @@ func (c Config) String() string {
 	if c.ReminderInterval > 0 {
 		reminders = c.ReminderInterval.String()
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d",
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s sms=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d requirePhone=%t",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
 		codes("resend", c.MailEnabled()), codes("twilio", c.SMSEnabled()), mode("apns", c.APNSEnabled()), reminders,
-		c.OTPTestMode(), len(c.TrustedProxies))
+		c.OTPTestMode(), len(c.TrustedProxies), c.RequirePhoneVerification)
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -298,9 +303,15 @@ func Load(getenv func(string) string) (Config, error) {
 		c.Warnings = append(c.Warnings, "RESEND_API_KEY boş; e-postayla giriş unavailable (503) döner")
 	}
 	errs = append(errs, c.checkTwilio()...)
-	if !c.SMSEnabled() && !c.IsDev() && !c.OTPTestMode() {
+	switch v, err := strconv.ParseBool(get("REQUIRE_PHONE_VERIFICATION", "false")); {
+	case err != nil:
+		errs = append(errs, errors.New("REQUIRE_PHONE_VERIFICATION true ya da false olmalı"))
+	default:
+		c.RequirePhoneVerification = v
+	}
+	if c.RequirePhoneVerification && !c.SMSEnabled() && !c.IsDev() && !c.OTPTestMode() {
 		// Telefon doğrulanamazsa finans ve sohbet de açılmaz.
-		c.Warnings = append(c.Warnings, "SMS sağlayıcısı yok (TWILIO_* boş); telefon doğrulaması unavailable (503) döner")
+		c.Warnings = append(c.Warnings, "REQUIRE_PHONE_VERIFICATION açık ama SMS sağlayıcısı yok (TWILIO_* boş): telefon doğrulanamaz, finans ve sohbet kapalı kalır")
 	}
 	switch set := countSet(c.APNSKeyID, c.APNSTeamID, c.APNSKeyFile); {
 	case set > 0 && set < 3:

@@ -78,7 +78,7 @@ func TestStagingOTPTestFlow(t *testing.T) {
 		t.Fatalf("bekleme süresi: %d %s", r.status, r.body)
 	}
 
-	// Telefon zorunluluğu sürer; SMS sağlayıcısı olmadan sabit kodla doğrulanır.
+	// Telefon zorunluyken (REQUIRE_PHONE_VERIFICATION=true) SMS sağlayıcısı olmadan sabit kodla doğrulanır.
 	if code := gqlCode(gql(t, h, tok, `{ finance { serverTime } }`, nil)); code != "PHONE_VERIFICATION_REQUIRED" {
 		t.Fatalf("finance: %v", code)
 	}

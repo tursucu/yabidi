@@ -126,7 +126,7 @@ func TestNotificationDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	warned := strings.Join(c.Warnings, "\n")
-	for _, want := range []string{"RESEND_API_KEY", "SMS", "APNS"} {
+	for _, want := range []string{"RESEND_API_KEY", "APNS"} {
 		if !strings.Contains(warned, want) {
 			t.Fatalf("prod uyarısı %q yok: %s", want, warned)
 		}
@@ -208,7 +208,7 @@ func TestStagingLikeProduction(t *testing.T) {
 		t.Fatalf("staging dev gibi davranmamalı: %+v", c)
 	}
 	warned := strings.Join(c.Warnings, "\n")
-	for _, want := range []string{"RESEND_API_KEY", "SMS", "APNS"} {
+	for _, want := range []string{"RESEND_API_KEY", "APNS"} {
 		if !strings.Contains(warned, want) {
 			t.Fatalf("staging uyarısı %q yok: %s", want, warned)
 		}
@@ -360,6 +360,44 @@ func TestTwilio(t *testing.T) {
 		"TWILIO_AUTH_TOKEN": "auth-token-value", "TWILIO_FROM": "YABIDI"})
 	if err != nil || !c.SMSEnabled() || !c.OTPTestMode() || !strings.Contains(c.String(), "sms=test") {
 		t.Fatalf("test kipi kazanır: %v %s", err, c.String())
+	}
+}
+
+func TestRequirePhoneVerification(t *testing.T) {
+	load := func(appEnv, value string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		m["JWT_SECRET"] = strings.Repeat("r", 40)
+		m["REQUIRE_PHONE_VERIFICATION"] = value
+		return Load(env(m))
+	}
+	// v1: her ortamda varsayılan kapalı; SMS sağlayıcısı yokluğu uyarılmaz.
+	for _, e := range []string{"dev", "staging", "production"} {
+		c, err := load(e, "")
+		if err != nil || c.RequirePhoneVerification || !strings.Contains(c.String(), "requirePhone=false") {
+			t.Fatalf("%s: varsayılan kapalı olmalı: %v %s", e, err, c.String())
+		}
+		if strings.Contains(strings.Join(c.Warnings, "\n"), "SMS") {
+			t.Fatalf("%s: telefon isteğe bağlıyken SMS uyarısı gereksiz: %v", e, c.Warnings)
+		}
+	}
+	c, err := load("production", "true")
+	if err != nil || !c.RequirePhoneVerification || !strings.Contains(c.String(), "requirePhone=true") {
+		t.Fatalf("açık: %v %s", err, c.String())
+	}
+	if !strings.Contains(strings.Join(c.Warnings, "\n"), "SMS sağlayıcısı yok") {
+		t.Fatalf("zorunluyken SMS sağlayıcısı yokluğu uyarılmalı: %v", c.Warnings)
+	}
+	// Test sunucusunda sabit kod varken SMS gerekmez.
+	m := base()
+	m["APP_ENV"], m["JWT_SECRET"], m["REQUIRE_PHONE_VERIFICATION"], m["OTP_TEST_CODE"] = "staging", strings.Repeat("r", 40), "1", "246810"
+	if c, err := Load(env(m)); err != nil || !c.RequirePhoneVerification || strings.Contains(strings.Join(c.Warnings, "\n"), "SMS sağlayıcısı") {
+		t.Fatalf("test kipi: %v %v", err, c.Warnings)
+	}
+	for _, bad := range []string{"evet", "yes", "2"} {
+		if _, err := load("production", bad); err == nil || !strings.Contains(err.Error(), "REQUIRE_PHONE_VERIFICATION") {
+			t.Errorf("%q reddedilmeli: %v", bad, err)
+		}
 	}
 }
 
