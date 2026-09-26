@@ -12,11 +12,26 @@
 				<string>yabidi</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.yabidi.app.google-oauth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.167408008221-b7n8evnj3ar6d8vbg13kdvc80a4aegrm</string>
+			</array>
+		</dict>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
 		<string>bg</string>
 	</dict>
+	<key>YBGoogleClientID</key>
+	<string>167408008221-b7n8evnj3ar6d8vbg13kdvc80a4aegrm.apps.googleusercontent.com</string>
 </dict>
 </plist>
