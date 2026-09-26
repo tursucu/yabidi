@@ -7,7 +7,7 @@ Neler var:
 - Apple ve Google ile giriş, kendi erişim ve yenileme token'larımız.
 - `POST /v1/chat`: finans asistanı, `application/x-ndjson` akışı.
 - `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
-- `POST /graphql`: profil, sohbet geçmişi, hafıza; silme işlemleri.
+- `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
 
 Asistan tavsiye vermez. Hiçbir kaydı onaysız değiştirmez: her değişiklik bir onay kartı olarak istemciye gider. Rakamları model üretmez; uygulamanın hesapları (`AppStore`, `DebtPlanner`) anlık görüntüyle gelir ya da veri araçlarıyla istemcide hesaplanır. Sohbet yalnızca finans konularındadır; kapsam dışı bir soruya tek nazik cümle ve kullanıcının kendi verisine bir köprüyle cevap verir.
 
@@ -68,7 +68,7 @@ Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `de
 | `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
 | `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /graphql` | Bearer | GraphQL. |
+| `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `GET /playground` | yok | Yalnızca dev. |
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
@@ -298,13 +298,35 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 
 Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `toolCalls` kartları yeniden çizmek için kanonik girdiyi taşır. Yalnızca POST; karmaşıklık (1500) ve derinlik (8) sınırı açık; şema sorgulama yalnızca dev'de.
 
-`graph/draft/finance.graphqls` derlenmez: hesaplar, hareketler, bütçeler, hedefler ve borç planı için v1 sözleşme taslağıdır. Tutarlar `Money { amount: String!, currency: String! }`; Mongo'da `int64` kuruş + ISO 4217.
+### Finans verisi
+
+`graph/schema/finance.graphqls`. Sunucu tek kaynaktır; uygulama telefonda finans verisi tutmaz. Karar ve istemci akışı: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md). Biçim `spec/mock-data.json` ile birebir aynıdır.
+
+- `finance`: tüm veri (profil, hesaplar, hareketler, bütçeler, hedefler, tekrarlayanlar, bildirimler) ve `serverTime`. Listeler eklenme sırasıyla gelir: yeni kimlik sona eklenir, upsert kaydın yerini değiştirmez. Yazılmamış profil alanı varsayılanla gelir; `userName` girişteki adın ilk kelimesidir.
+- `syncFinance(changes)`: toplu upsert ve delete. Upsert kaydı kimliğe göre ekler ya da tamamen değiştirir (gönderilmeyen isteğe bağlı alan silinir). Delete olmayan kimliği yok sayar. Profilde yalnızca gönderilen alanlar yazılır; `netWorthSnapshots` listenin tamamının yerine geçer. İdempotenttir: ağ hatasında aynı parti yeniden gönderilir. Dönüş `{upserted, deleted, serverTime}`; profil sayılmaz.
+- `deleteMyAccount`: finans verisini, profili, sohbetleri, hafızayı, oturumları ve en son kullanıcı kaydını siler.
+
+`Decimal` ondalık metindir (`"8742.30"`; en çok 40 karakter, 34 anlamlı basamak) ve yazıldığı gibi geri döner; sayı olarak gelen tutar reddedilir. `Time` RFC 3339'dur; sunucu UTC ve milisaniye döndürür. Kimlikler UUID'dir, büyük harfe çevrilir.
+
+Önce partinin tamamı doğrulanır; tek geçersiz alan varsa hiçbir şey yazılmaz:
+
+| Kod | Ne zaman |
+| --- | --- |
+| `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
+| `TOO_MANY_CHANGES` | Partide 500'den çok kayıt var (upsert + delete; profil sayılmaz). |
+
+Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL_VALIDATION_FAILED` döner; bu durumda da hiçbir şey yazılmaz.
+
+`graph/draft/finance.graphqls` derlenmez: sunucuda hesaplanacak alanlar (bütçe harcaması, borç planı) için ileri sürüm taslağıdır.
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
 
 ## Veri
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
+- Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
+- Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
+- Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
 - Her depo yöntemi `userID` alır ve her filtreye ekler. Başka kullanıcının sohbeti "bulunamadı" döner.
 - Yenileme token'larının yalnızca SHA-256 özeti saklanır. Oturumlar süresi dolunca TTL ile silinir.
 - Model araç girdileri ham JSON metni olarak saklanır; tutarlar hiçbir yerde float olmaz.
@@ -317,7 +339,8 @@ go vet ./...
 go test ./...
 ```
 
-- Depo testleri Mongo ister: `MONGO_TEST_URI` (varsayılan `mongodb://127.0.0.1:27017`). Ulaşılamazsa atlanır. `docker compose up -d mongo` yeterli.
+- Depo testleri Mongo ister: `MONGO_TEST_URI` (varsayılan `mongodb://127.0.0.1:27017`). Ulaşılamazsa atlanır. `docker compose up -d mongo` yeterli. Her test rastgele `yabidi_test_…` veritabanı açar ve sonunda siler.
+- Aynı depo testleri bellek deposunda da koşar. GraphQL testleri `spec/mock-data.json`'un tamamını `syncFinance` ile gönderip `finance` ile birebir geri okur; Mongo varsa aynısını orada da yapar.
 - Sohbet döngüsü, Anthropic Messages akış API'sinin yerel sahtesiyle (`internal/aitest`) test edilir; anahtar gerekmez.
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 
@@ -342,7 +365,8 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünl
 
 - Kota sunucuda denetlenmiyor; kapsam dışı mesajlar da kotadan düşmeli (v1).
 - iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
-- Apple token iptali (.p8) ve hesap silme v1'de.
+- Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
+- Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir.
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

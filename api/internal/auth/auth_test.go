@@ -393,6 +393,17 @@ func TestDevToken(t *testing.T) {
 	if _, err := f.svc.Authenticate(ctx, "dev-token-012345678X"); err == nil {
 		t.Fatal("yanlış dev token reddedilmeli")
 	}
+	// deleteMyAccount geliştirici kaydını silerse yeni kayıt açılır.
+	if err := f.svc.Store.(*memstore.Store).DeleteUserData(ctx, p1.UserID); err != nil {
+		t.Fatal(err)
+	}
+	p3, err := f.svc.Authenticate(ctx, "dev-token-0123456789")
+	if err != nil || p3.UserID == p1.UserID {
+		t.Fatalf("silinen geliştirici kaydı yeniden açılmalı: %v", err)
+	}
+	if _, err := f.svc.Store.GetUser(ctx, p3.UserID); err != nil {
+		t.Fatalf("yeni kayıt okunabilmeli: %v", err)
+	}
 }
 
 func TestHandlerStatuses(t *testing.T) {

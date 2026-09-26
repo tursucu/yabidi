@@ -22,6 +22,7 @@ type Store struct {
 	messages   map[store.ID][]store.Message // conversationID → mesajlar (seq sırasında)
 	memory     map[store.ID][]store.MemoryItem
 	tombstones map[store.ID]map[string]bool
+	finance    map[store.ID]financeData
 }
 
 var _ store.Store = (*Store)(nil)
@@ -35,6 +36,7 @@ func New() *Store {
 		messages:   map[store.ID][]store.Message{},
 		memory:     map[store.ID][]store.MemoryItem{},
 		tombstones: map[store.ID]map[string]bool{},
+		finance:    map[store.ID]financeData{},
 	}
 }
 

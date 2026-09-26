@@ -258,6 +258,7 @@ type Store interface {
 	Identity
 	Chats
 	Memory
+	Finance
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

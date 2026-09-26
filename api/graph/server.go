@@ -44,6 +44,9 @@ func NewHandler(r *Resolver, dev bool) *handler.Server {
 		return errors.New("beklenmeyen bir hata oldu")
 	})
 	srv.SetErrorPresenter(func(ctx context.Context, err error) *gqlerror.Error {
+		if inputErr := argumentError(ctx, err); inputErr != nil {
+			return inputErr
+		}
 		var gqlErr *gqlerror.Error
 		if errors.As(err, &gqlErr) {
 			return gqlErr

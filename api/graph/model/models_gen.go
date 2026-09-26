@@ -8,7 +8,81 @@ import (
 	"io"
 	"strconv"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/decimal"
 )
+
+type Account struct {
+	ID          string      `json:"id"`
+	Name        string      `json:"name"`
+	Institution string      `json:"institution"`
+	LastFour    *string     `json:"lastFour,omitempty"`
+	Kind        AccountKind `json:"kind"`
+	// Varlıkta bakiye; borçta kalan borç (pozitif).
+	Balance  decimal.Decimal `json:"balance"`
+	Currency string          `json:"currency"`
+	Note     *string         `json:"note,omitempty"`
+	// Yatırım: bu ayki değişim yüzdesi.
+	MonthChangePercent *float64 `json:"monthChangePercent,omitempty"`
+	ConnectionBroken   bool     `json:"connectionBroken"`
+	IsManual           bool     `json:"isManual"`
+	// Arşivlenen hesap listelerden, toplamlardan ve borç planından çıkar.
+	IsArchived bool             `json:"isArchived"`
+	CardLimit  *decimal.Decimal `json:"cardLimit,omitempty"`
+	// Hesap kesim günü (1-31).
+	StatementDay *int `json:"statementDay,omitempty"`
+	// Aylık faiz yüzdesi ("4.25").
+	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
+	// Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit.
+	MinimumPayment *decimal.Decimal `json:"minimumPayment,omitempty"`
+	// Kredi kartının asgari ödeme oranı ("20").
+	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
+	NextPaymentAmount     *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
+	NextPaymentDate       *time.Time       `json:"nextPaymentDate,omitempty"`
+	OriginalBalance       *decimal.Decimal `json:"originalBalance,omitempty"`
+	InstallmentsPaid      *int             `json:"installmentsPaid,omitempty"`
+	InstallmentsTotal     *int             `json:"installmentsTotal,omitempty"`
+}
+
+type AccountInput struct {
+	ID                     string           `json:"id"`
+	Name                   string           `json:"name"`
+	Institution            string           `json:"institution"`
+	LastFour               *string          `json:"lastFour,omitempty"`
+	Kind                   AccountKind      `json:"kind"`
+	Balance                decimal.Decimal  `json:"balance"`
+	Currency               string           `json:"currency"`
+	Note                   *string          `json:"note,omitempty"`
+	MonthChangePercent     *float64         `json:"monthChangePercent,omitempty"`
+	ConnectionBroken       bool             `json:"connectionBroken"`
+	IsManual               bool             `json:"isManual"`
+	IsArchived             bool             `json:"isArchived"`
+	CardLimit              *decimal.Decimal `json:"cardLimit,omitempty"`
+	StatementDay           *int             `json:"statementDay,omitempty"`
+	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
+	MinimumPayment         *decimal.Decimal `json:"minimumPayment,omitempty"`
+	MinimumPaymentPercent  *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
+	NextPaymentAmount      *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
+	NextPaymentDate        *time.Time       `json:"nextPaymentDate,omitempty"`
+	OriginalBalance        *decimal.Decimal `json:"originalBalance,omitempty"`
+	InstallmentsPaid       *int             `json:"installmentsPaid,omitempty"`
+	InstallmentsTotal      *int             `json:"installmentsTotal,omitempty"`
+}
+
+type Budget struct {
+	ID       string          `json:"id"`
+	Category CategoryKey     `json:"category"`
+	Limit    decimal.Decimal `json:"limit"`
+	// Kira gibi sabit gider: dolunca ödendi sayılır.
+	IsFixed bool `json:"isFixed"`
+}
+
+type BudgetInput struct {
+	ID       string          `json:"id"`
+	Category CategoryKey     `json:"category"`
+	Limit    decimal.Decimal `json:"limit"`
+	IsFixed  bool            `json:"isFixed"`
+}
 
 type Conversation struct {
 	ID           string    `json:"id"`
@@ -26,6 +100,86 @@ type ConversationConnection struct {
 type ConversationEdge struct {
 	Cursor string        `json:"cursor"`
 	Node   *Conversation `json:"node"`
+}
+
+// Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar.
+type FinanceChanges struct {
+	Profile             *FinanceProfileInput    `json:"profile,omitempty"`
+	UpsertAccounts      []AccountInput          `json:"upsertAccounts,omitempty"`
+	DeleteAccounts      []string                `json:"deleteAccounts,omitempty"`
+	UpsertTransactions  []TransactionInput      `json:"upsertTransactions,omitempty"`
+	DeleteTransactions  []string                `json:"deleteTransactions,omitempty"`
+	UpsertBudgets       []BudgetInput           `json:"upsertBudgets,omitempty"`
+	DeleteBudgets       []string                `json:"deleteBudgets,omitempty"`
+	UpsertGoals         []GoalInput             `json:"upsertGoals,omitempty"`
+	DeleteGoals         []string                `json:"deleteGoals,omitempty"`
+	UpsertRecurring     []RecurringPaymentInput `json:"upsertRecurring,omitempty"`
+	DeleteRecurring     []string                `json:"deleteRecurring,omitempty"`
+	UpsertNotifications []NotificationInput     `json:"upsertNotifications,omitempty"`
+	DeleteNotifications []string                `json:"deleteNotifications,omitempty"`
+}
+
+// Kullanıcının uygulama ayarları ve sayaçları; kullanıcı başına bir kayıt.
+type FinanceProfile struct {
+	// Varsayılan: girişte gelen adın ilk kelimesi, yoksa boş.
+	UserName string `json:"userName"`
+	// Kurulum tamamlandı mı (başka cihazda ya da yeniden kurulumda kurulum tekrar açılmasın).
+	Onboarded         bool            `json:"onboarded"`
+	DebtStrategy      PayoffStrategy  `json:"debtStrategy"`
+	DebtMonthlyBudget decimal.Decimal `json:"debtMonthlyBudget"`
+	// Bu ay kullanılan ücretsiz sohbet mesajı.
+	AiMessagesUsed    int                `json:"aiMessagesUsed"`
+	AmountsHidden     bool               `json:"amountsHidden"`
+	NetWorthSnapshots []NetWorthSnapshot `json:"netWorthSnapshots"`
+}
+
+// Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer.
+type FinanceProfileInput struct {
+	UserName          *string                 `json:"userName,omitempty"`
+	Onboarded         *bool                   `json:"onboarded,omitempty"`
+	DebtStrategy      *PayoffStrategy         `json:"debtStrategy,omitempty"`
+	DebtMonthlyBudget *decimal.Decimal        `json:"debtMonthlyBudget,omitempty"`
+	AiMessagesUsed    *int                    `json:"aiMessagesUsed,omitempty"`
+	AmountsHidden     *bool                   `json:"amountsHidden,omitempty"`
+	NetWorthSnapshots []NetWorthSnapshotInput `json:"netWorthSnapshots,omitempty"`
+}
+
+// Kullanıcının tüm finans verisi.
+type FinanceState struct {
+	Profile *FinanceProfile `json:"profile"`
+	// Arşivdekiler dahil.
+	Accounts      []Account          `json:"accounts"`
+	Transactions  []Transaction      `json:"transactions"`
+	Budgets       []Budget           `json:"budgets"`
+	Goals         []Goal             `json:"goals"`
+	Recurring     []RecurringPayment `json:"recurring"`
+	Notifications []Notification     `json:"notifications"`
+	ServerTime    time.Time          `json:"serverTime"`
+}
+
+type Goal struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// SF Symbol adı.
+	Symbol         string          `json:"symbol"`
+	Target         decimal.Decimal `json:"target"`
+	Saved          decimal.Decimal `json:"saved"`
+	Deadline       *time.Time      `json:"deadline,omitempty"`
+	SavedThisMonth decimal.Decimal `json:"savedThisMonth"`
+	CompletedAt    *time.Time      `json:"completedAt,omitempty"`
+	AccountID      *string         `json:"accountID,omitempty"`
+}
+
+type GoalInput struct {
+	ID             string          `json:"id"`
+	Name           string          `json:"name"`
+	Symbol         string          `json:"symbol"`
+	Target         decimal.Decimal `json:"target"`
+	Saved          decimal.Decimal `json:"saved"`
+	Deadline       *time.Time      `json:"deadline,omitempty"`
+	SavedThisMonth decimal.Decimal `json:"savedThisMonth"`
+	CompletedAt    *time.Time      `json:"completedAt,omitempty"`
+	AccountID      *string         `json:"accountID,omitempty"`
 }
 
 type MemoryItem struct {
@@ -57,12 +211,78 @@ type MessageEdge struct {
 type Mutation struct {
 }
 
+// Ay sonu net değeri (geçmiş grafiği).
+type NetWorthSnapshot struct {
+	// YYYY-MM
+	Month string          `json:"month"`
+	Value decimal.Decimal `json:"value"`
+}
+
+type NetWorthSnapshotInput struct {
+	Month string          `json:"month"`
+	Value decimal.Decimal `json:"value"`
+}
+
+type Notification struct {
+	ID     string           `json:"id"`
+	Title  string           `json:"title"`
+	Body   string           `json:"body"`
+	Date   time.Time        `json:"date"`
+	Kind   NotificationKind `json:"kind"`
+	IsRead bool             `json:"isRead"`
+	Tone   BudgetState      `json:"tone"`
+}
+
+type NotificationInput struct {
+	ID     string           `json:"id"`
+	Title  string           `json:"title"`
+	Body   string           `json:"body"`
+	Date   time.Time        `json:"date"`
+	Kind   NotificationKind `json:"kind"`
+	IsRead bool             `json:"isRead"`
+	Tone   BudgetState      `json:"tone"`
+}
+
 type PageInfo struct {
 	HasNextPage bool    `json:"hasNextPage"`
 	EndCursor   *string `json:"endCursor,omitempty"`
 }
 
 type Query struct {
+}
+
+type RecurringPayment struct {
+	ID             string              `json:"id"`
+	Title          string              `json:"title"`
+	Amount         decimal.Decimal     `json:"amount"`
+	Category       CategoryKey         `json:"category"`
+	AccountID      *string             `json:"accountID,omitempty"`
+	Frequency      RecurrenceFrequency `json:"frequency"`
+	NextDate       time.Time           `json:"nextDate"`
+	IsSubscription bool                `json:"isSubscription"`
+	IsIncome       bool                `json:"isIncome"`
+	IsPaused       bool                `json:"isPaused"`
+}
+
+type RecurringPaymentInput struct {
+	ID             string              `json:"id"`
+	Title          string              `json:"title"`
+	Amount         decimal.Decimal     `json:"amount"`
+	Category       CategoryKey         `json:"category"`
+	AccountID      *string             `json:"accountID,omitempty"`
+	Frequency      RecurrenceFrequency `json:"frequency"`
+	NextDate       time.Time           `json:"nextDate"`
+	IsSubscription bool                `json:"isSubscription"`
+	IsIncome       bool                `json:"isIncome"`
+	IsPaused       bool                `json:"isPaused"`
+}
+
+type SyncResult struct {
+	// Eklenen ya da değiştirilen kayıt sayısı.
+	Upserted int `json:"upserted"`
+	// Silinen kayıt sayısı (olmayanlar sayılmaz).
+	Deleted    int       `json:"deleted"`
+	ServerTime time.Time `json:"serverTime"`
 }
 
 type ToolCall struct {
@@ -73,12 +293,121 @@ type ToolCall struct {
 	Input string `json:"input"`
 }
 
+type Transaction struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Her zaman pozitif; yönü kind belirler.
+	Amount    decimal.Decimal `json:"amount"`
+	Kind      TransactionKind `json:"kind"`
+	Category  CategoryKey     `json:"category"`
+	AccountID *string         `json:"accountID,omitempty"`
+	// Transferde hedef hesap.
+	ToAccountID        *string           `json:"toAccountID,omitempty"`
+	Date               time.Time         `json:"date"`
+	Note               *string           `json:"note,omitempty"`
+	Source             TransactionSource `json:"source"`
+	IsRecurring        bool              `json:"isRecurring"`
+	InstallmentCurrent *int              `json:"installmentCurrent,omitempty"`
+	InstallmentTotal   *int              `json:"installmentTotal,omitempty"`
+	// Emin olunmayan satır ("Kontrol et").
+	NeedsReview bool `json:"needsReview"`
+	// Fiş mevcut harekete bağlandı.
+	ReceiptMatched bool   `json:"receiptMatched"`
+	Currency       string `json:"currency"`
+	// Döviz hareketinde TL karşılığı.
+	ApproxTry *decimal.Decimal `json:"approxTRY,omitempty"`
+}
+
+type TransactionInput struct {
+	ID                 string            `json:"id"`
+	Title              string            `json:"title"`
+	Amount             decimal.Decimal   `json:"amount"`
+	Kind               TransactionKind   `json:"kind"`
+	Category           CategoryKey       `json:"category"`
+	AccountID          *string           `json:"accountID,omitempty"`
+	ToAccountID        *string           `json:"toAccountID,omitempty"`
+	Date               time.Time         `json:"date"`
+	Note               *string           `json:"note,omitempty"`
+	Source             TransactionSource `json:"source"`
+	IsRecurring        bool              `json:"isRecurring"`
+	InstallmentCurrent *int              `json:"installmentCurrent,omitempty"`
+	InstallmentTotal   *int              `json:"installmentTotal,omitempty"`
+	NeedsReview        bool              `json:"needsReview"`
+	ReceiptMatched     bool              `json:"receiptMatched"`
+	Currency           string            `json:"currency"`
+	ApproxTry          *decimal.Decimal  `json:"approxTRY,omitempty"`
+}
+
 type User struct {
 	ID          string       `json:"id"`
 	DisplayName *string      `json:"displayName,omitempty"`
 	Email       *string      `json:"email,omitempty"`
 	Provider    AuthProvider `json:"provider"`
 	CreatedAt   time.Time    `json:"createdAt"`
+}
+
+type AccountKind string
+
+const (
+	AccountKindBank       AccountKind = "bank"
+	AccountKindCash       AccountKind = "cash"
+	AccountKindInvestment AccountKind = "investment"
+	AccountKindCreditCard AccountKind = "creditCard"
+	AccountKindLoan       AccountKind = "loan"
+	// Kişiye borç (ör. aile üyesi).
+	AccountKindPerson AccountKind = "person"
+)
+
+var AllAccountKind = []AccountKind{
+	AccountKindBank,
+	AccountKindCash,
+	AccountKindInvestment,
+	AccountKindCreditCard,
+	AccountKindLoan,
+	AccountKindPerson,
+}
+
+func (e AccountKind) IsValid() bool {
+	switch e {
+	case AccountKindBank, AccountKindCash, AccountKindInvestment, AccountKindCreditCard, AccountKindLoan, AccountKindPerson:
+		return true
+	}
+	return false
+}
+
+func (e AccountKind) String() string {
+	return string(e)
+}
+
+func (e *AccountKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = AccountKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid AccountKind", str)
+	}
+	return nil
+}
+
+func (e AccountKind) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *AccountKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e AccountKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
 }
 
 type AuthProvider string
@@ -138,6 +467,140 @@ func (e AuthProvider) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Bildirim tonu (iOS BudgetState).
+type BudgetState string
+
+const (
+	BudgetStateNormal  BudgetState = "normal"
+	BudgetStateWarning BudgetState = "warning"
+	BudgetStateOver    BudgetState = "over"
+	BudgetStateDone    BudgetState = "done"
+)
+
+var AllBudgetState = []BudgetState{
+	BudgetStateNormal,
+	BudgetStateWarning,
+	BudgetStateOver,
+	BudgetStateDone,
+}
+
+func (e BudgetState) IsValid() bool {
+	switch e {
+	case BudgetStateNormal, BudgetStateWarning, BudgetStateOver, BudgetStateDone:
+		return true
+	}
+	return false
+}
+
+func (e BudgetState) String() string {
+	return string(e)
+}
+
+func (e *BudgetState) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = BudgetState(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid BudgetState", str)
+	}
+	return nil
+}
+
+func (e BudgetState) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *BudgetState) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e BudgetState) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type CategoryKey string
+
+const (
+	CategoryKeyMarket        CategoryKey = "market"
+	CategoryKeyFood          CategoryKey = "food"
+	CategoryKeyTransport     CategoryKey = "transport"
+	CategoryKeyHome          CategoryKey = "home"
+	CategoryKeyBills         CategoryKey = "bills"
+	CategoryKeyHealth        CategoryKey = "health"
+	CategoryKeyShopping      CategoryKey = "shopping"
+	CategoryKeyEntertainment CategoryKey = "entertainment"
+	CategoryKeyEducation     CategoryKey = "education"
+	CategoryKeyOther         CategoryKey = "other"
+	// Gelir hareketleri (maaş, iade).
+	CategoryKeyIncome CategoryKey = "income"
+)
+
+var AllCategoryKey = []CategoryKey{
+	CategoryKeyMarket,
+	CategoryKeyFood,
+	CategoryKeyTransport,
+	CategoryKeyHome,
+	CategoryKeyBills,
+	CategoryKeyHealth,
+	CategoryKeyShopping,
+	CategoryKeyEntertainment,
+	CategoryKeyEducation,
+	CategoryKeyOther,
+	CategoryKeyIncome,
+}
+
+func (e CategoryKey) IsValid() bool {
+	switch e {
+	case CategoryKeyMarket, CategoryKeyFood, CategoryKeyTransport, CategoryKeyHome, CategoryKeyBills, CategoryKeyHealth, CategoryKeyShopping, CategoryKeyEntertainment, CategoryKeyEducation, CategoryKeyOther, CategoryKeyIncome:
+		return true
+	}
+	return false
+}
+
+func (e CategoryKey) String() string {
+	return string(e)
+}
+
+func (e *CategoryKey) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = CategoryKey(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid CategoryKey", str)
+	}
+	return nil
+}
+
+func (e CategoryKey) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *CategoryKey) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e CategoryKey) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type MessageRole string
 
 const (
@@ -188,6 +651,183 @@ func (e *MessageRole) UnmarshalJSON(b []byte) error {
 }
 
 func (e MessageRole) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type NotificationKind string
+
+const (
+	NotificationKindBudget    NotificationKind = "budget"
+	NotificationKindPayment   NotificationKind = "payment"
+	NotificationKindAssistant NotificationKind = "assistant"
+	NotificationKindGoal      NotificationKind = "goal"
+	NotificationKindAccount   NotificationKind = "account"
+	NotificationKindIncome    NotificationKind = "income"
+)
+
+var AllNotificationKind = []NotificationKind{
+	NotificationKindBudget,
+	NotificationKindPayment,
+	NotificationKindAssistant,
+	NotificationKindGoal,
+	NotificationKindAccount,
+	NotificationKindIncome,
+}
+
+func (e NotificationKind) IsValid() bool {
+	switch e {
+	case NotificationKindBudget, NotificationKindPayment, NotificationKindAssistant, NotificationKindGoal, NotificationKindAccount, NotificationKindIncome:
+		return true
+	}
+	return false
+}
+
+func (e NotificationKind) String() string {
+	return string(e)
+}
+
+func (e *NotificationKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = NotificationKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid NotificationKind", str)
+	}
+	return nil
+}
+
+func (e NotificationKind) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *NotificationKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e NotificationKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type PayoffStrategy string
+
+const (
+	// Önce en yüksek faizli borç.
+	PayoffStrategyAvalanche PayoffStrategy = "avalanche"
+	// Önce en küçük borç.
+	PayoffStrategySnowball PayoffStrategy = "snowball"
+)
+
+var AllPayoffStrategy = []PayoffStrategy{
+	PayoffStrategyAvalanche,
+	PayoffStrategySnowball,
+}
+
+func (e PayoffStrategy) IsValid() bool {
+	switch e {
+	case PayoffStrategyAvalanche, PayoffStrategySnowball:
+		return true
+	}
+	return false
+}
+
+func (e PayoffStrategy) String() string {
+	return string(e)
+}
+
+func (e *PayoffStrategy) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PayoffStrategy(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PayoffStrategy", str)
+	}
+	return nil
+}
+
+func (e PayoffStrategy) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *PayoffStrategy) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e PayoffStrategy) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type RecurrenceFrequency string
+
+const (
+	RecurrenceFrequencyWeekly  RecurrenceFrequency = "weekly"
+	RecurrenceFrequencyMonthly RecurrenceFrequency = "monthly"
+	RecurrenceFrequencyYearly  RecurrenceFrequency = "yearly"
+)
+
+var AllRecurrenceFrequency = []RecurrenceFrequency{
+	RecurrenceFrequencyWeekly,
+	RecurrenceFrequencyMonthly,
+	RecurrenceFrequencyYearly,
+}
+
+func (e RecurrenceFrequency) IsValid() bool {
+	switch e {
+	case RecurrenceFrequencyWeekly, RecurrenceFrequencyMonthly, RecurrenceFrequencyYearly:
+		return true
+	}
+	return false
+}
+
+func (e RecurrenceFrequency) String() string {
+	return string(e)
+}
+
+func (e *RecurrenceFrequency) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = RecurrenceFrequency(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid RecurrenceFrequency", str)
+	}
+	return nil
+}
+
+func (e RecurrenceFrequency) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *RecurrenceFrequency) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e RecurrenceFrequency) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -250,6 +890,123 @@ func (e *ToolKind) UnmarshalJSON(b []byte) error {
 }
 
 func (e ToolKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type TransactionKind string
+
+const (
+	TransactionKindExpense  TransactionKind = "expense"
+	TransactionKindIncome   TransactionKind = "income"
+	TransactionKindTransfer TransactionKind = "transfer"
+)
+
+var AllTransactionKind = []TransactionKind{
+	TransactionKindExpense,
+	TransactionKindIncome,
+	TransactionKindTransfer,
+}
+
+func (e TransactionKind) IsValid() bool {
+	switch e {
+	case TransactionKindExpense, TransactionKindIncome, TransactionKindTransfer:
+		return true
+	}
+	return false
+}
+
+func (e TransactionKind) String() string {
+	return string(e)
+}
+
+func (e *TransactionKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = TransactionKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid TransactionKind", str)
+	}
+	return nil
+}
+
+func (e TransactionKind) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *TransactionKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e TransactionKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type TransactionSource string
+
+const (
+	TransactionSourceManual TransactionSource = "manual"
+	// Asistan onay kartıyla eklendi.
+	TransactionSourceAi        TransactionSource = "ai"
+	TransactionSourceStatement TransactionSource = "statement"
+	TransactionSourceReceipt   TransactionSource = "receipt"
+)
+
+var AllTransactionSource = []TransactionSource{
+	TransactionSourceManual,
+	TransactionSourceAi,
+	TransactionSourceStatement,
+	TransactionSourceReceipt,
+}
+
+func (e TransactionSource) IsValid() bool {
+	switch e {
+	case TransactionSourceManual, TransactionSourceAi, TransactionSourceStatement, TransactionSourceReceipt:
+		return true
+	}
+	return false
+}
+
+func (e TransactionSource) String() string {
+	return string(e)
+}
+
+func (e *TransactionSource) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = TransactionSource(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid TransactionSource", str)
+	}
+	return nil
+}
+
+func (e TransactionSource) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *TransactionSource) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e TransactionSource) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

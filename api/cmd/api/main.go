@@ -147,7 +147,8 @@ func run() error {
 
 	gql := graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev())
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
-	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(64<<10, gql))))
+	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.
+	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(1<<20, gql))))
 	if cfg.IsDev() {
 		mux.Handle("GET /playground", playground.Handler("yabidi GraphQL", "/graphql"))
 	}

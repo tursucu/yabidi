@@ -251,7 +251,14 @@ func (s *Service) devUserID(ctx context.Context) (store.ID, error) {
 	s.devMu.Lock()
 	defer s.devMu.Unlock()
 	if !s.devUser.IsZero() {
-		return s.devUser, nil
+		// deleteMyAccount kaydı silmiş olabilir; o zaman yeniden açılır.
+		_, err := s.Store.GetUser(ctx, s.devUser)
+		if err == nil {
+			return s.devUser, nil
+		}
+		if !errors.Is(err, store.ErrNotFound) {
+			return store.ID{}, err
+		}
 	}
 	u, err := s.Store.UpsertUser(ctx, store.ProviderDev, "dev-user", store.Profile{DisplayName: "Geliştirici"}, s.now())
 	if err != nil {

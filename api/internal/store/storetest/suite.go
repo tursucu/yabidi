@@ -20,6 +20,14 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("Oturumlar", func(t *testing.T) { testSessions(t, newStore(t)) })
 	t.Run("KullaniciUpsert", func(t *testing.T) { testUpsert(t, newStore(t)) })
 	t.Run("Hafiza", func(t *testing.T) { testMemory(t, newStore(t)) })
+	t.Run("FinansKullaniciYalitimi", func(t *testing.T) { testFinanceIsolation(t, newStore(t)) })
+	t.Run("FinansUpsertIdempotent", func(t *testing.T) { testFinanceIdempotent(t, newStore(t)) })
+	t.Run("FinansUpsertKaydinTamaminiDegistirir", func(t *testing.T) { testFinanceReplace(t, newStore(t)) })
+	t.Run("FinansOlmayaniSilmek", func(t *testing.T) { testFinanceDeleteMissing(t, newStore(t)) })
+	t.Run("FinansOndalikVeZaman", func(t *testing.T) { testFinanceRoundTrip(t, newStore(t)) })
+	t.Run("FinansEklenmeSirasi", func(t *testing.T) { testFinanceOrder(t, newStore(t)) })
+	t.Run("FinansProfil", func(t *testing.T) { testFinanceProfile(t, newStore(t)) })
+	t.Run("KullaniciVerisiniSil", func(t *testing.T) { testDeleteUserData(t, newStore(t)) })
 }
 
 var t0 = time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

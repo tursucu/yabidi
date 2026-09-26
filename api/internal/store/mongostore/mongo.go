@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 
@@ -27,6 +28,15 @@ const (
 	colMessages   = "messages"
 	colMemory     = "memory_items"
 	colTombstones = "memory_tombstones"
+
+	// Finans verisi (v1).
+	colAccounts      = "accounts"
+	colTransactions  = "transactions"
+	colBudgets       = "budgets"
+	colGoals         = "goals"
+	colRecurring     = "recurring"
+	colNotifications = "notifications"
+	colProfiles      = "financeProfiles"
 )
 
 // Store MongoDB deposudur.
@@ -39,6 +49,14 @@ type Store struct {
 	messages   *mongo.Collection
 	memory     *mongo.Collection
 	tombstones *mongo.Collection
+
+	accounts      *mongo.Collection
+	transactions  *mongo.Collection
+	budgets       *mongo.Collection
+	goals         *mongo.Collection
+	recurring     *mongo.Collection
+	notifications *mongo.Collection
+	profiles      *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -68,6 +86,14 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		messages:   db.Collection(colMessages),
 		memory:     db.Collection(colMemory),
 		tombstones: db.Collection(colTombstones),
+
+		accounts:      db.Collection(colAccounts),
+		transactions:  db.Collection(colTransactions),
+		budgets:       db.Collection(colBudgets),
+		goals:         db.Collection(colGoals),
+		recurring:     db.Collection(colRecurring),
+		notifications: db.Collection(colNotifications),
+		profiles:      db.Collection(colProfiles),
 	}, nil
 }
 
@@ -84,7 +110,9 @@ func (s *Store) DropDatabase(ctx context.Context) error { return s.db.Drop(ctx) 
 
 // EnsureSchema doğrulayıcıları ve indeksleri kurar. Tekrar çağrılabilir.
 func (s *Store) EnsureSchema(ctx context.Context) error {
-	for name, schema := range validators() {
+	schemas := validators()
+	maps.Copy(schemas, financeValidators())
+	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
 		}
@@ -114,6 +142,13 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 			{Keys: bson.D{{Key: "createdAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(365 * 24 * 3600)},
 		},
 	}
+	for _, coll := range s.financeCollections() {
+		indexes[coll] = []mongo.IndexModel{
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "id", Value: 1}}, Options: options.Index().SetUnique(true)},
+		}
+	}
+	indexes[s.transactions] = append(indexes[s.transactions],
+		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {
 		if _, err := coll.Indexes().CreateMany(ctx, models); err != nil {
 			return fmt.Errorf("%s indeksleri: %w", coll.Name(), err)

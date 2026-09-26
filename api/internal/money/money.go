@@ -1,8 +1,10 @@
-// Package money tutarları kayan nokta kullanmadan taşır.
+// Package money tutarları kayan nokta kullanmadan taşır (sohbet anlık
+// görüntüsü, araç girdileri, metin biçimi).
 //
-// Kural: Mongo'da tutar en küçük birim (kuruş) cinsinden int64 ve ISO 4217
-// para birimi koduyla durur. Kabloda (JSON, GraphQL) ondalık metin olarak
-// gider: "1748.46". Hiçbir yerde float kullanılmaz.
+// Amount en küçük birim (kuruş) cinsinden int64 ve ISO 4217 para birimi
+// koduyla tutulur. Kabloda (JSON, GraphQL) ondalık metin olarak gider:
+// "1748.46". Hiçbir yerde float kullanılmaz. Kalıcı finans kayıtlarının
+// tutarları internal/decimal ile Mongo'da Decimal128 olarak durur.
 package money
 
 import (

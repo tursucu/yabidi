@@ -29,3 +29,7 @@ models:
   Time:
     model:
       - github.com/99designs/gqlgen/graphql.Time
+  # Ondalık metin; Mongo'da Decimal128 (internal/decimal).
+  Decimal:
+    model:
+      - github.com/tursucu/yabidi/api/internal/decimal.Decimal
