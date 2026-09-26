@@ -46,17 +46,32 @@ func (r *mutationResolver) DeleteChatHistory(ctx context.Context) (int, error) {
 	return int(n), internal(ctx, err)
 }
 
+// UpdateMyName is the resolver for the updateMyName field.
+func (r *mutationResolver) UpdateMyName(ctx context.Context, givenName string, familyName string) (*model.User, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := r.requireUser(ctx, p); err != nil {
+		return nil, err
+	}
+	given, family, err := checkName(ctx, givenName, familyName)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := r.Store.SetUserName(ctx, p.UserID, given, family, r.now()); err != nil {
+		return nil, internal(ctx, err)
+	}
+	return r.userView(ctx, p.UserID)
+}
+
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*model.User, error) {
 	p, err := principal(ctx)
 	if err != nil {
 		return nil, err
 	}
-	u, err := r.Store.GetUser(ctx, p.UserID)
-	if err != nil {
-		return nil, internal(ctx, err)
-	}
-	return toUser(u), nil
+	return r.userView(ctx, p.UserID)
 }
 
 // Conversations is the resolver for the conversations field.

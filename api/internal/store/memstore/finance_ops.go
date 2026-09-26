@@ -43,7 +43,7 @@ func (s *Store) LedgerState(_ context.Context, userID store.ID) (store.LedgerSta
 			return store.LedgerState{}, err
 		}
 	}
-	st.Profile = p.Resolve(s.users[userID].DisplayName)
+	st.Profile = p.Resolve(s.users[userID].FirstName())
 	return st, nil
 }
 

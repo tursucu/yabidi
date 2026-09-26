@@ -8,6 +8,7 @@ extension View {
             case .notifications: NotificationsView()
             case .report: ReportView()
             case .settings: SettingsView()
+            case .profile: ProfileView()
             case .transactionDetail(let id): TransactionDetailView(transactionID: id)
             case .search: SearchView()
             case .recurring: RecurringView()

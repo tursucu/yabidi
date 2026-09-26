@@ -2,15 +2,17 @@
 # Ekran görüntüsü seti çeker (tekleştirmenin görünümü bozmadığını kanıtlamak için).
 # Kullanım: ios/scripts/snap.sh <Yabidi.app yolu> <çıktı klasörü> [light dark]
 # Ayrı "yabidi-snap" simülatörünü kullanır; saat 9:41'e, uygulama saati -ybClockTime ile sabitlenir.
+# Başka bir simülatör için adını YB_SIM ile ver (ör. web sitesi görselleri: YB_SIM=yabidi-web).
 set -euo pipefail
 APP=$1; OUT=$2; shift 2
 if (( $# )); then THEMES=("$@"); else THEMES=(light dark); fi
-UDID=$(xcrun simctl list devices -j | python3 -c "
-import json,sys
+SIM=${YB_SIM:-yabidi-snap}
+UDID=$(xcrun simctl list devices -j | SIM=$SIM python3 -c "
+import json,os,sys
 for rt, devs in json.load(sys.stdin)['devices'].items():
     for d in devs:
-        if d['name'] == 'yabidi-snap': print(d['udid'])")
-[[ -z "$UDID" ]] && { echo "yabidi-snap simülatörü yok"; exit 1; }
+        if d['name'] == os.environ['SIM']: print(d['udid'])")
+[[ -z "$UDID" ]] && { echo "$SIM simülatörü yok"; exit 1; }
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
@@ -34,6 +36,7 @@ SCREENS=(
   "report|yabidi://report"
   "notifications|yabidi://notifications"
   "settings|yabidi://settings"
+  "profile|yabidi://profile"
   "search|yabidi://search"
   "recurring|yabidi://recurring"
   "account-detail|yabidi://account/$MAAS"

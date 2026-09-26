@@ -1,0 +1,299 @@
+/* Bu dosya üretildi; elle düzenleme.
+   Kaynak: design/system/tokens.json (Claude Design) ve design/tokens.app.json.
+   Yeniden üretmek için: node design/scripts/tokens.mjs --web
+   Tema: sistemi izler (prefers-color-scheme), varsayılan açık. data-theme="light" ya da data-theme="dark" olan
+   öğe ve altı o temayı zorlar. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #F0F2F5;
+  --surface-pressed: #E9ECF0;
+  --surface-inverse: #20242B;
+  --border: #E1E4EA;
+  --border-strong: #7E8591;
+  --text-primary: #15181D;
+  --text-secondary: #5B6270;
+  --text-tertiary: #666E7C;
+  --text-disabled: #8A919C;
+  --primary: #2B5CF0;
+  --primary-pressed: #2149C8;
+  --on-primary: #FFFFFF;
+  --on-negative: #FFFFFF;
+  --control-thumb: #FFFFFF;
+  --primary-soft: #E8EEFE;
+  --primary-soft-pressed: #D5E0FD;
+  --on-inverse: #EDEFF2;
+  --on-inverse-accent: #7A9CFF;
+  --positive: #0F8043;
+  --positive-soft: #EAF6EF;
+  --negative: #C8372A;
+  --negative-soft: #FCEDEB;
+  --warning: #A15C00;
+  --warning-soft: #FDF1E0;
+  --chart-neutral: #858C97;
+  --focus: #2B5CF0;
+  --glass: #FFFFFFB8;
+  --glass-tinted: #F7F8FAF2;
+  --glass-edge: #FFFFFFE6;
+  --glass-shade: #15181D14;
+  --scrim: #15181D52;
+  --cat-green: #448648;
+  --cat-green-soft: #E4F6E3;
+  --cat-orange: #BA6826;
+  --cat-orange-soft: #FEECE1;
+  --cat-sky: #1C7EAB;
+  --cat-sky-soft: #E1F3FE;
+  --cat-indigo: #5C5FAC;
+  --cat-indigo-soft: #EDEFFE;
+  --cat-ochre: #9B852B;
+  --cat-ochre-soft: #F7F0D9;
+  --cat-teal: #107F7A;
+  --cat-teal-soft: #D9F8F5;
+  --cat-pink: #B96989;
+  --cat-pink-soft: #FEEAF1;
+  --cat-plum: #7B407F;
+  --cat-plum-soft: #FCE9FC;
+  --cat-brown: #75523A;
+  --cat-brown-soft: #FEECE1;
+  --cat-gray: #6F757B;
+  --cat-gray-soft: #ECF1F5;
+  --shadow-floating: 0 0 0 0.5px #15181D14, 0 12px 32px -8px #15181D2E;
+  --shadow-glass: inset 0 0.5px 0 #FFFFFFE6, inset 0 0 0 0.5px #15181D0F, 0 0 0 0.5px #15181D14, 0 8px 24px -10px #15181D38;
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #2B5CF0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111317;
+    --surface: #181B20;
+    --surface-2: #20242B;
+    --surface-pressed: #262B33;
+    --surface-inverse: #EDEFF2;
+    --border: #2A2F37;
+    --border-strong: #727985;
+    --text-primary: #EDEFF2;
+    --text-secondary: #A3A9B3;
+    --text-tertiary: #8A919C;
+    --text-disabled: #6B727D;
+    --primary: #7A9CFF;
+    --primary-pressed: #A3BAFF;
+    --on-primary: #111317;
+    --on-negative: #111317;
+    --control-thumb: #3A404A;
+    --primary-soft: #1E2A4A;
+    --primary-soft-pressed: #26365F;
+    --on-inverse: #15181D;
+    --on-inverse-accent: #2B5CF0;
+    --positive: #5CD68D;
+    --positive-soft: #15301F;
+    --negative: #FF7A66;
+    --negative-soft: #3A1C18;
+    --warning: #FFB84D;
+    --warning-soft: #3A2A12;
+    --chart-neutral: #727985;
+    --focus: #7A9CFF;
+    --glass: #252A33B8;
+    --glass-tinted: #1B1E24F2;
+    --glass-edge: #FFFFFF24;
+    --glass-shade: #0000004D;
+    --scrim: #00000099;
+    --cat-green: #86C387;
+    --cat-green-soft: #1F3420;
+    --cat-orange: #EEA471;
+    --cat-orange-soft: #3F2717;
+    --cat-sky: #71BFEB;
+    --cat-sky-soft: #143141;
+    --cat-indigo: #A1A7EC;
+    --cat-indigo-soft: #292B44;
+    --cat-ochre: #D8C477;
+    --cat-ochre-soft: #352E11;
+    --cat-teal: #6CCAC4;
+    --cat-teal-soft: #0B3533;
+    --cat-pink: #EB9DBB;
+    --cat-pink-soft: #40242F;
+    --cat-plum: #C186C4;
+    --cat-plum-soft: #39263A;
+    --cat-brown: #B1917B;
+    --cat-brown-soft: #3F2717;
+    --cat-gray: #9FA5AC;
+    --cat-gray-soft: #2B2E32;
+    --shadow-floating: 0 0 0 0.5px #FFFFFF1F, 0 12px 32px -8px #000000A6;
+    --shadow-glass: inset 0 0.5px 0 #FFFFFF33, inset 0 0 0 0.5px #FFFFFF1A, 0 0 0 0.5px #0000004D, 0 8px 24px -10px #000000B3;
+    --focus-ring: 0 0 0 2px #111317, 0 0 0 4px #7A9CFF;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111317;
+  --surface: #181B20;
+  --surface-2: #20242B;
+  --surface-pressed: #262B33;
+  --surface-inverse: #EDEFF2;
+  --border: #2A2F37;
+  --border-strong: #727985;
+  --text-primary: #EDEFF2;
+  --text-secondary: #A3A9B3;
+  --text-tertiary: #8A919C;
+  --text-disabled: #6B727D;
+  --primary: #7A9CFF;
+  --primary-pressed: #A3BAFF;
+  --on-primary: #111317;
+  --on-negative: #111317;
+  --control-thumb: #3A404A;
+  --primary-soft: #1E2A4A;
+  --primary-soft-pressed: #26365F;
+  --on-inverse: #15181D;
+  --on-inverse-accent: #2B5CF0;
+  --positive: #5CD68D;
+  --positive-soft: #15301F;
+  --negative: #FF7A66;
+  --negative-soft: #3A1C18;
+  --warning: #FFB84D;
+  --warning-soft: #3A2A12;
+  --chart-neutral: #727985;
+  --focus: #7A9CFF;
+  --glass: #252A33B8;
+  --glass-tinted: #1B1E24F2;
+  --glass-edge: #FFFFFF24;
+  --glass-shade: #0000004D;
+  --scrim: #00000099;
+  --cat-green: #86C387;
+  --cat-green-soft: #1F3420;
+  --cat-orange: #EEA471;
+  --cat-orange-soft: #3F2717;
+  --cat-sky: #71BFEB;
+  --cat-sky-soft: #143141;
+  --cat-indigo: #A1A7EC;
+  --cat-indigo-soft: #292B44;
+  --cat-ochre: #D8C477;
+  --cat-ochre-soft: #352E11;
+  --cat-teal: #6CCAC4;
+  --cat-teal-soft: #0B3533;
+  --cat-pink: #EB9DBB;
+  --cat-pink-soft: #40242F;
+  --cat-plum: #C186C4;
+  --cat-plum-soft: #39263A;
+  --cat-brown: #B1917B;
+  --cat-brown-soft: #3F2717;
+  --cat-gray: #9FA5AC;
+  --cat-gray-soft: #2B2E32;
+  --shadow-floating: 0 0 0 0.5px #FFFFFF1F, 0 12px 32px -8px #000000A6;
+  --shadow-glass: inset 0 0.5px 0 #FFFFFF33, inset 0 0 0 0.5px #FFFFFF1A, 0 0 0 0.5px #0000004D, 0 8px 24px -10px #000000B3;
+  --focus-ring: 0 0 0 2px #111317, 0 0 0 4px #7A9CFF;
+}
+
+:root {
+  /* Yazı tipi aileleri */
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", Inter, "Noto Sans", system-ui, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  /* Tipografi: font kısaltması (ağırlık boyut/satır aile) ve harf aralığı */
+  --type-amount-lg: 600 44px/52px var(--font-rounded);
+  --type-amount-lg-tracking: 0em;
+  --type-large-title: 700 34px/41px var(--font-rounded);
+  --type-large-title-tracking: 0.0118em;
+  --type-title-1: 700 28px/34px var(--font-rounded);
+  --type-title-1-tracking: 0.0136em;
+  --type-amount-md: 600 28px/34px var(--font-rounded);
+  --type-amount-md-tracking: 0em;
+  --type-amount-sm: 600 17px/22px var(--font-rounded);
+  --type-amount-sm-tracking: 0em;
+  --type-title-2: 600 22px/28px var(--font-text);
+  --type-title-2-tracking: -0.0118em;
+  --type-title-3: 600 20px/25px var(--font-text);
+  --type-title-3-tracking: -0.0225em;
+  --type-headline: 600 17px/22px var(--font-text);
+  --type-headline-tracking: -0.0253em;
+  --type-body: 400 17px/22px var(--font-text);
+  --type-body-tracking: -0.0253em;
+  --type-callout: 400 16px/21px var(--font-text);
+  --type-callout-tracking: -0.0194em;
+  --type-subheadline: 400 15px/20px var(--font-text);
+  --type-subheadline-tracking: -0.0153em;
+  --type-footnote: 400 13px/18px var(--font-text);
+  --type-footnote-tracking: -0.0062em;
+  --type-caption-1: 400 12px/16px var(--font-text);
+  --type-caption-1-tracking: 0em;
+  --type-caption-2: 400 11px/13px var(--font-text);
+  --type-caption-2-tracking: 0.0055em;
+  /* Boşluk (tasarım). 4 pt ızgara. Ekran kenar boşluğu space-4, kart iç boşluğu space-4. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  /* Köşe (tasarım). Eş merkezli köşe: iç köşe = dış köşe − aradaki boşluk (16 pt kart içinde 8 pt boşlukla 8 pt). */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  /* Köşe (uygulama). Tasarımdaki radius-* ölçeğine ek bileşen köşeleri. Eş merkezli köşe kuralı burada da geçerli. */
+  --radius-sheet: 32px;
+  --radius-bubble: 20px;
+  --radius-bubble-tail: 6px;
+  --radius-composer: 22px;
+  --radius-menu-item: 14px;
+  /* Boyut (tasarım). Dokunma alanı görünen kontrol küçük olsa da en az 44 × 44. */
+  --control-sm: 32px;
+  --control-md: 44px;
+  --control-lg: 50px;
+  --touch-min: 44px;
+  --badge-md: 32px;
+  --badge-lg: 44px;
+  --tab-bar: 62px;
+  /* Boyut (uygulama). Bileşen ölçüleri (pt). Görünen kontrol küçük olsa da dokunma alanı en az touch-min (44). */
+  --segment: 38px;
+  --switch-width: 51px;
+  --switch-height: 31px;
+  --checkbox: 22px;
+  --radio: 22px;
+  --ring-md: 64px;
+  --ring-lg: 96px;
+  --progress-bar: 8px;
+  --toast-min: 48px;
+  --avatar: 28px;
+  --tile: 30px;
+  --insight-icon: 36px;
+  --fab: 56px;
+  --grabber-width: 36px;
+  --grabber-height: 5px;
+  --date-tile: 48px;
+  --date-tile-compact: 40px;
+  --status-badge: 22px;
+  /* İkon (uygulama). SF Symbols nokta boyutu. Metinle birlikte Dynamic Type ile ölçeklenir. */
+  --icon-xs: 12px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+  /* Opaklık (uygulama). 0–1 arası çarpan. */
+  --opacity-destructive-pressed: 0.82;
+  --opacity-disabled: 0.45;
+  --opacity-bubble-failed: 0.7;
+  /* Hareket (uygulama). Süreler s ya da ms. Geçişler sistem yaylarıyla 0,25–0,35 sn; Hareketi Azalt açıkken yerini kısa yumuşak geçiş alır. Yaylar SwiftUI .spring(response:dampingFraction:) değerleridir, CSS'te karşılıkları yok. launch-* değerleri açılışın başından itibaren geçen süredir. */
+  --duration-press: 0.12s;
+  --duration-transition-min: 0.25s;
+  --duration-transition-max: 0.35s;
+  --duration-reduced-motion: 0.2s;
+  --duration-toast: 6s;
+  --duration-row-highlight: 1.5s;
+  --delay-skeleton: 0.3s;
+  --launch-layer-bottom: 200ms;
+  --launch-layer-middle: 380ms;
+  --launch-layer-top: 560ms;
+  --launch-logo-form: 1250ms;
+  --launch-logo-move: 2300ms;
+  --launch-buttons: 2460ms;
+  --launch-intro: 2660ms;
+  --launch-autoplay: 6060ms;
+  --launch-autoplay-interval: 3400ms;
+}

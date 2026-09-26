@@ -193,6 +193,55 @@ func TestRecurringReminders(t *testing.T) {
 	}
 }
 
+// Ad varsa her hatırlatma adla başlar: ödeme ve bütçede başlık, haftalık özette gövde.
+func TestRemindersStartWithName(t *testing.T) {
+	ist := loc(t, "Europe/Istanbul")
+	due := time.Date(2026, 10, 12, 12, 0, 0, 0, ist)
+	rent := store.RecurringPayment{ID: "0E000000-0000-0000-0000-000000000002", Title: "Kira", Amount: dec("12500.00"),
+		Category: "home", Frequency: "monthly", NextDate: time.Date(2026, 10, 10, 12, 0, 0, 0, ist)}
+	budgets := []store.Budget{
+		{ID: "0D000000-0000-0000-0000-000000000005", Category: "food", Limit: dec("3000.00")},
+		{ID: "0D000000-0000-0000-0000-000000000007", Category: "entertainment", Limit: dec("1500.00")},
+	}
+	txs := []store.Transaction{
+		expense("food", "2460.00", time.Date(2026, 10, 5, 12, 0, 0, 0, ist)),
+		expense("entertainment", "1720.00", time.Date(2026, 10, 6, 12, 0, 0, 0, ist)),
+	}
+	in := Input{Profile: profile("Europe/Istanbul"), Accounts: []store.Account{card(due)},
+		Recurring: []store.RecurringPayment{rent}, Budgets: budgets, Transactions: txs}
+	in.Profile.UserName = "Mehmet"
+	in.Profile.NotifyWeekly = true
+	byKey := map[string]Reminder{}
+	for _, r := range Plan(in, time.Date(2026, 10, 9, 9, 0, 0, 0, ist)) {
+		byKey[r.Key] = r
+	}
+	want := map[string]string{
+		"payment:" + cardID + ":2026-10-12:d3":    "Mehmet, Garanti Bonus son ödeme 3 gün sonra",
+		"recurring:" + rent.ID + ":2026-10-10:d1": "Mehmet, Kira ödemesi yarın",
+		"budget:food:2026-10:80":                  "Mehmet, Yeme-içme bütçesinin %82’si doldu",
+		"budget:entertainment:2026-10:100":        "Mehmet, Eğlence bütçesi aşıldı",
+	}
+	for key, title := range want {
+		if r, ok := byKey[key]; !ok || r.Title != title {
+			t.Errorf("%s: %q, beklenen %q", key, r.Title, title)
+		}
+	}
+	// Gövdeler adsız kalır.
+	if b := byKey["payment:"+cardID+":2026-10-12:d3"].Body; b != "Asgari 1.748,46 ₺ · son gün 12 Eki" {
+		t.Errorf("ödeme gövdesi: %q", b)
+	}
+	week := Plan(Input{Profile: in.Profile, Transactions: []store.Transaction{
+		expense("market", "642.50", time.Date(2026, 10, 6, 12, 0, 0, 0, ist))}}, time.Date(2026, 10, 11, 19, 0, 0, 0, ist))
+	if len(week) != 1 || week[0].Title != "Haftalık özet" ||
+		week[0].Body != "Mehmet, bu hafta 642,50 ₺ harcadın; en çok Market (642,50 ₺)." {
+		t.Fatalf("haftalık özet: %+v", week)
+	}
+	empty := Plan(Input{Profile: in.Profile}, time.Date(2026, 10, 11, 19, 0, 0, 0, ist))
+	if len(empty) != 1 || empty[0].Body != "Mehmet, bu hafta harcama kaydın yok." {
+		t.Fatalf("boş hafta: %+v", empty)
+	}
+}
+
 func budgetInput(tz string, budgets []store.Budget, txs []store.Transaction) Input {
 	return Input{Profile: profile(tz), Budgets: budgets, Transactions: txs}
 }
@@ -332,8 +381,12 @@ func TestTextHelpers(t *testing.T) {
 	}
 	d := due{kind: dueCard, id: cardID, title: long, day: time.Date(2026, 10, 12, 0, 0, 0, 0, time.UTC),
 		amount: dec("1"), amountKind: amountMinimum, currency: "TRY"}
-	if r := debtReminder(d, 3, d.day, time.UTC); len([]rune(r.Title)) > 200 {
+	// Uzun hesap adı ve uzun kişi adıyla da başlık eşitlemedeki 200 karakteri aşmaz.
+	if r := debtReminder(d, 3, d.day, time.UTC, strings.Repeat("ç", 200)); len([]rune(r.Title)) > 200 {
 		t.Fatalf("başlık eşitleme sınırını aşmamalı: %d", len([]rune(r.Title)))
+	}
+	if greet("  Ayşe   Nur ", "Kira ödemesi yarın") != "Ayşe Nur, Kira ödemesi yarın" || greet(" ", "x") != "x" {
+		t.Fatal("ad boşlukları tekleşmeli; boş ad metne eklenmez")
 	}
 	if !uuidOK(newUUID()) {
 		t.Fatal("bildirim kimliği UUID olmalı")

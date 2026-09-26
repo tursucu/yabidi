@@ -43,19 +43,9 @@ func (s *Store) FinanceState(ctx context.Context, userID store.ID) (store.Financ
 	if st.Notifications, err = findAll[store.Notification](ctx, s.notifications, userID); err != nil {
 		return store.FinanceState{}, err
 	}
-	p, err := s.profilePatch(ctx, userID)
-	if err != nil {
+	if st.Profile, err = s.resolvedProfile(ctx, userID); err != nil {
 		return store.FinanceState{}, err
 	}
-	displayName := ""
-	if p.UserName == nil {
-		u, err := s.GetUser(ctx, userID)
-		if err != nil && !errors.Is(err, store.ErrNotFound) {
-			return store.FinanceState{}, err
-		}
-		displayName = u.DisplayName
-	}
-	st.Profile = p.Resolve(displayName)
 	return st, nil
 }
 
@@ -67,6 +57,24 @@ func (s *Store) profilePatch(ctx context.Context, userID store.ID) (store.Financ
 		return store.FinanceProfilePatch{}, err
 	}
 	return p, nil
+}
+
+// resolvedProfile varsayılanları doldurulmuş profildir; selamlama adı
+// yazılmamışsa kullanıcı kaydındaki addır (FinanceProfilePatch.Resolve).
+func (s *Store) resolvedProfile(ctx context.Context, userID store.ID) (store.FinanceProfile, error) {
+	p, err := s.profilePatch(ctx, userID)
+	if err != nil {
+		return store.FinanceProfile{}, err
+	}
+	firstName := ""
+	if p.UserName == nil {
+		u, err := s.GetUser(ctx, userID)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return store.FinanceProfile{}, err
+		}
+		firstName = u.FirstName()
+	}
+	return p.Resolve(firstName), nil
 }
 
 // findAll kullanıcının kayıtlarını eklenme sırasıyla (_id) döndürür. Upsert
@@ -194,6 +202,9 @@ func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	byID := bson.D{{Key: "_id", Value: userID}}
 	if _, err := s.profiles.DeleteOne(ctx, byID); err != nil {
 		return fmt.Errorf("%s: %w", colProfiles, err)
+	}
+	if _, err := s.photos.DeleteOne(ctx, byID); err != nil {
+		return fmt.Errorf("%s: %w", colPhotos, err)
 	}
 	// Kullanıcı kaydı en son: yarıda kalırsa kullanıcı yeniden girip tekrar silebilir.
 	if _, err := s.users.DeleteOne(ctx, byID); err != nil {

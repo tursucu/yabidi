@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+
+	"github.com/tursucu/yabidi/api/internal/photo"
 )
 
 // ErrInvalidToken kimlik token'ı doğrulanamadı. Nedeni istemciye söylenmez.
@@ -19,11 +21,19 @@ var ErrInvalidToken = errors.New("auth: geçersiz kimlik token'ı")
 // Kabul edilen saat kayması.
 const clockLeeway = 60 * time.Second
 
-// IdentityClaims doğrulanmış kimlik bilgileri.
+// IdentityClaims doğrulanmış kimlik bilgileri. Ad ve resim yalnızca Google'dan
+// gelir (kapsam "openid email profile"): name, given_name, family_name ve
+// picture. Picture yalnızca Google'ın resim sunucusundaki https adresidir
+// (photo.GooglePictureURL); değilse boş kalır. Apple kimlik token'ı ad ve
+// resim taşımaz (Apple adı yalnızca ilk yetkilendirmede istemciye verir).
 type IdentityClaims struct {
 	Subject       string
 	Email         string
 	EmailVerified bool
+	Name          string
+	GivenName     string
+	FamilyName    string
+	Picture       string
 }
 
 // AppleVerifier Sign in with Apple kimlik token'ını doğrular.
@@ -62,7 +72,13 @@ func (v *AppleVerifier) Verify(ctx context.Context, raw, rawNonce string) (Ident
 	if subtle.ConstantTimeCompare([]byte(strings.ToLower(nonce)), []byte(want)) != 1 {
 		return IdentityClaims{}, fmt.Errorf("%w: nonce eşleşmedi", ErrInvalidToken)
 	}
-	return identity(claims)
+	id, err := identity(claims)
+	if err != nil {
+		return IdentityClaims{}, err
+	}
+	// Apple ad ve resim iddiası vermez; gelse de kullanılmaz (ad istek gövdesindeki fullName'dir).
+	id.Name, id.GivenName, id.FamilyName, id.Picture = "", "", "", ""
+	return id, nil
 }
 
 // GoogleVerifier Google ID token'ını doğrular.
@@ -102,6 +118,12 @@ func (v *GoogleVerifier) Verify(ctx context.Context, raw string) (IdentityClaims
 	if !id.EmailVerified {
 		return IdentityClaims{}, fmt.Errorf("%w: e-posta doğrulanmamış", ErrInvalidToken)
 	}
+	// Resim yalnızca Google'ın resim sunucusundan (https, …googleusercontent.com); başka adres yok sayılır.
+	if pic, ok := photo.GooglePictureURL(id.Picture); ok {
+		id.Picture = pic
+	} else {
+		id.Picture = ""
+	}
 	return id, nil
 }
 
@@ -138,5 +160,21 @@ func identity(claims jwt.MapClaims) (IdentityClaims, error) {
 	if len(email) > 320 {
 		email = ""
 	}
-	return IdentityClaims{Subject: sub, Email: email, EmailVerified: verified}, nil
+	return IdentityClaims{
+		Subject: sub, Email: email, EmailVerified: verified,
+		Name:       claimText(claims, "name", 200),
+		GivenName:  claimText(claims, "given_name", 200),
+		FamilyName: claimText(claims, "family_name", 200),
+		Picture:    claimText(claims, "picture", 2048),
+	}, nil
+}
+
+// claimText metin iddiasıdır; yoksa, metin değilse ya da max bayttan uzunsa boş.
+// Adların temizlenmesi ve 50 karaktere kısaltılması store.ApplyProfile'dadır.
+func claimText(claims jwt.MapClaims, key string, max int) string {
+	v, _ := claims[key].(string)
+	if len(v) > max {
+		return ""
+	}
+	return v
 }

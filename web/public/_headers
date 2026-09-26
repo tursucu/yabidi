@@ -1,0 +1,14 @@
+# Cloudflare Pages yanıt başlıkları (https://developers.cloudflare.com/pages/configuration/headers/).
+# Sitede istemci JavaScript'i, satır içi stil, çerez ve üçüncü taraf kaynak yok; CSP buna göre dar.
+# Cloudflare Web Analytics ya da başka bir betik eklenirse CSP (script-src, connect-src) ve gizlilik politikası güncellenir.
+/*
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# Astro'nun ürettiği dosyaların adında içerik özeti var; sonsuza kadar önbellekte kalabilir.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

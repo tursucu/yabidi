@@ -1,0 +1,241 @@
+---
+// Hukuk taslakları: src/content/legal/<dil>/<belge>.md. Çevrilmemiş dilde İngilizce taslak gösterilir,
+// kanonik adres İngilizce sayfadır. Hepsinin üstünde "Draft — pending legal review" bandı durur.
+import type { MarkdownInstance } from 'astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+import { useStrings } from '../i18n';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '../i18n/locales';
+import { isTranslated, pagePath } from '../i18n/routes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+  doc: 'privacy' | 'terms';
+}
+
+const { locale, doc } = Astro.props;
+const t = useStrings(locale);
+const translated = isTranslated(locale, doc);
+const contentLocale: Locale = translated ? locale : DEFAULT_LOCALE;
+
+const docs = import.meta.glob<MarkdownInstance<Record<string, unknown>>>('../content/legal/*/*.md', { eager: true });
+const file = docs[`../content/legal/${contentLocale}/${doc}.md`];
+if (!file) throw new Error(`LegalPage: src/content/legal/${contentLocale}/${doc}.md yok`);
+const { Content } = file;
+const headings = file.getHeadings().filter((h) => h.depth === 2);
+
+const title = doc === 'privacy' ? t.meta.privacyTitle : t.meta.termsTitle;
+const description = doc === 'privacy' ? t.meta.privacyDescription : t.meta.termsDescription;
+const updated = new Intl.DateTimeFormat(LOCALES[locale].lang, { dateStyle: 'long', timeZone: 'UTC' }).format(
+  new Date(`${SITE.legalUpdated}T00:00:00Z`),
+);
+---
+
+<BaseLayout
+  locale={locale}
+  page={doc}
+  title={`${title} · yabidi`}
+  description={description}
+  canonicalPath={translated ? undefined : pagePath(DEFAULT_LOCALE, doc)}
+>
+  <div class="container legal">
+    <header class="legal-head">
+      <h1>{title}</h1>
+      <p class="muted">
+        {t.legal.lastUpdated}: <time datetime={SITE.legalUpdated}>{updated}</time>
+      </p>
+      <div class="notice notice-draft" role="note">
+        <Icon name="info" size={22} />
+        <div>
+          <p class="notice-title">{t.legal.draftTitle}</p>
+          <p>{t.legal.draftText}</p>
+        </div>
+      </div>
+      {
+        !translated && (
+          <div class="notice" role="note">
+            <Icon name="globe" size={22} />
+            <div>
+              <p class="notice-title">{t.legal.untranslatedTitle}</p>
+              <p>{t.legal.untranslatedText}</p>
+            </div>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="legal-grid">
+      <nav class="toc" aria-labelledby="toc-title">
+        <p id="toc-title" class="toc-title">{t.legal.contents}</p>
+        <ol lang={LOCALES[contentLocale].lang}>
+          {
+            headings.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <article class="prose" lang={LOCALES[contentLocale].lang}>
+        <Content />
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-block: var(--space-10) var(--section);
+  }
+  .legal-head {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+    margin-block-end: var(--space-10);
+  }
+  .notice {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .notice :global(.icon) {
+    color: var(--primary);
+  }
+  .notice-draft {
+    background: var(--warning-soft);
+    border-color: transparent;
+  }
+  .notice-draft :global(.icon) {
+    color: var(--warning);
+  }
+  .notice div {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .notice-title {
+    font-weight: 600;
+  }
+  .legal-grid {
+    display: grid;
+    gap: var(--space-10);
+  }
+  .toc {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    font-size: 0.9375rem;
+  }
+  .toc-title {
+    margin-block-end: var(--space-2);
+    font-weight: 600;
+  }
+  .toc ol {
+    display: grid;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-5);
+    color: var(--text-secondary);
+  }
+  .toc a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 1024px) {
+    .legal-grid {
+      grid-template-columns: 15rem minmax(0, 48rem);
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: var(--space-6);
+    }
+  }
+
+  /* Markdown metni */
+  .prose {
+    max-width: 48rem;
+    color: var(--text-primary);
+  }
+  .prose :global(h2) {
+    margin-block: var(--space-12) var(--space-4);
+    font-family: var(--font-text);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    scroll-margin-top: var(--space-6);
+  }
+  .prose :global(h2:first-child) {
+    margin-block-start: 0;
+  }
+  .prose :global(h3) {
+    margin-block: var(--space-8) var(--space-3);
+    font-size: 1.1875rem;
+    scroll-margin-top: var(--space-6);
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-block: 0 var(--space-4);
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-inline-start: var(--space-6);
+  }
+  .prose :global(li + li) {
+    margin-block-start: var(--space-2);
+  }
+  .prose :global(strong) {
+    font-weight: 600;
+  }
+  .prose :global(mark) {
+    padding: 0.05em 0.35em;
+    border-radius: 6px;
+    background: var(--warning-soft);
+    color: var(--text-primary);
+    font-size: 0.9em;
+    font-weight: 500;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* Tablolar dar ekranda da sayfaya sığar (yatay kaydırma yok); hücreler kelime kırar. */
+  .prose :global(table) {
+    width: 100%;
+    margin-block: 0 var(--space-6);
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+  .prose :global(th:first-child),
+  .prose :global(td:first-child) {
+    padding-inline-start: 0;
+  }
+  .prose :global(th) {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  @media (max-width: 639px) {
+    .prose :global(table) {
+      font-size: 0.8125rem;
+      hyphens: auto;
+    }
+  }
+</style>

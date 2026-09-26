@@ -1,0 +1,545 @@
+---
+// Ana sayfa: amaç, indirme, ekranlar, özellikler, asistan, nasıl çalışır, güven, SSS ve son çağrı.
+import AppStoreCta from '../components/AppStoreCta.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../components/icons';
+import PhoneScreen from '../components/PhoneScreen.astro';
+import { SITE } from '../config';
+import { GALLERY, SCREENS } from '../data/screens';
+import { fill, useStrings } from '../i18n';
+import { LOCALES, type Locale } from '../i18n/locales';
+import { pagePath, type PageId } from '../i18n/routes';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useStrings(locale);
+const lang = LOCALES[locale].lang;
+
+const FEATURES: { id: keyof typeof t.features.items; icon: IconName }[] = [
+  { id: 'spending', icon: 'list' },
+  { id: 'budgets', icon: 'pie' },
+  { id: 'goals', icon: 'target' },
+  { id: 'debt', icon: 'flag' },
+  { id: 'accounts', icon: 'wallet' },
+  { id: 'reminders', icon: 'bell' },
+];
+
+const TRUST: { id: keyof typeof t.trust.items; icon: IconName }[] = [
+  { id: 'control', icon: 'check-circle' },
+  { id: 'minimum', icon: 'card' },
+  { id: 'calculated', icon: 'chart-line' },
+  { id: 'device', icon: 'faceid' },
+  { id: 'leave', icon: 'trash' },
+  { id: 'noAds', icon: 'eye-slash' },
+];
+
+// Görüntülerden biri sayfanın dilinde değilse (bugün Türkçe) galerinin altında not görünür.
+const foreignScreens = ['home', ...GALLERY, 'assistant'].some((id) => SCREENS[id as keyof typeof SCREENS].lang !== lang);
+const faqLink = (page: string) => pagePath(locale, page as PageId);
+---
+
+<BaseLayout locale={locale} page="home" title={t.meta.homeTitle} description={t.meta.homeDescription}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">{t.hero.eyebrow}</p>
+        <h1 id="hero-title">{t.hero.title}</h1>
+        <p class="lead">{t.hero.lead}</p>
+        <div id="download" class="hero-cta">
+          <AppStoreCta locale={locale} qr />
+        </div>
+      </div>
+      <div class="hero-visual">
+        <PhoneScreen
+          id="home"
+          alt={t.screens.items.home.alt}
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 300px, 72vw"
+          priority
+          class="hero-phone"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section screens" aria-labelledby="screens-title">
+    <div class="container">
+      <div class="section-head is-center">
+        <h2 id="screens-title">{t.screens.title}</h2>
+        <p class="lead">{t.screens.lead}</p>
+      </div>
+    </div>
+    <div class="gallery-wrap">
+      <ul class="gallery" tabindex="0" aria-label={t.screens.title}>
+        {
+          GALLERY.map((id) => (
+            <li class="gallery-item">
+              <figure>
+                <PhoneScreen id={id} alt={t.screens.items[id].alt} sizes="(min-width: 1024px) 204px, 58vw" />
+                <figcaption>{t.screens.items[id].caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      foreignScreens && (
+        <p class="container footnote screens-note">
+          <Icon name="info" size={16} />
+          {t.screens.placeholderNote}
+        </p>
+      )
+    }
+  </section>
+
+  <section id="features" class="section features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="features-title">{t.features.title}</h2>
+        <p class="lead">{t.features.lead}</p>
+      </div>
+      <ul class="feature-grid">
+        {
+          FEATURES.map((f) => (
+            <li class="card feature">
+              <span class="icon-tile">
+                <Icon name={f.icon} />
+              </span>
+              <h3>{t.features.items[f.id].title}</h3>
+              <p class="muted">{t.features.items[f.id].text}</p>
+              {f.id === 'debt' && <p class="footnote simulation">{t.features.simulation}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section assistant" aria-labelledby="assistant-title">
+    <div class="container">
+      <div class="assistant-card">
+        <div class="assistant-copy">
+          <p class="eyebrow">{t.assistant.eyebrow}</p>
+          <h2 id="assistant-title">{t.assistant.title}</h2>
+          <p class="lead">{t.assistant.lead}</p>
+          <ul class="checks">
+            {
+              t.assistant.points.map((point) => (
+                <li>
+                  <Icon name="check" size={20} />
+                  <span>{point}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="footnote">{t.assistant.note}</p>
+        </div>
+        <div class="assistant-visual">
+          <PhoneScreen id="assistant" alt={t.screens.items.assistant.alt} sizes="(min-width: 1024px) 280px, 64vw" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section steps" aria-labelledby="steps-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="steps-title">{t.steps.title}</h2>
+      </div>
+      <ol class="step-list">
+        {
+          t.steps.items.map((step, i) => (
+            <li class="step">
+              <span class="step-number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section trust" aria-labelledby="trust-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="trust-title">{t.trust.title}</h2>
+        <p class="lead">{t.trust.lead}</p>
+      </div>
+      <ul class="trust-grid">
+        {
+          TRUST.map((item) => (
+            <li class="trust-item">
+              <Icon name={item.icon} size={28} class="trust-icon" />
+              <h3>{t.trust.items[item.id].title}</h3>
+              <p class="muted">{t.trust.items[item.id].text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="trust-link">
+        <a href={pagePath(locale, 'privacy')}>{t.trust.link}</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="faq" class="section faq" aria-labelledby="faq-title">
+    <div class="container faq-inner">
+      <div class="section-head faq-head">
+        <h2 id="faq-title">{t.faq.title}</h2>
+        <p class="muted">
+          {t.faq.moreText} <a href={pagePath(locale, 'support')}>{t.faq.moreLink}</a>
+        </p>
+      </div>
+      <div class="faq-list">
+        {
+          t.faq.items.map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <Icon name="chevron-down" size={20} class="faq-chevron" />
+              </summary>
+              <div class="faq-answer">
+                <p>{fill(item.a, { minIOS: SITE.minIOS })}</p>
+                {'link' in item && item.link && (
+                  <p>
+                    <a href={faqLink(item.link)}>{item.linkLabel}</a>
+                  </p>
+                )}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section final" aria-labelledby="final-title">
+    <div class="container final-inner">
+      <img class="final-icon" src="/icon-192.png" width="72" height="72" alt="" loading="lazy" decoding="async" />
+      <h2 id="final-title">{t.final.title}</h2>
+      <p class="lead">{SITE.appStoreLive ? t.final.textLive : t.final.textSoon}</p>
+      {
+        SITE.appStoreLive && (
+          <a class="button button-primary" href={SITE.appStoreUrl}>
+            {t.cta.viewOnAppStore}
+          </a>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-block: var(--space-10) var(--section);
+  }
+  .hero-grid {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+  .hero-copy h1 {
+    max-width: 16ch;
+  }
+  .hero-copy .lead {
+    max-width: 34rem;
+  }
+  .hero-cta {
+    margin-block-start: var(--space-3);
+    scroll-margin-top: var(--space-6);
+  }
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+  }
+  .hero-visual :global(.hero-phone) {
+    width: min(72vw, 300px);
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      padding-block-start: var(--space-12);
+    }
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-10);
+    }
+    .hero-visual :global(.hero-phone) {
+      width: 320px;
+    }
+  }
+
+  /* Ekranlar */
+  .gallery-wrap {
+    width: min(100%, calc(var(--container) + 2 * var(--gutter)));
+    margin-inline: auto;
+  }
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(58vw, 240px);
+    gap: var(--space-6);
+    padding: var(--space-2) var(--gutter) var(--space-6);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    list-style: none;
+  }
+  .gallery:focus-visible {
+    outline-offset: -2px;
+  }
+  .gallery-item {
+    scroll-snap-align: start;
+  }
+  figure {
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  figcaption {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .screens-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  @media (min-width: 1024px) {
+    .gallery {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      overflow: visible;
+    }
+  }
+
+  /* Özellikler */
+  .feature-grid {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+  }
+  .feature {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+  .feature .icon-tile {
+    margin-block-end: var(--space-2);
+  }
+  .simulation {
+    margin-block-start: auto;
+    padding-block-start: var(--space-1);
+  }
+
+  @media (min-width: 640px) {
+    .feature-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .feature-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+
+  /* Asistan */
+  .assistant-card {
+    display: grid;
+    gap: var(--space-10);
+    align-items: center;
+    padding: var(--space-8) var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  .assistant-copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 36rem;
+  }
+  .checks {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+  }
+  .checks li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .checks :global(.icon) {
+    margin-block-start: 2px;
+    color: var(--primary);
+  }
+  .assistant-visual {
+    display: flex;
+    justify-content: center;
+  }
+  .assistant-visual :global(.device) {
+    width: min(64vw, 280px);
+  }
+
+  @media (min-width: 1024px) {
+    .assistant-card {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      padding: var(--space-12);
+      gap: var(--space-12);
+    }
+  }
+
+  /* Nasıl çalışır */
+  .step-list {
+    display: grid;
+    gap: var(--space-8);
+    list-style: none;
+  }
+  .step {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: var(--badge-lg);
+    height: var(--badge-lg);
+    margin-block-end: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-family: var(--font-rounded);
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 800px) {
+    .step-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+  }
+
+  /* Güven */
+  .trust {
+    background: var(--surface);
+    border-block: 1px solid var(--border);
+  }
+  .trust-grid {
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    list-style: none;
+  }
+  .trust-item {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .trust-item :global(.trust-icon) {
+    margin-block-end: var(--space-2);
+    color: var(--primary);
+  }
+  .trust-link {
+    margin-block-start: var(--space-10);
+    font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .trust-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .trust-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-10) var(--space-8);
+    }
+  }
+
+  /* SSS: geniş ekranda başlık solda, sorular sağda. */
+  .faq-inner {
+    display: grid;
+  }
+  .faq-head {
+    margin-block-end: var(--space-8);
+  }
+  @media (min-width: 1024px) {
+    .faq-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--space-12);
+      align-items: start;
+    }
+  }
+  .faq-list {
+    border-top: 1px solid var(--border);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 60px;
+    padding-block: var(--space-4);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item :global(.faq-chevron) {
+    color: var(--text-secondary);
+    transition: transform var(--duration-transition-min) ease;
+  }
+  .faq-item[open] :global(.faq-chevron) {
+    transform: rotate(180deg);
+  }
+  .faq-answer {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    color: var(--text-secondary);
+    max-width: 40rem;
+  }
+
+  /* Son çağrı */
+  .final-inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+  .final-icon {
+    border-radius: 22.5%;
+    margin-block-end: var(--space-2);
+  }
+  .final .button {
+    margin-block-start: var(--space-2);
+  }
+</style>

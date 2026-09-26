@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Kurulum (4 adım): `YbOnbGoals` → `YbOnbAccounts` → `YbOnbBudget` → `YbOnbNotify`.
-/// Her adımda geri düğmesi, 4 parçalı ilerleme çubuğu ve "Atla" (sonraki adıma geçer) vardır; adımlar yana kayarak
+/// Kurulum (4 adım): `YbOnbGoals` → `YbOnbAccounts` → `YbOnbBudget` → `YbOnbNotify`. Gerçek veride sunucuda ad yoksa
+/// (Apple'ın ikinci yetkilendirmesi, e-postayla giriş) önce `YbOnbName` adı sorar (5 adım; Google ve Apple'ın ilk girişinde
+/// ad sunucudan gelir, sorulmaz).
+/// Her adımda geri düğmesi, parçalı ilerleme çubuğu ve "Atla" (sonraki adıma geçer) vardır; adımlar yana kayarak
 /// geçer (Hareketi Azalt açıkken 200 ms çapraz geçiş). "Elle ekle" hesap formunu bu akışın kendi yığınına push eder.
 struct OnboardingFlow: View {
     var onFinish: () -> Void
@@ -10,12 +12,21 @@ struct OnboardingFlow: View {
 
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
+    /// Kişinin profili (gerçek veride `FinanceSync` kurulumdan önce yükler; önizlemelerde yok).
+    @Environment(ProfileService.self) private var profile: ProfileService?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("yb.session") private var sessionRaw = "onboarding"
 
-    @State private var step: OnbStep = .goals
+    /// Görünen adım; nil ise akışın ilk adımı.
+    @State private var current: OnbStep?
+    /// Ad adımı var mı; akış açılınca sabitlenir (ad kaydedilince adım kaybolmasın).
+    @State private var asksName: Bool?
     @State private var path: [OnbRoute] = []
     @State private var seeded = false
+    // Ad adımı (yalnızca sunucuda ad yoksa).
+    @State private var givenName = ""
+    @State private var familyName = ""
+    @State private var nameError: String?
     // Adımların seçimleri (geri dönünce korunur).
     @State private var goals: Set<Int> = [0, 1, 3]
     @State private var accounts: [OnbAccountItem] = []
@@ -46,6 +57,15 @@ struct OnboardingFlow: View {
 
     // MARK: Üst çubuk
 
+    /// Akışın adımları: ad yoksa önce ad.
+    private var steps: [OnbStep] {
+        let withName = asksName ?? (store.mode == .live && profile?.needsName == true)
+        return withName ? OnbStep.allCases : OnbStep.allCases.filter { $0 != .name }
+    }
+
+    private var step: OnbStep { current ?? steps[0] }
+    private var index: Int { steps.firstIndex(of: step) ?? 0 }
+
     private var header: some View {
         HStack(spacing: YBSpace.s3) {
             Button(action: back) {
@@ -59,7 +79,7 @@ struct OnboardingFlow: View {
             .glassEffect(.regular.interactive(), in: .circle)
             .accessibilityLabel("Geri")
 
-            OnbProgressBar(current: step.rawValue + 1, total: OnbStep.allCases.count)
+            OnbProgressBar(current: index + 1, total: steps.count)
 
             Button("Atla", action: skip)
                 .buttonStyle(.yb(.text, size: .compact))
@@ -83,14 +103,14 @@ struct OnboardingFlow: View {
             // Yatay sayfalar: ileri giderken sola, geri gelirken sağa kayar; seçimler korunur.
             GeometryReader { geo in
                 HStack(spacing: 0) {
-                    ForEach(OnbStep.allCases) { s in
+                    ForEach(steps) { s in
                         page(s)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .accessibilityHidden(s != step)
                             .allowsHitTesting(s == step)
                     }
                 }
-                .offset(x: -CGFloat(step.rawValue) * geo.size.width)
+                .offset(x: -CGFloat(index) * geo.size.width)
             }
         }
     }
@@ -98,6 +118,9 @@ struct OnboardingFlow: View {
     @ViewBuilder
     private func page(_ s: OnbStep) -> some View {
         switch s {
+        case .name:
+            OnbNameStep(given: $givenName, family: $familyName, busy: committing, error: nameError,
+                        onContinue: { commit(saveName) })
         case .goals:
             OnbGoalsStep(selection: $goals, onContinue: next)
         case .accounts:
@@ -119,7 +142,7 @@ struct OnboardingFlow: View {
 
     private func go(to target: OnbStep) {
         acctHideKeyboard()
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.4)) { step = target }
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.4)) { current = target }
         Task {
             try? await Task.sleep(for: .milliseconds(450))
             UIAccessibility.post(notification: .screenChanged, argument: nil)
@@ -127,7 +150,7 @@ struct OnboardingFlow: View {
     }
 
     private func next() {
-        if let n = OnbStep(rawValue: step.rawValue + 1) { go(to: n) } else { onFinish() }
+        if index + 1 < steps.count { go(to: steps[index + 1]) } else { onFinish() }
     }
 
     /// "Atla": adımın seçimini uygulamadan sonrakine geçer (elle eklenen hesaplar korunur); son adımda bitirir.
@@ -158,8 +181,8 @@ struct OnboardingFlow: View {
 
     /// İlk adımda geri: karşılama ekranına (oturum kapanır, açılış yeniden oynar).
     private func back() {
-        if let previous = OnbStep(rawValue: step.rawValue - 1) {
-            go(to: previous)
+        if index > 0 {
+            go(to: steps[index - 1])
         } else if let onExit {
             onExit()
         } else {
@@ -174,11 +197,28 @@ struct OnboardingFlow: View {
     private func seed() {
         guard !seeded else { return }
         seeded = true
+        asksName = store.mode == .live && profile?.needsName == true
         budget = NSDecimalNumber(decimal: store.budgetStart.suggestedTotal).intValue
         let picks: [(AccountKind, OnbAccountItem.Source)] = [(.bank, .document), (.creditCard, .statement), (.cash, .manual)]
         accounts = picks.compactMap { kind, source in
             store.activeAccounts.first { $0.kind == kind }.map { OnbAccountItem(account: $0, source: source) }
         }
+    }
+
+    /// Ad sunucuya yazılır (`updateMyName`); selamlama adı sunucuda bu adı izler ve sonraki işlemlerin görünümüyle gelir.
+    /// Hata adımın altında yazılır (kurulumda bant yok); kullanıcı yeniden dener ya da "Atla"yla geçer.
+    private func saveName() async -> Bool {
+        guard let profile else { return true }
+        nameError = nil
+        do {
+            try await profile.updateName(given: givenName, family: familyName)
+            return true
+        } catch let error as FinanceOperationError {
+            nameError = error.message
+        } catch {
+            nameError = String(localized: "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene ya da atla.")
+        }
+        return false
     }
 
     /// Elle eklenen ve işaretli hesaplar sunucuya eklenir; işareti kaldırılanlar silinir (henüz hareketleri yoktur).
@@ -213,8 +253,9 @@ struct OnboardingFlow: View {
 
 // MARK: - Türler
 
+/// Kurulum adımları; `name` yalnızca sunucuda ad yoksa (bkz. `OnboardingFlow.steps`).
 private enum OnbStep: Int, CaseIterable, Identifiable {
-    case goals, accounts, budget, notify
+    case name, goals, accounts, budget, notify
     var id: Int { rawValue }
 }
 

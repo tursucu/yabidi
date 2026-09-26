@@ -91,6 +91,42 @@ struct YBAccountBadge: View {
     }
 }
 
+/// Kişi avatarı (`YBAvatar`; Android `YbAvatar`): fotoğraf varsa daire içinde fotoğraf; yoksa `primary-soft` daire üstünde
+/// `primary` baş harfler (en çok iki, SF Pro Rounded kalın; `PersonName.initials`); o da yoksa kişi ikonu. Boylar: 64 pt
+/// (profil başlığı), 96 pt (profil ekranı). Tasarım sisteminde henüz yok (design/open-questions.md 32). Süstür: ad yanında
+/// yazılı olduğu için VoiceOver okumaz.
+struct YBAvatar: View {
+    var photo: Image?
+    var initials: String?
+    var size: CGFloat = 64
+
+    var body: some View {
+        ZStack {
+            if let photo {
+                photo
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Circle().fill(.ybPrimarySoft)
+                if let initials, !initials.isEmpty {
+                    Text(verbatim: initials)
+                        .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, size * 0.12)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: size * 0.375, weight: .semibold))
+                }
+            }
+        }
+        .foregroundStyle(.ybPrimary)
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
+}
+
 /// 36 pt yuvarlak içgörü ikonu.
 struct InsightIcon: View {
     let systemImage: String
@@ -363,21 +399,32 @@ struct YBRow<Leading: View, Subtitle: View, Trailing: View>: View {
     }
 }
 
-/// Anahtar-değer satırı (ayar satırı gibi): sağda değer ve ok.
+/// Anahtar-değer satırı (ayar satırı gibi): sağda değer ve ok. `singleLine`: değer tek satırda kalır, sığmazsa önce biraz
+/// küçülür sonra ortadan kısalır (e-posta adresi: satır kırılıp tire eklenmez, alan adı görünür kalır).
 struct YBValueRow: View {
     let title: String
     var value: String?
     var systemImage: String?
     var chevron = true
     var titleColor: Color = .ybText
+    var singleLine = false
 
     var body: some View {
         HStack(spacing: YBSpace.s3) {
             if let systemImage { IconTile(systemImage: systemImage) }
             Text(title).font(.body).foregroundStyle(titleColor)
+                .fixedSize(horizontal: singleLine, vertical: false)
             Spacer(minLength: YBSpace.s3)
             if let value {
-                Text(value).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.trailing)
+                if singleLine {
+                    Text(verbatim: value).font(.body).foregroundStyle(.ybTextSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .truncationMode(.middle)
+                        .layoutPriority(1)
+                } else {
+                    Text(value).font(.body).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.trailing)
+                }
             }
             if chevron { YBChevron() }
         }

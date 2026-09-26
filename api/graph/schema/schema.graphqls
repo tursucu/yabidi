@@ -22,6 +22,13 @@ type Mutation {
   deleteAllMemory: Int!
   "Tüm sohbetleri ve mesajları siler; silinen sohbet sayısını döndürür."
   deleteChatHistory: Int!
+  """
+  Adı ve soyadı değiştirir (docs/decisions/auth-and-notifications.md §1). Boşluklar kırpılır, her biri en çok 50
+  karakter, ikisi birden boş olamaz (INVALID_INPUT, field input.givenName / input.familyName). Kullanıcının seçimidir:
+  sonraki Apple ve Google girişleri adı değiştirmez. Selamlama adı (FinanceProfile.userName) ayrıca yazılmışsa silinir;
+  selamlama ve bildirimler yeni adı kullanır.
+  """
+  updateMyName(givenName: String!, familyName: String!): User!
 }
 
 enum AuthProvider {
@@ -34,12 +41,26 @@ enum AuthProvider {
 
 type User {
   id: ID!
+  "Ad Soyad (givenName + familyName); ad yoksa null."
   displayName: String
+  """
+  Ad. Google'dan (given_name) ya da Apple'dan (yalnızca uygulamanın ilk yetkilendirmesinde) gelir; kullanıcı
+  updateMyName ile değiştirir. Eski kayıtta yalnızca tam ad varsa ondan türetilir (son kelime soyadı). Yoksa null.
+  """
+  givenName: String
+  "Soyadı; yoksa null."
+  familyName: String
+  "E-postayla girişte giriş adresi; Apple ve Google'da iletişim adresi (POST /v1/me/email/start|verify ile değişir)."
   email: String
-  "E-posta doğrulandı mı: e-postayla girişte true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false."
+  "E-posta doğrulandı mı: e-postayla girişte ve kodla değiştirilen adreste true; Apple ve Google'da kimlik token'ındaki email_verified, yoksa false."
   emailVerified: Boolean!
   provider: AuthProvider!
   createdAt: Time!
+  """
+  Profil fotoğrafının sürümü; fotoğraf yoksa null. Resim GET /v1/me/photo'dan (Bearer) iner; sürüm değişince yeniden
+  indirilir. Google'daki resim girişte bizim veritabanımıza alınır; uygulama Google'dan resim yüklemez.
+  """
+  photoVersion: String
 }
 
 type PageInfo {

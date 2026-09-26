@@ -1,0 +1,111 @@
+---
+// Dil seçici: aynı sayfanın diğer dillerdeki adresleri. JavaScript'siz açılır liste (<details>).
+import { useStrings } from '../i18n';
+import { ENABLED_LOCALES, LOCALES, type Locale } from '../i18n/locales';
+import { pagePath, type PageId } from '../i18n/routes';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  page: PageId | null;
+}
+
+const { locale, page } = Astro.props;
+const t = useStrings(locale);
+const options = ENABLED_LOCALES.map((l) => ({
+  locale: l,
+  info: LOCALES[l],
+  href: pagePath(l, page ?? 'home'),
+}));
+---
+
+{
+  options.length > 1 && (
+    <details class="lang">
+      <summary aria-label={`${t.nav.language}: ${LOCALES[locale].label}`}>
+        <Icon name="globe" size={18} />
+        <span class="lang-code" aria-hidden="true">
+          {LOCALES[locale].lang.toUpperCase()}
+        </span>
+        <Icon name="chevron-down" size={14} class="lang-chevron" />
+      </summary>
+      <ul class="lang-list">
+        {options.map((o) => (
+          <li>
+            <a
+              href={o.href}
+              hreflang={o.info.lang}
+              lang={o.info.lang}
+              aria-current={o.locale === locale ? 'true' : undefined}
+            >
+              {o.info.label}
+              {o.locale === locale && <Icon name="check" size={16} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  .lang {
+    position: relative;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--touch-min);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--text-primary);
+  }
+  .lang[open] summary {
+    color: var(--text-primary);
+  }
+  .lang[open] :global(.lang-chevron) {
+    transform: rotate(180deg);
+  }
+  .lang-list {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + var(--space-1));
+    z-index: 20;
+    min-width: 11rem;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-floating);
+  }
+  .lang-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--touch-min);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .lang-list a:hover {
+    background: var(--surface-pressed);
+  }
+  .lang-list a[aria-current] {
+    color: var(--primary);
+    font-weight: 600;
+  }
+</style>

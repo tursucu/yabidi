@@ -1,0 +1,12 @@
+---
+// Yayındaki diğer diller: /<dil>/… (src/i18n/locales.ts › enabled).
+import type { GetStaticPaths } from 'astro';
+import { PREFIXED_LOCALES, type Locale } from '../../i18n/locales';
+import DeleteAccountPage from '../../views/DeleteAccountPage.astro';
+
+export const getStaticPaths = (() => PREFIXED_LOCALES.map((locale) => ({ params: { locale } }))) satisfies GetStaticPaths;
+
+const locale = Astro.params.locale as Locale;
+---
+
+<DeleteAccountPage locale={locale} />

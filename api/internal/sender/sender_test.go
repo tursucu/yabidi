@@ -41,6 +41,26 @@ func TestResendSendsCodeEmail(t *testing.T) {
 	}
 }
 
+func TestResendSendsEmailChangeCode(t *testing.T) {
+	var got resendEmail
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+			t.Error(err)
+		}
+		_, _ = w.Write([]byte(`{"id":"x"}`))
+	}))
+	defer srv.Close()
+	m := &Resend{APIKey: "re_test_key", BaseURL: srv.URL, Client: srv.Client()}
+	if err := m.SendEmailChangeCode(context.Background(), "yeni@ornek.com", "654321"); err != nil {
+		t.Fatal(err)
+	}
+	if got.To[0] != "yeni@ornek.com" || got.Subject != "yabidi doğrulama kodun: 654321" ||
+		!strings.Contains(got.Text, "hesabına eklemek için doğrulama kodun: 654321") || !strings.Contains(got.HTML, ">654321<") ||
+		strings.Contains(got.Text, "giriş kodun") {
+		t.Fatalf("içerik: %+v", got)
+	}
+}
+
 func TestResendError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnprocessableEntity)

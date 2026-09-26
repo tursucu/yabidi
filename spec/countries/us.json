@@ -1,0 +1,2666 @@
+{
+  "$schema": "./schema.json",
+  "country": "US",
+  "name": { "en": "United States", "local": "United States", "tr": "Amerika Birleşik Devletleri", "es": "Estados Unidos" },
+  "asOf": "2026-09-26",
+  "currency": "USD",
+  "languages": ["en-US", "es-US"],
+  "weekStart": "sunday",
+  "timeZone": "America/New_York",
+  "payFrequency": {
+    "common": ["biweekly", "weekly", "semimonthly", "monthly"],
+    "note": "BLS, \"Length of pay periods in the Current Employment Statistics survey\" (February 2023 data, page updated 2023-08-04): biweekly is the most common, 43.0% of private establishments; weekly 27.0%; semimonthly 19.8%; monthly 10.3%. Construction is mostly weekly (65.4%); biweekly share rises with establishment size (39.0% at 1-9 employees to 66.6% at 1,000+). Shares are by establishment, not by worker. Biweekly means 26 paychecks a year (two months with three paychecks); the app supports only weekly/monthly/yearly recurrence.",
+    "sources": ["https://www.bls.gov/ces/publications/length-pay-period.htm"]
+  },
+  "categoryOrder": [
+    "home", "bills", "market", "food", "transport", "fuel", "insurance", "health", "shopping", "entertainment", "kids", "education", "personalCare", "pets", "travel",
+    "giftsDonations", "fees", "taxes", "savings", "other"
+  ],
+  "institutions": [
+    {
+      "id": "us.chase",
+      "name": "Chase",
+      "legalName": "JPMorgan Chase Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["CHASE", "JPMORGAN CHASE", "JPMORGAN CHASE BANK", "CHASE CREDIT CRD AUTOPAY", "CHASE CREDIT CRD EPAY"],
+      "domain": "chase.com",
+      "group": "JPMorgan Chase & Co.",
+      "note": "Largest US bank: $2.82T domestic deposits and $4.09T assets at 2026-06-30 (FDIC). Big card issuer (Sapphire, Freedom, Amazon Prime Visa, United, Southwest). Chase agreed on 2026-01-07 to become the Apple Card issuer (transition in about 24 months, see us.apple-card). Card payment lines look like CHASE CREDIT CRD AUTOPAY / EPAY.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:628&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE", "https://www.federalreserve.gov/releases/lbr/current/",
+        "https://www.chase.com/"
+      ]
+    },
+    {
+      "id": "us.bank-of-america",
+      "name": "Bank of America",
+      "legalName": "Bank of America, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["BANK OF AMERICA", "BK OF AMER", "BOFA", "BANKAMERICARD"],
+      "domain": "bankofamerica.com",
+      "group": "Bank of America Corporation",
+      "note": "Second largest by deposits ($2.12T at 2026-06-30, FDIC). Card minimum payment floor is $35 (BankAmericard agreement). Merrill (investing) is listed separately as us.merrill.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:3510&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.bankofamerica.com/"
+      ]
+    },
+    {
+      "id": "us.wells-fargo",
+      "name": "Wells Fargo",
+      "legalName": "Wells Fargo Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["WELLS FARGO", "WELLS FARGO BANK", "WF CREDIT CARD"],
+      "domain": "wellsfargo.com",
+      "group": "Wells Fargo & Company",
+      "note": "$1.56T deposits at 2026-06-30 (FDIC). The bare abbreviation WF is too short to match safely; WF CREDIT CARD covers card autopay lines.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:3511&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.wellsfargo.com/"
+      ]
+    },
+    {
+      "id": "us.capital-one",
+      "name": "Capital One",
+      "legalName": "Capital One, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 4,
+      "aliases": ["CAPITAL ONE", "CAPITAL ONE MOBILE PMT", "CAPITAL ONE ONLINE PMT", "CAPITAL ONE 360"],
+      "domain": "capitalone.com",
+      "group": "Capital One Financial Corporation",
+      "note": "Closed the Discover acquisition on 2025-05-18; Discover Bank merged into Capital One, N.A. the same day (10-Q for Q2 2026). Discover cards and deposits are now a division of Capital One, N.A. (listed separately as us.discover because the brand, cards and network continue). Discover card accounts move to the Capital One website/app in waves from 2026-07-27 through early 2027, so their payment lines may start to show CAPITAL ONE. Also closed the Brex (business cards) acquisition on 2026-04-07. Capital One 360 is its online bank brand.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:4297&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.sec.gov/Archives/edgar/data/0000927628/000092762826000089/cof-20260630.htm",
+        "https://www.capitalone.com/updates/discover/card-faqs/", "https://www.capitalone.com/"
+      ]
+    },
+    {
+      "id": "us.citi",
+      "name": "Citi",
+      "legalName": "Citibank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["CITIBANK", "CITI CARD", "CITI AUTOPAY"],
+      "domain": "citi.com",
+      "group": "Citigroup Inc.",
+      "note": "Large card issuer (Double Cash, Costco Anywhere, AAdvantage, store cards). Card minimum payment floor $41 plus Citi Flex Plan installments (card agreement). The bare word CITI is not used as an alias because it also appears in merchant names (e.g. CITI TRENDS).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:7213&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.citi.com/CRD/PDF/CMA/cardAgreement/CMA_PID458.pdf", "https://www.citi.com/"
+      ]
+    },
+    {
+      "id": "us.amex",
+      "name": "American Express",
+      "legalName": "American Express National Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank", "loan"],
+      "rank": 6,
+      "aliases": ["AMERICAN EXPRESS", "AMEX", "AMEX EPAYMENT"],
+      "domain": "americanexpress.com",
+      "group": "American Express Company",
+      "note": "Issues credit cards and charge cards (Green, Gold, Platinum: balance due in full each month unless Pay Over Time is used), Plan It installment plans, savings and checking (\"Deposit accounts offered by American Express National Bank\", amex.com; card-product details not re-verified because amex.com served little readable text). $171.6B deposits at 2026-06-30 (FDIC).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:27471&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.americanexpress.com/"
+      ]
+    },
+    {
+      "id": "us.discover",
+      "name": "Discover",
+      "legalName": "Capital One, National Association",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank", "loan"],
+      "rank": 7,
+      "aliases": ["DISCOVER", "DISCOVER BANK", "DISCOVER E-PAYMENT"],
+      "domain": "discover.com",
+      "group": "Capital One Financial Corporation",
+      "note": "Discover Bank no longer exists as a charter: it merged into Capital One, N.A. on 2025-05-18 (FDIC shows Discover Bank inactive). Site footer: \"Discover, a division of Capital One, N.A., Member FDIC\". Capital One says the Discover brand and network stay; primary cardholders keep their cards and numbers while accounts move to Capital One's website/app in waves (first wave 2026-07-27, through early 2027). discover.com still offers online banking, home equity loans and personal loans under the Discover name. DISCOVER E-PAYMENT is the usual card payment line (normalised to DISCOVER E PAYMENT).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:5649&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.sec.gov/Archives/edgar/data/0000927628/000092762826000089/cof-20260630.htm", "https://www.capitalone.com/updates/discover/card-faqs/",
+        "https://www.doctorofcredit.com/discover-cards-will-transition-to-capital-one-website-app-on-july-27-2026/", "https://www.discover.com/"
+      ]
+    },
+    {
+      "id": "us.us-bank",
+      "name": "U.S. Bank",
+      "legalName": "U.S. Bank National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 8,
+      "aliases": ["U.S. BANK", "US BANK", "USBANK"],
+      "domain": "usbank.com",
+      "group": "U.S. Bancorp",
+      "note": "$542B deposits at 2026-06-30 (FDIC); branches mainly in the Midwest and West.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:6548&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.usbank.com/index.html"
+      ]
+    },
+    {
+      "id": "us.pnc",
+      "name": "PNC",
+      "legalName": "PNC Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 9,
+      "aliases": ["PNC", "PNC BANK"],
+      "domain": "pnc.com",
+      "group": "The PNC Financial Services Group, Inc.",
+      "note": "Acquired FirstBank (Colorado/Arizona) on 2026-01-05; FirstBank customers and 95 branches converted to PNC on 2026-06-22. FirstBank is not an alias because Puerto Rico's unrelated FirstBank uses the same name.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:6384&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://pnc.mediaroom.com/2026-06-22-PNC-Completes-FirstBank-Customer-Conversion"
+      ]
+    },
+    {
+      "id": "us.truist",
+      "name": "Truist",
+      "legalName": "Truist Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 10,
+      "aliases": ["TRUIST", "TRUIST BANK", "SUNTRUST", "BB&T"],
+      "domain": "truist.com",
+      "group": "Truist Financial Corporation",
+      "note": "Southeast/Mid-Atlantic bank formed from BB&T and SunTrust; the old names are kept as aliases because they still appear in older statements and exports.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:9846&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.truist.com/"
+      ]
+    },
+    {
+      "id": "us.navy-federal",
+      "name": "Navy Federal Credit Union",
+      "legalName": "Navy Federal Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 11,
+      "aliases": ["NAVY FEDERAL", "NAVY FEDERAL CREDIT UNION", "NFCU"],
+      "domain": "navyfederal.org",
+      "note": "Largest US credit union; \"15 million member-owners\" (navyfederal.org). Membership: military, veterans, DoD employees and their families. Deposits insured by NCUA, not FDIC.",
+      "sources": ["https://www.navyfederal.org/about.html", "https://www.navyfederal.org/"]
+    },
+    {
+      "id": "us.usaa",
+      "name": "USAA",
+      "legalName": "USAA Federal Savings Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 12,
+      "aliases": ["USAA", "USAA FSB", "USAA FEDERAL SAVINGS BANK"],
+      "domain": "usaa.com",
+      "group": "United Services Automobile Association",
+      "note": "Federal savings bank for military members, veterans and their families ($92B deposits at 2026-06-30, FDIC). USAA insurance premiums also show USAA on statements; those are insurance spending, not transfers.",
+      "sources": ["https://api.fdic.gov/banks/institutions?filters=CERT:32188&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE"]
+    },
+    {
+      "id": "us.chime",
+      "name": "Chime",
+      "legalName": "Chime Financial, Inc.",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 13,
+      "aliases": ["CHIME"],
+      "domain": "chime.com",
+      "note": "Not a bank: \"Banking services provided by The Bancorp Bank, N.A. or Stride Bank, N.A., Members FDIC\" (chime.com). On 2026-09-08 Chime agreed to buy Stride Bank, N.A. for $590M; Stride becomes Chime Bank, N.A. at closing, expected in the first half of 2027 (OCC and Fed approval). Products: checking, savings, Chime Card (Credit Builder secured card), MyPay (advance up to $500), SpotMe overdraft. Partner bank names are not aliases because they serve many fintechs.",
+      "sources": ["https://www.sec.gov/Archives/edgar/data/0001795586/000119312526385383/d948605dex991.htm", "https://www.chime.com/"]
+    },
+    {
+      "id": "us.paypal",
+      "name": "PayPal",
+      "legalName": "PayPal, Inc.",
+      "type": "wallet",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 14,
+      "aliases": ["PAYPAL", "PAYPAL INST XFER", "PAYPAL TRANSFER"],
+      "domain": "paypal.com",
+      "group": "PayPal Holdings, Inc.",
+      "note": "Balance account; \"PayPal is a financial technology company, not a bank\". PayPal Savings deposits are at Synchrony Bank; PayPal Debit Mastercard is issued by The Bancorp Bank, N.A.; PayPal Credit and PayPal-branded credit cards are Synchrony programs (Synchrony 10-K lists PayPal among its five largest programs); Pay in 4 is offered by PayPal, Inc. and Pay Monthly by WebBank (paypal.com). A PAYPAL *MERCHANT prefix on a card statement is a payment processor (merchants list), not a transfer.",
+      "sources": ["https://www.paypal.com/us/home", "https://www.sec.gov/Archives/edgar/data/1601712/000160171226000006/syf-20251231.htm"]
+    },
+    {
+      "id": "us.venmo",
+      "name": "Venmo",
+      "legalName": "PayPal, Inc.",
+      "type": "wallet",
+      "kinds": ["bank", "creditCard"],
+      "rank": 15,
+      "aliases": ["VENMO", "VENMO PAYMENT", "VENMO CASHOUT"],
+      "domain": "venmo.com",
+      "group": "PayPal Holdings, Inc.",
+      "note": "P2P wallet: \"Venmo is a service of PayPal, Inc.\" Venmo Mastercard debit card issued by The Bancorp Bank, N.A.; the Venmo credit card is part of Synchrony's PayPal program (Synchrony 10-K). Transfers between friends are usually not spending.",
+      "sources": ["https://venmo.com/", "https://www.sec.gov/Archives/edgar/data/1601712/000160171226000006/syf-20251231.htm"]
+    },
+    {
+      "id": "us.cash-app",
+      "name": "Cash App",
+      "legalName": "Block, Inc.",
+      "type": "wallet",
+      "kinds": ["bank", "investment", "loan"],
+      "rank": 16,
+      "aliases": ["CASH APP"],
+      "domain": "cash.app",
+      "group": "Block, Inc.",
+      "note": "\"Cash App, a Block, Inc. brand\"; not a bank. Prepaid debit cards issued by Sutton Bank, Debit Flex cards by Sutton Bank and The Bancorp Bank, N.A.; stock investing (member SIPC) and bitcoin (Block, Inc.). P2P lines look like CASH APP*NAME. The SQ * prefix is Square merchant processing (merchants list), not Cash App.",
+      "sources": ["https://cash.app/"]
+    },
+    {
+      "id": "us.synchrony",
+      "name": "Synchrony",
+      "legalName": "Synchrony Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank"],
+      "rank": 17,
+      "aliases": ["SYNCHRONY", "SYNCHRONY BANK", "SYNCB"],
+      "domain": "synchrony.com",
+      "group": "Synchrony Financial",
+      "note": "Largest US store-card (private label and co-brand) issuer, 70.7M active accounts (2025 10-K). Five largest programs in 2025: Amazon, Lowe's, PayPal (incl. Venmo), Sam's Club and TJX; also CareCredit, Verizon, QVC, JCPenney, Belk and the Walmart OnePay card program launched September 2025. Also offers high-yield savings and CDs. Store cards often use deferred-interest promotions. Partner names are left to the merchants list; SYNCB is the short form used on reports and payment lines.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:27314&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.sec.gov/Archives/edgar/data/1601712/000160171226000006/syf-20251231.htm", "https://www.synchrony.com/"
+      ]
+    },
+    {
+      "id": "us.apple-card",
+      "name": "Apple Card",
+      "legalName": "Goldman Sachs Bank USA",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank"],
+      "rank": 18,
+      "aliases": ["APPLE CARD", "APPLECARD", "APPLECARD GSBANK"],
+      "domain": "apple.com",
+      "note": "Today \"Apple Card is issued and Savings accounts are provided by Goldman Sachs Bank USA, Salt Lake City Branch\" (apple.com). On 2026-01-07 Apple and Goldman announced the program moves to Chase; the transition is expected to take about 24 months and Goldman operates the program until it completes; Mastercard stays the network. After the switch the issuer becomes JPMorgan Chase Bank, N.A. and payment lines will likely change (re-check around 2027-2028). Rate and minimum payment are shown in the Wallet app.",
+      "sources": [
+        "https://www.apple.com/newsroom/2026/01/chase-to-become-new-issuer-of-apple-card/",
+        "https://www.goldmansachs.com/pressroom/press-releases/2026/goldman-sachs-announces-agreement-to-transition-apple-card-program-to-chase",
+        "https://www.apple.com/apple-card/", "https://api.fdic.gov/banks/institutions?filters=CERT:33124&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE"
+      ]
+    },
+    {
+      "id": "us.fidelity",
+      "name": "Fidelity",
+      "legalName": "Fidelity Brokerage Services LLC",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 19,
+      "aliases": ["FIDELITY INVESTMENTS", "FID BKG SVC LLC"],
+      "domain": "fidelity.com",
+      "group": "FMR LLC",
+      "note": "Brokerage, IRAs, HSAs, 529s, Cash Management Account and a major 401(k) record-keeper (NetBenefits). ACH transfers usually show FID BKG SVC LLC (e.g. MONEYLINE). The bare word FIDELITY is not an alias because unrelated banks and insurers use it. fidelity.com blocked automated access; legal name from FINRA BrokerCheck.",
+      "sources": ["https://api.brokercheck.finra.org/search/firm?query=Fidelity+Brokerage+Services&filter=active%3Dtrue&nrows=3&start=0&wt=json"]
+    },
+    {
+      "id": "us.schwab",
+      "name": "Charles Schwab",
+      "legalName": "Charles Schwab & Co., Inc.",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 20,
+      "aliases": ["SCHWAB", "CHARLES SCHWAB", "SCHWAB BROKERAGE", "TD AMERITRADE"],
+      "domain": "schwab.com",
+      "group": "The Charles Schwab Corporation",
+      "note": "Brokerage (Charles Schwab & Co., Inc.) plus Charles Schwab Bank, SSB for checking/savings ($225B deposits at 2026-06-30, FDIC). TD Ameritrade accounts were moved into Schwab, so the old name is kept as an alias.",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Charles+Schwab+%26+Co&filter=active%3Dtrue&nrows=3&start=0&wt=json",
+        "https://api.fdic.gov/banks/institutions?filters=CERT:57450&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE", "https://www.schwab.com/"
+      ]
+    },
+    {
+      "id": "us.vanguard",
+      "name": "Vanguard",
+      "legalName": "Vanguard Marketing Corporation",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 21,
+      "aliases": ["VANGUARD"],
+      "domain": "investor.vanguard.com",
+      "group": "The Vanguard Group, Inc.",
+      "note": "Mutual funds/ETFs, brokerage and IRAs; Vanguard Marketing Corporation is the broker-dealer; advice via Vanguard Advisers, Inc. and Vanguard National Trust Company (investor.vanguard.com).",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Vanguard+Marketing+Corporation&filter=active%3Dtrue&nrows=3&start=0&wt=json",
+        "https://investor.vanguard.com/"
+      ]
+    },
+    {
+      "id": "us.robinhood",
+      "name": "Robinhood",
+      "legalName": "Robinhood Financial LLC",
+      "type": "broker",
+      "kinds": ["investment", "creditCard"],
+      "rank": 22,
+      "aliases": ["ROBINHOOD"],
+      "domain": "robinhood.com",
+      "note": "Commission-free brokerage and crypto. Robinhood Gold Card is offered by Robinhood Credit, Inc. and issued by Coastal Community Bank (robinhood.com).",
+      "sources": ["https://api.brokercheck.finra.org/search/firm?query=Robinhood+Financial&filter=active%3Dtrue&nrows=3&start=0&wt=json", "https://robinhood.com/us/en/"]
+    },
+    {
+      "id": "us.sofi",
+      "name": "SoFi",
+      "legalName": "SoFi Bank, National Association",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 23,
+      "aliases": ["SOFI", "SOFI BANK"],
+      "domain": "sofi.com",
+      "group": "SoFi Technologies, Inc.",
+      "note": "Digital bank with a national charter ($46.8B deposits at 2026-06-30, FDIC); checking/savings, personal and student-refinance loans, credit card, investing via SoFi Securities LLC. sofi.com blocked automated access; data from FDIC and FINRA.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:26881&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/",
+        "https://api.brokercheck.finra.org/search/firm?query=SoFi+Securities&filter=active%3Dtrue&nrows=3&start=0&wt=json"
+      ]
+    },
+    {
+      "id": "us.ally",
+      "name": "Ally",
+      "legalName": "Ally Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 24,
+      "aliases": ["ALLY", "ALLY BANK", "ALLY FINANCIAL"],
+      "domain": "ally.com",
+      "group": "Ally Financial Inc.",
+      "note": "Online-only bank ($157B deposits at 2026-06-30, FDIC) and a large auto lender. Sold its credit card business (Ally Credit Card) to CardWorks/Merrick Bank; the sale closed on 2025-04-01 (Ally 10-Q), so those cards are now Merrick Bank accounts.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:57803&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.sec.gov/Archives/edgar/data/40729/000004072925000011/ally-20250331.htm", "https://www.ally.com/"
+      ]
+    },
+    {
+      "id": "us.td-bank",
+      "name": "TD Bank",
+      "legalName": "TD Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 25,
+      "aliases": ["TD BANK"],
+      "domain": "td.com",
+      "group": "The Toronto-Dominion Bank",
+      "note": "US arm of Canada's TD; East Coast footprint. A separate charter, TD Bank USA, N.A., also issues cards. The bare TD is too short to match safely.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:18409&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.td.com/us/en/personal-banking"
+      ]
+    },
+    {
+      "id": "us.fifth-third",
+      "name": "Fifth Third",
+      "legalName": "Fifth Third Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 26,
+      "aliases": ["FIFTH THIRD", "FIFTH THIRD BANK", "COMERICA BANK"],
+      "domain": "53.com",
+      "group": "Fifth Third Bancorp",
+      "note": "Merged with Comerica on 2026-02-01 (Comerica Bank merged into Fifth Third Bank, N.A.). About 600,000 Comerica customer accounts and 293 banking centers in AZ, CA, FL, MI and TX moved to Fifth Third systems and brand over Labor Day weekend 2026 (release 2026-09-08); COMERICA BANK is kept as a former name. The bare word COMERICA is avoided (Comerica Park).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:6672&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.sec.gov/Archives/edgar/data/35527/000119312526032625/d642888d8k.htm",
+        "https://ir.53.com/news/news-details/2026/Fifth-Third-Completes-Comerica-Technology-and-Brand-Conversion/default.aspx",
+        "https://api.fdic.gov/banks/institutions?filters=CERT:983&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE"
+      ]
+    },
+    {
+      "id": "us.huntington",
+      "name": "Huntington",
+      "legalName": "The Huntington National Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 27,
+      "aliases": ["HUNTINGTON BANK", "HUNTINGTON NATIONAL BANK", "CADENCE BANK"],
+      "domain": "huntington.com",
+      "group": "Huntington Bancshares Incorporated",
+      "note": "Completed Veritex (2025-10-20) and Cadence Bank (merger announced complete 2026-02-02; about 390 branches); the Cadence systems conversion finished in mid-June 2026, so CADENCE BANK is kept as a former name. The bare word HUNTINGTON is avoided (place names such as Huntington Beach).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:6560&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://ir.huntington.com/news-presentations/press-releases/detail/967/huntington-bank-completes-merger-with-cadence-bank-expanding-presence-across-texas-and-the-south",
+        "https://www.sec.gov/Archives/edgar/data/0000049196/000004919626000060/hban20260630_8kex991.htm",
+        "https://api.fdic.gov/banks/institutions?filters=CERT:11813&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE"
+      ]
+    },
+    {
+      "id": "us.citizens",
+      "name": "Citizens",
+      "legalName": "Citizens Bank, National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 28,
+      "aliases": ["CITIZENS BANK", "CITIZENS PAY"],
+      "domain": "citizensbank.com",
+      "group": "Citizens Financial Group, Inc.",
+      "note": "New England/Mid-Atlantic/Midwest bank; Citizens Pay (point-of-sale installment credit, own login on citizensbank.com) is its brand. Dozens of unrelated small banks are also named Citizens Bank (Fed large-bank list), so CITIZENS BANK matches are ambiguous outside its footprint.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:57957&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.citizensbank.com/"
+      ]
+    },
+    {
+      "id": "us.bmo",
+      "name": "BMO",
+      "legalName": "BMO Bank National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 29,
+      "aliases": ["BMO", "BMO BANK", "BMO HARRIS", "BANK OF THE WEST"],
+      "domain": "bmo.com",
+      "group": "BMO Financial Group",
+      "note": "US arm of Bank of Montreal, 16th largest US commercial bank by assets (Fed list, 2026-03-31), about 1,000 branches in the Midwest and West. Former names BMO Harris Bank and Bank of the West (absorbed in 2023) are kept as aliases. bmo.com timed out for automated access.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:16571&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/"
+      ]
+    },
+    {
+      "id": "us.mt-bank",
+      "name": "M&T Bank",
+      "legalName": "Manufacturers and Traders Trust Company",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 30,
+      "aliases": ["M&T BANK", "MANUFACTURERS AND TRADERS"],
+      "domain": "mtb.com",
+      "group": "M&T Bank Corporation",
+      "note": "Northeast/Mid-Atlantic bank. The bare M&T normalises to M T and is too short to match safely.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:588&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE", "https://www.federalreserve.gov/releases/lbr/current/",
+        "https://www.mtb.com/"
+      ]
+    },
+    {
+      "id": "us.keybank",
+      "name": "KeyBank",
+      "legalName": "KeyBank National Association",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 31,
+      "aliases": ["KEYBANK", "KEY BANK"],
+      "domain": "key.com",
+      "group": "KeyCorp",
+      "note": "Cleveland-based regional bank ($158B deposits at 2026-06-30, FDIC). key.com timed out for automated access.",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:17534&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/"
+      ]
+    },
+    {
+      "id": "us.regions",
+      "name": "Regions",
+      "legalName": "Regions Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 32,
+      "aliases": ["REGIONS BANK", "REGIONS"],
+      "domain": "regions.com",
+      "group": "Regions Financial Corporation",
+      "note": "South and Midwest regional bank ($132B deposits at 2026-06-30, FDIC).",
+      "sources": [
+        "https://api.fdic.gov/banks/institutions?filters=CERT:12368&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE",
+        "https://www.federalreserve.gov/releases/lbr/current/", "https://www.regions.com/"
+      ]
+    },
+    {
+      "id": "us.affirm",
+      "name": "Affirm",
+      "legalName": "Affirm, Inc.",
+      "type": "bnpl",
+      "kinds": ["loan", "bank"],
+      "rank": 33,
+      "aliases": ["AFFIRM", "AFFIRM INC"],
+      "domain": "affirm.com",
+      "note": "Pay in 4 and monthly installment loans; \"Affirm is not a bank\". Affirm Money account held with Cross River Bank; the Affirm Card is a Visa debit card issued by Evolve Bank & Trust or Stride Bank, N.A.; one-time virtual cards by Cross River Bank, Sutton Bank or Celtic Bank (affirm.com). Loan servicing entity: Affirm Loan Services, LLC.",
+      "sources": ["https://www.affirm.com/"]
+    },
+    {
+      "id": "us.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Inc.",
+      "type": "bnpl",
+      "kinds": ["loan", "bank"],
+      "rank": 34,
+      "aliases": ["KLARNA", "KLARNA INC"],
+      "domain": "klarna.com",
+      "note": "Pay in 4 and monthly financing; financing and balance-account deposits are with WebBank, Member FDIC (klarna.com). Also leases Apple devices (Apple Upgrade Lease).",
+      "sources": ["https://www.klarna.com/us/"]
+    },
+    {
+      "id": "us.afterpay",
+      "name": "Afterpay",
+      "legalName": "Afterpay US Services, LLC",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 35,
+      "aliases": ["AFTERPAY"],
+      "domain": "afterpay.com",
+      "group": "Block, Inc.",
+      "note": "Pay in 4 every two weeks; loans with a finance fee are underwritten and issued by First Electronic Bank (example on afterpay.com: 36% APR). Owned by Block (Cash App).",
+      "sources": ["https://www.afterpay.com/en-US"]
+    },
+    {
+      "id": "us.etrade",
+      "name": "E*TRADE",
+      "legalName": "Morgan Stanley Smith Barney LLC",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 36,
+      "aliases": ["E*TRADE", "ETRADE"],
+      "domain": "etrade.com",
+      "group": "Morgan Stanley",
+      "note": "E*TRADE from Morgan Stanley: brokerage through Morgan Stanley Smith Barney LLC; bank accounts from Morgan Stanley Private Bank, National Association (etrade.com). E*TRADE normalises to E TRADE.",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Morgan+Stanley+Smith+Barney&filter=active%3Dtrue&nrows=3&start=0&wt=json",
+        "https://api.fdic.gov/banks/institutions?filters=CERT:34221&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE", "https://us.etrade.com/home"
+      ]
+    },
+    {
+      "id": "us.merrill",
+      "name": "Merrill",
+      "legalName": "Merrill Lynch, Pierce, Fenner & Smith Incorporated",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 37,
+      "aliases": ["MERRILL", "MERRILL LYNCH", "MERRILL EDGE"],
+      "domain": "merrilledge.com",
+      "group": "Bank of America Corporation",
+      "note": "Bank of America's brokerage (Merrill Edge self-directed, Merrill Lynch advisors); cash often linked to Bank of America accounts.",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Merrill+Lynch%2C+Pierce%2C+Fenner&filter=active%3Dtrue&nrows=3&start=0&wt=json",
+        "https://www.merrilledge.com/"
+      ]
+    },
+    {
+      "id": "us.empower",
+      "name": "Empower",
+      "legalName": "Empower Retirement, LLC",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 38,
+      "aliases": ["EMPOWER", "EMPOWER RETIREMENT", "PERSONAL CAPITAL"],
+      "domain": "empower.com",
+      "note": "One of the largest 401(k)/403(b)/457 record-keepers; also IRAs, a cash account and advisory (Empower Advisory Group, LLC; broker-dealer Empower Financial Services, Inc.). Site: \"helping over 20 million people\". PERSONAL CAPITAL is the former name of its personal-wealth business.",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Empower+Financial+Services&filter=active%3Dtrue&nrows=3&start=0&wt=json", "https://www.empower.com/"
+      ]
+    },
+    {
+      "id": "us.penfed",
+      "name": "PenFed Credit Union",
+      "legalName": "Pentagon Federal Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 39,
+      "aliases": ["PENFED", "PENTAGON FEDERAL", "PENTAGON FEDERAL CREDIT UNION"],
+      "domain": "penfed.org",
+      "note": "Open membership; \"Serving nearly 2.8 million members with $29 billion in assets\" (penfed.org footer: \"(c)2026 Pentagon Federal Credit Union\").",
+      "sources": ["https://www.penfed.org/"]
+    },
+    {
+      "id": "us.becu",
+      "name": "BECU",
+      "legalName": "Boeing Employees' Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 40,
+      "aliases": ["BECU", "BOEING EMPLOYEES CREDIT UNION"],
+      "domain": "becu.org",
+      "note": "Washington-based credit union. becu.org blocked automated access; legal name as listed in the CFPB credit card agreement database (card agreement dated 2026-01-01). Normalisation drops the apostrophe.",
+      "sources": ["https://www.consumerfinance.gov/credit-cards/agreements/issuer/boeing-employees-credit-union/"]
+    },
+    {
+      "id": "us.schoolsfirst",
+      "name": "SchoolsFirst FCU",
+      "legalName": "SchoolsFirst Federal Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 41,
+      "aliases": ["SCHOOLSFIRST", "SCHOOLSFIRST FCU", "SCHOOLSFIRST FEDERAL CREDIT UNION"],
+      "domain": "schoolsfirstfcu.org",
+      "regions": ["US-CA"],
+      "note": "For school employees and their families; \"the largest in California with more than 1.6 million Members and more than $37 billion in assets\" (schoolsfirstfcu.org).",
+      "sources": ["https://www.schoolsfirstfcu.org/about-us/", "https://www.schoolsfirstfcu.org/"]
+    },
+    {
+      "id": "us.secu",
+      "name": "SECU (North Carolina)",
+      "legalName": "State Employees' Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 42,
+      "aliases": ["SECU", "STATE EMPLOYEES CREDIT UNION"],
+      "domain": "ncsecu.org",
+      "regions": ["US-NC"],
+      "note": "\"As the second largest credit union in the United States, we provide ... to more than 2.8 million members\" (ncsecu.org). The State Employees Credit Union of Maryland also calls itself SECU; limit SECU matches to North Carolina users.",
+      "sources": ["https://www.ncsecu.org/"]
+    },
+    {
+      "id": "us.varo",
+      "name": "Varo",
+      "legalName": "Varo Bank, National Association",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 43,
+      "aliases": ["VARO", "VARO BANK", "VARO MONEY"],
+      "domain": "varomoney.com",
+      "note": "Digital bank with its own national charter (\"(c) 2026 Varo Bank, N.A.\"); small ($0.34B assets at 2026-06-30, FDIC).",
+      "sources": ["https://api.fdic.gov/banks/institutions?filters=CERT:59190&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE", "https://www.varomoney.com/"]
+    },
+    {
+      "id": "us.current",
+      "name": "Current",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard"],
+      "rank": 44,
+      "aliases": [],
+      "domain": "current.com",
+      "note": "Fintech, not a bank: \"Banking services provided by Choice Financial Group, Member FDIC, and/or Cross River Bank, Member FDIC\"; Current Build secured charge card issued by Cross River Bank; Paycheck Advance by Finco Advance LLC (current.com). No alias: the word CURRENT is too common to match safely; add descriptors once seen in real statements.",
+      "sources": ["https://current.com/"]
+    },
+    {
+      "id": "us.interactive-brokers",
+      "name": "Interactive Brokers",
+      "legalName": "Interactive Brokers LLC",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 45,
+      "aliases": ["INTERACTIVE BROKERS", "IBKR"],
+      "domain": "interactivebrokers.com",
+      "note": "Brokerage for active and international investors.",
+      "sources": [
+        "https://api.brokercheck.finra.org/search/firm?query=Interactive+Brokers+LLC&filter=active%3Dtrue&nrows=3&start=0&wt=json",
+        "https://www.interactivebrokers.com/en/home.php"
+      ]
+    },
+    {
+      "id": "us.coinbase",
+      "name": "Coinbase",
+      "legalName": "Coinbase, Inc.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 46,
+      "aliases": ["COINBASE", "COINBASE INC"],
+      "domain": "coinbase.com",
+      "note": "Crypto exchange (user agreement is with Coinbase, Inc.); listed as broker so crypto holdings can be tracked as an investment account. Crypto is not FDIC-insured and SIPC does not cover crypto that is not a registered security; merchants should tag COINBASE lines as crypto.",
+      "sources": [
+        "https://www.coinbase.com/legal/user_agreement/united_states",
+        "https://api.brokercheck.finra.org/search/firm?query=Coinbase&filter=active%3Dtrue&nrows=3&start=0&wt=json"
+      ]
+    },
+    {
+      "id": "us.apple-cash",
+      "name": "Apple Cash",
+      "legalName": "Green Dot Bank",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 47,
+      "aliases": ["APPLE CASH"],
+      "domain": "apple.com",
+      "note": "Stored-value balance in Apple Wallet used for P2P in Messages and Apple Pay: \"Apple Cash services are provided by Green Dot Bank, Member FDIC\" (apple.com; FDIC lists it as Green Dot Bank DBA Bonneville Bank). Separate from Apple Card.",
+      "sources": ["https://www.apple.com/apple-cash/", "https://api.fdic.gov/banks/institutions?filters=CERT:22653&fields=NAME,CERT,ACTIVE,STALP,ASSET,DEP,REPDTE"]
+    },
+    {
+      "id": "us.sezzle",
+      "name": "Sezzle",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 48,
+      "aliases": ["SEZZLE"],
+      "domain": "sezzle.com",
+      "note": "Pay in 4 (down payment then payments every 2 weeks) and longer loans; some loans issued by WebBank (sezzle.com examples show a 45.0% APR when a service fee applies).",
+      "sources": ["https://sezzle.com/"]
+    },
+    {
+      "id": "us.zip",
+      "name": "Zip",
+      "legalName": "Zip Co US Inc",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 49,
+      "aliases": ["ZIP.CO", "QUADPAY"],
+      "domain": "zip.co",
+      "group": "Zip Co Limited",
+      "note": "Pay in 4 (formerly Quadpay); financing issued by WebBank (zip.co). Still active in 2026. The bare word ZIP is too ambiguous to match.",
+      "sources": ["https://zip.co/us"]
+    },
+    {
+      "id": "us.zelle",
+      "name": "Zelle",
+      "legalName": "Early Warning Services, LLC",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 50,
+      "aliases": ["ZELLE"],
+      "domain": "zelle.com",
+      "note": "Bank-to-bank P2P transfer network inside bank apps; holds no balance, so it is not an account (kinds empty) and is listed only so ZELLE PAYMENT TO/FROM lines are recognised as transfers. \"Zelle and the Zelle related marks are wholly owned by Early Warning Services, LLC\" (ally.com); zelle.com blocked automated access.",
+      "sources": ["https://www.ally.com/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "us.checking",
+      "name": { "en": "Checking account", "local": "Checking account", "tr": "Vadesiz hesap (checking)", "es": "Cuenta de cheques" },
+      "note": "Everyday account with a debit card, direct deposit, bill pay and Zelle. Deposits at FDIC-insured banks (NCUA for credit unions) are insured to $250,000 per depositor, per bank, per ownership category. Fintech \"accounts\" (Chime, Cash App, PayPal) rely on partner banks for pass-through insurance.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance"]
+    },
+    {
+      "kind": "bank",
+      "id": "us.savings",
+      "name": { "en": "Savings account", "local": "Savings account", "tr": "Tasarruf hesabı (savings)", "es": "Cuenta de ahorros" },
+      "note": "Interest-bearing deposit; online \"high-yield savings\" accounts (Ally, Amex, Capital One 360, Discover, SoFi, Synchrony, Apple Savings) pay a variable APY. FDIC/NCUA insured like checking.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance"]
+    },
+    {
+      "kind": "bank",
+      "id": "us.money-market",
+      "name": { "en": "Money market account", "local": "Money market account", "tr": "Para piyasası hesabı (money market)", "es": "Cuenta de mercado monetario" },
+      "note": "Money market deposit account (MMDA) at a bank or credit union: savings with check/debit access, FDIC/NCUA insured. Not the same as a money market mutual fund in a brokerage account, which is an investment (not FDIC-insured; SIPC covers custody, not value).",
+      "taxAdvantaged": false,
+      "sources": ["https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance", "https://www.sipc.org/for-investors/what-sipc-protects"]
+    },
+    {
+      "kind": "bank",
+      "id": "us.cd",
+      "name": { "en": "Certificate of deposit (CD)", "local": "Certificate of deposit (CD)", "tr": "Vadeli mevduat (CD)", "es": "Certificado de depósito (CD)" },
+      "note": "Time deposit with a fixed APY and term (typically 3 months to 5 years); early withdrawal costs a penalty. FDIC/NCUA insured (credit unions call them share certificates).",
+      "taxAdvantaged": false,
+      "sources": ["https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance"]
+    },
+    {
+      "kind": "investment",
+      "id": "us.hsa",
+      "name": {
+        "en": "Health savings account (HSA)",
+        "local": "Health savings account (HSA)",
+        "tr": "Sağlık tasarruf hesabı (HSA)",
+        "es": "Cuenta de ahorros para la salud (HSA)"
+      },
+      "note": "Requires a high-deductible health plan. Contributions are pre-tax, growth and qualified medical withdrawals are tax-free; the balance can be invested and rolls over every year. 2026 limits (IRS Rev. Proc. 2025-19): $4,400 self-only, $8,750 family; HDHP minimum deductible $1,700/$3,400. Age 55+ may add $1,000 (IRS Pub. 969). Often held at a bank and invested at a broker, so model as one investment account.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.irs.gov/pub/irs-drop/rp-25-19.pdf", "https://www.irs.gov/publications/p969"]
+    },
+    {
+      "kind": "investment",
+      "id": "us.401k",
+      "name": { "en": "401(k)", "local": "401(k)", "tr": "401(k) işyeri emeklilik planı", "es": "Plan 401(k)" },
+      "note": "Employer retirement plan with payroll deferrals (pre-tax or Roth) and often an employer match. 2026 limits (IRS): $24,500 elective deferral; catch-up $8,000 at 50+, $11,250 at ages 60-63; $72,000 total annual additions. Usually held at a record-keeper (Fidelity, Empower, Vanguard...). Loans against the account and vesting schedules exist.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/401k-plans", "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.roth-401k",
+      "name": { "en": "Roth 401(k)", "local": "Roth 401(k)", "tr": "Roth 401(k) (vergisi peşin ödenmiş işyeri planı)", "es": "Roth 401(k)" },
+      "note": "Designated Roth account inside a 401(k)/403(b)/governmental 457(b): after-tax contributions, qualified distributions tax-free, no income limit; shares the $24,500 (2026) deferral limit with pre-tax deferrals.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/roth-comparison-chart",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.403b",
+      "name": { "en": "403(b)", "local": "403(b)", "tr": "403(b) emeklilik planı (okul/vakıf çalışanları)", "es": "Plan 403(b)" },
+      "note": "Retirement plan \"offered by public schools and certain 501(c)(3) tax-exempt organizations\" (IRS); works like a 401(k) with the same 2026 deferral limit.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/irc-403b-tax-sheltered-annuity-plans",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.457b",
+      "name": { "en": "457(b)", "local": "457(b)", "tr": "457(b) emeklilik planı (kamu çalışanları)", "es": "Plan 457(b)" },
+      "note": "Deferred-compensation plan for state and local government (and some nonprofit) employees; same 2026 deferral limit as a 401(k).",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/irc-457b-deferred-compensation-plans",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.tsp",
+      "name": {
+        "en": "Thrift Savings Plan (TSP)",
+        "local": "Thrift Savings Plan (TSP)",
+        "tr": "TSP (federal çalışan emeklilik planı)",
+        "es": "Plan de Ahorro para el Retiro (TSP)"
+      },
+      "note": "The 401(k)-type plan for federal employees and members of the uniformed services (tsp.gov); same deferral limits.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.tsp.gov/", "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"]
+    },
+    {
+      "kind": "investment",
+      "id": "us.ira",
+      "name": { "en": "Traditional IRA", "local": "Traditional IRA", "tr": "Bireysel emeklilik hesabı (geleneksel IRA)", "es": "IRA tradicional" },
+      "note": "Individual retirement account opened at a broker or bank. 2026 limit $7,500 plus $1,100 catch-up at 50+ (shared with Roth IRAs). Contributions may be deductible (limited if covered by a workplace plan); withdrawals are taxed. Rollover IRAs from old 401(k)s are the same type.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/traditional-and-roth-iras",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.roth-ira",
+      "name": { "en": "Roth IRA", "local": "Roth IRA", "tr": "Roth IRA (vergisi peşin ödenmiş bireysel emeklilik)", "es": "IRA Roth" },
+      "note": "After-tax IRA: qualified withdrawals tax-free; eligibility phases out at higher incomes; shares the $7,500 (2026) IRA limit.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/traditional-and-roth-iras", "https://www.irs.gov/retirement-plans/roth-comparison-chart",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.sep-ira",
+      "name": { "en": "SEP IRA", "local": "SEP IRA", "tr": "SEP IRA (serbest çalışan/küçük işletme emeklilik)", "es": "SEP IRA" },
+      "note": "Employer-only contributions (common for the self-employed); the IRS caps total contributions per employee; the 2026 defined-contribution limit is $72,000.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/plan-sponsor/simplified-employee-pension-plan-sep",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.simple-ira",
+      "name": { "en": "SIMPLE IRA", "local": "SIMPLE IRA", "tr": "SIMPLE IRA (küçük işletme emeklilik planı)", "es": "SIMPLE IRA" },
+      "note": "Plan for small employers (generally 100 or fewer employees). 2026: $17,000 employee deferral; catch-up $4,000 at 50+ and $5,250 at ages 60-63.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/retirement-plans/plan-sponsor/simple-ira-plan",
+        "https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.529",
+      "name": { "en": "529 college savings plan", "local": "529 college savings plan", "tr": "529 eğitim birikim planı", "es": "Plan de ahorro para la educación 529" },
+      "note": "State-sponsored education savings: earnings are federally tax-free when used for qualified education expenses (college, and K-12 tuition up to an annual cap); contributions are not federally deductible (many states give a deduction). Owner is usually a parent; beneficiary a child.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.irs.gov/newsroom/529-plans-questions-and-answers"]
+    },
+    {
+      "kind": "investment",
+      "id": "us.able",
+      "name": { "en": "ABLE account (529A)", "local": "ABLE account (529A)", "tr": "ABLE hesabı (engelli bireyler için birikim)", "es": "Cuenta ABLE (529A)" },
+      "note": "Tax-advantaged savings for eligible people with disabilities; tax-free withdrawals for qualified disability expenses (IRS).",
+      "taxAdvantaged": true,
+      "sources": ["https://www.irs.gov/government-entities/federal-state-local-governments/able-accounts-tax-benefit-for-people-with-disabilities"]
+    },
+    {
+      "kind": "investment",
+      "id": "us.trump-account",
+      "name": { "en": "Trump Account", "local": "Trump Account", "tr": "Trump hesabı (çocuklar için IRA)", "es": "Cuenta Trump" },
+      "note": "New IRA for children created by the 2025 tax law (IRS IR-2025-117): opened by election on Form 4547; contributions allowed from 2026-07-04, up to $5,000 a year (employer up to $2,500, counted in the $5,000); a one-time $1,000 federal pilot contribution for U.S.-citizen children born 2025-01-01 to 2028-12-31; must be invested in U.S. equity index funds; generally no withdrawals before January 1 of the year the child turns 18, then traditional-IRA rules.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.irs.gov/newsroom/treasury-irs-issue-guidance-on-trump-accounts-established-under-the-working-families-tax-cuts-notice-announces-upcoming-regulations",
+        "https://www.irs.gov/forms-pubs/about-form-4547"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "us.brokerage",
+      "name": { "en": "Brokerage account (taxable)", "local": "Brokerage account (taxable)", "tr": "Yatırım hesabı (aracı kurum)", "es": "Cuenta de corretaje" },
+      "note": "Individual or joint taxable account for stocks, ETFs, funds and bonds (Fidelity, Schwab, Vanguard, Robinhood...). SIPC protects custody up to $500,000 including $250,000 cash, not market losses. Uninvested cash often sits in a sweep or money market fund.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.sipc.org/for-investors/what-sipc-protects"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "us.charge-card",
+      "name": { "en": "Charge card", "local": "Charge card", "tr": "Charge kart (her ay tamamı ödenir)", "es": "Tarjeta de cargo" },
+      "note": "Card whose statement balance is due in full each month (e.g. American Express Green/Gold/Platinum); no minimum-payment revolving unless a Pay Over Time feature is used. The app should treat the minimum as 100% of the balance.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.americanexpress.com/"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "us.store-card",
+      "name": { "en": "Store credit card", "local": "Store credit card", "tr": "Mağaza kredi kartı (store card)", "es": "Tarjeta de crédito de tienda" },
+      "note": "Private-label or co-branded retailer card (mostly Synchrony, also Citi, TD, Capital One). Often sold with deferred-interest promotions: if the promo balance is not paid in full by the end date, interest from the purchase date is charged. APRs are usually higher than general-purpose cards.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.sec.gov/Archives/edgar/data/1601712/000160171226000006/syf-20251231.htm"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "us.secured-card",
+      "name": { "en": "Secured credit card", "local": "Secured credit card", "tr": "Teminatlı kredi kartı (secured card)", "es": "Tarjeta de crédito asegurada" },
+      "note": "Credit-building card backed by a cash deposit (e.g. Chime Card Credit Builder, Capital One secured cards). Treat like a normal card; the deposit is not spendable balance.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.chime.com/"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "apr",
+    "typicalRate": "Federal Reserve G.19 (released 2026-09-08; commercial banks, not seasonally adjusted): credit card plans averaged 20.94% APR on all accounts and 22.15% APR on accounts assessed interest in Q2 2026 (Q1 2026: 21.00% and 21.52%; 2025: 21.22% and 22.32%). Card APRs are variable (prime rate + margin; 2026 agreements cite a 6.75% prime rate as of 2026-06-30) and accrue daily at APR/365. Monthly equivalent of 22.15% is about 1.85%.",
+    "defaultRatePercent": "22.15",
+    "minimumPayment": {
+      "rule": "Minimum payment due = any past-due amount + the greater of (a) a fixed floor (or the whole balance if it is below the floor) and (b) 1% of the new balance PLUS the interest charged on this statement and any late fee; card installment-plan payments are added on top. Floors in 2026 agreements: $35 (a Chase Amazon card agreement, COL00067; Bank of America BankAmericard agreement), $40 \"in most cases\" per Chase's guide, $41 (Citi). Engines that multiply the balance by one percent can use about 1% + APR/12 (2.85% at 22.15% APR), still applying the $35 floor.",
+      "defaultPercent": "1",
+      "plusInterestAndFees": true,
+      "flatEquivalentPercent": "2.85",
+      "floor": "35",
+      "floorCurrency": "USD",
+      "sources": [
+        "https://www.chase.com/content/dam/chase-ux/feed/cmaonline/Chase/COL00067.pdf",
+        "https://www.chase.com/personal/credit-cards/education/basics/how-to-calculate-your-minimum-credit-card-payment",
+        "https://www.citi.com/CRD/PDF/CMA/cardAgreement/CMA_PID458.pdf", "https://www.bankofamerica.com/content/documents/creditcard/bankamericard_english.pdf"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "No bank-card taksit culture, but two installment practices matter. (1) Card installment plans: Chase Flexible Financing Offers (My Chase Plan) and My Chase Loan, Citi Flex Plan, Bank of America Custom Pay Plan (fixed monthly fee, e.g. 1.72% of the plan's initial balance per month in the BankAmericard agreement) and Amex Plan It (not re-verified) split a purchase into equal monthly payments for a fixed monthly fee instead of interest; the plan payment is added to the card minimum. (2) BNPL: Pay in 4 (down payment + 3 payments every two weeks, usually 0%) from Affirm, Klarna, Afterpay, Sezzle, Zip and PayPal, plus monthly BNPL loans with APRs up to about 36% issued through partner banks (WebBank, First Electronic Bank, Cross River Bank). The CFPB withdrew its 2024 interpretive rule that treated BNPL lenders as card issuers on 2025-05-12 (Federal Register 2025-08286), so BNPL is regulated mainly as closed-end/state-licensed lending (e.g. California Financing Law licenses shown on lender sites).",
+    "notes": "CARD Act/Regulation Z: statements must be mailed or delivered at least 21 days before the payment due date (12 CFR 1026.5(b)(2)(ii)); issuers give a grace period on purchases when the full balance is paid by the due date (Chase and Bank of America agreements); each statement shows the minimum-payment warning, the payoff time and total cost if only minimums are paid, and the monthly payment to pay off in 36 months (1026.7(b)(12)); payments above the minimum go to the highest-APR balance first (Citi and Bank of America agreements). Late fees: the CFPB's 2024 rule capping large issuers' late fees at $8 was vacated by the N.D. Texas court on 2025-04-15, so fees stay around $30-$40 (Chase agreement: up to $39, $28 for a first violation; Capital One: up to $40; Bank of America charges none when the balance is $100 or less). Penalty APRs up to 29.99%. Cash advances cost more (e.g. about 28-29% APR plus a 4-5% fee). Rates are quoted as APR everywhere, so the app's monthly rate field should be APR/12. Charge cards (Amex) must be paid in full; store cards use deferred-interest promotions the app cannot model yet.",
+    "sources": [
+      "https://www.federalreserve.gov/releases/g19/current/default.htm", "https://www.consumerfinance.gov/rules-policy/regulations/1026/5/",
+      "https://www.consumerfinance.gov/rules-policy/regulations/1026/7/", "https://bankingjournal.aba.com/2025/04/court-vacates-cfpb-credit-card-late-fee-rule/",
+      "https://www.federalregister.gov/documents/full_text/text/2025/05/12/2025-08286.txt",
+      "https://www.chase.com/content/dam/chase-ux/feed/cmaonline/Chase/COL00067.pdf",
+      "https://ecm.capitalone.com/WCM/card/credit-card-agreement-for-consumer-cards-in-capital-one-na.pdf",
+      "https://www.bankofamerica.com/content/documents/creditcard/bankamericard_english.pdf", "https://www.citi.com/CRD/PDF/CMA/cardAgreement/CMA_PID458.pdf"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "auto", "student", "personal", "heloc", "bnpl", "cardInstallment", "lineOfCredit", "payday", "overdraft", "business"],
+    "details": [
+      {
+        "type": "mortgage",
+        "name": { "en": "Mortgage", "local": "Mortgage", "tr": "Konut kredisi (mortgage)", "es": "Hipoteca" },
+        "appFit": "partial",
+        "note": "Most home loans are 30-year fixed rate (Freddie Mac PMMS 2026-09-24: 30-year fixed 7.03%, 15-year fixed 6.42%). The monthly bill usually bundles principal and interest with an escrow deposit for property taxes and homeowners insurance (plus mortgage insurance when the down payment was under 20%); the CFPB notes the escrow part, and so the total payment, changes when taxes or premiums change. Adjustable-rate mortgages (e.g. 5/1, 7/1) reset after the fixed period. Fits: principal and interest is a fixed installment (monthly rate = annual rate/12). Missing: separate escrow amount, rate resets, extra-principal and biweekly payment schedules.",
+        "sources": ["https://www.freddiemac.com/pmms", "https://www.consumerfinance.gov/ask-cfpb/what-is-an-escrow-or-impound-account-en-140/"]
+      },
+      {
+        "type": "auto",
+        "name": { "en": "Auto loan", "local": "Auto loan", "tr": "Taşıt kredisi", "es": "Préstamo para auto" },
+        "appFit": "fits",
+        "note": "Fixed-rate simple-interest installment loans, typically 60-72 months (G.19: finance-company new-car loans average 67 months). Q2 2026 commercial-bank rates: 7.14% for 60-month and 6.97% for 72-month new-car loans. Quoted as APR; monthly rate = APR/12. Leases are common but are not loans.",
+        "sources": ["https://www.federalreserve.gov/releases/g19/current/default.htm"]
+      },
+      {
+        "type": "student",
+        "name": { "en": "Federal student loan", "local": "Federal student loan", "tr": "Federal öğrenim kredisi", "es": "Préstamo estudiantil federal" },
+        "appFit": "partial",
+        "note": "Direct Loans from the U.S. Department of Education, fixed rates reset yearly for new loans (first disbursed 2026-07-01 to 2027-06-30: 6.52% undergraduate, 8.07% graduate, 9.07% PLUS; daily interest). The One Big Beautiful Bill Act (signed 2025-07-04; loan final rule 2026-05-01) changed repayment: loans first disbursed on or after 2026-07-01 default to the Tiered Standard Plan (fixed payments over 10-25 years depending on the amount borrowed); the new Repayment Assistance Plan (RAP) charges 1%-10% of adjusted gross income divided by 12, minus $50 per dependent, with any balance discharged after 30 years; borrowers who take a new loan on or after 2026-07-01 lose access to IBR, ICR and PAYE, and ICR and PAYE end no later than 2028-07-01. IDR payments are recertified yearly and can be $0. Deferment and forbearance pause payments (interest keeps accruing in forbearance); economic-hardship and unemployment deferments are not available for loans made on or after 2027-07-01. PSLF forgives the balance after 120 qualifying payments. App gap: the payment depends on income rather than balance and rate, pauses, forgiveness.",
+        "sources": [
+          "https://studentaid.gov/manage-loans/repayment/plans", "https://studentaid.gov/manage-loans/repayment/plans/income-driven",
+          "https://studentaid.gov/announcements-events/big-updates", "https://studentaid.gov/manage-loans/lower-payments/get-temporary-relief",
+          "https://studentaid.gov/understand-aid/types/loans/interest-rates"
+        ]
+      },
+      {
+        "type": "student",
+        "name": {
+          "en": "Private student loan or refinance",
+          "local": "Private student loan or refinance",
+          "tr": "Özel öğrenim kredisi",
+          "es": "Préstamo estudiantil privado"
+        },
+        "appFit": "fits",
+        "note": "Made by banks, credit unions and state agencies (e.g. Sallie Mae Bank, SoFi): fixed or variable rates, often a cosigner, some require payments while in school; cannot be consolidated into federal loans but can be refinanced (refinancing federal loans gives up IDR and PSLF). Fixed-rate loans fit the app; variable-rate ones need rate updates.",
+        "sources": ["https://studentaid.gov/understand-aid/types/loans/federal-vs-private", "https://www.federalreserve.gov/releases/lbr/current/"]
+      },
+      {
+        "type": "personal",
+        "name": { "en": "Personal loan", "local": "Personal loan", "tr": "İhtiyaç kredisi", "es": "Préstamo personal" },
+        "appFit": "fits",
+        "note": "Unsecured fixed-rate installment loans (usually 2-7 years) from banks, credit unions and fintechs (e.g. SoFi, Discover). G.19 Q2 2026: 24-month personal loans at commercial banks averaged 11.86%. Origination fees taken from the proceeds make the APR higher than the note rate.",
+        "sources": ["https://www.federalreserve.gov/releases/g19/current/default.htm"]
+      },
+      {
+        "type": "heloc",
+        "name": {
+          "en": "Home equity line of credit (HELOC)",
+          "local": "Home equity line of credit (HELOC)",
+          "tr": "Konut teminatlı kredi limiti (HELOC)",
+          "es": "Línea de crédito con garantía hipotecaria (HELOC)"
+        },
+        "appFit": "missing",
+        "note": "Revolving credit secured by the home: HELOCs \"usually have adjustable interest rates\", you draw repeatedly up to a limit and the payment varies with the balance (CFPB). Typically a draw period (often 10 years, sometimes interest-only payments) is followed by a repayment period with higher amortizing payments. A fixed-rate home equity loan (lump sum) fits the app as a normal installment loan; a HELOC does not.",
+        "sources": ["https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-home-equity-loan-and-a-home-equity-line-of-credit-heloc-en-247/"]
+      },
+      {
+        "type": "bnpl",
+        "name": { "en": "Buy now, pay later", "local": "Buy now, pay later", "tr": "Şimdi al sonra öde (BNPL)", "es": "Compra ahora, paga después" },
+        "appFit": "partial",
+        "note": "Pay in 4: a down payment then three payments every two weeks, usually 0% (Afterpay, Sezzle, Klarna, Affirm, Zip, PayPal); longer monthly plans can carry APRs up to about 36% (Afterpay example) or more with service fees (Sezzle example 45.0% APR). Fits as a 4-installment 0% loan, but the biweekly schedule does not fit the app's weekly/monthly/yearly recurrence. CFPB withdrew its BNPL interpretive rule on 2025-05-12.",
+        "sources": ["https://www.afterpay.com/en-US", "https://sezzle.com/", "https://www.federalregister.gov/documents/full_text/text/2025/05/12/2025-08286.txt"]
+      },
+      {
+        "type": "cardInstallment",
+        "name": { "en": "Card installment plan", "local": "Card installment plan", "tr": "Kart taksitlendirme planı", "es": "Plan de pagos a plazos con tarjeta" },
+        "appFit": "partial",
+        "note": "Chase Flexible Financing Offers (My Chase Plan, My Chase Loan), Citi Flex Plan, Bank of America Custom Pay Plan (1.72% monthly fee in the BankAmericard agreement), Amex Plan It: a card purchase or balance is split into equal monthly payments with a fixed monthly fee (or a plan APR); the payment is added to the card minimum. Fits as a fixed installment, but the app cannot yet tie a plan to its card account.",
+        "sources": [
+          "https://www.chase.com/content/dam/chase-ux/feed/cmaonline/Chase/COL00067.pdf", "https://www.citi.com/CRD/PDF/CMA/cardAgreement/CMA_PID458.pdf",
+          "https://www.bankofamerica.com/content/documents/creditcard/bankamericard_english.pdf"
+        ]
+      },
+      {
+        "type": "payday",
+        "name": { "en": "Payday loan", "local": "Payday loan", "tr": "Maaş günü kredisi (payday)", "es": "Préstamo de día de pago" },
+        "appFit": "missing",
+        "note": "CFPB: \"usually a short-term, high-cost loan, generally for $500 or less, that is typically due on your next payday\"; state laws cap fees at roughly $10-$30 per $100 borrowed and some states do not allow payday lending. A $15 fee per $100 for two weeks is about 391% APR. One balloon repayment plus a fee, often rolled over: better shown as a one-off bill with a warning than as an installment loan.",
+        "sources": ["https://www.consumerfinance.gov/ask-cfpb/what-is-a-payday-loan-en-1567/"]
+      }
+    ],
+    "notes": "US lenders quote annual rates/APRs, never monthly rates: convert with APR/12 for the app's monthly-rate field (most US loans accrue simple daily interest). Mortgages and auto/personal loans fit fixed installments; federal student loans (income-driven RAP/IBR, pauses, forgiveness), HELOCs (variable, revolving), payday loans (single balloon) and Pay in 4 BNPL (biweekly) do not. Chime MyPay and Current Paycheck Advance are small earned-wage/advance lines of credit. Overdraft and NSF fees vary by bank.",
+    "sources": [
+      "https://www.federalreserve.gov/releases/g19/current/default.htm", "https://studentaid.gov/manage-loans/repayment/plans", "https://www.freddiemac.com/pmms",
+      "https://www.consumerfinance.gov/ask-cfpb/what-is-an-escrow-or-impound-account-en-140/",
+      "https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-home-equity-loan-and-a-home-equity-line-of-credit-heloc-en-247/",
+      "https://www.consumerfinance.gov/ask-cfpb/what-is-a-payday-loan-en-1567/"
+    ]
+  },
+  "merchants": [
+    {
+      "pattern": "WALMART",
+      "aliases": ["WAL MART", "WM SUPERCENTER", "WMT PLUS"],
+      "name": "Walmart",
+      "category": "market",
+      "altCategories": ["shopping", "health", "home"],
+      "note": "Ambiguous: supercenters sell groceries (the largest share of Walmart US sales) plus general merchandise, pharmacy and electronics. WMT PLUS is the Walmart+ membership."
+    },
+    {
+      "pattern": "KROGER",
+      "aliases": [
+        "RALPHS", "FRED MEYER", "KING SOOPERS", "FRYS FOOD", "SMITHS FOOD", "DILLONS", "QFC", "HARRIS TEETER", "MARIANOS", "PICK N SAVE", "FOOD 4 LESS", "GERBES"
+      ],
+      "name": "Kroger",
+      "category": "market",
+      "altCategories": ["fuel", "health"],
+      "note": "Aliases are Kroger Co. banners; show the banner from the descriptor when possible. Fuel centers and pharmacies carry the banner name too. The Kroger-Albertsons merger was blocked and abandoned in December 2024. Possessive names (RALPHS, DILLONS) can collide with small local businesses."
+    },
+    {
+      "pattern": "SAFEWAY",
+      "aliases": [
+        "ALBERTSONS", "VONS", "JEWEL OSCO", "ACME MARKETS", "SHAWS", "TOM THUMB", "RANDALLS", "PAVILIONS", "STAR MARKET", "UNITED SUPERMARKETS", "CARRS", "HAGGEN"
+      ],
+      "name": "Albertsons / Safeway",
+      "category": "market",
+      "altCategories": ["fuel", "health"],
+      "note": "Albertsons Companies banners; fuel stations and pharmacies use the same names. Still independent of Kroger after the blocked 2024 merger."
+    },
+    {
+      "pattern": "PUBLIX",
+      "name": "Publix",
+      "category": "market",
+      "altCategories": ["health"],
+      "regions": ["US-FL", "US-GA", "US-AL", "US-SC", "US-TN", "US-NC", "US-VA", "US-KY"],
+      "note": "Kentucky added in January 2024."
+    },
+    {
+      "pattern": "H E B",
+      "aliases": ["HEB"],
+      "name": "H-E-B",
+      "category": "market",
+      "altCategories": ["fuel", "health"],
+      "regions": ["US-TX"],
+      "note": "H-E-B normalises to H E B. Fuel stations and pharmacies use the same name."
+    },
+    {
+      "pattern": "COSTCO WHSE",
+      "aliases": ["COSTCO WHOLESALE", "COSTCO"],
+      "name": "Costco",
+      "category": "market",
+      "altCategories": ["shopping", "home"],
+      "note": "Warehouse club: groceries plus electronics, home goods and travel. COSTCO GAS and IC* ... BY INSTACART orders have their own, longer rules. The membership renewal reads COSTCO *ANNUAL RENEWAL and also lands here."
+    },
+    {
+      "pattern": "SAMS CLUB",
+      "aliases": ["SAMSCLUB"],
+      "name": "Sam's Club",
+      "category": "market",
+      "altCategories": ["shopping", "fuel"],
+      "note": "Walmart-owned warehouse club; club fuel stations can use the same name."
+    },
+    {
+      "pattern": "BJS WHOLESALE",
+      "name": "BJ's Wholesale Club",
+      "category": "market",
+      "altCategories": ["shopping", "fuel"],
+      "note": "East Coast warehouse club. Bare BJS is not used because BJ's Restaurant & Brewhouse also prints BJS."
+    },
+    { "pattern": "ALDI", "name": "Aldi", "category": "market" },
+    {
+      "pattern": "TRADER JOES",
+      "aliases": ["TRADER JOE"],
+      "name": "Trader Joe's",
+      "category": "market",
+      "note": "Some banks print TRADER JOE S; the alias catches that form."
+    },
+    {
+      "pattern": "WHOLEFDS",
+      "aliases": ["WHOLE FOODS", "AMAZON FRESH"],
+      "name": "Whole Foods / Amazon Fresh",
+      "category": "market",
+      "note": "Amazon's grocery stores; Whole Foods usually prints WHOLEFDS plus a store code. Longer than AMAZON, so these win over the Amazon rule."
+    },
+    {
+      "pattern": "WEGMANS",
+      "name": "Wegmans",
+      "category": "market",
+      "regions": ["US-NY", "US-PA", "US-NJ", "US-MD", "US-MA", "US-VA", "US-NC", "US-CT", "US-DE", "US-DC"]
+    },
+    {
+      "pattern": "MEIJER",
+      "name": "Meijer",
+      "category": "market",
+      "altCategories": ["shopping", "fuel"],
+      "regions": ["US-MI", "US-OH", "US-IN", "US-IL", "US-KY", "US-WI"],
+      "note": "Supercenter with general merchandise and fuel stations."
+    },
+    {
+      "pattern": "HY VEE",
+      "aliases": ["HYVEE"],
+      "name": "Hy-Vee",
+      "category": "market",
+      "altCategories": ["fuel", "health"],
+      "regions": ["US-IA", "US-IL", "US-KS", "US-MN", "US-MO", "US-NE", "US-SD", "US-WI", "US-TN"]
+    },
+    {
+      "pattern": "FOOD LION",
+      "name": "Food Lion",
+      "category": "market",
+      "regions": ["US-DE", "US-GA", "US-KY", "US-MD", "US-NC", "US-PA", "US-SC", "US-TN", "US-VA", "US-WV"],
+      "note": "Ahold Delhaize USA brand."
+    },
+    {
+      "pattern": "GIANT FOOD",
+      "aliases": ["GIANT"],
+      "name": "Giant",
+      "category": "market",
+      "regions": ["US-DC", "US-DE", "US-MD", "US-PA", "US-VA", "US-WV"],
+      "note": "Giant Food and The Giant Company (Ahold Delhaize USA). Bare GIANT also catches Giant Eagle (PA/OH, a different grocer; same category)."
+    },
+    {
+      "pattern": "STOP SHOP",
+      "aliases": ["STOP AND SHOP"],
+      "name": "Stop & Shop",
+      "category": "market",
+      "regions": ["US-CT", "US-MA", "US-NJ", "US-NY", "US-RI"],
+      "note": "Ahold Delhaize USA brand; STOP & SHOP normalises to STOP SHOP."
+    },
+    { "pattern": "SPROUTS FARMERS", "name": "Sprouts Farmers Market", "category": "market" },
+    {
+      "pattern": "WINCO FOODS",
+      "aliases": ["WINCO"],
+      "name": "WinCo Foods",
+      "category": "market",
+      "regions": ["US-AZ", "US-CA", "US-ID", "US-MT", "US-NV", "US-OK", "US-OR", "US-TX", "US-UT", "US-WA"]
+    },
+    {
+      "pattern": "INSTACART",
+      "aliases": ["INSTACAR"],
+      "name": "Instacart",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Orders read IC* INSTACART or IC* <STORE> BY INSTACART, often truncated to INSTACAR; the Instacart+ membership lands here too."
+    },
+    {
+      "pattern": "TARGET",
+      "name": "Target",
+      "category": "shopping",
+      "altCategories": ["market", "home", "personalCare"],
+      "note": "Ambiguous: general merchandise first, but food and household essentials are a large share of baskets. Descriptors look like TARGET 00012345 or TARGET.COM."
+    },
+    {
+      "pattern": "DOLLAR GENERAL",
+      "name": "Dollar General",
+      "category": "market",
+      "altCategories": ["shopping", "home"],
+      "note": "Ambiguous: consumables (food, cleaning, paper goods) are most of its sales and it is often the only grocery store in rural towns."
+    },
+    {
+      "pattern": "DOLLAR TREE",
+      "aliases": ["DOLLARTREE"],
+      "name": "Dollar Tree",
+      "category": "shopping",
+      "altCategories": ["market", "home"],
+      "note": "Ambiguous: roughly half consumables, half variety and seasonal goods. Family Dollar was sold in July 2025 and has its own rule."
+    },
+    {
+      "pattern": "FAMILY DOLLAR",
+      "name": "Family Dollar",
+      "category": "market",
+      "altCategories": ["shopping", "home"],
+      "note": "Sold by Dollar Tree to Brigade Capital and Macellum Capital on 2025-07-07; now a separate company."
+    },
+    {
+      "pattern": "7 ELEVEN",
+      "aliases": ["7ELEVEN", "SEVEN ELEVEN"],
+      "name": "7-Eleven",
+      "category": "market",
+      "altCategories": ["fuel", "food"],
+      "note": "Ambiguous: convenience store, and many locations sell fuel under the same descriptor. Speedway (also 7-Eleven Inc.) has its own fuel rule."
+    },
+    {
+      "pattern": "SHELL OIL",
+      "aliases": ["SHELL"],
+      "name": "Shell",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Pump and in-store purchases share the descriptor (SHELL OIL 5744..., SHELL SERVICE STATION). Bare SHELL can also hit restaurants such as Shell Shack."
+    },
+    { "pattern": "CHEVRON", "aliases": ["TEXACO"], "name": "Chevron / Texaco", "category": "other", "proposedCategory": "fuel", "altCategories": ["market"] },
+    {
+      "pattern": "EXXONMOBIL",
+      "aliases": ["EXXON", "MOBIL"],
+      "name": "Exxon / Mobil",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "MOBIL does not match MOBILE (word boundary)."
+    },
+    {
+      "pattern": "BP",
+      "aliases": ["AMOCO"],
+      "name": "BP / Amoco",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Descriptors look like BP#1234567 (normalised BP 1234567)."
+    },
+    {
+      "pattern": "MARATHON",
+      "aliases": ["ARCO"],
+      "name": "Marathon / ARCO",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Marathon Petroleum brands. Descriptors glue the site number (MARATHON PETRO216622), so only MARATHON can match; race registrations that mention MARATHON can false-match. ARCO sites print ARCO #42417 AMPM (ampm is a BP brand), so AMPM is not used as a pattern."
+    },
+    {
+      "pattern": "SPEEDWAY",
+      "name": "Speedway",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Owned by 7-Eleven Inc. since 2021. Motor-speedway tickets can false-match."
+    },
+    {
+      "pattern": "CIRCLE K",
+      "name": "Circle K",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Also appears inside co-branded lines such as PHILLIPS 66 - CIRCLE K (the longer Phillips 66 rule wins; same category)."
+    },
+    { "pattern": "SUNOCO", "name": "Sunoco", "category": "other", "proposedCategory": "fuel", "altCategories": ["market"] },
+    { "pattern": "VALERO", "aliases": ["DIAMOND SHAMROCK"], "name": "Valero", "category": "other", "proposedCategory": "fuel", "altCategories": ["market"] },
+    {
+      "pattern": "PHILLIPS 66",
+      "aliases": ["CONOCO"],
+      "name": "Phillips 66 / Conoco / 76",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "76-branded stations print 76 - <operator>; a bare 76 pattern would hit store numbers, so it is left out (needs a starts-with rule)."
+    },
+    {
+      "pattern": "WAWA",
+      "name": "Wawa",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "regions": ["US-PA", "US-NJ", "US-DE", "US-MD", "US-VA", "US-DC", "US-FL", "US-NC", "US-AL", "US-GA", "US-OH", "US-IN", "US-KY", "US-TN", "US-WV"],
+      "note": "Fuel plus made-to-order food; a Wawa charge far below a fill-up is usually food. Expanding fast (Indiana, Kentucky, West Virginia opened in 2025)."
+    },
+    {
+      "pattern": "SHEETZ",
+      "name": "Sheetz",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "regions": ["US-PA", "US-WV", "US-MD", "US-OH", "US-VA", "US-NC", "US-MI"],
+      "note": "Fuel plus made-to-order food; Michigan added in 2024."
+    },
+    {
+      "pattern": "QUIKTRIP",
+      "aliases": ["QT"],
+      "name": "QuikTrip",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "note": "Store descriptors often read QT 1234; CTLP*QUIKTRIP is an unattended (vending/car wash) payment."
+    },
+    {
+      "pattern": "CASEYS",
+      "name": "Casey's",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "note": "Midwest fuel and pizza chain (CASEYS #1234). Pubs named Casey's can false-match."
+    },
+    { "pattern": "RACETRAC", "name": "RaceTrac", "category": "other", "proposedCategory": "fuel", "altCategories": ["market", "food"] },
+    {
+      "pattern": "BUC EES",
+      "aliases": ["BUCEES"],
+      "name": "Buc-ee's",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "shopping", "market"],
+      "regions": ["US-TX", "US-AL", "US-AZ", "US-AR", "US-CO", "US-FL", "US-GA", "US-KY", "US-MS", "US-MO", "US-OH", "US-SC", "US-TN", "US-VA"],
+      "note": "BUC-EE'S #34 normalises to BUC EES 34. Large food and merchandise share, so small charges are rarely fuel."
+    },
+    {
+      "pattern": "LOVES",
+      "name": "Love's Travel Stops",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "note": "Descriptors read LOVE'S #0748 INSIDE (normalised LOVES 0748 INSIDE); INSIDE marks in-store purchases. The town name Loves Park (IL) can false-match."
+    },
+    {
+      "pattern": "PILOT",
+      "aliases": ["FLYING J"],
+      "name": "Pilot Flying J",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["food", "market"],
+      "note": "Descriptors read PILOT_00488 (normalised PILOT 00488)."
+    },
+    {
+      "pattern": "MURPHY USA",
+      "aliases": ["MURPHY EXPRESS", "MURPHYUSA", "MURPHY"],
+      "name": "Murphy USA",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Mostly next to Walmart stores. Common forms: MURPHY 5365, MURPHY EXPRESS 8906; the glued MURPHY7369ATWAL form cannot match at word boundaries. Bare MURPHY is a surname and can hit other businesses."
+    },
+    { "pattern": "COSTCO GAS", "name": "Costco Gas", "category": "other", "proposedCategory": "fuel", "note": "Longer than COSTCO, so it wins over the warehouse rule." },
+    {
+      "pattern": "UBER TRIP",
+      "aliases": ["UBER"],
+      "name": "Uber",
+      "category": "transport",
+      "note": "Rides read UBER *TRIP; UBER *EATS has its own, longer food rule. The Uber One membership (UBER ONE) lands here too."
+    },
+    { "pattern": "LYFT", "name": "Lyft", "category": "transport", "note": "Rides read LYFT *RIDE <day> <time>; bike and scooter rentals also use LYFT." },
+    {
+      "pattern": "MTA NYCT",
+      "aliases": [
+        "MTA", "OMNY", "OMNYPYG", "WMATA", "SMARTRIP", "MBTA", "CHARLIECARD", "CLIPPER", "BART", "VENTRA", "SEPTA", "MARTA", "LACMTA", "NJ TRANSIT", "METRA", "CALTRAIN",
+        "TRIMET", "TRANSIT"
+      ],
+      "name": "Public transit",
+      "category": "transport",
+      "note": "Transit agencies and fare cards. New York OMNY taps read MTA*NYCT PAYGO (late ones MTA NYCT PAYGO RECOVER or OMNYPYG); LIRR and Metro-North tickets also start with MTA. Show the agency from the descriptor."
+    },
+    {
+      "pattern": "EZPASS",
+      "aliases": ["E ZPASS", "SUNPASS", "FASTRAK", "TXTAG", "NTTA", "HCTRA", "EZ TAG", "PEACH PASS", "PLATEPASS", "TOLLWAY", "TURNPIKE", "TOLL ROADS"],
+      "name": "Road tolls",
+      "category": "transport",
+      "note": "Toll accounts (E-ZPass, SunPass, FasTrak, TxTag, NTTA TollTag, Peach Pass...) are prepaid and top up automatically when the balance runs low (about $10 per tag for many E-ZPass agencies), so charges are round amounts at irregular intervals. PLATEPASS is the rental-car toll service."
+    },
+    { "pattern": "PARKMOBILE", "name": "ParkMobile", "category": "transport" },
+    { "pattern": "SPOTHERO", "name": "SpotHero", "category": "transport" },
+    {
+      "pattern": "SP PLUS",
+      "aliases": ["SP PARKING"],
+      "name": "SP+ Parking",
+      "category": "transport",
+      "note": "Parking operator SP+ (owned by Metropolis since 2024). Longer than the Shopify SP processor prefix, so it wins. Descriptor forms not verified on statements."
+    },
+    {
+      "pattern": "MCDONALDS",
+      "aliases": ["MCDONALD S", "MC DONALDS"],
+      "name": "McDonald's",
+      "category": "food",
+      "note": "MCDONALD'S F12345 normalises to MCDONALDS F12345 (apostrophe deleted)."
+    },
+    { "pattern": "STARBUCKS", "name": "Starbucks", "category": "food", "note": "App reloads (STARBUCKS CARD RELOAD) are prepaid coffee spending, not a transfer." },
+    { "pattern": "CHICK FIL A", "aliases": ["CHICKFILA"], "name": "Chick-fil-A", "category": "food" },
+    { "pattern": "TACO BELL", "name": "Taco Bell", "category": "food" },
+    { "pattern": "WENDYS", "aliases": ["WENDY S"], "name": "Wendy's", "category": "food" },
+    { "pattern": "BURGER KING", "name": "Burger King", "category": "food" },
+    { "pattern": "SUBWAY", "name": "Subway", "category": "food", "note": "Subway fares do not use this word (New York reads MTA*NYCT)." },
+    { "pattern": "DUNKIN", "name": "Dunkin'", "category": "food" },
+    { "pattern": "DOMINOS", "aliases": ["DOMINO S"], "name": "Domino's", "category": "food" },
+    { "pattern": "PIZZA HUT", "name": "Pizza Hut", "category": "food" },
+    { "pattern": "CHIPOTLE", "name": "Chipotle", "category": "food" },
+    { "pattern": "PANERA", "name": "Panera Bread", "category": "food", "note": "The Unlimited Sip Club drink subscription also reads PANERA." },
+    { "pattern": "SONIC DRIVE IN", "aliases": ["SONIC DRIVE"], "name": "Sonic", "category": "food", "note": "Bare SONIC is avoided (car dealers, car washes)." },
+    { "pattern": "POPEYES", "name": "Popeyes", "category": "food" },
+    { "pattern": "KFC", "name": "KFC", "category": "food" },
+    { "pattern": "PANDA EXPRESS", "aliases": ["PANDA EXP"], "name": "Panda Express", "category": "food" },
+    { "pattern": "DUTCH BROS", "name": "Dutch Bros", "category": "food" },
+    { "pattern": "OLIVE GARDEN", "name": "Olive Garden", "category": "food" },
+    { "pattern": "APPLEBEES", "aliases": ["APPLEBEE S"], "name": "Applebee's", "category": "food" },
+    { "pattern": "CHILIS", "aliases": ["CHILI S"], "name": "Chili's", "category": "food" },
+    { "pattern": "TEXAS ROADHOUSE", "name": "Texas Roadhouse", "category": "food" },
+    {
+      "pattern": "DOORDASH",
+      "name": "DoorDash",
+      "category": "food",
+      "altCategories": ["market"],
+      "note": "Orders read DOORDASH*<RESTAURANT> or DD *DOORDASH <RESTAURANT>; grocery and convenience orders also go through DoorDash. DashPass reads DOORDASH DASHPASS."
+    },
+    {
+      "pattern": "UBER EATS",
+      "aliases": ["UBEREATS"],
+      "name": "Uber Eats",
+      "category": "food",
+      "altCategories": ["market"],
+      "note": "UBER *EATS; longer than UBER, so it wins over the rides rule."
+    },
+    {
+      "pattern": "GRUBHUB",
+      "name": "Grubhub",
+      "category": "food",
+      "note": "Grubhub also owns Seamless; SEAMLESS is not used as a pattern because it is a common word (gutters, flooring)."
+    },
+    {
+      "pattern": "CVS PHARMACY",
+      "aliases": ["CVS"],
+      "name": "CVS Pharmacy",
+      "category": "health",
+      "altCategories": ["market", "shopping", "personalCare"],
+      "note": "Ambiguous: prescriptions and MinuteClinic are health, but front-store baskets are often snacks, household and beauty. Rite Aid closed its last stores in 2025; many of its prescriptions moved to CVS and Walgreens."
+    },
+    {
+      "pattern": "WALGREENS",
+      "aliases": ["DUANE READE"],
+      "name": "Walgreens",
+      "category": "health",
+      "altCategories": ["market", "shopping", "personalCare"],
+      "note": "Ambiguous like CVS. Taken private by Sycamore Partners on 2025-08-28; Duane Reade is its New York banner."
+    },
+    {
+      "pattern": "KAISER PERMANENTE",
+      "aliases": ["KAISER FOUNDATION", "KAISER PERM"],
+      "name": "Kaiser Permanente",
+      "category": "health",
+      "altCategories": ["insurance"],
+      "regions": ["US-CA", "US-CO", "US-GA", "US-HI", "US-MD", "US-VA", "US-DC", "US-OR", "US-WA"],
+      "note": "Insurer and care provider in one: copays and pharmacy are health, monthly premiums (KAISER FOUNDATION HEALTH PLAN) are insurance."
+    },
+    { "pattern": "QUEST DIAGNOSTICS", "aliases": ["QUEST DIAG"], "name": "Quest Diagnostics", "category": "health" },
+    { "pattern": "LABCORP", "aliases": ["LAB CORP", "LABORATORY CORP", "LABORATORY CORPORATION"], "name": "Labcorp", "category": "health" },
+    {
+      "pattern": "PLANET FITNESS",
+      "aliases": ["PLANET FIT", "PLT FIT"],
+      "name": "Planet Fitness",
+      "category": "health",
+      "note": "Monthly dues usually read PLANET FIT CLUB FEES; an annual fee (about $49) is charged once a year on top of the dues."
+    },
+    {
+      "pattern": "VERIZON",
+      "aliases": ["VZWRLSS", "FRONTIER COMM", "FRONTIER COMMUNICATIONS"],
+      "name": "Verizon / Frontier",
+      "category": "bills",
+      "note": "Card autopay reads VZWRLSS*APOCC <code> (Verizon Wireless). Verizon completed its Frontier acquisition on 2026-01-20; Frontier fiber bills may keep the FRONTIER name for a while. Bare FRONTIER is avoided (Frontier Airlines)."
+    },
+    {
+      "pattern": "ATT BILL PAYMENT",
+      "aliases": ["AT T", "ATT", "CRICKET WIRELESS"],
+      "name": "AT&T / Cricket",
+      "category": "bills",
+      "note": "AT&T normalises to AT T; card payments read ATT*BILL PAYMENT. Cricket is the AT&T prepaid brand."
+    },
+    {
+      "pattern": "T MOBILE",
+      "aliases": ["TMOBILE", "METROPCS", "MINT MOBILE", "USCELLULAR", "US CELLULAR"],
+      "name": "T-Mobile (incl. Metro, Mint, UScellular)",
+      "category": "bills",
+      "note": "Autopay reads TMOBILE*AUTO PAY. T-Mobile bought UScellular wireless on 2025-08-01 and is moving those customers over. Mint Mobile plans are usually prepaid for 3, 6 or 12 months."
+    },
+    { "pattern": "COMCAST", "aliases": ["XFINITY"], "name": "Xfinity (Comcast)", "category": "bills", "note": "Internet, TV and Xfinity Mobile." },
+    {
+      "pattern": "SPECTRUM",
+      "aliases": ["CHARTER COMM", "CHARTER COMMUNICATIONS", "COX COMM", "COX COMMUNICATIONS"],
+      "name": "Spectrum / Cox",
+      "category": "bills",
+      "note": "Charter closed its Cox merger on 2026-08-21; the Spectrum brand reaches Cox markets from mid-September 2026 and the company takes the Cox Communications name within a year. Bare SPECTRUM can hit unrelated businesses (e.g. old Spectrum Health hospital bills)."
+    },
+    {
+      "pattern": "OPTIMUM",
+      "aliases": ["ALTICE USA"],
+      "name": "Optimum",
+      "category": "bills",
+      "note": "Altice USA renamed itself Optimum Communications on 2025-11-19; older lines may read ALTICE. Bare OPTIMUM can hit Optimum Nutrition supplements."
+    },
+    { "pattern": "NETFLIX", "name": "Netflix", "category": "entertainment", "note": "Usually NETFLIX.COM (normalised NETFLIX COM)." },
+    {
+      "pattern": "HULU",
+      "aliases": ["HULUPLUS"],
+      "name": "Hulu",
+      "category": "entertainment",
+      "note": "Disney is folding the Hulu app into Disney+ during 2026; standalone Hulu plans still bill as HULU, bundles as DISNEY PLUS or DISNEY BUNDLE. Hulu + Live TV is now combined with Fubo (Disney-controlled since 2025-10-29)."
+    },
+    {
+      "pattern": "DISNEY PLUS",
+      "aliases": ["DISNEYPLUS", "DISNEY BUNDLE"],
+      "name": "Disney+",
+      "category": "entertainment",
+      "note": "Bundles with Hulu and ESPN bill here. A descriptor written DISNEY+ normalises to DISNEY, which is not matched to keep parks and Disney Store purchases out."
+    },
+    {
+      "pattern": "HBO MAX",
+      "aliases": ["HBOMAX", "MAX COM"],
+      "name": "HBO Max",
+      "category": "entertainment",
+      "note": "Named Max from 2023 until 2025-07-09, when it became HBO Max again; charges can read HELP.MAX.COM. Paramount Skydance agreed to buy Warner Bros. Discovery on 2026-02-27 and plans to merge HBO Max with Paramount+ after closing (expected autumn 2026): re-check descriptors then."
+    },
+    {
+      "pattern": "PARAMOUNT PLUS",
+      "aliases": ["PARAMOUNTPLUS", "PARAMOUNT"],
+      "name": "Paramount+",
+      "category": "entertainment",
+      "note": "PARAMOUNT+ normalises to PARAMOUNT. To be combined with HBO Max after the Paramount-Warner Bros. Discovery deal closes."
+    },
+    {
+      "pattern": "PEACOCKTV",
+      "aliases": ["PEACOCK TV", "PEACOCK PREMIUM", "NBCU PEACOCK"],
+      "name": "Peacock",
+      "category": "entertainment",
+      "note": "Bare PEACOCK is avoided (restaurants)."
+    },
+    {
+      "pattern": "YOUTUBE",
+      "aliases": ["YOUTUBEPREMIUM", "YOUTUBETV"],
+      "name": "YouTube Premium / YouTube TV",
+      "category": "entertainment",
+      "note": "Billed by Google as GOOGLE *YOUTUBEPREMIUM or GOOGLE *YOUTUBE TV; YOUTUBE is longer than GOOGLE, so it wins."
+    },
+    { "pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment" },
+    {
+      "pattern": "APPLE COM BILL",
+      "aliases": ["ITUNES COM BILL"],
+      "name": "Apple.com/bill (App Store and Apple subscriptions)",
+      "category": "entertainment",
+      "altCategories": ["bills", "education", "health"],
+      "note": "APPLE.COM/BILL hides the real service: iCloud+ (bills), Apple Music, Apple TV (called Apple TV+ until October 2025), Apple One, Arcade, and every third-party subscription bought through the App Store. Ask or learn by amount."
+    },
+    {
+      "pattern": "APPLE STORE",
+      "aliases": ["APPLE COM US"],
+      "name": "Apple Store",
+      "category": "shopping",
+      "note": "Hardware and accessories from Apple Stores or apple.com (APPLE.COM/US); digital purchases use APPLE.COM/BILL instead."
+    },
+    {
+      "pattern": "GOOGLE",
+      "name": "Google Play and other Google charges",
+      "category": "entertainment",
+      "altCategories": ["bills", "shopping"],
+      "note": "GOOGLE *<product> hides the real service: Play Store apps and games, subscriptions bought through Google Play, Google Store hardware. Longer rules (YOUTUBE, GOOGLE ONE, GOOGLE FI, GSUITE) win when the product name follows."
+    },
+    {
+      "pattern": "GOOGLE ONE",
+      "aliases": ["GOOGLE STORAGE", "GOOGLE FI", "GOOGLE WORKSPACE", "GSUITE"],
+      "name": "Google One / Google Fi / Workspace",
+      "category": "bills",
+      "note": "Cloud storage and AI plans (the Google One AI plan is sold as Google AI Pro since 2025), the Google Fi phone service and Workspace accounts."
+    },
+    {
+      "pattern": "AMAZON PRIME",
+      "aliases": ["AMZN PRIME"],
+      "name": "Amazon Prime",
+      "category": "shopping",
+      "altCategories": ["entertainment"],
+      "note": "Membership fee, monthly or yearly (AMAZON PRIME*<code>, Amazon Prime PMTS)."
+    },
+    {
+      "pattern": "PRIME VIDEO",
+      "aliases": ["AMZN DIGITAL", "AMAZON DIGITAL", "KINDLE UNLIMITED", "KINDLE SVCS"],
+      "name": "Prime Video / Amazon digital",
+      "category": "entertainment",
+      "altCategories": ["education"],
+      "note": "Rentals, purchases and channel add-ons (PRIME VIDEO*<code>), Kindle books and Kindle Unlimited (AMZN DIGITAL)."
+    },
+    {
+      "pattern": "AMZN MKTP",
+      "aliases": ["AMAZON MKTPL", "AMAZON MKTPLACE", "AMAZON COM", "AMZN COM BILL", "AMAZON RETA", "AMAZON", "AMZN"],
+      "name": "Amazon",
+      "category": "shopping",
+      "altCategories": ["market", "home", "entertainment", "education"],
+      "note": "Ambiguous: AMZN MKTP US*<code>, AMAZON.COM*<code> and Amazon Mktpl*<code> never say what was bought. Longer rules win for Amazon Prime, Prime Video/digital, Amazon Fresh and Whole Foods. AMZN.COM/BILL can also be Amazon Pay at another store."
+    },
+    { "pattern": "EBAY", "name": "eBay", "category": "shopping" },
+    { "pattern": "ETSY", "name": "Etsy", "category": "shopping" },
+    { "pattern": "TEMU", "name": "Temu", "category": "shopping" },
+    { "pattern": "SHEIN", "name": "Shein", "category": "shopping" },
+    { "pattern": "BEST BUY", "aliases": ["BESTBUY"], "name": "Best Buy", "category": "shopping" },
+    {
+      "pattern": "HOME DEPOT",
+      "aliases": ["HOMEDEPOT"],
+      "name": "The Home Depot",
+      "category": "home",
+      "note": "Payments to a Home Depot credit card are card payments, not purchases."
+    },
+    {
+      "pattern": "LOWES",
+      "name": "Lowe's",
+      "category": "home",
+      "note": "LOWE'S normalises to LOWES. Lowes Foods (a Carolinas grocer) prints LOWES FOODS and would false-match; add it as a market rule if it shows up."
+    },
+    {
+      "pattern": "LOWES FOODS",
+      "name": "Lowes Foods",
+      "category": "market",
+      "regions": ["US-NC", "US-SC", "US-VA"],
+      "note": "Carolinas grocer; longer than LOWES (home improvement), so it wins."
+    },
+    { "pattern": "IKEA", "name": "IKEA", "category": "home" },
+    { "pattern": "WAYFAIR", "name": "Wayfair", "category": "home" },
+    { "pattern": "MACYS", "aliases": ["BLOOMINGDALES"], "name": "Macy's", "category": "shopping" },
+    { "pattern": "NORDSTROM", "name": "Nordstrom / Nordstrom Rack", "category": "shopping" },
+    { "pattern": "KOHLS", "name": "Kohl's", "category": "shopping", "note": "Sephora counters inside Kohl's bill as KOHLS." },
+    {
+      "pattern": "TJ MAXX",
+      "aliases": ["TJMAXX", "T J MAXX", "MARSHALLS", "HOMEGOODS"],
+      "name": "TJ Maxx / Marshalls / HomeGoods",
+      "category": "shopping",
+      "altCategories": ["home"],
+      "note": "TJX Companies banners; HomeGoods is mostly home goods."
+    },
+    {
+      "pattern": "ROSS STORES",
+      "aliases": ["ROSS STORE", "ROSS DRESS FOR LESS"],
+      "name": "Ross Dress for Less",
+      "category": "shopping",
+      "note": "Bare ROSS is a common surname, so it is not used."
+    },
+    {
+      "pattern": "OLD NAVY",
+      "aliases": ["OLDNAVY", "GAP OUTLET", "BANANA REPUBLIC", "ATHLETA"],
+      "name": "Old Navy / Gap",
+      "category": "shopping",
+      "note": "Gap Inc. brands. Bare GAP is avoided (GAP insurance on car loans)."
+    },
+    { "pattern": "NIKE", "name": "Nike", "category": "shopping" },
+    { "pattern": "PETCO", "name": "Petco", "category": "other", "proposedCategory": "pets", "note": "Includes in-store vet clinics and grooming." },
+    {
+      "pattern": "PETSMART",
+      "name": "PetSmart",
+      "category": "other",
+      "proposedCategory": "pets",
+      "note": "Banfield vet clinics inside PetSmart bill under their own name."
+    },
+    { "pattern": "CHEWY", "name": "Chewy", "category": "other", "proposedCategory": "pets", "note": "Autoship orders recur every few weeks." },
+    {
+      "pattern": "ULTA",
+      "name": "Ulta Beauty",
+      "category": "other",
+      "proposedCategory": "personalCare",
+      "altCategories": ["shopping"],
+      "note": "Includes in-store salon services."
+    },
+    { "pattern": "SEPHORA", "name": "Sephora", "category": "other", "proposedCategory": "personalCare", "altCategories": ["shopping"] },
+    { "pattern": "GREAT CLIPS", "name": "Great Clips", "category": "other", "proposedCategory": "personalCare" },
+    {
+      "pattern": "DELTA AIR",
+      "aliases": ["DELTA AIRLINES"],
+      "name": "Delta Air Lines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Bag, seat and upgrade fees also read DELTA AIR <fee>. Bare DELTA is avoided (Delta Dental, Delta Faucet)."
+    },
+    {
+      "pattern": "AMERICAN AIRLINES",
+      "aliases": ["AMERICAN AIRLIN", "AMERICAN AI", "AA COM", "AA ADMIRALS CLUB"],
+      "name": "American Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Ticket charges often glue the ticket number (AMERICAN AIR0018304662045), which word-boundary matching misses; the AMERICAN AI 001... and truncated AMERICAN AIRLIN forms are covered."
+    },
+    {
+      "pattern": "UNITED AIRLINES",
+      "aliases": ["UNITED AIR"],
+      "name": "United Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Ticket charges usually read UNITED 016<ticket number>; bare UNITED is too generic (United Way, United Supermarkets), so those need a rule for UNITED followed by 016."
+    },
+    {
+      "pattern": "SOUTHWEST AIRLINES",
+      "aliases": ["SOUTHWES", "SOUTHWEST AIRLI", "SWA"],
+      "name": "Southwest Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Tickets read SOUTHWES 526<ticket number> (truncated name). Bare SOUTHWEST is avoided (Southwest Gas utility)."
+    },
+    { "pattern": "JETBLUE", "name": "JetBlue", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "ALASKA AIR",
+      "aliases": ["ALASKA AIRLINES", "HAWAIIAN AIR", "HAWAIIAN AIRLINES"],
+      "name": "Alaska Airlines / Hawaiian Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Alaska Air Group bought Hawaiian Airlines in 2024; both brands continue."
+    },
+    {
+      "pattern": "MARRIOTT",
+      "aliases": ["RESIDENCE INN", "FAIRFIELD INN", "SPRINGHILL SUITES", "TOWNEPLACE", "SHERATON", "WESTIN", "RITZ CARLTON"],
+      "name": "Marriott hotels",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Hotel charges usually carry the property brand; Courtyard is not used alone (common word)."
+    },
+    {
+      "pattern": "HILTON",
+      "aliases": ["HAMPTON INN", "DOUBLETREE", "EMBASSY SUITES", "HOMEWOOD SUITES", "HOME2 SUITES"],
+      "name": "Hilton hotels",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Place names such as Hilton Head can false-match."
+    },
+    { "pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "EXPEDIA", "aliases": ["HOTELS COM", "VRBO"], "name": "Expedia / Hotels.com / Vrbo", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "BOOKING COM",
+      "aliases": ["PRICELINE", "AGODA"],
+      "name": "Booking.com / Priceline",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Booking Holdings brands; many Booking.com stays are charged later by the hotel itself."
+    },
+    {
+      "pattern": "GEICO",
+      "name": "GEICO",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Auto policies run 6 months, paid in full or in monthly installments."
+    },
+    {
+      "pattern": "PROGRESSIVE INS",
+      "aliases": ["PROGRESSIVE INSURANCE", "PROG DIRECT"],
+      "name": "Progressive",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Bare PROGRESSIVE is avoided: Progressive Leasing (lease-to-own) is a different company."
+    },
+    { "pattern": "STATE FARM", "name": "State Farm", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "ALLSTATE", "name": "Allstate", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "IRS USATAXPYMT",
+      "aliases": ["IRS USA TAX PAYMENT", "IRS USA TAX PYMT", "IRS"],
+      "name": "IRS tax payment",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Direct Pay, EFTPS, estimated-tax and installment-agreement debits read IRS USATAXPYMT. Refunds (IRS TREAS 310 TAX REF) have a longer income rule."
+    },
+    {
+      "pattern": "PROPERTY TAX",
+      "aliases": ["TAX COLLECTOR", "COUNTY TREASURER", "FRANCHISE TAX BD", "DEPT OF REVENUE", "DEPARTMENT OF REVENUE"],
+      "name": "State or local tax payment",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "State income tax (e.g. California FRANCHISE TAX BD), county property tax and tax-collector offices (in Florida they also handle vehicle registration). Credits from the same agencies are refunds."
+    },
+    {
+      "pattern": "MONTHLY SERVICE FEE",
+      "aliases": [
+        "MONTHLY MAINTENANCE FEE", "SERVICE CHARGE", "OVERDRAFT FEE", "OVERDRAFT ITEM FEE", "NSF FEE", "INSUFFICIENT FUNDS FEE", "RETURNED ITEM FEE", "ATM FEE",
+        "WIRE FEE", "WIRE TRANSFER FEE", "STOP PAYMENT FEE"
+      ],
+      "name": "Bank account fee",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Lines posted by the bank itself. A merchant name inside the line (e.g. the debit that caused an overdraft) does not make it that merchant."
+    },
+    {
+      "pattern": "INTEREST CHARGE",
+      "aliases": [
+        "INTEREST CHARGED", "ANNUAL FEE", "ANNUAL MEMBERSHIP FEE", "LATE FEE", "LATE PAYMENT FEE", "FOREIGN TRANSACTION FEE", "INTL TRANSACTION FEE", "CASH ADVANCE FEE",
+        "BALANCE TRANSFER FEE"
+      ],
+      "name": "Card fee or interest",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Credit-card interest (INTEREST CHARGE ON PURCHASES, PURCHASE INTEREST CHARGE) and card fees."
+    },
+    { "pattern": "GOFUNDME", "name": "GoFundMe", "category": "other", "proposedCategory": "giftsDonations", "note": "Donations read GOFUNDME *<campaign>." },
+    {
+      "pattern": "AMERICAN RED CROSS",
+      "aliases": ["RED CROSS", "REDCROSS"],
+      "name": "American Red Cross",
+      "category": "other",
+      "proposedCategory": "giftsDonations",
+      "altCategories": ["education"],
+      "note": "Class fees (CPR, first aid) use the same name."
+    },
+    {
+      "pattern": "ACORNS",
+      "name": "Acorns",
+      "category": "other",
+      "proposedCategory": "savings",
+      "transactionKind": "transfer",
+      "note": "Round-ups and recurring investments move money to the user's own Acorns account. The small fixed monthly Acorns subscription also reads ACORNS and is a fee, not savings."
+    },
+    { "pattern": "COURSERA", "name": "Coursera", "category": "education", "note": "Coursera Plus renews monthly or yearly." },
+    { "pattern": "CHEGG", "name": "Chegg", "category": "education" },
+    {
+      "pattern": "ZELLE",
+      "name": "Zelle",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Bank-to-bank P2P (ZELLE PAYMENT TO/FROM <name>). Rent or a contractor paid by Zelle is real spending; let the user recategorise."
+    },
+    {
+      "pattern": "VENMO",
+      "name": "Venmo",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "VENMO PAYMENT (bank-funded send) and VENMO CASHOUT / VENMO INSTANT CASHOUT (money back to the bank) are transfers. Purchases with the Venmo debit card show the store name instead."
+    },
+    {
+      "pattern": "CASH APP",
+      "aliases": ["CASHAPP"],
+      "name": "Cash App",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "CASH APP*<name> sends, CASH APP*CASH IN top-ups and CASH APP INSTANT cash-outs; SQ *CASH APP also lands here (longer than SQ). Cash App Afterpay has its own BNPL rule."
+    },
+    {
+      "pattern": "PAYPAL TRANSFER",
+      "name": "PayPal transfer",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Moves between the PayPal balance and the bank. PAYPAL INST XFER (bank-funded payments) sits under the PayPal processor rule."
+    },
+    { "pattern": "APPLE CASH", "name": "Apple Cash", "category": "other", "transactionKind": "transfer", "note": "P2P sends and moves between Apple Cash and the bank." },
+    {
+      "pattern": "ATM WITHDRAWAL",
+      "aliases": ["ATM", "CASH WITHDRAWAL"],
+      "name": "ATM withdrawal",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"],
+      "note": "Cash taken out of the account; ATM FEE lines have a longer fee rule."
+    },
+    {
+      "pattern": "ONLINE TRANSFER",
+      "aliases": [
+        "ONLINE BANKING TRANSFER", "PAYMENT THANK YOU", "CREDIT CRD AUTOPAY", "PAYMENT TO CRD", "AMEX EPAYMENT", "DISCOVER E PAYMENT", "CAPITAL ONE MOBILE PMT",
+        "CAPITAL ONE ONLINE PMT", "CITI AUTOPAY", "APPLECARD GSBANK"
+      ],
+      "name": "Own-account transfer or card payment",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Moves between the user's own accounts and credit-card payments (checking side: CHASE CREDIT CRD AUTOPAY, AMEX EPAYMENT, APPLECARD GSBANK PAYMENT; card side: PAYMENT THANK YOU). Not spending."
+    },
+    {
+      "pattern": "PAYROLL",
+      "aliases": ["DIRECT DEP", "DIR DEP", "DIRECT DEPOSIT", "SALARY"],
+      "name": "Payroll / direct deposit",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Employer ACH credits (<EMPLOYER> PAYROLL PPD, DIR DEP). Most US pay is biweekly or semimonthly. A debit that reads PAYROLL (a small business funding its payroll provider) is an expense."
+    },
+    {
+      "pattern": "IRS TREAS 310",
+      "aliases": ["TAX REF"],
+      "name": "Tax refund",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Federal refunds read IRS TREAS 310 TAX REF; TAX REF also catches state refunds that spell it out."
+    },
+    {
+      "pattern": "SSA TREAS 310",
+      "aliases": ["SSI TREAS 310"],
+      "name": "Social Security / SSI",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Monthly benefit, e.g. SSA TREAS 310 XXSOC SEC; paid on a set Wednesday (by birth date) or the 3rd, SSI on the 1st."
+    },
+    {
+      "pattern": "TREAS 310",
+      "name": "Federal benefit payment",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Other Treasury ACH credits (e.g. VA benefits VACP TREAS 310, federal retirement). The longer IRS and SSA rules win for their payments."
+    },
+    {
+      "pattern": "UNEMPLOYMENT",
+      "aliases": ["UI DEPOSIT", "DI DEPOSIT"],
+      "name": "Unemployment or state disability benefit",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Descriptors differ by state; California EDD deposits read UI DEPOSIT (unemployment) or DI DEPOSIT (disability). Some states pay on a prepaid debit card instead."
+    },
+    {
+      "pattern": "DRAFTKINGS",
+      "aliases": ["JACKPOCKET"],
+      "name": "DraftKings / Jackpocket",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Sportsbook, casino and fantasy deposits read DRAFTKINGS; the Jackpocket lottery app belongs to DraftKings since 2024. Withdrawals back to the bank are transfers."
+    },
+    { "pattern": "FANDUEL", "name": "FanDuel", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "BETMGM", "name": "BetMGM", "category": "entertainment", "tags": ["gambling"] },
+    {
+      "pattern": "CAESARS SPORTSBOOK",
+      "name": "Caesars Sportsbook",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Bare CAESARS is avoided (Little Caesars pizza, Caesars hotel stays)."
+    },
+    {
+      "pattern": "LOTTERY",
+      "name": "State lottery",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "State lottery online accounts and retailers that print LOTTERY."
+    },
+    {
+      "pattern": "AFFIRM",
+      "aliases": ["SP AFF"],
+      "name": "Affirm",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Installment repayments; Shop Pay Installments read SP AFF. The original purchase was at another merchant. Treat it as a transfer when the plan is tracked as a loan account."
+    },
+    {
+      "pattern": "KLARNA",
+      "name": "Klarna",
+      "category": "shopping",
+      "tags": ["bnpl", "processor"],
+      "note": "KLARNA*<store>: strip KLARNA and match the store; Pay in 4 installments recur every two weeks. Treat it as a transfer when the plan is tracked as a loan account."
+    },
+    {
+      "pattern": "AFTERPAY",
+      "aliases": ["CASH APP AFTERPAY"],
+      "name": "Cash App Afterpay",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Afterpay became Cash App Afterpay in the US on 2025-03-17; the longer alias keeps it off the Cash App transfer rule. Treat it as a transfer when the plan is tracked as a loan account."
+    },
+    { "pattern": "SEZZLE", "name": "Sezzle", "category": "shopping", "tags": ["bnpl"], "note": "Treat it as a transfer when the plan is tracked as a loan account." },
+    {
+      "pattern": "ZIP CO",
+      "aliases": ["QUADPAY"],
+      "name": "Zip (formerly Quadpay)",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Bare ZIP is avoided (too short). Treat it as a transfer when the plan is tracked as a loan account."
+    },
+    {
+      "pattern": "PYPL PAYIN4",
+      "aliases": ["PYPL PAYMTHLY"],
+      "name": "PayPal Pay in 4 / Pay Monthly",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Reads PAYPAL *PYPL PAYIN4 (every two weeks) or PYPL PAYMTHLY; longer than PAYPAL, so it wins. Treat it as a transfer when the plan is tracked as a loan account."
+    },
+    {
+      "pattern": "COINBASE",
+      "name": "Coinbase",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["crypto"],
+      "note": "Buying crypto moves money into the user's own exchange account (an investment), not spending; the Coinbase One membership is a fee."
+    },
+    {
+      "pattern": "KRAKEN",
+      "aliases": ["PAYWARD"],
+      "name": "Kraken",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["crypto"],
+      "note": "Operated by Payward."
+    },
+    {
+      "pattern": "CRYPTO COM",
+      "aliases": ["FORIS DAX"],
+      "name": "Crypto.com",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["crypto"],
+      "note": "US entity Foris DAX."
+    },
+    {
+      "pattern": "SQ",
+      "name": "Square (processor)",
+      "category": "food",
+      "altCategories": ["shopping", "personalCare", "other"],
+      "tags": ["processor"],
+      "note": "SQ *<merchant>: strip SQ and match the rest. When nothing matches, cafes, food trucks and small restaurants are the most common Square sellers."
+    },
+    {
+      "pattern": "TST",
+      "name": "Toast (processor)",
+      "category": "food",
+      "tags": ["processor"],
+      "note": "TST* <restaurant>: strip TST and match the rest; Toast is a restaurant POS, so unmatched lines are almost always food."
+    },
+    {
+      "pattern": "SP",
+      "name": "Shopify Payments (processor)",
+      "category": "shopping",
+      "tags": ["processor"],
+      "note": "SP <store> or SP * <store> from Shopify online stores (Shopify reportedly stopped forcing the prefix around 2022, but it still appears). SP AFF is Affirm. SP+ parking (SP PLUS) can collide."
+    },
+    {
+      "pattern": "PAYPAL",
+      "aliases": ["PP", "PAYPAL INST XFER"],
+      "name": "PayPal (processor)",
+      "category": "shopping",
+      "altCategories": ["entertainment", "bills", "other"],
+      "tags": ["processor"],
+      "note": "PAYPAL *<merchant> or PP*<merchant>: strip and match the rest. PAYPAL INST XFER is a bank-funded PayPal payment, usually a purchase but sometimes a P2P send. PAYPAL TRANSFER and Pay in 4 have their own, longer rules."
+    },
+    {
+      "pattern": "PAYMENTUS",
+      "name": "Paymentus (bill payments)",
+      "category": "bills",
+      "tags": ["processor"],
+      "note": "PAYMENTUS CORP runs bill-pay portals for utilities, cities, insurers and lenders; the biller name may follow. A second small line can be the convenience fee."
+    }
+  ],
+  "recurring": [
+    { "name": "Netflix", "kind": "subscription", "category": "entertainment", "pattern": "NETFLIX", "frequency": "monthly" },
+    {
+      "name": "Hulu",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HULU",
+      "frequency": "monthly",
+      "note": "The Hulu app is being folded into Disney+ in 2026; bundle subscribers are billed by Disney+."
+    },
+    {
+      "name": "Disney+",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "DISNEY PLUS",
+      "frequency": "monthly",
+      "note": "Also sold yearly; Disney+, Hulu and ESPN bundles bill here."
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly",
+      "note": "Called Max from 2023 until 2025-07-09. Expected to merge with Paramount+ after the Paramount-Warner Bros. Discovery deal closes (autumn 2026)."
+    },
+    {
+      "name": "Paramount+",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "PARAMOUNT",
+      "frequency": "monthly",
+      "note": "PARAMOUNT+ normalises to PARAMOUNT. See HBO Max for the planned merger."
+    },
+    { "name": "Peacock", "kind": "subscription", "category": "entertainment", "pattern": "PEACOCK", "frequency": "monthly" },
+    {
+      "name": "YouTube Premium",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "YOUTUBEPREMIUM",
+      "frequency": "monthly",
+      "note": "Billed by Google (GOOGLE *YOUTUBEPREMIUM), or by Apple when bought in the iOS app."
+    },
+    {
+      "name": "YouTube TV",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "YOUTUBE TV",
+      "frequency": "monthly",
+      "note": "Live-TV service, priced like cable rather than like Premium."
+    },
+    { "name": "Spotify", "kind": "subscription", "category": "entertainment", "pattern": "SPOTIFY", "frequency": "monthly" },
+    {
+      "name": "Apple One",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "Bundle of iCloud+, Apple Music, Apple TV and Arcade (Premier adds News+ and Fitness+). All Apple subscriptions share the APPLE.COM/BILL descriptor; tell them apart by amount."
+    },
+    {
+      "name": "iCloud+",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "Storage plans from 50 GB to 12 TB. All Apple subscriptions share the APPLE.COM/BILL descriptor; tell them apart by amount."
+    },
+    {
+      "name": "Apple Music",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "All Apple subscriptions share the APPLE.COM/BILL descriptor; tell them apart by amount."
+    },
+    {
+      "name": "Apple TV",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "Called Apple TV+ until October 2025. All Apple subscriptions share the APPLE.COM/BILL descriptor; tell them apart by amount."
+    },
+    {
+      "name": "Amazon Prime",
+      "kind": "subscription",
+      "category": "shopping",
+      "pattern": "AMAZON PRIME",
+      "frequency": "monthly",
+      "note": "Or yearly; Prime Video channel add-ons bill separately as PRIME VIDEO."
+    },
+    {
+      "name": "Microsoft 365",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "MICROSOFT 365",
+      "frequency": "yearly",
+      "note": "Personal and Family plans renew yearly or monthly; charges read MICROSOFT*MICROSOFT 365 or MSFT *."
+    },
+    {
+      "name": "Adobe Creative Cloud",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "ADOBE",
+      "frequency": "monthly",
+      "note": "Most plans are a yearly commitment paid monthly; cancelling early can cost a fee."
+    },
+    {
+      "name": "Google One",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "GOOGLE ONE",
+      "frequency": "monthly",
+      "note": "Storage and AI plans (the AI plan is sold as Google AI Pro since 2025); also yearly."
+    },
+    {
+      "name": "ChatGPT Plus",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "OPENAI",
+      "frequency": "monthly",
+      "note": "Reads OPENAI *CHATGPT SUBSCR; bought in the iOS app it bills as APPLE.COM/BILL."
+    },
+    { "name": "Audible", "kind": "subscription", "category": "entertainment", "pattern": "AUDIBLE", "frequency": "monthly" },
+    {
+      "name": "Xbox Game Pass",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "XBOX",
+      "frequency": "monthly",
+      "note": "Billed by Microsoft (MICROSOFT*XBOX...)."
+    },
+    {
+      "name": "PlayStation Plus",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "PLAYSTATION",
+      "frequency": "monthly",
+      "note": "Also sold for 3 and 12 months."
+    },
+    {
+      "name": "SiriusXM",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SIRIUSXM",
+      "frequency": "monthly",
+      "note": "Often starts as a free trial with a new or used car and then auto-renews."
+    },
+    {
+      "name": "The New York Times",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NYTIMES",
+      "frequency": "monthly",
+      "note": "Some digital plans bill every 4 weeks (13 charges a year), which drifts from a monthly schedule."
+    },
+    {
+      "name": "Planet Fitness",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "PLANET FIT",
+      "frequency": "monthly",
+      "note": "Plus an annual fee (about $49) once a year."
+    },
+    { "name": "Peloton", "kind": "subscription", "category": "health", "pattern": "PELOTON", "frequency": "monthly" },
+    {
+      "name": "DashPass",
+      "kind": "subscription",
+      "category": "food",
+      "pattern": "DASHPASS",
+      "frequency": "monthly",
+      "note": "DoorDash membership (DOORDASH DASHPASS); also yearly."
+    },
+    {
+      "name": "Uber One",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "UBER ONE",
+      "frequency": "monthly",
+      "note": "Covers rides and Uber Eats; also yearly."
+    },
+    { "name": "Walmart+", "kind": "subscription", "category": "market", "pattern": "WMT PLUS", "frequency": "monthly", "note": "Also yearly." },
+    {
+      "name": "Costco membership",
+      "kind": "subscription",
+      "category": "market",
+      "pattern": "COSTCO ANNUAL RENEWAL",
+      "frequency": "yearly",
+      "note": "$65 Gold Star/Business or $130 Executive (before tax), auto-renewed around the 1st-2nd of the month; a $0 COSTCO ANNUAL RENEWAL line is only a card check."
+    },
+    {
+      "name": "Con Edison",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "CON ED",
+      "frequency": "monthly",
+      "regions": ["US-NY"],
+      "note": "New York City and Westchester electricity and gas."
+    },
+    {
+      "name": "PG&E",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "PGANDE",
+      "frequency": "monthly",
+      "regions": ["US-CA"],
+      "note": "Northern and central California electricity and gas; bank debits usually read PGANDE."
+    },
+    { "name": "Southern California Edison", "kind": "utility", "category": "bills", "pattern": "SO CAL EDISON", "frequency": "monthly", "regions": ["US-CA"] },
+    {
+      "name": "Duke Energy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "DUKE ENERGY",
+      "frequency": "monthly",
+      "regions": ["US-NC", "US-SC", "US-FL", "US-IN", "US-OH", "US-KY"]
+    },
+    {
+      "name": "Dominion Energy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "DOMINION ENERGY",
+      "frequency": "monthly",
+      "regions": ["US-VA", "US-NC", "US-SC"],
+      "note": "Its Ohio, Utah/Wyoming/Idaho and North Carolina gas utilities went to Enbridge in 2024 and now bill as Enbridge Gas."
+    },
+    { "name": "Georgia Power", "kind": "utility", "category": "bills", "pattern": "GEORGIA POWER", "frequency": "monthly", "regions": ["US-GA"] },
+    {
+      "name": "Florida Power & Light",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "FPL",
+      "frequency": "monthly",
+      "regions": ["US-FL"],
+      "note": "Includes the former Gulf Power area (merged in 2022)."
+    },
+    {
+      "name": "ComEd",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "COMED",
+      "frequency": "monthly",
+      "regions": ["US-IL"],
+      "note": "Northern Illinois electricity; gas comes from Nicor or Peoples Gas."
+    },
+    {
+      "name": "PSE&G",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "PSE G",
+      "frequency": "monthly",
+      "regions": ["US-NJ"],
+      "note": "PSE&G normalises to PSE G; some banks print PSEG."
+    },
+    {
+      "name": "National Grid",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "NATIONAL GRID",
+      "frequency": "monthly",
+      "regions": ["US-NY", "US-MA"],
+      "note": "Rhode Island customers moved to Rhode Island Energy (PPL) in 2022."
+    },
+    {
+      "name": "Xcel Energy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "XCEL ENERGY",
+      "frequency": "monthly",
+      "regions": ["US-CO", "US-MI", "US-MN", "US-ND", "US-NM", "US-SD", "US-TX", "US-WI"]
+    },
+    { "name": "DTE Energy", "kind": "utility", "category": "bills", "pattern": "DTE ENERGY", "frequency": "monthly", "regions": ["US-MI"] },
+    { "name": "Consumers Energy", "kind": "utility", "category": "bills", "pattern": "CONSUMERS ENERGY", "frequency": "monthly", "regions": ["US-MI"] },
+    { "name": "Eversource", "kind": "utility", "category": "bills", "pattern": "EVERSOURCE", "frequency": "monthly", "regions": ["US-CT", "US-MA", "US-NH"] },
+    {
+      "name": "Water, sewer and trash",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly",
+      "note": "Usually billed by the city, county or a private hauler (WM, Republic Services). Many bill every two or three months or quarterly in advance; use bimonthly where the utility bills every two months."
+    },
+    {
+      "name": "Verizon",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VERIZON",
+      "frequency": "monthly",
+      "note": "Card autopay reads VZWRLSS*APOCC; Fios home internet bills here too."
+    },
+    {
+      "name": "AT&T",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "ATT",
+      "frequency": "monthly",
+      "note": "AT&T normalises to AT T; card payments read ATT*BILL PAYMENT."
+    },
+    {
+      "name": "T-Mobile",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "T MOBILE",
+      "frequency": "monthly",
+      "note": "Autopay reads TMOBILE*AUTO PAY; the AutoPay discount now requires a debit card or bank account, not a credit card."
+    },
+    { "name": "Xfinity", "kind": "telecom", "category": "bills", "pattern": "COMCAST", "frequency": "monthly" },
+    {
+      "name": "Spectrum",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "SPECTRUM",
+      "frequency": "monthly",
+      "note": "Charter; Cox customers move to Spectrum branding from mid-September 2026."
+    },
+    {
+      "name": "Cox",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "COX COMM",
+      "frequency": "monthly",
+      "note": "Merged into Charter on 2026-08-21; bills switch to Spectrum branding from mid-September 2026."
+    },
+    {
+      "name": "Optimum",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "OPTIMUM",
+      "frequency": "monthly",
+      "note": "Altice USA became Optimum Communications on 2025-11-19."
+    },
+    {
+      "name": "Frontier",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "FRONTIER COMM",
+      "frequency": "monthly",
+      "note": "Owned by Verizon since 2026-01-20 (Frontier, a Verizon company)."
+    },
+    { "name": "Google Fi", "kind": "telecom", "category": "bills", "pattern": "GOOGLE FI", "frequency": "monthly" },
+    {
+      "name": "GEICO",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "GEICO",
+      "frequency": "monthly",
+      "note": "Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments."
+    },
+    {
+      "name": "Progressive",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "PROGRESSIVE",
+      "frequency": "monthly",
+      "note": "Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments. Progressive Leasing (lease-to-own) is a different company."
+    },
+    {
+      "name": "State Farm",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "STATE FARM",
+      "frequency": "monthly",
+      "note": "Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments. Also home, renters and life policies."
+    },
+    {
+      "name": "Allstate",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "ALLSTATE",
+      "frequency": "monthly",
+      "note": "Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments."
+    },
+    {
+      "name": "USAA",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "USAA",
+      "frequency": "monthly",
+      "note": "For military members and families. Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments. USAA bank transfers share the name."
+    },
+    {
+      "name": "Liberty Mutual",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "LIBERTY MUTUAL",
+      "frequency": "monthly",
+      "note": "Auto policies usually run 6 months, paid in full (semiannual) or in monthly installments."
+    },
+    {
+      "name": "Kaiser Permanente",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "KAISER",
+      "frequency": "monthly",
+      "regions": ["US-CA", "US-CO", "US-GA", "US-HI", "US-MD", "US-VA", "US-DC", "US-OR", "US-WA"],
+      "note": "Health plan premiums for individual and family plans; employer plans are payroll-deducted and never reach the bank statement."
+    },
+    {
+      "name": "Blue Cross Blue Shield",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "BLUE CROSS",
+      "frequency": "monthly",
+      "note": "Independent state plans bill under their own names (Anthem, Florida Blue, Highmark, CareFirst, Regence...). Employer plans are payroll-deducted."
+    },
+    {
+      "name": "UnitedHealthcare",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "UNITEDHEALTHCARE",
+      "frequency": "monthly",
+      "note": "Mostly payroll-deducted; billed directly for marketplace, Medicare and dental plans."
+    },
+    {
+      "name": "Rent",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Often paid through a portal (AppFolio, Yardi RentCafe, Buildium, Zego, Bilt) or by Zelle or check; the descriptor depends on the landlord."
+    },
+    { "name": "HOA dues", "kind": "other", "category": "home", "frequency": "monthly", "note": "Homeowner and condo associations bill monthly, quarterly or yearly." },
+    {
+      "name": "IRS estimated tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "IRS USATAXPYMT",
+      "frequency": "quarterly",
+      "note": "Due Apr 15, Jun 15, Sep 15 and Jan 15: gaps of 2, 3 and 4 months, not calendar quarters. IRS installment agreements use the same descriptor monthly."
+    },
+    {
+      "name": "Property tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "PROPERTY TAX",
+      "frequency": "semiannual",
+      "note": "Varies by county (yearly, semiannual, quarterly). Homeowners with a mortgage usually pay through escrow inside the mortgage payment, so no separate line appears."
+    },
+    {
+      "name": "Vehicle registration",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "DMV",
+      "frequency": "yearly",
+      "note": "Some states register for two years; several add a yearly vehicle property tax."
+    },
+    {
+      "name": "MOHELA",
+      "kind": "other",
+      "category": "education",
+      "pattern": "MOHELA",
+      "frequency": "monthly",
+      "note": "Federal student loan servicer. Treat as a transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "Nelnet",
+      "kind": "other",
+      "category": "education",
+      "pattern": "NELNET",
+      "frequency": "monthly",
+      "note": "Federal student loan servicer. Treat as a transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "Aidvantage",
+      "kind": "other",
+      "category": "education",
+      "pattern": "AIDVANTAGE",
+      "frequency": "monthly",
+      "note": "Federal student loan servicer (Maximus). Treat as a transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "EdFinancial",
+      "kind": "other",
+      "category": "education",
+      "pattern": "EDFINANCIAL",
+      "frequency": "monthly",
+      "note": "Federal student loan servicer. Treat as a transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "Rocket Mortgage (incl. Mr. Cooper)",
+      "kind": "other",
+      "category": "home",
+      "pattern": "ROCKET MORTGAGE",
+      "frequency": "monthly",
+      "note": "Rocket bought Mr. Cooper on 2025-10-01 and is moving its servicing to the Rocket brand; older debits read MR COOPER or NATIONSTAR. The payment usually includes escrow for property tax and homeowners insurance. Treat as a transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "Auto loan",
+      "kind": "other",
+      "category": "transport",
+      "frequency": "monthly",
+      "note": "Captive and bank lenders (Toyota Financial Services, Ally, Capital One Auto, GM Financial, Ford Credit, American Honda Finance...). Treat as a transfer when the loan is tracked as a loan account."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "988 Suicide & Crisis Lifeline",
+        "contact": "988",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7/365",
+        "free": true,
+        "languages": ["en", "es"],
+        "url": "https://988lifeline.org/",
+        "verified": "2026-09-26",
+        "source": "https://988lifeline.org/",
+        "note": "Call or text 988; chat at https://chat.988lifeline.org/. \"The 988 Lifeline is available 24/7/365. Your conversations are free and confidential.\" Spanish: dial 988 then press 2, or text AYUDA to 988; TTY users: relay service or 711 then 988; ASL videophone for Deaf/HoH (https://988lifeline.org/get-help/)."
+      },
+      {
+        "name": "Veterans Crisis Line",
+        "contact": "Dial 988 then Press 1",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "languages": ["en"],
+        "url": "https://www.veteranscrisisline.net/",
+        "verified": "2026-09-26",
+        "source": "https://www.veteranscrisisline.net/",
+        "note": "Or text 838255, or chat online. \"24/7, confidential crisis support for Veterans and their loved ones\"; no VA enrollment needed."
+      },
+      {
+        "name": "Crisis Text Line",
+        "contact": "Text HOME to 741741",
+        "channels": ["text", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "languages": ["en", "es"],
+        "url": "https://www.crisistextline.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.crisistextline.org/",
+        "note": "\"Text HOME to 741741 from anywhere in the United States - 24/7, free, confidential.\" Spanish: text AYUDA to 741741 (https://www.crisistextline.org/es/). Web chat at https://connect.crisistextline.org/chat; WhatsApp also offered."
+      }
+    ],
+    "debt": [
+      {
+        "name": "National Foundation for Credit Counseling (NFCC)",
+        "contact": "(800) 388-2227",
+        "channels": ["phone", "web"],
+        "url": "https://www.nfcc.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.nfcc.org/contact-us/",
+        "note": "Contact page: \"Talk to an NFCC certified credit counselor at (800) 388-2227.\" Nonprofit network of member agencies (credit card debt, budgeting, housing and student-loan counseling). The homepage also shows 877-360-6322 and 833-746-7578 as connect numbers; hours and fees are not stated on the page."
+      },
+      {
+        "name": "Financial Counseling Association of America (FCAA)",
+        "contact": "(800) 450-1794",
+        "channels": ["phone", "web"],
+        "free": true,
+        "url": "https://www.fcaa.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.fcaa.org/",
+        "note": "\"Member-supported 501(c)(3) nonprofit national association\" of counseling agencies; the number and online form connect to a member agency. \"Your initial conversation is FREE of charge\" (only the first conversation is stated as free)."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "National Problem Gambling Helpline (NCPG)",
+        "contact": "1-800-MY-RESET",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7/365",
+        "free": true,
+        "languages": ["en", "es"],
+        "url": "https://www.ncpgambling.org/help-treatment/national-helpline-1-800-522-4700/",
+        "verified": "2026-09-26",
+        "source": "https://www.ncpgambling.org/help-treatment/national-helpline-1-800-522-4700/",
+        "note": "\"Call. 1-800-MY-RESET Text. 1-800-MY-RESET Chat.\" Digits as printed in the page's SMS terms: 1-800-697-3738; the older 1-800-522-4700 stays active (NCPG release 2026-01-29). Chat: www.1800myreset.org. Confidential; \"No payment or insurance information is required\" (text message rates may apply); interpretation in 240+ languages. Not a crisis line: in crisis call 911 or 988."
+      },
+      {
+        "name": "1-800-GAMBLER (Council on Compulsive Gambling of New Jersey)",
+        "contact": "1-800-GAMBLER",
+        "channels": ["phone", "text"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://800gambler.org/",
+        "verified": "2026-09-26",
+        "source": "https://800gambler.org/",
+        "note": "\"Our free helpline - 800-GAMBLER - gives disordered gamblers and their loved ones confidential assistance 24/7\" (call or text; tel link 1-800-426-2537). Run by CCGNJ; it is no longer NCPG's national number but is still printed on many betting ads, so users may know it."
+      }
+    ]
+  },
+  "notes": "Researched 2026-09-26. RANK = suggestion order, a blend of (1) FDIC domestic deposits at 2026-06-30 and the Fed large commercial bank list (2026-03-31), (2) consumer reach of card issuers, credit unions, wallets and brokers (members/accounts stated by the institutions) and (3) whether users hold a balance there; national banks and card issuers first, then wallets, brokers and regional banks, then BNPL, credit unions and small fintechs; Zelle last because it is not an account. Not an official ranking. CHANGES TO WATCH: Capital One-Discover closed 2025-05-18 (Discover Bank merged into Capital One, N.A.; Discover cards move to Capital One systems in waves from 2026-07-27 to early 2027); Apple Card moves from Goldman Sachs Bank USA to Chase over about 24 months from 2026-01-07; Chime agreed on 2026-09-08 to buy Stride Bank (becomes Chime Bank, N.A., closing expected H1 2027); Fifth Third-Comerica merged 2026-02-01 with brand conversion over Labor Day 2026; Huntington completed Veritex (2025-10-20) and Cadence (2026-02-02, conversion mid-June 2026); PNC-FirstBank closed 2026-01-05 (conversion 2026-06-22); Ally sold its card business to CardWorks/Merrick Bank (2025-04-01). ALIASES: plain names plus payment-line forms that are widely used on US statements (e.g. CHASE CREDIT CRD AUTOPAY, CAPITAL ONE MOBILE PMT, AMEX EPAYMENT, DISCOVER E-PAYMENT, PAYPAL INST XFER, FID BKG SVC LLC, SYNCB, APPLECARD GSBANK); only legal names and brand forms were checked on official pages, the payment-line forms come from common statement usage and should be confirmed with real statements. Generic words (CITI, CURRENT, ZIP, HUNTINGTON, COMERICA, FIDELITY, M&T, TD) are avoided or qualified. weekStart sunday: CLDR 48 supplemental weekData firstDay US = sun (https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/weekData.json). timeZone America/New_York: the Eastern zone is the most populous. categoryOrder follows the BLS Consumer Expenditure Survey 2024 shares (housing 33.4%, transportation 17.0%, food 12.9%, personal insurance and pensions 12.5%, healthcare 7.9%, entertainment 4.6%; released 2025-12-19, https://www.bls.gov/news.release/cesan.nr0.htm) adjusted for transaction frequency (groceries and dining are the most frequent); income is left out because it is not a spending category. PRODUCT GAPS (US): card rates are APRs (app stores a monthly percent: use APR/12); the minimum payment is 1% + interest + fees with a $25-$41 floor, not a flat 20%; most pay is biweekly or weekly (26 or 52 paychecks, three-paycheck months) but recurrence supports only weekly/monthly/yearly; BNPL Pay in 4 is biweekly; mortgage payments include a changing escrow part; federal student loan payments depend on income (RAP/IBR) and can pause; HELOCs are variable and revolving; charge cards must be paid in full; store cards use deferred interest; P2P lines (Zelle, Venmo, Cash App, PayPal, Apple Cash) are usually transfers, not spending. OPEN: the HUD housing-counseling line could not be verified (hud.gov and consumerfinance.gov counselor pages blocked this network), so it is not listed; Capital One's own minimum-payment floor and Amex Plan It/charge-card terms were not re-verified on official pages."
+}

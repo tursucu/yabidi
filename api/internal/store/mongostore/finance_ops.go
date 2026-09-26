@@ -2,7 +2,6 @@ package mongostore
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/tursucu/yabidi/api/internal/store"
@@ -34,19 +33,9 @@ func (s *Store) LedgerState(ctx context.Context, userID store.ID) (store.LedgerS
 	if st.Notifications, err = findAll[store.Notification](ctx, s.notifications, userID); err != nil {
 		return store.LedgerState{}, err
 	}
-	p, err := s.profilePatch(ctx, userID)
-	if err != nil {
+	if st.Profile, err = s.resolvedProfile(ctx, userID); err != nil {
 		return store.LedgerState{}, err
 	}
-	displayName := ""
-	if p.UserName == nil {
-		u, err := s.GetUser(ctx, userID)
-		if err != nil && !errors.Is(err, store.ErrNotFound) {
-			return store.LedgerState{}, err
-		}
-		displayName = u.DisplayName
-	}
-	st.Profile = p.Resolve(displayName)
 	return st, nil
 }
 
