@@ -618,6 +618,17 @@ func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	expect(t, r, 31, "xMax")
 	expect(t, r, "alt", "series", 0, "id")
 	expect(t, r, "34200.00", "series", 0, "points", 30, "value")
+
+	// Kurulumun bütçe adımı (OnbBudgetStep): Haziran–Ağustos ortalaması ve seçenekler.
+	res := query(t, h, u.ID, `{ financeView { budgetStart { averageExpense averageMonths suggestedTotal presets } } }`, nil)
+	if len(res.Errors) > 0 {
+		t.Fatal(res.Errors)
+	}
+	s := get(res.Data, "financeView", "budgetStart")
+	expect(t, s, "35200.00", "averageExpense")
+	expect(t, s, 3, "averageMonths")
+	expect(t, s, "37500.00", "suggestedTotal")
+	expect(t, s, "[30000.00 35000.00 37500.00]", "presets")
 }
 
 // Aynı kurulum gerçek Mongo'da (atılan yabidi_test_* veritabanı): belgeler şema

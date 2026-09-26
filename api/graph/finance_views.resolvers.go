@@ -7,7 +7,6 @@ package graph
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/tursucu/yabidi/api/graph/model"
@@ -63,7 +62,9 @@ func (r *financeViewResolver) Budget(ctx context.Context, obj *model.FinanceView
 
 // BudgetStart is the resolver for the budgetStart field.
 func (r *financeViewResolver) BudgetStart(ctx context.Context, obj *model.FinanceView) (*model.BudgetStart, error) {
-	return nil, fmt.Errorf("budgetStart henüz hazır değil") // calc.Book.BudgetStart gelince
+	s := viewBook(obj).BudgetStart()
+	return &model.BudgetStart{AverageExpense: s.AverageExpense, AverageMonths: s.AverageMonths, SuggestedTotal: s.SuggestedTotal,
+		Presets: append([]decimal.Decimal{}, s.Presets...)}, nil
 }
 
 // GoalsOverview is the resolver for the goalsOverview field.
