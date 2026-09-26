@@ -60,6 +60,10 @@
    "value": "yabidi utilise l’appareil photo pour scanner vos tickets de caisse.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "yabidi utilise l’appareil photo pour scanner vos reçus.",
+   "state": "machine"
+  },
   "it": {
    "value": "yabidi usa la fotocamera per scansionare i tuoi scontrini.",
    "state": "machine"
@@ -131,6 +135,10 @@
    "value": "Ajouter une opération",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ajouter une transaction",
+   "state": "machine"
+  },
   "it": {
    "value": "Aggiungi movimento",
    "state": "machine"
@@ -200,6 +208,10 @@
    "value": "Ce compte n’apparaîtra plus dans vos listes. Vos opérations passées ne seront pas supprimées.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ce compte n’apparaîtra plus dans vos listes. Vos transactions passées ne seront pas supprimées.",
+   "state": "machine"
+  },
   "it": {
    "value": "Non comparirà più nei tuoi elenchi. I movimenti passati non verranno eliminati.",
    "state": "machine"
@@ -232,6 +244,10 @@
   },
   "fr": {
    "value": "Cette dette sera retirée de votre plan de remboursement et de vos listes. Votre patrimoine net et votre plan seront recalculés en conséquence. Vos opérations passées ne seront pas supprimées.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Cette dette sera retirée de votre plan de remboursement et de vos listes. Votre valeur nette et votre plan seront recalculés en conséquence. Vos transactions passées ne seront pas supprimées.",
    "state": "machine"
   },
   "it": {
@@ -311,6 +327,10 @@
    "value": "Compte courant",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Compte chèques",
+   "state": "machine"
+  },
   "it": {
    "value": "Conto corrente",
    "state": "machine"
@@ -379,6 +399,10 @@
   },
   "fr": {
    "value": "Compte épargne",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Compte d’épargne",
    "state": "machine"
   },
   "it": {
@@ -1075,6 +1099,10 @@
    "value": "Saisissez le solde actuel. La différence ne sera pas ajoutée comme opération.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Saisissez le solde actuel. La différence ne sera pas ajoutée comme transaction.",
+   "state": "machine"
+  },
   "it": {
    "value": "Inserisci il saldo attuale. La differenza non verrà aggiunta come movimento.",
    "state": "machine"
@@ -1107,6 +1135,10 @@
   },
   "fr": {
    "value": "Saisissez le montant actuel de vos espèces.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Saisissez le montant d’argent comptant que vous avez en ce moment.",
    "state": "machine"
   },
   "it": {
@@ -1178,6 +1210,10 @@
    "value": "Ajoutez la première opération de ce compte ou importez un relevé.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ajoutez la première transaction de ce compte ou importez un relevé.",
+   "state": "machine"
+  },
   "it": {
    "value": "Aggiungi il primo movimento a questo conto o carica un estratto conto.",
    "state": "machine"
@@ -1210,6 +1246,11 @@
   },
   "fr": {
    "value": "Aucune opération pour l’instant",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Aucune transaction pour l’instant",
+   "short": "Aucune transaction",
    "state": "machine"
   },
   "it": {
@@ -1279,6 +1320,10 @@
   },
   "fr": {
    "value": "Dernières opérations",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Dernières transactions",
    "state": "machine"
   },
   "it": {
@@ -2533,6 +2578,10 @@
    "value": "Le patrimoine net a baissé, passant de %2$@ en %1$@ à %4$@ en %3$@.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "La valeur nette a baissé, passant de %2$@ en %1$@ à %4$@ en %3$@.",
+   "state": "machine"
+  },
   "it": {
    "value": "Il patrimonio netto è sceso da %2$@ in %1$@ a %4$@ in %3$@.",
    "state": "machine"
@@ -2575,6 +2624,10 @@
   },
   "fr": {
    "value": "Patrimoine net : %@",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Valeur nette : %@",
    "state": "machine"
   },
   "it": {
@@ -2647,6 +2700,10 @@
    "value": "Le patrimoine net a augmenté, passant de %2$@ en %1$@ à %4$@ en %3$@.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "La valeur nette a augmenté, passant de %2$@ en %1$@ à %4$@ en %3$@.",
+   "state": "machine"
+  },
   "it": {
    "value": "Il patrimonio netto è salito da %2$@ in %1$@ a %4$@ in %3$@.",
    "state": "machine"
@@ -2713,6 +2770,10 @@
   },
   "fr": {
    "value": "Ajoutez un compte bancaire, une carte ou des espèces pour voir ici votre patrimoine net.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ajoutez un compte bancaire, une carte ou de l’argent comptant pour voir ici votre valeur nette.",
    "state": "machine"
   },
   "it": {
@@ -2894,6 +2955,10 @@
   },
   "fr": {
    "value": "Patrimoine net",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Valeur nette",
    "state": "machine"
   },
   "it": {
@@ -3433,6 +3498,10 @@
    "value": "Synchronisez automatiquement votre solde et vos opérations",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Synchronisez automatiquement votre solde et vos transactions",
+   "state": "machine"
+  },
   "it": {
    "value": "Sincronizza saldo e movimenti in automatico",
    "state": "machine"
@@ -3602,6 +3671,10 @@
   },
   "fr": {
    "value": "Envoyez-moi un relevé et j’en extrairai le compte et ses opérations.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Envoyez-moi un relevé et j’en extrairai le compte et ses transactions.",
    "state": "machine"
   },
   "it": {
@@ -3808,6 +3881,10 @@
    "value": "Saisissez le plafond de votre carte.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Saisissez votre limite de crédit.",
+   "state": "machine"
+  },
   "it": {
    "value": "Inserisci il plafond della carta.",
    "state": "machine"
@@ -3980,6 +4057,10 @@
    "value": "Saisissez la mensualité.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Saisissez le montant du versement mensuel.",
+   "state": "machine"
+  },
   "it": {
    "value": "Inserisci la rata mensile.",
    "state": "machine"
@@ -4082,6 +4163,10 @@
    "value": "Le solde ne peut pas dépasser le plafond.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Le solde ne peut pas dépasser la limite de crédit.",
+   "state": "machine"
+  },
   "it": {
    "value": "Il saldo non può superare il plafond.",
    "state": "machine"
@@ -4114,6 +4199,10 @@
   },
   "fr": {
    "value": "Saisissez le nombre d’échéances restantes.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Saisissez le nombre de versements restants.",
    "state": "machine"
   },
   "it": {
@@ -4807,6 +4896,10 @@
   },
   "fr": {
    "value": "Plafond",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Limite de crédit",
    "state": "machine"
   },
   "it": {
@@ -5527,6 +5620,11 @@
    "value": "Mensualité",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Versement mensuel",
+   "short": "Versement",
+   "state": "machine"
+  },
   "it": {
    "value": "Rata mensile",
    "state": "machine"
@@ -5735,6 +5833,10 @@
   },
   "fr": {
    "value": "Échéances restantes",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versements restants",
    "state": "machine"
   },
   "it": {
@@ -6048,6 +6150,10 @@
    "value": "Compte courant, épargne, devises",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Compte chèques, épargne, devises",
+   "state": "machine"
+  },
   "it": {
    "value": "Corrente, deposito, in valuta",
    "state": "machine"
@@ -6116,6 +6222,10 @@
    "value": "Porte-monnaie, espèces à la maison",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Portefeuille, argent comptant à la maison",
+   "state": "machine"
+  },
   "it": {
    "value": "Portafoglio, contanti in casa",
    "state": "machine"
@@ -6150,6 +6260,10 @@
    "value": "Espèces",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Argent comptant",
+   "state": "machine"
+  },
   "it": {
    "value": "Contanti",
    "state": "machine"
@@ -6182,6 +6296,10 @@
   },
   "fr": {
    "value": "Plafond, date du relevé et échéance",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Limite de crédit, date du relevé et date d’échéance",
    "state": "machine"
   },
   "it": {
@@ -6320,6 +6438,10 @@
   },
   "fr": {
    "value": "Échéances restantes et mensualité",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versements restants et versement mensuel",
    "state": "machine"
   },
   "it": {
@@ -7148,6 +7270,10 @@
    "value": "Photo du ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Photo du reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Foto dello scontrino",
    "state": "machine"
@@ -7180,6 +7306,10 @@
   },
   "fr": {
    "value": "Photo du ticket floue",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Photo du reçu floue",
    "state": "machine"
   },
   "it": {
@@ -7294,6 +7424,10 @@
    "value": "Lecture du ticket…",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Lecture du reçu…",
+   "state": "machine"
+  },
   "it": {
    "value": "Leggo lo scontrino…",
    "state": "machine"
@@ -7361,6 +7495,10 @@
   },
   "fr": {
    "value": "La photo est floue et le bas du ticket est coupé : je n’ai pas pu voir le total.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "La photo est floue et le bas du reçu est coupé : je n’ai pas pu voir le total.",
    "state": "machine"
   },
   "it": {
@@ -7431,6 +7569,10 @@
    "value": "Posez le ticket bien à plat sur une surface sombre",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Posez le reçu bien à plat sur une surface sombre",
+   "state": "machine"
+  },
   "it": {
    "value": "Appoggia lo scontrino su una superficie piana e scura",
    "state": "machine"
@@ -7463,6 +7605,10 @@
   },
   "fr": {
    "value": "Cadrez le ticket en entier",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Cadrez le reçu en entier",
    "state": "machine"
   },
   "it": {
@@ -7499,6 +7645,10 @@
    "value": "Éclairez bien le ticket et évitez les ombres",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Éclairez bien le reçu et évitez les ombres",
+   "state": "machine"
+  },
   "it": {
    "value": "Usa una buona luce ed evita le ombre",
    "state": "machine"
@@ -7532,6 +7682,10 @@
   },
   "fr": {
    "value": "Je n’ai pas pu lire le ticket",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Je n’ai pas pu lire le reçu",
    "state": "machine"
   },
   "it": {
@@ -8238,6 +8392,10 @@
    "value": "Scanner un ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Scanner un reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Scansiona scontrino",
    "state": "machine"
@@ -8634,6 +8792,11 @@
    "state": "machine",
    "short": "Ticket"
   },
+  "fr-CA": {
+   "value": "Importée du reçu",
+   "short": "Reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Da scontrino",
    "state": "machine"
@@ -8705,6 +8868,10 @@
    "value": "Ticket associé",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Reçu associé",
+   "state": "machine"
+  },
   "it": {
    "value": "Scontrino abbinato",
    "state": "machine"
@@ -8737,6 +8904,10 @@
   },
   "fr": {
    "value": "Ouvre le détail de l’opération.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ouvre le détail de la transaction.",
    "state": "machine"
   },
   "it": {
@@ -8793,6 +8964,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld transaction",
+    "many": "%lld transactions",
+    "other": "%lld transactions"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%lld movimento",
@@ -8837,6 +9016,10 @@
   },
   "fr": {
    "value": "Sélectionne ou désélectionne cette opération.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Sélectionne ou désélectionne cette transaction.",
    "state": "machine"
   },
   "it": {
@@ -8941,6 +9124,10 @@
    "value": "Cette dépense est déjà enregistrée. Si vous confirmez, j’y associerai le ticket au lieu d’en ajouter une nouvelle.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Cette dépense est déjà enregistrée. Si vous confirmez, j’y associerai le reçu au lieu d’en ajouter une nouvelle.",
+   "state": "machine"
+  },
   "it": {
    "value": "Questa spesa è già registrata. Se confermi, le allego lo scontrino invece di aggiungerne una nuova.",
    "state": "machine"
@@ -8974,6 +9161,10 @@
   },
   "fr": {
    "value": "Je n’ai pas sélectionné l’avance d’espèces. Vous pourriez plutôt la suivre comme une dette distincte.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Je n’ai pas sélectionné l’avance de fonds. Vous pourriez plutôt la suivre comme une dette distincte.",
    "state": "machine"
   },
   "it": {
@@ -9026,6 +9217,14 @@
     "one": "Enregistrer %lld opération",
     "many": "Enregistrer %lld opérations",
     "other": "Enregistrer %lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Enregistrer %lld transaction",
+    "many": "Enregistrer %lld transactions",
+    "other": "Enregistrer %lld transactions"
    },
    "state": "machine"
   },
@@ -9128,6 +9327,10 @@
    "value": "Associer le ticket à cette opération ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Associer le reçu à cette transaction?",
+   "state": "machine"
+  },
   "it": {
    "value": "Allego lo scontrino a questo movimento?",
    "state": "machine",
@@ -9179,6 +9382,14 @@
     "one": "%lld nouvelle opération",
     "many": "%lld nouvelles opérations",
     "other": "%lld nouvelles opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld nouvelle transaction",
+    "many": "%lld nouvelles transactions",
+    "other": "%lld nouvelles transactions"
    },
    "state": "machine"
   },
@@ -9833,6 +10044,11 @@
    "state": "machine",
    "short": "Échéance %1$lld/%2$lld"
   },
+  "fr-CA": {
+   "value": "Versement %1$lld sur %2$lld",
+   "short": "Versement %1$lld/%2$lld",
+   "state": "machine"
+  },
   "it": {
    "value": "Rata %1$lld di %2$lld",
    "state": "machine"
@@ -10241,6 +10457,10 @@
   },
   "fr": {
    "value": "Écrivez votre dépense avec son montant, par exemple « café 3 € » ou « 45 € de courses et 18 € de taxi hier ». Je peux aussi ouvrir le formulaire si vous le souhaitez.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Écrivez votre dépense avec son montant, par exemple « café 3 $ » ou « 45 $ d’épicerie et 18 $ de taxi hier ». Je peux aussi ouvrir le formulaire si vous le souhaitez.",
    "state": "machine"
   },
   "it": {
@@ -10958,6 +11178,10 @@
    "value": "La lecture des tickets et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 € ».",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "La lecture des reçus et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 $ ».",
+   "state": "machine"
+  },
   "it": {
    "value": "La lettura di scontrini ed estratti conto arriverà presto. Per ora puoi aggiungere una spesa scrivendola, per esempio “aggiungi caffè 1,50 €”.",
    "state": "machine"
@@ -11072,6 +11296,14 @@
     "one": "J’ai trouvé **%lld** opération.",
     "many": "J’ai trouvé **%lld** opérations.",
     "other": "J’ai trouvé **%lld** opérations."
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "J’ai trouvé **%lld** transaction.",
+    "many": "J’ai trouvé **%lld** transactions.",
+    "other": "J’ai trouvé **%lld** transactions."
    },
    "state": "machine"
   },
@@ -11360,6 +11592,10 @@
    "value": "Bonjour. Je peux ajouter des dépenses, lire des tickets et des relevés, et faire le bilan du mois. Par quoi voulez-vous commencer ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Bonjour. Je peux ajouter des dépenses, lire des reçus et des relevés, et faire le bilan du mois. Par quoi voulez-vous commencer?",
+   "state": "machine"
+  },
   "it": {
    "value": "Ciao. Posso aggiungere spese, leggere scontrini ed estratti conto e fare il riepilogo del mese. Da dove vuoi iniziare?",
    "state": "machine"
@@ -11636,6 +11872,10 @@
    "value": "Je ne vois encore aucun compte d’actifs (banque, espèces, placements).",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Je ne vois encore aucun compte d’actifs (banque, argent comptant, placements).",
+   "state": "machine"
+  },
   "it": {
    "value": "Non vedo ancora conti, contanti o investimenti.",
    "state": "machine"
@@ -11739,6 +11979,10 @@
    "value": "Prenez le ticket en photo ou choisissez une photo dans votre photothèque. Je lirai le montant, le commerçant et la date, puis je vous demanderai de confirmer.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Prenez le reçu en photo ou choisissez une photo dans votre photothèque. Je lirai le montant, le commerçant et la date, puis je vous demanderai de confirmer.",
+   "state": "machine"
+  },
   "it": {
    "value": "Scatta una foto dello scontrino o sceglila dalla libreria. Leggo importo, negozio e data e ti chiedo di confermare.",
    "state": "machine"
@@ -11782,6 +12026,10 @@
   },
   "fr": {
    "value": "J’ai lu le ticket : **Épicerie du coin**, 12 articles, **%@** au total. Il semble que vous ayez payé par carte.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "J’ai lu le reçu : **Épicerie du coin**, 12 articles, **%@** au total. Il semble que vous ayez payé par carte.",
    "state": "machine"
   },
   "it": {
@@ -11947,6 +12195,10 @@
    "value": "Vous pouvez envoyer votre relevé en PDF avec « + » > Choisir un fichier. J’ignorerai les opérations déjà enregistrées et vous demanderai de confirmer les nouvelles.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Vous pouvez envoyer votre relevé en PDF avec « + » > Choisir un fichier. J’ignorerai les transactions déjà enregistrées et vous demanderai de confirmer les nouvelles.",
+   "state": "machine"
+  },
   "it": {
    "value": "Puoi inviare l’estratto conto in PDF con “+” > Scegli file. Salto i movimenti che hai già registrato e ti chiedo di confermare quelli nuovi.",
    "state": "machine"
@@ -12007,6 +12259,14 @@
     "one": "Déjà enregistrée : %2$lld sur %1$lld opération",
     "many": "Déjà enregistrées : %2$lld sur %1$lld opérations",
     "other": "Déjà enregistrées : %2$lld sur %1$lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Déjà enregistrée : %2$lld sur %1$lld transaction",
+    "many": "Déjà enregistrées : %2$lld sur %1$lld transactions",
+    "other": "Déjà enregistrées : %2$lld sur %1$lld transactions"
    },
    "state": "machine"
   },
@@ -12071,6 +12331,14 @@
     "one": "J’ai trouvé %lld nouvelle opération",
     "many": "J’ai trouvé %lld nouvelles opérations",
     "other": "J’ai trouvé %lld nouvelles opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "J’ai trouvé %lld nouvelle transaction",
+    "many": "J’ai trouvé %lld nouvelles transactions",
+    "other": "J’ai trouvé %lld nouvelles transactions"
    },
    "state": "machine"
   },
@@ -13339,6 +13607,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld transaction enregistrée",
+    "many": "%lld transactions enregistrées",
+    "other": "%lld transactions enregistrées"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%lld movimento salvato",
@@ -13778,6 +14054,10 @@
    "value": "Adresse e-mail",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Adresse courriel",
+   "state": "machine"
+  },
   "it": {
    "value": "Email",
    "state": "machine"
@@ -13948,6 +14228,10 @@
   },
   "fr": {
    "value": "Saisissez votre adresse e-mail",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Saisissez votre adresse courriel",
    "state": "machine"
   },
   "it": {
@@ -14696,6 +14980,10 @@
   },
   "fr": {
    "value": "Charge fixe, payée",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Dépense fixe, payée",
    "state": "machine"
   },
   "it": {
@@ -15672,6 +15960,10 @@
    "value": "Ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Scontrino",
    "state": "machine"
@@ -15775,6 +16067,10 @@
    "value": "Cadrez le ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Cadrez le reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Inquadra lo scontrino",
    "state": "machine"
@@ -15808,6 +16104,10 @@
   },
   "fr": {
    "value": "Ticket détecté",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Reçu détecté",
    "state": "machine"
   },
   "it": {
@@ -16067,6 +16367,10 @@
    "value": "D’après vos opérations passées",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "D’après vos transactions passées",
+   "state": "machine"
+  },
   "it": {
    "value": "In base ai tuoi movimenti passati",
    "state": "machine"
@@ -16100,6 +16404,10 @@
   },
   "fr": {
    "value": "D’après les articles de votre ticket",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "D’après les articles de votre reçu",
    "state": "machine"
   },
   "it": {
@@ -16203,6 +16511,10 @@
   },
   "fr": {
    "value": "Retour à la Synthèse",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Retour au Sommaire",
    "state": "machine"
   },
   "it": {
@@ -20165,6 +20477,10 @@
    "value": "Plafond",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Limite de crédit",
+   "state": "machine"
+  },
   "it": {
    "value": "Plafond",
    "state": "machine"
@@ -20475,6 +20791,10 @@
    "value": "Échéances payées",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Versements payés",
+   "state": "machine"
+  },
   "it": {
    "value": "Rate pagate",
    "state": "machine"
@@ -20643,6 +20963,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld versement restant",
+    "many": "%lld versements restants",
+    "other": "%lld versements restants"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%lld rata rimanente",
@@ -20716,6 +21044,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "Versement payé : %1$lld sur %2$lld",
+    "many": "Versements payés : %1$lld sur %2$lld",
+    "other": "Versements payés : %1$lld sur %2$lld"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "Rata pagata: %1$lld su %2$lld",
@@ -20760,6 +21096,10 @@
   },
   "fr": {
    "value": "Mensualité",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versement mensuel",
    "state": "machine"
   },
   "it": {
@@ -20875,6 +21215,10 @@
    "value": "Prochaine échéance",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Prochain versement",
+   "state": "machine"
+  },
   "it": {
    "value": "Prossima rata",
    "state": "machine"
@@ -20909,6 +21253,10 @@
    "value": "Toutes les échéances de ce prêt ont été payées.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Tous les versements de ce prêt ont été payés.",
+   "state": "machine"
+  },
   "it": {
    "value": "Hai pagato tutte le rate di questo prestito.",
    "state": "machine"
@@ -20941,6 +21289,10 @@
   },
   "fr": {
    "value": "Plus aucune échéance",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Aucun versement restant",
    "state": "machine"
   },
   "it": {
@@ -21043,6 +21395,10 @@
   },
   "fr": {
    "value": "Aucune opération",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Aucune transaction",
    "state": "machine"
   },
   "it": {
@@ -21190,6 +21546,10 @@
   },
   "fr": {
    "value": "Échéance %lld",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versement %lld",
    "state": "machine"
   },
   "it": {
@@ -21818,6 +22178,10 @@
    "value": "Opérations",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Transactions",
+   "state": "machine"
+  },
   "it": {
    "value": "Movimenti",
    "state": "machine"
@@ -22022,6 +22386,10 @@
    "value": "Prochaines échéances",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Prochains versements",
+   "state": "machine"
+  },
   "it": {
    "value": "Prossime rate",
    "state": "machine"
@@ -22157,6 +22525,10 @@
   },
   "fr": {
    "value": "Voir toutes les opérations",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Voir toutes les transactions",
    "state": "machine"
   },
   "it": {
@@ -22642,6 +23014,10 @@
   },
   "fr": {
    "value": "échéance %1$lld sur %2$lld",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "versement %1$lld sur %2$lld",
    "state": "machine"
   },
   "it": {
@@ -23562,6 +23938,10 @@
    "value": "Ticket associé",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Reçu associé",
+   "state": "machine"
+  },
   "it": {
    "value": "Scontrino abbinato",
    "state": "machine"
@@ -23630,6 +24010,10 @@
   },
   "fr": {
    "value": "Espèces",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Argent comptant",
    "state": "machine"
   },
   "it": {
@@ -24084,6 +24468,10 @@
   },
   "fr": {
    "value": "Saisissez une adresse e-mail valide, par exemple nom@example.com.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Saisissez une adresse courriel valide, par exemple nom@example.com.",
    "state": "machine"
   },
   "it": {
@@ -24642,6 +25030,11 @@
    "state": "machine",
    "short": "Aucun résultat"
   },
+  "fr-CA": {
+   "value": "Aucune transaction correspondante",
+   "short": "Aucun résultat",
+   "state": "machine"
+  },
   "it": {
    "value": "Nessun movimento trovato",
    "state": "machine"
@@ -24692,6 +25085,14 @@
     "one": "Afficher %lld opération",
     "many": "Afficher %lld opérations",
     "other": "Afficher %lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Afficher %lld transaction",
+    "many": "Afficher %lld transactions",
+    "other": "Afficher %lld transactions"
    },
    "state": "machine"
   },
@@ -24844,6 +25245,10 @@
    "value": "Uniquement les opérations marquées « À vérifier »",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Uniquement les transactions marquées « À vérifier »",
+   "state": "machine"
+  },
   "it": {
    "value": "Solo i movimenti contrassegnati come “Da verificare”",
    "state": "machine"
@@ -24876,6 +25281,10 @@
   },
   "fr": {
    "value": "Opérations à vérifier",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Transactions à vérifier",
    "state": "machine"
   },
   "it": {
@@ -25158,6 +25567,10 @@
   },
   "fr": {
    "value": "Ticket",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Reçu",
    "state": "machine"
   },
   "it": {
@@ -25920,7 +26333,7 @@
    "state": "machine"
   },
   "es": {
-   "value": "Ya pasó la fecha objetivo · faltan %@",
+   "value": "Ya ha pasado la fecha objetivo · faltan %@",
    "state": "machine"
   },
   "nl": {
@@ -26188,6 +26601,10 @@
   },
   "fr": {
    "value": "Des vacances, une épargne de précaution, un nouveau téléphone… Fixez un objectif et je calculerai combien mettre de côté chaque mois.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Des vacances, un fonds d’urgence, un nouveau téléphone… Fixez un objectif et je calculerai combien mettre de côté chaque mois.",
    "state": "machine"
   },
   "it": {
@@ -27043,7 +27460,7 @@
    "state": "machine"
   },
   "nl": {
-   "value": "Bijv. eigen inbreng voor een huis",
+   "value": "Bijv. eigen geld voor een huis",
    "state": "machine"
   }
  },
@@ -27607,7 +28024,7 @@
    "state": "machine"
   },
   "nl": {
-   "value": "Je hebt %2$@ van je budget voor %1$@ gebruikt",
+   "value": "%1$@: %2$@ van je budget gebruikt",
    "state": "machine"
   }
  },
@@ -27993,6 +28410,10 @@
    "value": "Ajoutez un compte pour voir votre patrimoine net, votre budget et vos prochains paiements.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ajoutez un compte pour voir votre valeur nette, votre budget et vos prochains paiements.",
+   "state": "machine"
+  },
   "it": {
    "value": "Aggiungi un conto per vedere patrimonio netto, budget e prossimi pagamenti.",
    "state": "machine"
@@ -28027,6 +28448,10 @@
    "value": "Ajoutez un compte ou importez un relevé pour voir votre patrimoine net, votre budget et vos prochains paiements.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ajoutez un compte ou importez un relevé pour voir votre valeur nette, votre budget et vos prochains paiements.",
+   "state": "machine"
+  },
   "it": {
    "value": "Aggiungi un conto o carica un estratto conto per vedere patrimonio netto, budget e prossimi pagamenti.",
    "state": "machine"
@@ -28059,6 +28484,10 @@
   },
   "fr": {
    "value": "Votre synthèse s’affichera ici",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Votre sommaire s’affichera ici",
    "state": "machine"
   },
   "it": {
@@ -28233,6 +28662,10 @@
    "value": "En %1$@, vous avez dépensé %2$@ en courses, soit %4$@ de moins qu’en %3$@.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de moins qu’en %3$@.",
+   "state": "machine"
+  },
   "it": {
    "value": "In %1$@ hai speso %2$@ al supermercato, %4$@ in meno rispetto al mese di %3$@.",
    "state": "machine"
@@ -28265,6 +28698,10 @@
   },
   "fr": {
    "value": "Dépenses de courses en baisse",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Dépenses d’épicerie en baisse",
    "state": "machine"
   },
   "it": {
@@ -28328,6 +28765,10 @@
    "value": "En %1$@, vous avez dépensé %2$@ en courses, autant qu’en %3$@.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, autant qu’en %3$@.",
+   "state": "machine"
+  },
   "it": {
    "value": "In %1$@ hai speso %2$@ al supermercato, come nel mese di %3$@.",
    "state": "machine"
@@ -28360,6 +28801,10 @@
   },
   "fr": {
    "value": "Dépenses de courses stables",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Dépenses d’épicerie stables",
    "state": "machine"
   },
   "it": {
@@ -28431,6 +28876,10 @@
    "value": "En %1$@, vous avez dépensé %2$@ en courses, soit %4$@ de plus qu’en %3$@.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de plus qu’en %3$@.",
+   "state": "machine"
+  },
   "it": {
    "value": "In %1$@ hai speso %2$@ al supermercato, %4$@ in più rispetto al mese di %3$@.",
    "state": "machine"
@@ -28463,6 +28912,10 @@
   },
   "fr": {
    "value": "Dépenses de courses en hausse",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Dépenses d’épicerie en hausse",
    "state": "machine"
   },
   "it": {
@@ -28687,6 +29140,10 @@
    "value": "Synthèse",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Sommaire",
+   "state": "machine"
+  },
   "it": {
    "value": "Riepilogo",
    "state": "machine"
@@ -28870,6 +29327,10 @@
    "value": "Patrimoine net",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Valeur nette",
+   "state": "machine"
+  },
   "it": {
    "value": "Patrimonio netto",
    "state": "machine"
@@ -28904,6 +29365,10 @@
    "value": "Aucune opération aujourd’hui pour l’instant.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Aucune transaction aujourd’hui pour l’instant.",
+   "state": "machine"
+  },
   "it": {
    "value": "Ancora nessun movimento oggi.",
    "state": "machine"
@@ -28936,6 +29401,10 @@
   },
   "fr": {
    "value": "Ajouter une opération",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ajouter une transaction",
    "state": "machine"
   },
   "it": {
@@ -28987,11 +29456,11 @@
    "state": "machine"
   },
   "es": {
-   "value": "Notificaciones, %lld sin leer",
+   "value": "Notificaciones sin leer: %lld",
    "state": "machine"
   },
   "nl": {
-   "value": "Meldingen, %lld nieuw",
+   "value": "Ongelezen meldingen: %lld",
    "state": "machine"
   }
  },
@@ -29741,6 +30210,11 @@
    "state": "machine",
    "short": "Imprévus"
   },
+  "fr-CA": {
+   "value": "Fonds d’urgence",
+   "short": "Fonds d’urgence",
+   "state": "machine"
+  },
   "it": {
    "value": "Fondo di emergenza",
    "state": "machine"
@@ -29863,7 +30337,8 @@
   "id": "launch.intro.chat.body",
   "surface": "ios",
   "tr": "Asistana yaz ya da fişin fotoğrafını gönder; tutarı, kategoriyi ve hesabı o bulur.",
-  "en": "Message the assistant or snap a photo of a receipt. It fills in the amount, category, and account.",
+  "trCatalog": "Asistana yaz ya da söyle; tutarı, kategoriyi ve hesabı o bulur.",
+  "en": "Type or say what you spent. The assistant fills in the amount, category, and account.",
   "enState": "machine",
   "context": "Launch carousel, slide 1: body text under the title. 'It' is the AI assistant.",
   "locations": [
@@ -29872,25 +30347,25 @@
   "placeholders": [],
   "plural": false,
   "maxChars": 100,
-  "notes": "Receipt reading currently works only with sample data (Capabilities.documentReading); keep this marketing claim aligned with what ships.",
+  "notes": "Launch copy leads with chat and voice (keyboard dictation). The Turkish today also promises receipt photos, which only work with sample data (Capabilities.documentReading); trCatalog drops that claim. Bring receipts back when document reading ships for real data.",
   "de": {
-   "value": "Schreib dem Assistenten oder fotografiere einen Beleg. Er trägt Betrag, Kategorie und Konto ein.",
+   "value": "Schreib oder sag, was du ausgegeben hast. Der Assistent trägt Betrag, Kategorie und Konto ein.",
    "state": "machine"
   },
   "fr": {
-   "value": "Écrivez à l’assistant ou photographiez un ticket : il remplit le montant, la catégorie et le compte.",
+   "value": "Écrivez ou dictez votre dépense : l’assistant remplit le montant, la catégorie et le compte.",
    "state": "machine"
   },
   "it": {
-   "value": "Scrivi all’assistente o fotografa uno scontrino: importo, categoria e conto si compilano da soli.",
+   "value": "Scrivi o detta cosa hai speso: importo, categoria e conto si compilano da soli.",
    "state": "machine"
   },
   "es": {
-   "value": "Escribe al asistente o haz una foto del ticket: rellenará el importe, la categoría y la cuenta.",
+   "value": "Escribe o dicta lo que has gastado, y el asistente se encarga del importe, la categoría y la cuenta.",
    "state": "machine"
   },
   "nl": {
-   "value": "Typ een bericht of fotografeer je bonnetje. De assistent vult bedrag, categorie en rekening in.",
+   "value": "Typ of spreek in wat je hebt uitgegeven. De assistent vult bedrag, categorie en rekening in.",
    "state": "machine"
   }
  },
@@ -30336,12 +30811,16 @@
    "value": "Continuer par e-mail",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Continuer par courriel",
+   "state": "machine"
+  },
   "it": {
    "value": "Continua con l’email",
    "state": "machine"
   },
   "es": {
-   "value": "Continuar con email",
+   "value": "Continuar con el correo",
    "state": "machine"
   },
   "nl": {
@@ -30717,6 +31196,10 @@
    "value": "Espèces",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Argent comptant",
+   "state": "machine"
+  },
   "it": {
    "value": "Contanti",
    "state": "machine"
@@ -30855,6 +31338,10 @@
   },
   "fr": {
    "value": "Espèces",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Argent comptant",
    "state": "machine"
   },
   "it": {
@@ -31242,6 +31729,10 @@
    "value": "Courses",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Épicerie",
+   "state": "machine"
+  },
   "it": {
    "value": "Supermercato",
    "state": "machine"
@@ -31310,6 +31801,10 @@
   },
   "fr": {
    "value": "Shopping",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Magasinage",
    "state": "machine"
   },
   "it": {
@@ -31648,6 +32143,11 @@
    "state": "machine",
    "short": "Échéance %1$lld/%2$lld"
   },
+  "fr-CA": {
+   "value": "Versement %1$lld sur %2$lld",
+   "short": "Versement %1$lld/%2$lld",
+   "state": "machine"
+  },
   "it": {
    "value": "Rata %1$lld di %2$lld",
    "state": "machine"
@@ -31720,6 +32220,11 @@
    "value": "Importée du ticket",
    "state": "machine",
    "short": "Ticket"
+  },
+  "fr-CA": {
+   "value": "Importée du reçu",
+   "short": "Reçu",
+   "state": "machine"
   },
   "it": {
    "value": "Da scontrino",
@@ -32126,6 +32631,10 @@
    "value": "Banque, carte, espèces",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Banque, carte, argent comptant",
+   "state": "machine"
+  },
   "it": {
    "value": "Banca, carta, contanti",
    "state": "machine"
@@ -32220,10 +32729,11 @@
   },
   "es": {
    "value": "Seleccionadas: %lld",
-   "state": "machine"
+   "state": "machine",
+   "short": "Marcadas: %lld"
   },
   "nl": {
-   "value": "%lld geselecteerd",
+   "value": "Geselecteerd: %lld",
    "state": "machine"
   }
  },
@@ -32488,6 +32998,10 @@
   },
   "fr": {
    "value": "Ajoutez votre compte bancaire, votre carte ou vos espèces, et saisissez vous-même le solde.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ajoutez votre compte bancaire, votre carte ou votre argent comptant, et saisissez vous-même le solde.",
    "state": "machine"
   },
   "it": {
@@ -34621,6 +35135,10 @@
    "value": "Couvre la mensualité de ce mois-ci.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Couvre le versement de ce mois-ci.",
+   "state": "machine"
+  },
   "it": {
    "value": "Copre la rata di questo mese.",
    "state": "machine"
@@ -34662,6 +35180,10 @@
   },
   "fr": {
    "value": "Couvre la mensualité de ce mois-ci. Il vous restera %@ à rembourser.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Couvre le versement de ce mois-ci. Il vous restera %@ à rembourser.",
    "state": "machine"
   },
   "it": {
@@ -35273,7 +35795,7 @@
    "state": "machine"
   },
   "es": {
-   "value": "Saldas la tarjeta",
+   "value": "La tarjeta queda saldada",
    "state": "machine"
   },
   "nl": {
@@ -35308,7 +35830,7 @@
    "state": "machine"
   },
   "es": {
-   "value": "Saldas el préstamo",
+   "value": "El préstamo queda saldado",
    "state": "machine"
   },
   "nl": {
@@ -35343,7 +35865,7 @@
    "state": "machine"
   },
   "es": {
-   "value": "Saldas la deuda",
+   "value": "La deuda queda saldada",
    "state": "machine"
   },
   "nl": {
@@ -35439,6 +35961,10 @@
   },
   "fr": {
    "value": "Mensualité",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versement mensuel",
    "state": "machine"
   },
   "it": {
@@ -35759,6 +36285,7 @@
   "id": "payment.source.fromAccount",
   "surface": "ios",
   "tr": "%@",
+  "trCatalog": "Kaynak: %@",
   "en": "From %@",
   "enState": "machine",
   "context": "Record payment sheet › source row: main line naming the account the payment comes from, e.g. 'From Chase Checking'.",
@@ -35777,7 +36304,7 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "There is no Turkish literal today: the visible Turkish is produced by TurkishSuffix.ablativeNoun(name) ('Maaş hesabından' = 'from Salary account'). A new key is needed for English; Turkish either keeps the suffix helper or is rephrased (e.g. 'Kaynak: %@').",
+  "notes": "Today the Turkish is produced by a suffix helper (\"Maaş hesabından\"); trCatalog is a suffix-free Turkish label. English needs this new key.",
   "de": {
    "value": "Von %@",
    "state": "machine"
@@ -35997,6 +36524,10 @@
   },
   "fr": {
    "value": "Scans illimités de tickets, de factures et de relevés",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Scans illimités de reçus, de factures et de relevés",
    "state": "machine"
   },
   "it": {
@@ -36719,6 +37250,10 @@
    "value": "Scannez autant de tickets et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Scannez autant de reçus et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises.",
+   "state": "machine"
+  },
   "it": {
    "value": "Scansiona tutti gli scontrini e gli estratti conto che vuoi e tieni traccia dei tuoi soldi in più valute.",
    "state": "machine"
@@ -37094,7 +37629,8 @@
   },
   "nl": {
    "value": "Voeg terugkerende betaling toe",
-   "state": "machine"
+   "state": "machine",
+   "short": "Voeg betaling toe"
   }
  },
  {
@@ -38671,6 +39207,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld transaction",
+    "many": "%lld transactions",
+    "other": "%lld transactions"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%lld movimento",
@@ -39010,7 +39554,7 @@
    "state": "machine"
   },
   "nl": {
-   "value": "Overzicht %@",
+   "value": "Maandoverzicht %@",
    "state": "machine"
   }
  },
@@ -39122,7 +39666,7 @@
    "state": "machine"
   },
   "nl": {
-   "value": "Afgelopen 7 dagen",
+   "value": "Laatste 7 dagen",
    "state": "machine"
   }
  },
@@ -39637,6 +40181,10 @@
    "value": "Aucune opération trouvée pour « %@ ». Essayez un autre mot ou un autre montant.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Aucune transaction trouvée pour « %@ ». Essayez un autre mot ou un autre montant.",
+   "state": "machine"
+  },
   "it": {
    "value": "Nessun movimento trovato per “%@”. Prova con un’altra parola o un altro importo.",
    "state": "machine"
@@ -39724,6 +40272,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "Voir %lld autre transaction",
+    "many": "Voir %lld autres transactions",
+    "other": "Voir %lld autres transactions"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "Mostra %lld altro movimento",
@@ -39742,8 +40298,8 @@
   },
   "nl": {
    "plural": {
-    "one": "Nog %lld transactie",
-    "other": "Nog %lld transacties"
+    "one": "Toon nog %lld transactie",
+    "other": "Toon nog %lld transacties"
    },
    "state": "machine"
   }
@@ -39773,6 +40329,11 @@
    "value": "Rechercher une opération",
    "state": "machine",
    "short": "Rechercher"
+  },
+  "fr-CA": {
+   "value": "Rechercher une transaction",
+   "short": "Rechercher",
+   "state": "machine"
   },
   "it": {
    "value": "Cerca movimenti",
@@ -40012,6 +40573,14 @@
     "one": "%1$lld opération · %2$@",
     "many": "%1$lld opérations · %2$@",
     "other": "%1$lld opérations · %2$@"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "%1$lld transaction · %2$@",
+    "many": "%1$lld transactions · %2$@",
+    "other": "%1$lld transactions · %2$@"
    },
    "state": "machine"
   },
@@ -40800,7 +41369,7 @@
    "short": "Eliminar cuenta y datos"
   },
   "nl": {
-   "value": "Verwijder mijn account en gegevens",
+   "value": "Verwijder account en gegevens",
    "state": "machine"
   }
  },
@@ -40911,6 +41480,14 @@
     "one": "CSV · %lld opération",
     "many": "CSV · %lld opérations",
     "other": "CSV · %lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "CSV · %lld transaction",
+    "many": "CSV · %lld transactions",
+    "other": "CSV · %lld transactions"
    },
    "state": "machine"
   },
@@ -41027,6 +41604,10 @@
    "value": "Vos comptes, opérations, budgets, objectifs et plans de remboursement seront définitivement supprimés. Cette action est irréversible. Si vous avez un abonnement Premium, il n’est pas annulé automatiquement : vous pouvez l’annuler dans l’App Store.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Vos comptes, transactions, budgets, objectifs et plans de remboursement seront définitivement supprimés. Cette action est irréversible. Si vous avez un abonnement Premium, il n’est pas annulé automatiquement : vous pouvez l’annuler dans l’App Store.",
+   "state": "machine"
+  },
   "it": {
    "value": "I tuoi conti, movimenti, budget, obiettivi e piani di rimborso verranno eliminati definitivamente. L’operazione non si può annullare. Se hai un abbonamento Premium, non viene annullato automaticamente: puoi annullarlo nell’App Store.",
    "state": "machine"
@@ -41106,7 +41687,7 @@
    "short": "No se ha podido eliminar. Revisa la conexión."
   },
   "nl": {
-   "value": "Account verwijderen is niet gelukt. Controleer je verbinding.",
+   "value": "Account niet verwijderd. Controleer je verbinding.",
    "state": "machine"
   }
  },
@@ -41382,6 +41963,10 @@
    "value": "Comment ajouter une opération ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Comment ajouter une transaction?",
+   "state": "machine"
+  },
   "it": {
    "value": "Come aggiungo un movimento?",
    "state": "machine"
@@ -41415,6 +42000,10 @@
   },
   "fr": {
    "value": "Vous pouvez exporter toutes vos opérations au format CSV depuis Profil > Données.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Vous pouvez exporter toutes vos transactions au format CSV depuis Profil > Données.",
    "state": "machine"
   },
   "it": {
@@ -41485,6 +42074,10 @@
    "value": "Le bouton en forme d’œil de l’onglet Synthèse remplace chaque montant par ••••. Les montants restent aussi masqués dans le sélecteur d’apps.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Le bouton en forme d’œil de l’onglet Sommaire remplace chaque montant par ••••. Les montants restent aussi masqués dans le sélecteur d’apps.",
+   "state": "machine"
+  },
   "it": {
    "value": "Il pulsante con l’occhio nella sezione Riepilogo trasforma ogni importo in ••••. Gli importi restano nascosti anche nel selettore app.",
    "state": "machine"
@@ -41553,6 +42146,10 @@
    "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les opérations déjà enregistrées ne seront pas ajoutées une seconde fois.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les transactions déjà enregistrées ne seront pas ajoutées une seconde fois.",
+   "state": "machine"
+  },
   "it": {
    "value": "Nella sezione Assistente, tocca + per scattare una foto o scegliere un file. I movimenti già registrati non verranno aggiunti di nuovo.",
    "state": "machine"
@@ -41585,6 +42182,10 @@
   },
   "fr": {
    "value": "Comment scanner un ticket de caisse ou un relevé ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Comment scanner un reçu ou un relevé?",
    "state": "machine"
   },
   "it": {
@@ -42175,6 +42776,10 @@
    "value": "Vos opérations, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Vos transactions, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus.",
+   "state": "machine"
+  },
   "it": {
    "value": "I tuoi movimenti, conti e piani vengono trattati solo per fornirti il servizio. Non vengono usati per la pubblicità e non vengono venduti.",
    "state": "machine"
@@ -42241,6 +42846,10 @@
   },
   "fr": {
    "value": "Les tickets de caisse, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Les reçus, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite.",
    "state": "machine"
   },
   "it": {
@@ -43310,6 +43919,10 @@
    "value": "J’ai classé la lessive et l’essuie-tout de votre ticket dans Logement. Vous pouvez modifier ce choix.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "J’ai classé le détergent à lessive et le papier essuie-tout de votre reçu dans Logement. Vous pouvez modifier ce choix.",
+   "state": "machine"
+  },
   "it": {
    "value": "Ho spostato detersivo e carta da cucina dello scontrino nella categoria Casa. Puoi modificare questa scelta.",
    "state": "machine"
@@ -43591,6 +44204,10 @@
    "value": "Diviser l’opération",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Diviser la transaction",
+   "state": "machine"
+  },
   "it": {
    "value": "Suddividi movimento",
    "state": "machine"
@@ -43641,6 +44258,14 @@
     "one": "Divisée en %lld opération",
     "many": "Divisée en %lld opérations",
     "other": "Divisée en %lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Divisée en %lld transaction",
+    "many": "Divisée en %lld transactions",
+    "other": "Divisée en %lld transactions"
    },
    "state": "machine"
   },
@@ -43825,6 +44450,10 @@
    "value": "Synthèse",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Sommaire",
+   "state": "machine"
+  },
   "it": {
    "value": "Riepilogo",
    "state": "machine"
@@ -43857,6 +44486,10 @@
   },
   "fr": {
    "value": "Opérations",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Transactions",
    "state": "machine"
   },
   "it": {
@@ -44423,6 +45056,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld versement",
+    "many": "%lld versements",
+    "other": "%lld versements"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%lld rata",
@@ -44466,6 +45107,10 @@
   },
   "fr": {
    "value": "Le paiement en plusieurs fois n’est disponible qu’avec une carte de crédit.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Le paiement en versements n’est disponible qu’avec une carte de crédit.",
    "state": "machine"
   },
   "it": {
@@ -44531,6 +45176,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "%1$lld versement · total %2$@",
+    "many": "%1$lld versements · total %2$@",
+    "other": "%1$lld versements · total %2$@"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "%1$lld rata · totale %2$@",
@@ -44585,6 +45238,10 @@
   },
   "fr": {
    "value": "En une fois · relevé : %@",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Paiement unique · relevé : %@",
    "state": "machine"
   },
   "it": {
@@ -44897,6 +45554,10 @@
    "value": "Nouvelle opération",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Nouvelle transaction",
+   "state": "machine"
+  },
   "it": {
    "value": "Nuovo movimento",
    "state": "machine"
@@ -45001,6 +45662,10 @@
    "value": "Libellé (ex. : salaire)",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Libellé (ex. : paie)",
+   "state": "machine"
+  },
   "it": {
    "value": "Descrizione (es. Stipendio)",
    "state": "machine"
@@ -45069,6 +45734,10 @@
   },
   "fr": {
    "value": "Ajouter une opération",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ajouter une transaction",
    "state": "machine"
   },
   "it": {
@@ -45258,6 +45927,10 @@
    "value": "Supprimer l’opération ?",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Supprimer la transaction?",
+   "state": "machine"
+  },
   "it": {
    "value": "Eliminare il movimento?",
    "state": "machine"
@@ -45308,6 +45981,10 @@
   },
   "fr": {
    "value": "L’opération « %1$@ » (%2$@) sera définitivement supprimée.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "La transaction « %1$@ » (%2$@) sera définitivement supprimée.",
    "state": "machine"
   },
   "it": {
@@ -45361,6 +46038,10 @@
   },
   "fr": {
    "value": "L’opération « %1$@ » (%2$@) sera définitivement supprimée. Le ticket de caisse joint sera aussi retiré.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "La transaction « %1$@ » (%2$@) sera définitivement supprimée. Le reçu joint sera aussi retiré.",
    "state": "machine"
   },
   "it": {
@@ -45436,6 +46117,11 @@
    "value": "Importée du ticket",
    "state": "machine",
    "short": "Ticket"
+  },
+  "fr-CA": {
+   "value": "Importée du reçu",
+   "short": "Reçu",
+   "state": "machine"
   },
   "it": {
    "value": "Da scontrino",
@@ -45542,6 +46228,10 @@
    "value": "Supprimer l’opération",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Supprimer la transaction",
+   "state": "machine"
+  },
   "it": {
    "value": "Elimina movimento",
    "state": "machine"
@@ -45603,11 +46293,13 @@
   },
   "es": {
    "value": "%1$lld de %2$lld",
-   "state": "machine"
+   "state": "machine",
+   "short": "%1$lld/%2$lld"
   },
   "nl": {
    "value": "%1$lld van %2$lld",
-   "state": "machine"
+   "state": "machine",
+   "short": "%1$lld/%2$lld"
   }
  },
  {
@@ -45629,6 +46321,10 @@
   },
   "fr": {
    "value": "En une fois",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Paiement unique",
    "state": "machine"
   },
   "it": {
@@ -45674,6 +46370,10 @@
   },
   "fr": {
    "value": "Autres opérations « %@ »",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Autres transactions « %@ »",
    "state": "machine"
   },
   "it": {
@@ -45778,6 +46478,10 @@
    "value": "Ouvre le ticket de caisse dans l’onglet Assistant.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ouvre le reçu dans l’onglet Assistant.",
+   "state": "machine"
+  },
   "it": {
    "value": "Apre lo scontrino nella sezione Assistente.",
    "state": "machine"
@@ -45880,6 +46584,10 @@
    "value": "Ticket de caisse",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Scontrino",
    "state": "machine"
@@ -45915,6 +46623,10 @@
    "value": "Ticket · 12 articles",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Reçu · 12 articles",
+   "state": "machine"
+  },
   "it": {
    "value": "Scontrino · 12 articoli",
    "state": "machine"
@@ -45947,6 +46659,10 @@
   },
   "fr": {
    "value": "Cette opération est à vérifier. Si les informations sont correctes, marquez-la comme vérifiée.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Cette transaction est à vérifier. Si les informations sont correctes, marquez-la comme vérifiée.",
    "state": "machine"
   },
   "it": {
@@ -46017,6 +46733,10 @@
    "value": "Opération marquée comme vérifiée",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Transaction marquée comme vérifiée",
+   "state": "machine"
+  },
   "it": {
    "value": "Segnato come verificato",
    "state": "machine"
@@ -46049,6 +46769,10 @@
   },
   "fr": {
    "value": "Diviser l’opération",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Diviser la transaction",
    "state": "machine"
   },
   "it": {
@@ -46085,6 +46809,10 @@
    "value": "Opération",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Transaction",
+   "state": "machine"
+  },
   "it": {
    "value": "Movimento",
    "state": "machine"
@@ -46117,6 +46845,10 @@
   },
   "fr": {
    "value": "Modifier l’opération",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Modifier la transaction",
    "state": "machine"
   },
   "it": {
@@ -46424,6 +47156,11 @@
    "value": "En une fois",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Paiement unique",
+   "short": "Un versement",
+   "state": "machine"
+  },
   "it": {
    "value": "Unica soluzione",
    "state": "machine",
@@ -46458,6 +47195,10 @@
   },
   "fr": {
    "value": "Échéances",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versements",
    "state": "machine"
   },
   "it": {
@@ -46633,6 +47374,10 @@
    "value": "Ajoutez votre première dépense ou importez un relevé. Je classerai vos opérations par catégorie.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Ajoutez votre première dépense ou importez un relevé. Je classerai vos transactions par catégorie.",
+   "state": "machine"
+  },
   "it": {
    "value": "Aggiungi la tua prima spesa o carica un estratto conto. Assegno io le categorie ai movimenti.",
    "state": "machine"
@@ -46667,6 +47412,10 @@
    "value": "Scanner un ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Scanner un reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Scansiona uno scontrino",
    "state": "machine"
@@ -46699,6 +47448,10 @@
   },
   "fr": {
    "value": "Aucune opération pour l’instant",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Aucune transaction pour l’instant",
    "state": "machine"
   },
   "it": {
@@ -46903,6 +47656,10 @@
    "value": "Aucune opération ne correspond à ces filtres.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Aucune transaction ne correspond à ces filtres.",
+   "state": "machine"
+  },
   "it": {
    "value": "Nessun movimento corrisponde a questi filtri.",
    "state": "machine"
@@ -47005,6 +47762,10 @@
    "value": "Opérations",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Transactions",
+   "state": "machine"
+  },
   "it": {
    "value": "Movimenti",
    "state": "machine"
@@ -47075,6 +47836,10 @@
    "value": "Cette opération a peut-être été supprimée.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Cette transaction a peut-être été supprimée.",
+   "state": "machine"
+  },
   "it": {
    "value": "Questo movimento potrebbe essere stato eliminato.",
    "state": "machine"
@@ -47108,6 +47873,10 @@
   },
   "fr": {
    "value": "Opération introuvable",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Transaction introuvable",
    "state": "machine"
   },
   "it": {
@@ -47828,6 +48597,10 @@
    "value": "Scanner un ticket",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Scanner un reçu",
+   "state": "machine"
+  },
   "it": {
    "value": "Scansiona scontrino",
    "state": "machine",
@@ -48080,6 +48853,10 @@
    "value": "Patrimoine net",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Valeur nette",
+   "state": "machine"
+  },
   "it": {
    "value": "Patrimonio netto",
    "state": "machine"
@@ -48112,6 +48889,10 @@
   },
   "fr": {
    "value": "Patrimoine net",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Valeur nette",
    "state": "machine"
   },
   "it": {
@@ -48341,6 +49122,14 @@
     "one": "%lld opération",
     "many": "%lld opérations",
     "other": "%lld opérations"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "%lld transaction",
+    "many": "%lld transactions",
+    "other": "%lld transactions"
    },
    "state": "machine"
   },
@@ -48734,7 +49523,7 @@
    "state": "machine"
   },
   "nl": {
-   "value": "Je hebt {percent} van je budget voor {category} gebruikt",
+   "value": "{category}: {percent} van je budget gebruikt",
    "state": "machine"
   }
  },
@@ -48829,6 +49618,10 @@
   },
   "fr": {
    "value": "Mensualité : {amount} · échéance le {date}",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Versement mensuel : {amount} · échéance le {date}",
    "state": "machine"
   },
   "it": {
@@ -49217,6 +50010,14 @@
    },
    "state": "machine"
   },
+  "fr-CA": {
+   "plural": {
+    "one": "{name} : versement à payer dans {days} jour",
+    "many": "{name} : versement à payer dans {days} jours",
+    "other": "{name} : versement à payer dans {days} jours"
+   },
+   "state": "machine"
+  },
   "it": {
    "plural": {
     "one": "{name}: rata in scadenza tra {days} giorno",
@@ -49273,6 +50074,10 @@
    "value": "{name} : mensualité à payer aujourd’hui",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "{name} : versement à payer aujourd’hui",
+   "state": "machine"
+  },
   "it": {
    "value": "{name}: rata in scadenza oggi",
    "state": "machine"
@@ -49316,6 +50121,10 @@
   },
   "fr": {
    "value": "{name} : mensualité à payer demain",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "{name} : versement à payer demain",
    "state": "machine"
   },
   "it": {
@@ -50003,6 +50812,10 @@
    "value": "Si vous n’avez pas demandé ce code, vous pouvez ignorer cet e-mail.",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Si vous n’avez pas demandé ce code, vous pouvez ignorer ce courriel.",
+   "state": "machine"
+  },
   "it": {
    "value": "Se non hai richiesto questo codice, puoi ignorare questa email.",
    "state": "machine"
@@ -50148,6 +50961,10 @@
   },
   "fr": {
    "value": "Espèces",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Argent comptant",
    "state": "machine"
   },
   "it": {
@@ -50568,6 +51385,10 @@
    "value": "Courses",
    "state": "machine"
   },
+  "fr-CA": {
+   "value": "Épicerie",
+   "state": "machine"
+  },
   "it": {
    "value": "Supermercato",
    "state": "machine"
@@ -50634,6 +51455,10 @@
   },
   "fr": {
    "value": "Shopping",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Magasinage",
    "state": "machine"
   },
   "it": {

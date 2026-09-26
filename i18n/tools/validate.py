@@ -24,7 +24,7 @@ META = {"id", "surface", "tr", "en", "enState", "context", "locations", "placeho
 # CLDR cardinal plural categories: required ones (integers) and optional extras (fractions, rare).
 PLURAL_REQUIRED = {
     "en": ["one", "other"], "tr": ["one", "other"], "de": ["one", "other"], "fr": ["one", "other"],
-    "it": ["one", "other"], "es": ["one", "other"], "nl": ["one", "other"], "pt-PT": ["one", "other"],
+    "fr-CA": ["one", "other"], "it": ["one", "other"], "es": ["one", "other"], "nl": ["one", "other"], "pt-PT": ["one", "other"],
     "pl": ["one", "few", "many", "other"], "sv": ["one", "other"], "da": ["one", "other"], "nb": ["one", "other"],
     "fi": ["one", "other"], "cs": ["one", "few", "other"], "sk": ["one", "few", "other"], "hu": ["one", "other"],
     "ro": ["one", "few", "other"], "bg": ["one", "other"], "el": ["one", "other"], "hr": ["one", "few", "other"],
@@ -33,7 +33,7 @@ PLURAL_REQUIRED = {
     "mt": ["one", "two", "few", "many", "other"], "uk": ["one", "few", "many", "other"], "sr": ["one", "few", "other"],
     "sq": ["one", "other"], "mk": ["one", "other"], "bs": ["one", "few", "other"],
 }
-PLURAL_OPTIONAL = {"fr": ["many"], "it": ["many"], "es": ["many"], "pt-PT": ["many"], "cs": ["many"], "sk": ["many"],
+PLURAL_OPTIONAL = {"fr": ["many"], "fr-CA": ["many"], "it": ["many"], "es": ["many"], "pt-PT": ["many"], "cs": ["many"], "sk": ["many"],
                    "lt": ["many"], "ro": [], "pl": [], "uk": [], "hr": [], "sr": [], "bs": []}
 LANGS = [l for l in PLURAL_REQUIRED if l not in ("en", "tr")]
 
@@ -80,9 +80,13 @@ def main():
         if surface not in SURFACES:
             errors.append(f"{sid}: bad surface {surface}")
         want = sorted(p['token'] for p in e.get('placeholders', []))
-        # tr is the current text; a mismatch is a warning (the Turkish may be built differently, see notes)
-        if tokens(e.get('tr', ''), surface) != want:
-            warnings.append(f"{sid}: tr tokens {tokens(e.get('tr', ''), surface)} != {want}")
+        # tr is the current text. When the Turkish is built with suffix arguments today, `trCatalog` holds the
+        # suffix-free Turkish for the catalog and must carry exactly the entry's tokens.
+        if e.get('trCatalog'):
+            if tokens(e['trCatalog'], surface) != want:
+                errors.append(f"{sid}: trCatalog tokens {tokens(e['trCatalog'], surface)} != {want}")
+        elif tokens(e.get('tr', ''), surface) != want:
+            errors.append(f"{sid}: tr tokens {tokens(e.get('tr', ''), surface)} != {want} (add trCatalog)")
         en = e.get('en')
         if e.get('plural'):
             if not isinstance(en, dict) or not {'one', 'other'} <= set(en):
@@ -143,7 +147,8 @@ def main():
                         warnings.append(f"{sid}/{lang}: {len(plain)} chars > 1.4 x maxChars {mc}, no short")
     total = len(strings)
     print(f"{total} strings; translations: " + ', '.join(f"{l} {done[l]}" for l in LANGS if done[l]))
-    missing = {l: total - done[l] for l in LANGS if 0 < done[l] < total}
+    # fr-CA is a sparse overlay on fr (only the ids where Québec wording differs), so it is never "incomplete".
+    missing = {l: total - done[l] for l in LANGS if 0 < done[l] < total and l != "fr-CA"}
     if missing:
         print("incomplete languages:", missing)
     if not quiet:

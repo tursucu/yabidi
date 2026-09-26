@@ -4,7 +4,11 @@ Prepared on 26 Sep 2026 for the decision in `docs/decisions/markets-and-localiza
 
 This folder is **data only**. No code was changed. The code refactor (English source strings, String Catalog, locale-aware formatting, server texts per locale) consumes these files later.
 
+**Launch set (founder, 27 Sep 2026): the US, Canada and Turkey launch first; Europe comes later.** The launch set is `en` (source), `tr`, `fr` with its `fr-CA` overlay, and the App Store files `en-US`, `en-CA`, `fr-CA` and `tr`. The European languages below are prepared for the later launch.
+
 ## Özet (Türkçe)
+
+- **İlk çıkış ABD, Kanada ve Türkiye** (kurucu kararı, 27 Eylül 2026). Bunun için hazır olanlar: İngilizce kaynak, Türkçe, Kanada için Fransızca (`fr` + `fr-CA` farkları) ve App Store metinleri (`en-US`, `en-CA`, `fr-CA`, `tr`). Avrupa dilleri sonraki çıkış için hazırlandı.
 
 - `strings.json`: uygulamanın, widget'ların, izin metinlerinin, bildirimlerin, giriş e-postasının ve kullanıcının gördüğü sunucu metinlerinin tamamı (1327 metin). Her metinde bugünkü Türkçe, yeni İngilizce (ABD) kaynak, çevirmen için bağlam, koddaki yerleri, yer tutucular, çoğul ve uzunluk bilgisi var. Çeviriler dil başına alan olarak ekli ve hepsi `"state": "machine"`, yani ana dili konuşan birinin kontrolünü bekliyor.
 - `glossary.json`: 143 terim, her hedef dilde karşılığıyla.
@@ -42,8 +46,11 @@ This folder is **data only**. No code was changed. The code refactor (English so
 
 | Language | Wave | Strings translated | Glossary | App Store | State |
 |---|---|---:|---:|---|---|
+| English (`en`, source) | launch | 1327/1327 | 143/143 | en-US, en-CA | machine (needs US copy review) |
+| Turkish (`tr`, current) | launch | 1327/1327 | 143/143 | tr | current app text; 15 `trCatalog` rewrites |
+| French (`fr`) | launch (Canada) | 1327/1327 | 143/143 | fr-CA, fr-FR | machine (complete) |
+| French, Canada (`fr-CA`) | launch (Canada) | 183 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
 | German (`de`) | 1 | 1327/1327 | 143/143 | de-DE | machine (complete) |
-| French (`fr`) | 1 | 1327/1327 | 143/143 | fr-CA, fr-FR | machine (complete) |
 | Italian (`it`) | 1 | 1327/1327 | 143/143 | it | machine (complete) |
 | Spanish (Spain) (`es`) | 1 | 1327/1327 | 143/143 | es-ES | machine (complete) |
 | Dutch (`nl`) | 1 | 1327/1327 | 143/143 | nl-NL | machine (complete) |
@@ -72,8 +79,6 @@ This folder is **data only**. No code was changed. The code refactor (English so
 | Albanian (`sq`) | 3 | 0/1327 | 0/143 | – | not started |
 | Macedonian (`mk`) | 3 | 0/1327 | 0/143 | – | not started |
 | Bosnian (`bs`) | 3 | 0/1327 | 0/143 | – | not started |
-| English (`en`, source) | – | 1327/1327 | 143/143 | en-US, en-CA | machine (needs US copy review) |
-| Turkish (`tr`, current) | – | 1327/1327 | 143/143 | – | current app text; 6 `trCatalog` rewrites |
 
 ## File formats
 
@@ -95,7 +100,9 @@ A JSON array, one object per user-facing string, sorted by surface and id.
 | `maxChars` | Length budget hint for tight UI (tabs 12, badges and chips 18, buttons 28 …), `null` when the text wraps. |
 | `localeExample` | `true` when the Turkish uses a Turkey-specific example (₺ amounts, Turkish banks or names). The English uses a US example; every language adapts it to its market. |
 | `notes` | How the string is built in code today, or anything the refactor or translators must know. |
+| `trCatalog` | Only where the Turkish is built today with suffix arguments or helper functions: the suffix-free Turkish to put in the catalog (same tokens as `en`). Otherwise `tr` is the catalog value. |
 | `de`, `fr`, `it`, `es`, `nl`, `pt-PT`, … | One field per target language: `{"value": "…", "state": "machine"}`, optionally `"short": "…"` (shorter variant for tight UI). Plural entries: `{"plural": {"one": "…", "few": "…", "other": "…"}, "state": "machine"}` with the CLDR categories of that language. |
+| `fr-CA` | Sparse overlay on `fr` for Canada: present only where Québec wording differs (transaction, épicerie, valeur nette, courriel, taux d’intérêt annuel…). iOS falls back from fr-CA to `fr` for every other key. |
 
 **Placeholder syntax depends on the surface.**
 - App surfaces (`ios`, `widget`, `infoPlist`) use String Catalog format specifiers: `%@` for strings (including pre-formatted money, dates and percentages), `%lld` for integers. Strings with two or more placeholders use positional forms (`%1$@`, `%2$lld`) so translations can reorder them. A literal percent sign next to placeholders is `%%`. App Shortcut phrases use `${applicationName}`.
@@ -284,9 +291,13 @@ for each catalog (Localizable: ios+widget, InfoPlist: infoPlist, AppShortcuts: i
 10. **Legal texts** need legal review per market, not just translation:
     - terms, the privacy summary in Settings, subscription and cancellation wording, and account deletion;
     - the relevant laws: US state laws (CCPA/CPRA), GDPR, and Québec's Law 25.
-11. **App Store names:**
-    - en: "yabidi: Budget & Debt Planner"; de: "yabidi: Haushaltsbuch & Budget"; fr: "yabidi : gestion de budget"; it: "yabidi: spese, budget e debiti"; es: see es-ES; nl: "yabidi: huishoudboekje".
-    - The European names lead with budgeting; the US name leads with budget and debt. Keep that difference, or use "yabidi" alone everywhere?
+11. **App Store names.**
+    - The launch set follows the new positioning ("AI-powered personal finance manager"):
+      - en-US and en-CA: "yabidi: AI Money Manager"
+      - fr-CA: "yabidi : gestion financière IA"
+      - tr: "yabidi: yapay zeka ile bütçe"
+    - The European drafts (de-DE, fr-FR, it, es-ES, nl-NL) were written before the repositioning. They lead with budgeting and still need the AI-first rewrite before the European launch.
+    - Approve the names, or use "yabidi" alone everywhere.
 12. **Canada.** The proposal is one `fr` translation plus `fr-CA` overrides only where a Québec reader would find the word foreign; the glossary lists about 20. `en-CA` is the same as `en-US` apart from spelling. Is that enough, or do you want full fr-CA strings?
 13. **Wave 3** (is, ga, mt, uk, sr, sq, mk, bs):
     - Iceland, Ireland and Malta mostly use English apps. Ukrainian, Serbian and the Balkan languages matter more for the diaspora.
