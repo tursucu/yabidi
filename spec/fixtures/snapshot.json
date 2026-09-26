@@ -1,0 +1,120 @@
+{
+  "v": 1,
+  "today": "2026-09-26",
+  "month": "2026-09",
+  "currency": "TRY",
+  "totals": {
+    "netWorth": "23397.70",
+    "assets": "76320.00",
+    "liabilities": "52922.30",
+    "monthIncome": "42500.00",
+    "monthExpense": "31860.40",
+    "monthNet": "10639.60",
+    "lastMonthIncome": "42500.00",
+    "lastMonthExpense": "34200.00",
+    "budgetLimit": "37500.00",
+    "budgetSpent": "31860.40",
+    "budgetRemaining": "5639.60",
+    "daysLeftInMonth": 4
+  },
+  "budgets": [
+    {"categoryKey": "home", "limit": "12500.00", "spent": "12500.00", "remaining": "0.00", "usedPercent": 100, "state": "done", "isFixed": true},
+    {"categoryKey": "market", "limit": "6000.00", "spent": "4210.00", "remaining": "1790.00", "usedPercent": 70, "state": "normal"},
+    {"categoryKey": "bills", "limit": "4000.00", "spent": "3120.00", "remaining": "880.00", "usedPercent": 78, "state": "normal"},
+    {"categoryKey": "shopping", "limit": "4000.00", "spent": "3040.00", "remaining": "960.00", "usedPercent": 76, "state": "normal"},
+    {"categoryKey": "food", "limit": "3000.00", "spent": "2460.00", "remaining": "540.00", "usedPercent": 82, "state": "warning"},
+    {"categoryKey": "other", "limit": "3000.00", "spent": "2230.00", "remaining": "770.00", "usedPercent": 74, "state": "normal"},
+    {"categoryKey": "entertainment", "limit": "1500.00", "spent": "1720.00", "remaining": "-220.00", "usedPercent": 115, "state": "over"},
+    {"categoryKey": "transport", "limit": "2000.00", "spent": "1450.00", "remaining": "550.00", "usedPercent": 73, "state": "normal"},
+    {"categoryKey": "health", "limit": "1500.00", "spent": "1130.40", "remaining": "369.60", "usedPercent": 75, "state": "normal"}
+  ],
+  "goals": [
+    {"name": "Acil durum fonu", "target": "60000.00", "saved": "25400.00", "savedThisMonth": "2000.00", "progressPercent": 42, "deadline": "2027-06-30", "monthlyNeeded": "3844.00"},
+    {"name": "Yaz tatili", "target": "20000.00", "saved": "8000.00", "savedThisMonth": "600.00", "progressPercent": 40, "deadline": "2027-06-30", "monthlyNeeded": "1333.00"},
+    {"name": "Yeni telefon", "target": "18000.00", "saved": "18000.00", "progressPercent": 100, "deadline": "2026-08-31", "isCompleted": true}
+  ],
+  "debts": [
+    {"name": "Garanti Bonus", "kind": "creditCard", "balance": "8742.30", "monthlyRatePercent": "4.25", "minimumPayment": "1748.46", "minimumPaymentPercent": "20", "nextPaymentDate": "2026-10-12", "nextPaymentAmount": "2190.00", "cardLimit": "40000.00", "lastFour": "4821"},
+    {"name": "Yapı Kredi World", "kind": "creditCard", "balance": "3180.00", "monthlyRatePercent": "4.25", "minimumPayment": "636.00", "minimumPaymentPercent": "20", "nextPaymentDate": "2026-11-05", "nextPaymentAmount": "3180.00", "cardLimit": "25000.00", "lastFour": "7719"},
+    {"name": "İhtiyaç kredisi", "kind": "loan", "balance": "38200.00", "monthlyRatePercent": "3.19", "minimumPayment": "2130.00", "nextPaymentDate": "2026-10-01", "nextPaymentAmount": "2130.00", "installmentsPaid": 18, "installmentsTotal": 36},
+    {"name": "Ablam", "kind": "person", "balance": "2800.00"}
+  ],
+  "debtPlan": {"monthlyBudget": "7500.00", "strategy": "avalanche", "months": 9, "debtFreeDate": "2027-06-26", "totalInterest": "7442.76", "isFeasible": true},
+  "upcomingPayments": [
+    {"title": "İhtiyaç kredisi", "amount": "2130.00", "date": "2026-10-01", "kind": "loan"},
+    {"title": "Garanti Bonus", "amount": "2190.00", "date": "2026-10-12", "kind": "creditCard"}
+  ],
+  "recurring": [
+    {"title": "Spor salonu", "amount": "850.00", "frequency": "monthly", "nextDate": "2026-10-01", "categoryKey": "health"},
+    {"title": "Kira", "amount": "12500.00", "frequency": "monthly", "nextDate": "2026-10-05", "categoryKey": "home"},
+    {"title": "Müzik aboneliği", "amount": "59.99", "frequency": "monthly", "nextDate": "2026-10-09", "categoryKey": "entertainment", "isSubscription": true},
+    {"title": "Video aboneliği", "amount": "229.99", "frequency": "monthly", "nextDate": "2026-10-12", "categoryKey": "entertainment", "isSubscription": true},
+    {"title": "İnternet", "amount": "449.90", "frequency": "monthly", "nextDate": "2026-10-15", "categoryKey": "bills"},
+    {"title": "Telefon", "amount": "390.00", "frequency": "monthly", "nextDate": "2026-10-18", "categoryKey": "bills"},
+    {"title": "Maaş", "amount": "42500.00", "frequency": "monthly", "nextDate": "2026-10-25", "categoryKey": "income", "isIncome": true},
+    {"title": "Elektrik", "amount": "486.20", "frequency": "monthly", "nextDate": "2026-10-26", "categoryKey": "bills"}
+  ],
+  "accounts": [
+    {"name": "Maaş hesabı", "kind": "bank", "balance": "17080.00", "institution": "Ziraat", "lastFour": "5530"},
+    {"name": "Birikim hesabı", "kind": "bank", "balance": "25400.00", "institution": "Enpara", "lastFour": "2210"},
+    {"name": "Cüzdan", "kind": "cash", "balance": "1240.00"},
+    {"name": "Yatırım hesabı", "kind": "investment", "balance": "32600.00", "institution": "Aracı kurum", "monthChangePercent": "2.4"},
+    {"name": "Garanti Bonus", "kind": "creditCard", "balance": "8742.30", "institution": "Garanti BBVA", "lastFour": "4821"},
+    {"name": "Yapı Kredi World", "kind": "creditCard", "balance": "3180.00", "institution": "Yapı Kredi", "lastFour": "7719"},
+    {"name": "İhtiyaç kredisi", "kind": "loan", "balance": "38200.00", "institution": "Akbank"},
+    {"name": "Ablam", "kind": "person", "balance": "2800.00"}
+  ],
+  "last30Days": {
+    "from": "2026-08-28",
+    "to": "2026-09-26",
+    "total": "31860.40",
+    "spendByCategory": [
+      {"categoryKey": "home", "amount": "12500.00"},
+      {"categoryKey": "market", "amount": "4210.00"},
+      {"categoryKey": "bills", "amount": "3120.00"},
+      {"categoryKey": "shopping", "amount": "3040.00"},
+      {"categoryKey": "food", "amount": "2460.00"},
+      {"categoryKey": "other", "amount": "2230.00"},
+      {"categoryKey": "entertainment", "amount": "1720.00"},
+      {"categoryKey": "transport", "amount": "1450.00"},
+      {"categoryKey": "health", "amount": "1130.40"}
+    ],
+    "topMerchants": [
+      {"name": "Kira", "amount": "12500.00", "count": 1},
+      {"name": "Mahalle Market", "amount": "1940.00", "count": 7},
+      {"name": "Giyim mağazası", "amount": "1850.00", "count": 1},
+      {"name": "Doğalgaz faturası", "amount": "1340.00", "count": 1},
+      {"name": "Süpermarket", "amount": "1240.00", "count": 1},
+      {"name": "Akaryakıt", "amount": "1200.00", "count": 1},
+      {"name": "Doğum günü hediyesi", "amount": "1130.00", "count": 1},
+      {"name": "Konser bileti", "amount": "931.02", "count": 1}
+    ]
+  },
+  "weeks": {
+    "current": {
+      "from": "2026-09-21",
+      "to": "2026-09-27",
+      "total": "6483.90",
+      "spendByCategory": [
+        {"categoryKey": "transport", "amount": "1450.00"},
+        {"categoryKey": "market", "amount": "1423.30"},
+        {"categoryKey": "shopping", "amount": "1190.00"},
+        {"categoryKey": "food", "amount": "1055.00"},
+        {"categoryKey": "entertainment", "amount": "499.00"},
+        {"categoryKey": "bills", "amount": "486.20"},
+        {"categoryKey": "health", "amount": "380.40"}
+      ]
+    },
+    "previous": {
+      "from": "2026-09-14",
+      "to": "2026-09-20",
+      "total": "4347.80",
+      "spendByCategory": [
+        {"categoryKey": "market", "amount": "1759.00"},
+        {"categoryKey": "bills", "amount": "1293.80"},
+        {"categoryKey": "food", "amount": "695.00"},
+        {"categoryKey": "other", "amount": "600.00"}
+      ]
+    }
+  }
+}

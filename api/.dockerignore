@@ -1,0 +1,10 @@
+# İmaja sır ve gereksiz dosya girmez.
+.env
+.env.*
+!.env.example
+*.log
+coverage.out
+tmp/
+bin/
+.git
+README.md

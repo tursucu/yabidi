@@ -1,0 +1,302 @@
+# TASLAK: gqlgen bunu DERLEMEZ (gqlgen.yml yalnızca graph/schema/*.graphqls okur).
+# v1'de finans verisi sunucuya taşınınca kullanılacak sözleşme önerisidir.
+# Kaynak: ios/Shared/Model/Models.swift (Account, Transaction, Budget, Goal,
+# RecurringPayment) ve DebtPlanner.swift.
+#
+# Kurallar:
+# - Tutar her zaman Money'dir: ondalık metin + ISO 4217. Float yoktur.
+#   Mongo'da { minor: int64 (kuruş), currency: "TRY" } olarak saklanır.
+# - Enum değerleri iOS rawValue'larıyla birebir aynıdır (JSON ve araç
+#   girdileri de aynı dizgileri kullanır); bu yüzden küçük harftir.
+# - Her sorgu ve mutasyon oturumdaki kullanıcıyla sınırlıdır.
+# - Asistan hiçbir mutasyonu doğrudan çağırmaz. Mutasyonları istemci, kullanıcı
+#   onay kartında "Onayla" dedikten sonra çağırır.
+
+"Tutar: ondalık metin (\"1748.46\") ve para birimi (\"TRY\")."
+type Money {
+  amount: String!
+  currency: String!
+}
+
+input MoneyInput {
+  amount: String!
+  currency: String!
+}
+
+"YYYY-MM-DD, uygulama takvimi (Europe/Istanbul)."
+scalar Date
+
+scalar Time
+
+"Kategori anahtarları (iOS Category.rawValue)."
+enum CategoryKey {
+  market
+  food
+  transport
+  home
+  bills
+  health
+  shopping
+  entertainment
+  education
+  other
+  "Gelir hareketleri (maaş, iade)."
+  income
+}
+
+enum AccountKind {
+  bank
+  cash
+  investment
+  creditCard
+  loan
+  "Kişiye borç (ör. aile üyesi)."
+  person
+}
+
+enum TransactionKind {
+  expense
+  income
+  transfer
+}
+
+enum TransactionSource {
+  manual
+  "Asistan onay kartıyla eklendi."
+  ai
+  statement
+  receipt
+}
+
+enum BudgetState {
+  normal
+  "%80 ve üstü."
+  warning
+  over
+  "Sabit gider (kira) doldu, ödendi sayılır."
+  done
+}
+
+enum RecurrenceFrequency {
+  weekly
+  monthly
+  yearly
+}
+
+enum PayoffStrategy {
+  "Önce en yüksek faizli borç."
+  avalanche
+  "Önce en küçük borç."
+  snowball
+}
+
+type CategoryInfo {
+  key: CategoryKey!
+  title: String!
+  "Yalnızca gider kategorileri bütçede görünür."
+  isExpense: Boolean!
+}
+
+type Account {
+  id: ID!
+  name: String!
+  institution: String!
+  kind: AccountKind!
+  "Varlıkta bakiye; borçta kalan borç (pozitif)."
+  balance: Money!
+  note: String
+  "Yatırım: bu ayki değişim yüzdesi (\"2.4\")."
+  monthChangePercent: String
+  connectionBroken: Boolean!
+  isManual: Boolean!
+  "Arşivlenen hesap listelerden, toplamlardan ve borç planından çıkar."
+  isArchived: Boolean!
+
+  # Kredi kartı
+  lastFour: String
+  cardLimit: Money
+  "Hesap kesim günü (1-31)."
+  statementDay: Int
+  "Asgari ödeme oranı (\"20\"). Ülkeye göre değiştiği için kullanıcı girer."
+  minimumPaymentPercent: String
+
+  # Borç bilgileri (kart, kredi, kişi)
+  "Aylık faiz yüzdesi (\"4.25\"); faizsizse boş."
+  monthlyInterestPercent: String
+  "Kartta borç × minimumPaymentPercent (kayıt anında hesaplanır); kredide taksit."
+  minimumPayment: Money
+  nextPaymentDate: Date
+  nextPaymentAmount: Money
+  originalBalance: Money
+
+  # Kredi
+  installmentsPaid: Int
+  installmentsTotal: Int
+}
+
+type Transaction {
+  id: ID!
+  title: String!
+  "Her zaman pozitif; yönü kind belirler."
+  amount: Money!
+  kind: TransactionKind!
+  categoryKey: CategoryKey!
+  accountId: ID
+  "Transferde hedef hesap."
+  toAccountId: ID
+  date: Time!
+  note: String
+  source: TransactionSource!
+  isRecurring: Boolean!
+  installmentCurrent: Int
+  installmentTotal: Int
+  "Emin olunmayan satır (\"Kontrol et\")."
+  needsReview: Boolean!
+  "Fiş mevcut harekete bağlandı."
+  receiptMatched: Boolean!
+  "Döviz hareketinde TL karşılığı."
+  approxTRY: Money
+}
+
+type TransactionEdge {
+  cursor: String!
+  node: Transaction!
+}
+
+type TransactionConnection {
+  edges: [TransactionEdge!]!
+  pageInfo: PageInfo!
+}
+
+input TransactionFilter {
+  kind: TransactionKind
+  accountIds: [ID!]
+  categoryKeys: [CategoryKey!]
+  sources: [TransactionSource!]
+  onlyNeedsReview: Boolean
+  text: String
+}
+
+type Budget {
+  id: ID!
+  categoryKey: CategoryKey!
+  limit: Money!
+  isFixed: Boolean!
+  "Seçilen ay için hesaplanır."
+  spent: Money!
+  remaining: Money!
+  usedPercent: Int!
+  state: BudgetState!
+}
+
+type Goal {
+  id: ID!
+  name: String!
+  "SF Symbol adı."
+  symbol: String!
+  target: Money!
+  saved: Money!
+  savedThisMonth: Money!
+  deadline: Date
+  completedAt: Time
+  accountId: ID
+  "Hedef tarihe kadar gereken aylık birikim (uygulamanın hesabı)."
+  monthlyNeeded: Money
+  progressPercent: Int!
+}
+
+type RecurringPayment {
+  id: ID!
+  title: String!
+  amount: Money!
+  categoryKey: CategoryKey!
+  accountId: ID
+  frequency: RecurrenceFrequency!
+  nextDate: Date!
+  isSubscription: Boolean!
+  isIncome: Boolean!
+  isPaused: Boolean!
+}
+
+"Borç görünümü: borç türündeki (creditCard, loan, person) hesabın plan özeti."
+type Debt {
+  accountId: ID!
+  name: String!
+  kind: AccountKind!
+  balance: Money!
+  monthlyInterestPercent: String
+  minimumPayment: Money
+  nextPaymentDate: Date
+  nextPaymentAmount: Money
+  installmentsPaid: Int
+  installmentsTotal: Int
+  "Plana göre kapanış tarihi (simülasyon)."
+  payoffDate: Date
+}
+
+"DebtPlanner sonucu. Simülasyondur, tavsiye değildir."
+type DebtPlan {
+  strategy: PayoffStrategy!
+  monthlyBudget: Money!
+  months: Int!
+  debtFreeDate: Date!
+  totalInterest: Money!
+  "Bütçe asgari ödemelere yetmiyorsa false."
+  isFeasible: Boolean!
+  debts: [Debt!]!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+extend type Query {
+  categories: [CategoryInfo!]!
+  accounts(includeArchived: Boolean = false): [Account!]!
+  "month: YYYY-MM; boşsa içinde bulunulan ay."
+  transactions(month: String, filter: TransactionFilter, first: Int = 50, after: String): TransactionConnection!
+  budgets(month: String): [Budget!]!
+  goals(includeCompleted: Boolean = false): [Goal!]!
+  recurring: [RecurringPayment!]!
+  "extraMonthly verilirse mevcut aylık borç bütçesine eklenerek simüle edilir."
+  debtPlan(extraMonthly: MoneyInput, strategy: PayoffStrategy): DebtPlan!
+}
+
+input TransactionInput {
+  title: String!
+  amount: MoneyInput!
+  kind: TransactionKind!
+  categoryKey: CategoryKey!
+  accountId: ID
+  toAccountId: ID
+  date: Time!
+  note: String
+  source: TransactionSource!
+  installmentCurrent: Int
+  installmentTotal: Int
+}
+
+input AccountUpdateInput {
+  name: String
+  lastFour: String
+  cardLimit: MoneyInput
+  statementDay: Int
+  minimumPaymentPercent: String
+  monthlyInterestPercent: String
+  nextPaymentDate: Date
+  nextPaymentAmount: MoneyInput
+  balance: MoneyInput
+}
+
+"Tüm mutasyonlar idempotent olmalı: istemci aynı clientMutationId ile tekrar gönderebilir."
+extend type Mutation {
+  addTransactions(input: [TransactionInput!]!, clientMutationId: ID!): [Transaction!]!
+  deleteTransaction(id: ID!): Boolean!
+  setBudget(categoryKey: CategoryKey!, limit: MoneyInput!): Budget!
+  addMoneyToGoal(goalId: ID!, amount: MoneyInput!, clientMutationId: ID!): Goal!
+  recordDebtPayment(debtAccountId: ID!, amount: MoneyInput!, fromAccountId: ID, clientMutationId: ID!): Transaction!
+  updateAccount(id: ID!, input: AccountUpdateInput!): Account!
+  setAccountArchived(id: ID!, archived: Boolean!): Account!
+  setDebtStrategy(strategy: PayoffStrategy!, monthlyBudget: MoneyInput!): DebtPlan!
+}

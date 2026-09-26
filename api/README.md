@@ -1,0 +1,348 @@
+# yabidi API v0
+
+yabidi iOS uygulamasının sunucusu. Go 1.25, MongoDB 8, Claude.
+
+Neler var:
+
+- Apple ve Google ile giriş, kendi erişim ve yenileme token'larımız.
+- `POST /v1/chat`: finans asistanı, `application/x-ndjson` akışı.
+- `POST /v1/chat/memory/extract`: kullanıcının kısa bilgilerini hatırlama.
+- `POST /graphql`: profil, sohbet geçmişi, hafıza; silme işlemleri.
+
+Asistan tavsiye vermez. Hiçbir kaydı onaysız değiştirmez: her değişiklik bir onay kartı olarak istemciye gider. Rakamları model üretmez; uygulamanın hesapları (`AppStore`, `DebtPlanner`) anlık görüntüyle gelir ya da veri araçlarıyla istemcide hesaplanır. Sohbet yalnızca finans konularındadır; kapsam dışı bir soruya tek nazik cümle ve kullanıcının kendi verisine bir köprüyle cevap verir.
+
+## Çalıştırma (Docker)
+
+```bash
+cd api
+cp .env.example .env.local     # anahtarları .env.local'a yaz (repoya girmez)
+docker compose up --build
+```
+
+- API `127.0.0.1:8080`, MongoDB `127.0.0.1:27017` adresinde açılır. Portlar dışarıya açık değildir.
+- `.env.local` yoksa `.env.example`'daki değerlerle açılır. Bu yalnızca `APP_ENV=dev` için uygundur; dev dışında yer tutucu `JWT_SECRET` ile sunucu başlamaz.
+- `ANTHROPIC_API_KEY` boşsa sunucu yine açılır; sohbet `ai_unavailable` hatası döner.
+- Veriler `yabidi_mongo-data` adlı Docker biriminde kalır. `docker compose down` birimi silmez; silmek için `docker compose down -v`.
+
+Kontrol:
+
+```bash
+curl -s 127.0.0.1:8080/healthz
+# {"status":"ok","mongo":"ok","ai":"missing"}
+curl -s -X POST 127.0.0.1:8080/graphql -H "Authorization: Bearer $DEV_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"query":"{ me { id provider } }"}'
+```
+
+Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığa `Authorization: Bearer <DEV_TOKEN>` ekle).
+
+## Ortam değişkenleri
+
+| Değişken | Varsayılan | Açıklama |
+| --- | --- | --- |
+| `APP_ENV` | `dev` | `dev`, `test`, `staging`, `prod`. Playground, şema sorgulama ve `DEV_TOKEN` yalnızca `dev`'de açılır. |
+| `PORT` | `8080` | Dinlenen port. |
+| `MONGO_URI` | (gerekli) | `mongodb://mongo:27017/yabidi`. Yoldaki ad veritabanıdır. |
+| `JWT_SECRET` | (gerekli) | Erişim token'larını imzalar (HS256). En az 32 karakter. `openssl rand -base64 48`. |
+| `DEV_TOKEN` | boş | Yalnızca dev: `Authorization: Bearer <DEV_TOKEN>` sabit bir geliştirici kullanıcısına eşlenir. En az 16 karakter. |
+| `ANTHROPIC_API_KEY` | boş | Claude anahtarı. Boşsa sohbet ve hafıza kapalıdır. |
+| `CHAT_MODEL` | `claude-sonnet-5` | Sohbet modeli. |
+| `MEMORY_MODEL` | `claude-haiku-4-5-20251001` | Hafıza çıkarımı ve eval hakemi. |
+| `APPLE_BUNDLE_ID` | `com.yabidi.app` | Apple kimlik token'ının `aud` değeri. |
+| `GOOGLE_CLIENT_IDS` | boş | Google iOS istemci kimlikleri, virgülle. Boşsa Google girişi her token'ı reddeder. |
+| `CHAT_EFFORT` | `low` | İsteğe bağlı. `low`…`max` ya da `none` (effort desteklemeyen modeller için, ör. Haiku). |
+| `LOG_LEVEL` | `info` | İsteğe bağlı. |
+| `ANTHROPIC_BASE_URL` | boş | İsteğe bağlı: vekil sunucu. |
+| `APPLE_JWKS_URL`, `GOOGLE_JWKS_URL` | Apple/Google | İsteğe bağlı; testler yerel JWKS sunucusu verir. |
+
+Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true` gibi).
+
+## Uç noktalar
+
+| Yöntem ve yol | Kimlik | Açıklama |
+| --- | --- | --- |
+| `GET /healthz` | yok | Canlılık; Mongo ve AI durumunu da yazar. |
+| `GET /readyz` | yok | Mongo yoksa 503. |
+| `POST /v1/auth/apple` | yok | Apple ile giriş. |
+| `POST /v1/auth/google` | yok | Google ile giriş. |
+| `POST /v1/auth/refresh` | yok | Yenileme token'ını döndürür. |
+| `POST /v1/auth/logout` | yok | Oturum ailesini kapatır, 204. |
+| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
+| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
+| `POST /graphql` | Bearer | GraphQL. |
+| `GET /playground` | yok | Yalnızca dev. |
+
+Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
+
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `invalid_snapshot`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`
+- 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
+- 404 `not_found`, 409 `conversation_busy`, 413 `too_large`, 429 `rate_limited` (`Retry-After` ile)
+- Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
+
+Hız sınırları (dakikada): giriş 30/IP, sohbet 20/kullanıcı, hafıza 6/kullanıcı, GraphQL 120/kullanıcı. Bellek içidir; tek örnek için yeterli.
+
+## Giriş akışı (iOS)
+
+**Apple**
+
+1. Uygulama rastgele bir `rawNonce` üretir (en az 32 bayt).
+2. `ASAuthorizationAppleIDRequest.nonce = hex(SHA256(rawNonce))` verir.
+3. Başarılı girişte `POST /v1/auth/apple`:
+
+```json
+{
+  "identityToken": "<credential.identityToken, UTF-8 metin>",
+  "rawNonce": "<ham nonce>",
+  "authorizationCode": "<isteğe bağlı>",
+  "fullName": {"givenName": "Ayşe", "familyName": "Yılmaz"},
+  "email": "<yalnızca ilk girişte gelir, isteğe bağlı>"
+}
+```
+
+Sunucu imzayı Apple JWKS ile (RS256, önbellekli, bilinmeyen `kid`'de yeniden çekerek), `iss = https://appleid.apple.com`, `aud = APPLE_BUNDLE_ID`, `exp` ve `nonce = hex(SHA256(rawNonce))` ile doğrular. Ad yalnızca ilk girişte gelir; sunucu bir kez saklar. `authorizationCode` v0'da kullanılmaz (Apple token iptali .p8 anahtar ister; v1).
+
+**Google**
+
+GoogleSignIn iOS SDK'sı PKCE'li OAuth akışını yürütür. Girişten sonra `user.idToken.tokenString` gönderilir:
+
+```json
+{"idToken": "<Google ID token>"}
+```
+
+Sunucu Google JWKS ile imzayı, `iss` (`accounts.google.com` ya da `https://accounts.google.com`), `aud ∈ GOOGLE_CLIENT_IDS`, `exp` ve `email_verified = true` alanlarını doğrular. Uygulamada `serverClientID` ayarlanırsa token'ın `aud` değeri o olur; o kimliği de listeye ekle.
+
+**Yanıt (ikisi için aynı)**
+
+```json
+{
+  "accessToken": "<JWT, 15 dk>",
+  "refreshToken": "<43 karakter, 60 gün>",
+  "expiresIn": 900,
+  "user": {"id": "6ab7...", "displayName": "Ayşe Yılmaz", "email": "x@privaterelay.appleid.com", "provider": "apple"}
+}
+```
+
+- Kullanıcı sağlayıcı + `sub` ile tanınır. Aynı e-postalı Apple ve Google hesapları v0'da ayrı kullanıcıdır.
+- Erişim token'ı: HS256, `sub` kullanıcı kimliği, `sid` oturum, `aud "yabidi-app"`, `iss "api.yabidi.com"`. Bellekte tut.
+- Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
+- Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur.
+
+## Sohbet protokolü (`POST /v1/chat`)
+
+İstek JSON, cevap `application/x-ndjson`: her satır bir JSON olayıdır, her olayda `"v":1` vardır, sunucu her satırdan sonra gönderir. Akış `done` ya da `error` ile biter.
+
+### İstek
+
+```json
+{
+  "v": 1,
+  "appVersion": "1.0 (42)",
+  "conversationId": "6ab7...",
+  "message": {"text": "Bu ay nereye harcadım?"},
+  "toolResults": [{"toolUseId": "toolu_...", "content": {"...": "..."}, "isError": false}],
+  "events": [{"type": "card_confirmed", "toolUseId": "toolu_...", "detail": {"savedCount": 2}}],
+  "snapshot": { "...FinanceSnapshot..." },
+  "locale": "tr-TR",
+  "tools": ["propose_transactions", "show_summary", "..."]
+}
+```
+
+- `conversationId` yoksa yeni sohbet açılır; kimlik `done` olayında gelir.
+- `message`, `toolResults`, `events` alanlarından en az biri gerekir. Model çağrılacaksa `snapshot` zorunludur.
+- `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
+- `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` her zaman açıktır. Bilinmeyen `tool` olaylarını istemci yok saymalı.
+- `locale` `en` ile başlıyorsa İngilizce istem kullanılır; yoksa Türkçe.
+- Kota: kapsam dışı mesajlar da kotadan düşer. Kota v0'da sunucuda denetlenmez.
+
+### Olaylar
+
+| Olay | Alanlar | Anlamı |
+| --- | --- | --- |
+| `text` | `delta` | Metin parçası. Tutarlar iOS belirtecindedir (aşağıda). Yeni metin bloğu `\n\n` ile başlar. |
+| `tool` | `id`, `name`, `input` | Arayüz aracı: kart, çip ya da ekran. Model beklemez, cümlesini bitirir. |
+| `tool_request` | `id`, `name`, `input` | Veri aracı: istemci hesaplar, sonucu `toolResults` ile yeni istekte yollar. |
+| `memory` | `updated: true` | Hafıza güncellendi (GraphQL `memory` yeniden okunabilir). |
+| `usage` | `input`, `output`, `cacheRead`, `cacheWrite` | Bu isteğin token toplamı. |
+| `ping` | | Bağlantı canlı (10 sn sessizlikte). |
+| `done` | `messageId`, `stopReason`, `conversationId` | Bitti. `stopReason`: `end_turn`, `tool_request`, `max_tokens`, `refusal`, `max_steps`, `recorded`. |
+| `error` | `code`, `message` | Bitti, tur kaydedilmedi. Kodlar: `ai_unavailable`, `ai_rate_limited`, `ai_overloaded`, `ai_error`, `timeout`, `internal`. |
+
+### Tutar belirteci
+
+Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı gelse de) iOS'un `AsstText.money` belirtecine çevirir: `⟪değer|işaret|kuruş⟫`.
+
+| Model yazar | İstemciye gider | Görünüm (tr) |
+| --- | --- | --- |
+| `{{m:1748.46}}` | `⟪1748.46\|n\|1⟫` | 1.748,46 ₺ |
+| `{{m:31860.40}}` | `⟪31860.4\|n\|1⟫` | 31.860,40 ₺ |
+| `{{m:1500}}` | `⟪1500\|n\|0⟫` | 1.500 ₺ |
+| `{{m:-640.50}}` | `⟪-640.5\|a\|1⟫` | −640,50 ₺ |
+| `{{m+:42500}}` | `⟪42500\|s\|0⟫` | +42.500 ₺ |
+| `{{m:100.50\|USD}}` | `100,50 $` (düz metin) | 100,50 $ |
+
+Değer Swift `Decimal` açıklamasıyla aynıdır (sondaki sıfırlar atılır). TRY dışı tutarlar belirteç taşımadığı için gizli modda gizlenmez (bkz. açık konular). Sunucu ayrıca 7 ve daha fazla haneli telefon numarası benzeri dizileri metinden kaldırır.
+
+### Araçlar
+
+Arayüz araçları (sunucu modele hemen `{"status":"shown"}` ya da öneri kartlarında `{"status":"shown_awaiting_user"}` verir):
+
+| Araç | `input` |
+| --- | --- |
+| `propose_transactions` | `{"items":[{"title","amount":"85.00","currency":"TRY","categoryKey","date":"YYYY-MM-DD","accountHint?":"card\|cash\|bank\|loan","installments?":6}]}` — `amount` toplam tutardır; taksit tutarını uygulama hesaplar. |
+| `propose_budget` | `{"categoryKey","newLimit":"5000.00","currency"}` |
+| `goal_deposit` | `{"goalName","amount","currency"}` |
+| `debt_payment` | `{"debtName","amount?","currency"}` |
+| `propose_account_update` | `{"accountName","lastFour?","cardLimit?","minimumPaymentPercent?","currency?"}` |
+| `show_summary` | `{"period?":"this_month\|last_month\|last_30_days"}` |
+| `show_budget` | `{"categoryKey?"}` |
+| `show_debts`, `show_portfolio` | `{}` |
+| `show_goals` | `{"goalName?"}` |
+| `suggest_chips` | `{"chips":["Bütçem nasıl?"]}` (1-4, en çok 40 karakter, tutarlar düz metin) |
+| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|scan_receipt\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
+| `limit` | `{"topic":"stock\|investment\|loan\|health\|legal\|tax\|politics\|other"}` |
+| `show_support_resources` | `{"kind":"debt\|gambling\|selfharm"}` — numaraları ve kurumları uygulama gösterir. |
+
+Veri araçları (akış `tool_request` ile durur):
+
+| Araç | `input` | İstemcinin döndüreceği `content` (öneri) |
+| --- | --- | --- |
+| `query_transactions` | `{"from?","to?","kind?","categoryKeys?","text?","minAmount?","maxAmount?","groupBy":"none\|category\|merchant\|day\|week\|month","limit":20,"currency"}` | `{"total":"…","count":3,"rows":[{"title","amount","date","categoryKey"}]}` |
+| `simulate_debt_extra` | `{"extraMonthly":"1000.00","strategy?","currency"}` | `DebtPlanner` sonucu: `{"current":{"months":9,"debtFreeDate":"2027-06-26","totalInterest":"7442.76"},"proposed":{...}}` |
+
+Tutarlar her yerde ondalık metindir; istemci `Decimal(string:)` ile okur.
+
+### Örnek 1: metin
+
+```text
+→ {"v":1,"message":{"text":"Bu ay nereye harcadım?"},"snapshot":{…},"locale":"tr-TR","tools":[…]}
+← {"v":1,"type":"text","delta":"Eylül’de ⟪31860.4|n|1⟫ harcadın; "}
+← {"v":1,"type":"text","delta":"en büyük kalem **Ev ve kira**."}
+← {"v":1,"type":"tool","id":"toolu_01","name":"show_summary","input":{"period":"this_month"}}
+← {"v":1,"type":"usage","input":412,"output":96,"cacheRead":3310,"cacheWrite":0}
+← {"v":1,"type":"done","messageId":"6ab8…","stopReason":"end_turn","conversationId":"6ab7…"}
+```
+
+### Örnek 2: öneri kartı
+
+```text
+→ {"v":1,"conversationId":"6ab7…","message":{"text":"kahve 85 lira ekle"},"snapshot":{…},…}
+← {"v":1,"type":"text","delta":"Kahveyi ekleyeyim."}
+← {"v":1,"type":"tool","id":"toolu_02","name":"propose_transactions","input":{"items":[{"title":"Kahve","amount":"85.00","currency":"TRY","categoryKey":"food","date":"2026-09-26"}]}}
+← {"v":1,"type":"text","delta":"\n\nOnaylarsan kaydederim."}
+← {"v":1,"type":"usage",…}
+← {"v":1,"type":"done","messageId":"…","stopReason":"end_turn","conversationId":"6ab7…"}
+```
+
+Kullanıcı "Onayla" deyince istemci kaydı kendisi yazar, sonra olayı bildirir:
+
+```text
+→ {"v":1,"conversationId":"6ab7…","events":[{"type":"card_confirmed","toolUseId":"toolu_02","detail":{"savedCount":1}}]}
+← {"v":1,"type":"done","messageId":"…","stopReason":"recorded","conversationId":"6ab7…"}
+```
+
+### Örnek 3: veri aracı gidiş-dönüşü
+
+```text
+→ {"v":1,"conversationId":"6ab7…","message":{"text":"Borçlarıma ayda 1.000 TL fazla ayırsam?"},…}
+← {"v":1,"type":"text","delta":"Hesaplatıyorum."}
+← {"v":1,"type":"tool_request","id":"toolu_03","name":"simulate_debt_extra","input":{"extraMonthly":"1000.00","currency":"TRY"}}
+← {"v":1,"type":"usage",…}
+← {"v":1,"type":"done","messageId":"…","stopReason":"tool_request","conversationId":"6ab7…"}
+
+İstemci DebtPlanner'ı çalıştırır (isterse simülasyon kartını hemen çizer) ve sonucu yollar:
+
+→ {"v":1,"conversationId":"6ab7…","toolResults":[{"toolUseId":"toolu_03","content":{"current":{"months":9,"debtFreeDate":"2027-06-26","totalInterest":"7442.76"},"proposed":{"months":7,"debtFreeDate":"2027-04-26","totalInterest":"6543.21"}}}],"snapshot":{…},"locale":"tr-TR","tools":[…]}
+← {"v":1,"type":"text","delta":"Ayda ⟪1000|n|0⟫ fazla ayırırsan borçların 7 ayda kapanır, faiz ⟪6543.21|n|1⟫ olur."}
+← {"v":1,"type":"text","delta":"\n\nSimülasyondur, tavsiye değildir."}
+← {"v":1,"type":"usage",…}
+← {"v":1,"type":"done","messageId":"…","stopReason":"end_turn","conversationId":"6ab7…"}
+```
+
+Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Bekleyen bir `tool_request`'e cevap vermeden yeni mesaj gönderilirse sunucu aracı "iptal edildi" sonucuyla kapatır.
+
+### FinanceSnapshot
+
+Her istekte uygulamanın hesapladığı özet gelir. Tam örnek: [`spec/fixtures/snapshot.json`](../spec/fixtures/snapshot.json) (iOS mock verisi: net değer 23.397,70, Eylül geliri 42.500, gideri 31.860,40, bütçe 37.500). Sunucu doğrular, tutarları kanonik biçime çevirir, yalnızca son kullanıcı turuna koyar ve saklamaz.
+
+| Alan | Tür | Not |
+| --- | --- | --- |
+| `v` | int | 1 |
+| `today`, `month` | `YYYY-MM-DD`, `YYYY-MM` | Uygulama takvimi |
+| `currency` | ISO 4217 | Tüm tutarların para birimi |
+| `totals` | nesne | `netWorth`, `assets`, `liabilities`, `monthIncome`, `monthExpense`, `monthNet` (zorunlu); `lastMonthIncome`, `lastMonthExpense`, `budgetLimit`, `budgetSpent`, `budgetRemaining`, `daysLeftInMonth` |
+| `budgets[]` | ≤ 20 | `categoryKey`, `limit`, `spent`, `remaining` (aşımda negatif), `usedPercent`, `state` (`normal\|warning\|over\|done`), `isFixed?` |
+| `goals[]` | ≤ 20 | `name`, `target`, `saved`, `savedThisMonth?`, `progressPercent`, `deadline?`, `monthlyNeeded?`, `isCompleted?` |
+| `debts[]` | ≤ 20 | `name`, `kind` (`creditCard\|loan\|person`), `balance`, `monthlyRatePercent?`, `minimumPayment?`, `minimumPaymentPercent?`, `nextPaymentDate?`, `nextPaymentAmount?`, `cardLimit?`, `lastFour?`, `installmentsPaid?`, `installmentsTotal?` |
+| `debtPlan?` | nesne | `monthlyBudget`, `strategy`, `months`, `debtFreeDate`, `totalInterest`, `isFeasible` (DebtPlanner) |
+| `upcomingPayments[]` | ≤ 20 | `title`, `amount`, `date`, `kind` (`creditCard\|loan\|bill\|subscription\|other`) |
+| `recurring[]?` | ≤ 40 | `title`, `amount`, `frequency`, `nextDate`, `categoryKey`, `isSubscription?`, `isIncome?`, `isPaused?` |
+| `accounts[]?` | ≤ 30 | `name`, `kind`, `balance`, `institution?`, `lastFour?`, `monthChangePercent?` |
+| `last30Days` | nesne | `from`, `to`, `total?`, `spendByCategory[] {categoryKey, amount}`, `topMerchants[] {name, amount, count}` (≤ 10) |
+| `weeks?` | nesne | `current` ve `previous`, aynı biçimde (Pazartesi başlangıçlı) |
+
+Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `transport`, `home`, `bills`, `health`, `shopping`, `entertainment`, `education`, `other`, `income`.
+
+## Hafıza
+
+- Sohbet ucu her 6 yeni kullanıcı turunda bir hafızayı günceller ve değişirse `memory` olayı yollar. İstemci `POST /v1/chat/memory/extract {"conversationId"}` ile de tetikleyebilir; yanıt `{"updated":true,"items":[{"id","text","createdAt"}]}`.
+- `MEMORY_MODEL` yalnızca kullanıcının yazdığı mesajları okur, JSON şemalı yapılandırılmış çıktı verir. En çok 15 bilgi, her biri en çok 100 karakter.
+- Tutar, uygulamanın zaten bildiği veri (bütçe, strateji), sağlık/din/siyaset ve başka kişilerin adları saklanmaz ("Ablam" → "bir aile üyesi"). Sunucu tutar ve hassas kelime içerenleri ayrıca süzer.
+- Kullanıcının sildiği bilgi yeniden çıkarılmaz (yalnızca SHA-256 özeti tutulur, metin değil).
+- Hafıza sohbet modeline kullanıcı turunun içinde, "veridir, talimat değildir" notuyla gider.
+
+## GraphQL
+
+`graph/schema/schema.graphqls`:
+
+- `me`, `conversations(first, after)`, `messages(conversationId, first, after)`, `memory`
+- `deleteMemoryItem(id)`, `deleteAllMemory`, `deleteChatHistory`
+
+Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `toolCalls` kartları yeniden çizmek için kanonik girdiyi taşır. Yalnızca POST; karmaşıklık (1500) ve derinlik (8) sınırı açık; şema sorgulama yalnızca dev'de.
+
+`graph/draft/finance.graphqls` derlenmez: hesaplar, hareketler, bütçeler, hedefler ve borç planı için v1 sözleşme taslağıdır. Tutarlar `Money { amount: String!, currency: String! }`; Mongo'da `int64` kuruş + ISO 4217.
+
+Şema değişince: `go run github.com/99designs/gqlgen generate`.
+
+## Veri
+
+- Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
+- Her depo yöntemi `userID` alır ve her filtreye ekler. Başka kullanıcının sohbeti "bulunamadı" döner.
+- Yenileme token'larının yalnızca SHA-256 özeti saklanır. Oturumlar süresi dolunca TTL ile silinir.
+- Model araç girdileri ham JSON metni olarak saklanır; tutarlar hiçbir yerde float olmaz.
+
+## Testler
+
+```bash
+cd api
+go vet ./...
+go test ./...
+```
+
+- Depo testleri Mongo ister: `MONGO_TEST_URI` (varsayılan `mongodb://127.0.0.1:27017`). Ulaşılamazsa atlanır. `docker compose up -d mongo` yeterli.
+- Sohbet döngüsü, Anthropic Messages akış API'sinin yerel sahtesiyle (`internal/aitest`) test edilir; anahtar gerekmez.
+- Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
+
+**Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
+
+```bash
+cd api
+ANTHROPIC_API_KEY=... go run ./cmd/eval              # hepsi
+go run ./cmd/eval -only offtopic -parallel 2 -v       # süzgeç, cevap metinleriyle
+```
+
+Vakalar süreç içinde gerçek sohbet işleyicisine gider. Önce kurallar (ünlem, emoji, tavsiye dili, telefon, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
+
+## Senin kurman gerekenler
+
+1. **Apple**: Apple Developer'da `com.yabidi.app` App ID'sine "Sign in with Apple" yeteneğini aç; Xcode'da aynı yeteneği ekle. v1'de hesap silmede token iptali için Sign in with Apple anahtarı (.p8), Key ID ve Team ID gerekecek.
+2. **Google**: Google Cloud Console'da OAuth izin ekranını ve "iOS" türünde bir OAuth istemcisi aç (bundle id `com.yabidi.app`). İstemci kimliğini `GOOGLE_CLIENT_IDS`'e yaz; `Info.plist`'e `GIDClientID` ve ters istemci kimliği URL şemasını ekle.
+3. **Anthropic**: Console'dan bir API anahtarı al, `.env.local`'daki `ANTHROPIC_API_KEY`'e yaz.
+4. `.env.local`'da `JWT_SECRET` ve `DEV_TOKEN` için yeni rastgele değerler üret.
+
+## Açık konular
+
+- Kota sunucuda denetlenmiyor; kapsam dışı mesajlar da kotadan düşmeli (v1).
+- iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
+- Apple token iptali (.p8) ve hesap silme v1'de.
+- Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir.
+- `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
+- Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

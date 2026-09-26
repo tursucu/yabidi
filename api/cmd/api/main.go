@@ -1,0 +1,239 @@
+// Komut api yabidi API v0 sunucusudur.
+//
+//	GET  /healthz                      canlılık (+ mongo ve ai durumu)
+//	GET  /readyz                       hazır olma (mongo yoksa 503)
+//	POST /v1/auth/apple|google         giriş
+//	POST /v1/auth/refresh|logout       token döndürme, çıkış
+//	POST /v1/chat                      sohbet (application/x-ndjson akışı)
+//	POST /v1/chat/memory/extract       hafıza çıkarımı
+//	POST /graphql                      GraphQL (GET /playground yalnızca dev)
+//
+// -healthcheck bayrağı Docker HEALTHCHECK içindir (imajda kabuk yok).
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/anthropics/anthropic-sdk-go/option"
+
+	"github.com/tursucu/yabidi/api/graph"
+	"github.com/tursucu/yabidi/api/internal/auth"
+	"github.com/tursucu/yabidi/api/internal/chat"
+	"github.com/tursucu/yabidi/api/internal/config"
+	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/memory"
+	"github.com/tursucu/yabidi/api/internal/store/mongostore"
+)
+
+func main() {
+	healthcheck := flag.Bool("healthcheck", false, "sağlık kontrolü yap ve çık (Docker HEALTHCHECK)")
+	flag.Parse()
+	if *healthcheck {
+		os.Exit(runHealthcheck())
+	}
+	if err := run(); err != nil {
+		slog.Error("sunucu durdu", "err", err)
+		os.Exit(1)
+	}
+}
+
+func runHealthcheck() int {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	client := http.Client{Timeout: 2 * time.Second}
+	resp, err := client.Get("http://127.0.0.1:" + port + "/healthz")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
+}
+
+func run() error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("yapılandırma: %w", err)
+	}
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	slog.SetDefault(logger)
+	for _, w := range cfg.Warnings {
+		logger.Warn(w)
+	}
+	logger.Info("yapılandırma", "config", cfg.String())
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	st, err := connect(ctx, cfg, logger)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = st.Close(context.Background()) }()
+	schemaCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	err = st.EnsureSchema(schemaCtx)
+	cancel()
+	if err != nil {
+		return fmt.Errorf("şema: %w", err)
+	}
+
+	var ai *anthropic.Client
+	if cfg.AIEnabled() {
+		opts := []option.RequestOption{option.WithoutEnvironmentDefaults(), option.WithAPIKey(cfg.AnthropicAPIKey)}
+		if cfg.AnthropicBaseURL != "" {
+			opts = append(opts, option.WithBaseURL(cfg.AnthropicBaseURL))
+		}
+		c := anthropic.NewClient(opts...)
+		ai = &c
+	}
+
+	authSvc := &auth.Service{
+		Store:      st,
+		Apple:      &auth.AppleVerifier{JWKS: auth.NewJWKS(cfg.AppleJWKSURL), BundleID: cfg.AppleBundleID},
+		Google:     &auth.GoogleVerifier{JWKS: auth.NewJWKS(cfg.GoogleJWKSURL), ClientIDs: cfg.GoogleClientIDs},
+		Secret:     cfg.JWTSecret,
+		AccessTTL:  cfg.AccessTTL,
+		RefreshTTL: cfg.RefreshTTL,
+		Logger:     logger,
+	}
+	if cfg.DevTokenEnabled() {
+		authSvc.DevToken = cfg.DevToken
+	}
+	memSvc := &memory.Service{Store: st, AI: ai, Model: cfg.MemoryModel, Logger: logger}
+	chatHandler := &chat.Handler{
+		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,
+		Logger: logger,
+	}
+	if ai != nil {
+		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6
+	}
+
+	mux := http.NewServeMux()
+	health := &healthHandler{store: st, ai: cfg.AIEnabled()}
+	mux.HandleFunc("GET /healthz", health.live)
+	mux.HandleFunc("GET /readyz", health.ready)
+
+	authHandler := &auth.Handler{Service: authSvc}
+	authLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "auth")
+	mux.Handle("POST /v1/auth/apple", authLimit(http.HandlerFunc(authHandler.Apple)))
+	mux.Handle("POST /v1/auth/google", authLimit(http.HandlerFunc(authHandler.Google)))
+	mux.Handle("POST /v1/auth/refresh", authLimit(http.HandlerFunc(authHandler.Refresh)))
+	mux.Handle("POST /v1/auth/logout", authLimit(http.HandlerFunc(authHandler.Logout)))
+
+	requireAuth := httpx.RequireAuth(authSvc)
+	chatLimit := httpx.RateLimit(httpx.NewRateLimiter(20, 5), "chat")
+	mux.Handle("POST /v1/chat", requireAuth(chatLimit(chatHandler)))
+	memoryLimit := httpx.RateLimit(httpx.NewRateLimiter(6, 3), "memory")
+	mux.Handle("POST /v1/chat/memory/extract", requireAuth(memoryLimit(&memory.Handler{Service: memSvc})))
+
+	gql := graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev())
+	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
+	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(64<<10, gql))))
+	if cfg.IsDev() {
+		mux.Handle("GET /playground", playground.Handler("yabidi GraphQL", "/graphql"))
+	}
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           httpx.Chain(mux, httpx.RequestID, httpx.AccessLog(logger), httpx.Recover(logger), httpx.SecurityHeaders),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+		// WriteTimeout yok: sohbet akışı uzun sürebilir; akış kendi yazma
+		// süresini ResponseController ile her satırda uzatır.
+	}
+	go func() {
+		<-ctx.Done()
+		shutdown, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(shutdown)
+	}()
+	logger.Info("dinleniyor", "addr", srv.Addr)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+// connect Mongo hazır olana kadar kısa aralıklarla dener (en çok 60 sn).
+func connect(ctx context.Context, cfg config.Config, logger *slog.Logger) (*mongostore.Store, error) {
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		st, err := mongostore.Connect(ctx, cfg.MongoURI, cfg.MongoDatabase)
+		if err == nil {
+			return st, nil
+		}
+		if time.Now().After(deadline) || ctx.Err() != nil {
+			return nil, fmt.Errorf("mongo: %w", err)
+		}
+		logger.Warn("mongo bekleniyor", "err", err)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
+}
+
+func maxBody(n int64, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, n)
+		next.ServeHTTP(w, r)
+	})
+}
+
+type healthHandler struct {
+	store interface{ Ping(context.Context) error }
+	ai    bool
+}
+
+type healthBody struct {
+	Status string `json:"status"`
+	Mongo  string `json:"mongo"`
+	AI     string `json:"ai"`
+}
+
+func (h *healthHandler) check(ctx context.Context) healthBody {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	body := healthBody{Status: "ok", Mongo: "ok", AI: "configured"}
+	if err := h.store.Ping(ctx); err != nil {
+		body.Status, body.Mongo = "degraded", "down"
+	}
+	if !h.ai {
+		body.AI = "missing"
+	}
+	return body
+}
+
+// live süreç ayaktaysa 200 döner; bileşen durumlarını da yazar.
+func (h *healthHandler) live(w http.ResponseWriter, r *http.Request) {
+	httpx.WriteJSON(w, http.StatusOK, h.check(r.Context()))
+}
+
+// ready Mongo'ya ulaşılamıyorsa 503 döner.
+func (h *healthHandler) ready(w http.ResponseWriter, r *http.Request) {
+	body := h.check(r.Context())
+	status := http.StatusOK
+	if body.Mongo != "ok" {
+		status = http.StatusServiceUnavailable
+	}
+	httpx.WriteJSON(w, status, body)
+}

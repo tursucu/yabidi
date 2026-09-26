@@ -1,0 +1,630 @@
+// Package mongostore store arayüzlerinin MongoDB (resmi sürücü v2) uygulamasıdır.
+//
+// Kullanıcı verisine giden her filtre userId içerir. Koleksiyonlar JSON
+// şema doğrulayıcıları ve benzersiz indekslerle açılır (EnsureSchema).
+package mongostore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"time"
+
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo/readpref"
+
+	"github.com/tursucu/yabidi/api/internal/store"
+)
+
+// Koleksiyon adları.
+const (
+	colUsers      = "users"
+	colSessions   = "sessions"
+	colConvs      = "conversations"
+	colMessages   = "messages"
+	colMemory     = "memory_items"
+	colTombstones = "memory_tombstones"
+)
+
+// Store MongoDB deposudur.
+type Store struct {
+	client     *mongo.Client
+	db         *mongo.Database
+	users      *mongo.Collection
+	sessions   *mongo.Collection
+	convs      *mongo.Collection
+	messages   *mongo.Collection
+	memory     *mongo.Collection
+	tombstones *mongo.Collection
+}
+
+var _ store.Store = (*Store)(nil)
+
+// Connect bağlanır ve sunucuya ping atar.
+func Connect(ctx context.Context, uri, database string) (*Store, error) {
+	client, err := mongo.Connect(options.Client().
+		ApplyURI(uri).
+		SetAppName("yabidi-api").
+		SetServerSelectionTimeout(5 * time.Second))
+	if err != nil {
+		return nil, fmt.Errorf("mongo bağlantısı: %w", err)
+	}
+	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	if err := client.Ping(pingCtx, readpref.Primary()); err != nil {
+		_ = client.Disconnect(context.Background())
+		return nil, fmt.Errorf("mongo ping: %w", err)
+	}
+	db := client.Database(database)
+	return &Store{
+		client:     client,
+		db:         db,
+		users:      db.Collection(colUsers),
+		sessions:   db.Collection(colSessions),
+		convs:      db.Collection(colConvs),
+		messages:   db.Collection(colMessages),
+		memory:     db.Collection(colMemory),
+		tombstones: db.Collection(colTombstones),
+	}, nil
+}
+
+// Ping sağlık kontrolü içindir.
+func (s *Store) Ping(ctx context.Context) error {
+	return s.client.Ping(ctx, readpref.Primary())
+}
+
+// Close bağlantıyı kapatır.
+func (s *Store) Close(ctx context.Context) error { return s.client.Disconnect(ctx) }
+
+// DropDatabase yalnızca testlerde kullanılır.
+func (s *Store) DropDatabase(ctx context.Context) error { return s.db.Drop(ctx) }
+
+// EnsureSchema doğrulayıcıları ve indeksleri kurar. Tekrar çağrılabilir.
+func (s *Store) EnsureSchema(ctx context.Context) error {
+	for name, schema := range validators() {
+		if err := s.ensureCollection(ctx, name, schema); err != nil {
+			return err
+		}
+	}
+	indexes := map[*mongo.Collection][]mongo.IndexModel{
+		s.users: {
+			{Keys: bson.D{{Key: "provider", Value: 1}, {Key: "providerSub", Value: 1}}, Options: options.Index().SetUnique(true)},
+		},
+		s.sessions: {
+			{Keys: bson.D{{Key: "tokenHash", Value: 1}}, Options: options.Index().SetUnique(true)},
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "familyId", Value: 1}}},
+			{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)},
+		},
+		s.convs: {
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "updatedAt", Value: -1}, {Key: "_id", Value: -1}}},
+		},
+		s.messages: {
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "conversationId", Value: 1}, {Key: "seq", Value: 1}}, Options: options.Index().SetUnique(true)},
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "conversationId", Value: 1}, {Key: "visible", Value: 1}, {Key: "seq", Value: -1}}},
+		},
+		s.memory: {
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "hash", Value: 1}}, Options: options.Index().SetUnique(true)},
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "createdAt", Value: 1}}},
+		},
+		s.tombstones: {
+			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "hash", Value: 1}}, Options: options.Index().SetUnique(true)},
+			{Keys: bson.D{{Key: "createdAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(365 * 24 * 3600)},
+		},
+	}
+	for coll, models := range indexes {
+		if _, err := coll.Indexes().CreateMany(ctx, models); err != nil {
+			return fmt.Errorf("%s indeksleri: %w", coll.Name(), err)
+		}
+	}
+	return nil
+}
+
+func (s *Store) ensureCollection(ctx context.Context, name string, schema bson.M) error {
+	validator := bson.M{"$jsonSchema": schema}
+	err := s.db.CreateCollection(ctx, name, options.CreateCollection().
+		SetValidator(validator).
+		SetValidationLevel("strict").
+		SetValidationAction("error"))
+	if err == nil {
+		return nil
+	}
+	var cmdErr mongo.CommandError
+	if errors.As(err, &cmdErr) && cmdErr.Code == 48 { // NamespaceExists
+		return s.db.RunCommand(ctx, bson.D{
+			{Key: "collMod", Value: name},
+			{Key: "validator", Value: validator},
+			{Key: "validationLevel", Value: "strict"},
+		}).Err()
+	}
+	return fmt.Errorf("%s koleksiyonu: %w", name, err)
+}
+
+// validators ucuz JSON şema kuralları: zorunlu alanlar, türler, sınırlar.
+func validators() map[string]bson.M {
+	objectID := bson.M{"bsonType": "objectId"}
+	date := bson.M{"bsonType": "date"}
+	integer := bson.M{"bsonType": bson.A{"int", "long"}}
+	return map[string]bson.M{
+		colUsers: {
+			"bsonType": "object",
+			"required": bson.A{"provider", "providerSub", "createdAt"},
+			"properties": bson.M{
+				"provider":    bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderDev}},
+				"providerSub": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 255},
+				"email":       bson.M{"bsonType": "string", "maxLength": 320},
+				"displayName": bson.M{"bsonType": "string", "maxLength": 200},
+				"createdAt":   date,
+			},
+		},
+		colSessions: {
+			"bsonType": "object",
+			"required": bson.A{"userId", "familyId", "tokenHash", "createdAt", "expiresAt"},
+			"properties": bson.M{
+				"userId":    objectID,
+				"familyId":  objectID,
+				"tokenHash": bson.M{"bsonType": "string", "minLength": 64, "maxLength": 64},
+				"expiresAt": date,
+			},
+		},
+		colConvs: {
+			"bsonType": "object",
+			"required": bson.A{"userId", "createdAt", "seq"},
+			"properties": bson.M{
+				"userId": objectID,
+				"title":  bson.M{"bsonType": "string", "maxLength": 200},
+				"seq":    integer,
+			},
+		},
+		colMessages: {
+			"bsonType": "object",
+			"required": bson.A{"userId", "conversationId", "seq", "role", "blocks", "createdAt"},
+			"properties": bson.M{
+				"userId":         objectID,
+				"conversationId": objectID,
+				"seq":            integer,
+				"role":           bson.M{"enum": bson.A{store.RoleUser, store.RoleAssistant}},
+				"blocks":         bson.M{"bsonType": "array"},
+			},
+		},
+		colMemory: {
+			"bsonType": "object",
+			"required": bson.A{"userId", "text", "hash", "createdAt"},
+			"properties": bson.M{
+				"userId": objectID,
+				// Uygulama 100 karakteri zorlar; burada bayt payı bırakılır.
+				"text": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 400},
+				"hash": bson.M{"bsonType": "string", "minLength": 64, "maxLength": 64},
+			},
+		},
+		colTombstones: {
+			"bsonType": "object",
+			"required": bson.A{"userId", "hash", "createdAt"},
+			"properties": bson.M{
+				"userId": objectID,
+				"hash":   bson.M{"bsonType": "string", "minLength": 64, "maxLength": 64},
+			},
+		},
+	}
+}
+
+// ---- Kimlik ----
+
+func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Profile, now time.Time) (store.User, error) {
+	now = now.UTC().Truncate(time.Millisecond)
+	filter := bson.D{{Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}}
+	set := bson.D{{Key: "updatedAt", Value: now}, {Key: "lastLoginAt", Value: now}}
+	if p.Email != "" {
+		set = append(set, bson.E{Key: "email", Value: p.Email})
+	}
+	update := bson.D{
+		{Key: "$set", Value: set},
+		{Key: "$setOnInsert", Value: bson.D{{Key: "_id", Value: store.NewID()}, {Key: "createdAt", Value: now}}},
+	}
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
+	var u store.User
+	err := s.users.FindOneAndUpdate(ctx, filter, update, opts).Decode(&u)
+	if mongo.IsDuplicateKeyError(err) {
+		// Eşzamanlı ilk giriş: diğer istek kaydı açtı, tekrar dene.
+		err = s.users.FindOneAndUpdate(ctx, filter, update, opts).Decode(&u)
+	}
+	if err != nil {
+		return store.User{}, err
+	}
+	if p.DisplayName != "" && u.DisplayName == "" {
+		_, err = s.users.UpdateOne(ctx,
+			bson.D{{Key: "_id", Value: u.ID}, {Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}},
+			bson.D{{Key: "$set", Value: bson.D{{Key: "displayName", Value: p.DisplayName}}}})
+		if err != nil {
+			return store.User{}, err
+		}
+		u.DisplayName = p.DisplayName
+	}
+	return u, nil
+}
+
+func (s *Store) GetUser(ctx context.Context, userID store.ID) (store.User, error) {
+	var u store.User
+	err := s.users.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&u)
+	return u, notFound(err)
+}
+
+func (s *Store) CreateSession(ctx context.Context, sess store.Session) error {
+	sess.CreatedAt = sess.CreatedAt.UTC().Truncate(time.Millisecond)
+	sess.ExpiresAt = sess.ExpiresAt.UTC().Truncate(time.Millisecond)
+	_, err := s.sessions.InsertOne(ctx, sess)
+	return err
+}
+
+func (s *Store) SessionByTokenHash(ctx context.Context, tokenHash string) (store.Session, error) {
+	var sess store.Session
+	err := s.sessions.FindOne(ctx, bson.D{{Key: "tokenHash", Value: tokenHash}}).Decode(&sess)
+	return sess, notFound(err)
+}
+
+func (s *Store) MarkSessionRotated(ctx context.Context, userID, sessionID store.ID, now time.Time) (bool, error) {
+	res, err := s.sessions.UpdateOne(ctx,
+		bson.D{
+			{Key: "_id", Value: sessionID},
+			{Key: "userId", Value: userID},
+			{Key: "rotatedAt", Value: bson.D{{Key: "$exists", Value: false}}},
+			{Key: "revokedAt", Value: bson.D{{Key: "$exists", Value: false}}},
+		},
+		bson.D{{Key: "$set", Value: bson.D{{Key: "rotatedAt", Value: now.UTC()}}}})
+	if err != nil {
+		return false, err
+	}
+	return res.ModifiedCount == 1, nil
+}
+
+func (s *Store) RevokeSessionFamily(ctx context.Context, userID, familyID store.ID, now time.Time) error {
+	_, err := s.sessions.UpdateMany(ctx,
+		bson.D{
+			{Key: "userId", Value: userID},
+			{Key: "familyId", Value: familyID},
+			{Key: "revokedAt", Value: bson.D{{Key: "$exists", Value: false}}},
+		},
+		bson.D{{Key: "$set", Value: bson.D{{Key: "revokedAt", Value: now.UTC()}}}})
+	return err
+}
+
+func (s *Store) SessionActive(ctx context.Context, userID, sessionID store.ID, now time.Time) (bool, error) {
+	n, err := s.sessions.CountDocuments(ctx, bson.D{
+		{Key: "_id", Value: sessionID},
+		{Key: "userId", Value: userID},
+		{Key: "revokedAt", Value: bson.D{{Key: "$exists", Value: false}}},
+		{Key: "expiresAt", Value: bson.D{{Key: "$gt", Value: now.UTC()}}},
+	}, options.Count().SetLimit(1))
+	return n == 1, err
+}
+
+// ---- Sohbetler ----
+
+func (s *Store) CreateConversation(ctx context.Context, userID store.ID, title string, now time.Time) (store.Conversation, error) {
+	now = now.UTC().Truncate(time.Millisecond)
+	c := store.Conversation{ID: store.NewID(), UserID: userID, Title: title, CreatedAt: now, UpdatedAt: now}
+	_, err := s.convs.InsertOne(ctx, c)
+	return c, err
+}
+
+func (s *Store) GetConversation(ctx context.Context, userID, convID store.ID) (store.Conversation, error) {
+	var c store.Conversation
+	err := s.convs.FindOne(ctx, bson.D{{Key: "_id", Value: convID}, {Key: "userId", Value: userID}}).Decode(&c)
+	return c, notFound(err)
+}
+
+func (s *Store) ListConversations(ctx context.Context, userID store.ID, limit int, cursor string) ([]store.Conversation, string, error) {
+	filter := bson.D{{Key: "userId", Value: userID}}
+	if cursor != "" {
+		t, id, err := store.DecodeConvCursor(cursor)
+		if err != nil {
+			return nil, "", err
+		}
+		filter = append(filter, bson.E{Key: "$or", Value: bson.A{
+			bson.D{{Key: "updatedAt", Value: bson.D{{Key: "$lt", Value: t}}}},
+			bson.D{{Key: "updatedAt", Value: t}, {Key: "_id", Value: bson.D{{Key: "$lt", Value: id}}}},
+		}})
+	}
+	cur, err := s.convs.Find(ctx, filter, options.Find().
+		SetSort(bson.D{{Key: "updatedAt", Value: -1}, {Key: "_id", Value: -1}}).
+		SetLimit(int64(limit+1)))
+	if err != nil {
+		return nil, "", err
+	}
+	var list []store.Conversation
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, "", err
+	}
+	next := ""
+	if len(list) > limit {
+		list = list[:limit]
+		last := list[len(list)-1]
+		next = store.EncodeConvCursor(last.UpdatedAt, last.ID)
+	}
+	return list, next, nil
+}
+
+func (s *Store) LockConversation(ctx context.Context, userID, convID store.ID, until, now time.Time) error {
+	res, err := s.convs.UpdateOne(ctx,
+		bson.D{
+			{Key: "_id", Value: convID},
+			{Key: "userId", Value: userID},
+			{Key: "$or", Value: bson.A{
+				bson.D{{Key: "lockedUntil", Value: bson.D{{Key: "$exists", Value: false}}}},
+				bson.D{{Key: "lockedUntil", Value: bson.D{{Key: "$lte", Value: now.UTC()}}}},
+			}},
+		},
+		bson.D{{Key: "$set", Value: bson.D{{Key: "lockedUntil", Value: until.UTC()}}}})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 1 {
+		return nil
+	}
+	if _, err := s.GetConversation(ctx, userID, convID); err != nil {
+		return err
+	}
+	return store.ErrBusy
+}
+
+func (s *Store) UnlockConversation(ctx context.Context, userID, convID store.ID) error {
+	_, err := s.convs.UpdateOne(ctx,
+		bson.D{{Key: "_id", Value: convID}, {Key: "userId", Value: userID}},
+		bson.D{{Key: "$unset", Value: bson.D{{Key: "lockedUntil", Value: ""}}}})
+	return err
+}
+
+func (s *Store) AppendMessages(ctx context.Context, userID, convID store.ID, msgs []store.Message, now time.Time) ([]store.Message, error) {
+	if len(msgs) == 0 {
+		return nil, nil
+	}
+	now = now.UTC().Truncate(time.Millisecond)
+	n := int64(len(msgs))
+	var turns int64
+	for _, m := range msgs {
+		if m.HasUserText() {
+			turns++
+		}
+	}
+	var c store.Conversation
+	err := s.convs.FindOneAndUpdate(ctx,
+		bson.D{{Key: "_id", Value: convID}, {Key: "userId", Value: userID}},
+		bson.D{
+			{Key: "$inc", Value: bson.D{{Key: "seq", Value: n}, {Key: "messageCount", Value: n}, {Key: "userTurns", Value: turns}}},
+			{Key: "$set", Value: bson.D{{Key: "updatedAt", Value: now}}},
+		},
+		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&c)
+	if err != nil {
+		return nil, notFound(err)
+	}
+	first := c.Seq - n + 1
+	out := make([]store.Message, len(msgs))
+	docs := make([]any, len(msgs))
+	for i, m := range msgs {
+		if m.ID.IsZero() {
+			m.ID = store.NewID()
+		}
+		m.UserID = userID
+		m.ConversationID = convID
+		m.Seq = first + int64(i)
+		m.CreatedAt = now
+		if m.Blocks == nil {
+			m.Blocks = []store.Block{}
+		}
+		out[i] = m
+		docs[i] = m
+	}
+	if _, err := s.messages.InsertMany(ctx, docs); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (s *Store) RecentMessages(ctx context.Context, userID, convID store.ID, limit int) ([]store.Message, error) {
+	cur, err := s.messages.Find(ctx,
+		bson.D{{Key: "userId", Value: userID}, {Key: "conversationId", Value: convID}},
+		options.Find().SetSort(bson.D{{Key: "seq", Value: -1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return nil, err
+	}
+	var list []store.Message
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, err
+	}
+	slices.Reverse(list)
+	return list, nil
+}
+
+func (s *Store) ListVisibleMessages(ctx context.Context, userID, convID store.ID, limit int, cursor string) ([]store.Message, string, error) {
+	filter := bson.D{
+		{Key: "userId", Value: userID},
+		{Key: "conversationId", Value: convID},
+		{Key: "visible", Value: true},
+	}
+	if cursor != "" {
+		seq, err := store.DecodeSeqCursor(cursor)
+		if err != nil {
+			return nil, "", err
+		}
+		filter = append(filter, bson.E{Key: "seq", Value: bson.D{{Key: "$lt", Value: seq}}})
+	}
+	cur, err := s.messages.Find(ctx, filter, options.Find().
+		SetSort(bson.D{{Key: "seq", Value: -1}}).
+		SetLimit(int64(limit+1)))
+	if err != nil {
+		return nil, "", err
+	}
+	var list []store.Message
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, "", err
+	}
+	next := ""
+	if len(list) > limit {
+		list = list[:limit]
+		next = store.EncodeSeqCursor(list[len(list)-1].Seq)
+	}
+	return list, next, nil
+}
+
+func (s *Store) UserTexts(ctx context.Context, userID, convID store.ID, limit int) ([]string, error) {
+	cur, err := s.messages.Find(ctx,
+		bson.D{
+			{Key: "userId", Value: userID},
+			{Key: "conversationId", Value: convID},
+			{Key: "role", Value: store.RoleUser},
+			{Key: "visible", Value: true},
+		},
+		options.Find().SetSort(bson.D{{Key: "seq", Value: -1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return nil, err
+	}
+	var list []store.Message
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, err
+	}
+	slices.Reverse(list)
+	return userTexts(list), nil
+}
+
+func userTexts(list []store.Message) []string {
+	var out []string
+	for _, m := range list {
+		for _, b := range m.Blocks {
+			if b.Type == store.BlockText && b.Origin == store.OriginMessage && b.Text != "" {
+				out = append(out, b.Text)
+			}
+		}
+	}
+	return out
+}
+
+func (s *Store) MarkExtracted(ctx context.Context, userID, convID store.ID, turns int64) error {
+	_, err := s.convs.UpdateOne(ctx,
+		bson.D{{Key: "_id", Value: convID}, {Key: "userId", Value: userID}},
+		bson.D{{Key: "$max", Value: bson.D{{Key: "extractedTurns", Value: turns}}}})
+	return err
+}
+
+func (s *Store) DeleteAllConversations(ctx context.Context, userID store.ID) (int64, error) {
+	if _, err := s.messages.DeleteMany(ctx, bson.D{{Key: "userId", Value: userID}}); err != nil {
+		return 0, err
+	}
+	res, err := s.convs.DeleteMany(ctx, bson.D{{Key: "userId", Value: userID}})
+	if err != nil {
+		return 0, err
+	}
+	return res.DeletedCount, nil
+}
+
+// ---- Hafıza ----
+
+func (s *Store) ListMemory(ctx context.Context, userID store.ID) ([]store.MemoryItem, error) {
+	cur, err := s.memory.Find(ctx, bson.D{{Key: "userId", Value: userID}},
+		options.Find().SetSort(bson.D{{Key: "createdAt", Value: 1}, {Key: "_id", Value: 1}}))
+	if err != nil {
+		return nil, err
+	}
+	list := []store.MemoryItem{}
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, err
+	}
+	return list, nil
+}
+
+func (s *Store) ReplaceMemory(ctx context.Context, userID store.ID, texts []string, convID *store.ID, now time.Time) (bool, error) {
+	now = now.UTC().Truncate(time.Millisecond)
+	existing, err := s.ListMemory(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	plan := store.PlanReplace(existing, texts, store.MaxMemoryItems)
+	if len(plan.Remove) > 0 {
+		if _, err := s.memory.DeleteMany(ctx, bson.D{
+			{Key: "userId", Value: userID},
+			{Key: "_id", Value: bson.D{{Key: "$in", Value: plan.Remove}}},
+		}); err != nil {
+			return false, err
+		}
+	}
+	if len(plan.Add) > 0 {
+		docs := make([]any, 0, len(plan.Add))
+		for i, text := range plan.Add {
+			docs = append(docs, store.MemoryItem{
+				ID: store.NewID(), UserID: userID, Text: text, Hash: store.FactHash(text),
+				ConversationID: convID, CreatedAt: now.Add(time.Duration(i) * time.Millisecond), UpdatedAt: now,
+			})
+		}
+		if _, err := s.memory.InsertMany(ctx, docs, options.InsertMany().SetOrdered(false)); err != nil && !mongo.IsDuplicateKeyError(err) {
+			return false, err
+		}
+	}
+	return len(plan.Remove) > 0 || len(plan.Add) > 0, nil
+}
+
+func (s *Store) DeleteMemoryItem(ctx context.Context, userID, itemID store.ID, now time.Time) (bool, error) {
+	var it store.MemoryItem
+	err := s.memory.FindOneAndDelete(ctx, bson.D{{Key: "_id", Value: itemID}, {Key: "userId", Value: userID}}).Decode(&it)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, s.tombstone(ctx, userID, []string{it.Hash}, now)
+}
+
+func (s *Store) DeleteAllMemory(ctx context.Context, userID store.ID, now time.Time) (int64, error) {
+	items, err := s.ListMemory(ctx, userID)
+	if err != nil {
+		return 0, err
+	}
+	res, err := s.memory.DeleteMany(ctx, bson.D{{Key: "userId", Value: userID}})
+	if err != nil {
+		return 0, err
+	}
+	hashes := make([]string, 0, len(items))
+	for _, it := range items {
+		hashes = append(hashes, it.Hash)
+	}
+	return res.DeletedCount, s.tombstone(ctx, userID, hashes, now)
+}
+
+func (s *Store) tombstone(ctx context.Context, userID store.ID, hashes []string, now time.Time) error {
+	for _, h := range hashes {
+		_, err := s.tombstones.UpdateOne(ctx,
+			bson.D{{Key: "userId", Value: userID}, {Key: "hash", Value: h}},
+			bson.D{{Key: "$setOnInsert", Value: bson.D{{Key: "_id", Value: store.NewID()}, {Key: "createdAt", Value: now.UTC()}}}},
+			options.UpdateOne().SetUpsert(true))
+		if err != nil && !mongo.IsDuplicateKeyError(err) {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Store) MemoryTombstones(ctx context.Context, userID store.ID) (map[string]bool, error) {
+	cur, err := s.tombstones.Find(ctx, bson.D{{Key: "userId", Value: userID}})
+	if err != nil {
+		return nil, err
+	}
+	var list []struct {
+		Hash string `bson:"hash"`
+	}
+	if err := cur.All(ctx, &list); err != nil {
+		return nil, err
+	}
+	out := make(map[string]bool, len(list))
+	for _, t := range list {
+		out[t.Hash] = true
+	}
+	return out, nil
+}
+
+func notFound(err error) error {
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return store.ErrNotFound
+	}
+	return err
+}

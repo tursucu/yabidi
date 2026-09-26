@@ -1,0 +1,111 @@
+# yabidi API v0 GraphQL şeması.
+# Sohbet akışı REST'tedir (POST /v1/chat, NDJSON). Burada okuma ve silme durur.
+# Kimlik: "Authorization: Bearer <accessToken>" (dev'de DEV_TOKEN da olur).
+
+scalar Time
+
+type Query {
+  "Oturumdaki kullanıcı."
+  me: User!
+  "Sohbetler, en son güncellenenden eskiye."
+  conversations(first: Int = 20, after: String): ConversationConnection!
+  "Bir sohbetin görünür mesajları, en yeniden eskiye."
+  messages(conversationId: ID!, first: Int = 50, after: String): MessageConnection!
+  "Asistanın kullanıcı hakkında hatırladığı kısa bilgiler (en çok 15)."
+  memory: [MemoryItem!]!
+}
+
+type Mutation {
+  "Tek bir hafıza bilgisini siler; aynı bilgi yeniden çıkarılmaz."
+  deleteMemoryItem(id: ID!): Boolean!
+  "Tüm hafızayı siler; silinen bilgi sayısını döndürür."
+  deleteAllMemory: Int!
+  "Tüm sohbetleri ve mesajları siler; silinen sohbet sayısını döndürür."
+  deleteChatHistory: Int!
+}
+
+enum AuthProvider {
+  APPLE
+  GOOGLE
+  DEV
+}
+
+type User {
+  id: ID!
+  displayName: String
+  email: String
+  provider: AuthProvider!
+  createdAt: Time!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type Conversation {
+  id: ID!
+  title: String
+  createdAt: Time!
+  updatedAt: Time!
+  messageCount: Int!
+}
+
+type ConversationEdge {
+  cursor: String!
+  node: Conversation!
+}
+
+type ConversationConnection {
+  edges: [ConversationEdge!]!
+  pageInfo: PageInfo!
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum ToolKind {
+  "Onay kartı (kullanıcı onaylamadan bir şey yazılmaz)."
+  PROPOSAL
+  "Kart, çip ya da ekran."
+  DISPLAY
+  "İstemcinin hesapladığı veri aracı."
+  DATA
+  UNKNOWN
+}
+
+type ToolCall {
+  id: ID!
+  name: String!
+  kind: ToolKind!
+  "Aracın girdisi, JSON metni olarak."
+  input: String!
+}
+
+type Message {
+  id: ID!
+  role: MessageRole!
+  "Kullanıcı metni ya da asistan metni. Tutarlar iOS belirtecindedir: ⟪değer|işaret|kuruş⟫."
+  text: String!
+  "Asistanın gösterdiği kartlar (yeniden çizmek için)."
+  toolCalls: [ToolCall!]!
+  createdAt: Time!
+}
+
+type MessageEdge {
+  cursor: String!
+  node: Message!
+}
+
+type MessageConnection {
+  edges: [MessageEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemoryItem {
+  id: ID!
+  text: String!
+  createdAt: Time!
+}
