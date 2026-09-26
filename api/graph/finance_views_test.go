@@ -469,6 +469,23 @@ func checkMockView(t *testing.T, fx, v map[string]any) {
 	expect(t, snaps, "23397.70", len(snaps)-1, "value")
 }
 
+const reportQuery = `query($p: ReportPeriod!) { financeView { report(period: $p) {
+	period from to income expense net savingsRate xMax categoryTotal
+	bars { key income expense isCurrent }
+	categories { category amount share }
+	series { id points { x key value } }
+	merchants { title category count total latestTransactionID }
+} } }`
+
+func report(t *testing.T, h http.Handler, userID store.ID, period string) map[string]any {
+	t.Helper()
+	res := query(t, h, userID, reportQuery, map[string]any{"p": period})
+	if len(res.Errors) > 0 {
+		t.Fatalf("report(%s): %+v", period, res.Errors)
+	}
+	return get(res.Data, "financeView", "report").(map[string]any)
+}
+
 func TestFinanceViewReplaysMockData(t *testing.T) {
 	h, st, u, _ := setup(t, false)
 	fx := replayMockData(t, h, st, u.ID)
@@ -479,6 +496,40 @@ func TestFinanceViewReplaysMockData(t *testing.T) {
 	expect(t, v, "[]", "history")
 	expect(t, v, "0.00", "dashboard", "netWorth", "changeThisMonth")
 	expect(t, v, 0, "dashboard", "month", "expenseChange")
+
+	// Aylık rapor: dilimler other hariç en büyük 4 kategori ve kalanlar.
+	r := report(t, h, u.ID, "month")
+	expect(t, r, "2026-09-01", "from")
+	expect(t, r, "2026-09-26", "to")
+	expect(t, r, "31860.40", "expense")
+	expect(t, r, "31860.40", "categoryTotal")
+	cats := r["categories"].([]any)
+	for i, w := range []string{"home 12500.00", "market 4210.00", "bills 3120.00", "shopping 3040.00", "<nil> 8990.40"} {
+		if got := fmt.Sprintf("%v %v", get(cats, i, "category"), get(cats, i, "amount")); got != w {
+			t.Fatalf("dilim %d: %s, beklenen %s", i, got, w)
+		}
+	}
+	expect(t, r, "[map[expense:31860.40 income:42500.00 isCurrent:true key:2026-09]]", "bars")
+	expect(t, r, 30, "xMax")
+	if n := len(r["series"].([]any)); n != 1 {
+		t.Fatalf("geçen ay harcama yokken tek çizgi olmalı: %d", n)
+	}
+	expect(t, r, "main", "series", 0, "id")
+	expect(t, r, "31860.40", "series", 0, "points", 25, "value")
+	expect(t, r, "Kira", "merchants", 0, "title")
+	expect(t, r, "Mahalle Market", "merchants", 1, "title")
+	expect(t, r, 7, "merchants", 1, "count")
+	expect(t, r, "1940.00", "merchants", 1, "total")
+
+	w := report(t, h, u.ID, "week")
+	expect(t, w, "2026-09-20", "from")
+	expect(t, w, 7, "xMax")
+	expect(t, w, "2026-09-26", "bars", 6, "key")
+	expect(t, w, true, "bars", 6, "isCurrent")
+	y := report(t, h, u.ID, "year")
+	expect(t, y, "2026-01-01", "from")
+	expect(t, y, "2026-09", "bars", 0, "key")
+	expect(t, y, "23397.70", "series", 0, "points", 0, "value")
 }
 
 // Örnek veri modu (Resolver.DemoFixed): geçmişten gelen rakamlar bugünkü uygulamanın örnek görünümüyle aynı.
@@ -487,15 +538,7 @@ func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	ctx := context.Background()
 	u, _ := st.UpsertUser(ctx, store.ProviderApple, "sub", store.Profile{DisplayName: "Ayşe"}, now)
 	verifyPhone(t, st, u.ID, "+905321234567")
-	fixed := &calc.Fixed{}
-	clk := calc.NewClock(now, nil)
-	for _, x := range mockData(t)["history"].([]any) {
-		m := x.(map[string]any)
-		month, _ := time.Parse(time.RFC3339, m["month"].(string))
-		fixed.History = append(fixed.History, calc.MonthSummary{Month: clk.StartOfMonth(month), Key: clk.MonthKey(month),
-			Income: decimal.Decimal(m["income"].(string)), Expense: decimal.Decimal(m["expense"].(string)), NetWorth: decimal.Decimal(m["netWorth"].(string))})
-	}
-	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: fixed}, false)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: calc.DemoFixed(calc.NewClock(now, nil))}, false)
 	replayMockData(t, h, st, u.ID)
 	v := view(t, h, u.ID)
 	expect(t, v, "1237.70", "dashboard", "netWorth", "changeThisMonth")
@@ -507,6 +550,18 @@ func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	}
 	expect(t, v, "2026-08", "history", 4, "month")
 	expect(t, v, "22160.00", "history", 4, "netWorth")
+
+	// Örnek modun önerisi ve raporu (PlanBudgetSection 3.240 → 3.500; ReportView 6 ay ve geçen ayın çizgisi).
+	expect(t, v, "food", "budget", "suggestion", "category")
+	expect(t, v, "3240.00", "budget", "suggestion", "average")
+	expect(t, v, "3500.00", "budget", "suggestion", "suggestedLimit")
+	r := report(t, h, u.ID, "month")
+	if n := len(r["bars"].([]any)); n != 6 {
+		t.Fatalf("aylık rapor çubukları: %d", n)
+	}
+	expect(t, r, 31, "xMax")
+	expect(t, r, "alt", "series", 0, "id")
+	expect(t, r, "34200.00", "series", 0, "points", 30, "value")
 }
 
 // Aynı kurulum gerçek Mongo'da (atılan yabidi_test_* veritabanı): belgeler şema

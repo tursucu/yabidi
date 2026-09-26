@@ -354,7 +354,7 @@ func TestOpsGoalCompletionAndMonths(t *testing.T) {
 	expect(t, g, nil, "completedAt")
 	st := find(get(v, "goalsOverview", "items"), "goalID", goal)
 	expect(t, st, false, "isCompleted")
-	expect(t, st, 6, "monthsLeft")       // 26 Eyl → 31 Mar
+	expect(t, st, 6, "monthsLeft")          // 26 Eyl → 31 Mar
 	expect(t, st, "67.00", "monthlyNeeded") // 400 / 6 = 66,67 → 67
 	expect(t, st, 60, "progressPercent")
 

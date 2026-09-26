@@ -87,13 +87,13 @@ func (r *financeViewResolver) RecurringOverview(ctx context.Context, obj *model.
 
 // Report is the resolver for the report field.
 func (r *financeViewResolver) Report(ctx context.Context, obj *model.FinanceView, period model.ReportPeriod) (*model.Report, error) {
-	return reportBlock(ctx, viewBook(obj), period)
+	return reportBlock(viewBook(obj), period), nil
 }
 
 // DayTotals is the resolver for the dayTotals field.
 func (r *financeViewResolver) DayTotals(ctx context.Context, obj *model.FinanceView) ([]model.DayTotal, error) {
 	bk := viewBook(obj)
-	return dayTotals(bk, bk.State.Transactions), nil
+	return dayTotalsBlock(calc.DayTotals(bk.State.Transactions, bk.Clock, bk.Rates)), nil
 }
 
 // TransactionTotals is the resolver for the transactionTotals field.

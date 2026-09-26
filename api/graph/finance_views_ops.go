@@ -66,6 +66,15 @@ func txAccountKinds(kind string, destination bool) []string {
 	}
 }
 
+func containsStr(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
 // txAccount hareketin hesabını denetler. Düzenlemede hesap değişmediyse uygunluk
 // aranmaz (eski hareketin hesabı sonradan arşivlenmiş olabilir).
 func (b *book) txAccount(c *checker, field string, id *string, kind string, destination bool, previous *string) *store.Account {
@@ -431,11 +440,7 @@ func (b *book) duplicateTransaction(ctx context.Context, rawID, rawNewID string)
 	if err != nil {
 		return nil, err
 	}
-	dup := store.Transaction{
-		ID: newID, Title: original.Title, Amount: original.Amount, Kind: original.Kind, Category: original.Category,
-		AccountID: original.AccountID, ToAccountID: original.ToAccountID, Date: b.now, Note: original.Note,
-		Source: "manual", Currency: original.Currency, ApproxTRY: original.ApproxTRY,
-	}
+	dup := calc.DuplicateTransaction(*original, newID, b.now)
 	b.checkRates(c, "id", dup)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
@@ -756,12 +761,8 @@ func (b *book) adjustBalance(ctx context.Context, raw string, balance decimal.De
 		}
 		if a.Kind == calc.AccountInvestment {
 			// Bu ayki değişim ay başı değerine göre yeniden hesaplanır (AccountDetailView.apply).
-			start, ok := investmentMonthStart(a.Balance, a.MonthChangePercent)
-			if !ok {
-				start = calc.Canonical(a.Balance)
-			}
-			if pct, ok := investmentChangePercent(balance, start); ok {
-				a.MonthChangePercent = &pct
+			if pct := calc.InvestmentPercentAfterUpdate(*a, balance); pct != nil {
+				a.MonthChangePercent = pct
 			}
 		}
 		a.Balance = calc.Canonical(balance)
@@ -990,13 +991,9 @@ func (b *book) removeGoalContribution(ctx context.Context, rawGoalID, rawContrib
 		if x.ID != contributionID {
 			continue
 		}
-		g := lg.Goal
-		g.Saved = maxZero(calc.Sub(g.Saved, x.Amount))
-		if x.Month == b.clk.MonthKey(b.now) {
-			g.SavedThisMonth = maxZero(calc.Sub(g.SavedThisMonth, x.Amount))
-		}
-		if calc.Cmp(g.Saved, g.Target) < 0 {
-			g.CompletedAt = nil
+		g := calc.RemoveMoneyFromGoal(lg.Goal, x.Amount)
+		if x.Month != b.clk.MonthKey(b.now) {
+			g.SavedThisMonth = lg.Goal.SavedThisMonth // önceki ayın eklemesi bu ayın birikimini değiştirmez
 		}
 		lg.Goal = g
 		lg.Contributions = append(lg.Contributions[:j], lg.Contributions[j+1:]...)

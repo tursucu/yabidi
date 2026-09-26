@@ -1,17 +1,13 @@
 package graph
 
-// FinanceView'un hesaplanmış blokları: calc sonuçlarının GraphQL biçimi.
+// FinanceView'un hesaplanmış blokları ve önizlemeler: bütün rakamlar
+// internal/calc'tan gelir; burada yalnızca GraphQL biçimine çevrilir.
 
 import (
 	"context"
 	"fmt"
-	"math/big"
-	"strconv"
 	"strings"
 	"time"
-
-	"github.com/99designs/gqlgen/graphql"
-	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/calc"
@@ -21,16 +17,35 @@ import (
 
 const zeroAmount = decimal.Decimal("0.00")
 
-func decPtr(d decimal.Decimal) *decimal.Decimal { return &d }
+// maxTotalsIDs transactionTotals'ta en çok kimlik.
+const maxTotalsIDs = 5000
 
-func floatPtr(f float64) *float64 { return &f }
+func decPtr(d decimal.Decimal) *decimal.Decimal { return &d }
 
 func intPtr(n int) *int { return &n }
 
 func strPtr(s string) *string { return &s }
 
-func tonePtr(t calc.DueTone) *model.DueTone {
-	v := model.DueTone(t)
+func optStr(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+func tonePtr(t *calc.DueTone) *model.DueTone {
+	if t == nil {
+		return nil
+	}
+	v := model.DueTone(*t)
+	return &v
+}
+
+func utcPtrTime(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	v := t.UTC()
 	return &v
 }
 
@@ -48,7 +63,8 @@ func savingsRate(income, net decimal.Decimal) *float64 {
 	if calc.Sign(income) <= 0 {
 		return nil
 	}
-	return floatPtr(calc.Ratio(net, income))
+	v := calc.Ratio(net, income)
+	return &v
 }
 
 // monthSummary ayın özeti. Bu ay için gider değişimi geçmişten (örnek modda
@@ -70,34 +86,29 @@ func monthSummary(bk *calc.Book, month time.Time) *model.MonthSummary {
 }
 
 // monthNetWorth ayın sonundaki net değer: bu ay ve sonrası için bugünkü değer;
-// geçmiş ayda geçmişteki değer, geçmişin dışındaysa kayıtlı ay sonu değeri, o da
-// yoksa bugünkü değerden o aydan sonraki net akış çıkarılarak (calc.History kuralı).
+// geçmiş ayda geçmişteki değer (yıl geçmişi 6 aydan uzun olabilir).
 func monthNetWorth(bk *calc.Book, month time.Time) decimal.Decimal {
 	clk := bk.Clock
-	current := bk.NetWorth().Net
 	if !month.Before(clk.CurrentMonth()) {
-		return current
+		return bk.NetWorth().Net
 	}
 	key := clk.MonthKey(month)
-	for _, h := range bk.History() {
-		if h.Key == key {
-			return h.NetWorth
+	for _, list := range [][]calc.MonthSummary{bk.History(), calc.YearHistory(bk.State, clk, bk.Rates)} {
+		for _, h := range list {
+			if h.Key == key {
+				return h.NetWorth
+			}
 		}
 	}
+	// İlk hareketten önceki ay: kayıtlı ay sonu değeri, yoksa bugünkü değerden sonraki akış çıkarılarak.
 	for _, s := range bk.State.Profile.NetWorthSnapshots {
 		if s.Month == key {
 			return calc.Canonical(s.Value)
 		}
 	}
 	end := clk.AddMonths(1, clk.StartOfMonth(month))
-	var after []store.Transaction
-	for _, tx := range bk.State.Transactions {
-		if !tx.Date.Before(end) {
-			after = append(after, tx)
-		}
-	}
-	flow, _ := calc.NetTotal(after, bk.Rates)
-	return calc.Sub(current, flow)
+	flow, _ := calc.NetTotal(calc.TransactionsBetween(bk.State.Transactions, end, clk.AddMonths(1200, end)), bk.Rates)
+	return calc.Sub(bk.NetWorth().Net, flow)
 }
 
 func historyBlock(bk *calc.Book) []model.MonthSummary {
@@ -123,33 +134,12 @@ func historyBlock(bk *calc.Book) []model.MonthSummary {
 	return out
 }
 
-// spendingBlock gider kategorileri ve önceki ay (bu ayda örnek modun sabit geçen ayı).
 func spendingBlock(bk *calc.Book, month time.Time) []model.CategorySpend {
-	clk := bk.Clock
-	cur, _ := calc.SpentByCategory(bk.State.Transactions, month, clk, bk.Rates)
-	prev := map[string]decimal.Decimal{}
-	if month.Equal(clk.CurrentMonth()) {
-		for _, c := range bk.LastMonthByCategory() {
-			prev[c.Category] = c.Amount
-		}
-	} else {
-		prev, _ = calc.SpentByCategory(bk.State.Transactions, clk.AddMonths(-1, month), clk, bk.Rates)
-	}
-	total := bk.Month(month).Expense
-	out := make([]model.CategorySpend, 0, len(calc.ExpenseCategories()))
-	for _, c := range calc.ExpenseCategories() {
-		amount, previous := zeroAmount, zeroAmount
-		if v, ok := cur[c]; ok {
-			amount = v
-		}
-		if v, ok := prev[c]; ok {
-			previous = calc.Canonical(v)
-		}
-		s := model.CategorySpend{Category: model.CategoryKey(c), Amount: amount, PreviousAmount: previous, Share: calc.Ratio(amount, total)}
-		if calc.Sign(previous) > 0 {
-			s.Change = floatPtr(calc.ChangeRatio(amount, previous))
-		}
-		out = append(out, s)
+	spending := bk.Spending(month)
+	out := make([]model.CategorySpend, 0, len(spending))
+	for _, s := range spending {
+		out = append(out, model.CategorySpend{Category: model.CategoryKey(s.Category), Amount: s.Amount, PreviousAmount: s.Previous,
+			Change: s.Change, Share: s.Share})
 	}
 	return out
 }
@@ -157,14 +147,11 @@ func spendingBlock(bk *calc.Book, month time.Time) []model.CategorySpend {
 // ---- Bütçe ----
 
 func budgetLine(s calc.BudgetStatus) model.BudgetLine {
-	line := model.BudgetLine{
+	return model.BudgetLine{
 		BudgetID: s.BudgetID, Category: model.CategoryKey(s.Category), Limit: s.Limit, Spent: s.Spent,
 		Remaining: s.Remaining, Progress: s.Progress, UsedPercent: s.Percent, State: model.BudgetState(s.State), IsFixed: s.IsFixed,
+		SuggestedLimit: s.SuggestedLimit,
 	}
-	if s.State == calc.BudgetOver {
-		line.SuggestedLimit = decPtr(calc.RoundUpToStep(s.Spent, "250"))
-	}
-	return line
 }
 
 func budgetBlock(bk *calc.Book, month time.Time) *model.BudgetOverview {
@@ -191,78 +178,21 @@ func budgetBlock(bk *calc.Book, month time.Time) *model.BudgetOverview {
 	switch current := clk.CurrentMonth(); {
 	case month.Equal(current):
 		out.DaysLeft = calc.DaysLeftInMonth(clk)
-		out.Suggestion = budgetSuggestion(bk)
+		if s := bk.BudgetSuggestion(); s != nil {
+			out.Suggestion = &model.BudgetSuggestion{Category: model.CategoryKey(s.Category), Months: s.Months, Average: s.Average,
+				Limit: s.Limit, SuggestedLimit: s.SuggestedLimit}
+		}
 	case month.After(current):
 		out.DaysLeft = clk.DaysInMonth(month)
 	}
 	return out
 }
 
-// Öneri kuralları (PlanBudgetSection'daki sabit 3.240 örneğinin yerine).
-const (
-	suggestionMonths = 3
-	suggestionStep   = "500"
-)
-
-// budgetSuggestion sabit olmayan bütçelerden son 3 ayın (ilk hareketin ayından
-// sonrası) ortalaması 500'e yukarı yuvarlanınca limiti aşanlardan en çok aşanı.
-func budgetSuggestion(bk *calc.Book) *model.BudgetSuggestion {
-	clk := bk.Clock
-	txs := bk.State.Transactions
-	if len(txs) == 0 || len(bk.State.Budgets) == 0 {
-		return nil
-	}
-	first := txs[0].Date
-	for _, tx := range txs[1:] {
-		if tx.Date.Before(first) {
-			first = tx.Date
-		}
-	}
-	firstMonth := clk.StartOfMonth(first)
-	var months []map[string]decimal.Decimal
-	for back := 1; back <= suggestionMonths; back++ {
-		m := clk.AddMonths(-back, clk.CurrentMonth())
-		if m.Before(firstMonth) {
-			break
-		}
-		sums, _ := calc.SpentByCategory(txs, m, clk, bk.Rates)
-		months = append(months, sums)
-	}
-	if len(months) == 0 {
-		return nil
-	}
-	var best *model.BudgetSuggestion
-	var bestGap decimal.Decimal
-	for _, b := range bk.State.Budgets {
-		if b.IsFixed {
-			continue
-		}
-		var parts []decimal.Decimal
-		for _, sums := range months {
-			if v, ok := sums[b.Category]; ok {
-				parts = append(parts, v)
-			}
-		}
-		average := calc.InstallmentAmount(calc.Sum(parts...), len(months)) // toplam / ay, kuruşa
-		suggested := calc.RoundUpToStep(average, suggestionStep)
-		if calc.Cmp(b.Limit, suggested) >= 0 {
-			continue
-		}
-		gap := calc.Sub(suggested, b.Limit)
-		if best == nil || calc.Cmp(gap, bestGap) > 0 {
-			best = &model.BudgetSuggestion{Category: model.CategoryKey(b.Category), Months: len(months),
-				Average: average, Limit: calc.Canonical(b.Limit), SuggestedLimit: suggested}
-			bestGap = gap
-		}
-	}
-	return best
-}
-
 // ---- Özet ----
 
 func dashboardBlock(bk *calc.Book) *model.Dashboard {
 	clk := bk.Clock
-	upcoming := calc.UpcomingPayments(bk.State.Accounts, clk)
+	upcoming := bk.Upcoming()
 	today := calc.TodaysTransactions(bk.State.Transactions, clk)
 	total, _ := calc.NetTotal(today, bk.Rates)
 	d := &model.Dashboard{
@@ -290,37 +220,17 @@ func dashboardBlock(bk *calc.Book) *model.Dashboard {
 // ---- Hedefler ----
 
 func goalsBlock(bk *calc.Book) *model.GoalsOverview {
-	goals := bk.State.Goals
-	statuses := bk.Goals()
-	totals := calc.GoalTotalsOf(goals)
+	o := calc.GoalsOverviewOf(bk.State.Goals, bk.Clock)
 	out := &model.GoalsOverview{
-		Items: make([]model.GoalStatus, 0, len(statuses)), TotalSaved: totals.TotalSaved, SavedThisMonth: totals.SavedThisMonth,
-		ActiveCount: totals.ActiveCount, CompletedCount: totals.CompletedCount,
+		Items: make([]model.GoalStatus, 0, len(o.Items)), TotalSaved: o.TotalSaved, SavedThisMonth: o.SavedThisMonth,
+		ActiveCount: o.ActiveCount, CompletedCount: o.CompletedCount, NextGoalID: optStr(o.NextGoalID),
 	}
-	for i, s := range statuses {
-		item := model.GoalStatus{
+	for _, s := range o.Items {
+		out.Items = append(out.Items, model.GoalStatus{
 			GoalID: s.GoalID, Progress: s.Progress, ProgressPercent: s.Percent, Remaining: s.Remaining,
-			SavedThisMonth: calc.Canonical(goals[i].SavedThisMonth), IsCompleted: s.IsCompleted,
-			MonthlyNeeded: s.MonthlyNeeded, DeadlinePassed: s.DeadlinePassed && !s.IsCompleted,
-		}
-		if goals[i].Deadline != nil && !s.IsCompleted {
-			item.MonthsLeft = intPtr(s.MonthsLeft)
-		}
-		out.Items = append(out.Items, item)
-	}
-	// Sıradaki hedef: tamamlanmamışlardan ilerlemesi en yüksek; eşitse en yeni
-	// (uygulama hedefleri yeniden eskiye tutar ve ilk en yükseği seçer).
-	best := -1
-	for i := len(statuses) - 1; i >= 0; i-- {
-		if statuses[i].IsCompleted {
-			continue
-		}
-		if best < 0 || statuses[best].Progress < statuses[i].Progress {
-			best = i
-		}
-	}
-	if best >= 0 {
-		out.NextGoalID = strPtr(statuses[best].GoalID)
+			SavedThisMonth: s.SavedThisMonth, IsCompleted: s.IsCompleted, MonthsLeft: s.MonthsLeft,
+			MonthlyNeeded: s.MonthlyNeeded, DeadlinePassed: s.DeadlinePassed,
+		})
 	}
 	return out
 }
@@ -347,373 +257,124 @@ func debtPlanBlock(p calc.DebtPlan, clk calc.Clock) *model.DebtPlan {
 }
 
 func debtsBlock(bk *calc.Book) *model.DebtsOverview {
-	clk, st := bk.Clock, bk.State
-	inputs := bk.DebtInputs()
-	avalanche, snowball := calc.Avalanche, calc.Snowball
-	plan := bk.DebtPlan(nil, nil)
-	av := bk.DebtPlan(&avalanche, nil)
-	sb := bk.DebtPlan(&snowball, nil)
-	lower, upper, step := calc.DebtBudgetRange(inputs)
+	clk := bk.Clock
+	d := bk.Debts()
 	out := &model.DebtsOverview{
-		LiabilitiesTotal: bk.NetWorth().Liabilities, OriginalTotal: calc.DebtOriginalTotal(st.Accounts, bk.Rates),
-		PaidRatio: calc.DebtPaidRatio(st.Accounts, bk.Rates), MinimumTotal: calc.MinimumPaymentTotal(inputs),
-		BudgetMin: lower, BudgetMax: upper, BudgetStep: step,
-		Plan: debtPlanBlock(plan, clk), Avalanche: debtPlanBlock(av, clk), Snowball: debtPlanBlock(sb, clk),
-		InterestDifference: calc.Sub(sb.TotalInterest, av.TotalInterest),
+		Items: make([]model.DebtStatus, 0, len(d.Items)), LiabilitiesTotal: d.LiabilitiesTotal, OriginalTotal: d.OriginalTotal,
+		PaidRatio: d.PaidRatio, MinimumTotal: d.MinimumTotal, BudgetMin: d.BudgetMin, BudgetMax: d.BudgetMax, BudgetStep: d.BudgetStep,
+		ClosedCount: d.ClosedCount, Plan: debtPlanBlock(d.Plan, clk), Avalanche: debtPlanBlock(d.Avalanche, clk),
+		Snowball: debtPlanBlock(d.Snowball, clk), InterestDifference: d.InterestDifference, QuickWinAccountID: optStr(d.QuickWinAccountID),
 	}
-	for _, id := range sb.Order {
-		m, ok := av.PayoffMonth[id]
-		if !ok || sb.PayoffMonth[id] < m {
-			out.QuickWinAccountID = strPtr(id)
-			break
+	for _, s := range d.Items {
+		item := model.DebtStatus{
+			AccountID: s.AccountID, IsClosed: s.IsClosed, Owed: s.Owed, PaidRatio: s.PaidRatio, CardUtilization: s.CardUtilization,
+			CardAvailable: s.CardAvailable, MonthlyInterest: s.MonthlyInterest, InstallmentsLeft: s.InstallmentsLeft,
+			DueDaysLeft: s.DueDaysLeft, DueTone: tonePtr(s.DueTone), PlannedThisMonth: s.PlannedThisMonth, PayoffMonth: s.PayoffMonth,
+			PayoffDate: utcPtrTime(s.PayoffDate), Order: s.Order, NextInstallments: make([]model.Installment, 0, len(s.NextInstallments)),
+			LastPaymentAmount: s.LastPaymentAmount, ClosedAmount: s.ClosedAmount,
 		}
-	}
-	// Sıra: plandaki açık borçlar, planda olmayan açıklar, kapananlar, arşivdekiler.
-	var planned, open, closed, archived []store.Account
-	inPlan := map[string]int{}
-	for i, id := range plan.Order {
-		inPlan[id] = i
-	}
-	byOrder := make([]*store.Account, len(plan.Order))
-	for _, a := range st.Accounts {
-		if !calc.IsLiability(a.Kind) {
-			continue
+		for _, in := range s.NextInstallments {
+			item.NextInstallments = append(item.NextInstallments, model.Installment{Number: in.Number, Date: in.Date.UTC(), Amount: in.Amount, DaysLeft: in.DaysLeft})
 		}
-		switch {
-		case a.IsArchived:
-			archived = append(archived, a)
-		case calc.Sign(a.Balance) <= 0:
-			closed = append(closed, a)
-			out.ClosedCount++
-		default:
-			if i, ok := inPlan[a.ID]; ok {
-				acc := a
-				byOrder[i] = &acc
-			} else {
-				open = append(open, a)
-			}
-		}
-	}
-	for _, a := range byOrder {
-		if a != nil {
-			planned = append(planned, *a)
-		}
-	}
-	all := append(append(append(planned, open...), closed...), archived...)
-	out.Items = make([]model.DebtStatus, 0, len(all))
-	for _, a := range all {
-		out.Items = append(out.Items, debtStatus(bk, a, plan))
-	}
-	return out
-}
-
-func debtStatus(bk *calc.Book, a store.Account, plan calc.DebtPlan) model.DebtStatus {
-	clk := bk.Clock
-	owed := maxZero(a.Balance)
-	closed := calc.Sign(a.Balance) <= 0
-	s := model.DebtStatus{
-		AccountID: a.ID, IsClosed: closed, Owed: owed, MonthlyInterest: calc.MonthlyInterest(a),
-		PlannedThisMonth: zeroAmount, NextInstallments: []model.Installment{},
-	}
-	if a.OriginalBalance != nil && calc.Sign(*a.OriginalBalance) > 0 {
-		r := calc.Ratio(calc.Sub(*a.OriginalBalance, owed), *a.OriginalBalance)
-		s.PaidRatio = floatPtr(min(1, max(0, r)))
-	}
-	if a.Kind == calc.AccountCreditCard && a.CardLimit != nil && calc.Sign(*a.CardLimit) > 0 {
-		s.CardUtilization = floatPtr(min(1, calc.Ratio(owed, *a.CardLimit)))
-		s.CardAvailable = decPtr(maxZero(calc.Sub(*a.CardLimit, owed)))
-	}
-	if a.Kind == calc.AccountLoan && a.InstallmentsTotal != nil {
-		s.InstallmentsLeft = intPtr(max(*a.InstallmentsTotal-intOr(a.InstallmentsPaid, 0), 0))
-	}
-	if a.NextPaymentDate != nil {
-		days := calc.DueDaysLeft(*a.NextPaymentDate, clk)
-		s.DueDaysLeft = intPtr(days)
-		if !closed {
-			s.DueTone = tonePtr(calc.DueToneFor(days, calc.DebtWindow))
-		}
-	}
-	if v, ok := plan.FirstMonthPayments[a.ID]; ok {
-		s.PlannedThisMonth = v
-	}
-	if m, ok := plan.PayoffMonth[a.ID]; ok {
-		s.PayoffMonth = intPtr(m)
-		if date, ok := plan.PayoffDate(a.ID, clk); ok {
-			d := date.UTC()
-			s.PayoffDate = &d
-		}
-	}
-	for i, id := range plan.Order {
-		if id == a.ID {
-			s.Order = intPtr(i + 1)
-		}
-	}
-	if a.Kind == calc.AccountLoan && !closed {
-		paid := intOr(a.InstallmentsPaid, 0)
-		left := max(intOr(a.InstallmentsTotal, 0)-paid, 0)
-		amount := zeroAmount
-		switch {
-		case a.NextPaymentAmount != nil:
-			amount = calc.Canonical(*a.NextPaymentAmount)
-		case a.MinimumPayment != nil:
-			amount = calc.Canonical(*a.MinimumPayment)
-		}
-		start := clk.Today()
-		if a.NextPaymentDate != nil {
-			start = *a.NextPaymentDate
-		}
-		for k := range min(6, left) {
-			date := clk.AddMonths(k, start)
-			s.NextInstallments = append(s.NextInstallments, model.Installment{
-				Number: paid + 1 + k, Date: date.UTC(), Amount: amount, DaysLeft: calc.DueDaysLeft(date, clk),
-			})
-		}
-	}
-	if a.Kind == calc.AccountCreditCard && a.StatementDay != nil {
-		cut := clk.StatementDate(*a.StatementDay, clk.CurrentMonth())
-		isCut := cut.Before(clk.Today())
-		amount := a.Balance
-		if isCut && a.NextPaymentAmount != nil {
-			amount = *a.NextPaymentAmount
-		}
-		s.Statement = &model.CardStatement{CutDate: cut.UTC(), IsCut: isCut, Amount: maxZero(amount)}
-	}
-	var last *store.Transaction
-	for i := range bk.State.Transactions {
-		if tx := bk.State.Transactions[i]; tx.ToAccountID != nil && *tx.ToAccountID == a.ID {
-			last = &bk.State.Transactions[i]
-		}
-	}
-	if last != nil {
-		s.LastPaymentAmount = decPtr(calc.Canonical(last.Amount))
-		if closed {
-			s.ClosedAmount = decPtr(maxZero(calc.Add(a.Balance, last.Amount)))
-		}
-	}
-	return s
-}
-
-// ---- Hesaplar ----
-
-// amountIn hareket tutarının hesabın para birimindeki karşılığı (calc.Balances kuralı).
-func amountIn(tx store.Transaction, a store.Account, rates calc.Rates) (decimal.Decimal, bool) {
-	if calc.CurrencyOf(tx.Currency) == calc.CurrencyOf(a.Currency) {
-		return calc.Canonical(tx.Amount), true
-	}
-	if calc.CurrencyOf(a.Currency) == calc.BaseCurrency && tx.ApproxTRY != nil {
-		return calc.Canonical(*tx.ApproxTRY), true
-	}
-	return rates.Convert(tx.Amount, tx.Currency, a.Currency)
-}
-
-func accountStatsBlock(bk *calc.Book) []model.AccountStat {
-	clk := bk.Clock
-	inMonth := calc.TransactionsInMonth(bk.State.Transactions, clk.CurrentMonth(), clk)
-	assets := bk.NetWorth().Assets
-	out := make([]model.AccountStat, 0, len(bk.State.Accounts))
-	for _, a := range bk.State.Accounts {
-		var in, outs []decimal.Decimal
-		for _, tx := range inMonth {
-			v, ok := amountIn(tx, a, bk.Rates)
-			if !ok {
-				continue
-			}
-			from := tx.AccountID != nil && *tx.AccountID == a.ID
-			to := tx.ToAccountID != nil && *tx.ToAccountID == a.ID
-			switch tx.Kind {
-			case calc.KindIncome:
-				if from {
-					in = append(in, v)
-				}
-			case calc.KindExpense:
-				if from {
-					outs = append(outs, v)
-				}
-			case calc.KindTransfer:
-				if to {
-					in = append(in, v)
-				}
-				if from {
-					outs = append(outs, v)
-				}
-			}
-		}
-		s := model.AccountStat{AccountID: a.ID, MonthIn: calc.Sum(in...), MonthOut: calc.Sum(outs...)}
-		if a.Kind == calc.AccountInvestment {
-			if start, ok := investmentMonthStart(a.Balance, a.MonthChangePercent); ok {
-				s.MonthStartValue = decPtr(start)
-				s.MonthChange = decPtr(calc.Sub(a.Balance, start))
-			}
-		}
-		if calc.IsLiability(a.Kind) && a.NextPaymentDate != nil {
-			days := calc.DueDaysLeft(*a.NextPaymentDate, clk)
-			s.DueDaysLeft = intPtr(days)
-			if calc.Sign(a.Balance) > 0 {
-				s.DueTone = tonePtr(calc.DueToneFor(days, calc.DebtWindow))
-			}
-		}
-		if !a.IsArchived && !calc.IsLiability(a.Kind) {
-			if v, ok := bk.Rates.ToBase(a.Balance, a.Currency); ok {
-				s.AssetShare = floatPtr(calc.Ratio(v, assets))
-			}
-		}
-		out = append(out, s)
-	}
-	return out
-}
-
-// accountGroupOrder Hesaplar ekranının grupları (AccountsView.groups).
-var accountGroupOrder = [][]string{
-	{calc.AccountBank}, {calc.AccountCash}, {calc.AccountInvestment},
-	{calc.AccountCreditCard, calc.AccountLoan}, {calc.AccountPerson},
-}
-
-func accountGroupsBlock(bk *calc.Book) []model.AccountGroup {
-	out := []model.AccountGroup{}
-	for _, kinds := range accountGroupOrder {
-		g := model.AccountGroup{Kind: model.AccountKind(kinds[0]), AccountIDs: []string{}, IsLiability: calc.IsLiability(kinds[0])}
-		for _, k := range kinds {
-			g.Kinds = append(g.Kinds, model.AccountKind(k))
-		}
-		var totals []decimal.Decimal
-		for _, a := range bk.State.Accounts {
-			if a.IsArchived || !containsStr(kinds, a.Kind) {
-				continue
-			}
-			g.AccountIDs = append(g.AccountIDs, a.ID)
-			if v, ok := bk.Rates.ToBase(a.Balance, a.Currency); ok {
-				totals = append(totals, v)
-			}
-		}
-		if len(g.AccountIDs) == 0 {
-			continue
-		}
-		g.Total = calc.Sum(totals...)
-		out = append(out, g)
-	}
-	return out
-}
-
-func containsStr(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
-}
-
-// investmentMonthStart yatırımın ay başı değeri: bakiye / (1 + yüzde/100),
-// kuruşa yarım yukarı (AccountDetailView.monthStartValue). Yüzde yoksa ya da
-// −100 ve altıysa false.
-func investmentMonthStart(balance decimal.Decimal, pct *float64) (decimal.Decimal, bool) {
-	if pct == nil || *pct <= -100 {
-		return "", false
-	}
-	factor, ok := new(big.Rat).SetString(strconv.FormatFloat(1+*pct/100, 'f', -1, 64))
-	if !ok || factor.Sign() <= 0 {
-		return "", false
-	}
-	b, ok := new(big.Rat).SetString(string(balance))
-	if !ok {
-		return "", false
-	}
-	return roundRat(new(big.Rat).Quo(b, factor), 2), true
-}
-
-// investmentChangePercent (değer / ay başı − 1) × 100; ay başı ≤ 0 ise false.
-func investmentChangePercent(value, base decimal.Decimal) (float64, bool) {
-	v, ok1 := new(big.Rat).SetString(string(value))
-	b, ok2 := new(big.Rat).SetString(string(base))
-	if !ok1 || !ok2 || b.Sign() <= 0 {
-		return 0, false
-	}
-	r, _ := new(big.Rat).Sub(new(big.Rat).Quo(v, b), big.NewRat(1, 1)).Float64()
-	return r * 100, true
-}
-
-// roundRat kesri scale ondalığa yarım sıfırdan uzağa yuvarlar ve kablo biçiminde yazar.
-func roundRat(r *big.Rat, scale int) decimal.Decimal {
-	s := r.FloatString(scale + 1)
-	neg := strings.HasPrefix(s, "-")
-	s = strings.TrimPrefix(s, "-")
-	// scale+1 basamak kesilmiş (sıfıra doğru); son basamak ≥ 5 ise yukarı.
-	exact := new(big.Rat).Abs(r)
-	shift := new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(scale)), nil))
-	scaled := new(big.Rat).Mul(exact, shift)
-	q := new(big.Int).Quo(scaled.Num(), scaled.Denom())
-	rem := new(big.Rat).Sub(scaled, new(big.Rat).SetInt(q))
-	if rem.Cmp(big.NewRat(1, 2)) >= 0 {
-		q.Add(q, big.NewInt(1))
-	}
-	_ = s
-	out := new(big.Rat).SetFrac(q, shift.Num())
-	txt := out.FloatString(scale)
-	if neg && out.Sign() != 0 {
-		txt = "-" + txt
-	}
-	return calc.Canonical(decimal.Decimal(txt))
-}
-
-// ---- Tekrarlayan ----
-
-func recurringBlock(bk *calc.Book) *model.RecurringOverview {
-	clk := bk.Clock
-	ov := calc.RecurringOverviewOf(bk.State.Recurring, bk.State.Transactions, clk, bk.Rates)
-	out := &model.RecurringOverview{
-		MonthlyTotal: ov.MonthlyTotal, IncomeSharePercent: ov.IncomeShare, ActiveCount: ov.ActiveCount,
-		PaidTotal: ov.PaidTotal, Items: make([]model.RecurringStatus, 0, len(bk.State.Recurring)),
-	}
-	month := clk.CurrentMonth()
-	previous := clk.AddMonths(-1, month)
-	for _, r := range bk.State.Recurring {
-		days := calc.DueDaysLeft(r.NextDate, clk)
-		item := model.RecurringStatus{RecurringID: r.ID, State: model.RecurringStateUpcoming, DaysLeft: days,
-			DueTone: model.DueTone(calc.DueToneFor(days, calc.SoonWindow))}
-		tx, paid := calc.LatestRecurringTransaction(r, bk.State.Transactions, &month, clk)
-		switch {
-		case r.IsPaused:
-			item.State = model.RecurringStatePaused
-		case paid:
-			item.State = model.RecurringStatePaid
-			item.PaidTransactionID = strPtr(tx.ID)
-			if prev, ok := calc.LatestRecurringTransaction(r, bk.State.Transactions, &previous, clk); ok && calc.Cmp(tx.Amount, prev.Amount) > 0 {
-				diff := calc.Sub(tx.Amount, prev.Amount)
-				item.PriceChange = &model.PriceChange{PreviousAmount: calc.Canonical(prev.Amount), NewAmount: calc.Canonical(tx.Amount),
-					Difference: diff, YearlyDifference: mulInt(diff, 12)}
-			}
+		if s.Statement != nil {
+			item.Statement = &model.CardStatement{CutDate: s.Statement.CutDate.UTC(), IsCut: s.Statement.IsCut, Amount: s.Statement.Amount}
 		}
 		out.Items = append(out.Items, item)
 	}
 	return out
 }
 
-// ---- Hareket toplamları ----
+// ---- Hesaplar ----
 
-func totalsOf(bk *calc.Book, txs []store.Transaction) *model.TransactionTotals {
-	var income, expense []decimal.Decimal
-	for _, tx := range txs {
-		v, ok := bk.Rates.TransactionInBase(tx)
-		if !ok {
-			continue
-		}
-		switch tx.Kind {
-		case calc.KindIncome:
-			income = append(income, v)
-		case calc.KindExpense:
-			expense = append(expense, v)
-		}
+func accountStatsBlock(bk *calc.Book) []model.AccountStat {
+	stats := bk.AccountStats()
+	out := make([]model.AccountStat, 0, len(stats))
+	for _, s := range stats {
+		out = append(out, model.AccountStat{AccountID: s.AccountID, MonthIn: s.MonthIn, MonthOut: s.MonthOut,
+			MonthStartValue: s.MonthStartValue, MonthChange: s.MonthChange, DueDaysLeft: s.DueDaysLeft, DueTone: tonePtr(s.DueTone),
+			AssetShare: s.AssetShare})
 	}
-	total, _ := calc.NetTotal(txs, bk.Rates)
-	return &model.TransactionTotals{Count: len(txs), Total: total, Income: calc.Sum(income...), Expense: calc.Sum(expense...),
-		Days: dayTotals(bk, txs)}
+	return out
 }
 
-func dayTotals(bk *calc.Book, txs []store.Transaction) []model.DayTotal {
-	sections := calc.DaySections(txs, bk.Clock, bk.Rates)
-	out := make([]model.DayTotal, 0, len(sections))
-	for _, s := range sections {
-		out = append(out, model.DayTotal{Day: dayKey(bk.Clock, s.Day), Total: s.Total, Count: len(s.Transactions)})
+func accountGroupsBlock(bk *calc.Book) []model.AccountGroup {
+	groups := calc.AccountGroups(bk.State.Accounts, bk.Rates)
+	out := make([]model.AccountGroup, 0, len(groups))
+	for _, g := range groups {
+		m := model.AccountGroup{Kind: model.AccountKind(g.Kind), AccountIDs: append([]string{}, g.AccountIDs...), Total: g.Total, IsLiability: g.IsLiability}
+		for _, k := range g.Kinds {
+			m.Kinds = append(m.Kinds, model.AccountKind(k))
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+// ---- Tekrarlayan ----
+
+func recurringBlock(bk *calc.Book) *model.RecurringOverview {
+	ov := calc.RecurringOverviewOf(bk.State.Recurring, bk.State.Transactions, bk.Clock, bk.Rates)
+	statuses := bk.RecurringStatuses()
+	out := &model.RecurringOverview{
+		MonthlyTotal: ov.MonthlyTotal, IncomeSharePercent: ov.IncomeShare, ActiveCount: ov.ActiveCount,
+		PaidTotal: ov.PaidTotal, Items: make([]model.RecurringStatus, 0, len(statuses)),
+	}
+	for _, s := range statuses {
+		item := model.RecurringStatus{RecurringID: s.RecurringID, State: model.RecurringState(s.State),
+			PaidTransactionID: optStr(s.PaidTransactionID), DaysLeft: s.DaysLeft, DueTone: model.DueTone(s.DueTone)}
+		if p := s.PriceChange; p != nil {
+			item.PriceChange = &model.PriceChange{PreviousAmount: p.Previous, NewAmount: p.New, Difference: p.Difference, YearlyDifference: p.YearlyDifference}
+		}
+		out.Items = append(out.Items, item)
+	}
+	return out
+}
+
+// ---- Rapor ----
+
+func reportBlock(bk *calc.Book, period model.ReportPeriod) *model.Report {
+	r := bk.Report(calc.ReportPeriod(period))
+	out := &model.Report{
+		Period: period, From: r.From, To: r.To, Income: r.Income, Expense: r.Expense, Net: r.Net, SavingsRate: r.SavingsRate,
+		Bars: make([]model.ReportBar, 0, len(r.Bars)), Categories: make([]model.ReportSlice, 0, len(r.Categories)),
+		CategoryTotal: r.CategoryTotal, Series: make([]model.ReportSeries, 0, len(r.Series)), XMax: r.XMax,
+		Merchants: make([]model.ReportMerchant, 0, len(r.Merchants)),
+	}
+	for _, b := range r.Bars {
+		out.Bars = append(out.Bars, model.ReportBar{Key: b.Key, Income: b.Income, Expense: b.Expense, IsCurrent: b.IsCurrent})
+	}
+	for _, c := range r.Categories {
+		s := model.ReportSlice{Amount: c.Amount, Share: c.Share}
+		if c.Category != "" {
+			k := model.CategoryKey(c.Category)
+			s.Category = &k
+		}
+		out.Categories = append(out.Categories, s)
+	}
+	for _, s := range r.Series {
+		series := model.ReportSeries{ID: s.ID, Points: make([]model.ReportPoint, 0, len(s.Points))}
+		for _, p := range s.Points {
+			series.Points = append(series.Points, model.ReportPoint{X: p.X, Key: p.Key, Value: p.Value})
+		}
+		out.Series = append(out.Series, series)
+	}
+	for _, m := range r.Merchants {
+		out.Merchants = append(out.Merchants, model.ReportMerchant{Title: m.Title, Category: model.CategoryKey(m.Category), Count: m.Count,
+			Total: m.Total, LatestTransactionID: m.LatestTransactionID})
+	}
+	return out
+}
+
+// ---- Hareket toplamları ----
+
+func totalsBlock(t calc.TransactionTotals) *model.TransactionTotals {
+	return &model.TransactionTotals{Count: t.Count, Total: t.Total, Income: t.Income, Expense: t.Expense, Days: dayTotalsBlock(t.Days)}
+}
+
+func dayTotalsBlock(days []calc.DayTotal) []model.DayTotal {
+	out := make([]model.DayTotal, 0, len(days))
+	for _, d := range days {
+		out = append(out, model.DayTotal{Day: d.Day, Total: d.Total, Count: d.Count})
 	}
 	return out
 }
@@ -729,7 +390,7 @@ func transactionTotalsBlock(bk *calc.Book, ids []string) *model.TransactionTotal
 			txs = append(txs, tx)
 		}
 	}
-	return totalsOf(bk, txs)
+	return totalsBlock(calc.TotalsOf(txs, bk.Clock, bk.Rates))
 }
 
 // ---- Önizlemeler ----
@@ -744,35 +405,20 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	return bk, b, nil
 }
 
-// maxTotalsIDs transactionTotals'ta en çok kimlik.
-const maxTotalsIDs = 5000
-
-// reportBlock dönem raporu (calc.BuildReport gelince onu kullanır).
-func reportBlock(ctx context.Context, bk *calc.Book, period model.ReportPeriod) (*model.Report, error) {
-	return nil, &gqlerror.Error{Path: graphql.GetPath(ctx), Message: "Rapor henüz hazır değil.", Extensions: map[string]any{"code": "NOT_IMPLEMENTED"}}
-}
-
 func goalPreview(ctx context.Context, bk *calc.Book, target decimal.Decimal, saved *decimal.Decimal, deadline *time.Time) (*model.GoalPreview, error) {
 	c := &checker{}
 	c.positive("target", target)
-	g := store.Goal{Target: calc.Canonical(target), Saved: zeroAmount, Deadline: deadline}
+	s := zeroAmount
 	if saved != nil {
 		c.notNegative("saved", *saved)
-		g.Saved = calc.Canonical(*saved)
+		s = calc.Canonical(*saved)
 	}
 	c.optTimestamp("deadline", deadline)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	out := &model.GoalPreview{}
-	if deadline == nil {
-		return out, nil
-	}
-	out.Months = intPtr(calc.GoalMonthsLeft(*deadline, bk.Clock))
-	if v, ok := calc.GoalMonthlyNeeded(g, bk.Clock); ok {
-		out.MonthlyNeeded = &v
-	}
-	return out, nil
+	p := calc.PreviewGoal(calc.Canonical(target), s, deadline, bk.Clock)
+	return &model.GoalPreview{Months: p.Months, MonthlyNeeded: p.MonthlyNeeded}, nil
 }
 
 func paymentPreview(ctx context.Context, b *book, debtID string, amount decimal.Decimal, fromAccountID *string) (*model.PaymentPreview, error) {
@@ -785,9 +431,8 @@ func paymentPreview(ctx context.Context, b *book, debtID string, amount decimal.
 		c.fail("debtID", "borç hesabı (kart, kredi, kişi) olmalı")
 	}
 	c.notNegative("amount", amount)
-	from := c.optID("fromAccountID", fromAccountID)
 	var source *store.Account
-	if from != nil {
+	if from := c.optID("fromAccountID", fromAccountID); from != nil {
 		if source = b.account(*from); source == nil {
 			c.fail("fromAccountID", "hesap bulunamadı")
 		}
@@ -795,16 +440,9 @@ func paymentPreview(ctx context.Context, b *book, debtID string, amount decimal.
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	out := &model.PaymentPreview{
-		DebtRemaining: maxZero(calc.Sub(debt.Balance, amount)),
-		ClosesDebt:    calc.Sign(debt.Balance) > 0 && calc.Cmp(amount, debt.Balance) >= 0,
-	}
-	if source != nil {
-		left := calc.Sub(source.Balance, amount)
-		out.SourceRemaining = &left
-		out.InsufficientFunds = calc.Sign(left) < 0
-	}
-	return out, nil
+	p := calc.PreviewPayment(*debt, calc.Canonical(amount), source)
+	return &model.PaymentPreview{DebtRemaining: p.DebtRemaining, ClosesDebt: p.ClosesDebt, SourceRemaining: p.SourceRemaining,
+		InsufficientFunds: p.InsufficientFunds}, nil
 }
 
 func transactionPreview(ctx context.Context, b *book, in model.TransactionPreviewInput) (*model.TransactionPreview, error) {
@@ -827,8 +465,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 		currency = *in.Currency
 	}
 	n := 1
-	cardExpense := in.Kind == model.TransactionKindExpense && account != nil && account.Kind == calc.AccountCreditCard
-	if in.Installments != nil && cardExpense {
+	if in.Installments != nil {
 		if *in.Installments < 1 || *in.Installments > maxInstallments {
 			c.fail("input.installments", fmt.Sprintf("1 ile %d arasında olmalı", maxInstallments))
 		}
@@ -837,17 +474,8 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	out := &model.TransactionPreview{Installments: n, InstallmentAmount: calc.InstallmentAmount(amount, n)}
-	if calc.CurrencyOf(currency) != calc.BaseCurrency {
-		if rate, ok := fxRates.ToBase("1", currency); ok {
-			out.FxRate = &rate
-		}
-		if v, ok := calc.ApproxTRY(out.InstallmentAmount, currency, fxRates); ok {
-			out.ApproxTry = &v
-		}
-	}
-	if account != nil && account.Kind == calc.AccountCreditCard && account.StatementDay != nil {
-		out.StatementMonth = strPtr(b.clk.MonthKey(b.clk.StatementMonth(in.Date, *account.StatementDay)))
-	}
-	return out, nil
+	p := calc.PreviewTransaction(calc.TransactionPreviewInput{Kind: string(in.Kind), Amount: amount, Account: account, Date: in.Date,
+		Installments: n, Currency: currency}, b.clk, fxRates)
+	return &model.TransactionPreview{Installments: p.Installments, InstallmentAmount: p.InstallmentAmount, ApproxTry: p.ApproxTRY,
+		FxRate: p.FXRate, StatementMonth: optStr(p.StatementMonth)}, nil
 }
