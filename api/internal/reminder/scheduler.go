@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -34,15 +35,24 @@ const (
 	windowForward = 32 * 24 * time.Hour
 )
 
-// Scheduler hatırlatmaları API sürecinde çalıştırır: Interval'de bir tüm
-// kullanıcıları dolaşır (tek sunucu varsayılır). Interval 0 ise döngü kapalıdır
-// (testler ve APP_ENV=test); RunUser yine elle çağrılabilir.
+// Jobs kullanıcı başına zamanlı işlerdir (internal/jobs): ay başı sıfırlama,
+// ödenmeden tarihi geçen tekrarlayan ödemenin ertelenmesi, ay sonu net değer
+// kaydı. data turun okuduğu hatırlatma verisidir.
+type Jobs interface {
+	RunUser(ctx context.Context, userID store.ID, now time.Time, data store.ReminderData) ([]jobs.Done, error)
+}
+
+// Scheduler hatırlatmaları ve zamanlı işleri API sürecinde çalıştırır:
+// Interval'de bir tüm kullanıcıları dolaşır (tek sunucu varsayılır). Interval
+// 0 ise döngü kapalıdır (testler ve APP_ENV=test); RunUser yine elle çağrılabilir.
 type Scheduler struct {
 	Store    Store
 	Push     push.Sender // nil ise yalnızca bildirim listesine yazılır
 	Interval time.Duration
 	Logger   *slog.Logger
 	Now      func() time.Time
+	// Jobs her kullanıcıda hatırlatmalardan önce çalışır; nil ise yalnızca hatırlatmalar.
+	Jobs Jobs
 }
 
 // Result gönderilmiş bir hatırlatmadır.
@@ -92,6 +102,7 @@ func (s *Scheduler) Start(ctx context.Context) {
 // diğerlerini durdurmaz; sonraki tur yeniden dener.
 func (s *Scheduler) RunAll(ctx context.Context, now time.Time) (users, sent int) {
 	start := time.Now()
+	jobsDone := 0
 	var after store.ID
 	for ctx.Err() == nil {
 		ids, err := s.Store.ReminderUserIDs(ctx, after, pageSize)
@@ -104,10 +115,11 @@ func (s *Scheduler) RunAll(ctx context.Context, now time.Time) (users, sent int)
 				break
 			}
 			uctx, cancel := context.WithTimeout(ctx, userTimeout)
-			res, err := s.RunUser(uctx, id, now)
+			res, done, err := s.runUser(uctx, id, now)
 			cancel()
 			users++
 			sent += len(res)
+			jobsDone += len(done)
 			if err != nil {
 				s.log().Error("hatırlatma", "userId", id.Hex(), "err", err)
 			}
@@ -117,19 +129,46 @@ func (s *Scheduler) RunAll(ctx context.Context, now time.Time) (users, sent int)
 		}
 		after = ids[len(ids)-1]
 	}
-	s.log().Info("hatırlatma turu", "users", users, "sent", sent, "durationMs", time.Since(start).Milliseconds())
+	s.log().Info("hatırlatma turu", "users", users, "sent", sent, "jobs", jobsDone, "durationMs", time.Since(start).Milliseconds())
 	return users, sent
 }
 
 // RunUser kullanıcının now anındaki hatırlatmalarını gönderir. Her hatırlatma
 // önce sentReminders'ta tutulur (tekillik), sonra bildirim listesine yazılır
 // (yazılamazsa kayıt bırakılır, sonraki tur yeniden dener), sonra cihazlara
-// iletilir. Anlık bildirim hatası hatırlatmayı geri almaz.
+// iletilir. Anlık bildirim hatası hatırlatmayı geri almaz. Zamanlı işler
+// (Jobs) önce çalışır.
 func (s *Scheduler) RunUser(ctx context.Context, userID store.ID, now time.Time) ([]Result, error) {
+	results, _, err := s.runUser(ctx, userID, now)
+	return results, err
+}
+
+// runUser önce zamanlı işleri, sonra hatırlatmaları çalıştırır. İşin hatası
+// günlüğe yazılır, hatırlatmaları durdurmaz; iş bir şey yaptıysa veri yeniden
+// okunur (ertelenen tekrarlayanın hatırlatması yeni tarihle planlanır).
+func (s *Scheduler) runUser(ctx context.Context, userID store.ID, now time.Time) ([]Result, []jobs.Done, error) {
 	data, err := s.Store.ReminderData(ctx, userID, now.Add(-windowBack), now.Add(windowForward))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	var done []jobs.Done
+	if s.Jobs != nil {
+		var jerr error
+		if done, jerr = s.Jobs.RunUser(ctx, userID, now, data); jerr != nil {
+			s.log().Error("zamanlı iş", "userId", userID.Hex(), "err", jerr)
+		}
+		if len(done) > 0 {
+			if data, err = s.Store.ReminderData(ctx, userID, now.Add(-windowBack), now.Add(windowForward)); err != nil {
+				return nil, done, err
+			}
+		}
+	}
+	results, err := s.remind(ctx, userID, now, data)
+	return results, done, err
+}
+
+// remind hatırlatmaları planlar ve gönderir.
+func (s *Scheduler) remind(ctx context.Context, userID store.ID, now time.Time, data store.ReminderData) ([]Result, error) {
 	planned := Plan(Input{Profile: data.Profile, Accounts: data.Accounts, Budgets: data.Budgets,
 		Recurring: data.Recurring, Transactions: data.Transactions}, now)
 	var results []Result
