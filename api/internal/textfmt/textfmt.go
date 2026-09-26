@@ -7,13 +7,19 @@
 //	{{m:1500}}         → ⟪1500|n|0⟫      kuruşsuz (ondalık yazılmadıysa)
 //	{{m:-640.50}}      → ⟪-640.5|a|1⟫    eksi ise işaret gösterilir (a)
 //	{{m+:42500}}       → ⟪42500|s|0⟫     her zaman işaretli (+/−)
-//	{{m:100.50|USD}}   → "100,50 $"      TRY dışı: düz metin (belirteç para birimi taşımaz)
+//	{{m:100.50|USD}}   → "100,50 $"      taban para biriminden farklı: düz metin
 //
-// Belirteçteki değer Swift Decimal açıklamasıyla aynıdır (sondaki sıfırlar
-// atılır: 31860.40 → 31860.4). İşaretler akışta parçalı gelebilir; kapanana
-// kadar tamponlanır.
+// Para birimi yazılmayan tutar kullanıcının taban para birimindedir (profildeki
+// baseCurrency, NewFilterFor). Taban TRY ise belirteç üç alanlıdır (eski
+// istemcilerle aynı); başka taban para biriminde dördüncü alan para birimidir:
+// {{m:1500}} → ⟪1500|n|0|USD⟫. Belirteçteki değer Swift Decimal açıklamasıyla
+// aynıdır (sondaki sıfırlar atılır: 31860.40 → 31860.4). İşaretler akışta
+// parçalı gelebilir; kapanana kadar tamponlanır.
 //
-// 2) Telefon koruması: model telefon numarası üretmemeli. Güvenlik ağı olarak
+// 2) Çıplak tutar koruması (bare.go): model işareti unutup "**31860.40**" gibi
+// yazarsa kalın ya da iki ondalıklı sayılar temkinli biçimde belirtece çevrilir.
+//
+// 3) Telefon koruması: model telefon numarası üretmemeli. Güvenlik ağı olarak
 // boşluk/tire ile ayrılmış en az 7 haneli rakam dizileri kaldırılır.
 package textfmt
 
@@ -33,28 +39,50 @@ const (
 // Filter akışta gelen metni dönüştürür. Eşzamanlı kullanım için değildir.
 type Filter struct {
 	Locale string
-	// Plain true ise TRY tutarları da belirteç yerine düz metin olur (çipler için).
+	// Currency kullanıcının taban para birimi (ISO 4217); boş ya da geçersizse TRY.
+	Currency string
+	// Plain true ise tutarlar belirteç yerine düz metin olur (çipler için).
 	Plain   bool
 	pending string
+	tail    string
+	prev    string
 	run     string
 }
 
-// NewFilter yeni süzgeç.
+// NewFilter TRY tabanlı süzgeç.
 func NewFilter(locale string) *Filter { return &Filter{Locale: locale} }
+
+// NewFilterFor kullanıcının taban para birimiyle süzgeç.
+func NewFilterFor(locale, currency string) *Filter {
+	return &Filter{Locale: locale, Currency: currency}
+}
 
 // Push yeni parçayı alır, güvenle gönderilebilecek metni döndürür.
 func (f *Filter) Push(s string) string {
-	return f.guard(f.markup(s, false), false)
+	return f.guard(f.bare(f.markup(s, false), false), false)
 }
 
 // Flush tampondaki her şeyi döndürür (blok ya da akış sonunda).
 func (f *Filter) Flush() string {
-	return f.guard(f.markup("", true), true)
+	return f.guard(f.bare(f.markup("", true), true), true)
 }
 
-// Render bütün bir metni dönüştürür.
+// currency taban para birimi.
+func (f *Filter) currency() string {
+	if c := strings.ToUpper(strings.TrimSpace(f.Currency)); money.ValidCurrency(c) {
+		return c
+	}
+	return "TRY"
+}
+
+// Render bütün bir metni dönüştürür (TRY tabanı).
 func Render(s, locale string) string {
-	f := NewFilter(locale)
+	return RenderFor(s, locale, "")
+}
+
+// RenderFor bütün bir metni verilen taban para birimiyle dönüştürür.
+func RenderFor(s, locale, currency string) string {
+	f := NewFilterFor(locale, currency)
 	return f.Push(s) + f.Flush()
 }
 
@@ -146,16 +174,22 @@ func (f *Filter) renderToken(inner string) (string, bool) {
 	value, cur, _ := strings.Cut(val, "|")
 	cur = strings.ToUpper(strings.TrimSpace(cur))
 	if cur == "" {
-		cur = "TRY"
+		cur = f.currency()
 	}
 	amt, decimals, err := money.ParseLoose(value, cur)
 	if err != nil {
 		// Bozuk işaret: kullanıcıya kıvrık parantez göstermek yerine değeri yaz.
 		return value, true
 	}
-	if cur != "TRY" || f.Plain {
+	if cur != f.currency() || f.Plain {
 		return money.Format(amt, f.Locale, decimals, signed), true
 	}
+	return f.token(amt, decimals, signed), true
+}
+
+// token taban para biriminin belirteci: TRY'de ⟪değer|işaret|kuruş⟫ (eski
+// istemcilerle aynı), diğer para birimlerinde ⟪değer|işaret|kuruş|USD⟫.
+func (f *Filter) token(amt money.Amount, decimals, signed bool) string {
 	sign := "n"
 	switch {
 	case signed:
@@ -167,7 +201,11 @@ func (f *Filter) renderToken(inner string) (string, bool) {
 	if decimals {
 		d = "1"
 	}
-	return tokenOpen + SwiftDecimal(amt) + "|" + sign + "|" + d + tokenClose, true
+	t := tokenOpen + SwiftDecimal(amt) + "|" + sign + "|" + d
+	if amt.Currency != "TRY" {
+		t += "|" + amt.Currency
+	}
+	return t + tokenClose
 }
 
 // SwiftDecimal tutarı Swift'in Decimal açıklaması gibi yazar: "31860.4", "1500", "-640.5".
@@ -237,9 +275,18 @@ func (f *Filter) redact(run string) string {
 	}
 	core := strings.TrimRight(run, " -(+")
 	trail := run[len(core):]
-	label := "[numara kaldırıldı]"
-	if strings.HasPrefix(strings.ToLower(f.Locale), "en") {
-		label = "[number removed]"
+	return redactLabel(f.Locale) + trail
+}
+
+// redactLabel kaldırılan numaranın yerine yazılan etiket: tr, fr, diğer
+// dillerde İngilizce (sohbet dilleriyle aynı, internal/chat/locale.go).
+func redactLabel(locale string) string {
+	switch l := strings.ToLower(locale); {
+	case strings.HasPrefix(l, "tr"):
+		return "[numara kaldırıldı]"
+	case strings.HasPrefix(l, "fr"):
+		return "[numéro supprimé]"
+	default:
+		return "[number removed]"
 	}
-	return label + trail
 }
