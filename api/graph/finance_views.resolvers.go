@@ -7,306 +7,406 @@ package graph
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/tursucu/yabidi/api/graph/model"
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/store"
 )
 
 // Dashboard is the resolver for the dashboard field.
 func (r *financeViewResolver) Dashboard(ctx context.Context, obj *model.FinanceView) (*model.Dashboard, error) {
-	panic(fmt.Errorf("not implemented: Dashboard - dashboard"))
+	return dashboardBlock(viewBook(obj)), nil
 }
 
 // NetWorth is the resolver for the netWorth field.
 func (r *financeViewResolver) NetWorth(ctx context.Context, obj *model.FinanceView) (*model.NetWorth, error) {
-	panic(fmt.Errorf("not implemented: NetWorth - netWorth"))
+	return netWorthBlock(viewBook(obj)), nil
 }
 
 // History is the resolver for the history field.
 func (r *financeViewResolver) History(ctx context.Context, obj *model.FinanceView) ([]model.MonthSummary, error) {
-	panic(fmt.Errorf("not implemented: History - history"))
+	return historyBlock(viewBook(obj)), nil
 }
 
 // MonthSummary is the resolver for the monthSummary field.
 func (r *financeViewResolver) MonthSummary(ctx context.Context, obj *model.FinanceView, month *string) (*model.MonthSummary, error) {
-	panic(fmt.Errorf("not implemented: MonthSummary - monthSummary"))
+	bk := viewBook(obj)
+	m, err := parseMonthArg(ctx, bk.Clock, month)
+	if err != nil {
+		return nil, err
+	}
+	return monthSummary(bk, m), nil
 }
 
 // Spending is the resolver for the spending field.
 func (r *financeViewResolver) Spending(ctx context.Context, obj *model.FinanceView, month *string) ([]model.CategorySpend, error) {
-	panic(fmt.Errorf("not implemented: Spending - spending"))
+	bk := viewBook(obj)
+	m, err := parseMonthArg(ctx, bk.Clock, month)
+	if err != nil {
+		return nil, err
+	}
+	return spendingBlock(bk, m), nil
 }
 
 // Budget is the resolver for the budget field.
 func (r *financeViewResolver) Budget(ctx context.Context, obj *model.FinanceView, month *string) (*model.BudgetOverview, error) {
-	panic(fmt.Errorf("not implemented: Budget - budget"))
+	bk := viewBook(obj)
+	m, err := parseMonthArg(ctx, bk.Clock, month)
+	if err != nil {
+		return nil, err
+	}
+	return budgetBlock(bk, m), nil
 }
 
 // GoalsOverview is the resolver for the goalsOverview field.
 func (r *financeViewResolver) GoalsOverview(ctx context.Context, obj *model.FinanceView) (*model.GoalsOverview, error) {
-	panic(fmt.Errorf("not implemented: GoalsOverview - goalsOverview"))
+	return goalsBlock(viewBook(obj)), nil
 }
 
 // Debts is the resolver for the debts field.
 func (r *financeViewResolver) Debts(ctx context.Context, obj *model.FinanceView) (*model.DebtsOverview, error) {
-	panic(fmt.Errorf("not implemented: Debts - debts"))
+	return debtsBlock(viewBook(obj)), nil
 }
 
 // AccountStats is the resolver for the accountStats field.
 func (r *financeViewResolver) AccountStats(ctx context.Context, obj *model.FinanceView) ([]model.AccountStat, error) {
-	panic(fmt.Errorf("not implemented: AccountStats - accountStats"))
+	return accountStatsBlock(viewBook(obj)), nil
 }
 
 // AccountGroups is the resolver for the accountGroups field.
 func (r *financeViewResolver) AccountGroups(ctx context.Context, obj *model.FinanceView) ([]model.AccountGroup, error) {
-	panic(fmt.Errorf("not implemented: AccountGroups - accountGroups"))
+	return accountGroupsBlock(viewBook(obj)), nil
 }
 
 // RecurringOverview is the resolver for the recurringOverview field.
 func (r *financeViewResolver) RecurringOverview(ctx context.Context, obj *model.FinanceView) (*model.RecurringOverview, error) {
-	panic(fmt.Errorf("not implemented: RecurringOverview - recurringOverview"))
+	return recurringBlock(viewBook(obj)), nil
 }
 
 // Report is the resolver for the report field.
 func (r *financeViewResolver) Report(ctx context.Context, obj *model.FinanceView, period model.ReportPeriod) (*model.Report, error) {
-	panic(fmt.Errorf("not implemented: Report - report"))
+	return reportBlock(ctx, viewBook(obj), period)
 }
 
 // DayTotals is the resolver for the dayTotals field.
 func (r *financeViewResolver) DayTotals(ctx context.Context, obj *model.FinanceView) ([]model.DayTotal, error) {
-	panic(fmt.Errorf("not implemented: DayTotals - dayTotals"))
+	bk := viewBook(obj)
+	return dayTotals(bk, bk.State.Transactions), nil
 }
 
 // TransactionTotals is the resolver for the transactionTotals field.
 func (r *financeViewResolver) TransactionTotals(ctx context.Context, obj *model.FinanceView, ids []string) (*model.TransactionTotals, error) {
-	panic(fmt.Errorf("not implemented: TransactionTotals - transactionTotals"))
+	if len(ids) > maxTotalsIDs {
+		return nil, invalidInput(ctx, "ids", "en çok 5000 kimlik olabilir")
+	}
+	return transactionTotalsBlock(viewBook(obj), ids), nil
 }
 
 // AddTransaction is the resolver for the addTransaction field.
 func (r *mutationResolver) AddTransaction(ctx context.Context, input model.TransactionFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddTransaction - addTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		return b.addTransactions(ctx, "input", []model.TransactionFormInput{input}, false)
+	})
 }
 
 // AddTransactions is the resolver for the addTransactions field.
 func (r *mutationResolver) AddTransactions(ctx context.Context, inputs []model.TransactionFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddTransactions - addTransactions"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.addTransactions(ctx, "inputs", inputs, true) })
 }
 
 // UpdateTransaction is the resolver for the updateTransaction field.
 func (r *mutationResolver) UpdateTransaction(ctx context.Context, input model.TransactionFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: UpdateTransaction - updateTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.updateTransaction(ctx, input) })
 }
 
 // DeleteTransaction is the resolver for the deleteTransaction field.
 func (r *mutationResolver) DeleteTransaction(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteTransaction - deleteTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.deleteTransactions(ctx, "id", []string{id}, false) })
 }
 
 // DeleteTransactions is the resolver for the deleteTransactions field.
 func (r *mutationResolver) DeleteTransactions(ctx context.Context, ids []string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteTransactions - deleteTransactions"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.deleteTransactions(ctx, "ids", ids, true) })
 }
 
 // RestoreTransaction is the resolver for the restoreTransaction field.
 func (r *mutationResolver) RestoreTransaction(ctx context.Context, transaction model.TransactionInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RestoreTransaction - restoreTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.restoreTransaction(ctx, transaction) })
 }
 
 // SplitTransaction is the resolver for the splitTransaction field.
 func (r *mutationResolver) SplitTransaction(ctx context.Context, id string, parts []model.SplitPartInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SplitTransaction - splitTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.splitTransaction(ctx, id, parts) })
 }
 
 // RevertSplit is the resolver for the revertSplit field.
 func (r *mutationResolver) RevertSplit(ctx context.Context, original model.TransactionInput, partIDs []string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RevertSplit - revertSplit"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.revertSplit(ctx, original, partIDs) })
 }
 
 // DuplicateTransaction is the resolver for the duplicateTransaction field.
 func (r *mutationResolver) DuplicateTransaction(ctx context.Context, id string, newID string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DuplicateTransaction - duplicateTransaction"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.duplicateTransaction(ctx, id, newID) })
 }
 
 // SetTransactionCategory is the resolver for the setTransactionCategory field.
 func (r *mutationResolver) SetTransactionCategory(ctx context.Context, id string, category model.CategoryKey) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetTransactionCategory - setTransactionCategory"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.setTransactionCategory(ctx, id, category) })
 }
 
 // MarkTransactionReviewed is the resolver for the markTransactionReviewed field.
 func (r *mutationResolver) MarkTransactionReviewed(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: MarkTransactionReviewed - markTransactionReviewed"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		return b.editTransaction(ctx, id, func(tx *store.Transaction) (bool, error) {
+			if !tx.NeedsReview {
+				return false, nil
+			}
+			tx.NeedsReview = false
+			return true, nil
+		})
+	})
 }
 
 // SetReceiptMatched is the resolver for the setReceiptMatched field.
 func (r *mutationResolver) SetReceiptMatched(ctx context.Context, id string, matched bool) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetReceiptMatched - setReceiptMatched"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		return b.editTransaction(ctx, id, func(tx *store.Transaction) (bool, error) {
+			if tx.ReceiptMatched == matched {
+				return false, nil
+			}
+			tx.ReceiptMatched = matched
+			return true, nil
+		})
+	})
 }
 
 // SetTransactionRecurring is the resolver for the setTransactionRecurring field.
 func (r *mutationResolver) SetTransactionRecurring(ctx context.Context, id string, isRecurring bool, recurringID *string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetTransactionRecurring - setTransactionRecurring"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.setTransactionRecurring(ctx, id, isRecurring, recurringID) })
 }
 
 // AddAccount is the resolver for the addAccount field.
 func (r *mutationResolver) AddAccount(ctx context.Context, input model.AccountFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddAccount - addAccount"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.addAccount(ctx, input) })
 }
 
 // UpdateAccount is the resolver for the updateAccount field.
 func (r *mutationResolver) UpdateAccount(ctx context.Context, input model.AccountFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: UpdateAccount - updateAccount"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.updateAccount(ctx, input) })
 }
 
 // RestoreAccount is the resolver for the restoreAccount field.
 func (r *mutationResolver) RestoreAccount(ctx context.Context, account model.AccountInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RestoreAccount - restoreAccount"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.restoreAccount(ctx, account) })
 }
 
 // DeleteAccount is the resolver for the deleteAccount field.
 func (r *mutationResolver) DeleteAccount(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteAccount - deleteAccount"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.deleteAccount(ctx, id) })
 }
 
 // SetAccountArchived is the resolver for the setAccountArchived field.
 func (r *mutationResolver) SetAccountArchived(ctx context.Context, id string, archived bool) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetAccountArchived - setAccountArchived"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		return b.editAccount(ctx, id, func(a *store.Account) (bool, error) {
+			if a.IsArchived == archived {
+				return false, nil
+			}
+			a.IsArchived = archived
+			return true, nil
+		})
+	})
 }
 
 // AdjustBalance is the resolver for the adjustBalance field.
 func (r *mutationResolver) AdjustBalance(ctx context.Context, id string, balance decimal.Decimal) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AdjustBalance - adjustBalance"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.adjustBalance(ctx, id, balance) })
 }
 
 // ReconnectAccount is the resolver for the reconnectAccount field.
 func (r *mutationResolver) ReconnectAccount(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: ReconnectAccount - reconnectAccount"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		return b.editAccount(ctx, id, func(a *store.Account) (bool, error) {
+			if !a.ConnectionBroken {
+				return false, nil
+			}
+			a.ConnectionBroken = false
+			return true, nil
+		})
+	})
 }
 
 // SetBudget is the resolver for the setBudget field.
 func (r *mutationResolver) SetBudget(ctx context.Context, category model.CategoryKey, limit decimal.Decimal, isFixed *bool) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetBudget - setBudget"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.setBudget(ctx, category, limit, isFixed) })
 }
 
 // DeleteBudget is the resolver for the deleteBudget field.
 func (r *mutationResolver) DeleteBudget(ctx context.Context, category model.CategoryKey) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteBudget - deleteBudget"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.deleteBudget(category), nil })
 }
 
 // CreateDefaultBudgets is the resolver for the createDefaultBudgets field.
 func (r *mutationResolver) CreateDefaultBudgets(ctx context.Context, total decimal.Decimal) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: CreateDefaultBudgets - createDefaultBudgets"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.createDefaultBudgets(ctx, total) })
 }
 
 // RescaleBudgets is the resolver for the rescaleBudgets field.
 func (r *mutationResolver) RescaleBudgets(ctx context.Context, total decimal.Decimal) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RescaleBudgets - rescaleBudgets"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.rescaleBudgets(ctx, total) })
 }
 
 // AddGoal is the resolver for the addGoal field.
 func (r *mutationResolver) AddGoal(ctx context.Context, input model.GoalFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddGoal - addGoal"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.addGoal(ctx, input) })
 }
 
 // UpdateGoal is the resolver for the updateGoal field.
 func (r *mutationResolver) UpdateGoal(ctx context.Context, input model.GoalFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: UpdateGoal - updateGoal"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.updateGoal(ctx, input) })
 }
 
 // DeleteGoal is the resolver for the deleteGoal field.
 func (r *mutationResolver) DeleteGoal(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteGoal - deleteGoal"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.deleteGoal(ctx, id) })
 }
 
 // AddMoneyToGoal is the resolver for the addMoneyToGoal field.
 func (r *mutationResolver) AddMoneyToGoal(ctx context.Context, goalID string, contributionID string, amount decimal.Decimal) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddMoneyToGoal - addMoneyToGoal"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.addMoneyToGoal(ctx, goalID, contributionID, amount) })
 }
 
 // RemoveGoalContribution is the resolver for the removeGoalContribution field.
 func (r *mutationResolver) RemoveGoalContribution(ctx context.Context, goalID string, contributionID string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RemoveGoalContribution - removeGoalContribution"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.removeGoalContribution(ctx, goalID, contributionID) })
 }
 
 // RecordDebtPayment is the resolver for the recordDebtPayment field.
 func (r *mutationResolver) RecordDebtPayment(ctx context.Context, input model.DebtPaymentInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RecordDebtPayment - recordDebtPayment"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.recordDebtPayment(ctx, input) })
 }
 
 // SetDebtStrategy is the resolver for the setDebtStrategy field.
 func (r *mutationResolver) SetDebtStrategy(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetDebtStrategy - setDebtStrategy"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.setDebtStrategy(ctx, strategy, monthlyBudget) })
 }
 
 // AddRecurring is the resolver for the addRecurring field.
 func (r *mutationResolver) AddRecurring(ctx context.Context, input model.RecurringFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: AddRecurring - addRecurring"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.addRecurring(ctx, input) })
 }
 
 // UpdateRecurring is the resolver for the updateRecurring field.
 func (r *mutationResolver) UpdateRecurring(ctx context.Context, input model.RecurringFormInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: UpdateRecurring - updateRecurring"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.updateRecurring(ctx, input) })
 }
 
 // DeleteRecurring is the resolver for the deleteRecurring field.
 func (r *mutationResolver) DeleteRecurring(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteRecurring - deleteRecurring"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		c := &checker{}
+		ch := &change{fin: store.FinanceChanges{DeleteRecurring: []string{c.id("id", id)}}}
+		return ch, checkErr(ctx, c)
+	})
 }
 
 // SetRecurringPaused is the resolver for the setRecurringPaused field.
 func (r *mutationResolver) SetRecurringPaused(ctx context.Context, id string, paused bool) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: SetRecurringPaused - setRecurringPaused"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.setRecurringPaused(ctx, id, paused) })
 }
 
 // RestoreRecurring is the resolver for the restoreRecurring field.
 func (r *mutationResolver) RestoreRecurring(ctx context.Context, recurring model.RecurringPaymentInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: RestoreRecurring - restoreRecurring"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.restoreRecurring(ctx, recurring) })
 }
 
 // MarkNotificationRead is the resolver for the markNotificationRead field.
 func (r *mutationResolver) MarkNotificationRead(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: MarkNotificationRead - markNotificationRead"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.markNotificationsRead(ctx, &id) })
 }
 
 // MarkAllNotificationsRead is the resolver for the markAllNotificationsRead field.
 func (r *mutationResolver) MarkAllNotificationsRead(ctx context.Context) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: MarkAllNotificationsRead - markAllNotificationsRead"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.markNotificationsRead(ctx, nil) })
 }
 
 // DeleteNotification is the resolver for the deleteNotification field.
 func (r *mutationResolver) DeleteNotification(ctx context.Context, id string) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: DeleteNotification - deleteNotification"))
+	return r.mutate(ctx, func(b *book) (*change, error) {
+		c := &checker{}
+		ch := &change{fin: store.FinanceChanges{DeleteNotifications: []string{c.id("id", id)}}}
+		return ch, checkErr(ctx, c)
+	})
 }
 
 // UpdateProfile is the resolver for the updateProfile field.
 func (r *mutationResolver) UpdateProfile(ctx context.Context, input model.ProfileUpdateInput) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: UpdateProfile - updateProfile"))
+	return r.mutate(ctx, func(b *book) (*change, error) { return b.updateProfile(ctx, input) })
 }
 
 // FinanceView is the resolver for the financeView field.
 func (r *queryResolver) FinanceView(ctx context.Context) (*model.FinanceView, error) {
-	panic(fmt.Errorf("not implemented: FinanceView - financeView"))
+	b, err := r.query(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.financeView(b), nil
 }
 
 // DebtPlan is the resolver for the debtPlan field.
 func (r *queryResolver) DebtPlan(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal, extraMonthly *decimal.Decimal) (*model.DebtPlan, error) {
-	panic(fmt.Errorf("not implemented: DebtPlan - debtPlan"))
+	bk, _, err := r.previewBook(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c := &checker{}
+	budget := bk.State.Profile.DebtMonthlyBudget
+	if monthlyBudget != nil {
+		c.notNegative("monthlyBudget", *monthlyBudget)
+		budget = *monthlyBudget
+	}
+	if extraMonthly != nil {
+		c.notNegative("extraMonthly", *extraMonthly)
+		budget = calc.Add(budget, *extraMonthly)
+	}
+	if err := checkErr(ctx, c); err != nil {
+		return nil, err
+	}
+	var s *calc.PayoffStrategy
+	if strategy != nil {
+		v := calc.PayoffStrategy(*strategy)
+		s = &v
+	}
+	return debtPlanBlock(bk.DebtPlan(s, &budget), bk.Clock), nil
 }
 
 // GoalPreview is the resolver for the goalPreview field.
 func (r *queryResolver) GoalPreview(ctx context.Context, target decimal.Decimal, saved *decimal.Decimal, deadline *time.Time) (*model.GoalPreview, error) {
-	panic(fmt.Errorf("not implemented: GoalPreview - goalPreview"))
+	bk, _, err := r.previewBook(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return goalPreview(ctx, bk, target, saved, deadline)
 }
 
 // PaymentPreview is the resolver for the paymentPreview field.
 func (r *queryResolver) PaymentPreview(ctx context.Context, debtID string, amount decimal.Decimal, fromAccountID *string) (*model.PaymentPreview, error) {
-	panic(fmt.Errorf("not implemented: PaymentPreview - paymentPreview"))
+	_, b, err := r.previewBook(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return paymentPreview(ctx, b, debtID, amount, fromAccountID)
 }
 
 // TransactionPreview is the resolver for the transactionPreview field.
 func (r *queryResolver) TransactionPreview(ctx context.Context, input model.TransactionPreviewInput) (*model.TransactionPreview, error) {
-	panic(fmt.Errorf("not implemented: TransactionPreview - transactionPreview"))
+	_, b, err := r.previewBook(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return transactionPreview(ctx, b, input)
 }
 
 // FinanceView returns FinanceViewResolver implementation.
