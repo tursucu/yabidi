@@ -1,0 +1,1868 @@
+{
+  "$schema": "./schema.json",
+  "country": "CA",
+  "name": { "en": "Canada", "local": "Canada", "fr": "Canada", "tr": "Kanada" },
+  "asOf": "2026-09-26",
+  "currency": "CAD",
+  "languages": ["en-CA", "fr-CA"],
+  "weekStart": "sunday",
+  "timeZone": "America/Toronto",
+  "payFrequency": {
+    "common": ["biweekly", "semimonthly", "weekly", "monthly"],
+    "note": "Bi-weekly pay (26 pays a year) is widely used, followed by semi-monthly; no official national statistic was found. Provincial law sets the minimum: BC requires pay at least semimonthly (Employment Standards Act s. 17); Québec requires intervals of at most 16 days for most employees (not re-fetched: legisquebec and CNESST blocked automated access). The app lacks biweekly and semimonthly recurrence.",
+    "sources": ["https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/00_96113_01"]
+  },
+  "categoryOrder": [
+    "market", "food", "home", "bills", "transport", "fuel", "health", "shopping", "entertainment", "insurance", "kids", "pets", "personalCare", "education", "travel",
+    "giftsDonations", "fees", "taxes", "savings", "other", "income"
+  ],
+  "institutions": [
+    {
+      "id": "ca.rbc",
+      "name": "RBC Royal Bank",
+      "legalName": "Royal Bank of Canada",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": [
+        "RBC", "RBC ROYAL BANK", "ROYAL BANK", "ROYAL BANK OF CANADA", "RBC VISA", "RBC MASTERCARD", "RBC MC", "RBC BANQUE ROYALE", "BANQUE ROYALE",
+        "RBC DIRECT INVESTING", "HSBC", "HSBC BANK CANADA", "HSBC MASTERCARD"
+      ],
+      "domain": "rbcroyalbank.com",
+      "note": "Largest Canadian bank by assets. Completed the purchase of HSBC Bank Canada on 2024-03-28; HSBC branches reopened as RBC on 2024-04-01, so HSBC aliases only match older statements. RBC Direct Investing is its online brokerage.",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5",
+        "https://www.newswire.ca/news-releases/rbc-completes-acquisition-of-hsbc-bank-canada-849432219.html",
+        "https://www.rbcroyalbank.com/credit-cards/cash-back/rbc-cashback-mastercard.html"
+      ]
+    },
+    {
+      "id": "ca.td",
+      "name": "TD Canada Trust",
+      "legalName": "The Toronto-Dominion Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["TD", "TD BANK", "TD CANADA TRUST", "TD CT", "TD VISA", "TD CREDIT CARD", "TORONTO DOMINION", "TD DIRECT INVESTING", "TD WATERHOUSE"],
+      "domain": "td.com",
+      "note": "Consumer brand of The Toronto-Dominion Bank. MBNA cards are also TD (separate entry ca.mbna). TD Direct Investing (formerly TD Waterhouse) is its brokerage.",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.td.com/ca/en/personal-banking/products/credit-cards",
+        "https://www.td.com/content/dam/tdct/document/pdf/personal-banking/12128-599186-cha-25-a1-en.pdf"
+      ]
+    },
+    {
+      "id": "ca.scotiabank",
+      "name": "Scotiabank",
+      "legalName": "The Bank of Nova Scotia",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": [
+        "SCOTIABANK", "SCOTIA", "BANK OF NOVA SCOTIA", "BNS", "SCOTIABANK VISA", "SCOTIA VISA", "SCOTIABANK AMEX", "SCOTIA AMEX", "SCOTIALINE", "SCOTIA ITRADE",
+        "BANQUE SCOTIA"
+      ],
+      "domain": "scotiabank.com",
+      "note": "Owns Tangerine (separate entry). Scotia iTRADE is its online brokerage. Its card agreement sets a different minimum payment by province of residence (Québec).",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5",
+        "https://www.scotiabank.com/ca/en/personal/revolving-credit-agreement/scotiabank-american-express-scotiabank-visa-credit-cards-and-scotia-line-of-credit-accounts.html"
+      ]
+    },
+    {
+      "id": "ca.bmo",
+      "name": "BMO",
+      "legalName": "Bank of Montreal",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["BMO", "BMO BANK OF MONTREAL", "BANK OF MONTREAL", "BMO MASTERCARD", "BMO MC", "BANQUE DE MONTREAL", "BMO BANQUE DE MONTREAL", "BMO INVESTORLINE"],
+      "domain": "bmo.com",
+      "note": "BMO InvestorLine is its online brokerage. bmo.com blocked automated checks on 2026-09-26; legal name taken from the OSFI register.",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.osfi-bsif.gc.ca/en/supervision/who-we-regulate"]
+    },
+    {
+      "id": "ca.cibc",
+      "name": "CIBC",
+      "legalName": "Canadian Imperial Bank of Commerce",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["CIBC", "CIBC VISA", "CIBC MASTERCARD", "CIBC MC", "CANADIAN IMPERIAL BANK OF COMMERCE", "CIBC INVESTORS EDGE", "BANQUE CIBC"],
+      "domain": "cibc.com",
+      "note": "Simplii Financial is a division of CIBC (separate entry). CIBC Investor's Edge is its online brokerage.",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5",
+        "https://www.cibc.com/en/personal-banking/credit-cards/manage/agreements-and-insurance.html"
+      ]
+    },
+    {
+      "id": "ca.desjardins",
+      "name": "Desjardins",
+      "legalName": "Fédération des caisses Desjardins du Québec",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["DESJARDINS", "CAISSE DESJARDINS", "CAISSES DESJARDINS", "DESJARDINS VISA", "VISA DESJARDINS", "DESJARDINS MASTERCARD", "ACCORD D", "DISNAT"],
+      "domain": "desjardins.com",
+      "regions": ["CA-QC", "CA-ON"],
+      "note": "Financial cooperative of local caisses in Québec and Ontario; regulated by Québec's AMF (and FSRA in Ontario), so it is not on the OSFI bank list. Accord D is its point-of-sale financing, Disnat its online brokerage.",
+      "sources": ["https://www.desjardins.com/en.html"]
+    },
+    {
+      "id": "ca.national-bank",
+      "name": "National Bank",
+      "legalName": "National Bank of Canada",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": [
+        "NATIONAL BANK", "NATIONAL BANK OF CANADA", "NBC", "BNC", "BANQUE NATIONALE", "BANQUE NATIONALE DU CANADA", "NATIONAL BANK MASTERCARD", "BNC MASTERCARD",
+        "NATIONAL BANK DIRECT BROKERAGE", "CANADIAN WESTERN BANK", "CWB"
+      ],
+      "domain": "nbc.ca",
+      "note": "Completed the acquisition of Canadian Western Bank on 2025-02-03 (CWB is no longer on the OSFI register; CWB aliases match older statements). Takes over Laurentian Bank's retail and SME banking portfolios when that deal closes (expected 2026-11-01).",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5",
+        "https://www.nbc.ca/about-us/news-media/press-release/2025/20250203-nbc-concludes-acquisition-cwb.html",
+        "https://www.laurentianbank.ca/en/help-and-faq/acquisition"
+      ]
+    },
+    {
+      "id": "ca.tangerine",
+      "name": "Tangerine",
+      "legalName": "Tangerine Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["TANGERINE", "TANGERINE BANK", "TANGERINE MASTERCARD", "ING DIRECT"],
+      "domain": "tangerine.ca",
+      "group": "Scotiabank",
+      "note": "Branchless bank owned by Scotiabank (formerly ING Direct Canada); still a separately licensed bank on the OSFI register.",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.tangerine.ca/en/personal"]
+    },
+    {
+      "id": "ca.simplii",
+      "name": "Simplii Financial",
+      "legalName": "Canadian Imperial Bank of Commerce",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 9,
+      "aliases": ["SIMPLII", "SIMPLII FINANCIAL", "SIMPLII VISA"],
+      "domain": "simplii.com",
+      "group": "CIBC",
+      "note": "\"Simplii Financial is a division of CIBC\" (simplii.com); no separate licence. Not to be confused with PC Financial, whose former banking clients moved to Simplii in 2017.",
+      "sources": ["https://www.simplii.com/en/home.html"]
+    },
+    {
+      "id": "ca.eq-bank",
+      "name": "EQ Bank",
+      "legalName": "Equitable Bank",
+      "type": "bank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["EQ BANK", "EQUITABLE BANK", "EQB"],
+      "domain": "eqbank.ca",
+      "note": "Digital banking brand of Equitable Bank (savings/chequing-style accounts, GICs, registered accounts).",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.eqbank.ca/"]
+    },
+    {
+      "id": "ca.wealthsimple",
+      "name": "Wealthsimple",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 11,
+      "aliases": ["WEALTHSIMPLE", "WEALTHSIMPLE CASH", "WEALTHSIMPLE TRADE", "WEALTHSIMPLE INVEST"],
+      "domain": "wealthsimple.com",
+      "group": "Wealthsimple Technologies Inc.",
+      "note": "Online broker and robo-adviser (TFSA, RRSP, FHSA, non-registered, crypto) with a spending/chequing account; not a bank itself (not on the OSFI register).",
+      "sources": ["https://www.wealthsimple.com/en-ca"]
+    },
+    {
+      "id": "ca.koho",
+      "name": "KOHO",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 12,
+      "aliases": ["KOHO", "KOHO FINANCIAL", "KOHO PREPAID"],
+      "domain": "koho.ca",
+      "note": "Prepaid-Mastercard spending account; not a bank yet (its bank licence application was reported to be under OSFI review in 2026). KOHO states balances are CDIC-eligible only when Earn Interest places funds in trust with CDIC members; other balances are not CDIC-protected.",
+      "sources": ["https://www.koho.ca/", "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"]
+    },
+    {
+      "id": "ca.pc-financial",
+      "name": "PC Financial",
+      "legalName": "President's Choice Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank"],
+      "rank": 13,
+      "aliases": ["PC FINANCIAL", "PC MASTERCARD", "PC FINANCIAL MASTERCARD", "PC MONEY ACCOUNT", "PRESIDENTS CHOICE BANK", "PRESIDENTS CHOICE FINANCIAL"],
+      "domain": "pcfinancial.ca",
+      "group": "Loblaw Companies",
+      "note": "Loblaw's bank: PC Mastercard and PC Money Account, earning PC Optimum points.",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.pcfinancial.ca/en/"]
+    },
+    {
+      "id": "ca.amex",
+      "name": "American Express",
+      "legalName": "Amex Bank of Canada",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 14,
+      "aliases": ["AMEX", "AMERICAN EXPRESS", "AMEX BILL PYMT", "AMEX BILL PAYMENT", "AMEX BANK OF CANADA", "AMERICAN EXPRESS CANADA"],
+      "domain": "americanexpress.com",
+      "note": "Issues credit cards and charge cards (charge cards are paid in full monthly). Bank-statement payment lines often read AMEX BILL PYMT.",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.americanexpress.com/en-ca/"]
+    },
+    {
+      "id": "ca.canadian-tire-bank",
+      "name": "Canadian Tire Bank (Triangle)",
+      "legalName": "Canadian Tire Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "bank"],
+      "rank": 15,
+      "aliases": ["CANADIAN TIRE BANK", "CANADIAN TIRE MASTERCARD", "TRIANGLE MASTERCARD", "TRIANGLE WORLD ELITE", "CTFS", "CANADIAN TIRE FINANCIAL"],
+      "domain": "ctfs.com",
+      "group": "Canadian Tire Corporation",
+      "note": "Issues the Triangle Mastercards (Triangle Rewards) and offers high-interest savings and GICs.",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.ctfs.com/"]
+    },
+    {
+      "id": "ca.capital-one",
+      "name": "Capital One",
+      "legalName": "Capital One Bank (Canada Branch)",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 16,
+      "aliases": ["CAPITAL ONE", "CAPITAL ONE MASTERCARD", "CAPITAL ONE MC", "CAPITALONE"],
+      "domain": "capitalone.ca",
+      "note": "Card-only foreign bank branch; OSFI lists it as Capital One, National Association trading as Capital One Bank (Canada Branch).",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.capitalone.ca/"]
+    },
+    {
+      "id": "ca.mbna",
+      "name": "MBNA",
+      "legalName": "The Toronto-Dominion Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 17,
+      "aliases": ["MBNA", "MBNA MASTERCARD", "MBNA CANADA"],
+      "domain": "mbna.ca",
+      "group": "TD Bank Group",
+      "note": "Credit-card brand of TD; not a separate licence on the OSFI register.",
+      "sources": ["https://www.mbna.ca/en", "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"]
+    },
+    {
+      "id": "ca.atb",
+      "name": "ATB Financial",
+      "legalName": "Alberta Treasury Branches",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 18,
+      "aliases": ["ATB", "ATB FINANCIAL", "ALBERTA TREASURY BRANCHES", "ATB MASTERCARD"],
+      "domain": "atb.com",
+      "regions": ["CA-AB"],
+      "note": "Alberta government-owned financial institution; provincially regulated, not on the OSFI register.",
+      "sources": ["https://www.atb.com/personal/"]
+    },
+    {
+      "id": "ca.vancity",
+      "name": "Vancity",
+      "legalName": "Vancouver City Savings Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 19,
+      "aliases": ["VANCITY", "VANCOUVER CITY SAVINGS"],
+      "domain": "vancity.com",
+      "regions": ["CA-BC"],
+      "note": "Large BC credit union; provincially regulated. Its subsidiary Vancity Community Investment Bank is on the OSFI register. vancity.com rate-limited automated checks on 2026-09-26.",
+      "sources": ["https://www.vancity.com/", "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"]
+    },
+    {
+      "id": "ca.coast-capital",
+      "name": "Coast Capital",
+      "legalName": "Coast Capital Savings Federal Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 20,
+      "aliases": ["COAST CAPITAL", "COAST CAPITAL SAVINGS", "PROSPERA", "PROSPERA CREDIT UNION", "SUNSHINE COAST CREDIT UNION"],
+      "domain": "coastcapitalsavings.com",
+      "regions": ["CA-BC"],
+      "note": "Federal credit union. Merged with Prospera and Sunshine Coast credit unions on 2026-05-06; the three brands continue. Also took over motusbank deposits and non-Ontario loans (2025).",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5",
+        "https://www.coastcapitalsavings.com/about-us/press-room/news-releases/2026/20260506",
+        "https://www.meridiancu.ca/about-meridian/media-and-news/meridian-announcements/meridian-and-coast-capital-to-acquire-motusbank-assets-and-liabilities"
+      ]
+    },
+    {
+      "id": "ca.servus",
+      "name": "Servus Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 21,
+      "aliases": ["SERVUS", "SERVUS CREDIT UNION"],
+      "domain": "servus.ca",
+      "regions": ["CA-AB"],
+      "note": "Alberta credit union; provincially regulated.",
+      "sources": ["https://servus.ca/"]
+    },
+    {
+      "id": "ca.meridian",
+      "name": "Meridian",
+      "legalName": "Meridian Credit Union Limited",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 22,
+      "aliases": ["MERIDIAN", "MERIDIAN CREDIT UNION", "MOTUSBANK", "MOTUS BANK"],
+      "domain": "meridiancu.ca",
+      "regions": ["CA-ON"],
+      "note": "Ontario credit union. Its digital bank motusbank was wound down: Ontario lending moved to Meridian (spring 2025), deposits and other loans to Coast Capital.",
+      "sources": [
+        "https://www.meridiancu.ca/personal",
+        "https://www.meridiancu.ca/about-meridian/media-and-news/meridian-announcements/meridian-and-coast-capital-to-acquire-motusbank-assets-and-liabilities"
+      ]
+    },
+    {
+      "id": "ca.conexus",
+      "name": "Conexus Credit Union",
+      "type": "creditUnion",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 23,
+      "aliases": ["CONEXUS", "CONEXUS CREDIT UNION", "CORNERSTONE CREDIT UNION", "SYNERGY CREDIT UNION"],
+      "domain": "conexus.ca",
+      "regions": ["CA-SK"],
+      "note": "Merged with Cornerstone and Synergy credit unions on 2026-01-01 (over $16 billion in assets, 57 branches); legacy signs stay for a while, so the old names still appear.",
+      "sources": ["https://www.conexus.ca/about-us/meet-conexus/news/news-releases/introducing-saskatchewan-s-newest-credit-union"]
+    },
+    {
+      "id": "ca.neo",
+      "name": "Neo Financial",
+      "type": "neobank",
+      "kinds": ["creditCard", "bank", "investment"],
+      "rank": 24,
+      "aliases": ["NEO FINANCIAL", "NEO MASTERCARD", "NEO CARD", "NEO MONEY"],
+      "domain": "neofinancial.com",
+      "note": "Calgary fintech: Neo Mastercards (secured and unsecured), savings and investing; accounts are provided with partner institutions.",
+      "sources": ["https://www.neofinancial.com/"]
+    },
+    {
+      "id": "ca.rogers-bank",
+      "name": "Rogers Bank",
+      "legalName": "Rogers Bank",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 25,
+      "aliases": ["ROGERS BANK", "ROGERS MASTERCARD", "ROGERS RED MASTERCARD", "ROGERS WORLD ELITE MASTERCARD"],
+      "domain": "rogersbank.com",
+      "group": "Rogers Communications",
+      "sources": ["https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.rogersbank.com/en/"]
+    },
+    {
+      "id": "ca.laurentian",
+      "name": "Laurentian Bank",
+      "legalName": "Laurentian Bank of Canada",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 26,
+      "aliases": ["LAURENTIAN BANK", "BANQUE LAURENTIENNE", "LBC", "B2B BANK"],
+      "domain": "laurentianbank.ca",
+      "regions": ["CA-QC"],
+      "note": "Being split up (agreements of 2025-12-02, closing expected 2026-11-01): Fairstone Bank buys the bank (brand, B2B Bank and commercial lines stay as a Fairstone subsidiary) and National Bank takes the retail and SME banking portfolios. Retail clients will be migrated to National Bank; re-check after closing.",
+      "sources": ["https://www.laurentianbank.ca/en/help-and-faq/acquisition", "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"]
+    },
+    {
+      "id": "ca.fairstone",
+      "name": "Fairstone",
+      "legalName": "Fairstone Bank of Canada",
+      "type": "bank",
+      "kinds": ["loan"],
+      "rank": 27,
+      "aliases": ["FAIRSTONE", "FAIRSTONE BANK", "FAIRSTONE FINANCIAL", "CITIFINANCIAL"],
+      "domain": "fairstone.ca",
+      "note": "Consumer instalment lender ($500-$60,000 personal loans; formerly CitiFinancial Canada). Buying Laurentian Bank (closing expected 2026-11-01).",
+      "sources": [
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5", "https://www.fairstone.ca/en",
+        "https://www.laurentianbank.ca/en/help-and-faq/acquisition"
+      ]
+    },
+    {
+      "id": "ca.questrade",
+      "name": "Questrade",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 28,
+      "aliases": ["QUESTRADE", "QUESTWEALTH", "QUESTBANK"],
+      "domain": "questrade.com",
+      "note": "Online broker (self-directed and Questwealth robo portfolios). The OSFI register lists a domestic bank named Questbank; confirm its link to Questrade before relying on it.",
+      "sources": ["https://www.questrade.com/", "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"]
+    },
+    {
+      "id": "ca.qtrade",
+      "name": "Qtrade Direct Investing",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 29,
+      "aliases": ["QTRADE", "QTRADE DIRECT INVESTING"],
+      "domain": "qtrade.ca",
+      "sources": ["https://www.qtrade.ca/en/investor.html"]
+    },
+    {
+      "id": "ca.paypal",
+      "name": "PayPal",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 30,
+      "aliases": ["PAYPAL", "PAYPAL CANADA"],
+      "domain": "paypal.com",
+      "note": "Wallet balance and checkout. Card lines read PAYPAL *MERCHANT (processor prefix, see merchants); PayPal-to-PayPal payments between people are transfers.",
+      "sources": ["https://www.paypal.com/ca/home"]
+    },
+    {
+      "id": "ca.affirm",
+      "name": "Affirm",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 31,
+      "aliases": ["AFFIRM", "AFFIRM CANADA", "PAYBRIGHT"],
+      "domain": "affirm.com",
+      "note": "Point-of-sale instalment lender; absorbed PayBright, whose plans now show as Affirm.",
+      "sources": ["https://www.affirm.com/en-ca"]
+    },
+    {
+      "id": "ca.klarna",
+      "name": "Klarna",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 32,
+      "aliases": ["KLARNA"],
+      "domain": "klarna.com",
+      "sources": ["https://www.klarna.com/ca/"]
+    },
+    {
+      "id": "ca.afterpay",
+      "name": "Afterpay",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 33,
+      "aliases": ["AFTERPAY"],
+      "domain": "afterpay.com",
+      "group": "Block, Inc.",
+      "sources": ["https://www.afterpay.com/en-CA"]
+    },
+    {
+      "id": "ca.sezzle",
+      "name": "Sezzle",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 34,
+      "aliases": ["SEZZLE"],
+      "domain": "sezzle.com",
+      "sources": ["https://sezzle.com/ca"]
+    },
+    {
+      "id": "ca.interac",
+      "name": "Interac e-Transfer",
+      "legalName": "Interac Corp.",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 35,
+      "aliases": ["INTERAC E TRANSFER", "INTERAC ETRANSFER", "VIREMENT INTERAC", "E TRANSFER"],
+      "domain": "interac.ca",
+      "note": "Transfer network, not an account provider: e-Transfers move money between bank accounts and are listed only for statement matching (merchant entry INTERAC E TRANSFER, transactionKind transfer). Interac debit purchases (INTERAC PURCHASE, IDP PURCHASE) are ordinary spending.",
+      "sources": ["https://www.interac.ca/en/consumers/products/interac-e-transfer/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "ca.chequing",
+      "name": { "en": "Chequing account", "local": "Chequing account", "fr": "Compte chèques", "tr": "Vadesiz hesap (çek hesabı)" },
+      "note": "Everyday account for debit (Interac) purchases, e-Transfers and bill payments; big banks sell monthly-fee plans and low-cost or no-cost accounts exist.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/banking/bank-accounts.html", "https://www.cdic.ca/your-coverage/whats-covered/"]
+    },
+    {
+      "kind": "bank",
+      "id": "ca.savings",
+      "name": { "en": "Savings account", "local": "Savings account", "fr": "Compte d'épargne", "tr": "Tasarruf hesabı" },
+      "note": "Includes high-interest savings accounts (HISA). CDIC insures eligible deposits up to $100,000 per insured category at member institutions.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/banking/bank-accounts.html", "https://www.cdic.ca/your-coverage/whats-covered/"]
+    },
+    {
+      "kind": "bank",
+      "id": "ca.gic",
+      "name": { "en": "GIC (term deposit)", "local": "GIC", "fr": "CPG (certificat de placement garanti)", "tr": "GIC (vadeli mevduat)" },
+      "note": "Guaranteed Investment Certificate: fixed term, usually 1 to 5 years, CDIC-eligible; often held inside a TFSA, RRSP, FHSA or RRIF.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.cdic.ca/your-coverage/whats-covered/"]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.tfsa",
+      "name": { "en": "TFSA", "local": "TFSA", "fr": "CELI", "tr": "Vergisiz tasarruf hesabı (TFSA)" },
+      "note": "Tax-Free Savings Account: contributions are not deductible; income and withdrawals are tax-free. 2026 annual dollar limit: $7,000 (CRA). Can hold cash, GICs or investments.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html",
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.rrsp",
+      "name": { "en": "RRSP", "local": "RRSP", "fr": "REER", "tr": "Kayıtlı emeklilik tasarruf planı (RRSP)" },
+      "note": "Registered Retirement Savings Plan: contributions are deductible, withdrawals taxable. 2026 RRSP dollar limit: $33,810 (CRA). Must be wound up or converted, usually to a RRIF, by the end of the year the holder turns 71.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html",
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.fhsa",
+      "name": { "en": "FHSA", "local": "FHSA", "fr": "CELIAPP", "tr": "İlk ev tasarruf hesabı (FHSA)" },
+      "note": "First Home Savings Account: $8,000 participation room in the first year and $8,000 a year after that (carry-forward capped at $8,000), $40,000 lifetime; contributions are deductible and qualifying withdrawals for a first home are tax-free.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account.html",
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.resp",
+      "name": { "en": "RESP", "local": "RESP", "fr": "REEE", "tr": "Eğitim tasarruf planı (RESP)" },
+      "note": "Registered Education Savings Plan: contributions are not deductible; lifetime limit $50,000 per beneficiary; federal education savings grants and bonds are paid into the plan.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/resp-contributions.html"]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.rdsp",
+      "name": { "en": "RDSP", "local": "RDSP", "fr": "REEI", "tr": "Engelli tasarruf planı (RDSP)" },
+      "note": "Registered Disability Savings Plan for people approved for the disability tax credit; contributions are not deductible and allowed until the end of the year the beneficiary turns 59; attracts the Canada Disability Savings Grant and Bond.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-disability-savings-plan-rdsp.html"]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.rrif",
+      "name": { "en": "RRIF", "local": "RRIF", "fr": "FERR", "tr": "Emeklilik gelir fonu (RRIF)" },
+      "note": "Registered Retirement Income Fund: what most RRSPs become at 71; a minimum amount must be paid out every year starting the year after it is set up; withdrawals are taxable.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif.html",
+        "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "ca.lira",
+      "name": { "en": "LIRA (locked-in)", "local": "LIRA", "fr": "CRI (compte de retraite immobilisé)", "tr": "Kilitli emeklilik hesabı (LIRA)" },
+      "note": "Locked-in Retirement Account holding pension money moved out of an employer plan; withdrawals are restricted by federal or provincial pension law until it becomes a life income fund. Rules not re-verified on an official page for this profile.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "ca.non-registered",
+      "name": { "en": "Non-registered investment account", "local": "Non-registered account", "fr": "Compte non enregistré", "tr": "Vergi avantajsız yatırım hesabı" },
+      "note": "Ordinary taxable brokerage account: interest, dividends and capital gains are taxed each year.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "loan",
+      "id": "ca.mortgage",
+      "name": { "en": "Mortgage", "local": "Mortgage", "fr": "Prêt hypothécaire", "tr": "Konut kredisi (mortgage)" },
+      "note": "Term of 5 years or less inside a 25- to 30-year amortization, renewed at each term end; see loans.details.",
+      "sources": [
+        "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-terms-amortization.html",
+        "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/renew-mortgage.html"
+      ]
+    },
+    {
+      "kind": "loan",
+      "id": "ca.heloc",
+      "name": { "en": "Home equity line of credit (HELOC)", "local": "HELOC", "fr": "Marge de crédit hypothécaire", "tr": "Konut teminatlı kredili hesap (HELOC)" },
+      "note": "Revolving, prime-based variable rate, interest-only payments allowed; up to 65% of the home value (80% together with the mortgage).",
+      "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/mortgages/home-equity-line-credit.html"]
+    },
+    {
+      "kind": "loan",
+      "id": "ca.line-of-credit",
+      "name": { "en": "Line of credit", "local": "Line of credit", "fr": "Marge de crédit", "tr": "Kredili hesap (line of credit)" },
+      "note": "Personal or student line of credit with a variable rate; the minimum payment is often only the monthly interest.",
+      "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/loans/loans-lines-credit.html"]
+    },
+    {
+      "kind": "loan",
+      "id": "ca.student-loan",
+      "name": { "en": "Student loan", "local": "Student loan", "fr": "Prêt étudiant", "tr": "Öğrenim kredisi" },
+      "note": "Canada Student Loan (interest-free since 2023-04-01) plus a provincial portion, serviced by the NSLSC; see loans.details.",
+      "sources": ["https://www.csnpe-nslsc.canada.ca/en/frequently-asked-questions"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "apr",
+    "typicalRate": "Standard (not low-rate) cards at the big banks charge about 20.99% a year on purchases and 22.99% on cash advances, e.g. RBC Cash Back Mastercard 20.99%/22.99% (checked 2026-09-26) and TD Cash Back Visa Infinite 21.99%/22.99% (rates as of 2025-04-30). FCAC's own example uses 19% on purchases and 22% on cash advances. Low-rate cards are cheaper; all rates must stay under the 35% APR criminal rate.",
+    "defaultRatePercent": "20.99",
+    "minimumPayment": {
+      "rule": "Set in each card's disclosure statement. FCAC: usually a flat dollar amount (typically $10) plus interest and fees, or the higher of a dollar amount (typically $10) and a percentage of the balance (typically 3%). Past-due amounts, over-limit amounts and instalment-plan payments are added; balances under the floor are due in full. Québec residents must pay at least 5% (see regional).",
+      "defaultPercent": "3",
+      "plusInterestAndFees": false,
+      "flatEquivalentPercent": "3",
+      "floor": "10",
+      "floorCurrency": "CAD",
+      "regional": [
+        {
+          "region": "CA-QC",
+          "rule": "Québec Consumer Protection Act: since 2025-08-01 every credit card contract requires a minimum payment of at least 5% of the balance. Contracts signed from 2019-08-01 already required 5%; older contracts rose from 2% (2019) by 0.5 point a year.",
+          "defaultPercent": "5",
+          "sources": [
+            "https://www.quebec.ca/nouvelles/actualites/details/le-versement-minimal-bientot-fixe-a-5-du-solde-pour-toutes-les-cartes-de-credit-64256",
+            "https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/pay-off-credit-card.html"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/pay-off-credit-card.html",
+        "https://www.td.com/content/dam/tdct/document/pdf/personal-banking/12128-599186-cha-25-a1-en.pdf",
+        "https://www.scotiabank.com/content/dam/scotiabank/canada/en/documents/RevolvingCreditAgreementUpdate2025-EN.pdf",
+        "https://www.cibc.com/content/dam/cibc-public-assets/personal-banking/credit-cards/manage/agreements-and-insurance/pdfs/cardholder-agreement-en.pdf"
+      ]
+    },
+    "rateCaps": {
+      "effective": "2025-01-01",
+      "basis": "apr",
+      "tiers": [
+        {
+          "percent": "35",
+          "note": "Criminal interest rate (Criminal Code s. 347): 35% APR since 2025-01-01, down from about 47.9% APR. Payday loans in provinces with payday regimes are capped instead at $14 per $100 borrowed."
+        }
+      ],
+      "note": "No card-specific cap; the criminal rate is the general ceiling on consumer credit (payday loans under provincial regimes have their own cost cap).",
+      "sources": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/si-tr25-eng.html", "https://www.canada.ca/en/financial-consumer-agency/services/loans/payday-loans.html"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Card instalment plans split an eligible purchase into equal monthly payments (fee or reduced rate) that are added to the card's minimum payment: CIBC Pace It, Scotia SelectPay, American Express Plan It. FCAC calls these equal instalment payments or instalment plans. BNPL at checkout: Affirm (which absorbed PayBright), Klarna, Afterpay and Sezzle; pay-in-4 plans are usually paid every two weeks, longer Affirm plans monthly.",
+    "notes": "Federally regulated issuers must give at least a 21-day interest-free grace period on new purchases when the statement balance is paid in full; cash advances have no grace period. The payment due date is at least 21 days after the statement date (TD agreement). The minimum payment usually goes to the lowest-rate balances first; any excess goes to the highest-rate balance or pro rata (FCAC). Québec residents get different payment allocation and, at TD, no over-limit fee. The app should convert APR to a monthly rate (APR / 12) for its monthly model and needs a $10 floor to reproduce the national rule.",
+    "sources": [
+      "https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/pay-off-credit-card.html",
+      "https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/credit-card-work.html",
+      "https://www.rbcroyalbank.com/credit-cards/cash-back/rbc-cashback-mastercard.html",
+      "https://www.td.com/ca/en/personal-banking/products/credit-cards/cash-back/cash-back-visa-infinite-card",
+      "https://www.td.com/content/dam/tdct/document/pdf/personal-banking/12128-599186-cha-25-a1-en.pdf",
+      "https://www.scotiabank.com/ca/en/personal/revolving-credit-agreement/scotiabank-american-express-scotiabank-visa-credit-cards-and-scotia-line-of-credit-accounts.html",
+      "https://www.cibc.com/content/dam/cibc-public-assets/personal-banking/credit-cards/manage/agreements-and-insurance/pdfs/cardholder-agreement-en.pdf",
+      "https://www.cibc.com/en/personal-banking/credit-cards/manage/installment-plans.html", "https://www.scotiabank.com/ca/en/personal/credit-cards.html",
+      "https://www.americanexpress.com/en-ca/benefits/plan-it/",
+      "https://www.quebec.ca/nouvelles/actualites/details/le-versement-minimal-bientot-fixe-a-5-du-solde-pour-toutes-les-cartes-de-credit-64256",
+      "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/si-tr25-eng.html"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "lineOfCredit", "heloc", "auto", "student", "personal", "cardInstallment", "bnpl", "overdraft", "payday", "business"],
+    "details": [
+      {
+        "type": "mortgage",
+        "name": { "en": "Mortgage", "local": "Mortgage", "fr": "Prêt hypothécaire", "tr": "Konut kredisi" },
+        "appFit": "partial",
+        "note": "Most borrowers take a term of 5 years or less inside a longer amortization: at most 25 years with a down payment under 20% (insured), 30 years for first-time buyers or new builds; lenders set the maximum above 20% down. At each term end the loan must be renewed or repaid (renewal statement at least 21 days before), so rate and payment reset every few years. Qualifying uses a stress test at the higher of 5.25% or the contract rate plus 2% (also for refinancing and HELOCs). Payments can be monthly, semi-monthly, bi-weekly, weekly or accelerated bi-weekly/weekly, which equals one extra monthly payment a year. The current model (fixed monthly instalments, one monthly rate) covers a single term only: no renewals, bi-weekly schedules or prepayments.",
+        "sources": [
+          "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-terms-amortization.html",
+          "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/renew-mortgage.html",
+          "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/preparing-mortgage.html",
+          "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/pay-mortgage-faster.html"
+        ]
+      },
+      {
+        "type": "lineOfCredit",
+        "name": { "en": "Line of credit", "local": "Line of credit", "fr": "Marge de crédit", "tr": "Kredili hesap (line of credit)" },
+        "appFit": "missing",
+        "note": "Personal and student lines of credit are very common. Rates are variable and the payment is usually just the monthly interest, so the balance never shrinks unless the user pays more. Closer to the card model (balance, rate, minimum) than to an instalment loan.",
+        "sources": [
+          "https://www.canada.ca/en/financial-consumer-agency/services/loans/loans-lines-credit.html",
+          "https://www.canada.ca/en/financial-consumer-agency/services/loans.html"
+        ]
+      },
+      {
+        "type": "heloc",
+        "name": {
+          "en": "Home equity line of credit (HELOC)",
+          "local": "Home equity line of credit (HELOC)",
+          "fr": "Marge de crédit hypothécaire",
+          "tr": "Konut teminatlı kredili hesap"
+        },
+        "appFit": "missing",
+        "note": "Revolving credit secured by the home: up to 65% of its value (80% together with the mortgage, often as a readvanceable mortgage), usually variable at prime plus a margin (FCAC example: prime + 1%). Lenders may accept interest-only payments. Needs a revolving account type.",
+        "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/mortgages/home-equity-line-credit.html"]
+      },
+      {
+        "type": "auto",
+        "name": { "en": "Car loan", "local": "Car loan", "fr": "Prêt auto", "tr": "Taşıt kredisi" },
+        "appFit": "fits",
+        "note": "Fixed-rate instalment loans (or leases) from banks and dealers. Fits the model when paid monthly; bi-weekly dealer schedules need a biweekly frequency.",
+        "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/loans.html"]
+      },
+      {
+        "type": "student",
+        "name": { "en": "Student loan", "local": "Student loan", "fr": "Prêt étudiant", "tr": "Öğrenim kredisi" },
+        "appFit": "partial",
+        "note": "Canada Student Loans stopped accumulating interest on 2023-04-01 (interest accrued earlier is still owed). Repayment starts 6 months after studies end, monthly by default; the Repayment Assistance Plan can cut payments to $0 based on family income and size and the government covers the unpaid federal interest. Provincial portions differ: Ontario charges floating prime + 1%, Saskatchewan floating prime; British Columbia, Manitoba, New Brunswick and Newfoundland and Labrador portions are interest-free. Model: federal part = 0% instalment loan; some provincial parts need a variable rate.",
+        "sources": [
+          "https://www.csnpe-nslsc.canada.ca/en/frequently-asked-questions", "https://www.csnpe-nslsc.canada.ca/en/glossary",
+          "https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/repay/assistance/rap.html",
+          "https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/repay.html"
+        ]
+      },
+      {
+        "type": "personal",
+        "name": { "en": "Personal loan", "local": "Personal loan", "fr": "Prêt personnel", "tr": "İhtiyaç kredisi" },
+        "appFit": "fits",
+        "note": "Fixed-rate instalment loans from banks, credit unions and consumer lenders such as Fairstone; total cost is capped by the 35% APR criminal rate.",
+        "sources": ["https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/si-tr25-eng.html", "https://www.canada.ca/en/financial-consumer-agency/services/loans.html"]
+      },
+      {
+        "type": "cardInstallment",
+        "name": { "en": "Card instalment plan", "local": "Card instalment plan", "fr": "Plan de versements égaux", "tr": "Kart taksitlendirme" },
+        "appFit": "partial",
+        "note": "Plans such as CIBC Pace It, Scotia SelectPay and Amex Plan It live inside the card balance and add a fixed monthly amount to the minimum payment.",
+        "sources": [
+          "https://www.cibc.com/en/personal-banking/credit-cards/manage/installment-plans.html",
+          "https://www.cibc.com/content/dam/cibc-public-assets/personal-banking/credit-cards/manage/agreements-and-insurance/pdfs/cardholder-agreement-en.pdf",
+          "https://www.americanexpress.com/en-ca/benefits/plan-it/"
+        ]
+      },
+      {
+        "type": "bnpl",
+        "name": { "en": "Buy now, pay later", "local": "Buy now, pay later", "fr": "Achetez maintenant, payez plus tard", "tr": "Şimdi al sonra öde" },
+        "appFit": "partial",
+        "note": "Pay-in-4 plans (Klarna, Afterpay, Sezzle, Affirm) are usually paid every two weeks, which the app cannot schedule; longer Affirm plans are monthly instalment loans.",
+        "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/credit-cards/credit-card-work.html"]
+      },
+      {
+        "type": "overdraft",
+        "name": { "en": "Overdraft", "local": "Overdraft", "fr": "Découvert", "tr": "Kredili mevduat (overdraft)" },
+        "appFit": "missing",
+        "note": "Overdraft protection on chequing accounts charges interest plus per-use or monthly fees; there is no separate loan account for it.",
+        "sources": ["https://www.canada.ca/en/financial-consumer-agency/services/banking/bank-accounts.html"]
+      },
+      {
+        "type": "payday",
+        "name": { "en": "Payday loan", "local": "Payday loan", "fr": "Prêt sur salaire", "tr": "Maaş günü kredisi (payday)" },
+        "appFit": "missing",
+        "note": "In the nine provinces with payday-loan rules (all but Québec) the maximum cost is $14 per $100 borrowed, about 365% a year according to FCAC; elsewhere the 35% APR criminal rate applies. Repaid in one lump sum on the next payday, so it is not an instalment loan.",
+        "sources": [
+          "https://www.canada.ca/en/financial-consumer-agency/services/loans/payday-loans.html", "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/si-tr25-eng.html"
+        ]
+      }
+    ],
+    "notes": "Beyond cards, the typical Canadian household owes a mortgage, one or more revolving lines of credit (personal, student or HELOC) and a car loan. Several of these break the fixed-monthly-instalment model: mortgage renewals every few years, variable prime-based rates, interest-only minimums and bi-weekly or accelerated payment schedules. The criminal interest rate has been 35% APR since 2025-01-01.",
+    "sources": [
+      "https://www.canada.ca/en/financial-consumer-agency/services/loans.html",
+      "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-terms-amortization.html",
+      "https://www.canada.ca/en/financial-consumer-agency/services/mortgages/home-equity-line-credit.html",
+      "https://www.canada.ca/en/financial-consumer-agency/services/loans/loans-lines-credit.html",
+      "https://www.canada.ca/en/financial-consumer-agency/services/loans/payday-loans.html", "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/si-tr25-eng.html",
+      "https://www.csnpe-nslsc.canada.ca/en/frequently-asked-questions"
+    ]
+  },
+  "merchants": [
+    {
+      "pattern": "LOBLAWS",
+      "aliases": ["LOBLAW", "PC EXPRESS"],
+      "name": "Loblaws",
+      "category": "market",
+      "note": "Loblaw flagship banner; PC Express is Loblaw's online pickup/delivery."
+    },
+    {
+      "pattern": "REAL CANADIAN SUPERSTORE",
+      "aliases": ["RCSS", "REAL CDN SUPERSTORE", "SUPERSTORE", "ATLANTIC SUPERSTORE"],
+      "name": "Real Canadian Superstore",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Loblaw hypermarket (Atlantic Superstore in Atlantic Canada)."
+    },
+    { "pattern": "NO FRILLS", "aliases": ["NOFRILLS"], "name": "No Frills", "category": "market", "note": "Loblaw discount banner." },
+    { "pattern": "ZEHRS", "name": "Zehrs", "category": "market", "regions": ["CA-ON"], "note": "Loblaw banner." },
+    { "pattern": "FORTINOS", "name": "Fortinos", "category": "market", "regions": ["CA-ON"], "note": "Loblaw banner." },
+    { "pattern": "PROVIGO", "name": "Provigo", "category": "market", "regions": ["CA-QC"], "note": "Loblaw banner." },
+    { "pattern": "MAXI", "aliases": ["MAXI CIE"], "name": "Maxi", "category": "market", "regions": ["CA-QC"], "note": "Loblaw discount banner (Maxi & Cie)." },
+    {
+      "pattern": "YOUR INDEPENDENT GROCER",
+      "aliases": ["YIG", "INDEPENDENT GROCER", "VALU MART"],
+      "name": "Your Independent Grocer",
+      "category": "market",
+      "note": "Loblaw franchise banners (also Valu-mart)."
+    },
+    { "pattern": "T T SUPERMARKET", "aliases": ["TNT SUPERMARKET"], "name": "T&T Supermarket", "category": "market", "note": "Asian supermarket chain owned by Loblaw." },
+    { "pattern": "SOBEYS", "name": "Sobeys", "category": "market", "note": "Empire Company (Sobeys Inc.) flagship banner." },
+    { "pattern": "SAFEWAY", "name": "Safeway", "category": "market", "regions": ["CA-BC", "CA-AB", "CA-SK", "CA-MB"], "note": "Sobeys banner in western Canada." },
+    { "pattern": "IGA", "aliases": ["IGA EXTRA", "MARCHE IGA"], "name": "IGA", "category": "market", "regions": ["CA-QC"], "note": "Sobeys banner in Québec." },
+    { "pattern": "FRESHCO", "name": "FreshCo", "category": "market", "regions": ["CA-ON", "CA-BC", "CA-AB", "CA-SK", "CA-MB"], "note": "Sobeys discount banner." },
+    {
+      "pattern": "FOODLAND",
+      "name": "Foodland",
+      "category": "market",
+      "regions": ["CA-ON", "CA-NS", "CA-NB", "CA-PE", "CA-NL"],
+      "note": "Sobeys banner in smaller communities."
+    },
+    { "pattern": "THRIFTY FOODS", "name": "Thrifty Foods", "category": "market", "regions": ["CA-BC"], "note": "Sobeys banner." },
+    { "pattern": "LONGOS", "name": "Longo's", "category": "market", "regions": ["CA-ON"], "note": "Sobeys-owned GTA grocer." },
+    {
+      "pattern": "METRO",
+      "aliases": ["METRO PLUS"],
+      "name": "Metro",
+      "category": "market",
+      "regions": ["CA-QC", "CA-ON"],
+      "note": "Metro Inc. Short pattern: the Metro Vancouver regional district is a different payee."
+    },
+    { "pattern": "FOOD BASICS", "name": "Food Basics", "category": "market", "regions": ["CA-ON"], "note": "Metro Inc. discount banner." },
+    { "pattern": "SUPER C", "name": "Super C", "category": "market", "regions": ["CA-QC"], "note": "Metro Inc. discount banner." },
+    {
+      "pattern": "WALMART",
+      "aliases": ["WAL MART", "WALMART CA", "WALMART SUPERCENTRE", "WM SUPERCENTER"],
+      "name": "Walmart",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Hypermarket: groceries plus general merchandise."
+    },
+    {
+      "pattern": "COSTCO WHOLESALE",
+      "aliases": ["COSTCO", "COSTCO CA", "COSTCO COM"],
+      "name": "Costco",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Warehouse club (policy: market). Fuel is a separate entry (COSTCO GAS); the yearly membership fee uses the same descriptor."
+    },
+    { "pattern": "SAVE ON FOODS", "aliases": ["SAVEONFOODS"], "name": "Save-On-Foods", "category": "market", "note": "Western Canada." },
+    { "pattern": "GIANT TIGER", "name": "Giant Tiger", "category": "market", "altCategories": ["shopping"], "note": "Discount store with groceries." },
+    { "pattern": "FARM BOY", "name": "Farm Boy", "category": "market", "regions": ["CA-ON"], "note": "Sobeys-owned." },
+    { "pattern": "WHOLE FOODS", "aliases": ["WHOLEFDS", "WHOLE FOODS MARKET"], "name": "Whole Foods Market", "category": "market" },
+    {
+      "pattern": "SHOPPERS DRUG MART",
+      "aliases": ["SHOPPERS DRUG", "SDM", "PHARMAPRIX"],
+      "name": "Shoppers Drug Mart / Pharmaprix",
+      "category": "health",
+      "altCategories": ["market", "personalCare"],
+      "note": "Loblaw-owned; Pharmaprix is the Québec name. Baskets mix pharmacy, cosmetics and groceries."
+    },
+    {
+      "pattern": "REXALL",
+      "name": "Rexall",
+      "category": "health",
+      "altCategories": ["market", "personalCare"],
+      "note": "About 400 pharmacies; owned by Birch Hill since 2024-12."
+    },
+    {
+      "pattern": "JEAN COUTU",
+      "aliases": ["PJC JEAN COUTU", "PJC"],
+      "name": "Jean Coutu",
+      "category": "health",
+      "altCategories": ["personalCare"],
+      "regions": ["CA-QC", "CA-ON", "CA-NB"],
+      "note": "Metro Inc. pharmacy banner."
+    },
+    {
+      "pattern": "LONDON DRUGS",
+      "name": "London Drugs",
+      "category": "health",
+      "altCategories": ["shopping"],
+      "regions": ["CA-BC", "CA-AB", "CA-SK", "CA-MB"],
+      "note": "Pharmacy plus electronics and general merchandise."
+    },
+    { "pattern": "UNIPRIX", "name": "Uniprix", "category": "health", "altCategories": ["personalCare"], "regions": ["CA-QC"] },
+    { "pattern": "FAMILIPRIX", "name": "Familiprix", "category": "health", "altCategories": ["personalCare"], "regions": ["CA-QC"] },
+    {
+      "pattern": "PETRO CANADA",
+      "aliases": ["PETROCAN", "PETRO CAN", "PETROCANADA"],
+      "name": "Petro-Canada",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Suncor brand."
+    },
+    {
+      "pattern": "ESSO",
+      "aliases": ["MOBIL"],
+      "name": "Esso / Mobil",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Imperial Oil brands. Esso sites are run by retailers such as Circle K and 7-Eleven; Mobil stations are mostly former Loblaw gas bars (Brookfield)."
+    },
+    { "pattern": "SHELL", "aliases": ["SHELL CANADA"], "name": "Shell", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "ULTRAMAR",
+      "name": "Ultramar",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "regions": ["CA-QC", "CA-ON", "CA-NB", "CA-NS", "CA-PE", "CA-NL"],
+      "note": "Parkland brand (Parkland is part of Sunoco since 2025-10-31)."
+    },
+    { "pattern": "PIONEER", "name": "Pioneer", "category": "other", "proposedCategory": "fuel", "regions": ["CA-ON"], "note": "Parkland/Sunoco brand, mostly Ontario." },
+    {
+      "pattern": "CHEVRON",
+      "name": "Chevron",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "regions": ["CA-BC", "CA-AB"],
+      "note": "Parkland/Sunoco brand in western Canada."
+    },
+    {
+      "pattern": "CO OP GAS BAR",
+      "aliases": ["COOP GAS BAR", "CO OP GAS"],
+      "name": "Co-op Gas Bar",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "regions": ["CA-BC", "CA-AB", "CA-SK", "CA-MB"],
+      "note": "Federated Co-operatives retail network (which absorbed many ex-Husky sites). Co-op grocery lines are different."
+    },
+    {
+      "pattern": "IRVING OIL",
+      "aliases": ["IRVING"],
+      "name": "Irving Oil",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "regions": ["CA-NB", "CA-NS", "CA-PE", "CA-NL", "CA-QC"]
+    },
+    {
+      "pattern": "CIRCLE K",
+      "aliases": ["COUCHE TARD", "DEPANNEUR COUCHE TARD"],
+      "name": "Circle K / Couche-Tard",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "altCategories": ["market"],
+      "note": "Convenience store plus fuel (often at Esso sites); Couche-Tard is the Québec name."
+    },
+    {
+      "pattern": "CANADIAN TIRE GAS",
+      "aliases": ["CANADIAN TIRE GAS BAR", "CDN TIRE GAS", "CT GAS"],
+      "name": "Canadian Tire Gas+",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Gas bars; the store is a separate entry."
+    },
+    { "pattern": "COSTCO GAS", "aliases": ["COSTCO GASOLINE", "COSTCO FUEL"], "name": "Costco Gas", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "PRESTO",
+      "aliases": ["PRESTO FARE", "METROLINX", "GO TRANSIT", "UP EXPRESS"],
+      "name": "PRESTO / GO Transit",
+      "category": "transport",
+      "regions": ["CA-ON"],
+      "note": "Ontario fare card for GO, TTC, OC Transpo and other agencies."
+    },
+    { "pattern": "OC TRANSPO", "name": "OC Transpo", "category": "transport", "regions": ["CA-ON"] },
+    {
+      "pattern": "STM",
+      "aliases": ["SOCIETE DE TRANSPORT DE MONTREAL", "STM OPUS"],
+      "name": "STM (Montréal transit)",
+      "category": "transport",
+      "regions": ["CA-QC"],
+      "note": "OPUS card fares."
+    },
+    { "pattern": "TRANSLINK", "aliases": ["COMPASS CARD", "TRANSLINK COMPASS"], "name": "TransLink (Compass)", "category": "transport", "regions": ["CA-BC"] },
+    {
+      "pattern": "407 ETR",
+      "aliases": ["407ETR", "407 EXPRESS TOLL ROUTE"],
+      "name": "407 ETR",
+      "category": "transport",
+      "regions": ["CA-ON"],
+      "note": "Electronic toll highway billed monthly by transponder or licence plate."
+    },
+    {
+      "pattern": "UBER",
+      "aliases": ["UBER TRIP", "UBER CANADA"],
+      "name": "Uber",
+      "category": "transport",
+      "note": "Rides; Uber Eats is a separate entry (longest match wins)."
+    },
+    { "pattern": "LYFT", "name": "Lyft", "category": "transport" },
+    {
+      "pattern": "IMPARK",
+      "aliases": ["GREEN P", "HONKMOBILE", "HONK MOBILE", "INDIGO PARK", "PAYBYPHONE", "TORONTO PARKING AUTHORITY"],
+      "name": "Parking (Impark, Green P, HonkMobile)",
+      "category": "transport",
+      "note": "Parking operators and apps; Green P is the Toronto Parking Authority brand."
+    },
+    {
+      "pattern": "BC FERRIES",
+      "aliases": ["BRITISH COLUMBIA FERRY"],
+      "name": "BC Ferries",
+      "category": "transport",
+      "regions": ["CA-BC"],
+      "note": "Mostly short commuter crossings (policy: transport)."
+    },
+    { "pattern": "TIM HORTONS", "aliases": ["TIM HORTON", "TIMHORTONS"], "name": "Tim Hortons", "category": "food" },
+    { "pattern": "STARBUCKS", "name": "Starbucks", "category": "food" },
+    { "pattern": "MCDONALDS", "aliases": ["MC DONALDS", "MCDONALD S"], "name": "McDonald's", "category": "food" },
+    {
+      "pattern": "A W RESTAURANT",
+      "aliases": ["A W", "A AND W"],
+      "name": "A&W",
+      "category": "food",
+      "note": "A&W normalises to \"A W\": the short alias may need a false-positive check."
+    },
+    { "pattern": "HARVEYS", "name": "Harvey's", "category": "food" },
+    { "pattern": "SWISS CHALET", "name": "Swiss Chalet", "category": "food" },
+    { "pattern": "BOSTON PIZZA", "name": "Boston Pizza", "category": "food" },
+    { "pattern": "MARY BROWNS", "name": "Mary Brown's", "category": "food" },
+    { "pattern": "SUBWAY", "name": "Subway", "category": "food" },
+    { "pattern": "PIZZA PIZZA", "name": "Pizza Pizza", "category": "food" },
+    { "pattern": "ST HUBERT", "aliases": ["ROTISSERIE ST HUBERT"], "name": "St-Hubert", "category": "food", "regions": ["CA-QC", "CA-ON", "CA-NB"] },
+    { "pattern": "DOORDASH", "name": "DoorDash", "category": "food" },
+    { "pattern": "UBER EATS", "aliases": ["UBEREATS"], "name": "Uber Eats", "category": "food" },
+    { "pattern": "SKIPTHEDISHES", "aliases": ["SKIP THE DISHES"], "name": "SkipTheDishes", "category": "food" },
+    {
+      "pattern": "AMAZON",
+      "aliases": ["AMAZON CA", "AMZN MKTP CA", "AMZN MKTP", "AMAZON MKTPL", "AMZN"],
+      "name": "Amazon.ca",
+      "category": "shopping",
+      "altCategories": ["market", "home", "entertainment"],
+      "note": "Marketplace mixes groceries, household goods and media; Prime/Prime Video is a separate entry."
+    },
+    {
+      "pattern": "CANADIAN TIRE",
+      "aliases": ["CDN TIRE", "CANADIAN TIRE STORE"],
+      "name": "Canadian Tire",
+      "category": "shopping",
+      "altCategories": ["home", "transport"],
+      "note": "Hardware, auto parts and service, sports and housewares; gas bars and the Triangle card payment are separate entries. Owns the Hudson's Bay brand since 2025."
+    },
+    { "pattern": "DOLLARAMA", "name": "Dollarama", "category": "shopping", "altCategories": ["market", "home"] },
+    {
+      "pattern": "WINNERS",
+      "aliases": ["HOMESENSE", "MARSHALLS"],
+      "name": "Winners / HomeSense / Marshalls",
+      "category": "shopping",
+      "altCategories": ["home"],
+      "note": "TJX Canada banners."
+    },
+    { "pattern": "BEST BUY", "aliases": ["BESTBUY"], "name": "Best Buy", "category": "shopping" },
+    { "pattern": "SPORT CHEK", "aliases": ["SPORTCHEK", "SPORT CHECK"], "name": "Sport Chek", "category": "shopping", "note": "Canadian Tire Corporation banner." },
+    { "pattern": "IKEA", "name": "IKEA", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "HOME DEPOT", "aliases": ["THE HOME DEPOT"], "name": "The Home Depot", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "RONA", "aliases": ["RONA INC", "RONA PLUS"], "name": "RONA", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "LA MAISON SIMONS", "aliases": ["SIMONS"], "name": "Simons", "category": "shopping", "note": "Department store based in Québec." },
+    {
+      "pattern": "INDIGO",
+      "aliases": ["CHAPTERS", "INDIGO CHAPTERS", "COLES", "INDIGO CA"],
+      "name": "Indigo / Chapters",
+      "category": "education",
+      "altCategories": ["shopping"],
+      "note": "Bookstores (policy: education). INDIGO PARK is parking (longer match wins)."
+    },
+    {
+      "pattern": "ROGERS",
+      "aliases": ["ROGERS WIRELESS", "ROGERS COMMUNICATIONS", "SHAW COMMUNICATIONS", "SHAW CABLE"],
+      "name": "Rogers",
+      "category": "bills",
+      "note": "Shaw's internet/TV became Rogers in 2023. Rogers Bank card payments are matched by the CREDIT CARD PAYMENT entry (longer match)."
+    },
+    { "pattern": "FIDO", "aliases": ["FIDO SOLUTIONS", "FIDO MOBILE"], "name": "Fido", "category": "bills", "note": "Rogers flanker brand." },
+    {
+      "pattern": "BELL CANADA",
+      "aliases": ["BELL MOBILITY", "BELL ALIANT", "BELL MTS"],
+      "name": "Bell",
+      "category": "bills",
+      "note": "Bare BELL is avoided (TACO BELL)."
+    },
+    { "pattern": "VIRGIN PLUS", "aliases": ["VIRGIN MOBILE", "LUCKY MOBILE"], "name": "Virgin Plus / Lucky Mobile", "category": "bills", "note": "Bell flanker brands." },
+    { "pattern": "TELUS", "aliases": ["TELUS MOBILITY", "TELUS COMMUNICATIONS"], "name": "Telus", "category": "bills" },
+    { "pattern": "KOODO", "aliases": ["KOODO MOBILE"], "name": "Koodo", "category": "bills", "note": "Telus flanker brand." },
+    { "pattern": "PUBLIC MOBILE", "name": "Public Mobile", "category": "bills", "note": "Telus prepaid brand." },
+    { "pattern": "FREEDOM MOBILE", "name": "Freedom Mobile", "category": "bills", "note": "Owned by Québecor (Vidéotron) since 2023." },
+    { "pattern": "VIDEOTRON", "aliases": ["FIZZ", "FIZZ MOBILE"], "name": "Vidéotron / Fizz", "category": "bills", "note": "Québecor; Fizz is its digital brand." },
+    { "pattern": "COGECO", "name": "Cogeco", "category": "bills", "regions": ["CA-ON", "CA-QC"] },
+    { "pattern": "CRAVE", "aliases": ["CRAVE TV", "CRAVETV"], "name": "Crave", "category": "entertainment", "note": "Bell Media streaming." },
+    { "pattern": "NETFLIX", "aliases": ["NETFLIX COM"], "name": "Netflix", "category": "entertainment" },
+    { "pattern": "DISNEYPLUS", "aliases": ["DISNEY PLUS"], "name": "Disney+", "category": "entertainment" },
+    {
+      "pattern": "AMAZON PRIME",
+      "aliases": ["PRIME VIDEO", "AMZN PRIME", "PRIMEVIDEO"],
+      "name": "Amazon Prime / Prime Video",
+      "category": "entertainment",
+      "altCategories": ["shopping"]
+    },
+    { "pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment" },
+    { "pattern": "CBC GEM", "name": "CBC Gem", "category": "entertainment" },
+    {
+      "pattern": "ILLICO",
+      "aliases": ["CLUB ILLICO", "ILLICO PLUS", "ILLICOPLUS"],
+      "name": "illico+ (formerly Club illico)",
+      "category": "entertainment",
+      "regions": ["CA-QC"],
+      "note": "Vidéotron streaming; clubillico.com redirected to illicoplus.ca on 2026-09-26, so the service appears renamed illico+."
+    },
+    {
+      "pattern": "APPLE COM BILL",
+      "aliases": ["APPLE COM", "ITUNES COM"],
+      "name": "Apple (App Store, iCloud)",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "One descriptor for apps, Apple Music and iCloud+ (policy: entertainment, bills as alternative)."
+    },
+    {
+      "pattern": "GOOGLE PLAY",
+      "aliases": ["GOOGLE YOUTUBE", "YOUTUBEPREMIUM", "YOUTUBE PREMIUM"],
+      "name": "Google Play / YouTube",
+      "category": "entertainment",
+      "altCategories": ["bills"]
+    },
+    { "pattern": "GOOGLE ONE", "aliases": ["GOOGLE STORAGE"], "name": "Google One", "category": "bills", "note": "Cloud storage (policy: bills)." },
+    { "pattern": "MICROSOFT 365", "aliases": ["MSBILL INFO", "MICROSOFT OFFICE"], "name": "Microsoft 365", "category": "bills", "note": "Policy: bills." },
+    {
+      "pattern": "LCBO",
+      "aliases": ["LCBO RAO"],
+      "name": "LCBO",
+      "category": "market",
+      "regions": ["CA-ON"],
+      "note": "Ontario liquor retailer; beer and wine are also sold in Ontario grocery and convenience stores since 2024."
+    },
+    { "pattern": "SAQ", "aliases": ["SOCIETE DES ALCOOLS DU QUEBEC", "SAQ DEPOT"], "name": "SAQ", "category": "market", "regions": ["CA-QC"] },
+    { "pattern": "BC LIQUOR", "aliases": ["BC LIQUOR STORE", "BC LIQUOR STORES"], "name": "BC Liquor Stores", "category": "market", "regions": ["CA-BC"] },
+    {
+      "pattern": "BEER STORE",
+      "aliases": ["THE BEER STORE", "BREWERS RETAIL"],
+      "name": "The Beer Store",
+      "category": "market",
+      "regions": ["CA-ON"],
+      "note": "Still operating in 2026 with fewer stores after Ontario opened beer sales to grocery and convenience stores."
+    },
+    { "pattern": "PET VALU", "aliases": ["PETVALU"], "name": "Pet Valu", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "PETSMART", "aliases": ["PET SMART"], "name": "PetSmart", "category": "other", "proposedCategory": "pets" },
+    {
+      "pattern": "VETERINARY",
+      "aliases": ["ANIMAL HOSPITAL", "VET CLINIC", "CLINIQUE VETERINAIRE", "HOPITAL VETERINAIRE"],
+      "name": "Veterinary clinic",
+      "category": "other",
+      "proposedCategory": "pets",
+      "note": "Generic words found in clinic names."
+    },
+    { "pattern": "SEPHORA", "name": "Sephora", "category": "other", "proposedCategory": "personalCare" },
+    {
+      "pattern": "DAYCARE",
+      "aliases": ["GARDERIE", "CHILD CARE", "CHILDCARE", "CENTRE DE LA PETITE ENFANCE"],
+      "name": "Childcare / daycare",
+      "category": "other",
+      "proposedCategory": "kids",
+      "note": "Generic words; regulated childcare is often around $10 a day under federal-provincial agreements."
+    },
+    { "pattern": "AIR CANADA", "aliases": ["AIR CAN", "AIR CANADA VACATIONS"], "name": "Air Canada", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "WESTJET", "aliases": ["WESTJET AIR", "WESTJET VACATIONS"], "name": "WestJet", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "PORTER AIRLINES",
+      "aliases": ["PORTER AIR", "FLYPORTER"],
+      "name": "Porter Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Bare PORTER is avoided (too generic)."
+    },
+    { "pattern": "VIA RAIL", "aliases": ["VIA RAIL CANADA", "VIARAIL"], "name": "VIA Rail", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "FLAIR AIRLINES",
+      "aliases": ["FLAIR AIR", "FLYFLAIR"],
+      "name": "Flair Airlines",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "Ultra-low-cost carrier; flyflair.com blocked automated checks on 2026-09-26, status not re-confirmed."
+    },
+    {
+      "pattern": "INTACT INSURANCE",
+      "aliases": ["INTACT ASSURANCE", "BELAIRDIRECT", "BELAIR DIRECT"],
+      "name": "Intact / belairdirect",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "belairdirect is Intact's direct brand."
+    },
+    {
+      "pattern": "DESJARDINS INSURANCE",
+      "aliases": ["DESJARDINS ASSURANCES", "DESJARDINS GENERAL INSURANCE"],
+      "name": "Desjardins Insurance",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    { "pattern": "TD INSURANCE", "aliases": ["TD ASSURANCE"], "name": "TD Insurance", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "AVIVA", "aliases": ["AVIVA CANADA", "AVIVA INSURANCE"], "name": "Aviva Canada", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "ICBC",
+      "aliases": ["INSURANCE CORPORATION OF BC", "ICBC AUTOPLAN"],
+      "name": "ICBC",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "regions": ["CA-BC"],
+      "note": "Public basic auto insurer (also driver licensing)."
+    },
+    {
+      "pattern": "SGI",
+      "aliases": ["SGI CANADA", "SASKATCHEWAN GOVERNMENT INSURANCE"],
+      "name": "SGI",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "regions": ["CA-SK"],
+      "note": "Public auto insurance and vehicle registration are billed together."
+    },
+    {
+      "pattern": "MANITOBA PUBLIC INSURANCE",
+      "aliases": ["AUTOPAC", "MPI AUTOPAC"],
+      "name": "Manitoba Public Insurance (Autopac)",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "regions": ["CA-MB"]
+    },
+    {
+      "pattern": "CANADA REVENUE AGENCY",
+      "aliases": ["CRA", "CRA ARC", "REVENUE CANADA", "RECEIVER GENERAL", "RECEIVER GENERAL FOR CANADA"],
+      "name": "Canada Revenue Agency",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Tax balances and instalments paid to the CRA. Refunds and benefits are income entries."
+    },
+    {
+      "pattern": "REVENU QUEBEC",
+      "name": "Revenu Québec",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "regions": ["CA-QC"],
+      "note": "Québec collects its own provincial income tax."
+    },
+    {
+      "pattern": "PROPERTY TAX",
+      "aliases": ["PROPERTY TAXES", "TAXES MUNICIPALES", "TAXE FONCIERE", "TAXES FONCIERES"],
+      "name": "Property tax (municipal)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "SERVICEONTARIO",
+      "aliases": ["SERVICE ONTARIO"],
+      "name": "ServiceOntario",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "regions": ["CA-ON"],
+      "note": "Driver's licence, vehicle permit and other government fees (policy: taxes)."
+    },
+    {
+      "pattern": "SAAQ",
+      "aliases": ["SOCIETE DE L ASSURANCE AUTOMOBILE DU QUEBEC"],
+      "name": "SAAQ",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "altCategories": ["insurance"],
+      "regions": ["CA-QC"],
+      "note": "Licence and registration fees (policy: taxes); they include the public injury-insurance contribution."
+    },
+    {
+      "pattern": "MONTHLY ACCOUNT FEE",
+      "aliases": ["MONTHLY FEE", "MONTHLY PLAN FEE", "PLAN FEE", "SERVICE CHARGE", "ANNUAL FEE", "FRAIS MENSUELS", "FRAIS DE SERVICE", "FRAIS ANNUELS"],
+      "name": "Bank account fee",
+      "category": "other",
+      "proposedCategory": "fees"
+    },
+    {
+      "pattern": "NSF FEE",
+      "aliases": ["NSF", "NSF SERVICE CHARGE", "NSF CHARGE"],
+      "name": "NSF fee",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Non-sufficient funds (bounced payment) charge."
+    },
+    {
+      "pattern": "OVERDRAFT INTEREST",
+      "aliases": ["OVERDRAFT FEE", "OVERDRAFT HANDLING", "OD HANDLING FEE"],
+      "name": "Overdraft charges",
+      "category": "other",
+      "proposedCategory": "fees"
+    },
+    {
+      "pattern": "PURCHASE INTEREST",
+      "aliases": ["CASH ADVANCE INTEREST", "INTEREST CHARGES", "INTERETS SUR ACHATS"],
+      "name": "Credit card interest",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Card interest lines; interest earned on savings is income and is not matched here."
+    },
+    {
+      "pattern": "CANADAHELPS",
+      "aliases": ["CANADA HELPS", "CANADAHELPS ORG"],
+      "name": "CanadaHelps",
+      "category": "other",
+      "proposedCategory": "giftsDonations",
+      "note": "Donation platform for registered charities."
+    },
+    {
+      "pattern": "PAYROLL DEPOSIT",
+      "aliases": ["PAYROLL", "PAYROLL DEP", "DEPOT PAIE"],
+      "name": "Payroll",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Most employers pay bi-weekly or semi-monthly; the employer name usually follows."
+    },
+    {
+      "pattern": "GST CANADA",
+      "aliases": ["CANADA GST", "GST HST CREDIT", "GST TPS"],
+      "name": "GST/HST credit",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Quarterly federal credit. Descriptor forms vary by bank and were not verified against real statements."
+    },
+    {
+      "pattern": "CANADA CHILD BENEFIT",
+      "aliases": ["CCB", "CANADA CCB", "CCB CANADA", "ALLOCATION CANADIENNE POUR ENFANTS"],
+      "name": "Canada Child Benefit",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Monthly. Descriptor forms not verified against real statements."
+    },
+    {
+      "pattern": "CPP CANADA",
+      "aliases": ["CANADA PENSION PLAN", "OAS CANADA", "OLD AGE SECURITY", "CPP RPC", "OAS SV"],
+      "name": "CPP / OAS pension",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Monthly federal pensions. Descriptor forms not verified against real statements."
+    },
+    {
+      "pattern": "EI CANADA",
+      "aliases": ["EMPLOYMENT INSURANCE", "EI AE", "ASSURANCE EMPLOI"],
+      "name": "Employment Insurance",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Paid every two weeks. Descriptor forms not verified against real statements."
+    },
+    {
+      "pattern": "CANADA RIT",
+      "aliases": ["INCOME TAX REFUND", "TAX REFUND"],
+      "name": "Income tax refund",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "CRA refund deposit. Descriptor forms not verified against real statements."
+    },
+    {
+      "pattern": "CANADA FED",
+      "aliases": ["FEDERAL PAYMENT"],
+      "name": "Federal government payment",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Generic federal deposit descriptor; more specific entries win when present."
+    },
+    {
+      "pattern": "INTERAC E TRANSFER",
+      "aliases": ["E TRANSFER", "ETRANSFER", "E TFR", "SEND E TFR", "INTERAC ETRNSFR", "VIREMENT INTERAC", "INTERAC TRANSFER"],
+      "name": "Interac e-Transfer",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Person-to-person transfer, not spending (rent paid this way needs the user to recategorise). Wording differs by bank."
+    },
+    {
+      "pattern": "CREDIT CARD PAYMENT",
+      "aliases": [
+        "PAYMENT THANK YOU", "PAYMENT RECEIVED THANK YOU", "PAIEMENT MERCI", "ROGERS BANK", "CANADIAN TIRE BANK", "CANADIAN TIRE MASTERCARD", "TRIANGLE MASTERCARD",
+        "PC MASTERCARD", "AMEX BILL PYMT"
+      ],
+      "name": "Credit card payment",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Paying a card bill moves money between the user's own accounts. Card names that contain a merchant name (Rogers, Canadian Tire) are listed so the longer match beats the merchant."
+    },
+    {
+      "pattern": "WEALTHSIMPLE",
+      "aliases": ["QUESTRADE"],
+      "name": "Savings or investing transfer (Wealthsimple, Questrade)",
+      "category": "other",
+      "proposedCategory": "savings",
+      "transactionKind": "transfer",
+      "note": "Money moved to an investing or savings app (policy: savings); a transfer when that account is tracked in the app."
+    },
+    {
+      "pattern": "ATM WITHDRAWAL",
+      "aliases": ["ABM WITHDRAWAL", "CASH WITHDRAWAL", "ATM W D", "ABM W D", "RETRAIT AU GUICHET", "RETRAIT GUICHET"],
+      "name": "Cash withdrawal (ATM)",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"],
+      "note": "Canadians often say ABM (automated banking machine)."
+    },
+    {
+      "pattern": "OLG",
+      "aliases": ["PLAYOLG", "PLAY OLG", "PROLINE"],
+      "name": "OLG / PlayOLG",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "regions": ["CA-ON"],
+      "note": "Ontario Lottery and Gaming: lottery, casinos, PROLINE+ sports betting. Atlantic Lottery also uses the Pro-Line name."
+    },
+    {
+      "pattern": "LOTO QUEBEC",
+      "aliases": ["LOTOQUEBEC", "ESPACEJEUX", "MISE O JEU"],
+      "name": "Loto-Québec",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "regions": ["CA-QC"]
+    },
+    {
+      "pattern": "BCLC",
+      "aliases": ["PLAYNOW", "PLAYNOW COM"],
+      "name": "BCLC / PlayNow",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "regions": ["CA-BC", "CA-MB"],
+      "note": "PlayNow also serves Manitoba."
+    },
+    { "pattern": "PLAYALBERTA", "aliases": ["PLAY ALBERTA"], "name": "PlayAlberta", "category": "entertainment", "tags": ["gambling"], "regions": ["CA-AB"] },
+    { "pattern": "ATLANTIC LOTTERY", "name": "Atlantic Lottery", "category": "entertainment", "tags": ["gambling"], "regions": ["CA-NB", "CA-NS", "CA-PE", "CA-NL"] },
+    {
+      "pattern": "BET365",
+      "aliases": ["BET 365"],
+      "name": "bet365",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Private operators are licensed in Ontario's iGaming market."
+    },
+    { "pattern": "FANDUEL", "name": "FanDuel", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "DRAFTKINGS", "name": "DraftKings", "category": "entertainment", "tags": ["gambling"] },
+    {
+      "pattern": "AFFIRM",
+      "aliases": ["AFFIRM CANADA", "PAYBRIGHT"],
+      "name": "Affirm",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "BNPL purchase or instalment repayment; when the plan is tracked as a loan account the repayment is a transfer. PayBright plans now show as Affirm."
+    },
+    {
+      "pattern": "KLARNA",
+      "name": "Klarna",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "BNPL purchase or instalment repayment; when the plan is tracked as a loan account the repayment is a transfer."
+    },
+    {
+      "pattern": "AFTERPAY",
+      "name": "Afterpay",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "BNPL purchase or instalment repayment; when the plan is tracked as a loan account the repayment is a transfer."
+    },
+    { "pattern": "SQ", "name": "Square (processor prefix)", "category": "other", "tags": ["processor"], "note": "SQ *MERCHANT: strip the prefix and match the rest." },
+    {
+      "pattern": "TST",
+      "name": "Toast (processor prefix)",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "TST* MERCHANT (restaurants): strip the prefix and match the rest."
+    },
+    {
+      "pattern": "PAYPAL",
+      "name": "PayPal",
+      "category": "other",
+      "altCategories": ["shopping"],
+      "tags": ["processor"],
+      "note": "PAYPAL *MERCHANT: strip the prefix and match the rest; person-to-person PayPal payments are transfers."
+    }
+  ],
+  "recurring": [
+    { "name": "Crave", "kind": "subscription", "category": "entertainment", "pattern": "CRAVE", "frequency": "monthly" },
+    { "name": "Netflix", "kind": "subscription", "category": "entertainment", "pattern": "NETFLIX", "frequency": "monthly" },
+    { "name": "Disney+", "kind": "subscription", "category": "entertainment", "pattern": "DISNEYPLUS", "frequency": "monthly" },
+    { "name": "Amazon Prime", "kind": "subscription", "category": "entertainment", "pattern": "AMAZON PRIME", "frequency": "monthly", "note": "Also sold yearly." },
+    { "name": "Spotify", "kind": "subscription", "category": "entertainment", "pattern": "SPOTIFY", "frequency": "monthly" },
+    {
+      "name": "Apple subscriptions (iCloud+, Apple Music, apps)",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "One descriptor for all Apple subscriptions; iCloud+ storage alone would be bills."
+    },
+    { "name": "Google One", "kind": "subscription", "category": "bills", "pattern": "GOOGLE ONE", "frequency": "monthly" },
+    { "name": "Microsoft 365", "kind": "subscription", "category": "bills", "pattern": "MICROSOFT 365", "frequency": "yearly", "note": "Monthly billing also offered." },
+    { "name": "YouTube Premium", "kind": "subscription", "category": "entertainment", "pattern": "YOUTUBEPREMIUM", "frequency": "monthly" },
+    { "name": "CBC Gem", "kind": "subscription", "category": "entertainment", "pattern": "CBC GEM", "frequency": "monthly" },
+    { "name": "illico+ (Club illico)", "kind": "subscription", "category": "entertainment", "pattern": "ILLICO", "frequency": "monthly", "regions": ["CA-QC"] },
+    {
+      "name": "GoodLife Fitness",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "GOODLIFE",
+      "frequency": "biweekly",
+      "note": "GoodLife prices memberships per bi-weekly period (biweeklyPrice on goodlifefitness.com); the app has no biweekly recurrence yet."
+    },
+    {
+      "name": "Costco membership",
+      "kind": "subscription",
+      "category": "market",
+      "frequency": "yearly",
+      "note": "Billed as COSTCO WHOLESALE like purchases; detect by the yearly amount."
+    },
+    { "name": "Hydro One", "kind": "utility", "category": "bills", "pattern": "HYDRO ONE", "frequency": "monthly", "regions": ["CA-ON"] },
+    { "name": "Toronto Hydro", "kind": "utility", "category": "bills", "pattern": "TORONTO HYDRO", "frequency": "monthly", "regions": ["CA-ON"] },
+    { "name": "Alectra Utilities", "kind": "utility", "category": "bills", "pattern": "ALECTRA", "frequency": "monthly", "regions": ["CA-ON"] },
+    { "name": "Hydro Ottawa", "kind": "utility", "category": "bills", "pattern": "HYDRO OTTAWA", "frequency": "monthly", "regions": ["CA-ON"] },
+    { "name": "Enbridge Gas", "kind": "utility", "category": "bills", "pattern": "ENBRIDGE GAS", "frequency": "monthly", "regions": ["CA-ON"], "note": "Natural gas." },
+    {
+      "name": "Hydro-Québec",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "HYDRO QUEBEC",
+      "frequency": "bimonthly",
+      "regions": ["CA-QC"],
+      "note": "Residential bills usually come every two months unless the customer uses the equalized (monthly) payment plan."
+    },
+    { "name": "Énergir", "kind": "utility", "category": "bills", "pattern": "ENERGIR", "frequency": "monthly", "regions": ["CA-QC"], "note": "Natural gas." },
+    {
+      "name": "BC Hydro",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "BC HYDRO",
+      "frequency": "bimonthly",
+      "regions": ["CA-BC"],
+      "note": "Often billed every two months; equal-payment plans are monthly."
+    },
+    {
+      "name": "FortisBC",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "FORTISBC",
+      "frequency": "monthly",
+      "regions": ["CA-BC"],
+      "note": "Natural gas, and electricity in parts of the BC Interior."
+    },
+    { "name": "ATCO", "kind": "utility", "category": "bills", "pattern": "ATCO", "frequency": "monthly", "regions": ["CA-AB"] },
+    {
+      "name": "EPCOR",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "EPCOR",
+      "frequency": "monthly",
+      "regions": ["CA-AB"],
+      "note": "Edmonton utilities and energy retail."
+    },
+    {
+      "name": "ENMAX",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ENMAX",
+      "frequency": "monthly",
+      "regions": ["CA-AB"],
+      "note": "Calgary electricity; City of Calgary utility charges often come on the same bill."
+    },
+    { "name": "SaskPower", "kind": "utility", "category": "bills", "pattern": "SASKPOWER", "frequency": "monthly", "regions": ["CA-SK"] },
+    { "name": "SaskEnergy", "kind": "utility", "category": "bills", "pattern": "SASKENERGY", "frequency": "monthly", "regions": ["CA-SK"] },
+    {
+      "name": "Manitoba Hydro",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "MANITOBA HYDRO",
+      "frequency": "monthly",
+      "regions": ["CA-MB"],
+      "note": "Electricity and natural gas."
+    },
+    { "name": "NB Power", "kind": "utility", "category": "bills", "pattern": "NB POWER", "frequency": "monthly", "regions": ["CA-NB"] },
+    { "name": "Nova Scotia Power", "kind": "utility", "category": "bills", "pattern": "NOVA SCOTIA POWER", "frequency": "monthly", "regions": ["CA-NS"] },
+    {
+      "name": "Water and sewer (municipal)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "irregular",
+      "note": "Billed by the municipality monthly, every two or three months or every four months depending on the city; some cities fold water into the property-tax bill."
+    },
+    {
+      "name": "Rogers",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "ROGERS",
+      "frequency": "monthly",
+      "note": "Includes former Shaw internet/TV customers (merged 2023)."
+    },
+    { "name": "Bell", "kind": "telecom", "category": "bills", "pattern": "BELL CANADA", "frequency": "monthly" },
+    { "name": "Telus", "kind": "telecom", "category": "bills", "pattern": "TELUS", "frequency": "monthly" },
+    { "name": "Fido", "kind": "telecom", "category": "bills", "pattern": "FIDO", "frequency": "monthly" },
+    { "name": "Koodo", "kind": "telecom", "category": "bills", "pattern": "KOODO", "frequency": "monthly" },
+    { "name": "Freedom Mobile", "kind": "telecom", "category": "bills", "pattern": "FREEDOM MOBILE", "frequency": "monthly" },
+    { "name": "Vidéotron", "kind": "telecom", "category": "bills", "pattern": "VIDEOTRON", "frequency": "monthly" },
+    { "name": "Virgin Plus", "kind": "telecom", "category": "bills", "pattern": "VIRGIN PLUS", "frequency": "monthly" },
+    { "name": "Public Mobile", "kind": "telecom", "category": "bills", "pattern": "PUBLIC MOBILE", "frequency": "monthly", "note": "Prepaid; renews every 30 days." },
+    { "name": "Fizz", "kind": "telecom", "category": "bills", "pattern": "FIZZ", "frequency": "monthly" },
+    { "name": "Cogeco", "kind": "telecom", "category": "bills", "pattern": "COGECO", "frequency": "monthly", "regions": ["CA-ON", "CA-QC"] },
+    { "name": "Eastlink", "kind": "telecom", "category": "bills", "pattern": "EASTLINK", "frequency": "monthly", "regions": ["CA-NS", "CA-NB", "CA-PE", "CA-NL"] },
+    { "name": "SaskTel", "kind": "telecom", "category": "bills", "pattern": "SASKTEL", "frequency": "monthly", "regions": ["CA-SK"] },
+    {
+      "name": "Home, tenant or auto insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Monthly pre-authorized debits are common (Intact, belairdirect, Desjardins, TD Insurance, Aviva...; see merchants)."
+    },
+    {
+      "name": "ICBC Autoplan",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "ICBC",
+      "frequency": "yearly",
+      "regions": ["CA-BC"],
+      "note": "Renewed yearly; can be paid up front or monthly."
+    },
+    {
+      "name": "SGI auto insurance and registration",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "SGI",
+      "frequency": "yearly",
+      "regions": ["CA-SK"],
+      "note": "Renewed yearly; monthly payment plans exist."
+    },
+    {
+      "name": "Manitoba Public Insurance (Autopac)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "AUTOPAC",
+      "frequency": "yearly",
+      "regions": ["CA-MB"],
+      "note": "Renewed yearly; payment plans exist."
+    },
+    {
+      "name": "SAAQ licence and registration",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "SAAQ",
+      "frequency": "yearly",
+      "regions": ["CA-QC"],
+      "note": "Includes the public injury-insurance contribution (policy: vehicle fees are taxes)."
+    },
+    {
+      "name": "Rent",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Often paid by Interac e-Transfer, which the matcher treats as a transfer; the user should mark it as rent."
+    },
+    { "name": "Condo fees", "kind": "rent", "category": "home", "frequency": "monthly" },
+    {
+      "name": "Mortgage payment",
+      "kind": "other",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Also semi-monthly, bi-weekly, weekly or accelerated bi-weekly/weekly. A transfer to the loan account when the mortgage is tracked as a loan."
+    },
+    {
+      "name": "CRA tax instalments",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "CRA",
+      "frequency": "quarterly",
+      "note": "For people who owe tax on income without withholding (mid-March, June, September and December)."
+    },
+    {
+      "name": "Revenu Québec instalments",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "REVENU QUEBEC",
+      "frequency": "quarterly",
+      "regions": ["CA-QC"]
+    },
+    {
+      "name": "Property tax instalments",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "irregular",
+      "note": "Two to six municipal instalments a year, or a monthly pre-authorized plan; sometimes collected with the mortgage payment."
+    },
+    {
+      "name": "Student loan repayment (NSLSC)",
+      "kind": "other",
+      "category": "education",
+      "pattern": "NSLSC",
+      "frequency": "monthly",
+      "note": "Monthly by default. A transfer to the loan account when the student loan is tracked as a loan."
+    },
+    { "name": "Childcare", "kind": "other", "category": "other", "proposedCategory": "kids", "frequency": "monthly" },
+    {
+      "name": "RESP contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly",
+      "note": "Automatic contribution; a transfer when the RESP is tracked as an investment account."
+    },
+    {
+      "name": "TFSA / RRSP automatic contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly",
+      "note": "Often timed to each payday (bi-weekly); a transfer when the plan is tracked as an account."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "9-8-8: Suicide Crisis Helpline",
+        "contact": "9-8-8",
+        "channels": ["phone", "text"],
+        "hours": "24/7/365",
+        "url": "https://988.ca/",
+        "verified": "2026-09-26",
+        "source": "https://988.ca/",
+        "note": "Published as \"Call or Text 9-8-8\". The page says to call 9-1-1 if safety is at risk."
+      },
+      {
+        "name": "Kids Help Phone",
+        "contact": "1-800-668-6868 or text CONNECT to 686868",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7",
+        "url": "https://kidshelpphone.ca/",
+        "verified": "2026-09-26",
+        "source": "https://kidshelpphone.ca/",
+        "note": "For children, youth and young adults. Live online chat is shown as 7 p.m. to midnight ET."
+      },
+      {
+        "name": "Hope for Wellness Help Line",
+        "contact": "1-855-242-3310",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "url": "https://www.hopeforwellness.ca/",
+        "verified": "2026-09-26",
+        "source": "https://www.hopeforwellness.ca/",
+        "note": "For Indigenous peoples across Canada."
+      }
+    ],
+    "debt": [
+      {
+        "name": "Credit Counselling Canada",
+        "contact": "1-866-398-5999",
+        "channels": ["phone", "web"],
+        "regions": ["CA-YT", "CA-NT", "CA-NU"],
+        "url": "https://creditcounsellingcanada.ca/",
+        "verified": "2026-09-26",
+        "source": "https://creditcounsellingcanada.ca/locate-a-counsellor/?cc=ON",
+        "note": "National association of non-profit credit counselling agencies. The site prints this number (\"to be connected with a remote counsellor\") only for Yukon, Northwest Territories and Nunavut; elsewhere users pick a member agency with the site's Find a Counsellor tool."
+      },
+      {
+        "name": "Financial Consumer Agency of Canada (FCAC)",
+        "contact": "1-866-461-FCAC (3222)",
+        "channels": ["phone"],
+        "hours": "Monday to Friday, 8:30 am to 5 pm, Eastern Time",
+        "url": "https://www.canada.ca/en/financial-consumer-agency.html",
+        "verified": "2026-09-26",
+        "source": "https://www.canada.ca/en/financial-consumer-agency/corporate/contact-us.html",
+        "note": "Federal information centre for questions about financial products and consumer rights; not a debt-counselling service. French: 1-866-461-ACFC (2232); TTY 1-866-914-6097; from outside Canada 613-960-4666."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "ConnexOntario",
+        "contact": "1-866-531-2600 or text CONNEX to 247247",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "regions": ["CA-ON"],
+        "url": "https://www.connexontario.ca/",
+        "verified": "2026-09-26",
+        "source": "https://www.connexontario.ca/",
+        "note": "Mental health, addiction and problem gambling services information and referral."
+      },
+      {
+        "name": "Jeu : aide et référence",
+        "contact": "1 800 461-0140",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "regions": ["CA-QC"],
+        "url": "https://aidejeu.ca/",
+        "verified": "2026-09-26",
+        "source": "https://aidejeu.ca/",
+        "note": "Montréal area: 514 527-0140. Published as \"Gratuit et confidentiel\"."
+      },
+      {
+        "name": "Gambling Support BC",
+        "contact": "1-888-795-6111",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "regions": ["CA-BC"],
+        "url": "https://www.gamblingsupportbc.ca/",
+        "verified": "2026-09-26",
+        "source": "https://www.gamblingsupportbc.ca/",
+        "note": "Free for BC residents."
+      },
+      {
+        "name": "211 Alberta",
+        "contact": "2-1-1",
+        "channels": ["phone", "text", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "regions": ["CA-AB"],
+        "url": "https://ab.211.ca/",
+        "verified": "2026-09-26",
+        "source": "https://www.alberta.ca/system/files/mha-get-help-mental-health-and-addiction.pdf",
+        "note": "Government of Alberta sheet (2026-04-30) calls 211 the primary access point for mental health and addiction services; phone support in 240 languages. The older Addiction Helpline (1-866-332-2322) could not be checked on an official page."
+      },
+      {
+        "name": "Virtual Rapid Access Addiction Medicine (Alberta)",
+        "contact": "1-844-383-7688",
+        "channels": ["phone"],
+        "hours": "Monday to Friday, 8:15 am – 4:30 p.m.",
+        "regions": ["CA-AB"],
+        "url": "https://www.alberta.ca/system/files/mha-get-help-mental-health-and-addiction.pdf",
+        "verified": "2026-09-26",
+        "source": "https://www.alberta.ca/system/files/mha-get-help-mental-health-and-addiction.pdf",
+        "note": "Low-barrier treatment for non-opioid substance use and behavioural addiction, gambling included (same Government of Alberta sheet)."
+      },
+      {
+        "name": "Saskatchewan Problem Gambling Help Line",
+        "contact": "1-800-306-6789",
+        "channels": ["phone"],
+        "hours": "24-hour",
+        "free": true,
+        "regions": ["CA-SK"],
+        "url": "https://www.saskatchewan.ca/residents/health/emergency-medical-services/problem-gambling-help-line",
+        "verified": "2026-09-26",
+        "source": "https://www.saskatchewan.ca/residents/health/emergency-medical-services/problem-gambling-help-line",
+        "note": "For people with gambling problems and their families."
+      },
+      {
+        "name": "Problem Gambling Helpline (Manitoba)",
+        "contact": "1-800-463-1554",
+        "channels": ["phone"],
+        "regions": ["CA-MB"],
+        "url": "https://sharedhealthmb.ca/services/mental-health/",
+        "verified": "2026-09-26",
+        "source": "https://sharedhealthmb.ca/services/mental-health/",
+        "note": "Listed by Shared Health Manitoba; hours not stated there. Manitoba Addictions Helpline: 1-855-662-6605."
+      },
+      {
+        "name": "Nova Scotia Mental Health and Addictions Intake",
+        "contact": "1-855-922-1122",
+        "channels": ["phone", "web"],
+        "hours": "Monday to Friday, 8:30 am to 4:30 pm (Tuesdays and Thursdays until 8:00 pm)",
+        "regions": ["CA-NS"],
+        "url": "https://mha.nshealth.ca/",
+        "verified": "2026-09-26",
+        "source": "https://mha.nshealth.ca/en/topics/substance-use-and-gambling/gambling",
+        "note": "Entry point for gambling counselling at Nova Scotia Health. 24/7 crisis line on the same page: 1-888-429-8167."
+      },
+      {
+        "name": "811 HealthLine (Newfoundland and Labrador)",
+        "contact": "811",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "regions": ["CA-NL"],
+        "url": "https://www.811healthline.ca/",
+        "verified": "2026-09-26",
+        "source": "https://www.gov.nl.ca/hcs/findhealthservices/helplines/",
+        "note": "General health line; the provincial page says to call 811 for a mental health and addictions crisis or support. No gambling-specific line was found on that page."
+      }
+    ]
+  },
+  "notes": "weekStart is sunday per CLDR weekData (firstDay CA = sun, https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/weekData.json). Ranks blend assets, customer count and consumer reach: Big Five plus Desjardins and National Bank first, then the big digital brands (Tangerine, Simplii, EQ Bank, Wealthsimple, KOHO), card issuers, regional banks and credit unions, brokers, BNPL and wallets; Interac is last because it is a transfer network. Legal names follow the OSFI who-we-regulate register (open.canada.ca CSV, fetched 2026-09-26) where the entity is federal; Desjardins, ATB and provincial credit unions are provincially regulated. Pending or recent structure changes to re-check: Laurentian Bank split between Fairstone and National Bank (closing expected 2026-11-01); KOHO bank licence; Questbank on the OSFI register; Coast Capital, Prospera and Sunshine Coast merger (2026-05-06); Conexus, Cornerstone and Synergy merger (2026-01-01); motusbank wind-down. Merchant notes: Hudson's Bay closed all stores on 2025-06-01, so it has no merchant rule; the Husky fuel brand no longer exists (sites became Co-op, Parkland banners and, in 2026, BVD travel centres), so it is not listed; Club illico appears renamed illico+. Category policy shared across country teams: gambling = entertainment + gambling tag; BNPL = shopping + bnpl tag; warehouse clubs/hypermarkets = market; drugstores = health; alcohol retailers = market; bookstores = education; vehicle fees = taxes; ATM = transfer. Income and Interac e-Transfer descriptors vary by bank and were compiled without real statements; confirm with user data. Model gaps: APR vs the app's monthly rate, the $10 floor and Québec's 5% minimum, revolving lines of credit and HELOCs, mortgage renewals, bi-weekly pay and bi-weekly bills (GoodLife, EI, BNPL), and bimonthly utility bills (Hydro-Québec, BC Hydro) that fit no frequency value."
+}

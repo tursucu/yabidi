@@ -49,6 +49,25 @@
           "items": { "$ref": "#/$defs/frequency" },
           "description": "Most common first."
         },
+        "extraPayments": {
+          "type": "array",
+          "description": "Statutory or customary extra salary payments (13th/14th salary, holiday pay) and the months they usually arrive.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "months"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "months": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "integer", "minimum": 1, "maximum": 12 }
+              },
+              "note": { "type": "string" }
+            }
+          }
+        },
         "note": { "type": "string" },
         "sources": { "$ref": "#/$defs/sources" }
       }
@@ -136,8 +155,8 @@
       "description": "The app's AccountKind values."
     },
     "frequency": {
-      "enum": ["weekly", "biweekly", "semimonthly", "monthly", "quarterly", "semiannual", "yearly", "irregular"],
-      "description": "The app supports weekly, monthly and yearly today (RecurrenceFrequency); the others are listed so the gap is visible."
+      "enum": ["weekly", "biweekly", "fourWeekly", "semimonthly", "monthly", "bimonthly", "quarterly", "semiannual", "yearly", "irregular"],
+      "description": "biweekly = every two weeks (26 a year), fourWeekly = every four weeks (13 a year), semimonthly = twice a month (24 a year), bimonthly = every two months (6 a year). The app supports weekly, monthly and yearly today (RecurrenceFrequency); the others are listed so the gap is visible."
     },
     "region": {
       "type": "string",
@@ -181,6 +200,12 @@
           "type": "string",
           "pattern": "^([a-z0-9-]+\\.)+[a-z]{2,}$",
           "description": "Main consumer website host, no scheme."
+        },
+        "brands": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Optional extension. Card programmes and product brands users know the institution by, in display case (Bonus, Maximum, World, Sapphire). Used to search the add-account list; not used for statement matching because many are common words."
         },
         "group": { "type": "string", "description": "Optional extension. Parent group when the brand belongs to another bank (e.g. \"Lloyds Banking Group\")." },
         "regions": {
@@ -290,6 +315,11 @@
                 "additionalProperties": false,
                 "required": ["percent"],
                 "properties": {
+                  "product": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z]*$",
+                    "description": "Product the cap applies to when caps differ by product rather than amount (camelCase: revolving, cashAdvance, overdraft, personal...). Omitted when the tier applies to all card balances."
+                  },
                   "upTo": { "$ref": "#/$defs/decimal" },
                   "percent": { "$ref": "#/$defs/decimal", "description": "Maximum contractual rate." },
                   "latePercent": { "$ref": "#/$defs/decimal", "description": "Maximum late-payment (overdue) rate." },

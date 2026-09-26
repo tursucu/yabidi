@@ -1,0 +1,1967 @@
+{
+  "$schema": "./schema.json",
+  "country": "GB",
+  "name": { "en": "United Kingdom", "local": "United Kingdom", "tr": "Birleşik Krallık", "cy": "Y Deyrnas Unedig" },
+  "asOf": "2026-09-26",
+  "currency": "GBP",
+  "languages": ["en-GB", "cy-GB"],
+  "weekStart": "monday",
+  "timeZone": "Europe/London",
+  "payFrequency": {
+    "common": ["monthly", "weekly", "fourWeekly", "biweekly"],
+    "note": "Monthly pay dominates: in the CIPP payslip survey 99% of payroll teams run a monthly payroll (35% also weekly, 18% four-weekly/lunar, 17% fortnightly); the last working day of the month is the most common pay date, then the 25th and 28th. Universal Credit is paid once a month; Child Benefit and State Pension every 4 weeks. Four-weekly means 13 pays a year (fourWeekly); the app supports only weekly, monthly and yearly today.",
+    "sources": [
+      "https://www.cipp.org.uk/static/eb2c1a65-8450-4e3a-8aca6b3657c48f92/Payslip-Statistics-Survey-Report-2023-2024-v1230703.pdf",
+      "https://www.gov.uk/universal-credit/how-youre-paid", "https://www.gov.uk/child-benefit-payment-dates"
+    ]
+  },
+  "categoryOrder": [
+    "market", "home", "bills", "transport", "fuel", "food", "shopping", "entertainment", "health", "insurance", "taxes", "kids", "personalCare", "pets", "travel",
+    "education", "giftsDonations", "fees", "savings", "other", "income"
+  ],
+  "institutions": [
+    {
+      "id": "gb.lloyds",
+      "name": "Lloyds Bank",
+      "legalName": "Lloyds Bank PLC",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["LLOYDS BANK", "LLOYDS", "LLOYDS BANK PLC", "LLOYDS TSB"],
+      "domain": "lloydsbank.com",
+      "group": "Lloyds Banking Group",
+      "note": "\"Lloyds and Lloyds Bank are trading names of Lloyds Bank plc\" (site footer). LLOYDS TSB is the pre-2013 name still seen on old references. MBNA cards and Halifax/Bank of Scotland are separate entries of the same group.",
+      "sources": [
+        "https://www.lloydsbank.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.barclays",
+      "name": "Barclays",
+      "legalName": "Barclays Bank UK PLC",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["BARCLAYS", "BARCLAYS BANK", "BARCLAYS BANK UK"],
+      "domain": "barclays.co.uk",
+      "group": "Barclays",
+      "note": "Ring-fenced UK retail bank (Barclays Bank UK PLC); Barclays Bank PLC is the non-ring-fenced entity. Barclaycard and Tesco Bank are separate entries of the same group.",
+      "sources": [
+        "https://www.barclays.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.natwest",
+      "name": "NatWest",
+      "legalName": "National Westminster Bank Plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["NATWEST", "NAT WEST", "NATIONAL WESTMINSTER", "NW CARD SERVICES"],
+      "domain": "natwest.com",
+      "group": "NatWest Group",
+      "note": "\"NW Card Services\" is how NatWest credit cards appear on other banks' statements (Lloyds merchant-name list). Ulster Bank and, since 1 May 2025, Sainsbury's Bank products are also provided by this legal entity.",
+      "sources": [
+        "https://www.natwest.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv",
+        "https://www.lloydsbank.com/help-guidance/everyday-banking/statements/unrecognised-transactions/merchant-names.html"
+      ]
+    },
+    {
+      "id": "gb.hsbc",
+      "name": "HSBC UK",
+      "legalName": "HSBC UK Bank Plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["HSBC", "HSBC UK", "HSBC BANK"],
+      "domain": "hsbc.co.uk",
+      "group": "HSBC",
+      "note": "first direct is a division of the same bank and shares the FSCS limit (first direct footer).",
+      "sources": [
+        "https://www.hsbc.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.santander",
+      "name": "Santander UK",
+      "legalName": "Santander UK Plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["SANTANDER", "SANTANDER UK", "ABBEY NATIONAL", "ALLIANCE LEICESTER"],
+      "domain": "santander.co.uk",
+      "group": "Banco Santander",
+      "note": "Bought TSB on 30 April 2026; TSB keeps its own brand and banking licence for now. Abbey National and Alliance & Leicester are former names still seen on old references.",
+      "sources": [
+        "https://www.santander.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.nationwide",
+      "name": "Nationwide",
+      "legalName": "Nationwide Building Society",
+      "type": "buildingSociety",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["NATIONWIDE", "NATIONWIDE BS", "NATIONWIDE BUILDING SOCIETY", "NWBS"],
+      "domain": "nationwide.co.uk",
+      "group": "Nationwide",
+      "note": "Largest building society (mutual). Virgin Money's business transferred into Nationwide on 2 April 2026; Virgin Money is listed separately because the brand continues. NWBS is the statement form listed by Lloyds.",
+      "sources": [
+        "https://www.nationwide.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2609.csv",
+        "https://www.lloydsbank.com/help-guidance/everyday-banking/statements/unrecognised-transactions/merchant-names.html"
+      ]
+    },
+    {
+      "id": "gb.halifax",
+      "name": "Halifax",
+      "legalName": "Bank of Scotland plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["HALIFAX"],
+      "domain": "halifax.co.uk",
+      "group": "Lloyds Banking Group",
+      "note": "\"Halifax is a division of Bank of Scotland plc\" (site footer); shares the FSCS limit with Bank of Scotland.",
+      "sources": [
+        "https://www.halifax.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.monzo",
+      "name": "Monzo",
+      "legalName": "Monzo Bank Limited",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["MONZO", "MONZO BANK"],
+      "domain": "monzo.com",
+      "note": "App-only bank; Monzo Flex (pay-later credit) is a revolving credit product inside the app.",
+      "sources": [
+        "https://monzo.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UK Ltd",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 9,
+      "aliases": ["REVOLUT", "REVOLUT LTD", "REVOLUT BANK UK"],
+      "domain": "revolut.com",
+      "note": "PRA lifted the licence restrictions on 11 March 2026 (end of mobilisation); Revolut Bank UK Ltd is on the PRA bank list (1 September 2026). Existing UK customers are moved from the e-money firm Revolut Ltd to the bank in phased batches, so some accounts may still be e-money (no FSCS) - check the entity shown in the app. Credit products may follow; not assumed here.",
+      "sources": [
+        "https://www.revolut.com/news/revolut_launches_uk_bank/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.starling",
+      "name": "Starling Bank",
+      "legalName": "Starling Bank Limited",
+      "type": "neobank",
+      "kinds": ["bank", "loan"],
+      "rank": 10,
+      "aliases": ["STARLING", "STARLING BANK"],
+      "domain": "starlingbank.com",
+      "sources": [
+        "https://www.starlingbank.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.tsb",
+      "name": "TSB",
+      "legalName": "TSB Bank plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 11,
+      "aliases": ["TSB", "TSB BANK"],
+      "domain": "tsb.co.uk",
+      "group": "Santander UK",
+      "note": "Santander UK completed the purchase from Sabadell on 30 April 2026; \"TSB will continue to operate as a separate bank under its own brand for now\" with its own licence (separate FSCS protection). Expect a later brand/customer migration.",
+      "sources": [
+        "https://www.tsb.co.uk/", "https://www.santander.co.uk/about-santander/media-centre/press-releases/santander-uk-completes-cash-acquisition-of-tsb-banking/",
+        "https://www.santander.co.uk/personal/TSB-acquisition"
+      ]
+    },
+    {
+      "id": "gb.virgin-money",
+      "name": "Virgin Money",
+      "legalName": "Nationwide Building Society",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 12,
+      "aliases": ["VIRGIN MONEY", "CLYDESDALE BANK", "YORKSHIRE BANK", "CYBG"],
+      "domain": "uk.virginmoney.com",
+      "group": "Nationwide",
+      "note": "Nationwide bought Virgin Money UK in October 2024; after court approval on 23 February 2026 the business transferred to Nationwide Building Society on 2 April 2026 (sort codes unchanged, brand kept). Clydesdale Bank Plc still appears on the PRA list; Clydesdale Bank and Yorkshire Bank are older brand names still seen on statements.",
+      "sources": [
+        "https://uk.virginmoney.com/nationwide-transfer/", "https://www.nationwide.co.uk/news-and-stories/bringing-nationwide-and-virgin-money-together",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.paypal",
+      "name": "PayPal",
+      "legalName": "PayPal UK Ltd",
+      "type": "wallet",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 13,
+      "aliases": ["PAYPAL", "PAYPAL UK"],
+      "domain": "paypal.com",
+      "note": "UK accounts are with PayPal UK Ltd (e-money FRN 994790, consumer credit FRN 996405). Balance = bank-like wallet; PayPal Credit = revolving credit; Pay in 3 = BNPL (Deferred Payment Credit, FCA-regulated from 15 July 2026). Also appears as a processor prefix on card lines (see merchants).",
+      "sources": ["https://www.paypal.com/uk/home", "https://register.fca.org.uk/s/search?q=PayPal&type=Companies"]
+    },
+    {
+      "id": "gb.barclaycard",
+      "name": "Barclaycard",
+      "legalName": "Barclays Bank UK PLC",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan"],
+      "rank": 14,
+      "aliases": ["BARCLAYCARD"],
+      "domain": "barclaycard.co.uk",
+      "group": "Barclays",
+      "note": "\"Barclaycard is a trading name of Barclays Bank UK PLC\" (site footer). Also issues partner cards such as the Amazon Barclaycard.",
+      "sources": [
+        "https://www.barclaycard.co.uk/personal",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.american-express",
+      "name": "American Express",
+      "legalName": "American Express Services Europe Limited",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 15,
+      "aliases": ["AMERICAN EXPRESS", "AMEX", "AMERICAN EXPRESS SERVICES EUROPE"],
+      "domain": "americanexpress.com",
+      "note": "UK cards are issued by American Express Services Europe Limited (FCA 661836). Includes credit cards and charge cards (e.g. Platinum), which must be paid in full.",
+      "sources": ["https://www.americanexpress.com/en-gb/company/about/information/"]
+    },
+    {
+      "id": "gb.rbs",
+      "name": "Royal Bank of Scotland",
+      "legalName": "The Royal Bank of Scotland plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 16,
+      "aliases": ["RBS", "ROYAL BANK OF SCOTLAND", "ROYAL BANK"],
+      "domain": "rbs.co.uk",
+      "group": "NatWest Group",
+      "regions": ["GB-SCT"],
+      "note": "NatWest Group's main brand in Scotland.",
+      "sources": [
+        "https://www.rbs.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.bank-of-scotland",
+      "name": "Bank of Scotland",
+      "legalName": "Bank of Scotland plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 17,
+      "aliases": ["BANK OF SCOTLAND"],
+      "domain": "bankofscotland.co.uk",
+      "group": "Lloyds Banking Group",
+      "regions": ["GB-SCT"],
+      "note": "Same legal entity as Halifax; branch network mainly in Scotland.",
+      "sources": [
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv",
+        "https://www.halifax.co.uk/"
+      ]
+    },
+    {
+      "id": "gb.first-direct",
+      "name": "first direct",
+      "legalName": "HSBC UK Bank Plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 18,
+      "aliases": ["FIRST DIRECT", "FIRSTDIRECT"],
+      "domain": "firstdirect.com",
+      "group": "HSBC",
+      "note": "\"first direct is a division of HSBC UK Bank plc\" (site footer); phone/app bank with no branches.",
+      "sources": [
+        "https://www.firstdirect.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.chase",
+      "name": "Chase UK",
+      "legalName": "J.P. Morgan Europe Limited",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 19,
+      "aliases": ["CHASE", "CHASE UK", "J P MORGAN EUROPE"],
+      "domain": "chase.co.uk",
+      "group": "JPMorgan Chase",
+      "note": "\"Chase is a registered trademark, and a trading name of J.P. Morgan Europe Limited\" (FRN 124579). Investments are with J.P. Morgan Personal Investing Limited.",
+      "sources": [
+        "https://www.chase.co.uk/gb/en/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.nsandi",
+      "name": "NS&I",
+      "legalName": "National Savings and Investments",
+      "type": "savingsBank",
+      "kinds": ["bank"],
+      "rank": 20,
+      "aliases": ["NS&I", "NATIONAL SAVINGS", "NATIONAL SAVINGS AND INVESTMENTS", "PREMIUM BONDS"],
+      "domain": "nsandi.com",
+      "note": "Government savings bank \"backed by HM Treasury\" (over 24 million customers); not on the PRA/FCA registers. Closest type is savingsBank. Premium Bonds pay tax-free prizes instead of interest (£25 to £50,000 holding).",
+      "sources": ["https://www.nsandi.com/", "https://www.nsandi.com/products/premium-bonds"]
+    },
+    {
+      "id": "gb.capital-one",
+      "name": "Capital One UK",
+      "legalName": "Capital One (Europe) plc",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 21,
+      "aliases": ["CAPITAL ONE", "CAPITAL ONE EUROPE"],
+      "domain": "capitalone.co.uk",
+      "group": "Capital One",
+      "note": "FCA FRN 204440; credit cards only in the UK (credit-builder focus).",
+      "sources": ["https://www.capitalone.co.uk/", "https://register.fca.org.uk/s/search?q=Capital%20One&type=Companies"]
+    },
+    {
+      "id": "gb.tesco-bank",
+      "name": "Tesco Bank",
+      "legalName": "Barclays Bank UK PLC",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 22,
+      "aliases": ["TESCO BANK", "TESCO CREDIT CARD", "TESCO PERSONAL FINANCE"],
+      "domain": "tescobank.com",
+      "group": "Barclays",
+      "note": "\"Tesco Bank is a trading name of Barclays Bank UK PLC\" (site footer): Barclays took over the cards, loans and savings on 1 November 2024 and keeps the Tesco Bank brand under a partnership with Tesco. Tesco kept insurance and ATMs.",
+      "sources": ["https://www.tescobank.com/"]
+    },
+    {
+      "id": "gb.mbna",
+      "name": "MBNA",
+      "legalName": "MBNA Limited",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan"],
+      "rank": 23,
+      "aliases": ["MBNA", "MBNA LIMITED"],
+      "domain": "mbna.co.uk",
+      "group": "Lloyds Banking Group",
+      "note": "\"Credit cards: are issued by MBNA Limited\"; MBNA personal loans are provided by Lloyds Bank plc (site footer).",
+      "sources": ["https://www.mbna.co.uk/", "https://www.lloydsbank.com/help-guidance/everyday-banking/statements/unrecognised-transactions/merchant-names.html"]
+    },
+    {
+      "id": "gb.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Financial Services UK Limited",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 24,
+      "aliases": ["KLARNA"],
+      "domain": "klarna.com",
+      "note": "UK entity on the FCA register (FRN 987889). Pay in 3 / Pay in 30 days are Deferred Payment Credit, FCA-regulated for agreements from 15 July 2026 (earlier agreements stay unregulated).",
+      "sources": ["https://register.fca.org.uk/s/search?q=Klarna&type=Companies", "https://www.fca.org.uk/consumers/buy-now-pay-later"]
+    },
+    {
+      "id": "gb.co-operative-bank",
+      "name": "The Co-operative Bank",
+      "legalName": "The Co-operative Bank p.l.c.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 25,
+      "aliases": ["CO OPERATIVE BANK", "THE CO OPERATIVE BANK", "SMILE"],
+      "domain": "co-operativebank.co.uk",
+      "group": "Coventry Building Society",
+      "note": "Owned by Coventry Building Society since 1 January 2025. A court hearing on 2 December 2026 will decide on transferring the Bank (and its internet bank smile) into the Society, expected 1 January 2027; the Co-operative Bank and smile names would stay as trading names. Despite the name it is not a member-owned co-operative, so type is bank.",
+      "sources": [
+        "https://www.co-operativebank.co.uk/coventry-transfer/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.metro-bank",
+      "name": "Metro Bank",
+      "legalName": "Metro Bank PLC",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 26,
+      "aliases": ["METRO BANK", "METRO BANK PLC"],
+      "domain": "metrobankonline.co.uk",
+      "note": "Still independent (Metro Bank Holdings PLC) as of September 2026; a 2025 takeover approach by Pollen Street did not lead to a completed deal (not verified beyond news reports).",
+      "sources": [
+        "https://www.metrobankonline.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.coventry-bs",
+      "name": "Coventry Building Society",
+      "legalName": "Coventry Building Society",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 27,
+      "aliases": ["COVENTRY BS", "COVENTRY BUILDING SOCIETY", "COVENTRY B S"],
+      "domain": "coventrybuildingsociety.co.uk",
+      "group": "Coventry Building Society",
+      "note": "Second-largest building society; owns The Co-operative Bank (see that entry).",
+      "sources": [
+        "https://www.coventrybuildingsociety.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.yorkshire-bs",
+      "name": "Yorkshire Building Society",
+      "legalName": "Yorkshire Building Society",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 28,
+      "aliases": ["YORKSHIRE BS", "YORKSHIRE BUILDING SOCIETY", "YBS", "CHELSEA BUILDING SOCIETY", "NORWICH PETERBOROUGH"],
+      "domain": "ybs.co.uk",
+      "note": "Trades also as Chelsea Building Society and Norwich & Peterborough (site footer).",
+      "sources": [
+        "https://www.ybs.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.skipton-bs",
+      "name": "Skipton Building Society",
+      "legalName": "Skipton Building Society",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 29,
+      "aliases": ["SKIPTON BS", "SKIPTON BUILDING SOCIETY"],
+      "domain": "skipton.co.uk",
+      "sources": [
+        "https://www.skipton.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/building-societies-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.ulster-bank",
+      "name": "Ulster Bank",
+      "legalName": "National Westminster Bank Plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 30,
+      "aliases": ["ULSTER BANK", "ULSTERBANK"],
+      "domain": "ulsterbank.co.uk",
+      "group": "NatWest Group",
+      "regions": ["GB-NIR"],
+      "note": "\"Ulster Bank, a business name of National Westminster Bank Plc\" (site footer); Northern Ireland only. Not the separate Ulster Bank Ireland DAC, which left the Republic of Ireland market.",
+      "sources": [
+        "https://www.ulsterbank.co.uk/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.zopa",
+      "name": "Zopa",
+      "legalName": "Zopa Bank Limited",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 31,
+      "aliases": ["ZOPA", "ZOPA BANK"],
+      "domain": "zopa.com",
+      "note": "Digital bank known for personal loans, car finance, credit cards and savings; zopa.com could not be read automatically, legal name from the PRA list.",
+      "sources": ["https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"]
+    },
+    {
+      "id": "gb.kroo",
+      "name": "Kroo",
+      "legalName": "Kroo Bank Ltd",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 32,
+      "aliases": ["KROO", "KROO BANK"],
+      "domain": "kroo.com",
+      "sources": [
+        "https://kroo.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.vanquis",
+      "name": "Vanquis",
+      "legalName": "Vanquis Bank Limited",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 33,
+      "aliases": ["VANQUIS", "VANQUIS BANK"],
+      "domain": "vanquis.com",
+      "group": "Vanquis Banking Group",
+      "note": "Credit-builder cards (minimum payment 1% plus interest and fees per its own guidance), loans, savings; car finance via Moneybarn.",
+      "sources": [
+        "https://www.vanquis.com/",
+        "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/authorisations/which-firms-does-the-pra-regulate/2026/banks-list-2609.csv"
+      ]
+    },
+    {
+      "id": "gb.newday",
+      "name": "NewDay",
+      "legalName": "NewDay Ltd",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 34,
+      "aliases": ["NEWDAY", "NEW DAY"],
+      "domain": "newday.co.uk",
+      "note": "FRN 690292. Issues its own card brands (e.g. Aqua, Marbles, Fluid) and retailer cards; bought the Argos Card portfolio from Sainsbury's (announced October 2024). Card names on statements vary by brand.",
+      "sources": [
+        "https://register.fca.org.uk/s/search?q=NewDay&type=Companies",
+        "https://www.lloydsbank.com/help-guidance/everyday-banking/statements/unrecognised-transactions/merchant-names.html"
+      ]
+    },
+    {
+      "id": "gb.sainsburys-bank",
+      "name": "Sainsbury's Bank",
+      "legalName": "National Westminster Bank Plc",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 35,
+      "aliases": ["SAINSBURYS BANK", "SAINSBURYS MONEY"],
+      "domain": "sainsburysbank.co.uk",
+      "group": "NatWest Group",
+      "note": "Cards, loans and savings transferred to National Westminster Bank Plc on 1 May 2025 (Part VII scheme). On 1 July 2026 Sainsbury's launched the Sainsbury's Money brand and Sainsbury's Bank gave up its banking permissions; NatWest provides the Nectar credit card, savings and loans.",
+      "sources": [
+        "https://corporate.sainsburys.co.uk/news/press-releases/launch-of-sainsbury-s-money-as-sainsbury-s-bank-transformation-completes/",
+        "https://www.natwest.com/business/frequently-asked-questions/general-banking-information/general/Sainsburys-Bank-transfer-scheme-update.html"
+      ]
+    },
+    {
+      "id": "gb.clearpay",
+      "name": "Clearpay",
+      "legalName": "Clearpay Finance Limited",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 36,
+      "aliases": ["CLEARPAY"],
+      "domain": "clearpay.co.uk",
+      "group": "Block",
+      "note": "Shown on the FCA register with \"Temporary Permission\" (FRN 826341): the Deferred Payment Credit regime started on 15 July 2026 with a temporary permissions regime for BNPL lenders.",
+      "sources": ["https://register.fca.org.uk/s/search?q=Clearpay&type=Companies", "https://www.fca.org.uk/consumers/buy-now-pay-later"]
+    },
+    {
+      "id": "gb.hargreaves-lansdown",
+      "name": "Hargreaves Lansdown",
+      "legalName": "Hargreaves Lansdown Asset Management Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 37,
+      "aliases": ["HARGREAVES LANSDOWN"],
+      "domain": "hl.co.uk",
+      "note": "Largest UK investment platform (ISA, SIPP, Junior ISA, Lifetime ISA, fund & share account); FRN 115248. Taken private by a CVC-led consortium in 2025 (not re-verified here).",
+      "sources": ["https://www.hl.co.uk/"]
+    },
+    {
+      "id": "gb.vanguard",
+      "name": "Vanguard UK",
+      "legalName": "Vanguard Asset Management, Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 38,
+      "aliases": ["VANGUARD", "VANGUARD ASSET MANAGEMENT", "VANGUARD INVESTOR"],
+      "domain": "vanguardinvestor.co.uk",
+      "note": "Vanguard Investor platform (ISA, SIPP, Junior ISA, general account); FRN 527839.",
+      "sources": ["https://www.vanguardinvestor.co.uk/", "https://register.fca.org.uk/s/search?q=Vanguard%20Asset%20Management&type=Companies"]
+    },
+    {
+      "id": "gb.trading-212",
+      "name": "Trading 212",
+      "legalName": "Trading 212 UK Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 39,
+      "aliases": ["TRADING 212", "TRADING212"],
+      "domain": "trading212.com",
+      "note": "FRN 609146. Offers Stocks & Shares ISA, cash ISA and invest accounts; trading212.com could not be opened automatically.",
+      "sources": ["https://register.fca.org.uk/s/search?q=Trading%20212&type=Companies"]
+    },
+    {
+      "id": "gb.aj-bell",
+      "name": "AJ Bell",
+      "legalName": "AJ Bell Securities Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 40,
+      "aliases": ["AJ BELL", "A J BELL", "AJ BELL YOUINVEST"],
+      "domain": "ajbell.co.uk",
+      "note": "FRN 155593, also trading as AJ Bell Dodl and AJ Bell Touch; \"AJ Bell Youinvest\" is a former platform name.",
+      "sources": ["https://www.ajbell.co.uk/", "https://register.fca.org.uk/s/search?q=AJ%20Bell&type=Companies"]
+    },
+    {
+      "id": "gb.freetrade",
+      "name": "Freetrade",
+      "legalName": "Freetrade Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 41,
+      "aliases": ["FREETRADE"],
+      "domain": "freetrade.io",
+      "note": "\"Freetrade is a trading name of Freetrade Limited\" (FCA reg. no. 783189). Owned by IG Group since 2025 (not re-verified here).",
+      "sources": ["https://freetrade.io/"]
+    },
+    {
+      "id": "gb.interactive-investor",
+      "name": "interactive investor",
+      "legalName": "Interactive Investor Services Limited",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 42,
+      "aliases": ["INTERACTIVE INVESTOR", "II CO UK"],
+      "domain": "ii.co.uk",
+      "note": "Flat-fee investment platform (ISA, SIPP, trading account); owned by aberdeen (formerly abrdn) since 2022 (not re-verified here).",
+      "sources": ["https://www.ii.co.uk/"]
+    },
+    {
+      "id": "gb.nest",
+      "name": "Nest",
+      "legalName": "Nest Corporation",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 43,
+      "aliases": ["NEST", "NEST PENSIONS", "NEST CORPORATION"],
+      "domain": "nestpensions.org.uk",
+      "note": "Government-backed auto-enrolment workplace pension (\"over 13 million members\"). Occupational schemes are overseen by The Pensions Regulator, not the FCA register. Contributions come out of payroll, so users see balances, not bank lines.",
+      "sources": ["https://www.nestpensions.org.uk/"]
+    },
+    {
+      "id": "gb.peoples-pension",
+      "name": "People's Pension",
+      "legalName": "People's Partnership",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 44,
+      "aliases": ["PEOPLES PENSION", "THE PEOPLES PENSION", "PEOPLES PARTNERSHIP", "B&CE"],
+      "domain": "peoplespension.co.uk",
+      "note": "Large multi-employer workplace pension (\"People's Partnership, provider of People's Pension\"; formerly B&CE and \"The People's Pension\").",
+      "sources": ["https://www.peoplespension.co.uk/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "gb.current-account",
+      "name": { "en": "Current account", "local": "Current account", "tr": "Vadesiz hesap (current account)" },
+      "note": "Everyday account with debit card, Direct Debits and Faster Payments; an arranged overdraft is a credit line on this account (see loans).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "gb.easy-access-savings",
+      "name": { "en": "Easy access savings", "local": "Easy access savings account", "tr": "Kolay erişimli birikim hesabı" },
+      "note": "Variable rate, withdrawals allowed (some limit the number per year). Interest is taxable above the Personal Savings Allowance.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "gb.fixed-rate-bond",
+      "name": { "en": "Fixed-rate bond", "local": "Fixed-rate bond", "tr": "Sabit faizli vadeli hesap (fixed-rate bond)" },
+      "note": "Bank or building society term deposit (typically 1 to 5 years), no access until maturity. Not a traded bond.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "gb.regular-saver",
+      "name": { "en": "Regular saver", "local": "Regular savings account", "tr": "Düzenli birikim hesabı" },
+      "note": "Fixed monthly deposits up to a cap set by the bank, usually for 12 months, at a higher rate; often requires a current account with the same bank.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "gb.cash-isa",
+      "name": { "en": "Cash ISA", "local": "Cash ISA", "tr": "Nakit ISA (vergisiz birikim hesabı)" },
+      "note": "Tax-free interest. Overall ISA allowance is £20,000 in the 2026 to 2027 tax year (6 April to 5 April), shared across all ISAs. From 6 April 2027 the cash ISA limit falls to £12,000 for people under 65 (65 and over keep £20,000) within the unchanged £20,000 overall limit; transfers from stocks & shares ISAs into cash ISAs will not be allowed and interest on cash held in non-cash ISAs will be charged at a flat 22% (Budget 2025; HMRC policy paper and June 2026 factsheet). Can be easy access, notice or fixed rate.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.gov.uk/individual-savings-accounts", "https://www.gov.uk/individual-savings-accounts/how-isas-work",
+        "https://www.gov.uk/government/publications/reduction-in-the-cash-individual-savings-account-isa-limit/cash-individual-savings-account-isa-limit-reduction",
+        "https://www.gov.uk/government/publications/fiscal-events-2026-factsheets/isa-reform-2027-anti-circumvention-rules-factsheet"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.stocks-and-shares-isa",
+      "name": { "en": "Stocks & Shares ISA", "local": "Stocks and shares ISA", "tr": "Hisse senedi ISA (vergisiz yatırım hesabı)" },
+      "note": "No UK tax on dividends, interest or capital gains; counts toward the £20,000 overall allowance (2026 to 2027). From 6 April 2027 cash held inside it earns interest taxed at 22% and 100% cash-like holdings are restricted (anti-circumvention rules).",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.gov.uk/individual-savings-accounts/how-isas-work",
+        "https://www.gov.uk/government/publications/fiscal-events-2026-factsheets/isa-reform-2027-anti-circumvention-rules-factsheet"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.lifetime-isa",
+      "name": { "en": "Lifetime ISA", "local": "Lifetime ISA", "tr": "Lifetime ISA (ilk ev veya emeklilik için vergisiz hesap)" },
+      "note": "Open at 18 to 39; pay in up to £4,000 a year until 50; the government adds a 25% bonus (up to £1,000 a year). For a first home or later life; other withdrawals carry a government charge (see gov.uk). Can hold cash or investments; the £4,000 counts toward the £20,000 ISA allowance.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.gov.uk/lifetime-isa"]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.junior-isa",
+      "name": { "en": "Junior ISA", "local": "Junior ISA", "tr": "Çocuk ISA hesabı (Junior ISA)" },
+      "note": "For under-18s living in the UK; limit £9,000 in 2026 to 2027. Cash or stocks & shares; the money belongs to the child, who takes control at 16 and can withdraw at 18.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.gov.uk/junior-individual-savings-accounts"]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.sipp",
+      "name": { "en": "SIPP", "local": "Self-invested personal pension (SIPP)", "tr": "SIPP (bireysel emeklilik yatırım hesabı)" },
+      "note": "Personal pension where the saver picks the investments (platforms such as Hargreaves Lansdown, AJ Bell, Vanguard). Tax relief on contributions; with relief at source the provider adds basic-rate (20%) relief to the pot.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.gov.uk/personal-pensions-your-rights", "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief"]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.workplace-pension",
+      "name": { "en": "Workplace pension", "local": "Workplace pension", "tr": "İşyeri emeklilik planı" },
+      "note": "Auto-enrolment defined-contribution pension (e.g. Nest, People's Pension). Minimum total contribution 8% of qualifying earnings, of which the employer pays at least 3%. Deducted through payroll, so it never shows as a bank transaction.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay"]
+    },
+    {
+      "kind": "bank",
+      "id": "gb.premium-bonds",
+      "name": { "en": "Premium Bonds", "local": "Premium Bonds", "tr": "Premium Bonds (ikramiyeli devlet tahvili)" },
+      "note": "NS&I product: no interest; a monthly prize draw pays tax-free prizes (£25 to £1 million). Hold £25 to £50,000; 100% government-backed. Treat as cash savings; prizes are income.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.nsandi.com/products/premium-bonds"]
+    },
+    {
+      "kind": "investment",
+      "id": "gb.general-investment-account",
+      "name": { "en": "General investment account", "local": "General investment account (GIA)", "tr": "Genel yatırım hesabı" },
+      "note": "Ordinary (taxable) share/fund account, used once ISA and pension allowances are full. Dividends and gains may be taxable.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "creditCard",
+      "id": "gb.credit-card",
+      "name": { "en": "Credit card", "local": "Credit card", "tr": "Kredi kartı" },
+      "note": "Revolving credit quoted as an APR; 0% balance-transfer and purchase offers are common. Charge cards (e.g. some Amex cards) must be cleared every month."
+    },
+    {
+      "kind": "loan",
+      "id": "gb.mortgage",
+      "name": { "en": "Mortgage", "local": "Mortgage", "tr": "Konut kredisi (mortgage)" },
+      "note": "Usually a 2- or 5-year fixed or tracker deal, then the lender's standard variable rate until remortgaged. See loans.details."
+    },
+    {
+      "kind": "loan",
+      "id": "gb.personal-loan",
+      "name": { "en": "Personal loan", "local": "Personal loan", "tr": "İhtiyaç kredisi" },
+      "note": "Unsecured, fixed rate, fixed monthly payments (1 to 7 years)."
+    },
+    {
+      "kind": "loan",
+      "id": "gb.car-finance",
+      "name": { "en": "Car finance (HP or PCP)", "local": "Car finance (hire purchase or PCP)", "tr": "Taşıt finansmanı (HP veya PCP)" },
+      "note": "Hire purchase = fixed instalments; PCP = lower instalments plus an optional final (balloon) payment. See loans.details."
+    },
+    {
+      "kind": "loan",
+      "id": "gb.student-loan",
+      "name": { "en": "Student loan", "local": "Student loan", "tr": "Öğrenim kredisi" },
+      "note": "Income-contingent (9% of income above a threshold, via payroll) and written off after 25 to 40 years; not a fixed-instalment loan. See loans.details."
+    }
+  ],
+  "cards": {
+    "interestBasis": "apr",
+    "typicalRate": "Mainstream bank cards mostly advertise 24.9% APR representative (variable): Barclaycard Platinum, Santander and HSBC product pages checked 2026-09-26. The Moneyfacts market-average purchase APR hit a record 35.8% in February 2026 (credit-builder cards pull it up). What borrowers actually pay: the Bank of England effective rate on interest-charging credit card balances was 21.45% in July 2026 (Money and Credit, published 1 September 2026). 24.9% APR is about 1.87% a month; 35.8% APR about 2.58% a month.",
+    "defaultRatePercent": "24.9",
+    "minimumPayment": {
+      "rule": "Highest of: a fixed floor (usually £5, some cards £25; the whole balance if smaller), or interest + fees + 1% of the balance, and on some cards a flat 2.25% to 4.25% of the balance. Examples checked 2026-09-26: Barclaycard - highest of £5, 2.25% to 4.25% of the main balance, or interest and fees plus 1% to 3% (depending on APR); Nationwide Member/Select cards - interest and late fees plus 1% of the balance, or £25; Nationwide Gold/Classic - 3% or £5; Capital One - 1% plus interest, or £5; HSBC says the minimum is \"normally about 2%\". Minimum payments must at least cover interest, fees and charges plus 1% of the balance: an industry rule for cards taken out since April 2011 (Finder) that the FCA credit card market study (2016) describes as the current level. For the app's single-percent engine use flatEquivalentPercent 3 on an interest-bearing balance at about 25% APR (1.87% interest + 1%); on 0% promotional balances the minimum is about 1% or the floor.",
+      "defaultPercent": "1",
+      "plusInterestAndFees": true,
+      "flatEquivalentPercent": "3",
+      "floor": "5",
+      "floorCurrency": "GBP",
+      "sources": [
+        "https://www.barclays.co.uk/help/cards/barclaycard/minimum-payment-calc/",
+        "https://www.barclaycard.co.uk/content/dam/barclaycard/documents/personal/existing-customers/terms-and-conditions-barclaycard-core-2023.pdf",
+        "https://www.nationwide.co.uk/credit-cards/help/minimum-payments", "https://www.capitalone.co.uk/support/repayment-calculator",
+        "https://www.hsbc.co.uk/credit-cards/what-is-a-minimum-payment/", "https://www.vanquis.com/take-control/credit-card-minimum-payments/",
+        "https://www.fca.org.uk/publication/market-studies/ms14-6-3-credit-card-market-study-final-findings-report.pdf",
+        "https://www.finder.com/uk/credit-cards/credit-card-minimum-payment"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "No Turkish-style taksit on ordinary card purchases. Instalments come from: (1) Buy Now Pay Later - Klarna, Clearpay, PayPal Pay in 3, usually 3 interest-free payments or pay in 30 days. From 15 July 2026 the FCA regulates third-party Deferred Payment Credit (interest-free, 12 or fewer instalments over 12 months or less): lenders must be authorised or in the temporary permissions regime, check affordability, and borrowers get Financial Ombudsman complaints and section 75 refund rights. Agreements made before 15 July 2026, and DPC offered by the merchant itself, stay unregulated. (2) Card instalment plans - a purchase or balance split into fixed monthly instalments at a fixed rate inside the card account (e.g. Barclaycard instalment plans), plus in-app options such as Monzo Flex. (3) Retail point-of-sale finance (often 0% for 12 to 24 months) is ordinary regulated credit.",
+    "notes": "Persistent debt rules (FCA CONC 6.7.27R to 6.7.40R, in force since 2018): if over 18 months a cardholder paid more in interest, fees and charges than in principal, the issuer must write to them suggesting faster repayment (CONC 6.7.27R); at 27 months it checks again and repeats the warning if the pattern is likely to continue (CONC 6.7.29R); after 36 months (two consecutive 18-month periods) it must offer ways to repay the balance within a reasonable period - usually 3 to 4 years (CONC 6.7.33G) - and suspend or cancel the card if the customer does not respond (CONC 6.7.35R), with forbearance for those who cannot afford it (CONC 6.7.37R). The yabidi minimum-payment warning should mention this 18/27/36-month timeline. 47.8% of outstanding card balances were incurring interest (UK Finance figures quoted by Moneyfacts, February 2026). App gaps: the card model has one monthly rate and \"balance x one percent\" with no floor and no \"plus interest\"; UK cards need (a) an APR to monthly conversion (monthly = (1 + APR)^(1/12) - 1), (b) a £5 floor, (c) interest + fees + 1% logic, (d) separate 0% promotional balances and instalment-plan sub-balances.",
+    "sources": [
+      "https://www.bankofengland.co.uk/statistics/money-and-credit/2026/july-2026",
+      "https://www.moneyfactsgroup.co.uk/media-centre/consumer/cost-to-borrow-on-credit-cards-hits-20-year-high/", "https://www.barclaycard.co.uk/personal/credit-cards",
+      "https://www.santander.co.uk/personal/credit-cards", "https://www.hsbc.co.uk/credit-cards/", "https://www.handbook.fca.org.uk/handbook/CONC/6/7.html",
+      "https://www.fca.org.uk/consumers/buy-now-pay-later", "https://www.fca.org.uk/publications/policy-statements/ps26-1-regulation-deferred-payment-credit"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "student", "auto", "personal", "overdraft", "bnpl", "cardInstallment", "payday", "business"],
+    "details": [
+      {
+        "type": "mortgage",
+        "name": { "en": "Mortgage", "local": "Mortgage", "tr": "Konut kredisi" },
+        "appFit": "partial",
+        "note": "Repayment mortgages over 25 to 35 years, but the rate is usually fixed for 2 or 5 years (or tracks Bank Rate); when the deal ends the loan moves to the lender's standard variable rate (e.g. Nationwide Standard Mortgage Rate 6.49% from 1 January 2026) unless the borrower remortgages or product-switches, which most do. Effective rate on newly drawn mortgages: 4.45% in July 2026; on the whole stock 3.97% (Bank of England). The app's fixed instalment + one monthly rate works during each fixed period; it lacks a rate-change date, reversion to SVR and interest-only / part-and-part mortgages (no principal repayment).",
+        "sources": [
+          "https://www.bankofengland.co.uk/statistics/money-and-credit/2026/july-2026",
+          "https://www.nationwide.co.uk/mortgages/existing-mortgage-members/standard-and-base-mortgage-rates"
+        ]
+      },
+      {
+        "type": "personal",
+        "name": { "en": "Personal loan", "local": "Personal loan", "tr": "İhtiyaç kredisi" },
+        "appFit": "fits",
+        "note": "Unsecured, fixed APR, fixed monthly payments over 1 to 7 years. Effective rate on new personal loans: 9.86% in July 2026 (Bank of England). Enter the APR converted to a monthly rate.",
+        "sources": ["https://www.bankofengland.co.uk/statistics/money-and-credit/2026/july-2026"]
+      },
+      {
+        "type": "auto",
+        "name": { "en": "Car finance (HP and PCP)", "local": "Car finance", "tr": "Taşıt finansmanı (HP ve PCP)" },
+        "appFit": "partial",
+        "note": "Hire purchase (HP) = deposit then equal monthly instalments, the car is yours after the last one: fits. Personal Contract Purchase (PCP), widely used for new cars = deposit, lower monthly payments, then an optional final payment (Guaranteed Minimum Future Value, \"balloon\") to keep the car, or hand it back / trade in (excess-mileage and damage charges). The app has no balloon field, so a PCP entered as fixed instalments understates what is owed. Recommendation: add an optional \"final payment\" amount and date to the loan model instead of a separate carFinancePcp type. Motor finance commission redress: FCA scheme confirmed 30 March 2026 (PS26/3) for agreements from 6 April 2007 to 1 November 2024 where commission was paid; about 12.1 million agreements, average about £829, total about £7.5bn; legally challenged and partly suspended by the Upper Tribunal on 2 July 2026 on agreed terms; consumers not contacted can complain until 31 August 2027. Payouts will show as one-off credits (refunds), not salary.",
+        "sources": [
+          "https://www.financingyourcar.org.uk/car-finance-products/personal-contract-purchase-pcp",
+          "https://customer.vwfs.co.uk/car-finance-options/helping-you-choose/gfv-explained.html",
+          "https://www.fca.org.uk/news/statements/fca-confirms-motor-finance-redress-scheme", "https://www.fca.org.uk/consumers/car-finance-complaints"
+        ]
+      },
+      {
+        "type": "overdraft",
+        "name": { "en": "Arranged overdraft", "local": "Arranged overdraft", "tr": "Kredili mevduat (arranged overdraft)" },
+        "appFit": "missing",
+        "note": "Revolving credit on the current account. Since 6 April 2020 banks may only charge a single simple annual interest rate (no daily/monthly fees, unarranged no dearer than arranged), typically around 35% to 40% EAR (e.g. NatWest 39.49% EAR variable). Effective rate actually paid on interest-charging overdrafts: 20.60% in July 2026 (Bank of England). No instalments: model as a negative balance on the bank account with an interest rate, not as a loan.",
+        "sources": [
+          "https://www.fca.org.uk/publications/policy-statements/ps19-16-high-credit-review-overdrafts", "https://www.fca.org.uk/data/changes-overdraft-charges",
+          "https://www.natwest.com/current-accounts/overdrafts.html", "https://www.bankofengland.co.uk/statistics/money-and-credit/2026/july-2026"
+        ]
+      },
+      {
+        "type": "student",
+        "name": { "en": "Student loan", "local": "Student loan", "tr": "Öğrenim kredisi" },
+        "appFit": "missing",
+        "note": "Income-contingent, collected by employers through PAYE: 9% of income above the plan threshold (Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000 a year) or 6% above £21,000 for Postgraduate Loans; nothing is due below the threshold. Interest is set by the plan (e.g. 4.1% for Plans 1, 4 and 5; Plan 2 up to RPI + 3% capped at 6%). Written off 25 years after first due (Plan 1 from 2006; older Plan 1 at 65), 30 years (Plans 2 and 4, Postgraduate in England and Wales) or 40 years (Plan 5). Plan 4 is Scotland; Plan 1 also covers Northern Ireland. It does not fit a fixed-instalment loan: the app needs an income-based repayment (percentage above threshold) and a write-off date, and should not treat the balance like ordinary debt.",
+        "sources": [
+          "https://www.gov.uk/repaying-your-student-loan/what-you-pay",
+          "https://www.gov.uk/repaying-your-student-loan/when-your-student-loan-gets-written-off-or-cancelled"
+        ]
+      },
+      {
+        "type": "personal",
+        "name": { "en": "Credit union loan", "local": "Credit union loan", "tr": "Kredi birliği kredisi" },
+        "appFit": "fits",
+        "note": "Credit unions in Great Britain may charge at most 3% a month (about 42.6% APR) since 1 April 2014, and usually quote a monthly rate, which matches the app's monthly-rate loan model exactly. Northern Ireland credit unions are under separate legislation (not checked).",
+        "sources": ["https://www.legislation.gov.uk/uksi/2013/2589/made"]
+      },
+      {
+        "type": "bnpl",
+        "name": { "en": "Buy Now Pay Later", "local": "Buy Now Pay Later", "tr": "Şimdi al sonra öde (BNPL)" },
+        "appFit": "partial",
+        "note": "Usually 3 equal interest-free payments a month apart (Klarna, Clearpay, PayPal Pay in 3) or one payment after 30 days. Fits as a 0% loan with 3 instalments, but instalments are often fortnightly or tied to the purchase date, late fees apply, and many small plans overlap. FCA-regulated as Deferred Payment Credit from 15 July 2026 (not retrospective).",
+        "sources": [
+          "https://www.fca.org.uk/consumers/buy-now-pay-later", "https://www.fca.org.uk/publications/policy-statements/ps26-1-regulation-deferred-payment-credit"
+        ]
+      },
+      {
+        "type": "cardInstallment",
+        "name": { "en": "Card instalment plan", "local": "Credit card instalment plan", "tr": "Kart taksit planı" },
+        "appFit": "partial",
+        "note": "A purchase or balance on a credit card converted into fixed monthly instalments at a fixed rate; the instalment is added to the card's minimum payment. The app's card model has no sub-balances, so it can only be tracked as a separate loan.",
+        "sources": ["https://www.barclaycard.co.uk/content/dam/barclaycard/documents/personal/existing-customers/terms-and-conditions-barclaycard-core-2023.pdf"]
+      },
+      {
+        "type": "payday",
+        "name": { "en": "Payday / high-cost short-term loan", "local": "High-cost short-term credit", "tr": "Kısa vadeli yüksek maliyetli kredi (payday)" },
+        "appFit": "partial",
+        "note": "FCA price cap since 2 January 2015: interest and fees at most 0.8% of the amount borrowed per day, default fees at most £15, and total charges never more than the amount borrowed. Terms of days to a few months; a daily rate does not fit the monthly-rate model well.",
+        "sources": ["https://www.handbook.fca.org.uk/handbook/CONC/5A/2.html"]
+      }
+    ],
+    "notes": "Rates are quoted as APR (loans, cards) or EAR (overdrafts, savings); the app works with one monthly rate, so convert with monthly = (1 + APR)^(1/12) - 1. There is no HELOC market; secured borrowing against a home is a second-charge mortgage or further advance. carFinancePcp is not used as a separate type: PCP is an auto loan whose gap is the balloon payment, which is better solved with an optional final-payment field than with a new vocabulary key. Credit union loans are listed as a second \"personal\" detail. Business loans (e.g. government-backed Start Up Loans) exist but are out of scope for personal finance.",
+    "sources": ["https://www.bankofengland.co.uk/statistics/money-and-credit/2026/july-2026"]
+  },
+  "merchants": [
+    {
+      "pattern": "TESCO",
+      "aliases": ["TESCO STORES", "TESCO EXPRESS", "TESCO EXTRA", "TESCO COM"],
+      "name": "Tesco",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Largest grocer; larger stores also sell clothing (F&F), electronics and homeware. Tesco petrol (TESCO PFS), Tesco Mobile and Tesco Bank match their own longer patterns."
+    },
+    {
+      "pattern": "SAINSBURYS",
+      "aliases": ["SAINSBURYS S MKTS", "SAINSBURYS LOCAL", "J SAINSBURY"],
+      "name": "Sainsbury's",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "SAINSBURY'S normalises to SAINSBURYS. Argos counters inside stores show ARGOS; fuel shows SAINSBURYS PETROL."
+    },
+    {
+      "pattern": "ASDA",
+      "aliases": ["ASDA STORES", "ASDA SUPERSTORE", "ASDA EXPRESS"],
+      "name": "Asda",
+      "category": "market",
+      "altCategories": ["shopping", "fuel"],
+      "note": "Sells George clothing; Asda Express forecourts sell fuel and many superstores have petrol stations under the same line."
+    },
+    {
+      "pattern": "MORRISONS",
+      "aliases": ["WM MORRISON", "WM MORRISONS", "MORRISONS DAILY"],
+      "name": "Morrisons",
+      "category": "market",
+      "altCategories": ["fuel"],
+      "note": "Legal name Wm Morrison Supermarkets; some stores have petrol stations."
+    },
+    { "pattern": "ALDI", "aliases": ["ALDI STORES"], "name": "Aldi", "category": "market" },
+    { "pattern": "LIDL", "aliases": ["LIDL GB"], "name": "Lidl", "category": "market" },
+    {
+      "pattern": "CO OP GROUP",
+      "aliases": ["CO OP FOOD", "CO OPERATIVE FOOD", "SOUTHERN CO OP", "CENTRAL CO OP", "MIDCOUNTIES CO OP", "SCOTMID"],
+      "name": "Co-op",
+      "category": "market",
+      "note": "Co-op Group and independent regional co-op societies share the brand. Bare CO OP is avoided because it also fronts Co-op Insurance and Funeralcare lines; The Co-operative Bank normalises to CO OPERATIVE BANK and does not match."
+    },
+    { "pattern": "WAITROSE", "aliases": ["WAITROSE PARTNERS", "WAITROSE COM"], "name": "Waitrose", "category": "market" },
+    {
+      "pattern": "M S SIMPLY FOOD",
+      "aliases": ["M S FOOD", "MARKS SPENCER SIMPLY FOOD"],
+      "name": "M&S Food",
+      "category": "market",
+      "note": "M&S normalises to M S. Station and forecourt food halls; full M&S stores match MARKS SPENCER (shopping)."
+    },
+    {
+      "pattern": "ICELAND",
+      "aliases": ["ICELAND FOODS", "THE FOOD WAREHOUSE"],
+      "name": "Iceland",
+      "category": "market",
+      "note": "Frozen-food chain; The Food Warehouse is its large-format brand."
+    },
+    { "pattern": "OCADO", "aliases": ["OCADO RETAIL", "OCADO COM"], "name": "Ocado", "category": "market", "note": "Online grocer (also delivers M&S food)." },
+    { "pattern": "SPAR", "name": "Spar", "category": "market", "note": "Franchised convenience stores; the line usually adds the local store name." },
+    { "pattern": "FARMFOODS", "name": "Farmfoods", "category": "market" },
+    {
+      "pattern": "COSTCO",
+      "aliases": ["COSTCO WHOLESALE"],
+      "name": "Costco",
+      "category": "market",
+      "altCategories": ["shopping", "fuel"],
+      "note": "Membership warehouse: bulk groceries plus electronics, tyres and fuel; the annual membership fee also shows as COSTCO."
+    },
+    {
+      "pattern": "BP",
+      "aliases": ["BP CONNECT", "BP EXPRESS"],
+      "name": "BP",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Many BP forecourts contain M&S Food shops; a line naming M&S food matches the longer M&S pattern first."
+    },
+    {
+      "pattern": "SHELL",
+      "aliases": ["SHELL UK", "SHELL RECHARGE"],
+      "name": "Shell",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "SHELL RECHARGE is EV charging."
+    },
+    { "pattern": "ESSO", "name": "Esso", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "TEXACO", "name": "Texaco", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "JET",
+      "name": "Jet",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Short pattern; word-boundary matching keeps it off JET2 (airline). May also catch car-wash lines such as JET WASH."
+    },
+    {
+      "pattern": "GULF",
+      "name": "Gulf",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Independent forecourts under the Gulf brand; would also match GULF AIR (airline) if seen."
+    },
+    {
+      "pattern": "TESCO PFS",
+      "aliases": ["TESCO PETROL"],
+      "name": "Tesco petrol",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "PFS = petrol filling station."
+    },
+    {
+      "pattern": "SAINSBURYS PETROL",
+      "name": "Sainsbury's petrol",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Asda and Morrisons fuel often shows only the store line (see those entries)."
+    },
+    {
+      "pattern": "TFL",
+      "aliases": ["TFL TRAVEL CH", "TFL TRAVEL CHARGE", "TRANSPORT FOR LONDON", "TFL GOV UK"],
+      "name": "Transport for London",
+      "category": "transport",
+      "regions": ["GB-ENG"],
+      "note": "Contactless and Oyster pay-as-you-go (one daily charge line). The Congestion Charge and ULEZ are also paid to TfL (road charges, still transport)."
+    },
+    { "pattern": "TRAINLINE", "aliases": ["TRAINLINE COM", "THETRAINLINE"], "name": "Trainline", "category": "transport" },
+    { "pattern": "LNER", "aliases": ["LONDON NORTH EASTERN RAILWAY"], "name": "LNER", "category": "transport" },
+    { "pattern": "AVANTI WEST COAST", "aliases": ["AVANTIWESTCOAST"], "name": "Avanti West Coast", "category": "transport" },
+    { "pattern": "GWR", "aliases": ["GREAT WESTERN RAILWAY"], "name": "GWR (Great Western Railway)", "category": "transport" },
+    { "pattern": "NORTHERN TRAINS", "aliases": ["NORTHERN RAIL"], "name": "Northern", "category": "transport", "regions": ["GB-ENG"] },
+    { "pattern": "SCOTRAIL", "name": "ScotRail", "category": "transport", "regions": ["GB-SCT"] },
+    {
+      "pattern": "NATIONAL EXPRESS",
+      "aliases": ["NATIONALEXPRESS"],
+      "name": "National Express",
+      "category": "transport",
+      "note": "Coaches; also some bus and tram networks."
+    },
+    { "pattern": "STAGECOACH", "aliases": ["STAGECOACH BUS"], "name": "Stagecoach", "category": "transport" },
+    { "pattern": "UBER", "aliases": ["UBER TRIP"], "name": "Uber", "category": "transport", "note": "Uber Eats matches its own longer pattern (food)." },
+    { "pattern": "BOLT EU", "name": "Bolt", "category": "transport", "note": "Ride-hailing; the descriptor usually reads BOLT.EU plus a reference." },
+    { "pattern": "ADDISON LEE", "name": "Addison Lee", "category": "transport", "regions": ["GB-ENG"], "note": "London minicab firm." },
+    {
+      "pattern": "DART CHARGE",
+      "aliases": ["DARTFORD CROSSING"],
+      "name": "Dart Charge (Dartford Crossing)",
+      "category": "transport",
+      "regions": ["GB-ENG"],
+      "note": "Road-user charge for the A282 Dartford Crossing."
+    },
+    { "pattern": "RINGGO", "aliases": ["RING GO"], "name": "RingGo", "category": "transport", "note": "Parking payments." },
+    { "pattern": "JUSTPARK", "aliases": ["JUST PARK"], "name": "JustPark", "category": "transport", "note": "Parking payments and space rental." },
+    { "pattern": "PAYBYPHONE", "aliases": ["PAY BY PHONE"], "name": "PayByPhone", "category": "transport", "note": "Parking payments." },
+    { "pattern": "KWIK FIT", "aliases": ["KWIKFIT"], "name": "Kwik Fit", "category": "transport", "note": "MOT tests, tyres and servicing (car running costs)." },
+    { "pattern": "GREGGS", "name": "Greggs", "category": "food" },
+    { "pattern": "PRET A MANGER", "aliases": ["PRET"], "name": "Pret A Manger", "category": "food" },
+    {
+      "pattern": "COSTA COFFEE",
+      "aliases": ["COSTA EXPRESS"],
+      "name": "Costa Coffee",
+      "category": "food",
+      "note": "Bare COSTA is avoided because it is a common surname in transfer lines."
+    },
+    { "pattern": "STARBUCKS", "name": "Starbucks", "category": "food" },
+    { "pattern": "CAFFE NERO", "name": "Caffè Nero", "category": "food", "note": "CAFFÈ normalises to CAFFE." },
+    { "pattern": "MCDONALDS", "name": "McDonald's", "category": "food" },
+    { "pattern": "KFC", "name": "KFC", "category": "food" },
+    { "pattern": "NANDOS", "name": "Nando's", "category": "food" },
+    { "pattern": "WAGAMAMA", "name": "Wagamama", "category": "food" },
+    { "pattern": "PIZZA EXPRESS", "aliases": ["PIZZAEXPRESS"], "name": "PizzaExpress", "category": "food" },
+    { "pattern": "DOMINOS", "aliases": ["DOMINOS PIZZA"], "name": "Domino's", "category": "food" },
+    { "pattern": "WETHERSPOON", "aliases": ["WETHERSPOONS", "JD WETHERSPOON"], "name": "Wetherspoon", "category": "food", "note": "Pub chain; food and drink." },
+    { "pattern": "SUBWAY", "name": "Subway", "category": "food" },
+    { "pattern": "BURGER KING", "name": "Burger King", "category": "food" },
+    { "pattern": "ITSU", "name": "itsu", "category": "food" },
+    {
+      "pattern": "DELIVEROO",
+      "aliases": ["ROOFOODS"],
+      "name": "Deliveroo",
+      "category": "food",
+      "note": "Roofoods Ltd is Deliveroo's company name. Deliveroo Plus membership is in recurring."
+    },
+    { "pattern": "JUST EAT", "aliases": ["JUSTEAT", "JUST EAT CO UK"], "name": "Just Eat", "category": "food" },
+    { "pattern": "UBER EATS", "aliases": ["UBEREATS"], "name": "Uber Eats", "category": "food" },
+    {
+      "pattern": "BOOTS",
+      "aliases": ["BOOTS THE CHEMIST", "BOOTS UK", "BOOTS COM"],
+      "name": "Boots",
+      "category": "health",
+      "altCategories": ["personalCare", "shopping"],
+      "note": "Pharmacy plus beauty and toiletries; Boots Opticians also trade under the name."
+    },
+    { "pattern": "WELL PHARMACY", "name": "Well Pharmacy", "category": "health" },
+    {
+      "pattern": "LLOYDSPHARMACY",
+      "aliases": ["LLOYDS PHARMACY"],
+      "name": "LloydsPharmacy",
+      "category": "health",
+      "note": "Continues as an online pharmacy (lloydspharmacy.com, checked 2026-09-26); its high-street branches were sold or closed in 2023-2024 (news reports, not re-verified). Unrelated to Lloyds Bank."
+    },
+    { "pattern": "SPECSAVERS", "name": "Specsavers", "category": "health" },
+    { "pattern": "PUREGYM", "aliases": ["PURE GYM"], "name": "PureGym", "category": "health", "note": "Gyms count as health; the monthly membership is in recurring." },
+    { "pattern": "THE GYM GROUP", "aliases": ["THE GYM LTD"], "name": "The Gym Group", "category": "health", "note": "Operating company is The Gym Limited." },
+    {
+      "pattern": "SUPERDRUG",
+      "name": "Superdrug",
+      "category": "other",
+      "proposedCategory": "personalCare",
+      "altCategories": ["health"],
+      "note": "Beauty and toiletries chain; some stores have pharmacies."
+    },
+    { "pattern": "TREATWELL", "name": "Treatwell", "category": "other", "proposedCategory": "personalCare", "note": "Booking platform for hair and beauty salons." },
+    {
+      "pattern": "AMAZON",
+      "aliases": ["AMAZON CO UK", "AMZNMKTPLACE", "AMZN MKTP UK", "AMAZON EU", "AMAZON MARKETPLACE"],
+      "name": "Amazon",
+      "category": "shopping",
+      "altCategories": ["market", "home", "entertainment"],
+      "note": "Sells almost everything; ask or learn per user. Prime membership, Prime Video and digital purchases match AMAZON PRIME (entertainment)."
+    },
+    {
+      "pattern": "AMAZON PRIME",
+      "aliases": ["PRIME VIDEO", "AMAZON DIGITAL SVCS", "AMZN DIGITAL"],
+      "name": "Amazon Prime / Prime Video",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "Lloyds lists \"Amazon Prime\" and \"Amazon Digital SVCS\" as statement names."
+    },
+    { "pattern": "EBAY", "name": "eBay", "category": "shopping", "note": "Often appears after the PAYPAL prefix." },
+    {
+      "pattern": "ARGOS",
+      "aliases": ["ARGOS LTD"],
+      "name": "Argos",
+      "category": "shopping",
+      "altCategories": ["home", "kids"],
+      "note": "General merchandise (Sainsbury's group). The Argos store card is now run by NewDay."
+    },
+    {
+      "pattern": "CURRYS",
+      "aliases": ["CURRYS PC WORLD", "CURRYS ONLINE", "DSG RETAIL"],
+      "name": "Currys",
+      "category": "shopping",
+      "note": "Electricals; DSG Retail is the company name."
+    },
+    { "pattern": "JOHN LEWIS", "aliases": ["JOHN LEWIS PARTNERSHIP", "JOHNLEWIS COM"], "name": "John Lewis", "category": "shopping", "altCategories": ["home"] },
+    {
+      "pattern": "NEXT RETAIL",
+      "aliases": ["NEXT DIRECTORY", "NEXT PLC"],
+      "name": "Next",
+      "category": "shopping",
+      "note": "Bare NEXT is avoided because it is a common word."
+    },
+    { "pattern": "PRIMARK", "name": "Primark", "category": "shopping" },
+    { "pattern": "TK MAXX", "aliases": ["TKMAXX", "TK MAXX COM"], "name": "TK Maxx", "category": "shopping", "altCategories": ["home"] },
+    {
+      "pattern": "HENNES MAURITZ",
+      "aliases": ["H M HENNES MAURITZ"],
+      "name": "H&M",
+      "category": "shopping",
+      "note": "H&M alone normalises to \"H M\", too short to match safely."
+    },
+    { "pattern": "ZARA", "name": "Zara", "category": "shopping" },
+    { "pattern": "JD SPORTS", "aliases": ["JDSPORTS", "JD SPORTS FASHION"], "name": "JD Sports", "category": "shopping" },
+    { "pattern": "SPORTS DIRECT", "aliases": ["SPORTSDIRECT", "SPORTSDIRECT COM"], "name": "Sports Direct", "category": "shopping" },
+    {
+      "pattern": "B M RETAIL",
+      "aliases": ["B M BARGAINS", "B M STORES"],
+      "name": "B&M",
+      "category": "shopping",
+      "altCategories": ["home", "market"],
+      "note": "B&M normalises to \"B M\"; the longer forms avoid false matches."
+    },
+    {
+      "pattern": "HOME BARGAINS",
+      "aliases": ["T J MORRIS"],
+      "name": "Home Bargains",
+      "category": "shopping",
+      "altCategories": ["market", "home"],
+      "note": "Operated by T J Morris Ltd."
+    },
+    {
+      "pattern": "POUNDLAND",
+      "name": "Poundland",
+      "category": "shopping",
+      "altCategories": ["market"],
+      "note": "Still trading (site checked 2026-09-26); a 2025 restructuring closed some stores (news reports, not re-verified)."
+    },
+    {
+      "pattern": "MARKS SPENCER",
+      "aliases": ["MARKS SPENCER PLC"],
+      "name": "Marks & Spencer",
+      "category": "shopping",
+      "altCategories": ["market"],
+      "note": "Full-line stores sell clothing, home and food; food-only halls match M S SIMPLY FOOD."
+    },
+    { "pattern": "ASOS", "aliases": ["ASOS COM"], "name": "ASOS", "category": "shopping" },
+    { "pattern": "SHEIN", "name": "Shein", "category": "shopping" },
+    { "pattern": "TEMU", "aliases": ["TEMU COM"], "name": "Temu", "category": "shopping" },
+    {
+      "pattern": "VINTED",
+      "name": "Vinted",
+      "category": "shopping",
+      "note": "Second-hand marketplace; seller payouts arriving from Vinted are income or transfers, not spending."
+    },
+    {
+      "pattern": "WHSMITH",
+      "aliases": ["WH SMITH", "W H SMITH"],
+      "name": "WHSmith",
+      "category": "education",
+      "altCategories": ["shopping", "food"],
+      "note": "Bookseller/newsagent (shared policy: bookshops = education). Since June 2025 only travel stores (stations, airports, hospitals) trade as WHSmith, where snacks and drinks are common; high-street stores became TGJones."
+    },
+    {
+      "pattern": "TGJONES",
+      "aliases": ["TG JONES"],
+      "name": "TGJones",
+      "category": "education",
+      "altCategories": ["shopping"],
+      "note": "Former WHSmith high-street stores, owned by Modella Capital since June 2025; up to 150 closures announced in May 2026."
+    },
+    {
+      "pattern": "WATERSTONES",
+      "name": "Waterstones",
+      "category": "education",
+      "altCategories": ["shopping"],
+      "note": "Bookshop chain (policy: bookstores count as education)."
+    },
+    { "pattern": "IKEA", "name": "IKEA", "category": "home", "altCategories": ["shopping"] },
+    {
+      "pattern": "B Q",
+      "aliases": ["DIY COM", "B AND Q"],
+      "name": "B&Q",
+      "category": "home",
+      "altCategories": ["shopping"],
+      "note": "B&Q normalises to \"B Q\"; its website is diy.com."
+    },
+    { "pattern": "SCREWFIX", "name": "Screwfix", "category": "home" },
+    { "pattern": "TOOLSTATION", "name": "Toolstation", "category": "home" },
+    { "pattern": "WICKES", "name": "Wickes", "category": "home" },
+    { "pattern": "DUNELM", "name": "Dunelm", "category": "home", "altCategories": ["shopping"] },
+    {
+      "pattern": "THE RANGE",
+      "aliases": ["CDS SUPERSTORES"],
+      "name": "The Range",
+      "category": "home",
+      "altCategories": ["shopping"],
+      "note": "Owner CDS Superstores also owns the wilko and Homebase brands; many former Homebase stores reopened as The Range in 2025."
+    },
+    {
+      "pattern": "HOMEBASE",
+      "name": "Homebase",
+      "category": "home",
+      "altCategories": ["shopping"],
+      "note": "Homebase went into administration in November 2024; CDS Superstores (The Range) bought the brand and up to 70 stores, converting most to The Range with \"Garden Centres by Homebase\"; homebase.co.uk relaunched online."
+    },
+    {
+      "pattern": "WILKO",
+      "name": "Wilko",
+      "category": "home",
+      "altCategories": ["shopping"],
+      "note": "Original chain collapsed in 2023; the brand now belongs to CDS Superstores, owner of The Range (wilko.com corporate news). Store footprint not re-verified."
+    },
+    { "pattern": "NETFLIX", "aliases": ["NETFLIX COM"], "name": "Netflix", "category": "entertainment" },
+    {
+      "pattern": "SKY DIGITAL",
+      "aliases": ["SKY UK"],
+      "name": "Sky",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "Sky TV, broadband and mobile bills. Sky Bet is a different company and matches SKY BET (gambling)."
+    },
+    { "pattern": "NOW TV", "aliases": ["NOWTV", "NOWTV COM"], "name": "NOW", "category": "entertainment", "note": "Sky's streaming service (formerly NOW TV)." },
+    { "pattern": "DISNEY PLUS", "aliases": ["DISNEYPLUS"], "name": "Disney+", "category": "entertainment" },
+    { "pattern": "SPOTIFY", "aliases": ["SPOTIFY UK"], "name": "Spotify", "category": "entertainment" },
+    { "pattern": "ODEON", "aliases": ["ODEON CINEMAS"], "name": "Odeon", "category": "entertainment" },
+    { "pattern": "CINEWORLD", "name": "Cineworld", "category": "entertainment" },
+    { "pattern": "VUE CINEMAS", "aliases": ["VUE ENTERTAINMENT", "MYVUE"], "name": "Vue", "category": "entertainment", "note": "Bare VUE is too short." },
+    { "pattern": "TICKETMASTER", "aliases": ["TICKETMASTER UK"], "name": "Ticketmaster", "category": "entertainment" },
+    {
+      "pattern": "APPLE COM BILL",
+      "aliases": ["ITUNES COM"],
+      "name": "Apple (App Store and subscriptions)",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "APPLE.COM/BILL covers App Store purchases and Apple subscriptions; iCloud+ storage is better treated as bills. Hardware bought in Apple Stores shows APPLE STORE (no pattern)."
+    },
+    {
+      "pattern": "GOOGLE PLAY",
+      "name": "Google Play",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "App and in-app purchases; YouTube Premium and Google One are in recurring."
+    },
+    {
+      "pattern": "SONY ENT NETWORK",
+      "aliases": ["PLAYSTATION NETWORK"],
+      "name": "PlayStation Store",
+      "category": "entertainment",
+      "note": "Lloyds lists \"Sony Ent Network\" for PlayStation purchases."
+    },
+    { "pattern": "PETS AT HOME", "aliases": ["PETSATHOME"], "name": "Pets at Home", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "VETS4PETS", "name": "Vets4Pets", "category": "other", "proposedCategory": "pets", "note": "Vet practices (Pets at Home group)." },
+    { "pattern": "SMYTHS", "aliases": ["SMYTHS TOYS"], "name": "Smyths Toys", "category": "other", "proposedCategory": "kids" },
+    { "pattern": "THE ENTERTAINER", "aliases": ["THEENTERTAINER"], "name": "The Entertainer", "category": "other", "proposedCategory": "kids", "note": "Toy shop chain." },
+    { "pattern": "BRITISH AIRWAYS", "aliases": ["BA COM"], "name": "British Airways", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "EASYJET", "aliases": ["EASYJET COM"], "name": "easyJet", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "JET2", "aliases": ["JET2 COM", "JET2HOLIDAYS"], "name": "Jet2", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "PREMIER INN", "name": "Premier Inn", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "TRAVELODGE", "name": "Travelodge", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "AVIVA",
+      "name": "Aviva",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Also pensions and savings; debits are usually insurance premiums."
+    },
+    {
+      "pattern": "ADMIRAL",
+      "aliases": ["ADMIRAL COM", "ADMIRAL INSURANCE"],
+      "name": "Admiral",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Admiral also lends (loans, car finance)."
+    },
+    { "pattern": "DIRECT LINE", "aliases": ["DIRECT LINE INSURANCE"], "name": "Direct Line", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "LV INSURANCE",
+      "aliases": ["LIVERPOOL VICTORIA"],
+      "name": "LV=",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "LV= normalises to \"LV\", too short to use alone."
+    },
+    { "pattern": "HASTINGS DIRECT", "aliases": ["HASTINGS INSURANCE"], "name": "Hastings Direct", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "CHURCHILL INSURANCE",
+      "name": "Churchill",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Bare CHURCHILL is avoided (pubs, hotels, surnames)."
+    },
+    { "pattern": "AXA", "aliases": ["AXA INSURANCE", "AXA HEALTH"], "name": "AXA", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "BUPA",
+      "name": "Bupa",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "altCategories": ["health"],
+      "note": "Private medical insurance; Bupa dental or care visits are health spending."
+    },
+    {
+      "pattern": "VITALITY",
+      "aliases": ["VITALITYHEALTH", "VITALITYLIFE"],
+      "name": "Vitality",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Health and life insurance."
+    },
+    {
+      "pattern": "HMRC",
+      "aliases": ["HM REVENUE CUSTOMS", "HMRC NDDS", "HMRC SHIPLEY", "HMRC CUMBERNAULD"],
+      "name": "HMRC (tax payment)",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Debits are tax (Self Assessment, Simple Assessment, VAT). Credits from HMRC are refunds or benefits and should be income (Child Benefit has its own pattern)."
+    },
+    {
+      "pattern": "COUNCIL TAX",
+      "aliases": ["CTAX", "C TAX"],
+      "name": "Council Tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "regions": ["GB-ENG", "GB-SCT", "GB-WLS"],
+      "note": "Paid to the local council (the line usually names the council, e.g. \"... CC CTAX\"). Normally 10 monthly instalments, 12 on request; Scottish bills include Scottish Water charges. Northern Ireland pays domestic rates instead."
+    },
+    {
+      "pattern": "DVLA",
+      "aliases": ["DVLA VEHICLE TAX"],
+      "name": "DVLA vehicle tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Vehicle Excise Duty; monthly or 6-monthly Direct Debit adds a 5% surcharge. MOT tests are transport, not tax."
+    },
+    {
+      "pattern": "NON STERLING TRANSACTION FEE",
+      "aliases": ["NON STERLING TRANS FEE", "NON STERLING FEE"],
+      "name": "Non-sterling transaction fee",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Fee on card spending abroad or in foreign currency (MSE also lists ERTF, exchange rate transaction fee)."
+    },
+    {
+      "pattern": "OVERDRAFT INTEREST",
+      "aliases": ["DEBIT INTEREST", "INTEREST CHARGED"],
+      "name": "Overdraft / debit interest",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Interest charged on an overdraft or card; since April 2020 overdrafts have no fixed daily or monthly fees."
+    },
+    { "pattern": "LATE PAYMENT FEE", "aliases": ["LATE FEE", "DEFAULT FEE"], "name": "Late or default fee", "category": "other", "proposedCategory": "fees" },
+    { "pattern": "JUSTGIVING", "aliases": ["JUST GIVING"], "name": "JustGiving", "category": "other", "proposedCategory": "giftsDonations" },
+    {
+      "pattern": "CANCER RESEARCH UK",
+      "aliases": ["CANCER RESEARCH"],
+      "name": "Cancer Research UK",
+      "category": "other",
+      "proposedCategory": "giftsDonations",
+      "note": "Also runs charity shops; card spending there is shopping."
+    },
+    { "pattern": "BRITISH RED CROSS", "name": "British Red Cross", "category": "other", "proposedCategory": "giftsDonations" },
+    {
+      "pattern": "SALARY",
+      "aliases": ["WAGES", "PAYROLL"],
+      "name": "Salary",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Employer BACS credits usually show the employer name plus a reference; these words catch payroll references. Most employees are paid monthly on the last working day or around the 25th to 28th."
+    },
+    {
+      "pattern": "DWP UC",
+      "aliases": ["DWP UNIVERSAL CREDIT"],
+      "name": "Universal Credit (DWP)",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Paid once a month (twice a month available in Scotland)."
+    },
+    {
+      "pattern": "DWP",
+      "name": "DWP benefit (State Pension, PIP and others)",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "MSE: \"DWP - Deposit into your account by the Department for Work and Pensions\". State Pension is paid every 4 weeks, which the app cannot represent."
+    },
+    {
+      "pattern": "HMRC CHILD BENEFIT",
+      "aliases": ["CHB", "HMRC CHILD BEN"],
+      "name": "Child Benefit",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Paid every 4 weeks (weekly for some single parents); Lloyds lists CHB as \"a child benefit payment\"."
+    },
+    {
+      "pattern": "INTEREST PAID",
+      "aliases": ["GROSS INTEREST", "CREDIT INTEREST"],
+      "name": "Savings interest",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Credits only; interest charged on debt matches OVERDRAFT INTEREST (fees)."
+    },
+    {
+      "pattern": "PAYPAL PPWDL",
+      "aliases": ["PPWDL"],
+      "name": "PayPal withdrawal to bank",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Moving a PayPal balance to the bank account; not income. PPWDL (PayPal withdrawal) descriptor is from common statement usage, not verified on an official page."
+    },
+    {
+      "pattern": "TRANSFER FROM",
+      "aliases": ["TRANSFER TO", "TFR FROM", "TFR TO"],
+      "name": "Own-account transfer",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Faster Payments between own accounts or to people (FPI/FPO, TFR type codes); not spending unless the user says so."
+    },
+    {
+      "pattern": "REVOLUT",
+      "name": "Revolut top-up",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Money moved from a bank account into the user's own Revolut account."
+    },
+    {
+      "pattern": "CASH WITHDRAWAL",
+      "aliases": ["ATM WITHDRAWAL", "CASHPOINT", "NOTEMACHINE", "CARDTRONICS", "EURONET"],
+      "name": "Cash withdrawal (ATM)",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"],
+      "note": "Lloyds-group statements prefix LINK cash machines with LNK plus the site name (often a supermarket), so ATM prefixes must be checked before merchant patterns. NoteMachine, Cardtronics and Euronet run independent (sometimes fee-charging) machines."
+    },
+    {
+      "pattern": "BET365",
+      "aliases": ["BET 365", "B365 INTERNET"],
+      "name": "bet365",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Lloyds lists \"B365 Internet\" for bet365."
+    },
+    { "pattern": "SKY BET", "aliases": ["SKYBET", "SKY BETTING GAMING"], "name": "Sky Bet", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "PADDY POWER", "aliases": ["PADDYPOWER"], "name": "Paddy Power", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "WILLIAM HILL", "aliases": ["WILLIAMHILL"], "name": "William Hill", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "LADBROKES", "aliases": ["LBK"], "name": "Ladbrokes", "category": "entertainment", "tags": ["gambling"], "note": "Lloyds lists LBK as Ladbrokes." },
+    {
+      "pattern": "CORAL RACING",
+      "aliases": ["CORAL CO UK"],
+      "name": "Coral",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Bare CORAL is avoided (common word)."
+    },
+    { "pattern": "BETFAIR", "name": "Betfair", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "BETFRED", "name": "Betfred", "category": "entertainment", "tags": ["gambling"] },
+    {
+      "pattern": "NATIONAL LOTTERY",
+      "aliases": ["ALLWYN"],
+      "name": "The National Lottery",
+      "category": "entertainment",
+      "tags": ["gambling"],
+      "note": "Operated by Allwyn since February 2024 (previously Camelot)."
+    },
+    {
+      "pattern": "KLARNA",
+      "aliases": ["KLARNA UK"],
+      "name": "Klarna",
+      "category": "shopping",
+      "tags": ["bnpl", "processor"],
+      "note": "BNPL purchase or repayment. When a merchant name follows (KLARNA*MERCHANT), strip the prefix and match the rest; when the Klarna plan is tracked as a loan account, the repayment is a transfer."
+    },
+    {
+      "pattern": "CLEARPAY",
+      "name": "Clearpay",
+      "category": "shopping",
+      "tags": ["bnpl", "processor"],
+      "note": "Same as Klarna: strip the prefix when a merchant name follows; repayments are transfers when tracked as a loan."
+    },
+    {
+      "pattern": "PAYPAL PAY IN 3",
+      "name": "PayPal Pay in 3",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Instalment repayments to PayPal; transfers when tracked as a loan."
+    },
+    {
+      "pattern": "PAYPAL",
+      "name": "PayPal (payment processor)",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "PAYPAL *MERCHANT: strip PAYPAL and match the rest. Personal payments to friends are transfers."
+    },
+    { "pattern": "SUMUP", "name": "SumUp (card reader)", "category": "other", "tags": ["processor"], "note": "SUMUP *MERCHANT: strip and match the rest." },
+    {
+      "pattern": "ZETTLE",
+      "aliases": ["IZ", "IZETTLE"],
+      "name": "Zettle by PayPal (card reader)",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "iZ *MERCHANT is the old iZettle prefix (normalises to IZ); strip and match the rest."
+    },
+    {
+      "pattern": "SQ",
+      "aliases": ["SQUARE UK"],
+      "name": "Square (card reader)",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "SQ *MERCHANT: strip and match the rest."
+    },
+    {
+      "pattern": "CHIP FINANCIAL",
+      "aliases": ["GETCHIP"],
+      "name": "Chip (savings app)",
+      "category": "other",
+      "proposedCategory": "savings",
+      "transactionKind": "transfer",
+      "note": "Auto-savings app (Chip Financial Ltd). Descriptor not verified; bare CHIP is avoided because of chip shops."
+    },
+    {
+      "pattern": "PLUM FINTECH",
+      "aliases": ["WITHPLUM"],
+      "name": "Plum (savings app)",
+      "category": "other",
+      "proposedCategory": "savings",
+      "transactionKind": "transfer",
+      "note": "Auto-savings app (Plum Fintech Ltd). Descriptor not verified; bare PLUM is too generic."
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Council Tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "COUNCIL TAX",
+      "frequency": "monthly",
+      "regions": ["GB-ENG", "GB-SCT", "GB-WLS"],
+      "note": "Tax year runs April to March; bills are \"usually split into 10 monthly payments\" (April to January) and councils can spread them over 12 (gov.uk). The app's monthly recurrence cannot skip February and March. In Scotland the bill includes water and sewerage charges."
+    },
+    {
+      "name": "Domestic rates (Northern Ireland)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "monthly",
+      "regions": ["GB-NIR"],
+      "note": "Northern Ireland has no Council Tax; households pay domestic rates (billed by Land & Property Services), and the regional rate also funds water services. Descriptor and instalment pattern not verified."
+    },
+    {
+      "name": "HMRC Self Assessment",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "HMRC",
+      "frequency": "semiannual",
+      "note": "Payments on account (each half of last year's bill) are due 31 January and 31 July, with any balancing payment on 31 January (gov.uk). Semiannual is not supported by the app."
+    },
+    {
+      "name": "DVLA vehicle tax",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "DVLA",
+      "frequency": "monthly",
+      "note": "Monthly, 6-monthly or yearly Direct Debit; monthly and 6-monthly add a 5% surcharge (gov.uk)."
+    },
+    {
+      "name": "TV Licence",
+      "kind": "other",
+      "category": "bills",
+      "pattern": "TV LICENCE",
+      "frequency": "monthly",
+      "note": "£180 a year for a colour licence (gov.uk, 2026). Can be paid at once or spread by Direct Debit; Lloyds lists Capita as a payment service used for TV licences."
+    },
+    { "name": "Thames Water", "kind": "utility", "category": "bills", "pattern": "THAMES WATER", "frequency": "monthly", "regions": ["GB-ENG"] },
+    { "name": "Severn Trent", "kind": "utility", "category": "bills", "pattern": "SEVERN TRENT", "frequency": "monthly", "regions": ["GB-ENG"] },
+    {
+      "name": "United Utilities",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "UNITED UTILITIES",
+      "frequency": "monthly",
+      "regions": ["GB-ENG"],
+      "note": "North West England water."
+    },
+    { "name": "Anglian Water", "kind": "utility", "category": "bills", "pattern": "ANGLIAN WATER", "frequency": "monthly", "regions": ["GB-ENG"] },
+    { "name": "Yorkshire Water", "kind": "utility", "category": "bills", "pattern": "YORKSHIRE WATER", "frequency": "monthly", "regions": ["GB-ENG"] },
+    { "name": "Southern Water", "kind": "utility", "category": "bills", "pattern": "SOUTHERN WATER", "frequency": "monthly", "regions": ["GB-ENG"] },
+    {
+      "name": "Welsh Water (Dŵr Cymru)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "WELSH WATER",
+      "frequency": "monthly",
+      "regions": ["GB-WLS", "GB-ENG"],
+      "note": "Dŵr Cymru normalises to DWR CYMRU."
+    },
+    { "name": "British Gas", "kind": "utility", "category": "bills", "pattern": "BRITISH GAS", "frequency": "monthly" },
+    {
+      "name": "Octopus Energy",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "OCTOPUS ENERGY",
+      "frequency": "monthly",
+      "note": "Also absorbed Bulb and Shell Energy customers."
+    },
+    { "name": "EDF", "kind": "utility", "category": "bills", "pattern": "EDF ENERGY", "frequency": "monthly" },
+    { "name": "E.ON Next", "kind": "utility", "category": "bills", "pattern": "E ON NEXT", "frequency": "monthly", "note": "E.ON normalises to \"E ON\"." },
+    { "name": "OVO", "kind": "utility", "category": "bills", "pattern": "OVO ENERGY", "frequency": "monthly" },
+    { "name": "ScottishPower", "kind": "utility", "category": "bills", "pattern": "SCOTTISHPOWER", "frequency": "monthly", "note": "Also written SCOTTISH POWER." },
+    {
+      "name": "Utility Warehouse",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "UTILITY WAREHOUSE",
+      "frequency": "monthly",
+      "note": "One bill for energy, broadband, mobile and insurance."
+    },
+    { "name": "BT", "kind": "telecom", "category": "bills", "pattern": "BT GROUP", "frequency": "monthly", "note": "Broadband, landline, TV (BT/EE group)." },
+    {
+      "name": "EE",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "EE",
+      "frequency": "monthly",
+      "note": "Mobile and broadband; very short pattern, match only as a whole word (Lloyds lists \"EE\")."
+    },
+    { "name": "Sky (TV and broadband)", "kind": "telecom", "category": "bills", "pattern": "SKY DIGITAL", "frequency": "monthly" },
+    { "name": "Virgin Media", "kind": "telecom", "category": "bills", "pattern": "VIRGIN MEDIA", "frequency": "monthly", "note": "Virgin Media O2 group." },
+    { "name": "O2", "kind": "telecom", "category": "bills", "pattern": "O2", "frequency": "monthly", "note": "Virgin Media O2; older lines may read TELEFONICA." },
+    {
+      "name": "Vodafone",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VODAFONE",
+      "frequency": "monthly",
+      "note": "Vodafone and Three merged into VodafoneThree (completed 2025); both brands continue."
+    },
+    {
+      "name": "Three",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "HUTCHISON 3G",
+      "frequency": "monthly",
+      "note": "Lloyds lists \"Hutchison 3G UK\" for Three; part of VodafoneThree since 2025."
+    },
+    { "name": "TalkTalk", "kind": "telecom", "category": "bills", "pattern": "TALKTALK", "frequency": "monthly" },
+    { "name": "Plusnet", "kind": "telecom", "category": "bills", "pattern": "PLUSNET", "frequency": "monthly" },
+    {
+      "name": "giffgaff",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "GIFFGAFF",
+      "frequency": "monthly",
+      "note": "SIM-only mobile on the O2 network (Lloyds lists \"Giffgaff.Com\")."
+    },
+    { "name": "Tesco Mobile", "kind": "telecom", "category": "bills", "pattern": "TESCO MOBILE", "frequency": "monthly" },
+    { "name": "Hyperoptic", "kind": "telecom", "category": "bills", "pattern": "HYPEROPTIC", "frequency": "monthly" },
+    {
+      "name": "Community Fibre",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "COMMUNITY FIBRE",
+      "frequency": "monthly",
+      "regions": ["GB-ENG"],
+      "note": "London full-fibre broadband."
+    },
+    { "name": "Netflix", "kind": "subscription", "category": "entertainment", "pattern": "NETFLIX", "frequency": "monthly" },
+    { "name": "Disney+", "kind": "subscription", "category": "entertainment", "pattern": "DISNEY PLUS", "frequency": "monthly" },
+    { "name": "Amazon Prime", "kind": "subscription", "category": "entertainment", "pattern": "AMAZON PRIME", "frequency": "monthly", "note": "Monthly or yearly plan." },
+    { "name": "NOW", "kind": "subscription", "category": "entertainment", "pattern": "NOWTV", "frequency": "monthly" },
+    { "name": "Spotify", "kind": "subscription", "category": "entertainment", "pattern": "SPOTIFY", "frequency": "monthly" },
+    {
+      "name": "Apple subscriptions (iCloud+, Music, TV+)",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "iCloud+ storage alone is better as bills."
+    },
+    { "name": "YouTube Premium", "kind": "subscription", "category": "entertainment", "pattern": "YOUTUBE PREMIUM", "frequency": "monthly", "note": "Billed by Google." },
+    { "name": "Audible", "kind": "subscription", "category": "entertainment", "pattern": "AUDIBLE", "frequency": "monthly", "note": "Lloyds lists \"Audible.co.uk\"." },
+    {
+      "name": "TNT Sports",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "TNT SPORTS",
+      "frequency": "monthly",
+      "note": "Also sold through BT/EE and Sky bundles."
+    },
+    { "name": "DAZN", "kind": "subscription", "category": "entertainment", "pattern": "DAZN", "frequency": "monthly" },
+    { "name": "Deliveroo Plus", "kind": "subscription", "category": "food", "pattern": "DELIVEROO PLUS", "frequency": "monthly" },
+    { "name": "PureGym membership", "kind": "subscription", "category": "health", "pattern": "PUREGYM", "frequency": "monthly" },
+    {
+      "name": "Microsoft 365",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "MICROSOFT",
+      "frequency": "monthly",
+      "note": "Lloyds lists \"MICROSOFT *OFFICE\"; also Xbox lines, so check the rest of the text."
+    },
+    { "name": "Google One", "kind": "subscription", "category": "bills", "pattern": "GOOGLE ONE", "frequency": "monthly", "note": "Cloud storage." },
+    {
+      "name": "Car insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Paid yearly or monthly; monthly plans are often credit arranged through a premium finance company (Lloyds lists Premium Credit as a loan provider)."
+    },
+    { "name": "Home insurance", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "frequency": "monthly" },
+    { "name": "Pet insurance (Petplan)", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "PETPLAN", "frequency": "monthly" },
+    {
+      "name": "Life insurance (Legal & General)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "LEGAL GENERAL",
+      "frequency": "monthly",
+      "note": "Legal & General normalises to LEGAL GENERAL."
+    },
+    { "name": "Private medical insurance (Bupa)", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "BUPA", "frequency": "monthly" },
+    {
+      "name": "Breakdown cover (RAC)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "RAC",
+      "frequency": "yearly",
+      "note": "AA and Green Flag are the other big providers; often monthly."
+    },
+    {
+      "name": "Appliance cover (Domestic & General)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "DOMESTIC GENERAL",
+      "frequency": "monthly",
+      "note": "Warranty for boilers and white goods (Lloyds merchant-name list)."
+    },
+    {
+      "name": "Rent",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Usually a standing order to a landlord or letting agent; some tenancies charge weekly or every 4 weeks (4-weekly has no frequency value)."
+    },
+    {
+      "name": "Mortgage payment",
+      "kind": "other",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Direct Debit to the lender; a transfer when the mortgage is tracked as a loan account."
+    },
+    {
+      "name": "Student loan repayment",
+      "kind": "other",
+      "category": "other",
+      "frequency": "monthly",
+      "note": "Normally deducted from salary through PAYE and shown on the payslip, not as a bank line; the self-employed pay through Self Assessment. Voluntary extra payments go to the Student Loans Company."
+    },
+    { "name": "Nursery / childcare fees", "kind": "other", "category": "other", "proposedCategory": "kids", "frequency": "monthly" }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Samaritans",
+        "contact": "116 123",
+        "channels": ["phone"],
+        "hours": "24 hours a day",
+        "free": true,
+        "url": "https://www.samaritans.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+        "note": "Page text: \"call us free any time, from any phone, on 116 123\". Web chat is a small pilot and not listed."
+      },
+      {
+        "name": "Samaritans Welsh Language Line",
+        "contact": "0808 164 0123",
+        "channels": ["phone"],
+        "free": true,
+        "languages": ["cy"],
+        "url": "https://www.samaritans.org/cymru/how-we-can-help/contact-samaritan/",
+        "verified": "2026-09-26",
+        "source": "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+        "note": "Page text: \"If you would like emotional support in Welsh, we have a Welsh Language Line which is free to call.\" Opening hours are not stated on the page, so none are given."
+      },
+      {
+        "name": "Shout",
+        "contact": "Text the word ‘Shout’ to 85258",
+        "channels": ["text"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://giveusashout.org/",
+        "verified": "2026-09-26",
+        "source": "https://giveusashout.org/get-help/",
+        "note": "Free, confidential 24/7 text support for anyone in the UK."
+      },
+      {
+        "name": "NHS 111 (mental health option)",
+        "contact": "call 111 and select the mental health option",
+        "channels": ["phone", "web"],
+        "regions": ["GB-ENG"],
+        "url": "https://111.nhs.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+        "note": "Page text: \"Get help from 111 online or call 111 and select the mental health option.\" nhs.uk is the NHS website for England; hours are not stated on this page. Wales (NHS 111 Wales) and Scotland (NHS 24) have their own routes, not verified here."
+      }
+    ],
+    "debt": [
+      {
+        "name": "StepChange Debt Charity",
+        "contact": "0800 138 1111",
+        "channels": ["phone", "web"],
+        "hours": "Monday to Friday 8am to 8pm and Saturday 9am to 2pm",
+        "free": true,
+        "url": "https://www.stepchange.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.stepchange.org/contact-us.aspx",
+        "note": "Freephone \"including all mobiles\"; online debt advice available 24/7."
+      },
+      {
+        "name": "National Debtline (Money Advice Trust)",
+        "contact": "0808 808 4000",
+        "channels": ["phone", "chat", "web"],
+        "hours": "Monday to Friday: 9am-8pm, Saturday: 9:30am-1pm, Sunday: Closed",
+        "free": true,
+        "regions": ["GB-ENG", "GB-WLS", "GB-SCT"],
+        "url": "https://nationaldebtline.org/",
+        "verified": "2026-09-26",
+        "source": "https://nationaldebtline.org/get-help/",
+        "note": "Free debt advice charity; the site offers \"England and Wales\" and \"Scotland\" advice (Northern Ireland: Advice NI). Hours are the published \"Helpline and webchat hours\"."
+      },
+      {
+        "name": "Citizens Advice debt helpline (England)",
+        "contact": "0800 240 4420",
+        "channels": ["phone", "chat"],
+        "hours": "9am to 8pm Monday to Friday and 9.30am to 1pm Saturday",
+        "free": true,
+        "regions": ["GB-ENG"],
+        "url": "https://www.citizensadvice.org.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.citizensadvice.org.uk/about-us/contact-us/contact-us/contact-us/",
+        "note": "Page text: \"Debt helpline: 0800 240 4420\"; not available on public holidays; \"Calls are free from mobiles and landlines\". General Adviceline (England) is 0800 144 8848, 9am to 5pm weekdays."
+      },
+      {
+        "name": "Citizens Advice Advicelink (Wales)",
+        "contact": "0800 702 2020",
+        "channels": ["phone"],
+        "hours": "8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays",
+        "free": true,
+        "regions": ["GB-WLS"],
+        "url": "https://www.citizensadvice.org.uk/wales/",
+        "verified": "2026-09-26",
+        "source": "https://www.citizensadvice.org.uk/wales/about-us/contact-us/contact-us/contact-us/",
+        "note": "General advice line for Wales (including debt); not available on public holidays."
+      },
+      {
+        "name": "Citizens Advice Scotland",
+        "contact": "0800 028 1456",
+        "channels": ["phone"],
+        "free": true,
+        "regions": ["GB-SCT"],
+        "url": "https://www.cas.org.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.citizensadvice.org.uk/scotland/about-us/contact-us/contact-us/contact-us/",
+        "note": "Free phone line that connects to the local bureau; hours not stated on the page."
+      },
+      {
+        "name": "Advice NI",
+        "contact": "0800 915 4604",
+        "channels": ["phone", "email"],
+        "free": true,
+        "regions": ["GB-NIR"],
+        "url": "https://www.adviceni.net/",
+        "verified": "2026-09-26",
+        "source": "https://www.adviceni.net/advice/debt",
+        "note": "Freephone helpline for benefits, personal and business debt in Northern Ireland; hours not stated on the page."
+      }
+    ],
+    "gambling": [
+      {
+        "name": "National Gambling Helpline (GamCare)",
+        "contact": "0808 8020 133",
+        "channels": ["phone", "chat", "text"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.gamcare.org.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.gamcare.org.uk/get-support/talk-to-us-now/",
+        "note": "Homepage: \"Speak to an adviser now on 0808 8020 133. Support is available 24/7.\" The same number is on WhatsApp (\"text\" here)."
+      },
+      {
+        "name": "GAMSTOP",
+        "contact": "gamstop.co.uk",
+        "channels": ["web"],
+        "free": true,
+        "url": "https://www.gamstop.co.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.gamstop.co.uk/",
+        "note": "Online self-exclusion from licensed gambling websites and apps; \"it’s free, quick, and easy\". Not a helpline."
+      },
+      {
+        "name": "Gamblers Anonymous",
+        "contact": "0330 094 0322",
+        "channels": ["phone", "email"],
+        "regions": ["GB-ENG", "GB-WLS", "GB-NIR"],
+        "url": "https://www.gamblersanonymous.org.uk/",
+        "verified": "2026-09-26",
+        "source": "https://www.gamblersanonymous.org.uk/contact-us",
+        "note": "National information line of Gamblers Anonymous England, Wales & Ulster (0330 number, charged as a normal call). Scotland has separate groups."
+      }
+    ]
+  },
+  "notes": "Scope: England, Scotland, Wales and Northern Ireland share GBP and one banking market; regional differences are marked with GB-ENG/GB-SCT/GB-WLS/GB-NIR. Languages: cy-GB is included because Welsh is an official language in Wales (17.8% of Wales residents aged 3+ could speak it, Census 2021, https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/language/bulletins/welshlanguagewales/census2021), iOS offers a Welsh locale, gov.uk and many banks publish Welsh versions, and Samaritans runs a Welsh Language Line; the app does not need Welsh UI to launch. weekStart monday: CLDR supplementalData lists GB under firstDay \"mon\" (with an alt=\"variant\" Sunday entry), https://github.com/unicode-org/cldr/blob/main/common/supplemental/supplementalData.xml. Institution rank: first the four big groups' main brands plus Santander and Nationwide (largest current-account and mortgage books), then the largest app banks by customers (Monzo, Revolut, Starling), then remaining high-street brands, PayPal (very high reach), card issuers, NS&I, BNPL, smaller banks and building societies, then investment platforms and workplace pensions; editorial blend, not an official ranking. Legal names follow the PRA lists \"as at 01 September 2026\" or the FCA register. Mergers to re-check: Santander UK completed TSB on 30 April 2026 (TSB still separate brand and licence); Virgin Money business moved into Nationwide Building Society on 2 April 2026; Co-operative Bank transfer into Coventry Building Society has a court hearing on 2 December 2026 for 1 January 2027; Revolut left mobilisation on 11 March 2026 and is migrating customers from Revolut Ltd (e-money) to Revolut Bank UK Ltd; Tesco Bank = Barclays Bank UK PLC since 1 November 2024; Sainsbury's Bank products = NatWest since 1 May 2025 and the retailer launched Sainsbury's Money on 1 July 2026; Ulster Bank is a business name of National Westminster Bank Plc (Northern Ireland only). Matching: UK statement lines often carry type codes (DD/DDR direct debit, SO/STO standing order, FPI/FPO Faster Payments in/out, TFR transfer, BGC bank giro credit, SAL salary, DWP, CHG charge, INT interest, ERTF exchange rate fee; see https://www.moneysavingexpert.com/banking/bank-statement-codes/) and card lines may be prefixed by processors (PAYPAL *, SQ *, SUMUP *, iZ *, CRV * for Curve, SP * commonly for Shopify stores) or by ATM network markers (LNK on Lloyds-group statements). The API should use type codes and strip prefixes before longest-pattern matching, otherwise \"LNK TESCO ...\" would be counted as groceries. Leon (restaurants) is left out because LEON is a common first name in transfer lines; bare COSTA, NEXT, CHIP, PLUM, CORAL and CHURCHILL are avoided for the same reason. Category policy applied (shared with other country teams): gambling and lotteries = entertainment + gambling tag; BNPL = shopping + bnpl tag; car rental = other + travel; TV Licence = bills; app-store lines = entertainment with altCategories bills, cloud storage = bills; rent and mortgage = home; childcare = other + kids; council tax and DVLA = other + taxes; MOT = transport; gyms = health; ATM = other + transfer + atm tag; bookshops = education. App gaps found: (1) council tax is 10 monthly payments April-January (12 on request), Self Assessment is twice a year (31 January, 31 July), Child Benefit and State Pension are 4-weekly - none fit weekly/monthly/yearly recurrence; (2) cards need APR input, a £5 floor and \"interest + fees + 1%\" minimum instead of balance x one percent (Turkish 20% default is far too high for the UK); (3) PCP car finance needs a balloon/final payment; (4) student loans are income-contingent and written off, not fixed instalments; (5) overdrafts are revolving credit on the current account; (6) cash ISA limit falls to £12,000 for under-65s from 6 April 2027, so any ISA allowance tracker must be age-aware; (7) BNPL is regulated only for agreements from 15 July 2026. Support: every number was read on the official page on 2026-09-26. MoneyHelper (Money and Pensions Service) is omitted: moneyhelper.org.uk sits behind an interactive bot check and no other official page stating its number could be opened. Merchant count is above the 90-110 target because every merchant named in the brief was kept (plus app-store, Amazon Prime and income/transfer helpers). Water: Scottish households pay water and sewerage charges on the Council Tax bill (Scottish Water 2026-27, no separate water debit) and Northern Ireland households are not billed for water, so no water bill is suggested for GB-SCT or GB-NIR."
+}

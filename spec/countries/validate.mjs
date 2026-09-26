@@ -8,7 +8,7 @@
 //
 // Hata varsa çıkış kodu 1. Uyarılar (normalize edilmemiş desen vb.) çıkışı etkilemez.
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,7 +31,7 @@ export function normalize(text) {
 
 const KEYWORDS = new Set([
   '$schema', '$id', '$defs', '$comment', 'title', 'description', 'examples', 'default',
-  '$ref', 'type', 'enum', 'const', 'pattern', 'minLength', 'minimum', 'format',
+  '$ref', 'type', 'enum', 'const', 'pattern', 'minLength', 'minimum', 'maximum', 'format',
   'properties', 'required', 'additionalProperties', 'propertyNames', 'minProperties',
   'items', 'minItems', 'uniqueItems', 'anyOf', 'if', 'then',
 ]);
@@ -84,6 +84,7 @@ function check(s, v, path, errors) {
     if (s.format === 'uri') { try { new URL(v); } catch { errors.push(`${path}: geçersiz URL ${v}`); } }
   }
   if (typeof v === 'number' && s.minimum !== undefined && v < s.minimum) errors.push(`${path}: en az ${s.minimum}`);
+  if (typeof v === 'number' && s.maximum !== undefined && v > s.maximum) errors.push(`${path}: en çok ${s.maximum}`);
   if (typeOf(v) === 'object') {
     for (const r of s.required ?? []) if (!(r in v)) errors.push(`${path}: "${r}" eksik`);
     if (s.minProperties !== undefined && Object.keys(v).length < s.minProperties) errors.push(`${path}: en az ${s.minProperties} alan`);
@@ -181,8 +182,13 @@ function crossCheck(file, p, errors, warnings) {
   if (typeof p.asOf === 'string' && p.asOf > today) errors.push(`asOf gelecekte: ${p.asOf}`);
 }
 
+// Verilen yol çalışma klasöründe yoksa bu klasöre göre denenir: `node spec/countries/validate.mjs us.json`.
+const locate = (a) => {
+  const fromCwd = resolve(process.cwd(), a);
+  return existsSync(fromCwd) ? fromCwd : resolve(dir, a);
+};
 const args = process.argv.slice(2);
-const files = (args.length ? args.map((a) => resolve(process.cwd(), a)) : readdirSync(dir)
+const files = (args.length ? args.map(locate) : readdirSync(dir)
   .filter((f) => f.endsWith('.json') && f !== 'schema.json')
   .sort()
   .map((f) => join(dir, f)));
