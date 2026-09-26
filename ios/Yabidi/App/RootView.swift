@@ -75,9 +75,11 @@ struct RootView: View {
         }
     }
 
-    /// Bağlantı ekranı: bağlantı yok, ilk yükleme başarısız ya da bekleyen değişiklikler gönderilemiyor.
+    /// Bağlantı ekranı: bağlantı yok, ilk yükleme başarısız ya da bekleyen değişiklikler gönderilemiyor. Telefon
+    /// ekranında yalnızca bağlantı yokken (yükleme PHONE_VERIFICATION_REQUIRED ile başarısız olduysa neden bağlantı değil).
     private var needsConnection: Bool {
         guard signedIn else { return false }
+        if phoneStatus == .required { return !connectivity.isOnline }
         return !connectivity.isOnline || sync.status == .loadFailed || (sync.status == .offline && sync.hasPendingChanges)
     }
 
