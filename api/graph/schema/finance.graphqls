@@ -1,0 +1,368 @@
+# yabidi API v1: finans verisi.
+#
+# Sunucu tek kaynaktır (kurucu kararı, 26 Eylül): uygulama internetsiz çalışmaz ve telefonda finans verisi
+# tutmaz. Uygulama girişten sonra `finance` ile her şeyi alır, değişiklikleri `syncFinance` ile toplu gönderir.
+# Protokol: docs/decisions/data-on-server.md.
+#
+# İş kuralları (bakiye etkisi, bütçe durumu, borç planı) şimdilik uygulamadadır; sunucu kayıtları doğrular ve
+# kullanıcıya kilitli saklar. Hesaplanan alanlar (bütçe harcaması, borç planı) graph/draft/finance.graphqls'te
+# ileri sürüm olarak durur.
+#
+# Biçim spec/mock-data.json ile birebir aynıdır (iOS modellerinin Codable çıktısı):
+# - Alan adları iOS özellik adlarıdır (accountID, toAccountID, approxTRY…).
+# - Decimal: ondalık metin; nokta ile, gruplama ve üs yok ("8742.30", "-640.00", "4.25"). Float yalnızca
+#   monthChangePercent'te.
+# - Time: RFC 3339 ("2026-09-26T14:32:00+03:00"). Sunucu UTC ("…Z") döndürür, milisaniyeye yuvarlar.
+# - ID: istemcinin ürettiği UUID. Harf büyüklüğü fark etmez; sunucu büyük harfe çevirir.
+# - Enum değerleri iOS rawValue'larıdır (küçük harf).
+
+"Ondalık metin: \"8742.30\", \"-640.00\", \"4.25\"."
+scalar Decimal
+
+enum CategoryKey {
+  market
+  food
+  transport
+  home
+  bills
+  health
+  shopping
+  entertainment
+  education
+  other
+  "Gelir hareketleri (maaş, iade)."
+  income
+}
+
+enum AccountKind {
+  bank
+  cash
+  investment
+  creditCard
+  loan
+  "Kişiye borç (ör. aile üyesi)."
+  person
+}
+
+enum TransactionKind {
+  expense
+  income
+  transfer
+}
+
+enum TransactionSource {
+  manual
+  "Asistan onay kartıyla eklendi."
+  ai
+  statement
+  receipt
+}
+
+enum RecurrenceFrequency {
+  weekly
+  monthly
+  yearly
+}
+
+enum NotificationKind {
+  budget
+  payment
+  assistant
+  goal
+  account
+  income
+}
+
+"Bildirim tonu (iOS BudgetState)."
+enum BudgetState {
+  normal
+  warning
+  over
+  done
+}
+
+enum PayoffStrategy {
+  "Önce en yüksek faizli borç."
+  avalanche
+  "Önce en küçük borç."
+  snowball
+}
+
+type Account {
+  id: ID!
+  name: String!
+  institution: String!
+  lastFour: String
+  kind: AccountKind!
+  "Varlıkta bakiye; borçta kalan borç (pozitif)."
+  balance: Decimal!
+  currency: String!
+  note: String
+  "Yatırım: bu ayki değişim yüzdesi."
+  monthChangePercent: Float
+  connectionBroken: Boolean!
+  isManual: Boolean!
+  "Arşivlenen hesap listelerden, toplamlardan ve borç planından çıkar."
+  isArchived: Boolean!
+  cardLimit: Decimal
+  "Hesap kesim günü (1-31)."
+  statementDay: Int
+  "Aylık faiz yüzdesi (\"4.25\")."
+  monthlyInterestPercent: Decimal
+  "Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit."
+  minimumPayment: Decimal
+  "Kredi kartının asgari ödeme oranı (\"20\")."
+  minimumPaymentPercent: Decimal
+  nextPaymentAmount: Decimal
+  nextPaymentDate: Time
+  originalBalance: Decimal
+  installmentsPaid: Int
+  installmentsTotal: Int
+}
+
+type Transaction {
+  id: ID!
+  title: String!
+  "Her zaman pozitif; yönü kind belirler."
+  amount: Decimal!
+  kind: TransactionKind!
+  category: CategoryKey!
+  accountID: ID
+  "Transferde hedef hesap."
+  toAccountID: ID
+  date: Time!
+  note: String
+  source: TransactionSource!
+  isRecurring: Boolean!
+  installmentCurrent: Int
+  installmentTotal: Int
+  "Emin olunmayan satır (\"Kontrol et\")."
+  needsReview: Boolean!
+  "Fiş mevcut harekete bağlandı."
+  receiptMatched: Boolean!
+  currency: String!
+  "Döviz hareketinde TL karşılığı."
+  approxTRY: Decimal
+}
+
+type Budget {
+  id: ID!
+  category: CategoryKey!
+  limit: Decimal!
+  "Kira gibi sabit gider: dolunca ödendi sayılır."
+  isFixed: Boolean!
+}
+
+type Goal {
+  id: ID!
+  name: String!
+  "SF Symbol adı."
+  symbol: String!
+  target: Decimal!
+  saved: Decimal!
+  deadline: Time
+  savedThisMonth: Decimal!
+  completedAt: Time
+  accountID: ID
+}
+
+type RecurringPayment {
+  id: ID!
+  title: String!
+  amount: Decimal!
+  category: CategoryKey!
+  accountID: ID
+  frequency: RecurrenceFrequency!
+  nextDate: Time!
+  isSubscription: Boolean!
+  isIncome: Boolean!
+  isPaused: Boolean!
+}
+
+type Notification {
+  id: ID!
+  title: String!
+  body: String!
+  date: Time!
+  kind: NotificationKind!
+  isRead: Boolean!
+  tone: BudgetState!
+}
+
+"Ay sonu net değeri (geçmiş grafiği)."
+type NetWorthSnapshot {
+  "YYYY-MM"
+  month: String!
+  value: Decimal!
+}
+
+"Kullanıcının uygulama ayarları ve sayaçları; kullanıcı başına bir kayıt."
+type FinanceProfile {
+  "Varsayılan: girişte gelen adın ilk kelimesi, yoksa boş."
+  userName: String!
+  "Kurulum tamamlandı mı (başka cihazda ya da yeniden kurulumda kurulum tekrar açılmasın)."
+  onboarded: Boolean!
+  debtStrategy: PayoffStrategy!
+  debtMonthlyBudget: Decimal!
+  "Bu ay kullanılan ücretsiz sohbet mesajı."
+  aiMessagesUsed: Int!
+  amountsHidden: Boolean!
+  netWorthSnapshots: [NetWorthSnapshot!]!
+}
+
+"Kullanıcının tüm finans verisi."
+type FinanceState {
+  profile: FinanceProfile!
+  "Arşivdekiler dahil."
+  accounts: [Account!]!
+  transactions: [Transaction!]!
+  budgets: [Budget!]!
+  goals: [Goal!]!
+  recurring: [RecurringPayment!]!
+  notifications: [Notification!]!
+  serverTime: Time!
+}
+
+extend type Query {
+  "Oturumdaki kullanıcının tüm finans verisi; uygulama girişten sonra bir kez çağırır."
+  finance: FinanceState!
+}
+
+input AccountInput {
+  id: ID!
+  name: String!
+  institution: String!
+  lastFour: String
+  kind: AccountKind!
+  balance: Decimal!
+  currency: String!
+  note: String
+  monthChangePercent: Float
+  connectionBroken: Boolean!
+  isManual: Boolean!
+  isArchived: Boolean!
+  cardLimit: Decimal
+  statementDay: Int
+  monthlyInterestPercent: Decimal
+  minimumPayment: Decimal
+  minimumPaymentPercent: Decimal
+  nextPaymentAmount: Decimal
+  nextPaymentDate: Time
+  originalBalance: Decimal
+  installmentsPaid: Int
+  installmentsTotal: Int
+}
+
+input TransactionInput {
+  id: ID!
+  title: String!
+  amount: Decimal!
+  kind: TransactionKind!
+  category: CategoryKey!
+  accountID: ID
+  toAccountID: ID
+  date: Time!
+  note: String
+  source: TransactionSource!
+  isRecurring: Boolean!
+  installmentCurrent: Int
+  installmentTotal: Int
+  needsReview: Boolean!
+  receiptMatched: Boolean!
+  currency: String!
+  approxTRY: Decimal
+}
+
+input BudgetInput {
+  id: ID!
+  category: CategoryKey!
+  limit: Decimal!
+  isFixed: Boolean!
+}
+
+input GoalInput {
+  id: ID!
+  name: String!
+  symbol: String!
+  target: Decimal!
+  saved: Decimal!
+  deadline: Time
+  savedThisMonth: Decimal!
+  completedAt: Time
+  accountID: ID
+}
+
+input RecurringPaymentInput {
+  id: ID!
+  title: String!
+  amount: Decimal!
+  category: CategoryKey!
+  accountID: ID
+  frequency: RecurrenceFrequency!
+  nextDate: Time!
+  isSubscription: Boolean!
+  isIncome: Boolean!
+  isPaused: Boolean!
+}
+
+input NotificationInput {
+  id: ID!
+  title: String!
+  body: String!
+  date: Time!
+  kind: NotificationKind!
+  isRead: Boolean!
+  tone: BudgetState!
+}
+
+input NetWorthSnapshotInput {
+  month: String!
+  value: Decimal!
+}
+
+"Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer."
+input FinanceProfileInput {
+  userName: String
+  onboarded: Boolean
+  debtStrategy: PayoffStrategy
+  debtMonthlyBudget: Decimal
+  aiMessagesUsed: Int
+  amountsHidden: Boolean
+  netWorthSnapshots: [NetWorthSnapshotInput!]
+}
+
+"Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar."
+input FinanceChanges {
+  profile: FinanceProfileInput
+  upsertAccounts: [AccountInput!]
+  deleteAccounts: [ID!]
+  upsertTransactions: [TransactionInput!]
+  deleteTransactions: [ID!]
+  upsertBudgets: [BudgetInput!]
+  deleteBudgets: [ID!]
+  upsertGoals: [GoalInput!]
+  deleteGoals: [ID!]
+  upsertRecurring: [RecurringPaymentInput!]
+  deleteRecurring: [ID!]
+  upsertNotifications: [NotificationInput!]
+  deleteNotifications: [ID!]
+}
+
+type SyncResult {
+  "Eklenen ya da değiştirilen kayıt sayısı."
+  upserted: Int!
+  "Silinen kayıt sayısı (olmayanlar sayılmaz)."
+  deleted: Int!
+  serverTime: Time!
+}
+
+extend type Mutation {
+  """
+  Değişiklikleri uygular. İdempotenttir: aynı parti tekrar gelirse sonuç değişmez, bu yüzden istemci ağ
+  hatasında aynı partiyi yeniden gönderir. Bir partide en çok 500 kayıt (upsert + delete); fazlası
+  TOO_MANY_CHANGES. Geçersiz alan INVALID_INPUT döner ve partiden hiçbir şey yazılmaz.
+  """
+  syncFinance(changes: FinanceChanges!): SyncResult!
+  "Kullanıcının tüm verisini (finans, sohbet, hafıza, oturumlar) ve kullanıcı kaydını siler."
+  deleteMyAccount: Boolean!
+}

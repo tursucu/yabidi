@@ -1,4 +1,6 @@
 # TASLAK: gqlgen bunu DERLEMEZ (gqlgen.yml yalnızca graph/schema/*.graphqls okur).
+# v1 eşitleme sözleşmesi graph/schema/finance.graphqls'tedir; bu taslak sunucuda hesaplanan alanlar
+# (bütçe harcaması, borç planı, iş kuralı mutasyonları) için ileri sürümdür.
 # v1'de finans verisi sunucuya taşınınca kullanılacak sözleşme önerisidir.
 # Kaynak: ios/Shared/Model/Models.swift (Account, Transaction, Budget, Goal,
 # RecurringPayment) ve DebtPlanner.swift.
