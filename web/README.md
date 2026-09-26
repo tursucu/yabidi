@@ -256,7 +256,7 @@ Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle gör�
 - [ ] AB temsilcisi (GDPR md. 27), Birleşik Krallık temsilcisi, Türkiye'de veri sorumlusu temsilcisi (KVKK/VERBİS),
   Quebec'te kişisel bilgilerden sorumlu kişi.
 - [ ] İşleyenlerin adları ve yerleri: barındırma (Hetzner mi, sunucu yeri ABD mi AB mi — sitede yer yazılmadı), e-posta
-  (Resend), abonelik (RevenueCat), web sitesi (Cloudflare). Anthropic'in ticari koşulları: modeli eğitmeme, saklama
+  (Resend), abonelik (Apple App Store; RevenueCat kullanılmıyor, bkz. docs/decisions/pricing-and-subscriptions.md), web sitesi (Cloudflare). Anthropic'in ticari koşulları: modeli eğitmeme, saklama
   süresi, DPA ve aktarım dayanağı.
 - [ ] Yurt dışına aktarım dayanakları (SCC, UK IDTA, KVKK standart sözleşme ve Kurul'a bildirim) sağlayıcı başına.
 - [ ] Türkçe aydınlatma metni (KVKK) ve gerekiyorsa yurt dışı aktarım için açık rıza metni; VERBİS kaydı gerekiyor mu.
