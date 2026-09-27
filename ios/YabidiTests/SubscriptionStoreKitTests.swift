@@ -38,7 +38,10 @@ struct SubscriptionStoreKitTests {
         #expect(yearly.subscription?.subscriptionPeriod.unit == .year)
         #expect(monthly.subscription?.subscriptionPeriod.unit == .month)
         let trial = try #require(SubscriptionService.freeTrial(of: yearly))
-        #expect(PaywallView.durationText(trial) == "7 gün")
+        // Biçimleyici sayıyla birimin arasına dar bölünmez boşluk (U+202F) koyabilir; boşluk türü karşılaştırılmaz.
+        let duration = PaywallView.durationText(trial).replacingOccurrences(of: "\u{202F}", with: " ")
+            .replacingOccurrences(of: "\u{00A0}", with: " ")
+        #expect(duration == "7 gün")
         #expect(SubscriptionService.freeTrial(of: monthly) == nil)
         #expect(service.isEligibleForTrial)
         #expect(service.showsTrial(for: yearly))
