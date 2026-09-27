@@ -93,7 +93,7 @@
   - Premium'da "Aboneliği yönet", App Store'un abonelik sayfasını açar (`AppStore.showManageSubscriptions`).
   - Kullanım koşulları ve Gizlilik politikası satırları yabidi.com'daki tam metni açar.
   - Olmayan Premium özellikleri kaldırıldı: iCloud yedekleme anahtarı ile "belge okuma, çoklu para birimi" bandı.
-- **Yerel test:** `ios/Config/Yabidi.storekit` Debug şemasının Run ayarına bağlıdır. İçinde iki ürün, ABD fiyatları ve yıllıkta 1 haftalık ücretsiz deneme vardır.
+- **Yerel test:** `ios/YabidiTests/Yabidi.storekit` Debug şemasının Run ayarına bağlıdır. İçinde iki ürün, ABD fiyatları ve yıllıkta 1 haftalık ücretsiz deneme vardır.
   - Testler aynı dosyayla `SKTestSession` kurar: `YabidiTests/SubscriptionServiceTests`.
   - Gerçek sunucuyla uçtan uca akış ve ekran görüntüleri: `ios/scripts/subscription-e2e.sh`.
 

@@ -462,7 +462,7 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 
 **Yerelde deneme:**
 - `APP_ENV=dev` Xcode imzasını kabul eder.
-- iOS'ta `ios/Config/Yabidi.storekit` ile satın alınan işlemler bu sunucuya gider.
+- iOS'ta `ios/YabidiTests/Yabidi.storekit` ile satın alınan işlemler bu sunucuya gider.
 - Uçtan uca akış: `ios/scripts/subscription-e2e.sh`.
 - Apple'ın sandbox imzası ve bildirimleri için test sunucusu, TestFlight ve sandbox hesabı gerekir (deploy/README.md 14. adım).
 

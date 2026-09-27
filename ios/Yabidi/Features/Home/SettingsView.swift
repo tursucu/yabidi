@@ -18,7 +18,6 @@ struct SettingsView: View {
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
     @AppStorage("yb.faceID") private var faceIDEnabled = false
     @AppStorage("yb.session") private var sessionRaw = SessionState.active.rawValue
-    @AppStorage("yb.home.iCloudBackup") private var iCloudBackup = false
     /// Sunucuya giden profil değişikliği sürerken gösterilen değerler (bildirim tercihleri, ana para birimi).
     @State private var pendingProfile = ProfileChange()
 
@@ -33,7 +32,7 @@ struct SettingsView: View {
     var body: some View {
         YBPage {
             profileHeader
-            premiumCard
+            SubscriptionRow()
             generalSection
             notificationSection
             securitySection
@@ -104,56 +103,6 @@ struct SettingsView: View {
 
     private var headerInitials: String? {
         profile.initials ?? (profile.state == .loaded ? nil : PersonName.initials(given: store.userName, family: nil, email: nil))
-    }
-
-    @ViewBuilder
-    private var premiumCard: some View {
-        if store.isPremium {
-            HStack(spacing: YBSpace.s3) {
-                IconTile(systemImage: "crown.fill", primary: true, size: 32)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("yabidi Premium")
-                        .font(.headline)
-                        .foregroundStyle(.ybText)
-                    Text("Tüm özellikler açık")
-                        .font(.footnote)
-                        .foregroundStyle(.ybTextSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                YBBadge(text: String(localized: "Aktif"), systemImage: "checkmark", tone: .positive)
-            }
-            .padding(.horizontal, YBSpace.s4)
-            .padding(.vertical, 14)
-            .ybCard(padding: 0)
-            .accessibilityElement(children: .combine)
-        } else {
-            Button {
-                router.present(.paywall)
-            } label: {
-                HStack(spacing: YBSpace.s3) {
-                    Image(systemName: "crown")
-                        .font(.system(size: 20, weight: .semibold))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("yabidi Premium")
-                            .font(.headline)
-                        Text("Sınırsız belge okuma, çoklu para birimi")
-                            .font(.footnote)
-                            .opacity(0.85)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(.ybOnPrimary)
-                .padding(.horizontal, YBSpace.s4)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(HomePremiumBannerStyle())
-            .accessibilityHint("Premium planlarını gösterir")
-        }
     }
 
     // MARK: - Genel
@@ -289,38 +238,6 @@ struct SettingsView: View {
                           systemImage: "faceid", accessory: .toggle($faceIDEnabled))
             YBSettingsRow("Tutarları gizle", subtitle: "Tüm tutarlar •••• görünür",
                           systemImage: "eye.slash", accessory: .toggle($store.amountsHidden))
-            if store.isPremium {
-                YBSettingsRow("iCloud yedekleme", subtitle: "Verilerin iCloud’a yedeklenir",
-                              systemImage: "lock", accessory: .toggle($iCloudBackup))
-            } else {
-                Button {
-                    router.present(.paywall)
-                } label: {
-                    HStack(spacing: YBSpace.s3) {
-                        IconTile(systemImage: "lock")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("iCloud yedekleme")
-                                .font(.body)
-                                .foregroundStyle(.ybText)
-                            Text("Premium ile açılır")
-                                .font(.footnote)
-                                .foregroundStyle(.ybTextSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Toggle("iCloud yedekleme", isOn: .constant(false))
-                            .labelsHidden()
-                            .disabled(true)
-                            .allowsHitTesting(false)
-                    }
-                    .padding(.horizontal, YBSpace.s4)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 52)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.ybRow)
-                .accessibilityLabel("iCloud yedekleme, Premium ile açılır")
-                .accessibilityHint("Premium planlarını gösterir")
-            }
         }
     }
 
@@ -400,15 +317,12 @@ struct SettingsView: View {
                 YBSettingsRow("Yardım ve destek", systemImage: "questionmark.circle")
             }
             .buttonStyle(.ybRow)
-            NavigationLink {
-                HomeInfoPage(topic: .terms)
-            } label: {
+            // Tam metinler yabidi.com'da (App Review 3.1.2 ve 5.1.1): uygulamadaki özet değil.
+            Link(destination: PaywallView.termsURL) {
                 YBSettingsRow("Kullanım koşulları", systemImage: "doc.text")
             }
             .buttonStyle(.ybRow)
-            NavigationLink {
-                HomeInfoPage(topic: .privacy)
-            } label: {
+            Link(destination: PaywallView.privacyURL) {
                 YBSettingsRow("Gizlilik politikası", systemImage: "hand.raised")
             }
             .buttonStyle(.ybRow)
@@ -454,7 +368,7 @@ struct SettingsView: View {
         }
     }
 
-    /// Hesabı siler: Premium, Face ID ve yedekleme kapanır, oturum kapanır. Gerçek veride önce sunucuda silinir;
+    /// Hesabı siler: Premium ve Face ID kapanır, oturum kapanır. Gerçek veride önce sunucuda silinir;
     /// silinemezse oturum açık kalır ve söylenir. Uyarı haptiği hissedilsin diye oturum kısa bir gecikmeyle kapanır.
     private func deleteAccount() {
         deleteFeedback += 1
@@ -471,7 +385,6 @@ struct SettingsView: View {
                     return
                 }
                 faceIDEnabled = false
-                iCloudBackup = false
                 signOut()
             }
             return
@@ -479,7 +392,6 @@ struct SettingsView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             faceIDEnabled = false
-            iCloudBackup = false
             store.isPremium = false
             signOut()
         }
@@ -487,15 +399,6 @@ struct SettingsView: View {
 }
 
 // MARK: - Parçalar
-
-/// Premium bandı: `primary` zemin, basılıyken `primary-pressed`.
-private struct HomePremiumBannerStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? Color.ybPrimaryPressed : Color.ybPrimary,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-    }
-}
 
 /// Kategoriler: sembol, ad ve aylık bütçe (salt okunur; bütçe Planlar'da değişir).
 private struct HomeSettingsCategoriesPage: View {
