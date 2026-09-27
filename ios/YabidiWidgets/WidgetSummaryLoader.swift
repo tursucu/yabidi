@@ -37,7 +37,8 @@ nonisolated struct WidgetServer: Sendable {
 }
 
 /// Özet isteği. Her widget türü ve boyutu ayrı zaman çizelgesi ister: aynı süreçteki eşzamanlı çağrılar tek isteği
-/// paylaşır, son başarılı özet 10 sn içinde yeniden istenirse ağa gidilmez (uygulamanın yenilemeleri en az 20 sn arayla).
+/// paylaşır. Biten istek yeniden kullanılmaz: uygulama bir değişiklikten sonra yeniden yüklettiğinde özet her zaman
+/// sunucudan taze gelir. Son başarılı özet yalnızca ağ hatasında "güncellenemedi" notuyla göstermek için bellekte durur.
 actor WidgetSummaryClient {
     enum Outcome: Sendable {
         case summary(WidgetSummary)
@@ -50,9 +51,8 @@ actor WidgetSummaryClient {
     static let shared = WidgetSummaryClient()
 
     private var inFlight: (token: String, task: Task<Outcome, Never>)?
-    private var last: (token: String, summary: WidgetSummary, at: Date)?
+    private var last: (token: String, summary: WidgetSummary)?
 
-    private static let reuseWindow: TimeInterval = 10
     private static let log = Logger(subsystem: "com.yabidi.app.widgets", category: "summary")
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
@@ -64,14 +64,13 @@ actor WidgetSummaryClient {
     }()
 
     func summary(token: String, server: WidgetServer) async -> Outcome {
-        if let last, last.token == token, Date().timeIntervalSince(last.at) < Self.reuseWindow { return .summary(last.summary) }
         if let inFlight, inFlight.token == token { return await inFlight.task.value }
         let task = Task { await Self.fetch(token: token, server: server) }
         inFlight = (token, task)
         let outcome = await task.value
         if inFlight?.token == token { inFlight = nil }
         switch outcome {
-        case .summary(let summary): last = (token, summary, Date())
+        case .summary(let summary): last = (token, summary)
         case .unauthorized: last = nil
         case .failed: break
         }
