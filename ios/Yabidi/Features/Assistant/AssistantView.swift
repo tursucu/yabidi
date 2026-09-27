@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 /// "+" ile ek menüsü (`YbAttach`: Fotoğraf çek / Fotoğraf seç / Dosya seç; gerçek veride). Seçilen belge telefonda okunur
 /// ve yazma alanının üstünde ek olarak durur ("Okunuyor…"); isteğe bağlı bir notla gönderilir, sunucuya yalnızca
 /// maskelenmiş metni gider. Sohbet durumu `AssistantModel`'dedir.
-/// - Başlıkta "Yapay zekayla konuşuyorsun"; sağda sesli sohbet (dalga) ve yeni sohbet düğmeleri.
-/// - Mikrofon: konuşma telefonda canlı yazıya dökülür (`VoiceDictation`); metni düzeltip sen gönderirsin.
+/// - Başlıkta "Yapay zekayla konuşuyorsun"; sağda yeni sohbet düğmesi.
+/// - Yazma alanı boşken gönder düğmesinin yerinde sesli sohbet düğmesi (dalga); yazıya dökme klavyedeki dikteyle.
 /// - Sesli sohbet açıkken giriş çubuğunun yerinde sesli sohbet paneli durur (`VoiceConversation`).
 struct AssistantView: View {
     @Environment(AppStore.self) private var store
@@ -221,8 +221,9 @@ struct AssistantView: View {
         @Bindable var model = model
         return GlassEffectContainer(spacing: YBSpace.s2) {
             HStack(alignment: .bottom, spacing: YBSpace.s2) {
-                // Belge okuma gerçek veride (sunucudaki asistan okur); örnek veride ek menüsü yok.
-                if AssistantModel.documentReadingAvailable {
+                // Belge okuma gerçek veride (sunucudaki asistan okur); örnek veride ek menüsü yok (mağaza görüntüleri
+                // için DEBUG'da yalnızca düğme gösterilebilir: `showsAttachButton`).
+                if Self.showsAttachButton {
                     attachMenu(enabled: enabled && !listening)
                 }
                 HStack(alignment: .bottom, spacing: YBSpace.s1) {
@@ -257,7 +258,18 @@ struct AssistantView: View {
         }
     }
 
-    /// Ek seçici: kamera (varsa; yoksa nedeni alttan açılan sayfada), galeri ya da Dosyalar.
+    /// "+" (ek menüsü) görünür mü: belge okuma açıksa (gerçek veri). DEBUG'da `-ybShowAttachButton YES` onu örnek
+    /// veride de gösterir (mağaza ve web görüntüleri, ios/scripts/snap.sh): yalnızca düğme görünür, belge okuma açılmaz;
+    /// menüdeki seçenekler örnek veride bugünkü gibi hiçbir şey yapmaz (`openAttachment`).
+    private static var showsAttachButton: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "ybShowAttachButton") { return true }
+        #endif
+        return AssistantModel.documentReadingAvailable
+    }
+
+    /// Ek seçici: kamera (varsa; yoksa nedeni alttan açılan sayfada), galeri ya da Dosyalar. Belge okuma kapalıyken
+    /// (örnek veri) hiçbir şey yapmaz.
     private func openAttachment(_ request: AttachRequest) {
         guard AssistantModel.documentReadingAvailable, model.canSend(store) else { return }
         composerFocused = false

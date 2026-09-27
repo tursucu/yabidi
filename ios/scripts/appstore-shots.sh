@@ -17,7 +17,8 @@
 # asistan ekranları spec/demo-chat.<pazar>.json'dan) → ios/scripts/appstore-compose.py ile design/appstore/<dil>/.
 # Alt yazılar, sıra ve iki temanın görünüşü: ios/scripts/appstore-captions.json. Ayrıntı: design/appstore/README.md.
 #
-# Ayarlar: YB_SIM (varsayılan yabidi-shots; kurucunun yabidi-live ve yabidi-e2e simülatörleri reddedilir),
+# Ayarlar: YB_SIM (varsayılan yabidi-shots; kurucunun ve öbür işlerin yabidi-live, yabidi-e2e, yabidi-lead ve
+# yabidi-premium simülatörleri reddedilir),
 # YB_WORK (derleme ve ham çekimler, varsayılan $TMPDIR/yabidi-appstore; git'e girmez), YB_APP (hazır Yabidi.app),
 # YB_SNAP_WAIT (açılıştan sonra bekleme, sn, varsayılan 9), YB_UI_LANG (arayüz dilini elle ver).
 set -euo pipefail
@@ -63,7 +64,7 @@ fi
 ROOT=${0:A:h:h:h}
 SCRIPTS=$ROOT/ios/scripts
 SIM=${YB_SIM:-yabidi-shots}
-[[ $SIM == yabidi-live || $SIM == yabidi-e2e ]] && { echo "$SIM kurucunun simülatörü; kullanılmaz"; exit 1; }
+case $SIM in yabidi-live|yabidi-e2e|yabidi-lead|yabidi-premium) echo "$SIM başka bir işin simülatörü; kullanılmaz"; exit 1 ;; esac
 WORK=${YB_WORK:-${TMPDIR:-/tmp}/yabidi-appstore}
 RAW=$WORK/raw/$LOCALE
 APP=${YB_APP:-$WORK/DerivedData/Build/Products/Debug-iphonesimulator/Yabidi.app}
