@@ -378,6 +378,18 @@
     "fr-CA": "{name} : versement à payer demain",
     "tr": "{name} taksiti yarın"
   },
+  "api.reminder.recurring.body.biweeklyPayment": {
+    "en": "{amount} · biweekly payment",
+    "fr": "{amount} · paiement aux deux semaines",
+    "fr-CA": "{amount} · paiement aux deux semaines",
+    "tr": "{amount} · 2 haftada bir ödeme"
+  },
+  "api.reminder.recurring.body.biweeklySubscription": {
+    "en": "{amount} · biweekly subscription",
+    "fr": "{amount} · abonnement aux deux semaines",
+    "fr-CA": "{amount} · abonnement aux deux semaines",
+    "tr": "{amount} · 2 haftada bir abonelik"
+  },
   "api.reminder.recurring.body.monthlyPayment": {
     "en": "{amount} · monthly payment",
     "fr": "{amount} · paiement mensuel",
@@ -395,6 +407,18 @@
     "fr": "{amount} · paiement",
     "fr-CA": "{amount} · paiement",
     "tr": "{amount} · ödeme"
+  },
+  "api.reminder.recurring.body.semimonthlyPayment": {
+    "en": "{amount} · twice-monthly payment",
+    "fr": "{amount} · paiement bimensuel",
+    "fr-CA": "{amount} · paiement bimensuel",
+    "tr": "{amount} · ayda iki kez ödeme"
+  },
+  "api.reminder.recurring.body.semimonthlySubscription": {
+    "en": "{amount} · twice-monthly subscription",
+    "fr": "{amount} · abonnement bimensuel",
+    "fr-CA": "{amount} · abonnement bimensuel",
+    "tr": "{amount} · ayda iki kez abonelik"
   },
   "api.reminder.recurring.body.subscription": {
     "en": "{amount} · subscription",

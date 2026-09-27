@@ -173,7 +173,8 @@ func (x texts) debt(d due, off int, at time.Time, loc *time.Location) Reminder {
 }
 
 // recurringKinds tekrarlayan ödemenin gövdesi: sıklık + tür (sıfat isimle uyuşsun diye her ikili ayrı metin).
-var recurringKinds = map[string]string{calc.FrequencyWeekly: "weekly", calc.FrequencyMonthly: "monthly", calc.FrequencyYearly: "yearly"}
+var recurringKinds = map[string]string{calc.FrequencyWeekly: "weekly", calc.FrequencyBiweekly: "biweekly",
+	calc.FrequencySemimonthly: "semimonthly", calc.FrequencyMonthly: "monthly", calc.FrequencyYearly: "yearly"}
 
 // recurring: "Kira ödemesi yarın" / "12.500,00 ₺ · aylık ödeme"; "Rent is due
 // tomorrow" / "$1,250.00 · monthly payment"; adla: "Mehmet, Kira ödemesi yarın".

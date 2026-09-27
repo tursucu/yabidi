@@ -698,6 +698,11 @@ type MarketRules struct {
 	// Haftanın ilk günü: ABD ve Kanada sunday, diğerleri monday. Sunucunun haftalık hesapları buna göredir: haftalık özet
 	// bildirimi haftanın son günü 19:00'da o haftayı özetler (Pazar ya da Cumartesi), sohbetin "bu hafta" penceresi.
 	WeekStart Weekday `json:"weekStart"`
+	// Tutar adımlarının birimi (taban para biriminde; internal/calc StepUnit): TRY 10, USD ve CAD 1, diğerleri kurla (1 USD'nin
+	// karşılığı 1, 2, 5 × 10ⁿ'e yuvarlanır). Uygulamanın hazır tutarları bunun katıdır (hedefe hızlı ekleme 50 · 100 · 200
+	// birim, asistanın borca ek ödeme çipleri); sunucunun adımları da (borç bütçesi 50 birim, bütçe önerisi 50, aşılan
+	// bütçe 25, kurulum hazır tutarları 500).
+	AmountUnit decimal.Decimal `json:"amountUnit"`
 }
 
 type MemoryItem struct {

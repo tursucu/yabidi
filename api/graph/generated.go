@@ -374,6 +374,7 @@ type ComplexityRoot struct {
 	}
 
 	MarketRules struct {
+		AmountUnit    func(childComplexity int) int
 		Country       func(childComplexity int) int
 		InterestBasis func(childComplexity int) int
 		WeekStart     func(childComplexity int) int
@@ -2273,6 +2274,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Installment.Number(childComplexity), true
 
+	case "MarketRules.amountUnit":
+		if e.ComplexityRoot.MarketRules.AmountUnit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketRules.AmountUnit(childComplexity), true
 	case "MarketRules.country":
 		if e.ComplexityRoot.MarketRules.Country == nil {
 			break
@@ -4616,6 +4623,8 @@ func (ec *executionContext) childFields_MarketRules(ctx context.Context, field g
 		return ec.fieldContext_MarketRules_interestBasis(ctx, field)
 	case "weekStart":
 		return ec.fieldContext_MarketRules_weekStart(ctx, field)
+	case "amountUnit":
+		return ec.fieldContext_MarketRules_amountUnit(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type MarketRules", field.Name)
 }
@@ -12342,6 +12351,29 @@ func (ec *executionContext) _MarketRules_weekStart(ctx context.Context, field gr
 }
 func (ec *executionContext) fieldContext_MarketRules_weekStart(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type Weekday does not have child fields"))
+}
+
+func (ec *executionContext) _MarketRules_amountUnit(ctx context.Context, field graphql.CollectedField, obj *model.MarketRules) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketRules_amountUnit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountUnit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v decimal.Decimal) graphql.Marshaler {
+			return ec.marshalNDecimal2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketRules_amountUnit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type Decimal does not have child fields"))
 }
 
 func (ec *executionContext) _MemoryItem_id(ctx context.Context, field graphql.CollectedField, obj *model.MemoryItem) (ret graphql.Marshaler) {
@@ -23889,6 +23921,11 @@ func (ec *executionContext) _MarketRules(ctx context.Context, sel ast.SelectionS
 			}
 		case "weekStart":
 			out.Values[i] = ec._MarketRules_weekStart(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amountUnit":
+			out.Values[i] = ec._MarketRules_amountUnit(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

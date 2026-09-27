@@ -352,7 +352,7 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		Today:           dayKey(b.Clock, b.Clock.Today()),
 		CurrentMonth:    b.Clock.MonthKey(b.Now),
 		DaysLeftInMonth: calc.DaysLeftInMonth(b.Clock),
-		MarketRules:     marketRulesBlock(b.Market),
+		MarketRules:     marketRulesBlock(b.Market, calc.StepsFor(b.Rates.Base(), b.Rates).Unit),
 		Profile:         fs.Profile,
 		Accounts:        fs.Accounts,
 		Transactions:    fs.Transactions,
@@ -367,10 +367,10 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 	}
 }
 
-// marketRulesBlock pazarın kuralları (MarketRules).
-func marketRulesBlock(m calc.Market) *model.MarketRules {
+// marketRulesBlock pazarın kuralları (MarketRules); unit taban para biriminin tutar adımı birimi.
+func marketRulesBlock(m calc.Market, unit decimal.Decimal) *model.MarketRules {
 	return &model.MarketRules{Country: m.Country, InterestBasis: model.InterestBasis(m.InterestBasis),
-		WeekStart: model.Weekday(strings.ToLower(m.WeekStart.String()))}
+		WeekStart: model.Weekday(strings.ToLower(m.WeekStart.String())), AmountUnit: unit}
 }
 
 // viewBook görünümün hesap defteri (alan çözücüleri için).

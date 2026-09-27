@@ -78,20 +78,15 @@ func MarketFor(country string) Market {
 // currencyCountries taban para biriminden ülke (ProfileCountry).
 var currencyCountries = map[string]string{"USD": CountryUS, "CAD": CountryCA}
 
-// ProfileCountry kuralların ülkesi: profilden türetilir.
-//
-// Bağımlılık: FinanceProfile.country (ISO 3166-1 alfa-2) i18n-apply dalında
-// ekleniyor; o alan main'e gelince önce o okunur (doluysa ülke odur) ve
-// aşağıdaki kural yalnızca ülkesi yazılmamış profillerde kalır:
-//
-//	if c := strings.TrimSpace(p.Country); c != "" {
-//		return strings.ToUpper(c)
-//	}
-//
-// Ülke yazılmamışsa taban para biriminden gelir (USD → US, CAD → CA); diğerleri
-// ve boş taban TR'dir (ülkesi yazılmamış eski kullanıcılar Türkiye'dendir,
-// taban para birimleri de TRY'dir).
+// ProfileCountry kuralların ülkesi: profildeki ülke (FinanceProfile.country,
+// ISO 3166-1 alfa-2; uygulama ilk açılışta App Store ülkesinden yazar, kullanıcı
+// Ayarlar'dan değiştirir). Ülke yazılmamışsa taban para biriminden gelir
+// (USD → US, CAD → CA); diğerleri ve boş taban TR'dir (ülkesi yazılmamış eski
+// kullanıcılar Türkiye'dendir, taban para birimleri de TRY'dir).
 func ProfileCountry(p store.FinanceProfile) string {
+	if c := strings.TrimSpace(p.Country); c != "" {
+		return strings.ToUpper(c)
+	}
 	if c, ok := currencyCountries[CurrencyOf(p.BaseCurrency)]; ok {
 		return c
 	}

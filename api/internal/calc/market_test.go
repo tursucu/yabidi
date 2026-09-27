@@ -155,6 +155,17 @@ func TestProfileCountry(t *testing.T) {
 	if m := MarketOf(store.FinanceProfile{BaseCurrency: "USD"}); m.Country != CountryUS || m.InterestBasis != InterestAnnual {
 		t.Errorf("ABD pazarı %+v", m)
 	}
+	// Profilde ülke yazılıysa o geçer (taban para birimi ne olursa olsun).
+	for _, c := range []struct{ country, currency, want string }{
+		{"ca", "USD", CountryCA}, {"TR", "USD", CountryTR}, {"US", "TRY", CountryUS}, {" de ", "EUR", "DE"}, {"", "CAD", CountryCA},
+	} {
+		if got := ProfileCountry(store.FinanceProfile{Country: c.country, BaseCurrency: c.currency}); got != c.want {
+			t.Errorf("ülke %q, taban %q: %s, beklenen %s", c.country, c.currency, got, c.want)
+		}
+	}
+	if m := MarketOf(store.FinanceProfile{Country: "CA", BaseCurrency: "USD"}); m.Country != CountryCA || m.WeekStart != time.Sunday {
+		t.Errorf("Kanada pazarı (USD taban) %+v", m)
+	}
 	if m := MarketFor(""); m.Country != CountryTR || m.InterestBasis != InterestMonthly {
 		t.Errorf("boş ülke Türkiye olmalı %+v", m)
 	}

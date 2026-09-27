@@ -104,6 +104,16 @@ func TestRemindersInEnglish(t *testing.T) {
 	check(t, got, "recurring:0E000000-0000-0000-0000-000000000012:2026-10-10:d1", "Gym is due tomorrow", "$9.99 · weekly subscription")
 	check(t, got, "recurring:0E000000-0000-0000-0000-000000000013:2026-10-10:d1", "Domain is due tomorrow", "$99.00 · yearly subscription")
 	check(t, got, "recurring:0E000000-0000-0000-0000-000000000014:2026-10-10:d1", "Misc is due tomorrow", "$5.00 · payment")
+	// İki haftada bir ve ayda iki kez (ABD maaş ve fatura sıklıkları).
+	extra := Input{Profile: p, Recurring: []store.RecurringPayment{
+		{ID: "0E000000-0000-0000-0000-000000000016", Title: "Paycheck", Amount: dec("2000.00"), Category: "other", Frequency: "biweekly",
+			NextDate: time.Date(2026, 10, 10, 12, 0, 0, 0, ny)},
+		{ID: "0E000000-0000-0000-0000-000000000017", Title: "Cloud", Amount: dec("2.99"), Category: "bills", Frequency: "semimonthly",
+			IsSubscription: true, NextDate: time.Date(2026, 10, 10, 12, 0, 0, 0, ny)},
+	}}
+	gotExtra := byKey(Plan(extra, time.Date(2026, 10, 9, 9, 5, 0, 0, ny)))
+	check(t, gotExtra, "recurring:0E000000-0000-0000-0000-000000000016:2026-10-10:d1", "Paycheck is due tomorrow", "$2,000.00 · biweekly payment")
+	check(t, gotExtra, "recurring:0E000000-0000-0000-0000-000000000017:2026-10-10:d1", "Cloud is due tomorrow", "$2.99 · twice-monthly subscription")
 	// Hesabın para birimiyle: ABD İngilizcesinde CAD "CA$".
 	check(t, got, "recurring:0E000000-0000-0000-0000-000000000015:2026-10-10:d1", "Streaming is due tomorrow", "CA$15.00 · monthly subscription")
 
