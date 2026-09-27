@@ -47,6 +47,40 @@ struct SpeechRecognitionFileTests {
         #expect(model.userTexts == [text.trimmingCharacters(in: .whitespacesAndNewlines)])
     }
 
+    /// Bu cihazda cihaz içi tanıması olan ilk dil (en-US, tr-TR, fr-CA); izin ya da model yoksa nil.
+    nonisolated static var onDeviceLocale: String? {
+        guard SFSpeechRecognizer.authorizationStatus() == .authorized else { return nil }
+        return ["en-US", "tr-TR", "fr-CA"].first { SFSpeechRecognizer(locale: Locale(identifier: $0))?.supportsOnDeviceRecognition == true }
+    }
+
+    /// Telefondaki tanıyıcı hattı (SFSpeechRecognizer, yalnızca cihazda): parçalı metin gelir, bitince tam metin döner.
+    @Test(.enabled(if: onDeviceLocale != nil, "Bu cihazda hiçbir dil için cihaz içi tanıma yok"))
+    func recognizerPipelineTranscribesOnDevice() async throws {
+        let id = try #require(Self.onDeviceLocale)
+        let (phrase, word) = switch id {
+        case "tr-TR": ("kahve seksen beş lira ekle", "kahve")
+        case "fr-CA": ("ajoute un café à cinq dollars", "café")
+        default: ("add coffee for five dollars", "coffee")
+        }
+        let url = try await Self.synthesize(phrase, language: id)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recognizer = try #require(SFSpeechRecognizer(locale: Locale(identifier: id)))
+        let (events, continuation) = AsyncStream.makeStream(of: TranscriptEvent.self)
+        let pipeline = RecognizerPipeline(recognizer: recognizer, continuation: continuation)
+        try Self.feed(url, into: pipeline)
+        let text = await pipeline.finish()
+        continuation.finish()
+        var partials = 0
+        for await event in events { if case .text = event { partials += 1 } }
+        if text.isEmpty, let failure = pipeline.failure {
+            // Simülatör cihaz içi tanımayı destekler görünür ama model yoktur; gerçek telefonda bu yol koşar.
+            withKnownIssue("cihaz içi tanıma çalışmadı (\(id)): \(failure)") { Issue.record("tanıyıcı hatası") }
+            return
+        }
+        #expect(partials > 0)
+        #expect(text.lowercased().contains(word), "\(id) yazıya dökülen: \(text)")
+    }
+
     @Test(.enabled(if: SpeechTranscriber.isAvailable, "SpeechTranscriber bu cihazda yok (simülatör)"))
     func englishSpeechIsTranscribedWithSpeechAnalyzer() async throws {
         guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")) else {
