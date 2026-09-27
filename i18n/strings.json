@@ -55962,25 +55962,6 @@
   }
  },
  {
-  "id": "api.email.change.codeLabel",
-  "surface": "email",
-  "tr": "Bu adresi yabidi hesabına eklemek için doğrulama kodun:",
-  "en": "Your code to add this address to your yabidi account:",
-  "enState": "machine",
-  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). HTML body: label above the large code.",
-  "locations": [
-   "api/internal/sender/resend.go:103"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "Added by the i18n refactor (moved from api/internal/i18n/messages.extra.json); greeting and validity come from api.email.code.*.",
-  "fr": {
-   "value": "Votre code pour ajouter cette adresse à votre compte yabidi :",
-   "state": "machine"
-  }
- },
- {
   "id": "api.email.change.codeLine",
   "surface": "email",
   "tr": "Bu adresi yabidi hesabına eklemek için doğrulama kodun: {code}",
@@ -55988,7 +55969,7 @@
   "enState": "machine",
   "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Plain-text body line that shows the code.",
   "locations": [
-   "api/internal/sender/resend.go:103"
+   "api/internal/sender/email.go:100"
   ],
   "placeholders": [
    {
@@ -56016,7 +55997,8 @@
   "enState": "machine",
   "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Last paragraph: what to do if the user did not ask for the code.",
   "locations": [
-   "api/internal/sender/resend.go:103"
+   "api/internal/sender/email.go:102",
+   "api/internal/sender/email.go:111"
   ],
   "placeholders": [],
   "plural": false,
@@ -56039,7 +56021,7 @@
   "enState": "machine",
   "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Email subject line.",
   "locations": [
-   "api/internal/sender/resend.go:103"
+   "api/internal/sender/email.go:98"
   ],
   "placeholders": [
    {
@@ -56060,40 +56042,6 @@
   }
  },
  {
-  "id": "api.email.code.codeLabel",
-  "surface": "email",
-  "tr": "yabidi giriş kodun:",
-  "en": "Your yabidi sign-in code:",
-  "enState": "machine",
-  "context": "Sign-in code email (sent when the user signs in with email). HTML body: label above the code, which is shown large on the next line.",
-  "locations": [
-   "api/internal/sender/resend.go:89"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Dein Anmeldecode für yabidi:",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Votre code de connexion yabidi :",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Il tuo codice di accesso a yabidi:",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tu código de acceso a yabidi:",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je inlogcode voor yabidi:",
-   "state": "machine"
-  }
- },
- {
   "id": "api.email.code.codeLine",
   "surface": "email",
   "tr": "yabidi giriş kodun: {code}",
@@ -56101,7 +56049,7 @@
   "enState": "machine",
   "context": "Sign-in code email (sent when the user signs in with email). Plain-text body line that shows the code.",
   "locations": [
-   "api/internal/sender/resend.go:84"
+   "api/internal/sender/email.go:100"
   ],
   "placeholders": [
    {
@@ -56144,8 +56092,7 @@
   "enState": "machine",
   "context": "Sign-in code email (sent when the user signs in with email). Greeting, first line of the email body (plain text and HTML).",
   "locations": [
-   "api/internal/sender/resend.go:83",
-   "api/internal/sender/resend.go:88"
+   "api/internal/sender/email.go:99"
   ],
   "placeholders": [],
   "plural": false,
@@ -56179,8 +56126,8 @@
   "enState": "machine",
   "context": "Sign-in code email (sent when the user signs in with email). Last line, small grey text: what to do if someone else requested the code.",
   "locations": [
-   "api/internal/sender/resend.go:86",
-   "api/internal/sender/resend.go:92"
+   "api/internal/sender/email.go:102",
+   "api/internal/sender/email.go:111"
   ],
   "placeholders": [],
   "plural": false,
@@ -56218,7 +56165,7 @@
   "enState": "machine",
   "context": "Sign-in code email (sent when the user signs in with email). Email subject line. \"yabidi\" is the brand: always lowercase, never translated.",
   "locations": [
-   "api/internal/sender/resend.go:82"
+   "api/internal/sender/email.go:98"
   ],
   "placeholders": [
    {
@@ -56261,8 +56208,7 @@
   "enState": "machine",
   "context": "Sign-in code email (sent when the user signs in with email). Security note under the code (plain text and HTML).",
   "locations": [
-   "api/internal/sender/resend.go:85",
-   "api/internal/sender/resend.go:91"
+   "api/internal/sender/email.go:101"
   ],
   "placeholders": [],
   "plural": false,
@@ -56286,6 +56232,217 @@
   },
   "nl": {
    "value": "Deze code is 10 minuten geldig. Deel hem met niemand. yabidi vraagt je er nooit om.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.code.title",
+  "surface": "email",
+  "tr": "Giriş kodun",
+  "en": "Your sign-in code",
+  "enState": "machine",
+  "context": "Sign-in code email (sent when the user signs in with email). HTML only: large heading at the top of the card, under the app icon.",
+  "locations": [
+   "api/internal/sender/email.go:106"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Votre code de connexion",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.code.lead",
+  "surface": "email",
+  "tr": "yabidi’ye giriş yapmak için bu kodu uygulamaya gir.",
+  "en": "Enter this code in the yabidi app to sign in.",
+  "enState": "machine",
+  "context": "Sign-in code email (sent when the user signs in with email). HTML only: one line under the heading, above the code. It also starts the inbox preview text.",
+  "locations": [
+   "api/internal/sender/email.go:107"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Saisissez ce code dans l’application yabidi pour vous connecter.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.code.expiry",
+  "surface": "email",
+  "tr": "Kod 10 dakika geçerli.",
+  "en": "This code expires in 10 minutes.",
+  "enState": "machine",
+  "context": "Sign-in and email-change code emails. HTML only: small grey line right under the code. It also ends the inbox preview text.",
+  "locations": [
+   "api/internal/sender/email.go:109"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "\"10\" must match the code lifetime in api/internal/otp, like api.email.code.validity.",
+  "fr": {
+   "value": "Ce code expire dans 10 minutes.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.code.noShare",
+  "surface": "email",
+  "tr": "Kodu kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.",
+  "en": "Don’t share this code with anyone. yabidi will never ask you for it.",
+  "enState": "machine",
+  "context": "Sign-in and email-change code emails. HTML only: security note under the divider, above the ignore line.",
+  "locations": [
+   "api/internal/sender/email.go:110"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Ne communiquez ce code à personne. yabidi ne vous le demandera jamais.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.code.reason",
+  "surface": "email",
+  "tr": "Bu e-postayı, bu adresle yabidi’ye giriş yapılmak istendiği için aldın.",
+  "en": "You’re getting this email because someone asked to sign in to yabidi with this address.",
+  "enState": "machine",
+  "context": "Sign-in code email (sent when the user signs in with email). HTML only: last line of the footer, why the user got this email.",
+  "locations": [
+   "api/internal/sender/email.go:113"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Vous recevez cet e-mail parce qu’une connexion à yabidi a été demandée avec cette adresse.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Vous recevez ce courriel parce qu’une connexion à yabidi a été demandée avec cette adresse.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.title",
+  "surface": "email",
+  "tr": "E-posta adresini doğrula",
+  "en": "Confirm your email address",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). HTML only: large heading at the top of the card, under the app icon.",
+  "locations": [
+   "api/internal/sender/email.go:106"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Confirmez votre adresse e-mail",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Confirmez votre adresse courriel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.lead",
+  "surface": "email",
+  "tr": "Bu adresi hesabına eklemek için kodu yabidi uygulamasına gir.",
+  "en": "Enter this code in the yabidi app to add this address to your account.",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). HTML only: one line under the heading, above the code. It also starts the inbox preview text.",
+  "locations": [
+   "api/internal/sender/email.go:107"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Saisissez ce code dans l’application yabidi pour ajouter cette adresse à votre compte.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.reason",
+  "surface": "email",
+  "tr": "Bu e-postayı, bu adres bir yabidi hesabına eklenmek istendiği için aldın.",
+  "en": "You’re getting this email because someone asked to add this address to a yabidi account.",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). HTML only: last line of the footer, why the user got this email.",
+  "locations": [
+   "api/internal/sender/email.go:113"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Vous recevez cet e-mail parce que quelqu’un a demandé d’ajouter cette adresse à un compte yabidi.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Vous recevez ce courriel parce que quelqu’un a demandé d’ajouter cette adresse à un compte yabidi.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.footer.tagline",
+  "surface": "email",
+  "tr": "Yapay zeka destekli kişisel finans yöneticin",
+  "en": "Your AI-powered personal finance manager",
+  "enState": "machine",
+  "context": "Footer of every yabidi email, after “yabidi ·”. Product positioning line, as in the App Store positioning.",
+  "locations": [
+   "api/internal/sender/email.go:112"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Votre gestionnaire de finances personnelles propulsé par l’IA",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.footer.privacy",
+  "surface": "email",
+  "tr": "Gizlilik",
+  "en": "Privacy",
+  "enState": "machine",
+  "context": "Footer of every yabidi email: link to the privacy policy on yabidi.com.",
+  "locations": [
+   "api/internal/sender/email.go:114"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "fr": {
+   "value": "Confidentialité",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.footer.support",
+  "surface": "email",
+  "tr": "Destek",
+  "en": "Support",
+  "enState": "machine",
+  "context": "Footer of every yabidi email: link to the support page on yabidi.com.",
+  "locations": [
+   "api/internal/sender/email.go:115"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "fr": {
+   "value": "Assistance",
    "state": "machine"
   }
  },

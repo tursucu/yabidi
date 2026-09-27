@@ -85,6 +85,8 @@ Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `de
 
 Telefon doğrulaması (SMS) v1'den kaldırıldı (26 Eylül 2026): `/v1/phone/*` uçları, `User.phone` ve `User.phoneVerified` alanları ve telefon kapısı yok. Giriş e-posta kodu, Apple ya da Google iledir.
 
+**E-posta tasarımı:** giriş ve e-posta değişikliği kodları aynı şablonla gider (`internal/sender/email/code.html.tmpl`, tasarım sisteminin renkleri). Üstte uygulama ikonu e-postaya gömülüdür (`cid:yabidi-icon`); uzaktan görsel yüklenmez. Açık ve koyu tema vardır. Metinler `i18n/strings.json`'daki `api.email.*` kayıtlarıdır (en, tr, fr, fr-CA). Kod siyah Menlo, yarı kalın. Önizleme: `go run ./cmd/mailpreview -out /tmp/yabidi-mail`. İkonu `design/brand/render.sh` üretir. Şablon değişince `go test ./internal/sender -run TestEmailHTMLGolden -update`.
+
 Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulum paketi: [`deploy/README.md`](../deploy/README.md).
 
 ## Uç noktalar

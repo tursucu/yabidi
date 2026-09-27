@@ -166,12 +166,6 @@
     "fr-CA": "Je ne peux pas vous aider sur ce point. Voulez-vous plutôt regarder vos dépenses de ce mois-ci?",
     "tr": "Bu konuda yardımcı olamıyorum. İstersen bu ayki harcamalarına bakalım."
   },
-  "api.email.change.codeLabel": {
-    "en": "Your code to add this address to your yabidi account:",
-    "fr": "Votre code pour ajouter cette adresse à votre compte yabidi :",
-    "fr-CA": "Votre code pour ajouter cette adresse à votre compte yabidi :",
-    "tr": "Bu adresi yabidi hesabına eklemek için doğrulama kodun:"
-  },
   "api.email.change.codeLine": {
     "en": "Your code to add this address to your yabidi account: {code}",
     "fr": "Votre code pour ajouter cette adresse à votre compte yabidi : {code}",
@@ -184,23 +178,41 @@
     "fr-CA": "Si vous n’avez pas demandé ce code, vous pouvez ignorer ce courriel. Votre adresse ne sera ajoutée à aucun compte.",
     "tr": "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez."
   },
+  "api.email.change.lead": {
+    "en": "Enter this code in the yabidi app to add this address to your account.",
+    "fr": "Saisissez ce code dans l’application yabidi pour ajouter cette adresse à votre compte.",
+    "fr-CA": "Saisissez ce code dans l’application yabidi pour ajouter cette adresse à votre compte.",
+    "tr": "Bu adresi hesabına eklemek için kodu yabidi uygulamasına gir."
+  },
+  "api.email.change.reason": {
+    "en": "You’re getting this email because someone asked to add this address to a yabidi account.",
+    "fr": "Vous recevez cet e-mail parce que quelqu’un a demandé d’ajouter cette adresse à un compte yabidi.",
+    "fr-CA": "Vous recevez ce courriel parce que quelqu’un a demandé d’ajouter cette adresse à un compte yabidi.",
+    "tr": "Bu e-postayı, bu adres bir yabidi hesabına eklenmek istendiği için aldın."
+  },
   "api.email.change.subject": {
     "en": "Your yabidi verification code: {code}",
     "fr": "Votre code de vérification yabidi : {code}",
     "fr-CA": "Votre code de vérification yabidi : {code}",
     "tr": "yabidi doğrulama kodun: {code}"
   },
-  "api.email.code.codeLabel": {
-    "en": "Your yabidi sign-in code:",
-    "fr": "Votre code de connexion yabidi :",
-    "fr-CA": "Votre code de connexion yabidi :",
-    "tr": "yabidi giriş kodun:"
+  "api.email.change.title": {
+    "en": "Confirm your email address",
+    "fr": "Confirmez votre adresse e-mail",
+    "fr-CA": "Confirmez votre adresse courriel",
+    "tr": "E-posta adresini doğrula"
   },
   "api.email.code.codeLine": {
     "en": "Your yabidi sign-in code: {code}",
     "fr": "Votre code de connexion yabidi : {code}",
     "fr-CA": "Votre code de connexion yabidi : {code}",
     "tr": "yabidi giriş kodun: {code}"
+  },
+  "api.email.code.expiry": {
+    "en": "This code expires in 10 minutes.",
+    "fr": "Ce code expire dans 10 minutes.",
+    "fr-CA": "Ce code expire dans 10 minutes.",
+    "tr": "Kod 10 dakika geçerli."
   },
   "api.email.code.greeting": {
     "en": "Hi,",
@@ -214,17 +226,59 @@
     "fr-CA": "Si vous n’avez pas demandé ce code, vous pouvez ignorer ce courriel.",
     "tr": "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin."
   },
+  "api.email.code.lead": {
+    "en": "Enter this code in the yabidi app to sign in.",
+    "fr": "Saisissez ce code dans l’application yabidi pour vous connecter.",
+    "fr-CA": "Saisissez ce code dans l’application yabidi pour vous connecter.",
+    "tr": "yabidi’ye giriş yapmak için bu kodu uygulamaya gir."
+  },
+  "api.email.code.noShare": {
+    "en": "Don’t share this code with anyone. yabidi will never ask you for it.",
+    "fr": "Ne communiquez ce code à personne. yabidi ne vous le demandera jamais.",
+    "fr-CA": "Ne communiquez ce code à personne. yabidi ne vous le demandera jamais.",
+    "tr": "Kodu kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez."
+  },
+  "api.email.code.reason": {
+    "en": "You’re getting this email because someone asked to sign in to yabidi with this address.",
+    "fr": "Vous recevez cet e-mail parce qu’une connexion à yabidi a été demandée avec cette adresse.",
+    "fr-CA": "Vous recevez ce courriel parce qu’une connexion à yabidi a été demandée avec cette adresse.",
+    "tr": "Bu e-postayı, bu adresle yabidi’ye giriş yapılmak istendiği için aldın."
+  },
   "api.email.code.subject": {
     "en": "Your yabidi sign-in code: {code}",
     "fr": "Votre code de connexion yabidi : {code}",
     "fr-CA": "Votre code de connexion yabidi : {code}",
     "tr": "yabidi giriş kodun: {code}"
   },
+  "api.email.code.title": {
+    "en": "Your sign-in code",
+    "fr": "Votre code de connexion",
+    "fr-CA": "Votre code de connexion",
+    "tr": "Giriş kodun"
+  },
   "api.email.code.validity": {
     "en": "This code expires in 10 minutes. Don’t share it with anyone. yabidi will never ask you for it.",
     "fr": "Ce code expire dans 10 minutes. Ne le communiquez à personne. yabidi ne vous le demandera jamais.",
     "fr-CA": "Ce code expire dans 10 minutes. Ne le communiquez à personne. yabidi ne vous le demandera jamais.",
     "tr": "Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez."
+  },
+  "api.email.footer.privacy": {
+    "en": "Privacy",
+    "fr": "Confidentialité",
+    "fr-CA": "Confidentialité",
+    "tr": "Gizlilik"
+  },
+  "api.email.footer.support": {
+    "en": "Support",
+    "fr": "Assistance",
+    "fr-CA": "Assistance",
+    "tr": "Destek"
+  },
+  "api.email.footer.tagline": {
+    "en": "Your AI-powered personal finance manager",
+    "fr": "Votre gestionnaire de finances personnelles propulsé par l’IA",
+    "fr-CA": "Votre gestionnaire de finances personnelles propulsé par l’IA",
+    "tr": "Yapay zeka destekli kişisel finans yöneticin"
   },
   "api.reminder.budget.bodyDaysLeft": {
     "en": {
