@@ -3,16 +3,21 @@ import Charts
 
 // MARK: - Kapanış planı (zaman çizelgesi)
 
-/// `YbDebts` · Kapanış planı: her borç için bugünden kapanış ayına yatay çubuk, sonunda `positive` onay noktası ve
-/// yanında kapanış ayı ("Oca 2035"); tarih yazısı noktanın bitmiş değil hedef olduğunu söyler. En çok 10 yıl gösterilir;
-/// daha uzak kapanış çubuğu sona dayar, onay yerine devam oku alır. İki yıla kadar ay sütunları "Eki, Kas…" etiketli ve
-/// ay sınırlarında dikey ızgara; daha uzun planlarda eksen yılları gösterir.
+/// `YbDebts` · Kapanış planı: her borç için bugünden kapanış ayına bir ilerleme çubuğu. Gri iz planın süresi, mavi dolgu
+/// ödenen kısım (başlangıç borcuna göre; ödeme yapıldıkça ilerler). Uçta, kapanana kadar içi boş hedef noktası ve
+/// kapanış ayı ("Oca 2035"); borç kapanınca yeşil onay. En çok 10 yıl gösterilir; daha uzak kapanışta iz sona dayar,
+/// uçta devam oku. İki yıla kadar ay sütunları "Eki, Kas…" etiketli ve ay sınırlarında dikey ızgara; daha uzun
+/// planlarda eksen yılları gösterir.
 struct PlanPayoffTimelineChart: View {
     struct Row: Identifiable {
         let id: UUID
         let name: String
         /// Kapanış ayı (1 = önümüzdeki ay). Planda kapanmıyorsa nil.
         let month: Int?
+        /// Ödenen oran (0…1), sunucudan (başlangıç borcuna göre).
+        var paid: Double = 0
+        /// Borç kapandı (onay gösterilir).
+        var closed: Bool = false
     }
 
     let rows: [Row]
@@ -40,25 +45,34 @@ struct PlanPayoffTimelineChart: View {
 
     private func payoffDate(_ month: Int) -> Date { AppClock.addMonths(month, to: AppClock.today) }
 
+    /// Kapanan borç tam dolu; diğerlerinde ödenen oran (0…1).
+    private func progress(_ row: Row) -> Double { isDone(row) ? 1 : min(max(row.paid, 0), 1) }
+
+    private func isDone(_ row: Row) -> Bool { row.closed || row.paid >= 0.999 }
+
     var body: some View {
         Chart {
             ForEach(rows) { row in
+                // İz: planın süresi (kapanış ayına kadar; planda kapanmıyorsa pencerenin sonuna kadar).
                 BarMark(xStart: .value(String(localized: .debtsChartTimelineStartLabel), 0.0),
-                        xEnd: .value(String(localized: .debtsChartTimelineEndLabel), Double(total)),
+                        xEnd: .value(String(localized: .debtsChartTimelineEndLabel), row.month.map(end(of:)) ?? Double(total)),
                         y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)),
                         height: .fixed(14))
                     .foregroundStyle(Color.ybSurface2)
                     .cornerRadius(7)
                 if let month = row.month {
-                    BarMark(xStart: .value(String(localized: .debtsChartTimelineStartLabel), 0.0),
-                            xEnd: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month)),
-                            y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)),
-                            height: .fixed(14))
-                        .foregroundStyle(Color.ybPrimary)
-                        .cornerRadius(7)
+                    // Dolgu: ödenen kısım; ödeme yapıldıkça uca doğru ilerler.
+                    if progress(row) > 0 {
+                        BarMark(xStart: .value(String(localized: .debtsChartTimelineStartLabel), 0.0),
+                                xEnd: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month) * progress(row)),
+                                y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)),
+                                height: .fixed(14))
+                            .foregroundStyle(Color.ybPrimary)
+                            .cornerRadius(7)
+                    }
                     PointMark(x: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month)), y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)))
                         .symbol {
-                            if month > total { PlanContinueDot() } else { PlanCheckDot() }
+                            if isDone(row) { PlanCheckDot() } else if month > total { PlanContinueDot() } else { PlanTargetDot() }
                         }
                         .annotation(position: .trailing, alignment: .leading, spacing: 4) {
                             Text(Fmt.monthYearShort(payoffDate(month)))
@@ -150,6 +164,16 @@ private struct PlanCheckDot: View {
                 .foregroundStyle(Color.ybSurface)
         }
         .frame(width: 14, height: 14)
+    }
+}
+
+/// Kapanış hedefi (borç henüz kapanmadı): içi boş, `primary` çerçeveli nokta.
+private struct PlanTargetDot: View {
+    var body: some View {
+        Circle()
+            .fill(Color.ybSurface)
+            .overlay(Circle().strokeBorder(Color.ybPrimary, lineWidth: 2.5))
+            .frame(width: 14, height: 14)
     }
 }
 

@@ -212,7 +212,11 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybTextSecondary)
             }
             PlanPayoffTimelineChart(
-                rows: entries.map { PlanPayoffTimelineChart.Row(id: $0.id, name: $0.name, month: plan.payoffMonth($0.id)) },
+                rows: entries.map { account in
+                    let status = store.debts.items.first { $0.accountID == account.id }
+                    return PlanPayoffTimelineChart.Row(id: account.id, name: account.name, month: plan.payoffMonth(account.id),
+                                                       paid: status?.paidRatio ?? 0, closed: status?.isClosed ?? false)
+                },
                 months: plan.months
             )
         }
