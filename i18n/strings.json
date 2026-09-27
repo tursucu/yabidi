@@ -114,6 +114,44 @@
   }
  },
  {
+  "id": "infoPlist.NSMicrophoneUsageDescription",
+  "surface": "infoPlist",
+  "tr": "Asistana sesle yazmak ve sesli sohbet için mikrofonu kullanırız. Ses kaydın telefondan çıkmaz.",
+  "en": "yabidi uses the microphone so you can talk to the assistant. Your recordings stay on your phone.",
+  "enState": "machine",
+  "context": "iOS system permission alert shown the first time the user dictates to the assistant or starts a voice chat. Must explain why, as a full sentence.",
+  "locations": [
+   "ios/Yabidi.xcodeproj/project.pbxproj"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (the voice features came after the inventory). Set via INFOPLIST_KEY_NSMicrophoneUsageDescription; goes into InfoPlist.xcstrings. Speech is recognised on the device, so the recording never leaves the phone.",
+  "fr": {
+   "value": "yabidi utilise le micro pour que vous puissiez parler à l’assistant. Vos enregistrements restent sur votre téléphone.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "infoPlist.NSSpeechRecognitionUsageDescription",
+  "surface": "infoPlist",
+  "tr": "Söylediklerini telefonunda yazıya dökmek için konuşma tanımayı kullanırız. Ses kaydın telefondan çıkmaz.",
+  "en": "yabidi uses speech recognition to turn what you say into text on your phone. Your recordings stay on your phone.",
+  "enState": "machine",
+  "context": "iOS system permission alert for speech recognition, shown with the microphone alert when the user first talks to the assistant.",
+  "locations": [
+   "ios/Yabidi.xcodeproj/project.pbxproj"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor. Set via INFOPLIST_KEY_NSSpeechRecognitionUsageDescription; goes into InfoPlist.xcstrings.",
+  "fr": {
+   "value": "yabidi utilise la reconnaissance vocale pour transcrire ce que vous dites, directement sur votre téléphone. Vos enregistrements restent sur votre téléphone.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "account.addTransaction",
   "surface": "ios",
   "tr": "Hareket ekle",
@@ -419,6 +457,23 @@
   },
   "nl": {
    "value": "Spaarrekening",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "account.brokerageInstitution",
+  "surface": "ios",
+  "tr": "Aracı kurum",
+  "en": "Brokerage",
+  "enState": "machine",
+  "context": "Accounts list and detail: shown in place of the institution of an investment account when the user left the brokerage name empty.",
+  "locations": [],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor: the server no longer stores this default (api.account.brokerageInstitution); the app shows it on display.",
+  "fr": {
+   "value": "Courtier",
    "state": "machine"
   }
  },
@@ -1045,6 +1100,49 @@
   },
   "nl": {
    "value": "Rekening niet gevonden",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "account.personNoDate",
+  "surface": "ios",
+  "tr": "tarih yok",
+  "en": "no date",
+  "enState": "machine",
+  "context": "Filled into account.personNote when the user gave no payback date for money owed to a person (“Interest-free · no date”). Lowercase: it follows a middle dot.",
+  "locations": [],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (was api.account.personNoDate, stored by the server).",
+  "fr": {
+   "value": "sans date",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "account.personNote",
+  "surface": "ios",
+  "tr": "Faizsiz · %@",
+  "en": "Interest-free · %@",
+  "enState": "machine",
+  "context": "Accounts list and account detail: subtitle of money owed to a person: interest-free plus the user’s note (usually when they plan to pay it back), e.g. “Interest-free · End of October”.",
+  "locations": [],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "note",
+    "type": "string",
+    "source": "Account.personNote ?? account.personNoDate",
+    "meaning": "the user’s note, or the “no date” text",
+    "example": "End of October"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor: the server no longer stores “Faizsiz · …” in the note (api.account.personNote); the app composes it on display. Old records that still carry the Turkish prefix are read the same way.",
+  "fr": {
+   "value": "Sans intérêt · %@",
    "state": "machine"
   }
  },
