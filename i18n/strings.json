@@ -36954,143 +36954,121 @@
   }
  },
  {
-  "id": "paywall.benefit.multiCurrency",
+  "id": "paywall.active.message",
   "surface": "ios",
-  "tr": "Çoklu para birimi ve güncel kur",
-  "en": "Multiple currencies with up-to-date exchange rates",
+  "tr": "Aboneliğini App Store'dan yönetebilir ya da planını değiştirebilirsin.",
+  "en": "You can manage your subscription or change your plan in the App Store.",
   "enState": "machine",
-  "context": "Premium screen: benefit bullet 2.",
+  "context": "Paywall opened while Premium is already on: card text.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:83"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "de": {
-   "value": "Mehrere Währungen mit aktuellen Wechselkursen",
-   "state": "machine"
-  },
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "Plusieurs devises avec des taux de change à jour",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Più valute con tassi di cambio aggiornati",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Varias monedas con tipos de cambio actualizados",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Meerdere valuta met actuele wisselkoersen",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.benefit.simulationsReports",
-  "surface": "ios",
-  "tr": "Gelişmiş simülasyon ve raporlar",
-  "en": "Advanced simulations and reports",
-  "enState": "machine",
-  "context": "Premium screen: benefit bullet 3.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:84"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Erweiterte Simulationen und Berichte",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Simulations et bilans avancés",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Simulazioni e report avanzati",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Simulaciones e informes avanzados",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Uitgebreide simulaties en overzichten",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.benefit.unlimitedScans",
-  "surface": "ios",
-  "tr": "Sınırsız fiş, fatura ve ekstre okuma",
-  "en": "Unlimited receipt, bill, and statement scans",
-  "enState": "machine",
-  "context": "Premium screen: benefit bullet 1 (icon + text).",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:82"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Belege, Rechnungen und Kontoauszüge unbegrenzt scannen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Scans illimités de tickets, de factures et de relevés",
+   "value": "Vous pouvez gérer votre abonnement ou changer d’offre dans l’App Store.",
    "state": "machine"
   },
   "fr-CA": {
-   "value": "Scans illimités de reçus, de factures et de relevés",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Scansioni illimitate di scontrini, bollette ed estratti conto",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Escaneo ilimitado de tickets, facturas y extractos",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Onbeperkt kassabonnen, facturen en afschriften scannen",
+   "value": "Vous pouvez gérer votre abonnement ou changer de forfait dans l’App Store.",
    "state": "machine"
   }
  },
  {
-  "id": "paywall.cta.startTrial",
+  "id": "paywall.active.title",
   "surface": "ios",
-  "tr": "7 gün ücretsiz dene",
-  "en": "Try free for 7 days",
+  "tr": "Premium açık",
+  "en": "Premium is active",
   "enState": "machine",
-  "context": "Premium screen: primary button when the yearly plan (with free trial) is selected.",
+  "context": "Paywall opened while Premium is already on: card title instead of the plans.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:148"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Premium est actif",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.benefit.unlimitedChat",
+  "surface": "ios",
+  "tr": "Asistana istediğin kadar yaz",
+  "en": "Message the assistant as much as you like",
+  "enState": "machine",
+  "context": "Paywall: first benefit row (typed chat without a monthly limit).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Écrivez à l’assistant autant que vous le voulez",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.benefit.unlimitedVoice",
+  "surface": "ios",
+  "tr": "Asistanla istediğin kadar sesli konuş",
+  "en": "Talk with the assistant as much as you like",
+  "enState": "machine",
+  "context": "Paywall: second benefit row (voice conversations without a monthly limit).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Parlez à l’assistant autant que vous le voulez",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.cta.goPremium",
+  "surface": "ios",
+  "tr": "Premium'a geç",
+  "en": "Get Premium",
+  "enState": "machine",
+  "context": "Paywall button when no plan could be selected yet.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": 28,
-  "notes": "Trial length is hard-coded; should come from the StoreKit introductory offer (see hazard).",
-  "de": {
-   "value": "7 Tage kostenlos testen",
-   "state": "machine"
-  },
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "Essayer 7 jours gratuitement",
+   "value": "Passer à Premium",
    "state": "machine"
-  },
-  "it": {
-   "value": "Prova gratis per 7 giorni",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Prueba gratis 7 días",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Probeer 7 dagen gratis",
+  }
+ },
+ {
+  "id": "paywall.cta.manage",
+  "surface": "ios",
+  "tr": "Aboneliği yönet",
+  "en": "Manage subscription",
+  "enState": "machine",
+  "context": "Paywall button while Premium is on, and Profile › subscription row: opens the App Store subscription page.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift",
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Gérer l’abonnement",
    "state": "machine"
   }
  },
@@ -37163,14 +37141,253 @@
   }
  },
  {
+  "id": "paywall.cta.subscribeYearly",
+  "surface": "ios",
+  "tr": "Yıllık aboneliği başlat",
+  "en": "Subscribe yearly",
+  "enState": "machine",
+  "context": "Paywall main button for the yearly plan without a trial.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "S’abonner à l’année",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.cta.tryFree",
+  "surface": "ios",
+  "tr": "%@ ücretsiz dene",
+  "en": "Try free for %@",
+  "enState": "machine",
+  "context": "Paywall main button for the yearly plan when a free trial is offered.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "duration",
+    "type": "string",
+    "source": "PaywallView.durationText(trial)",
+    "meaning": "free-trial length, formatted for the locale",
+    "example": "7 days"
+   }
+  ],
+  "plural": false,
+  "maxChars": 32,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Essayer gratuitement pendant %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.disclosure.monthly",
+  "surface": "ios",
+  "tr": "Onayladığında aylık %@ Apple hesabından alınır.",
+  "en": "When you confirm, %@ a month is charged to your Apple Account.",
+  "enState": "machine",
+  "context": "Paywall disclosure (App Review 3.1.2): the monthly charge. Followed by paywall.disclosure.renewMonthly.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "price",
+    "type": "money",
+    "source": "product.displayPrice",
+    "meaning": "price from the App Store (Product.displayPrice)",
+    "example": "$39.99"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "À la confirmation, %@ par mois sont facturés à votre compte Apple.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.disclosure.renewMonthly",
+  "surface": "ios",
+  "tr": "Dönem bitmeden en az 24 saat önce iptal etmezsen abonelik her ay aynı fiyatla otomatik yenilenir. Ayarlar › adın › Abonelikler bölümünden yönetebilir ya da iptal edebilirsin.",
+  "en": "The subscription renews automatically every month at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.",
+  "enState": "machine",
+  "context": "Paywall disclosure, second part for the monthly plan (App Review 3.1.2).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’abonnement se renouvelle automatiquement chaque mois au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.disclosure.renewYearly",
+  "surface": "ios",
+  "tr": "Dönem bitmeden en az 24 saat önce iptal etmezsen abonelik her yıl aynı fiyatla otomatik yenilenir. Ayarlar › adın › Abonelikler bölümünden yönetebilir ya da iptal edebilirsin.",
+  "en": "The subscription renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.",
+  "enState": "machine",
+  "context": "Paywall disclosure, second part for the yearly plan (App Review 3.1.2: auto-renewal and how to cancel). \"Settings › your name › Subscriptions\" is the iOS path; use the iOS names of that language.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’abonnement se renouvelle automatiquement chaque année au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.disclosure.trial",
+  "surface": "ios",
+  "tr": "%1$@ ücretsiz deneme bitince yıllık %2$@ Apple hesabından alınır. Denemenin bitmesinden en az 24 saat önce iptal edersen ücret alınmaz.",
+  "en": "After the %1$@ free trial, %2$@ a year is charged to your Apple Account. Cancel at least 24 hours before the trial ends to avoid being charged.",
+  "enState": "machine",
+  "context": "Paywall disclosure under the button (App Review 3.1.2): the charge after a free trial. Followed by paywall.disclosure.renewYearly.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "duration",
+    "type": "string",
+    "source": "PaywallView.durationText(trial)",
+    "meaning": "free-trial length",
+    "example": "7 days"
+   },
+   {
+    "token": "%2$@",
+    "name": "price",
+    "type": "money",
+    "source": "product.displayPrice",
+    "meaning": "yearly price from the App Store",
+    "example": "$39.99"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "À la fin de l’essai gratuit de %1$@, %2$@ par an sont facturés à votre compte Apple. Annulez au moins 24 heures avant la fin de l’essai pour éviter tout frais.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.disclosure.yearly",
+  "surface": "ios",
+  "tr": "Onayladığında yıllık %@ Apple hesabından alınır.",
+  "en": "When you confirm, %@ a year is charged to your Apple Account.",
+  "enState": "machine",
+  "context": "Paywall disclosure (App Review 3.1.2): the yearly charge without a trial. Followed by paywall.disclosure.renewYearly.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "price",
+    "type": "money",
+    "source": "product.displayPrice",
+    "meaning": "price from the App Store (Product.displayPrice)",
+    "example": "$39.99"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "À la confirmation, %@ par an sont facturés à votre compte Apple.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.freePlanNote",
+  "surface": "ios",
+  "tr": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj.",
+  "en": {
+   "one": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant message a month.",
+   "other": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month."
+  },
+  "enState": "machine",
+  "context": "Paywall: footnote under the benefits. The number is the free plan's monthly assistant message limit from the server.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%lld",
+    "name": "freeLimit",
+    "type": "count",
+    "source": "me.aiQuota.limit",
+    "meaning": "free plan's monthly assistant message limit",
+    "example": "30"
+   }
+  ],
+  "plural": true,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "plural": {
+    "one": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld message par mois avec l’assistant.",
+    "many": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant.",
+    "other": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld message par mois avec l’assistant.",
+    "many": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant.",
+    "other": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
+   },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.intro",
+  "surface": "ios",
+  "tr": "Yapay zekâ asistanında aylık mesaj sınırı yok: yazarak ya da sesle.",
+  "en": "No monthly message limit with the AI assistant, whether you type or talk.",
+  "enState": "machine",
+  "context": "Paywall: sentence under the title. Premium only lifts the assistant's monthly message limit (typed and voice).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "paywall.link.privacy",
   "surface": "ios",
-  "tr": "Gizlilik",
-  "en": "Privacy",
+  "tr": "Gizlilik Politikası",
+  "en": "Privacy Policy",
   "enState": "machine",
-  "context": "Premium screen: small link at the bottom that opens the Privacy policy page.",
+  "context": "Paywall footer link to https://yabidi.com/privacy (App Review 3.1.2).",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:222"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
@@ -37180,8 +37397,8 @@
    "state": "machine"
   },
   "fr": {
-   "value": "Confidentialité",
-   "state": "machine"
+   "state": "machine",
+   "value": "Politique de confidentialité"
   },
   "it": {
    "value": "Privacy",
@@ -37199,12 +37416,12 @@
  {
   "id": "paywall.link.terms",
   "surface": "ios",
-  "tr": "Koşullar",
-  "en": "Terms",
+  "tr": "Kullanım Koşulları",
+  "en": "Terms of Use",
   "enState": "machine",
-  "context": "Premium screen: small link at the bottom (next to 'Restore purchases' and 'Privacy') that opens the Terms of use page.",
+  "context": "Paywall footer link to https://yabidi.com/terms (App Review 3.1.2).",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:211"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
@@ -37215,8 +37432,8 @@
    "short": "AGB"
   },
   "fr": {
-   "value": "Conditions",
-   "state": "machine"
+   "state": "machine",
+   "value": "Conditions d’utilisation"
   },
   "it": {
    "value": "Termini",
@@ -37232,79 +37449,192 @@
   }
  },
  {
-  "id": "paywall.plan.monthly.price",
+  "id": "paywall.notice.failed.title",
   "surface": "ios",
-  "tr": "%@ / ay",
-  "en": "%@/month",
+  "tr": "İşlem tamamlanamadı",
+  "en": "Couldn’t complete the purchase",
   "enState": "machine",
-  "context": "Premium screen › Monthly plan card: price on the right.",
+  "context": "Paywall alert title for a failed purchase or restore; the message explains the reason.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:299"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "monthlyPrice",
-    "type": "money",
-    "source": "Fmt.money(Self.monthlyPrice)",
-    "meaning": "Monthly price",
-    "example": "$9.99"
-   }
-  ],
+  "placeholders": [],
   "plural": false,
-  "maxChars": 16,
-  "de": {
-   "value": "%@/Monat",
-   "state": "machine"
-  },
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "%@/mois",
-   "state": "machine"
-  },
-  "it": {
-   "value": "%@/mese",
-   "state": "machine"
-  },
-  "es": {
-   "value": "%@/mes",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "%@/maand",
+   "value": "Impossible de finaliser l’achat",
    "state": "machine"
   }
  },
  {
-  "id": "paywall.plan.monthly.subtitle",
+  "id": "paywall.notice.otherAccount.message",
   "surface": "ios",
-  "tr": "İstediğin zaman iptal",
-  "en": "Cancel anytime",
+  "tr": "Bu Apple hesabındaki yabidi Premium başka bir yabidi hesabına bağlı. O hesapla giriş yaparak kullanabilirsin.",
+  "en": "The yabidi Premium subscription on this Apple Account is linked to another yabidi account. Sign in with that account to use it.",
   "enState": "machine",
-  "context": "Premium screen › Monthly plan card: subtitle under 'Monthly'.",
+  "context": "Paywall alert message: the subscription is linked to another yabidi account.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:291"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 24,
-  "de": {
-   "value": "Jederzeit kündbar",
-   "state": "machine"
-  },
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "Sans engagement",
+   "value": "L’abonnement yabidi Premium de ce compte Apple est lié à un autre compte yabidi. Connectez-vous avec ce compte pour l’utiliser.",
    "state": "machine"
-  },
-  "it": {
-   "value": "Annulla quando vuoi",
+  }
+ },
+ {
+  "id": "paywall.notice.otherAccount.title",
+  "surface": "ios",
+  "tr": "Abonelik başka bir hesapta",
+  "en": "Subscription is on another account",
+  "enState": "machine",
+  "context": "Paywall alert title: the Apple subscription belongs to another yabidi account.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Abonnement lié à un autre compte",
    "state": "machine"
-  },
-  "es": {
-   "value": "Cancela cuando quieras",
+  }
+ },
+ {
+  "id": "paywall.notice.pending.message",
+  "surface": "ios",
+  "tr": "Satın alma onaylanınca Premium kendiliğinden açılır.",
+  "en": "Premium turns on by itself once the purchase is approved.",
+  "enState": "machine",
+  "context": "Paywall alert message for a pending purchase.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Premium s’activera automatiquement dès que l’achat sera approuvé.",
    "state": "machine"
-  },
-  "nl": {
-   "value": "Altijd opzegbaar",
+  }
+ },
+ {
+  "id": "paywall.notice.pending.title",
+  "surface": "ios",
+  "tr": "Onay bekleniyor",
+  "en": "Waiting for approval",
+  "enState": "machine",
+  "context": "Paywall alert title: the purchase needs approval (Ask to Buy or extra verification).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "En attente d’approbation",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.notice.signIn.message",
+  "surface": "ios",
+  "tr": "Premium hesabına bağlanır. Satın almak için yabidi hesabınla giriş yap.",
+  "en": "Premium is linked to your account. Sign in to your yabidi account to subscribe.",
+  "enState": "machine",
+  "context": "Paywall alert message: sign in to subscribe.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Premium est lié à votre compte. Connectez-vous à votre compte yabidi pour vous abonner.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.notice.signIn.title",
+  "surface": "ios",
+  "tr": "Önce giriş yap",
+  "en": "Sign in first",
+  "enState": "machine",
+  "context": "Paywall alert title: the user must be signed in to subscribe.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Connectez-vous d’abord",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.notice.verifying.message",
+  "surface": "ios",
+  "tr": "App Store satın almayı tamamladı. Sunucuya ulaşınca Premium açılır; tekrar ödeme yapma.",
+  "en": "The App Store completed your purchase. Premium turns on as soon as we reach our server, so don’t pay again.",
+  "enState": "machine",
+  "context": "Paywall alert message while the purchase is being verified.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’App Store a finalisé votre achat. Premium s’activera dès que notre serveur répondra : ne payez pas une deuxième fois.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.notice.verifying.title",
+  "surface": "ios",
+  "tr": "Satın alma doğrulanıyor",
+  "en": "Verifying your purchase",
+  "enState": "machine",
+  "context": "Paywall alert title: the App Store finished but our server has not confirmed yet.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vérification de l’achat",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.plan.bestValueBadge",
+  "surface": "ios",
+  "tr": "En avantajlı",
+  "en": "Best value",
+  "enState": "machine",
+  "context": "Paywall: badge on the yearly plan card (never shrinks; keep it short).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Meilleure offre",
    "state": "machine"
   }
  },
@@ -37343,166 +37673,68 @@
   }
  },
  {
-  "id": "paywall.plan.yearly.discountBadge",
+  "id": "paywall.plan.renewsMonthly",
   "surface": "ios",
-  "tr": "%@ indirim",
-  "en": "Save %@",
+  "tr": "Her ay yenilenir",
+  "en": "Renews every month",
   "enState": "machine",
-  "context": "Premium screen › Yearly plan card: badge on the card's top edge showing the discount vs. paying monthly.",
+  "context": "Paywall: monthly plan card subtitle.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:126"
-  ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "discountPercent",
-    "type": "percent",
-    "source": "Fmt.percent(HomePaywallPlan.yearlyDiscount * 100)",
-    "meaning": "Yearly discount vs. 12 monthly payments",
-    "example": "33%"
-   }
-  ],
-  "plural": false,
-  "maxChars": 18,
-  "de": {
-   "value": "%@ sparen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Économisez %@",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Risparmia %@",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Ahorra un %@",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "%@ korting",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.plan.yearly.monthlyEquivalent",
-  "surface": "ios",
-  "tr": "ayda %@",
-  "en": "%@ per month",
-  "enState": "machine",
-  "context": "Premium screen › Yearly plan card: small line under the yearly price showing the yearly price divided by 12.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:113"
-  ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "monthlyEquivalent",
-    "type": "money",
-    "source": "Fmt.money(HomePaywallPlan.yearlyMonthlyEquivalent)",
-    "meaning": "Yearly price / 12",
-    "example": "$6.67"
-   }
-  ],
-  "plural": false,
-  "maxChars": 18,
-  "notes": "Deliberately different from paywall.plan.monthly.price ('%@/month') so English source keys don't collide.",
-  "de": {
-   "value": "%@ pro Monat",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "soit %@ par mois",
-   "state": "machine"
-  },
-  "it": {
-   "value": "%@ al mese",
-   "state": "machine"
-  },
-  "es": {
-   "value": "%@ al mes",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "%@ per maand",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.plan.yearly.price",
-  "surface": "ios",
-  "tr": "%@ / yıl",
-  "en": "%@/year",
-  "enState": "machine",
-  "context": "Premium screen › Yearly plan card: price on the right.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:298"
-  ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "yearlyPrice",
-    "type": "money",
-    "source": "Fmt.money(Self.yearlyPrice)",
-    "meaning": "Yearly price",
-    "example": "$79.99"
-   }
-  ],
-  "plural": false,
-  "maxChars": 16,
-  "de": {
-   "value": "%@/Jahr",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "%@/an",
-   "state": "machine"
-  },
-  "it": {
-   "value": "%@/anno",
-   "state": "machine"
-  },
-  "es": {
-   "value": "%@/año",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "%@/jaar",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.plan.yearly.subtitle",
-  "surface": "ios",
-  "tr": "7 gün ücretsiz",
-  "en": "7-day free trial",
-  "enState": "machine",
-  "context": "Premium screen › Yearly plan card: subtitle under 'Yearly'.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:290"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 24,
-  "de": {
-   "value": "7 Tage kostenlos",
-   "state": "machine"
-  },
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "Essai gratuit de 7 jours",
+   "value": "Se renouvelle chaque mois",
    "state": "machine"
-  },
-  "it": {
-   "value": "Prova gratuita di 7 giorni",
+  }
+ },
+ {
+  "id": "paywall.plan.renewsYearly",
+  "surface": "ios",
+  "tr": "Her yıl yenilenir",
+  "en": "Renews every year",
+  "enState": "machine",
+  "context": "Paywall: yearly plan card subtitle when no free trial is offered.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Se renouvelle chaque année",
    "state": "machine"
-  },
-  "es": {
-   "value": "7 días de prueba gratis",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "7 dagen gratis proberen",
+  }
+ },
+ {
+  "id": "paywall.plan.trialThenYearly",
+  "surface": "ios",
+  "tr": "%@ ücretsiz, sonra her yıl yenilenir",
+  "en": "Free for %@, then renews every year",
+  "enState": "machine",
+  "context": "Paywall: yearly plan card subtitle when the App Store offers a free trial to this user.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "duration",
+    "type": "string",
+    "source": "PaywallView.durationText(trial)",
+    "meaning": "free-trial length, formatted for the locale",
+    "example": "7 days"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Gratuit pendant %@, puis renouvelé chaque année",
    "state": "machine"
   }
  },
@@ -37541,70 +37773,67 @@
   }
  },
  {
-  "id": "paywall.restore.alreadyActive.message",
+  "id": "paywall.plans.loadFailedMessage",
   "surface": "ios",
-  "tr": "Bu Apple hesabındaki abonelik bu cihazda etkin.",
-  "en": "The subscription on this Apple Account is active on this device.",
+  "tr": "App Store'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "en": "Couldn’t reach the App Store. Check your connection and try again.",
   "enState": "machine",
-  "context": "Premium screen: alert message under 'Premium is already active'.",
+  "context": "Paywall: message when the App Store products could not be loaded.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:316"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "de": {
-   "value": "Das Abo für diesen Apple Account ist auf diesem Gerät aktiv.",
-   "state": "machine"
-  },
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "L’abonnement associé à ce compte Apple est actif sur cet appareil.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "L’abbonamento associato a questo Apple Account è attivo su questo dispositivo.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "La suscripción de esta Cuenta de Apple está activa en este dispositivo.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Het abonnement van dit Apple Account is actief op dit apparaat.",
+   "value": "Impossible de joindre l’App Store. Vérifiez votre connexion et réessayez.",
    "state": "machine"
   }
  },
  {
-  "id": "paywall.restore.alreadyActive.title",
+  "id": "paywall.plans.loadFailedTitle",
   "surface": "ios",
-  "tr": "Premium zaten açık",
-  "en": "Premium is already active",
+  "tr": "Planlar yüklenemedi",
+  "en": "Couldn’t load plans",
   "enState": "machine",
-  "context": "Premium screen: alert title after 'Restore purchases' when Premium is already on.",
+  "context": "Paywall: title when the App Store products could not be loaded.",
   "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:309"
+   "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 48,
-  "de": {
-   "value": "Premium ist bereits aktiv",
-   "state": "machine"
-  },
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "Premium est déjà actif",
+   "value": "Impossible de charger les offres",
    "state": "machine"
   },
-  "it": {
-   "value": "Premium è già attivo",
+  "fr-CA": {
+   "value": "Impossible de charger les forfaits",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.plans.loading",
+  "surface": "ios",
+  "tr": "Planlar yükleniyor",
+  "en": "Loading plans",
+  "enState": "machine",
+  "context": "Paywall: VoiceOver label of the spinner while plans load.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Chargement des offres",
    "state": "machine"
   },
-  "es": {
-   "value": "Premium ya está activo",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Premium is al actief",
+  "fr-CA": {
+   "value": "Chargement des forfaits",
    "state": "machine"
   }
  },
@@ -37679,8 +37908,8 @@
  {
   "id": "paywall.restore.nothingFound.message",
   "surface": "ios",
-  "tr": "Bu Apple hesabıyla yapılmış bir yabidi Premium aboneliği bulunamadı.",
-  "en": "No yabidi Premium subscription was found for this Apple Account.",
+  "tr": "Bu Apple hesabıyla yapılmış etkin bir yabidi Premium aboneliği bulunamadı.",
+  "en": "No active yabidi Premium subscription was found for this Apple Account.",
   "enState": "machine",
   "context": "Premium screen: alert message under 'No purchases to restore'.",
   "locations": [
@@ -37694,8 +37923,8 @@
    "state": "machine"
   },
   "fr": {
-   "value": "Aucun abonnement yabidi Premium n’a été trouvé pour ce compte Apple.",
-   "state": "machine"
+   "state": "machine",
+   "value": "Aucun abonnement yabidi Premium actif n’a été trouvé pour ce compte Apple."
   },
   "it": {
    "value": "Nessun abbonamento a yabidi Premium trovato per questo Apple Account.",
@@ -37745,165 +37974,6 @@
   }
  },
  {
-  "id": "paywall.subtitle",
-  "surface": "ios",
-  "tr": "Belgelerini sınırsız okut, her para biriminde takip et.",
-  "en": "Scan all the receipts and statements you want, and track your money in multiple currencies.",
-  "enState": "machine",
-  "context": "Premium screen (full-screen sheet): one-line pitch under the 'Premium' title.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:22"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "Turkish says 'in every currency'; the app supports a fixed list, so English says 'multiple currencies'. See the paywall claims hazard before shipping.",
-  "de": {
-   "value": "Scanne so viele Belege und Kontoauszüge, wie du willst, und behalte dein Geld in mehreren Währungen im Blick.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Scannez autant de tickets et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Scannez autant de reçus et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Scansiona tutti gli scontrini e gli estratti conto che vuoi e tieni traccia dei tuoi soldi in più valute.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Escanea todos los tickets y extractos que quieras y controla tu dinero en varias monedas.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Scan zoveel kassabonnen en afschriften als je wilt en volg je geld in meerdere valuta.",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.terms.monthly",
-  "surface": "ios",
-  "tr": "Her ay %@ alınır. App Store’dan istediğin zaman iptal edebilirsin.",
-  "en": "You’ll be charged %@ every month. You can cancel anytime in the App Store.",
-  "enState": "machine",
-  "context": "Premium screen: fine print under the primary button when the monthly plan is selected.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:161"
-  ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "monthlyPrice",
-    "type": "money",
-    "source": "Fmt.money(HomePaywallPlan.monthlyPrice)",
-    "meaning": "Monthly subscription price",
-    "example": "$9.99"
-   }
-  ],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Du zahlst %@ pro Monat. Kündigen kannst du jederzeit im App Store.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Un montant de %@ sera facturé chaque mois. Vous pouvez annuler à tout moment dans l’App Store.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Ti verranno addebitati %@ ogni mese. Puoi annullare l’abbonamento quando vuoi nell’App Store.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Pagarás %@ al mes. Puedes cancelar cuando quieras en el App Store.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je betaalt %@ per maand. Je kunt altijd opzeggen in de App Store.",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.terms.yearly",
-  "surface": "ios",
-  "tr": "Deneme bitince yıllık %@ alınır. App Store’dan istediğin zaman iptal edebilirsin.",
-  "en": "After the free trial, you’ll be charged %@ a year. You can cancel anytime in the App Store.",
-  "enState": "machine",
-  "context": "Premium screen: fine print under the primary button when the yearly plan is selected.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:159"
-  ],
-  "placeholders": [
-   {
-    "token": "%@",
-    "name": "yearlyPrice",
-    "type": "money",
-    "source": "Fmt.money(HomePaywallPlan.yearlyPrice)",
-    "meaning": "Yearly subscription price",
-    "example": "$79.99"
-   }
-  ],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Nach dem kostenlosen Testzeitraum zahlst du %@ pro Jahr. Kündigen kannst du jederzeit im App Store.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Après l’essai gratuit, un montant de %@ sera facturé chaque année. Vous pouvez annuler à tout moment dans l’App Store.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Al termine della prova gratuita, ti verranno addebitati %@ all’anno. Puoi annullare l’abbonamento quando vuoi nell’App Store.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Después de la prueba gratuita, pagarás %@ al año. Puedes cancelar cuando quieras en el App Store.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Na de gratis proefperiode betaal je %@ per jaar. Je kunt altijd opzeggen in de App Store.",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.title",
-  "surface": "ios",
-  "tr": "Premium",
-  "en": "Premium",
-  "enState": "machine",
-  "context": "Premium screen: large title at the top. Premium is the name of the paid tier (proper noun).",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift:58"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 24,
-  "de": {
-   "value": "Premium",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Premium",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Premium",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Premium",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Premium",
-   "state": "machine"
-  }
- },
- {
   "id": "paywall.toast.activated",
   "surface": "ios",
   "tr": "Premium açıldı",
@@ -37934,6 +38004,101 @@
   },
   "nl": {
    "value": "Premium is nu actief",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.toast.restored",
+  "surface": "ios",
+  "tr": "Premium geri yüklendi",
+  "en": "Premium restored",
+  "enState": "machine",
+  "context": "Toast after Restore Purchases turned Premium on.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Premium rétabli",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.unit.day",
+  "surface": "ios",
+  "tr": "gün",
+  "en": "day",
+  "enState": "machine",
+  "context": "Paywall plan card, after the price: \"/ day\" (billing period unit, singular).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 8,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "jour",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.unit.month",
+  "surface": "ios",
+  "tr": "ay",
+  "en": "month",
+  "enState": "machine",
+  "context": "Paywall plan card, after the price: \"/ month\".",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 8,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "mois",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.unit.week",
+  "surface": "ios",
+  "tr": "hafta",
+  "en": "week",
+  "enState": "machine",
+  "context": "Paywall plan card, after the price: \"/ week\".",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 8,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "semaine",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.unit.year",
+  "surface": "ios",
+  "tr": "yıl",
+  "en": "year",
+  "enState": "machine",
+  "context": "Paywall plan card, after the price: \"/ year\".",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 8,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "an",
    "state": "machine"
   }
  },
@@ -43759,40 +43924,6 @@
   }
  },
  {
-  "id": "settings.premium.activeSubtitle",
-  "surface": "ios",
-  "tr": "Tüm özellikler açık",
-  "en": "All features unlocked",
-  "enState": "machine",
-  "context": "Profile screen › Premium card (subscribed): subtitle.",
-  "locations": [
-   "ios/Yabidi/Features/Home/SettingsView.swift:106"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Alle Funktionen freigeschaltet",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Toutes les fonctionnalités débloquées",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Tutte le funzioni sbloccate",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Todas las funciones desbloqueadas",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Alle functies ontgrendeld",
-   "state": "machine"
-  }
- },
- {
   "id": "settings.premium.hint",
   "surface": "ios",
   "tr": "Premium planlarını gösterir",
@@ -43859,40 +43990,6 @@
   },
   "nl": {
    "value": "yabidi Premium",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.premium.upsellSubtitle",
-  "surface": "ios",
-  "tr": "Sınırsız belge okuma, çoklu para birimi",
-  "en": "Unlimited document scans, multiple currencies",
-  "enState": "machine",
-  "context": "Profile screen › Premium banner (not subscribed): subtitle listing key benefits; tapping opens the Premium screen.",
-  "locations": [
-   "ios/Yabidi/Features/Home/SettingsView.swift:128"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Unbegrenzt Dokumente scannen, mehrere Währungen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Scans de documents illimités, plusieurs devises",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Scansioni illimitate di documenti, più valute",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Escaneo ilimitado de documentos, varias monedas",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Onbeperkt documenten scannen, meerdere valuta",
    "state": "machine"
   }
  },
@@ -45599,6 +45696,415 @@
     "one": "Gesplitst in %lld transactie",
     "other": "Gesplitst in %lld transacties"
    },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.badge.paymentIssue",
+  "surface": "ios",
+  "tr": "Ödeme sorunu",
+  "en": "Payment issue",
+  "enState": "machine",
+  "context": "Profile › subscription row badge during the billing grace period (never shrinks).",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Paiement refusé",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.badge.trial",
+  "surface": "ios",
+  "tr": "Deneme",
+  "en": "Trial",
+  "enState": "machine",
+  "context": "Profile › subscription row badge during a free trial.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 12,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Essai",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.detail.ends",
+  "surface": "ios",
+  "tr": "%1$@ · Bitiş: %2$@",
+  "en": "%1$@ · Ends %2$@",
+  "enState": "machine",
+  "context": "Profile › subscription row: plan name and end date (auto-renew off).",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "plan",
+    "type": "string",
+    "source": "paywall.plan.monthly.title",
+    "meaning": "plan name (Yearly, Monthly)",
+    "example": "Monthly"
+   },
+   {
+    "token": "%2$@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonthYear(expiresAt)",
+    "meaning": "end date",
+    "example": "Oct 27, 2026"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "%1$@ · Se termine le %2$@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.detail.gracePeriod",
+  "surface": "ios",
+  "tr": "Ödeme alınamadı · Erişim son günü: %@",
+  "en": "Payment failed · Access until %@",
+  "enState": "machine",
+  "context": "Profile › subscription row (Premium): the App Store could not charge; access continues until the date.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonthYear(gracePeriodExpiresAt)",
+    "meaning": "last day of access",
+    "example": "Oct 3, 2026"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Paiement refusé · Accès jusqu’au %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.detail.renews",
+  "surface": "ios",
+  "tr": "%1$@ · Yenileme: %2$@",
+  "en": "%1$@ · Renews %2$@",
+  "enState": "machine",
+  "context": "Profile › subscription row: plan name and next renewal date.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "plan",
+    "type": "string",
+    "source": "paywall.plan.yearly.title",
+    "meaning": "plan name (Yearly, Monthly)",
+    "example": "Yearly"
+   },
+   {
+    "token": "%2$@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonthYear(expiresAt)",
+    "meaning": "next renewal date",
+    "example": "Sep 27, 2027"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "%1$@ · Renouvellement le %2$@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.detail.trialEnds",
+  "surface": "ios",
+  "tr": "Deneme · Bitiş: %@",
+  "en": "Free trial · Ends %@",
+  "enState": "machine",
+  "context": "Profile › subscription row: free trial that will not renew.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonthYear(sub.expiresAt)",
+    "meaning": "day, month and year",
+    "example": "Sep 27, 2027"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Essai gratuit · Se termine le %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.detail.trialRenews",
+  "surface": "ios",
+  "tr": "Deneme · Ücretli dönem başlangıcı: %@",
+  "en": "Free trial · Paid plan starts %@",
+  "enState": "machine",
+  "context": "Profile › subscription row: free trial that will renew into the paid plan on the date.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonthYear(sub.expiresAt)",
+    "meaning": "day, month and year",
+    "example": "Sep 27, 2027"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Essai gratuit · Abonnement payant dès le %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.generic",
+  "surface": "ios",
+  "tr": "App Store işlemi tamamlanamadı. Biraz sonra tekrar dene.",
+  "en": "The App Store couldn’t complete the purchase. Try again in a little while.",
+  "enState": "machine",
+  "context": "Purchase or restore error from StoreKit without a more specific reason.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’App Store n’a pas pu finaliser l’opération. Réessayez un peu plus tard.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.notActiveAfterPurchase",
+  "surface": "ios",
+  "tr": "Satın alma doğrulandı ama abonelik etkin görünmüyor. Satın alımları geri yüklemeyi dene.",
+  "en": "Your purchase was verified, but the subscription isn’t active yet. Try Restore Purchases.",
+  "enState": "machine",
+  "context": "Purchase error: verified but Premium did not turn on.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Votre achat a été vérifié, mais l’abonnement n’est pas encore actif. Essayez de restaurer vos achats.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.notInStorefront",
+  "surface": "ios",
+  "tr": "Bu abonelik bölgendeki App Store'da satılmıyor.",
+  "en": "This subscription isn’t available in your region’s App Store.",
+  "enState": "machine",
+  "context": "Purchase error from StoreKit: not sold in this storefront.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Cet abonnement n’est pas proposé sur l’App Store de votre région.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.productUnavailable",
+  "surface": "ios",
+  "tr": "Bu plan şu an satın alınamıyor. Biraz sonra tekrar dene.",
+  "en": "This plan can’t be purchased right now. Try again in a little while.",
+  "enState": "machine",
+  "context": "Purchase error from StoreKit: product unavailable.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Cette offre n’est pas disponible pour le moment. Réessayez un peu plus tard.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ce forfait n’est pas disponible pour le moment. Réessayez un peu plus tard.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.purchaseNotAllowed",
+  "surface": "ios",
+  "tr": "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarını kontrol et.",
+  "en": "Purchases are turned off on this device. Check your Screen Time settings.",
+  "enState": "machine",
+  "context": "Purchase error from StoreKit: in-app purchases are restricted (Screen Time).",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Les achats sont désactivés sur cet appareil. Vérifiez vos réglages Temps d’écran.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.serverUnreachable",
+  "surface": "ios",
+  "tr": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "en": "Couldn’t reach the server. Check your connection and try again.",
+  "enState": "machine",
+  "context": "Purchase error: our server could not be reached before starting the App Store purchase.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.error.unverified",
+  "surface": "ios",
+  "tr": "Satın alma doğrulanamadı. Tekrar dene.",
+  "en": "We couldn’t verify the purchase. Try again.",
+  "enState": "machine",
+  "context": "Purchase error: the server rejected the App Store transaction.",
+  "locations": [
+   "ios/Yabidi/Services/SubscriptionService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible de vérifier l’achat. Réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.free.quota",
+  "surface": "ios",
+  "tr": "Ücretsiz plan · bu ay %1$lld/%2$lld mesaj",
+  "en": "Free plan · %1$lld/%2$lld messages this month",
+  "enState": "machine",
+  "context": "Profile › Premium banner (free plan): assistant messages used this month and the monthly limit.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$lld",
+    "name": "used",
+    "type": "count",
+    "source": "me.aiQuota.used",
+    "meaning": "messages used this month",
+    "example": "12"
+   },
+   {
+    "token": "%2$lld",
+    "name": "limit",
+    "type": "count",
+    "source": "me.aiQuota.limit",
+    "meaning": "monthly limit",
+    "example": "30"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Offre gratuite · %1$lld/%2$lld messages ce mois-ci",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Forfait gratuit · %1$lld/%2$lld messages ce mois-ci",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.free.subtitle",
+  "surface": "ios",
+  "tr": "Asistana sınırsız yaz, sesle sınırsız konuş",
+  "en": "Unlimited messages and voice chats with the assistant",
+  "enState": "machine",
+  "context": "Profile › Premium banner (free plan): what Premium adds.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Messages et conversations vocales illimités avec l’assistant",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.manage.hint",
+  "surface": "ios",
+  "tr": "App Store'da aboneliğini değiştirir ya da iptal edersin",
+  "en": "Change or cancel your subscription in the App Store",
+  "enState": "machine",
+  "context": "Profile › subscription row: VoiceOver hint of \"Manage subscription\".",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Modifier ou résilier votre abonnement dans l’App Store",
    "state": "machine"
   }
  },

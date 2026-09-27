@@ -30211,122 +30211,182 @@
         }
       }
     },
-    "paywall.benefit.multiCurrency": {
-      "comment": "Premium screen: benefit bullet 2.",
+    "paywall.active.message": {
+      "comment": "Paywall opened while Premium is already on: card text.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Multiple currencies with up-to-date exchange rates"
+            "value": "You can manage your subscription or change your plan in the App Store."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Plusieurs devises avec des taux de change à jour"
+            "value": "Vous pouvez gérer votre abonnement ou changer d’offre dans l’App Store."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Plusieurs devises avec des taux de change à jour"
+            "value": "Vous pouvez gérer votre abonnement ou changer de forfait dans l’App Store."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çoklu para birimi ve güncel kur"
+            "value": "Aboneliğini App Store'dan yönetebilir ya da planını değiştirebilirsin."
           }
         }
       }
     },
-    "paywall.benefit.simulationsReports": {
-      "comment": "Premium screen: benefit bullet 3.",
+    "paywall.active.title": {
+      "comment": "Paywall opened while Premium is already on: card title instead of the plans.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Advanced simulations and reports"
+            "value": "Premium is active"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Simulations et bilans avancés"
+            "value": "Premium est actif"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Simulations et bilans avancés"
+            "value": "Premium est actif"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gelişmiş simülasyon ve raporlar"
+            "value": "Premium açık"
           }
         }
       }
     },
-    "paywall.benefit.unlimitedScans": {
-      "comment": "Premium screen: benefit bullet 1 (icon + text).",
+    "paywall.benefit.unlimitedChat": {
+      "comment": "Paywall: first benefit row (typed chat without a monthly limit).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited receipt, bill, and statement scans"
+            "value": "Message the assistant as much as you like"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scans illimités de tickets, de factures et de relevés"
+            "value": "Écrivez à l’assistant autant que vous le voulez"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scans illimités de reçus, de factures et de relevés"
+            "value": "Écrivez à l’assistant autant que vous le voulez"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sınırsız fiş, fatura ve ekstre okuma"
+            "value": "Asistana istediğin kadar yaz"
           }
         }
       }
     },
-    "paywall.cta.startTrial": {
-      "comment": "Premium screen: primary button when the yearly plan (with free trial) is selected. (max ~28 chars)",
+    "paywall.benefit.unlimitedVoice": {
+      "comment": "Paywall: second benefit row (voice conversations without a monthly limit).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try free for 7 days"
+            "value": "Talk with the assistant as much as you like"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Essayer 7 jours gratuitement"
+            "value": "Parlez à l’assistant autant que vous le voulez"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Essayer 7 jours gratuitement"
+            "value": "Parlez à l’assistant autant que vous le voulez"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 gün ücretsiz dene"
+            "value": "Asistanla istediğin kadar sesli konuş"
+          }
+        }
+      }
+    },
+    "paywall.cta.goPremium": {
+      "comment": "Paywall button when no plan could be selected yet. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passer à Premium"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passer à Premium"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium'a geç"
+          }
+        }
+      }
+    },
+    "paywall.cta.manage": {
+      "comment": "Paywall button while Premium is on, and Profile › subscription row: opens the App Store subscription page. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage subscription"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gérer l’abonnement"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gérer l’abonnement"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aboneliği yönet"
           }
         }
       }
@@ -30391,122 +30451,680 @@
         }
       }
     },
-    "paywall.link.privacy": {
-      "comment": "Premium screen: small link at the bottom that opens the Privacy policy page. (max ~14 chars)",
+    "paywall.cta.subscribeYearly": {
+      "comment": "Paywall main button for the yearly plan without a trial. (max ~28 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy"
+            "value": "Subscribe yearly"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Confidentialité"
+            "value": "S’abonner à l’année"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Confidentialité"
+            "value": "S’abonner à l’année"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gizlilik"
+            "value": "Yıllık aboneliği başlat"
+          }
+        }
+      }
+    },
+    "paywall.cta.tryFree": {
+      "comment": "Paywall main button for the yearly plan when a free trial is offered. (max ~32 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try free for %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essayer gratuitement pendant %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essayer gratuitement pendant %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ücretsiz dene"
+          }
+        }
+      }
+    },
+    "paywall.disclosure.monthly": {
+      "comment": "Paywall disclosure (App Review 3.1.2): the monthly charge. Followed by paywall.disclosure.renewMonthly.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you confirm, %@ a month is charged to your Apple Account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la confirmation, %@ par mois sont facturés à votre compte Apple."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la confirmation, %@ par mois sont facturés à votre compte Apple."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayladığında aylık %@ Apple hesabından alınır."
+          }
+        }
+      }
+    },
+    "paywall.disclosure.renewMonthly": {
+      "comment": "Paywall disclosure, second part for the monthly plan (App Review 3.1.2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subscription renews automatically every month at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’abonnement se renouvelle automatiquement chaque mois au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’abonnement se renouvelle automatiquement chaque mois au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dönem bitmeden en az 24 saat önce iptal etmezsen abonelik her ay aynı fiyatla otomatik yenilenir. Ayarlar › adın › Abonelikler bölümünden yönetebilir ya da iptal edebilirsin."
+          }
+        }
+      }
+    },
+    "paywall.disclosure.renewYearly": {
+      "comment": "Paywall disclosure, second part for the yearly plan (App Review 3.1.2: auto-renewal and how to cancel). \"Settings › your name › Subscriptions\" is the iOS path; use the iOS names of that language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subscription renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’abonnement se renouvelle automatiquement chaque année au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’abonnement se renouvelle automatiquement chaque année au même prix, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Vous pouvez le gérer ou l’annuler dans Réglages › votre nom › Abonnements."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dönem bitmeden en az 24 saat önce iptal etmezsen abonelik her yıl aynı fiyatla otomatik yenilenir. Ayarlar › adın › Abonelikler bölümünden yönetebilir ya da iptal edebilirsin."
+          }
+        }
+      }
+    },
+    "paywall.disclosure.trial": {
+      "comment": "Paywall disclosure under the button (App Review 3.1.2): the charge after a free trial. Followed by paywall.disclosure.renewYearly.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the %1$@ free trial, %2$@ a year is charged to your Apple Account. Cancel at least 24 hours before the trial ends to avoid being charged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la fin de l’essai gratuit de %1$@, %2$@ par an sont facturés à votre compte Apple. Annulez au moins 24 heures avant la fin de l’essai pour éviter tout frais."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la fin de l’essai gratuit de %1$@, %2$@ par an sont facturés à votre compte Apple. Annulez au moins 24 heures avant la fin de l’essai pour éviter tout frais."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ücretsiz deneme bitince yıllık %2$@ Apple hesabından alınır. Denemenin bitmesinden en az 24 saat önce iptal edersen ücret alınmaz."
+          }
+        }
+      }
+    },
+    "paywall.disclosure.yearly": {
+      "comment": "Paywall disclosure (App Review 3.1.2): the yearly charge without a trial. Followed by paywall.disclosure.renewYearly.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you confirm, %@ a year is charged to your Apple Account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la confirmation, %@ par an sont facturés à votre compte Apple."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À la confirmation, %@ par an sont facturés à votre compte Apple."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayladığında yıllık %@ Apple hesabından alınır."
+          }
+        }
+      }
+    },
+    "paywall.freePlanNote": {
+      "comment": "Paywall: footnote under the benefits. The number is the free plan's monthly assistant message limit from the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant message a month."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld message par mois avec l’assistant."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld message par mois avec l’assistant."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+          }
+        }
+      }
+    },
+    "paywall.intro": {
+      "comment": "Paywall: sentence under the title. Premium only lifts the assistant's monthly message limit (typed and voice).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No monthly message limit with the AI assistant, whether you type or talk."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ asistanında aylık mesaj sınırı yok: yazarak ya da sesle."
+          }
+        }
+      }
+    },
+    "paywall.link.privacy": {
+      "comment": "Paywall footer link to https://yabidi.com/privacy (App Review 3.1.2). (max ~14 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik Politikası"
           }
         }
       }
     },
     "paywall.link.terms": {
-      "comment": "Premium screen: small link at the bottom (next to 'Restore purchases' and 'Privacy') that opens the Terms of use page. (max ~14 chars)",
+      "comment": "Paywall footer link to https://yabidi.com/terms (App Review 3.1.2). (max ~14 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terms"
+            "value": "Terms of Use"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conditions"
+            "value": "Conditions d’utilisation"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conditions"
+            "value": "Conditions d’utilisation"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koşullar"
+            "value": "Kullanım Koşulları"
           }
         }
       }
     },
-    "paywall.plan.monthly.price": {
-      "comment": "Premium screen › Monthly plan card: price on the right. (max ~16 chars)",
+    "paywall.notice.failed.title": {
+      "comment": "Paywall alert title for a failed purchase or restore; the message explains the reason.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@/month"
+            "value": "Couldn’t complete the purchase"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@/mois"
+            "value": "Impossible de finaliser l’achat"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@/mois"
+            "value": "Impossible de finaliser l’achat"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / ay"
+            "value": "İşlem tamamlanamadı"
           }
         }
       }
     },
-    "paywall.plan.monthly.subtitle": {
-      "comment": "Premium screen › Monthly plan card: subtitle under 'Monthly'. (max ~24 chars)",
+    "paywall.notice.otherAccount.message": {
+      "comment": "Paywall alert message: the subscription is linked to another yabidi account.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel anytime"
+            "value": "The yabidi Premium subscription on this Apple Account is linked to another yabidi account. Sign in with that account to use it."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sans engagement"
+            "value": "L’abonnement yabidi Premium de ce compte Apple est lié à un autre compte yabidi. Connectez-vous avec ce compte pour l’utiliser."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sans engagement"
+            "value": "L’abonnement yabidi Premium de ce compte Apple est lié à un autre compte yabidi. Connectez-vous avec ce compte pour l’utiliser."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstediğin zaman iptal"
+            "value": "Bu Apple hesabındaki yabidi Premium başka bir yabidi hesabına bağlı. O hesapla giriş yaparak kullanabilirsin."
+          }
+        }
+      }
+    },
+    "paywall.notice.otherAccount.title": {
+      "comment": "Paywall alert title: the Apple subscription belongs to another yabidi account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription is on another account"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abonnement lié à un autre compte"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abonnement lié à un autre compte"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonelik başka bir hesapta"
+          }
+        }
+      }
+    },
+    "paywall.notice.pending.message": {
+      "comment": "Paywall alert message for a pending purchase.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium turns on by itself once the purchase is approved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium s’activera automatiquement dès que l’achat sera approuvé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium s’activera automatiquement dès que l’achat sera approuvé."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma onaylanınca Premium kendiliğinden açılır."
+          }
+        }
+      }
+    },
+    "paywall.notice.pending.title": {
+      "comment": "Paywall alert title: the purchase needs approval (Ask to Buy or extra verification).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En attente d’approbation"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En attente d’approbation"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onay bekleniyor"
+          }
+        }
+      }
+    },
+    "paywall.notice.signIn.message": {
+      "comment": "Paywall alert message: sign in to subscribe.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium is linked to your account. Sign in to your yabidi account to subscribe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium est lié à votre compte. Connectez-vous à votre compte yabidi pour vous abonner."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium est lié à votre compte. Connectez-vous à votre compte yabidi pour vous abonner."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium hesabına bağlanır. Satın almak için yabidi hesabınla giriş yap."
+          }
+        }
+      }
+    },
+    "paywall.notice.signIn.title": {
+      "comment": "Paywall alert title: the user must be signed in to subscribe.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in first"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connectez-vous d’abord"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connectez-vous d’abord"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce giriş yap"
+          }
+        }
+      }
+    },
+    "paywall.notice.verifying.message": {
+      "comment": "Paywall alert message while the purchase is being verified.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store completed your purchase. Premium turns on as soon as we reach our server, so don’t pay again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’App Store a finalisé votre achat. Premium s’activera dès que notre serveur répondra : ne payez pas une deuxième fois."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’App Store a finalisé votre achat. Premium s’activera dès que notre serveur répondra : ne payez pas une deuxième fois."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store satın almayı tamamladı. Sunucuya ulaşınca Premium açılır; tekrar ödeme yapma."
+          }
+        }
+      }
+    },
+    "paywall.notice.verifying.title": {
+      "comment": "Paywall alert title: the App Store finished but our server has not confirmed yet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying your purchase"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérification de l’achat"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérification de l’achat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma doğrulanıyor"
+          }
+        }
+      }
+    },
+    "paywall.plan.bestValueBadge": {
+      "comment": "Paywall: badge on the yearly plan card (never shrinks; keep it short). (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best value"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meilleure offre"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meilleure offre"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En avantajlı"
           }
         }
       }
@@ -30541,122 +31159,92 @@
         }
       }
     },
-    "paywall.plan.yearly.discountBadge": {
-      "comment": "Premium screen › Yearly plan card: badge on the card's top edge showing the discount vs. paying monthly. (max ~18 chars)",
+    "paywall.plan.renewsMonthly": {
+      "comment": "Paywall: monthly plan card subtitle.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save %@"
+            "value": "Renews every month"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Économisez %@"
+            "value": "Se renouvelle chaque mois"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Économisez %@"
+            "value": "Se renouvelle chaque mois"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ indirim"
+            "value": "Her ay yenilenir"
           }
         }
       }
     },
-    "paywall.plan.yearly.monthlyEquivalent": {
-      "comment": "Premium screen › Yearly plan card: small line under the yearly price showing the yearly price divided by 12. (max ~18 chars)",
+    "paywall.plan.renewsYearly": {
+      "comment": "Paywall: yearly plan card subtitle when no free trial is offered.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ per month"
+            "value": "Renews every year"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "soit %@ par mois"
+            "value": "Se renouvelle chaque année"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "soit %@ par mois"
+            "value": "Se renouvelle chaque année"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ayda %@"
+            "value": "Her yıl yenilenir"
           }
         }
       }
     },
-    "paywall.plan.yearly.price": {
-      "comment": "Premium screen › Yearly plan card: price on the right. (max ~16 chars)",
+    "paywall.plan.trialThenYearly": {
+      "comment": "Paywall: yearly plan card subtitle when the App Store offers a free trial to this user.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@/year"
+            "value": "Free for %@, then renews every year"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@/an"
+            "value": "Gratuit pendant %@, puis renouvelé chaque année"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@/an"
+            "value": "Gratuit pendant %@, puis renouvelé chaque année"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / yıl"
-          }
-        }
-      }
-    },
-    "paywall.plan.yearly.subtitle": {
-      "comment": "Premium screen › Yearly plan card: subtitle under 'Yearly'. (max ~24 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-day free trial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Essai gratuit de 7 jours"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Essai gratuit de 7 jours"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 gün ücretsiz"
+            "value": "%@ ücretsiz, sonra her yıl yenilenir"
           }
         }
       }
@@ -30691,62 +31279,92 @@
         }
       }
     },
-    "paywall.restore.alreadyActive.message": {
-      "comment": "Premium screen: alert message under 'Premium is already active'.",
+    "paywall.plans.loadFailedMessage": {
+      "comment": "Paywall: message when the App Store products could not be loaded.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The subscription on this Apple Account is active on this device."
+            "value": "Couldn’t reach the App Store. Check your connection and try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L’abonnement associé à ce compte Apple est actif sur cet appareil."
+            "value": "Impossible de joindre l’App Store. Vérifiez votre connexion et réessayez."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L’abonnement associé à ce compte Apple est actif sur cet appareil."
+            "value": "Impossible de joindre l’App Store. Vérifiez votre connexion et réessayez."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Apple hesabındaki abonelik bu cihazda etkin."
+            "value": "App Store'a ulaşılamadı. Bağlantını kontrol edip tekrar dene."
           }
         }
       }
     },
-    "paywall.restore.alreadyActive.title": {
-      "comment": "Premium screen: alert title after 'Restore purchases' when Premium is already on. (max ~48 chars)",
+    "paywall.plans.loadFailedTitle": {
+      "comment": "Paywall: title when the App Store products could not be loaded.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium is already active"
+            "value": "Couldn’t load plans"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Premium est déjà actif"
+            "value": "Impossible de charger les offres"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Premium est déjà actif"
+            "value": "Impossible de charger les forfaits"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium zaten açık"
+            "value": "Planlar yüklenemedi"
+          }
+        }
+      }
+    },
+    "paywall.plans.loading": {
+      "comment": "Paywall: VoiceOver label of the spinner while plans load.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading plans"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chargement des offres"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chargement des forfaits"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planlar yükleniyor"
           }
         }
       }
@@ -30818,25 +31436,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No yabidi Premium subscription was found for this Apple Account."
+            "value": "No active yabidi Premium subscription was found for this Apple Account."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Aucun abonnement yabidi Premium n’a été trouvé pour ce compte Apple."
+            "value": "Aucun abonnement yabidi Premium actif n’a été trouvé pour ce compte Apple."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Aucun abonnement yabidi Premium n’a été trouvé pour ce compte Apple."
+            "value": "Aucun abonnement yabidi Premium actif n’a été trouvé pour ce compte Apple."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Apple hesabıyla yapılmış bir yabidi Premium aboneliği bulunamadı."
+            "value": "Bu Apple hesabıyla yapılmış etkin bir yabidi Premium aboneliği bulunamadı."
           }
         }
       }
@@ -30871,126 +31489,6 @@
         }
       }
     },
-    "paywall.subtitle": {
-      "comment": "Premium screen (full-screen sheet): one-line pitch under the 'Premium' title.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan all the receipts and statements you want, and track your money in multiple currencies."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scannez autant de tickets et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scannez autant de reçus et de relevés que vous le souhaitez, et suivez votre argent dans plusieurs devises."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belgelerini sınırsız okut, her para biriminde takip et."
-          }
-        }
-      }
-    },
-    "paywall.terms.monthly": {
-      "comment": "Premium screen: fine print under the primary button when the monthly plan is selected.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You’ll be charged %@ every month. You can cancel anytime in the App Store."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Un montant de %@ sera facturé chaque mois. Vous pouvez annuler à tout moment dans l’App Store."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Un montant de %@ sera facturé chaque mois. Vous pouvez annuler à tout moment dans l’App Store."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her ay %@ alınır. App Store’dan istediğin zaman iptal edebilirsin."
-          }
-        }
-      }
-    },
-    "paywall.terms.yearly": {
-      "comment": "Premium screen: fine print under the primary button when the yearly plan is selected.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After the free trial, you’ll be charged %@ a year. You can cancel anytime in the App Store."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Après l’essai gratuit, un montant de %@ sera facturé chaque année. Vous pouvez annuler à tout moment dans l’App Store."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Après l’essai gratuit, un montant de %@ sera facturé chaque année. Vous pouvez annuler à tout moment dans l’App Store."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deneme bitince yıllık %@ alınır. App Store’dan istediğin zaman iptal edebilirsin."
-          }
-        }
-      }
-    },
-    "paywall.title": {
-      "comment": "Premium screen: large title at the top. Premium is the name of the paid tier (proper noun). (max ~24 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Premium"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Premium"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
-          }
-        }
-      }
-    },
     "paywall.toast.activated": {
       "comment": "Toast shown after the Premium purchase succeeds and the sheet closes. (max ~48 chars)",
       "extractionState": "manual",
@@ -31017,6 +31515,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium açıldı"
+          }
+        }
+      }
+    },
+    "paywall.toast.restored": {
+      "comment": "Toast after Restore Purchases turned Premium on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium restored"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium rétabli"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Premium rétabli"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium geri yüklendi"
+          }
+        }
+      }
+    },
+    "paywall.unit.day": {
+      "comment": "Paywall plan card, after the price: \"/ day\" (billing period unit, singular). (max ~8 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gün"
+          }
+        }
+      }
+    },
+    "paywall.unit.month": {
+      "comment": "Paywall plan card, after the price: \"/ month\". (max ~8 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mois"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "mois"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ay"
+          }
+        }
+      }
+    },
+    "paywall.unit.week": {
+      "comment": "Paywall plan card, after the price: \"/ week\". (max ~8 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "semaine"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "semaine"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hafta"
+          }
+        }
+      }
+    },
+    "paywall.unit.year": {
+      "comment": "Paywall plan card, after the price: \"/ year\". (max ~8 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "year"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "an"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "an"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yıl"
           }
         }
       }
@@ -36421,36 +37069,6 @@
         }
       }
     },
-    "settings.premium.activeSubtitle": {
-      "comment": "Profile screen › Premium card (subscribed): subtitle.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All features unlocked"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Toutes les fonctionnalités débloquées"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Toutes les fonctionnalités débloquées"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tüm özellikler açık"
-          }
-        }
-      }
-    },
     "settings.premium.hint": {
       "comment": "Profile screen: VoiceOver hint of the Premium banner and of the locked iCloud backup row (both open the Premium screen).",
       "extractionState": "manual",
@@ -36507,36 +37125,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "yabidi Premium"
-          }
-        }
-      }
-    },
-    "settings.premium.upsellSubtitle": {
-      "comment": "Profile screen › Premium banner (not subscribed): subtitle listing key benefits; tapping opens the Premium screen.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlimited document scans, multiple currencies"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scans de documents illimités, plusieurs devises"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scans de documents illimités, plusieurs devises"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sınırsız belge okuma, çoklu para birimi"
           }
         }
       }
@@ -38085,6 +38673,516 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bölündü · %lld parça"
+          }
+        }
+      }
+    },
+    "subscription.badge.paymentIssue": {
+      "comment": "Profile › subscription row badge during the billing grace period (never shrinks). (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment issue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Paiement refusé"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Paiement refusé"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme sorunu"
+          }
+        }
+      }
+    },
+    "subscription.badge.trial": {
+      "comment": "Profile › subscription row badge during a free trial. (max ~12 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme"
+          }
+        }
+      }
+    },
+    "subscription.detail.ends": {
+      "comment": "Profile › subscription row: plan name and end date (auto-renew off).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Ends %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ · Se termine le %2$@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ · Se termine le %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Bitiş: %2$@"
+          }
+        }
+      }
+    },
+    "subscription.detail.gracePeriod": {
+      "comment": "Profile › subscription row (Premium): the App Store could not charge; access continues until the date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment failed · Access until %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Paiement refusé · Accès jusqu’au %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Paiement refusé · Accès jusqu’au %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme alınamadı · Erişim son günü: %@"
+          }
+        }
+      }
+    },
+    "subscription.detail.renews": {
+      "comment": "Profile › subscription row: plan name and next renewal date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Renews %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ · Renouvellement le %2$@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ · Renouvellement le %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Yenileme: %2$@"
+          }
+        }
+      }
+    },
+    "subscription.detail.trialEnds": {
+      "comment": "Profile › subscription row: free trial that will not renew.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free trial · Ends %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai gratuit · Se termine le %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai gratuit · Se termine le %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme · Bitiş: %@"
+          }
+        }
+      }
+    },
+    "subscription.detail.trialRenews": {
+      "comment": "Profile › subscription row: free trial that will renew into the paid plan on the date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free trial · Paid plan starts %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai gratuit · Abonnement payant dès le %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essai gratuit · Abonnement payant dès le %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme · Ücretli dönem başlangıcı: %@"
+          }
+        }
+      }
+    },
+    "subscription.error.generic": {
+      "comment": "Purchase or restore error from StoreKit without a more specific reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn’t complete the purchase. Try again in a little while."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’App Store n’a pas pu finaliser l’opération. Réessayez un peu plus tard."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’App Store n’a pas pu finaliser l’opération. Réessayez un peu plus tard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store işlemi tamamlanamadı. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "subscription.error.notActiveAfterPurchase": {
+      "comment": "Purchase error: verified but Premium did not turn on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase was verified, but the subscription isn’t active yet. Try Restore Purchases."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre achat a été vérifié, mais l’abonnement n’est pas encore actif. Essayez de restaurer vos achats."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre achat a été vérifié, mais l’abonnement n’est pas encore actif. Essayez de restaurer vos achats."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma doğrulandı ama abonelik etkin görünmüyor. Satın alımları geri yüklemeyi dene."
+          }
+        }
+      }
+    },
+    "subscription.error.notInStorefront": {
+      "comment": "Purchase error from StoreKit: not sold in this storefront.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This subscription isn’t available in your region’s App Store."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet abonnement n’est pas proposé sur l’App Store de votre région."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet abonnement n’est pas proposé sur l’App Store de votre région."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu abonelik bölgendeki App Store'da satılmıyor."
+          }
+        }
+      }
+    },
+    "subscription.error.productUnavailable": {
+      "comment": "Purchase error from StoreKit: product unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This plan can’t be purchased right now. Try again in a little while."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette offre n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce forfait n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu plan şu an satın alınamıyor. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "subscription.error.purchaseNotAllowed": {
+      "comment": "Purchase error from StoreKit: in-app purchases are restricted (Screen Time).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases are turned off on this device. Check your Screen Time settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les achats sont désactivés sur cet appareil. Vérifiez vos réglages Temps d’écran."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les achats sont désactivés sur cet appareil. Vérifiez vos réglages Temps d’écran."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarını kontrol et."
+          }
+        }
+      }
+    },
+    "subscription.error.serverUnreachable": {
+      "comment": "Purchase error: our server could not be reached before starting the App Store purchase.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t reach the server. Check your connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "subscription.error.unverified": {
+      "comment": "Purchase error: the server rejected the App Store transaction.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t verify the purchase. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de vérifier l’achat. Réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de vérifier l’achat. Réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma doğrulanamadı. Tekrar dene."
+          }
+        }
+      }
+    },
+    "subscription.free.quota": {
+      "comment": "Profile › Premium banner (free plan): assistant messages used this month and the monthly limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free plan · %1$lld/%2$lld messages this month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Offre gratuite · %1$lld/%2$lld messages ce mois-ci"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Forfait gratuit · %1$lld/%2$lld messages ce mois-ci"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz plan · bu ay %1$lld/%2$lld mesaj"
+          }
+        }
+      }
+    },
+    "subscription.free.subtitle": {
+      "comment": "Profile › Premium banner (free plan): what Premium adds.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited messages and voice chats with the assistant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages et conversations vocales illimités avec l’assistant"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages et conversations vocales illimités avec l’assistant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistana sınırsız yaz, sesle sınırsız konuş"
+          }
+        }
+      }
+    },
+    "subscription.manage.hint": {
+      "comment": "Profile › subscription row: VoiceOver hint of \"Manage subscription\".",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change or cancel your subscription in the App Store"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifier ou résilier votre abonnement dans l’App Store"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifier ou résilier votre abonnement dans l’App Store"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store'da aboneliğini değiştirir ya da iptal edersin"
           }
         }
       }

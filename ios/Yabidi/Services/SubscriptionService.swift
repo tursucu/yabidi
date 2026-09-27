@@ -250,7 +250,7 @@ final class SubscriptionService {
         defer { isPurchasing = false }
         if entitlement?.appAccountToken == nil { await refresh() }
         guard let token = entitlement?.appAccountToken else {
-            return .failed(String(localized: "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene."))
+            return .failed(String(localized: .subscriptionErrorServerUnreachable))
         }
         let result: StoreKitPurchase
         do {
@@ -266,11 +266,11 @@ final class SubscriptionService {
             case .acknowledged:
                 await refresh()
                 return isPremium ? .purchased
-                    : .failed(String(localized: "Satın alma doğrulandı ama abonelik etkin görünmüyor. Satın alımları geri yüklemeyi dene."))
+                    : .failed(String(localized: .subscriptionErrorNotActiveAfterPurchase))
             case .otherAccount:
                 return .otherAccount
             case .unverified:
-                return .failed(String(localized: "Satın alma doğrulanamadı. Tekrar dene."))
+                return .failed(String(localized: .subscriptionErrorUnverified))
             case .deferred, .failed, .ignored:
                 return .notVerifiedYet
             }
@@ -383,15 +383,15 @@ final class SubscriptionService {
         case let error as APIError:
             return error.localizedDescription
         case StoreKitError.networkError:
-            return String(localized: "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.")
+            return String(localized: .errorNetworkOffline)
         case StoreKitError.notAvailableInStorefront:
-            return String(localized: "Bu abonelik bölgendeki App Store'da satılmıyor.")
+            return String(localized: .subscriptionErrorNotInStorefront)
         case Product.PurchaseError.purchaseNotAllowed:
-            return String(localized: "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarını kontrol et.")
+            return String(localized: .subscriptionErrorPurchaseNotAllowed)
         case Product.PurchaseError.productUnavailable:
-            return String(localized: "Bu plan şu an satın alınamıyor. Biraz sonra tekrar dene.")
+            return String(localized: .subscriptionErrorProductUnavailable)
         default:
-            return String(localized: "App Store işlemi tamamlanamadı. Biraz sonra tekrar dene.")
+            return String(localized: .subscriptionErrorGeneric)
         }
     }
 }

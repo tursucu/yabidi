@@ -4745,24 +4745,34 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("payment.title", defaultValue: "Record payment", locale: L10n.locale, bundle: .main)
     }
 
-    /// Multiple currencies with up-to-date exchange rates
-    static var paywallBenefitMultiCurrency: LocalizedStringResource {
-        LocalizedStringResource("paywall.benefit.multiCurrency", defaultValue: "Multiple currencies with up-to-date exchange rates", locale: L10n.locale, bundle: .main)
+    /// You can manage your subscription or change your plan in the App Store.
+    static var paywallActiveMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.active.message", defaultValue: "You can manage your subscription or change your plan in the App Store.", locale: L10n.locale, bundle: .main)
     }
 
-    /// Advanced simulations and reports
-    static var paywallBenefitSimulationsReports: LocalizedStringResource {
-        LocalizedStringResource("paywall.benefit.simulationsReports", defaultValue: "Advanced simulations and reports", locale: L10n.locale, bundle: .main)
+    /// Premium is active
+    static var paywallActiveTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.active.title", defaultValue: "Premium is active", locale: L10n.locale, bundle: .main)
     }
 
-    /// Unlimited receipt, bill, and statement scans
-    static var paywallBenefitUnlimitedScans: LocalizedStringResource {
-        LocalizedStringResource("paywall.benefit.unlimitedScans", defaultValue: "Unlimited receipt, bill, and statement scans", locale: L10n.locale, bundle: .main)
+    /// Message the assistant as much as you like
+    static var paywallBenefitUnlimitedChat: LocalizedStringResource {
+        LocalizedStringResource("paywall.benefit.unlimitedChat", defaultValue: "Message the assistant as much as you like", locale: L10n.locale, bundle: .main)
     }
 
-    /// Try free for 7 days
-    static var paywallCtaStartTrial: LocalizedStringResource {
-        LocalizedStringResource("paywall.cta.startTrial", defaultValue: "Try free for 7 days", locale: L10n.locale, bundle: .main)
+    /// Talk with the assistant as much as you like
+    static var paywallBenefitUnlimitedVoice: LocalizedStringResource {
+        LocalizedStringResource("paywall.benefit.unlimitedVoice", defaultValue: "Talk with the assistant as much as you like", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Get Premium
+    static var paywallCtaGoPremium: LocalizedStringResource {
+        LocalizedStringResource("paywall.cta.goPremium", defaultValue: "Get Premium", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Manage subscription
+    static var paywallCtaManage: LocalizedStringResource {
+        LocalizedStringResource("paywall.cta.manage", defaultValue: "Manage subscription", locale: L10n.locale, bundle: .main)
     }
 
     /// Starting…
@@ -4775,24 +4785,109 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.cta.subscribeMonthly", defaultValue: "Subscribe monthly", locale: L10n.locale, bundle: .main)
     }
 
-    /// Privacy
+    /// Subscribe yearly
+    static var paywallCtaSubscribeYearly: LocalizedStringResource {
+        LocalizedStringResource("paywall.cta.subscribeYearly", defaultValue: "Subscribe yearly", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Try free for %@
+    static func paywallCtaTryFree(duration: String) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.cta.tryFree", defaultValue: "Try free for \(duration)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// When you confirm, %@ a month is charged to your Apple Account.
+    static func paywallDisclosureMonthly(price: String) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.disclosure.monthly", defaultValue: "When you confirm, \(price) a month is charged to your Apple Account.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The subscription renews automatically every month at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.
+    static var paywallDisclosureRenewMonthly: LocalizedStringResource {
+        LocalizedStringResource("paywall.disclosure.renewMonthly", defaultValue: "The subscription renews automatically every month at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The subscription renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.
+    static var paywallDisclosureRenewYearly: LocalizedStringResource {
+        LocalizedStringResource("paywall.disclosure.renewYearly", defaultValue: "The subscription renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. You can manage or cancel it in Settings › your name › Subscriptions.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// After the %1$@ free trial, %2$@ a year is charged to your Apple Account. Cancel at least 24 hours before the trial ends to avoid being charged.
+    static func paywallDisclosureTrial(duration: String, price: String) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.disclosure.trial", defaultValue: "After the \(duration) free trial, \(price) a year is charged to your Apple Account. Cancel at least 24 hours before the trial ends to avoid being charged.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// When you confirm, %@ a year is charged to your Apple Account.
+    static func paywallDisclosureYearly(price: String) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.disclosure.yearly", defaultValue: "When you confirm, \(price) a year is charged to your Apple Account.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month.
+    static func paywallFreePlanNote(freeLimit: Int) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.freePlanNote", defaultValue: "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes \(freeLimit) assistant messages a month.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// No monthly message limit with the AI assistant, whether you type or talk.
+    static var paywallIntro: LocalizedStringResource {
+        LocalizedStringResource("paywall.intro", defaultValue: "No monthly message limit with the AI assistant, whether you type or talk.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Privacy Policy
     static var paywallLinkPrivacy: LocalizedStringResource {
-        LocalizedStringResource("paywall.link.privacy", defaultValue: "Privacy", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("paywall.link.privacy", defaultValue: "Privacy Policy", locale: L10n.locale, bundle: .main)
     }
 
-    /// Terms
+    /// Terms of Use
     static var paywallLinkTerms: LocalizedStringResource {
-        LocalizedStringResource("paywall.link.terms", defaultValue: "Terms", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("paywall.link.terms", defaultValue: "Terms of Use", locale: L10n.locale, bundle: .main)
     }
 
-    /// %@/month
-    static func paywallPlanMonthlyPrice(monthlyPrice: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.monthly.price", defaultValue: "\(monthlyPrice)/month", locale: L10n.locale, bundle: .main)
+    /// Couldn’t complete the purchase
+    static var paywallNoticeFailedTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.failed.title", defaultValue: "Couldn’t complete the purchase", locale: L10n.locale, bundle: .main)
     }
 
-    /// Cancel anytime
-    static var paywallPlanMonthlySubtitle: LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.monthly.subtitle", defaultValue: "Cancel anytime", locale: L10n.locale, bundle: .main)
+    /// The yabidi Premium subscription on this Apple Account is linked to another yabidi account. Sign in with that account to use it.
+    static var paywallNoticeOtherAccountMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.otherAccount.message", defaultValue: "The yabidi Premium subscription on this Apple Account is linked to another yabidi account. Sign in with that account to use it.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Subscription is on another account
+    static var paywallNoticeOtherAccountTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.otherAccount.title", defaultValue: "Subscription is on another account", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Premium turns on by itself once the purchase is approved.
+    static var paywallNoticePendingMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.pending.message", defaultValue: "Premium turns on by itself once the purchase is approved.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Waiting for approval
+    static var paywallNoticePendingTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.pending.title", defaultValue: "Waiting for approval", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Premium is linked to your account. Sign in to your yabidi account to subscribe.
+    static var paywallNoticeSignInMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.signIn.message", defaultValue: "Premium is linked to your account. Sign in to your yabidi account to subscribe.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Sign in first
+    static var paywallNoticeSignInTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.signIn.title", defaultValue: "Sign in first", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The App Store completed your purchase. Premium turns on as soon as we reach our server, so don’t pay again.
+    static var paywallNoticeVerifyingMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.verifying.message", defaultValue: "The App Store completed your purchase. Premium turns on as soon as we reach our server, so don’t pay again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Verifying your purchase
+    static var paywallNoticeVerifyingTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.notice.verifying.title", defaultValue: "Verifying your purchase", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Best value
+    static var paywallPlanBestValueBadge: LocalizedStringResource {
+        LocalizedStringResource("paywall.plan.bestValueBadge", defaultValue: "Best value", locale: L10n.locale, bundle: .main)
     }
 
     /// Monthly
@@ -4800,24 +4895,19 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.plan.monthly.title", defaultValue: "Monthly", locale: L10n.locale, bundle: .main)
     }
 
-    /// Save %@
-    static func paywallPlanYearlyDiscountBadge(discountPercent: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.yearly.discountBadge", defaultValue: "Save \(discountPercent)", locale: L10n.locale, bundle: .main)
+    /// Renews every month
+    static var paywallPlanRenewsMonthly: LocalizedStringResource {
+        LocalizedStringResource("paywall.plan.renewsMonthly", defaultValue: "Renews every month", locale: L10n.locale, bundle: .main)
     }
 
-    /// %@ per month
-    static func paywallPlanYearlyMonthlyEquivalent(monthlyEquivalent: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.yearly.monthlyEquivalent", defaultValue: "\(monthlyEquivalent) per month", locale: L10n.locale, bundle: .main)
+    /// Renews every year
+    static var paywallPlanRenewsYearly: LocalizedStringResource {
+        LocalizedStringResource("paywall.plan.renewsYearly", defaultValue: "Renews every year", locale: L10n.locale, bundle: .main)
     }
 
-    /// %@/year
-    static func paywallPlanYearlyPrice(yearlyPrice: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.yearly.price", defaultValue: "\(yearlyPrice)/year", locale: L10n.locale, bundle: .main)
-    }
-
-    /// 7-day free trial
-    static var paywallPlanYearlySubtitle: LocalizedStringResource {
-        LocalizedStringResource("paywall.plan.yearly.subtitle", defaultValue: "7-day free trial", locale: L10n.locale, bundle: .main)
+    /// Free for %@, then renews every year
+    static func paywallPlanTrialThenYearly(duration: String) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.plan.trialThenYearly", defaultValue: "Free for \(duration), then renews every year", locale: L10n.locale, bundle: .main)
     }
 
     /// Yearly
@@ -4825,14 +4915,19 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.plan.yearly.title", defaultValue: "Yearly", locale: L10n.locale, bundle: .main)
     }
 
-    /// The subscription on this Apple Account is active on this device.
-    static var paywallRestoreAlreadyActiveMessage: LocalizedStringResource {
-        LocalizedStringResource("paywall.restore.alreadyActive.message", defaultValue: "The subscription on this Apple Account is active on this device.", locale: L10n.locale, bundle: .main)
+    /// Couldn’t reach the App Store. Check your connection and try again.
+    static var paywallPlansLoadFailedMessage: LocalizedStringResource {
+        LocalizedStringResource("paywall.plans.loadFailedMessage", defaultValue: "Couldn’t reach the App Store. Check your connection and try again.", locale: L10n.locale, bundle: .main)
     }
 
-    /// Premium is already active
-    static var paywallRestoreAlreadyActiveTitle: LocalizedStringResource {
-        LocalizedStringResource("paywall.restore.alreadyActive.title", defaultValue: "Premium is already active", locale: L10n.locale, bundle: .main)
+    /// Couldn’t load plans
+    static var paywallPlansLoadFailedTitle: LocalizedStringResource {
+        LocalizedStringResource("paywall.plans.loadFailedTitle", defaultValue: "Couldn’t load plans", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Loading plans
+    static var paywallPlansLoading: LocalizedStringResource {
+        LocalizedStringResource("paywall.plans.loading", defaultValue: "Loading plans", locale: L10n.locale, bundle: .main)
     }
 
     /// Restore purchases
@@ -4845,9 +4940,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.restore.inProgress", defaultValue: "Restoring…", locale: L10n.locale, bundle: .main)
     }
 
-    /// No yabidi Premium subscription was found for this Apple Account.
+    /// No active yabidi Premium subscription was found for this Apple Account.
     static var paywallRestoreNothingFoundMessage: LocalizedStringResource {
-        LocalizedStringResource("paywall.restore.nothingFound.message", defaultValue: "No yabidi Premium subscription was found for this Apple Account.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("paywall.restore.nothingFound.message", defaultValue: "No active yabidi Premium subscription was found for this Apple Account.", locale: L10n.locale, bundle: .main)
     }
 
     /// No purchases to restore
@@ -4855,29 +4950,34 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.restore.nothingFound.title", defaultValue: "No purchases to restore", locale: L10n.locale, bundle: .main)
     }
 
-    /// Scan all the receipts and statements you want, and track your money in multiple currencies.
-    static var paywallSubtitle: LocalizedStringResource {
-        LocalizedStringResource("paywall.subtitle", defaultValue: "Scan all the receipts and statements you want, and track your money in multiple currencies.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// You’ll be charged %@ every month. You can cancel anytime in the App Store.
-    static func paywallTermsMonthly(monthlyPrice: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.terms.monthly", defaultValue: "You’ll be charged \(monthlyPrice) every month. You can cancel anytime in the App Store.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// After the free trial, you’ll be charged %@ a year. You can cancel anytime in the App Store.
-    static func paywallTermsYearly(yearlyPrice: String) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.terms.yearly", defaultValue: "After the free trial, you’ll be charged \(yearlyPrice) a year. You can cancel anytime in the App Store.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Premium
-    static var paywallTitle: LocalizedStringResource {
-        LocalizedStringResource("paywall.title", defaultValue: "Premium", locale: L10n.locale, bundle: .main)
-    }
-
     /// Premium is now active
     static var paywallToastActivated: LocalizedStringResource {
         LocalizedStringResource("paywall.toast.activated", defaultValue: "Premium is now active", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Premium restored
+    static var paywallToastRestored: LocalizedStringResource {
+        LocalizedStringResource("paywall.toast.restored", defaultValue: "Premium restored", locale: L10n.locale, bundle: .main)
+    }
+
+    /// day
+    static var paywallUnitDay: LocalizedStringResource {
+        LocalizedStringResource("paywall.unit.day", defaultValue: "day", locale: L10n.locale, bundle: .main)
+    }
+
+    /// month
+    static var paywallUnitMonth: LocalizedStringResource {
+        LocalizedStringResource("paywall.unit.month", defaultValue: "month", locale: L10n.locale, bundle: .main)
+    }
+
+    /// week
+    static var paywallUnitWeek: LocalizedStringResource {
+        LocalizedStringResource("paywall.unit.week", defaultValue: "week", locale: L10n.locale, bundle: .main)
+    }
+
+    /// year
+    static var paywallUnitYear: LocalizedStringResource {
+        LocalizedStringResource("paywall.unit.year", defaultValue: "year", locale: L10n.locale, bundle: .main)
     }
 
     /// New plan
@@ -5695,11 +5795,6 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.premium.activeBadge", defaultValue: "Active", locale: L10n.locale, bundle: .main)
     }
 
-    /// All features unlocked
-    static var settingsPremiumActiveSubtitle: LocalizedStringResource {
-        LocalizedStringResource("settings.premium.activeSubtitle", defaultValue: "All features unlocked", locale: L10n.locale, bundle: .main)
-    }
-
     /// Shows Premium plans
     static var settingsPremiumHint: LocalizedStringResource {
         LocalizedStringResource("settings.premium.hint", defaultValue: "Shows Premium plans", locale: L10n.locale, bundle: .main)
@@ -5708,11 +5803,6 @@ nonisolated extension LocalizedStringResource {
     /// yabidi Premium
     static var settingsPremiumTitle: LocalizedStringResource {
         LocalizedStringResource("settings.premium.title", defaultValue: "yabidi Premium", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Unlimited document scans, multiple currencies
-    static var settingsPremiumUpsellSubtitle: LocalizedStringResource {
-        LocalizedStringResource("settings.premium.upsellSubtitle", defaultValue: "Unlimited document scans, multiple currencies", locale: L10n.locale, bundle: .main)
     }
 
     /// You can download your data from Profile > Data > Export my data, and delete your account and all your data from the same section.
@@ -5963,6 +6053,91 @@ nonisolated extension LocalizedStringResource {
     /// Split into %lld transactions
     static func splitToastDone(partCount: Int) -> LocalizedStringResource {
         LocalizedStringResource("split.toast.done", defaultValue: "Split into \(partCount) transactions", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Payment issue
+    static var subscriptionBadgePaymentIssue: LocalizedStringResource {
+        LocalizedStringResource("subscription.badge.paymentIssue", defaultValue: "Payment issue", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Trial
+    static var subscriptionBadgeTrial: LocalizedStringResource {
+        LocalizedStringResource("subscription.badge.trial", defaultValue: "Trial", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %1$@ · Ends %2$@
+    static func subscriptionDetailEnds(plan: String, date: String) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.detail.ends", defaultValue: "\(plan) · Ends \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Payment failed · Access until %@
+    static func subscriptionDetailGracePeriod(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.detail.gracePeriod", defaultValue: "Payment failed · Access until \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %1$@ · Renews %2$@
+    static func subscriptionDetailRenews(plan: String, date: String) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.detail.renews", defaultValue: "\(plan) · Renews \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free trial · Ends %@
+    static func subscriptionDetailTrialEnds(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.detail.trialEnds", defaultValue: "Free trial · Ends \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free trial · Paid plan starts %@
+    static func subscriptionDetailTrialRenews(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.detail.trialRenews", defaultValue: "Free trial · Paid plan starts \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The App Store couldn’t complete the purchase. Try again in a little while.
+    static var subscriptionErrorGeneric: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.generic", defaultValue: "The App Store couldn’t complete the purchase. Try again in a little while.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your purchase was verified, but the subscription isn’t active yet. Try Restore Purchases.
+    static var subscriptionErrorNotActiveAfterPurchase: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.notActiveAfterPurchase", defaultValue: "Your purchase was verified, but the subscription isn’t active yet. Try Restore Purchases.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This subscription isn’t available in your region’s App Store.
+    static var subscriptionErrorNotInStorefront: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.notInStorefront", defaultValue: "This subscription isn’t available in your region’s App Store.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This plan can’t be purchased right now. Try again in a little while.
+    static var subscriptionErrorProductUnavailable: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.productUnavailable", defaultValue: "This plan can’t be purchased right now. Try again in a little while.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Purchases are turned off on this device. Check your Screen Time settings.
+    static var subscriptionErrorPurchaseNotAllowed: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.purchaseNotAllowed", defaultValue: "Purchases are turned off on this device. Check your Screen Time settings.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t reach the server. Check your connection and try again.
+    static var subscriptionErrorServerUnreachable: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.serverUnreachable", defaultValue: "Couldn’t reach the server. Check your connection and try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We couldn’t verify the purchase. Try again.
+    static var subscriptionErrorUnverified: LocalizedStringResource {
+        LocalizedStringResource("subscription.error.unverified", defaultValue: "We couldn’t verify the purchase. Try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free plan · %1$lld/%2$lld messages this month
+    static func subscriptionFreeQuota(used: Int, limit: Int) -> LocalizedStringResource {
+        LocalizedStringResource("subscription.free.quota", defaultValue: "Free plan · \(used)/\(limit) messages this month", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Unlimited messages and voice chats with the assistant
+    static var subscriptionFreeSubtitle: LocalizedStringResource {
+        LocalizedStringResource("subscription.free.subtitle", defaultValue: "Unlimited messages and voice chats with the assistant", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Change or cancel your subscription in the App Store
+    static var subscriptionManageHint: LocalizedStringResource {
+        LocalizedStringResource("subscription.manage.hint", defaultValue: "Change or cancel your subscription in the App Store", locale: L10n.locale, bundle: .main)
     }
 
     /// Couldn’t save your change
