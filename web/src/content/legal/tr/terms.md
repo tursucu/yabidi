@@ -83,7 +83,7 @@ yabidi'yi kullanmayı istediğiniz zaman bırakabilir ve hesabınızı silebilir
 
 ## Uygulanacak hukuk ve uyuşmazlıklar
 
-<mark>TODO(legal): uygulanacak hukuk, yetkili mahkemeler ya da tahkim ve varsa toplu dava feragati; şirketin kurulacağı yere göre.</mark> Tüketiciyseniz yaşadığınız ülkenin emredici hukukunun korumasından da yararlanırsınız ve hukukun izin verdiği durumlarda kendi ülkenizin mahkemelerinde dava açabilirsiniz.
+Tüketiciyseniz yaşadığınız ülkenin emredici hukukunun korumasından yararlanırsınız ve hukukun izin verdiği durumlarda kendi ülkenizin mahkemelerinde dava açabilirsiniz.
 
 ## Apple
 
@@ -96,5 +96,3 @@ Bu koşulları güncelleyebiliriz. Değişiklikleri burada yayımlar ve sayfanı
 ## İletişim
 
 Bu koşullarla ilgili sorularınız için: [support@yabidi.com](mailto:support@yabidi.com).
-
-<mark>TODO(founder): posta adresi</mark>

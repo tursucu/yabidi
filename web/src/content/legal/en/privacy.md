@@ -177,6 +177,4 @@ We'll post any changes here and update the date at the top. If a change is signi
 
 ## Contact
 
-Email [privacy@yabidi.com](mailto:privacy@yabidi.com) for privacy questions and requests, or [support@yabidi.com](mailto:support@yabidi.com) for anything else.
-
-<mark>TODO(founder): postal address</mark>
+Email [privacy@yabidi.com](mailto:privacy@yabidi.com) for privacy questions and requests, or [support@yabidi.com](mailto:support@yabidi.com) for help with the app.

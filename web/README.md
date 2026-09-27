@@ -242,9 +242,11 @@ sunucusu değiştirilir.**
 ## Founder TODO / legal review
 
 27 Eylül 2026'dan beri sayfalarda taslak bandı ve inceleme notu yok (kurucu: "şu an engel yok"); metinler bir avukata
-gösterilmedi. Sayfada sarı `TODO(…)` işaretiyle görünen yalnızca kimliğe bağlı boşluklar kaldı: veri sorumlusu ve
-sözleşme tarafının adı ve adresi, posta adresi ve uygulanacak hukuk (şirketin kurulacağı yere göre); hukuki kimlik kararı
-açık. Aşağıdaki diğer maddeler sayfada görünmez; kapandıkça iki dilde de güncellenir.
+gösterilmedi. Sayfada sarı `TODO(…)` işaretiyle görünen tek boşluk veri sorumlusu ve sözleşme tarafının adı: gizlilik ›
+Who we are / Biz kimiz ve koşulların ilk paragrafı, iki dilde (4 yer). Kimlik kararı kurucudan koordinatör aracılığıyla
+geldi; kişisel ad ve e-postanın herkese açık metne yazılması kurucunun kendi onayını bekliyor. Posta adresi yazılmadı,
+uygulanacak hukuk maddesi yalnızca tüketici korumasını söylüyor; ikisi de sayfada işaretsiz ve aşağıda açık. Diğer
+maddeler sayfada görünmez; kapandıkça iki dilde de güncellenir.
 
 **E-posta**
 - [ ] `support@yabidi.com` ve `privacy@yabidi.com`'u Google Workspace'te takma ad olarak aç (Admin › Users ›
@@ -256,8 +258,9 @@ açık. Aşağıdaki diğer maddeler sayfada görünmez; kapandıkça iki dilde 
 **Kurucu kararları**
 - [x] En düşük yaş 18 (docs/decisions/launch-v1.md §3; gizlilik › Children, koşullar › Who can use). App Store yaş
   derecelendirmesi 18+.
-- [ ] Şirket: metinlerdeki veri sorumlusu ve sözleşme tarafı (ad ve adres) boş; ABD şirketi ya da kişi hesabı kararı
-  (docs/decisions/markets-and-localization.md › Hukuk ve mağaza).
+- [ ] Şirket: kurucunun kararı (27 Eylül, koordinatör aracılığıyla) şirket yok, bireysel geliştirici. Metinlerdeki veri
+  sorumlusu ve sözleşme tarafı adı kurucu onaylayınca yazılır (docs/decisions/markets-and-localization.md › Hukuk ve
+  mağaza).
 - [ ] "Reklam yok, veri satışı yok": ana sayfa (Your data, your call) ve gizlilik politikası bunu söylüyor; uygulamanın
   kendi gizlilik metni de aynı şeyi söylüyor. Sayfadaki "confirm" işareti kaldırıldı (uygulamada reklam ve üçüncü taraf
   SDK'sı yok); onayla.
@@ -291,7 +294,11 @@ açık. Aşağıdaki diğer maddeler sayfada görünmez; kapandıkça iki dilde 
 - [x] Taslak bandı kaldırıldı (`legal.draftTitle/draftText` ve `LegalPage.astro`), tarih 27 Eylül 2026, Türkçe gizlilik
   politikası ve kullanım koşulları eklendi (27 Eylül 2026).
 - [x] Asistana belge ekleme (fiş ve ekstre okuma): iki belge, iki dil ve ana sayfa SSS'si güncellendi (27 Eylül 2026).
-- [ ] Veri sorumlusu kimliği ve adresi; posta adresi (iki belgede, iki dilde).
+- [ ] Veri sorumlusu ve sözleşme tarafının adı (iki belgede, iki dilde; sayfada işaretli). Şirket yoksa "Who we are"
+  paragrafı kişiye göre yazılır (veri sorumlusu gerçek kişi; Kanada'da "organization" yerine kişi) ve gizlilik
+  iletişim adresi netleşir (bugün `privacy@yabidi.com`, `SITE.email.privacy`).
+- [ ] Posta adresi: yazılmadı. KVKK başvurusu için yazılı yol ve GDPR md. 13 iletişim bilgisi açısından gerekip
+  gerekmediğine bak.
 - [ ] AB temsilcisi (GDPR md. 27), Birleşik Krallık temsilcisi, Türkiye'de veri sorumlusu temsilcisi (KVKK/VERBİS),
   Quebec'te kişisel bilgilerden sorumlu kişi: gerekiyorsa "Who we are" / "Biz kimiz" bölümüne eklenir (sayfadaki not
   kaldırıldı; kimlik kararına bağlı).
@@ -308,8 +315,9 @@ açık. Aşağıdaki diğer maddeler sayfada görünmez; kapandıkça iki dilde 
   (27 Eylül 2026; sunucuda 14 gün `deploy/backup.sh` › `RETENTION_DAYS`, sunucu dışı kopya 30 gün
   `BACKUP_REMOTE_RETENTION_DAYS`, Hetzner görüntüleri 7 gün). Süreler değişirse iki dilde politikayı ve
   `DeleteAccountPage.astro` › `BACKUP_DAYS`'i güncelle.
-- [ ] Koşullar: uygulanacak hukuk ve yetkili mahkeme/tahkim, toplu dava feragati (sayfada işaret var); sorumluluk üst
-  sınırı ("son 12 ayda ödenen tutar", sayfadaki işaret kaldırıldı).
+- [ ] Koşullar: uygulanacak hukuk ve yetkili mahkeme/tahkim, toplu dava feragati (sayfadaki işaret kaldırıldı; madde
+  bugün yalnızca tüketicinin kendi ülkesinin emredici hukukunu ve mahkemelerini söylüyor); sorumluluk üst sınırı ("son
+  12 ayda ödenen tutar", sayfadaki işaret kaldırıldı).
 - [ ] Banka bağlantısı gelince iki belgeyi, iki dilde, ve ana sayfa SSS'sini güncelle.
 
 **Görseller**

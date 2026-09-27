@@ -83,7 +83,7 @@ You can stop using yabidi and delete your account at any time. We may end these 
 
 ## Governing law and disputes
 
-<mark>TODO(legal): governing law, courts or arbitration, and any class action waiver, depending on where the company is set up.</mark> If you're a consumer, you also keep the protection of the mandatory laws of the country where you live, and you can bring a claim in your local courts where the law allows.
+If you're a consumer, you keep the protection of the mandatory laws of the country where you live, and you can bring a claim in your local courts where the law allows.
 
 ## Apple
 
@@ -96,5 +96,3 @@ We may update these terms. We'll post changes here and update the date at the to
 ## Contact
 
 Questions about these terms: [support@yabidi.com](mailto:support@yabidi.com).
-
-<mark>TODO(founder): postal address</mark>

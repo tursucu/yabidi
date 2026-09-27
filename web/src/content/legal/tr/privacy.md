@@ -189,6 +189,4 @@ Değişiklikleri burada yayımlar ve sayfanın üstündeki tarihi güncelleriz. 
 
 ## İletişim
 
-Gizlilikle ilgili sorularınız ve talepleriniz için [privacy@yabidi.com](mailto:privacy@yabidi.com), diğer her konu için [support@yabidi.com](mailto:support@yabidi.com) adresine yazabilirsiniz.
-
-<mark>TODO(founder): posta adresi</mark>
+Gizlilikle ilgili sorularınız ve talepleriniz için [privacy@yabidi.com](mailto:privacy@yabidi.com), uygulamayla ilgili yardım için [support@yabidi.com](mailto:support@yabidi.com) adresine yazabilirsiniz.
