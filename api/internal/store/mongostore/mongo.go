@@ -45,6 +45,9 @@ const (
 
 	// Profil fotoğrafları (_id = kullanıcı).
 	colPhotos = "userPhotos"
+
+	// Widget'ların salt okunur token'ları.
+	colWidgetTokens = "widgetTokens"
 )
 
 // Store MongoDB deposudur.
@@ -76,6 +79,7 @@ type Store struct {
 
 	appleTokens      *mongo.Collection
 	appleRevocations *mongo.Collection
+	widgets          *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -124,6 +128,7 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 
 		appleTokens:      db.Collection(colAppleTokens),
 		appleRevocations: db.Collection(colAppleRevocations),
+		widgets:          db.Collection(colWidgetTokens),
 	}, nil
 }
 
@@ -146,6 +151,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, photoValidators())
 	maps.Copy(schemas, reviewValidators())
 	maps.Copy(schemas, appleValidators())
+	maps.Copy(schemas, widgetValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -184,6 +190,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(indexes, s.notifyIndexes())
 	maps.Copy(indexes, s.reviewIndexes())
 	maps.Copy(indexes, s.appleIndexes())
+	maps.Copy(indexes, s.widgetIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {
@@ -429,7 +436,10 @@ func (s *Store) RevokeSessionFamily(ctx context.Context, userID, familyID store.
 			{Key: "revokedAt", Value: bson.D{{Key: "$exists", Value: false}}},
 		},
 		bson.D{{Key: "$set", Value: bson.D{{Key: "revokedAt", Value: now.UTC()}}}})
-	return err
+	if err != nil {
+		return err
+	}
+	return s.deleteWidgetTokens(ctx, userID, familyID)
 }
 
 func (s *Store) SessionActive(ctx context.Context, userID, sessionID store.ID, now time.Time) (bool, error) {
