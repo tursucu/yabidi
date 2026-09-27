@@ -118,6 +118,18 @@ enum Fmt {
         value.formatted(.number.precision(.fractionLength(fraction)).locale(locale ?? self.locale))
     }
 
+    /// Gruplamasız sayı ("1250,50", "1250.50"): tutar alanının düzenlenirken görünen metni.
+    static func plainNumber(_ value: Decimal, fraction: Int = 2, locale: Locale? = nil) -> String {
+        value.formatted(.number.precision(.fractionLength(fraction)).grouping(.never).locale(locale ?? self.locale))
+    }
+
+    /// Para biriminin arayüz dilindeki adı: "US dollar", "Türk lirası", "Dollar canadien" (cümle başı büyük harf).
+    static func currencyName(_ code: String, locale: Locale? = nil) -> String {
+        let locale = locale ?? self.locale
+        let name = locale.localizedString(forCurrencyCode: code) ?? code
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
     /// Tutar: "1.250,50 ₺" (tr), "$1,250.50" (en-US), "1 250,50 $" (fr-CA). `decimals: false` → "42.500 ₺", "$42,500".
     /// Para birimi verilmezse kullanıcının temel para birimi (`baseCurrency`).
     static func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true,

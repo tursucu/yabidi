@@ -40,11 +40,13 @@ enum AmountParser {
     /// Yazarken tam sayı kısmı bu kadar basamakla sınırlanır.
     static let typingIntegerDigits = 9
 
-    private static let currencyTokens = ["TRY", "USD", "EUR", "GBP", "TL", "₺", "$", "€", "£"]
+    /// Sırası önemli: "CA$" ve "US$", "$"tan önce atılır.
+    private static let currencyTokens = ["TRY", "USD", "EUR", "GBP", "CAD", "TL", "CA$", "US$", "C$", "₺", "$", "€", "£"]
 
     /// "8.742,30", "8742,30", "8742.30", "40.000" (40000), "1,250.50", "₺ 1.250", "1.250 TL", "−642,50" → Decimal.
     ///
-    /// - Para simgeleri ve kodları (₺ $ € £, TL TRY USD EUR GBP; harf büyüklüğü fark etmez) ve tüm boşluklar atılır.
+    /// - Para simgeleri ve kodları (₺ $ € £ CA$ C$ US$, TL TRY USD EUR GBP CAD; harf büyüklüğü fark etmez) ve tüm
+    ///   boşluklar atılır.
     /// - Başta "+", "-" ya da gerçek eksi (U+2212) olabilir; eksi korunur, aralık denetimi alanın işidir.
     /// - "." ve "," birlikteyse sonda olan ondalıktır, diğeri binlik: "1.250,50" = "1,250.50" = 1250,50.
     /// - Yalnızca "," varsa: tek "," ondalıktır ("12,5", "1,250" = 1,25); birden çoksa binliktir ("1,250,000").

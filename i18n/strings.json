@@ -817,6 +817,34 @@
   }
  },
  {
+  "id": "account.header.lastFourA11y",
+  "surface": "ios",
+  "tr": "Hesap numarası, son dört hane %@",
+  "en": "Account ending in %@",
+  "enState": "machine",
+  "context": "Bank account detail › header: VoiceOver label of the masked account number (•••• 5530) when the account is not shown as a Turkish IBAN (US and Canadian accounts, non-TRY accounts).",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AccountDetailView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "lastFour",
+    "type": "string",
+    "source": "account.lastFour",
+    "meaning": "last four digits of the account number",
+    "example": "5530"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (App Review): the TR IBAN mask is shown only for TRY accounts of users in Turkey.",
+  "fr": {
+   "value": "Compte se terminant par %@",
+   "state": "machine"
+  }
+ },
+ {
   "id": "account.header.lastUpdatedA11y",
   "surface": "ios",
   "tr": "Son güncelleme %@",
@@ -5147,8 +5175,8 @@
  {
   "id": "addAccount.form.dayOfMonth",
   "surface": "ios",
-  "tr": "Ayın %lld",
-  "en": "Day %lld",
+  "tr": "Ayın %@",
+  "en": "Day %@",
   "enState": "machine",
   "context": "Credit card and loan forms: day-of-month value shown in the 'Statement date' / 'Due date' pickers and as each row of the picker menu (Day 1 … Day 31).",
   "locations": [
@@ -5164,35 +5192,35 @@
   ],
   "placeholders": [
    {
-    "token": "%lld",
+    "token": "%@",
     "name": "day",
-    "type": "int",
+    "type": "text",
     "source": "day",
-    "meaning": "day of the month, 1–31",
+    "meaning": "day of the month, 1–31 (a formatted number; in Turkish with its possessive suffix, \"12’si\")",
     "example": "12"
    }
   ],
   "plural": false,
   "maxChars": 12,
-  "notes": "Turkish appends a possessive suffix in code (acctPossessiveSuffix → 'Ayın 12’si'); see turkishSuffix hazard. For tr, 'Ayın %lld. günü' needs no suffix logic. A US ordinal ('12th') would also read well if the refactor formats the day with a locale-aware ordinal formatter (then use %@). fr: French writes \"le 1er\" but \"le 5\"; if the reviewer wants that, make this a plural variation keyed on the day (CLDR French \"one\" covers 1).",
+  "notes": "Turkish appends a possessive suffix in code (acctPossessiveSuffix → 'Ayın 12’si'); see turkishSuffix hazard. For tr, 'Ayın %lld. günü' needs no suffix logic. A US ordinal ('12th') would also read well if the refactor formats the day with a locale-aware ordinal formatter (then use %@). fr: French writes \"le 1er\" but \"le 5\"; if the reviewer wants that, make this a plural variation keyed on the day (CLDR French \"one\" covers 1). i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
-   "value": "Tag %lld",
+   "value": "Tag %@",
    "state": "machine"
   },
   "fr": {
-   "value": "Le %lld",
+   "value": "Le %@",
    "state": "machine"
   },
   "it": {
-   "value": "Giorno %lld",
+   "value": "Giorno %@",
    "state": "machine"
   },
   "es": {
-   "value": "Día %lld",
+   "value": "Día %@",
    "state": "machine"
   },
   "nl": {
-   "value": "Dag %lld",
+   "value": "Dag %@",
    "state": "machine"
   }
  },
@@ -16886,10 +16914,9 @@
   "id": "celebration.goalDone.progress",
   "surface": "ios",
   "tr": "%1$lld hedeften %2$@ tamamlandı",
-  "trCatalog": "%1$lld hedeften %2$lld tanesi tamamlandı",
   "en": {
-   "one": "%2$lld of %1$lld goal complete",
-   "other": "%2$lld of %1$lld goals complete"
+   "one": "%2$@ of %1$lld goal complete",
+   "other": "%2$@ of %1$lld goals complete"
   },
   "enState": "machine",
   "context": "Goal completed celebration › summary card: footnote under the segmented progress bar, e.g. '3 of 4 goals complete'.",
@@ -16906,52 +16933,52 @@
     "example": "4"
    },
    {
-    "token": "%2$lld",
+    "token": "%2$@",
     "name": "completedCount",
-    "type": "int",
+    "type": "text",
     "source": "completed",
-    "meaning": "number of goals completed",
+    "meaning": "number of goals completed (a formatted number; in Turkish with its possessive suffix, \"3’ü\")",
     "example": "3"
    }
   ],
   "plural": true,
   "maxChars": null,
-  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement.",
+  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
    "plural": {
-    "one": "%2$lld von %1$lld Ziel erreicht",
-    "other": "%2$lld von %1$lld Zielen erreicht"
+    "one": "%2$@ von %1$lld Ziel erreicht",
+    "other": "%2$@ von %1$lld Zielen erreicht"
    },
    "state": "machine"
   },
   "fr": {
    "plural": {
-    "one": "Objectif atteint : %2$lld sur %1$lld",
-    "many": "Objectifs atteints : %2$lld sur %1$lld",
-    "other": "Objectifs atteints : %2$lld sur %1$lld"
+    "one": "Objectif atteint : %2$@ sur %1$lld",
+    "many": "Objectifs atteints : %2$@ sur %1$lld",
+    "other": "Objectifs atteints : %2$@ sur %1$lld"
    },
    "state": "machine"
   },
   "it": {
    "plural": {
-    "one": "Obiettivo raggiunto: %2$lld su %1$lld",
-    "many": "Obiettivi raggiunti: %2$lld su %1$lld",
-    "other": "Obiettivi raggiunti: %2$lld su %1$lld"
+    "one": "Obiettivo raggiunto: %2$@ su %1$lld",
+    "many": "Obiettivi raggiunti: %2$@ su %1$lld",
+    "other": "Obiettivi raggiunti: %2$@ su %1$lld"
    },
    "state": "machine"
   },
   "es": {
    "plural": {
-    "one": "Objetivos completados: %2$lld de %1$lld",
-    "many": "Objetivos completados: %2$lld de %1$lld",
-    "other": "Objetivos completados: %2$lld de %1$lld"
+    "one": "Objetivos completados: %2$@ de %1$lld",
+    "many": "Objetivos completados: %2$@ de %1$lld",
+    "other": "Objetivos completados: %2$@ de %1$lld"
    },
    "state": "machine"
   },
   "nl": {
    "plural": {
-    "one": "%2$lld van %1$lld doel bereikt",
-    "other": "%2$lld van %1$lld doelen bereikt"
+    "one": "%2$@ van %1$lld doel bereikt",
+    "other": "%2$@ van %1$lld doelen bereikt"
    },
    "state": "machine"
   }
@@ -17400,10 +17427,9 @@
   "id": "celebration.paidOff.progress",
   "surface": "ios",
   "tr": "%1$lld borçtan %2$@ kapandı",
-  "trCatalog": "%1$lld borçtan %2$lld tanesi kapandı",
   "en": {
-   "one": "%2$lld of %1$lld debt paid off",
-   "other": "%2$lld of %1$lld debts paid off"
+   "one": "%2$@ of %1$lld debt paid off",
+   "other": "%2$@ of %1$lld debts paid off"
   },
   "enState": "machine",
   "context": "Debt paid-off celebration › summary card: footnote under the segmented progress bar, e.g. '2 of 5 debts paid off'.",
@@ -17420,52 +17446,52 @@
     "example": "5"
    },
    {
-    "token": "%2$lld",
+    "token": "%2$@",
     "name": "paidOffCount",
-    "type": "int",
+    "type": "text",
     "source": "closedCount",
-    "meaning": "number of debts paid off so far",
+    "meaning": "number of debts paid off so far (a formatted number; in Turkish with its possessive suffix, \"3’ü\")",
     "example": "2"
    }
   ],
   "plural": true,
   "maxChars": null,
-  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement.",
+  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
    "plural": {
-    "one": "%2$lld von %1$lld abbezahlt",
-    "other": "%2$lld von %1$lld abbezahlt"
+    "one": "%2$@ von %1$lld abbezahlt",
+    "other": "%2$@ von %1$lld abbezahlt"
    },
    "state": "machine"
   },
   "fr": {
    "plural": {
-    "one": "Dette remboursée : %2$lld sur %1$lld",
-    "many": "Dettes remboursées : %2$lld sur %1$lld",
-    "other": "Dettes remboursées : %2$lld sur %1$lld"
+    "one": "Dette remboursée : %2$@ sur %1$lld",
+    "many": "Dettes remboursées : %2$@ sur %1$lld",
+    "other": "Dettes remboursées : %2$@ sur %1$lld"
    },
    "state": "machine"
   },
   "it": {
    "plural": {
-    "one": "Debito saldato: %2$lld su %1$lld",
-    "many": "Debiti saldati: %2$lld su %1$lld",
-    "other": "Debiti saldati: %2$lld su %1$lld"
+    "one": "Debito saldato: %2$@ su %1$lld",
+    "many": "Debiti saldati: %2$@ su %1$lld",
+    "other": "Debiti saldati: %2$@ su %1$lld"
    },
    "state": "machine"
   },
   "es": {
    "plural": {
-    "one": "Deudas saldadas: %2$lld de %1$lld",
-    "many": "Deudas saldadas: %2$lld de %1$lld",
-    "other": "Deudas saldadas: %2$lld de %1$lld"
+    "one": "Deudas saldadas: %2$@ de %1$lld",
+    "many": "Deudas saldadas: %2$@ de %1$lld",
+    "other": "Deudas saldadas: %2$@ de %1$lld"
    },
    "state": "machine"
   },
   "nl": {
    "plural": {
-    "one": "%2$lld van %1$lld schuld afgelost",
-    "other": "%2$lld van %1$lld schulden afgelost"
+    "one": "%2$@ van %1$lld schuld afgelost",
+    "other": "%2$@ van %1$lld schulden afgelost"
    },
    "state": "machine"
   }
@@ -21052,8 +21078,7 @@
   "id": "debts.detail.info.statementDayValue",
   "surface": "ios",
   "tr": "Her ayın %@",
-  "trCatalog": "Her ayın %lld. günü",
-  "en": "Day %lld of each month",
+  "en": "Day %@ of each month",
   "enState": "machine",
   "context": "Debt detail › Details tab (credit card): value of the 'Statement date' row, e.g. 'Day 15 of each month'.",
   "locations": [
@@ -21061,35 +21086,35 @@
   ],
   "placeholders": [
    {
-    "token": "%lld",
+    "token": "%@",
     "name": "dayOfMonth",
-    "type": "int",
+    "type": "text",
     "source": "account.statementDay",
-    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one)",
+    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one) (a formatted number; in Turkish with its possessive suffix, \"15’i\")",
     "example": "15"
    }
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish.",
+  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
-   "value": "Jeden Monat am %lld.",
+   "value": "Jeden Monat am %@.",
    "state": "machine"
   },
   "fr": {
-   "value": "Le %lld de chaque mois",
+   "value": "Le %@ de chaque mois",
    "state": "machine"
   },
   "it": {
-   "value": "Giorno %lld di ogni mese",
+   "value": "Giorno %@ di ogni mese",
    "state": "machine"
   },
   "es": {
-   "value": "Día %lld de cada mes",
+   "value": "Día %@ de cada mes",
    "state": "machine"
   },
   "nl": {
-   "value": "Dag %lld van elke maand",
+   "value": "Dag %@ van elke maand",
    "state": "machine"
   }
  },
@@ -24314,6 +24339,159 @@
   }
  },
  {
+  "id": "email.change.fieldLabel",
+  "surface": "ios",
+  "tr": "Yeni e-posta",
+  "en": "New email",
+  "enState": "machine",
+  "context": "Change email sheet: label of the email field.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nouvelle adresse e-mail",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Nouvelle adresse courriel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.message",
+  "surface": "ios",
+  "tr": "Adresine 6 haneli bir kod göndereceğiz.",
+  "en": "We’ll send a 6-digit code to this address.",
+  "enState": "machine",
+  "context": "Change email sheet: explanation (sign-in method unknown).",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.messageApple",
+  "surface": "ios",
+  "tr": "Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Apple ile girişin değişmez.",
+  "en": "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Apple.",
+  "enState": "machine",
+  "context": "Change email sheet: explanation for Sign in with Apple users.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les e-mails y seront envoyés. Vous continuerez à vous connecter avec Apple.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les courriels y seront envoyés. Vous continuerez à vous connecter avec Apple.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.messageEmail",
+  "surface": "ios",
+  "tr": "Adresine 6 haneli bir kod göndereceğiz. Kodu yazınca bu adres giriş adresin olur.",
+  "en": "We’ll send a 6-digit code to this address. Once you enter it, you’ll sign in with this address.",
+  "enState": "machine",
+  "context": "Change email sheet: explanation for users who sign in with an email code.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse. Une fois le code saisi, vous vous connecterez avec cette adresse.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.messageGoogle",
+  "surface": "ios",
+  "tr": "Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Google ile girişin değişmez.",
+  "en": "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Google.",
+  "enState": "machine",
+  "context": "Change email sheet: explanation for Google sign-in users.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les e-mails y seront envoyés. Vous continuerez à vous connecter avec Google.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les courriels y seront envoyés. Vous continuerez à vous connecter avec Google.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.title",
+  "surface": "ios",
+  "tr": "Yeni e-posta adresin",
+  "en": "Your new email",
+  "enState": "machine",
+  "context": "Change email sheet: title above the explanation.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre nouvelle adresse e-mail",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Votre nouvelle adresse courriel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "email.change.updatedToast",
+  "surface": "ios",
+  "tr": "E-posta adresin güncellendi",
+  "en": "Email updated",
+  "enState": "machine",
+  "context": "Toast after the new email address was verified.",
+  "locations": [
+   "ios/Yabidi/Features/Home/EmailChangeView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Adresse e-mail mise à jour",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Adresse courriel mise à jour",
+   "state": "machine"
+  }
+ },
+ {
   "id": "error.assistant.busy",
   "surface": "ios",
   "tr": "Asistan şu an çok yoğun. Biraz sonra tekrar dene.",
@@ -24618,6 +24796,44 @@
   },
   "nl": {
    "value": "Er kan nu geen code worden verstuurd. Probeer het zo opnieuw.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "error.auth.emailTaken",
+  "surface": "ios",
+  "tr": "Bu adresle açılmış başka bir yabidi hesabı var. Başka bir adres yaz.",
+  "en": "Another yabidi account already uses this email. Enter a different address.",
+  "enState": "machine",
+  "context": "Change email: the new address belongs to another account.",
+  "locations": [
+   "ios/Yabidi/Services/AuthService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Un autre compte yabidi utilise déjà cette adresse. Saisissez une autre adresse.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "error.auth.emailUnchanged",
+  "surface": "ios",
+  "tr": "Bu adres zaten hesabında kayıtlı.",
+  "en": "This email is already on your account.",
+  "enState": "machine",
+  "context": "Change email: the new address is the current one.",
+  "locations": [
+   "ios/Yabidi/Services/AuthService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Cette adresse est déjà associée à votre compte.",
    "state": "machine"
   }
  },
@@ -25007,6 +25223,26 @@
   },
   "nl": {
    "value": "De server is niet bereikbaar. Probeer het zo opnieuw.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "error.photo.unreadable",
+  "surface": "ios",
+  "tr": "Bu fotoğraf okunamadı. Başka bir fotoğraf seç.",
+  "en": "This photo couldn’t be read. Choose another photo.",
+  "enState": "machine",
+  "context": "Error when a chosen photo (profile photo) can’t be read, from the phone or the server.",
+  "locations": [
+   "ios/Yabidi/Services/APIError.swift",
+   "ios/Yabidi/Services/ProfileService.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Impossible de lire cette photo. Choisissez-en une autre.",
    "state": "machine"
   }
  },
@@ -28185,7 +28421,7 @@
   "id": "home.alert.nearLimit.title",
   "surface": "ios",
   "tr": "%1$@ bütçesinin %2$@’%3$@ doldu",
-  "trCatalog": "%1$@ bütçesi %2$@ doldu",
+  "trCatalog": "%1$@ bütçesinin %2$@ doldu",
   "en": "You’ve used %2$@ of your %1$@ budget",
   "enState": "machine",
   "context": "Summary tab › top alert card: title when a category budget is nearly used up (warning, e.g. 82%).",
@@ -28212,7 +28448,7 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish adds a possessive suffix to the percent through a third argument (\"%82’si\", HomeSuffix.percentPossessive). The catalog key drops that argument; trCatalog is the suffix-free Turkish (\"Yeme-içme bütçesi %82 doldu\").",
+  "notes": "Today the Turkish adds a possessive suffix to the percent through a third argument (\"%82’si\", HomeSuffix.percentPossessive). The catalog key drops that argument; trCatalog is the suffix-free Turkish (\"Yeme-içme bütçesi %82 doldu\"). i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish percentUsed: \"%82’si\".",
   "de": {
    "value": "Du hast %2$@ deines Budgets für %1$@ verbraucht",
    "state": "machine"
@@ -28238,7 +28474,7 @@
   "id": "home.alert.overBudget.subtitleWithWarning",
   "surface": "ios",
   "tr": "%1$@ · %2$@ %3$@ %4$@’%5$@",
-  "trCatalog": "%1$@ · %2$@ bütçesi de %3$@ dolu",
+  "trCatalog": "%1$@ · %2$@ %3$@",
   "en": "%1$@ · %2$@ is also at %3$@",
   "enState": "machine",
   "context": "Summary tab › top alert card (over budget): subtitle with spent/limit of the exceeded category, plus a second category that is close to its limit.",
@@ -28273,7 +28509,7 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish passes five arguments, two of them grammar pieces (\"de/da\" after the name and a locative suffix on the percent: \"Yeme-içme de %82’de\"). The catalog key has three arguments; trCatalog is the suffix-free Turkish (\"Yeme-içme bütçesi de %82 dolu\"). Only shown when a second category is near its limit.",
+  "notes": "Today the Turkish passes five arguments, two of them grammar pieces (\"de/da\" after the name and a locative suffix on the percent: \"Yeme-içme de %82’de\"). The catalog key has three arguments; trCatalog is the suffix-free Turkish (\"Yeme-içme bütçesi de %82 dolu\"). Only shown when a second category is near its limit. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish otherCategoryName: \"Yeme-içme de\" (name + de/da), percentUsed: \"%82’de\".",
   "de": {
    "value": "%1$@ · außerdem %2$@ bei %3$@",
    "state": "machine"
@@ -28816,7 +29052,7 @@
   "id": "home.insight.groceriesDown.body",
   "surface": "ios",
   "tr": "%1$@’%2$@ markete %3$@ harcadın, %4$@’%5$@ %6$@ az.",
-  "trCatalog": "%1$@ ayında markete %2$@ harcadın; %3$@ ayına göre %4$@ az.",
+  "trCatalog": "%1$@ markete %2$@ harcadın, %3$@ %4$@ az.",
   "en": "You spent %2$@ on groceries in %1$@, %4$@ less than in %3$@.",
   "enState": "machine",
   "context": "Summary tab › assistant insight card: body when grocery spending fell vs. last month.",
@@ -28859,17 +29095,13 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish passes six arguments, two of them case suffixes for the month names (\"Eylül’de\", \"Ağustos’tan\"). The catalog key has four; trCatalog avoids suffixes with \"… ayında / … ayına göre\".",
+  "notes": "Today the Turkish passes six arguments, two of them case suffixes for the month names (\"Eylül’de\", \"Ağustos’tan\"). The catalog key has four; trCatalog avoids suffixes with \"… ayında / … ayına göre\". i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish monthName: \"Eylül’de\", previousMonthName: \"Ağustos’tan\".",
   "de": {
    "value": "Im %1$@ hast du %2$@ für Lebensmittel ausgegeben, %4$@ weniger als im %3$@.",
    "state": "machine"
   },
   "fr": {
    "value": "En %1$@, vous avez dépensé %2$@ en courses, soit %4$@ de moins qu’en %3$@.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de moins qu’en %3$@.",
    "state": "machine"
   },
   "it": {
@@ -28882,6 +29114,10 @@
   },
   "nl": {
    "value": "Je gaf in %1$@ %2$@ uit aan boodschappen, %4$@ minder dan in %3$@.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de moins qu’en %3$@.",
    "state": "machine"
   }
  },
@@ -28927,7 +29163,7 @@
   "id": "home.insight.groceriesSame.body",
   "surface": "ios",
   "tr": "%1$@’%2$@ markete %3$@ harcadın, %4$@ ile aynı.",
-  "trCatalog": "%1$@ ayında markete %2$@ harcadın; %3$@ ayıyla aynı.",
+  "trCatalog": "%1$@ markete %2$@ harcadın, %3$@ ile aynı.",
   "en": "You spent %2$@ on groceries in %1$@, the same as in %3$@.",
   "enState": "machine",
   "context": "Summary tab › assistant insight card: body when grocery spending is unchanged vs. last month.",
@@ -28962,17 +29198,13 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish passes a locative suffix for the month (\"Eylül’de\") as a separate argument. The catalog key has three arguments; trCatalog avoids the suffix with \"… ayında\".",
+  "notes": "Today the Turkish passes a locative suffix for the month (\"Eylül’de\") as a separate argument. The catalog key has three arguments; trCatalog avoids the suffix with \"… ayında\". i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish monthName: \"Eylül’de\" (previousMonthName without suffix).",
   "de": {
    "value": "Im %1$@ hast du %2$@ für Lebensmittel ausgegeben, genauso viel wie im %3$@.",
    "state": "machine"
   },
   "fr": {
    "value": "En %1$@, vous avez dépensé %2$@ en courses, autant qu’en %3$@.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, autant qu’en %3$@.",
    "state": "machine"
   },
   "it": {
@@ -28985,6 +29217,10 @@
   },
   "nl": {
    "value": "Je gaf in %1$@ %2$@ uit aan boodschappen, evenveel als in %3$@.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, autant qu’en %3$@.",
    "state": "machine"
   }
  },
@@ -29030,7 +29266,7 @@
   "id": "home.insight.groceriesUp.body",
   "surface": "ios",
   "tr": "%1$@’%2$@ markete %3$@ harcadın, %4$@’%5$@ %6$@ fazla.",
-  "trCatalog": "%1$@ ayında markete %2$@ harcadın; %3$@ ayına göre %4$@ fazla.",
+  "trCatalog": "%1$@ markete %2$@ harcadın, %3$@ %4$@ fazla.",
   "en": "You spent %2$@ on groceries in %1$@, %4$@ more than in %3$@.",
   "enState": "machine",
   "context": "Summary tab › assistant insight card: body when grocery spending rose vs. last month.",
@@ -29073,17 +29309,13 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish passes six arguments, two of them case suffixes for the month names (\"Eylül’de\", \"Ağustos’tan\"). The catalog key has four; trCatalog avoids suffixes with \"… ayında / … ayına göre\".",
+  "notes": "Today the Turkish passes six arguments, two of them case suffixes for the month names (\"Eylül’de\", \"Ağustos’tan\"). The catalog key has four; trCatalog avoids suffixes with \"… ayında / … ayına göre\". i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish monthName: \"Eylül’de\", previousMonthName: \"Ağustos’tan\".",
   "de": {
    "value": "Im %1$@ hast du %2$@ für Lebensmittel ausgegeben, %4$@ mehr als im %3$@.",
    "state": "machine"
   },
   "fr": {
    "value": "En %1$@, vous avez dépensé %2$@ en courses, soit %4$@ de plus qu’en %3$@.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de plus qu’en %3$@.",
    "state": "machine"
   },
   "it": {
@@ -29096,6 +29328,10 @@
   },
   "nl": {
    "value": "Je gaf in %1$@ %2$@ uit aan boodschappen, %4$@ meer dan in %3$@.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "En %1$@, vous avez dépensé %2$@ en épicerie, soit %4$@ de plus qu’en %3$@.",
    "state": "machine"
   }
  },
@@ -30580,6 +30816,24 @@
   }
  },
  {
+  "id": "launch.intro.chat.sampleAmount",
+  "surface": "ios",
+  "tr": "85",
+  "en": "5",
+  "enState": "machine",
+  "context": "Launch carousel slide 1 illustration: the number (only digits, no currency, no separators) shown as the amount of the example expense row. It must be the same number as in launch.intro.chat.sampleMessage (\"Add coffee $5\" → 5). The app formats it in the device’s currency.",
+  "locations": [],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 6,
+  "localeExample": true,
+  "notes": "Added by the i18n refactor: the example row showed a hard-coded 85 in every language (Fmt.money(-85)).",
+  "fr": {
+   "value": "3",
+   "state": "machine"
+  }
+ },
+ {
   "id": "launch.intro.chat.sampleMessage",
   "surface": "ios",
   "tr": "Kahve 85 lira ekle",
@@ -30903,35 +31157,35 @@
  {
   "id": "launch.legal.agreement",
   "surface": "ios",
-  "tr": "Devam ederek **Koşullar**’ı ve **Gizlilik**’i kabul edersin.",
-  "en": "By continuing, you agree to the **Terms** and acknowledge the **Privacy Policy**.",
+  "tr": "Devam ederek [Koşullar](https://yabidi.com/tr/terms)’ı ve [Gizlilik](https://yabidi.com/tr/privacy)’i kabul edersin.",
+  "en": "By continuing, you agree to the [Terms](https://yabidi.com/terms) and acknowledge the [Privacy Policy](https://yabidi.com/privacy).",
   "enState": "machine",
-  "context": "Launch (welcome) screen: small centered legal line under the sign-in buttons. **…** is Markdown bold around the two document names (Terms of Service and Privacy Policy); keep the markers around them.",
+  "context": "Launch (welcome) screen: small centered legal line under the sign-in buttons. The two document names are Markdown links to the website ([name](url)); tapping opens the page. Keep the link syntax and the URLs (use the site’s page for your language when it exists: https://yabidi.com/<lang>/terms; otherwise the English page).",
   "locations": [
    "ios/Yabidi/Features/Launch/LaunchView.swift:204"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Under GDPR a user acknowledges a privacy notice rather than agreeing to it; the terms are accepted. Turkish glues suffixes ’ı / ’i to the bold words. The names are bold but not tappable links today (see hazard). Have legal confirm the final wording per market.",
+  "notes": "Under GDPR a user acknowledges a privacy notice rather than agreeing to it; the terms are accepted. Turkish glues suffixes ’ı / ’i after the link. Changed by the i18n refactor (App Review): the names were bold text, now they are real links (https://yabidi.com/terms, /privacy; Turkish /tr/…). Have legal confirm the final wording per market.",
   "de": {
-   "value": "Wenn du fortfährst, akzeptierst du die **Nutzungsbedingungen** und nimmst die **Datenschutzerklärung** zur Kenntnis.",
+   "value": "Wenn du fortfährst, akzeptierst du die [Nutzungsbedingungen](https://yabidi.com/terms) und nimmst die [Datenschutzerklärung](https://yabidi.com/privacy) zur Kenntnis.",
    "state": "machine"
   },
   "fr": {
-   "value": "En continuant, vous acceptez les **Conditions d’utilisation** et confirmez avoir lu la **Politique de confidentialité**.",
+   "value": "En continuant, vous acceptez les [Conditions d’utilisation](https://yabidi.com/terms) et confirmez avoir lu la [Politique de confidentialité](https://yabidi.com/privacy).",
    "state": "machine"
   },
   "it": {
-   "value": "Continuando, accetti i **Termini** e prendi atto dell’**Informativa sulla privacy**.",
+   "value": "Continuando, accetti i [Termini](https://yabidi.com/terms) e prendi atto dell’[Informativa sulla privacy](https://yabidi.com/privacy).",
    "state": "machine"
   },
   "es": {
-   "value": "Al continuar, aceptas las **Condiciones de uso** y confirmas que has leído la **Política de privacidad**.",
+   "value": "Al continuar, aceptas las [Condiciones de uso](https://yabidi.com/terms) y confirmas que has leído la [Política de privacidad](https://yabidi.com/privacy).",
    "state": "machine"
   },
   "nl": {
-   "value": "Als je doorgaat, ga je akkoord met de **voorwaarden** en bevestig je dat je het **privacybeleid** hebt gelezen.",
+   "value": "Als je doorgaat, ga je akkoord met de [voorwaarden](https://yabidi.com/terms) en bevestig je dat je het [privacybeleid](https://yabidi.com/privacy) hebt gelezen.",
    "state": "machine"
   }
  },
@@ -33720,6 +33974,42 @@
   }
  },
  {
+  "id": "onboarding.budget.currencyOption",
+  "surface": "ios",
+  "tr": "%1$@ (%2$@)",
+  "en": "%1$@ (%2$@)",
+  "enState": "machine",
+  "context": "Setup step 3: the only (checked) item in the currency menu above the amount, for any base currency other than Turkish lira (which uses onboarding.budget.currencyTRY). E.g. 'US dollar (USD)', 'Canadian dollar (CAD)'.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "currencyName",
+    "type": "string",
+    "source": "Fmt.currencyName(code)",
+    "meaning": "currency name in the app language (from the system)",
+    "example": "US dollar"
+   },
+   {
+    "token": "%2$@",
+    "name": "currencyCode",
+    "type": "string",
+    "source": "store.baseCurrency",
+    "meaning": "ISO currency code",
+    "example": "USD"
+   }
+  ],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor: the budget currency is the user's base currency (country default, changeable in Settings).",
+  "fr": {
+   "value": "%1$@ (%2$@)",
+   "state": "machine"
+  }
+ },
+ {
   "id": "onboarding.budget.currencyTRY",
   "surface": "ios",
   "tr": "Türk lirası (TRY)",
@@ -33732,7 +34022,7 @@
   "placeholders": [],
   "plural": false,
   "maxChars": 28,
-  "notes": "Menu is TRY-only today; must become the base currency from the profile/country (currencySymbol hazard).",
+  "notes": "Shown when the base currency is TRY; other base currencies use onboarding.budget.currencyOption.",
   "de": {
    "value": "Türkische Lira (TRY)",
    "state": "machine"
@@ -34552,6 +34842,86 @@
   },
   "nl": {
    "value": "Mijn uitgaven bijhouden",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "onboarding.name.continue",
+  "surface": "ios",
+  "tr": "Devam",
+  "en": "Continue",
+  "enState": "machine",
+  "context": "Onboarding › name step: primary button that saves the name and goes to the next step.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Continuer",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "onboarding.name.message",
+  "surface": "ios",
+  "tr": "Bildirimlerde ve sohbette sana adınla hitap edelim. Sonra Profil’den değiştirebilirsin.",
+  "en": "We’ll use it to greet you in notifications and chat. You can change it later in Profile.",
+  "enState": "machine",
+  "context": "Onboarding › name step: explanation under the title.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nous l’utiliserons pour vous saluer dans les notifications et la conversation. Vous pourrez le modifier plus tard dans Profil.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "onboarding.name.saveFailed",
+  "surface": "ios",
+  "tr": "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene ya da atla.",
+  "en": "Couldn’t save your name. Check your connection and try again, or skip this step.",
+  "enState": "machine",
+  "context": "Onboarding › name step: error when saving the name fails.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnboardingFlow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez, ou passez cette étape.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "onboarding.name.title",
+  "surface": "ios",
+  "tr": "Adın ne?",
+  "en": "What’s your name?",
+  "enState": "machine",
+  "context": "Onboarding › name step: title.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Comment vous appelez-vous ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Comment vous appelez-vous?",
    "state": "machine"
   }
  },
@@ -36507,7 +36877,6 @@
   "id": "payment.source.fromAccount",
   "surface": "ios",
   "tr": "%@",
-  "trCatalog": "Kaynak: %@",
   "en": "From %@",
   "enState": "machine",
   "context": "Record payment sheet › source row: main line naming the account the payment comes from, e.g. 'From Chase Checking'.",
@@ -36526,7 +36895,7 @@
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Today the Turkish is produced by a suffix helper (\"Maaş hesabından\"); trCatalog is a suffix-free Turkish label. English needs this new key.",
+  "notes": "Today the Turkish is produced by a suffix helper (\"Maaş hesabından\"); trCatalog is a suffix-free Turkish label. English needs this new key. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value. Turkish accountName: the ablative form (\"Maaş hesabından\").",
   "de": {
    "value": "Von %@",
    "state": "machine"
@@ -37819,6 +38188,598 @@
   }
  },
  {
+  "id": "profile.email.footnoteApple",
+  "surface": "ios",
+  "tr": "Apple ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez.",
+  "en": "You sign in with Apple. Your email is only used for notifications and emails, and your sign-in stays the same.",
+  "enState": "machine",
+  "context": "Profile screen: footnote under the email row for Sign in with Apple users.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Vous vous connectez avec Apple. Votre adresse e-mail sert uniquement aux notifications et aux e-mails. Votre connexion ne change pas.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Vous vous connectez avec Apple. Votre adresse courriel sert uniquement aux notifications et aux courriels. Votre connexion ne change pas.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.email.footnoteEmail",
+  "surface": "ios",
+  "tr": "E-posta adresin aynı zamanda giriş adresin. Değiştirirsen yeni adresle giriş yaparsın.",
+  "en": "Your email is also how you sign in. If you change it, you’ll sign in with the new address.",
+  "enState": "machine",
+  "context": "Profile screen: footnote under the email row for users who sign in with an email code.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre adresse e-mail sert aussi à vous connecter. Si vous la modifiez, vous vous connecterez avec la nouvelle adresse.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Votre adresse courriel sert aussi à vous connecter. Si vous la modifiez, vous vous connecterez avec la nouvelle adresse.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.email.footnoteGoogle",
+  "surface": "ios",
+  "tr": "Google ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez.",
+  "en": "You sign in with Google. Your email is only used for notifications and emails, and your sign-in stays the same.",
+  "enState": "machine",
+  "context": "Profile screen: footnote under the email row for Google sign-in users.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Vous vous connectez avec Google. Votre adresse e-mail sert uniquement aux notifications et aux e-mails. Votre connexion ne change pas.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Vous vous connectez avec Google. Votre adresse courriel sert uniquement aux notifications et aux courriels. Votre connexion ne change pas.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.email.hint",
+  "surface": "ios",
+  "tr": "Yeni adresine gönderilen kodla değiştirirsin",
+  "en": "Change it with a code sent to the new address",
+  "enState": "machine",
+  "context": "VoiceOver hint of the email row on the profile screen.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Modifiable avec un code envoyé à la nouvelle adresse",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.familyName",
+  "surface": "ios",
+  "tr": "Soyadı",
+  "en": "Last name",
+  "enState": "machine",
+  "context": "Profile screen and name editor: label of the last-name field/row.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift",
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.givenName",
+  "surface": "ios",
+  "tr": "Ad",
+  "en": "First name",
+  "enState": "machine",
+  "context": "Profile screen and name editor: label of the first-name field/row.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift",
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Prénom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.appleFootnote",
+  "surface": "ios",
+  "tr": "Apple adını yalnızca ilk girişte paylaşır. Adını buradan yazabilirsin.",
+  "en": "Apple shares your name only the first time you sign in. You can add it here.",
+  "enState": "machine",
+  "context": "Profile screen: footnote for Sign in with Apple users whose name is empty.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Apple ne partage votre nom qu’à la première connexion. Vous pouvez l’ajouter ici.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.editFootnote",
+  "surface": "ios",
+  "tr": "Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır. Ad ya da soyadından biri yeter.",
+  "en": "Your name is used to greet you in notifications and chat. A first or last name is enough.",
+  "enState": "machine",
+  "context": "Name editor sheet: footnote under the fields.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre nom sert à vous saluer dans les notifications et la conversation. Un prénom ou un nom suffit.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.editTitle",
+  "surface": "ios",
+  "tr": "Ad ve soyadı",
+  "en": "Name",
+  "enState": "machine",
+  "context": "Name editor sheet: navigation title.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.familyPlaceholder",
+  "surface": "ios",
+  "tr": "Soyadın",
+  "en": "Your last name",
+  "enState": "machine",
+  "context": "Name editor and onboarding name step: placeholder of the last-name field.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift",
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre nom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.footnote",
+  "surface": "ios",
+  "tr": "Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır.",
+  "en": "Your name is used to greet you in notifications and chat.",
+  "enState": "machine",
+  "context": "Profile screen: footnote under the name rows.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre nom sert à vous saluer dans les notifications et la conversation.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.givenPlaceholder",
+  "surface": "ios",
+  "tr": "Adın",
+  "en": "Your first name",
+  "enState": "machine",
+  "context": "Name editor and onboarding name step: placeholder of the first-name field.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift",
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Votre prénom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.hint",
+  "surface": "ios",
+  "tr": "Adını ve soyadını düzenler",
+  "en": "Edits your first and last name",
+  "enState": "machine",
+  "context": "VoiceOver hint of the first-name and last-name rows on the profile screen.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Modifie votre prénom et votre nom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.saveFailed",
+  "surface": "ios",
+  "tr": "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
+  "en": "Couldn’t save your name. Check your connection and try again.",
+  "enState": "machine",
+  "context": "Name editor: error when saving the name fails.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.tooLong",
+  "surface": "ios",
+  "tr": "En çok %lld karakter olabilir.",
+  "en": {
+   "one": "Use up to %lld character.",
+   "other": "Use up to %lld characters."
+  },
+  "enState": "machine",
+  "context": "Name editor and onboarding name step: field error when a name is too long.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift",
+   "ios/Yabidi/Features/Onboarding/OnbNameStep.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%lld",
+    "name": "maxLength",
+    "type": "count",
+    "source": "PersonName.maxLength",
+    "meaning": "maximum number of characters",
+    "example": "50"
+   }
+  ],
+  "plural": true,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "plural": {
+    "one": "%lld caractère maximum.",
+    "many": "%lld caractères maximum.",
+    "other": "%lld caractères maximum."
+   },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.name.updatedToast",
+  "surface": "ios",
+  "tr": "Adın güncellendi",
+  "en": "Name updated",
+  "enState": "machine",
+  "context": "Toast after the name was saved.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Nom mis à jour",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.navTitle",
+  "surface": "ios",
+  "tr": "Profil bilgileri",
+  "en": "Profile",
+  "enState": "machine",
+  "context": "Profile screen: navigation title (photo, name, email).",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Profil",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.change",
+  "surface": "ios",
+  "tr": "Fotoğrafı değiştir",
+  "en": "Change photo",
+  "enState": "machine",
+  "context": "Profile screen: button under the avatar when a photo is set (opens the photo picker).",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Changer de photo",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.choose",
+  "surface": "ios",
+  "tr": "Fotoğraf seç",
+  "en": "Choose photo",
+  "enState": "machine",
+  "context": "Profile screen: button under the avatar when there is no photo yet (opens the photo picker).",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Choisir une photo",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.remove",
+  "surface": "ios",
+  "tr": "Kaldır",
+  "en": "Remove",
+  "enState": "machine",
+  "context": "Profile screen: small button next to Change photo.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 18,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Supprimer",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removeA11y",
+  "surface": "ios",
+  "tr": "Profil fotoğrafını kaldır",
+  "en": "Remove profile photo",
+  "enState": "machine",
+  "context": "VoiceOver label of the Remove button under the avatar.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Supprimer la photo de profil",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removeConfirmButton",
+  "surface": "ios",
+  "tr": "Fotoğrafı kaldır",
+  "en": "Remove photo",
+  "enState": "machine",
+  "context": "Destructive button of the remove-photo confirmation.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Supprimer la photo",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removeConfirmMessage",
+  "surface": "ios",
+  "tr": "Fotoğrafının yerine adının baş harfleri görünür. İstediğin zaman yeni fotoğraf seçebilirsin.",
+  "en": "Your initials will show instead. You can choose a new photo anytime.",
+  "enState": "machine",
+  "context": "Confirmation sheet body before removing the profile photo.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Vos initiales s’afficheront à la place. Vous pouvez choisir une nouvelle photo à tout moment.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removeConfirmTitle",
+  "surface": "ios",
+  "tr": "Profil fotoğrafı kaldırılsın mı?",
+  "en": "Remove your profile photo?",
+  "enState": "machine",
+  "context": "Confirmation sheet title before removing the profile photo.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Supprimer votre photo de profil ?",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Supprimer votre photo de profil?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removeFailed",
+  "surface": "ios",
+  "tr": "Fotoğraf kaldırılamadı, bağlantını kontrol et",
+  "en": "Couldn’t remove your photo. Check your connection.",
+  "enState": "machine",
+  "context": "Error toast when removing the photo fails.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Impossible de supprimer la photo. Vérifiez votre connexion.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.removedToast",
+  "surface": "ios",
+  "tr": "Profil fotoğrafın kaldırıldı",
+  "en": "Profile photo removed",
+  "enState": "machine",
+  "context": "Toast after the profile photo was removed.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Photo de profil supprimée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.updatedToast",
+  "surface": "ios",
+  "tr": "Profil fotoğrafın güncellendi",
+  "en": "Profile photo updated",
+  "enState": "machine",
+  "context": "Toast after a new profile photo was uploaded.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Photo de profil mise à jour",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.photo.uploadFailed",
+  "surface": "ios",
+  "tr": "Fotoğraf yüklenemedi, bağlantını kontrol et",
+  "en": "Couldn’t upload your photo. Check your connection.",
+  "enState": "machine",
+  "context": "Error toast when the photo upload fails.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Impossible d’envoyer la photo. Vérifiez votre connexion.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "profile.section.personal",
+  "surface": "ios",
+  "tr": "Kişisel bilgiler",
+  "en": "Personal info",
+  "enState": "machine",
+  "context": "Profile screen: section header above the name and email rows.",
+  "locations": [
+   "ios/Yabidi/Features/Home/ProfileView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Informations personnelles",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Renseignements personnels",
+   "state": "machine"
+  }
+ },
+ {
   "id": "recurring.add",
   "surface": "ios",
   "tr": "Tekrarlayan ekle",
@@ -38104,8 +39065,7 @@
   "id": "recurring.row.monthly",
   "surface": "ios",
   "tr": "Her ayın %@",
-  "trCatalog": "Her ayın %lld. günü",
-  "en": "Monthly on day %lld",
+  "en": "Monthly on day %@",
   "enState": "machine",
   "context": "Schedule subtitle of a monthly recurring payment row (may be followed by “ · account” or “ · Paused”).",
   "locations": [
@@ -38114,35 +39074,35 @@
   ],
   "placeholders": [
    {
-    "token": "%lld",
+    "token": "%@",
     "name": "dayOfMonth",
-    "type": "int",
+    "type": "text",
     "source": "Calendar day of payment.nextDate",
-    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one)",
+    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one) (a formatted number; in Turkish with its possessive suffix, \"15’i\")",
     "example": "5"
    }
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish.",
+  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
-   "value": "Monatlich am %lld.",
+   "value": "Monatlich am %@.",
    "state": "machine"
   },
   "fr": {
-   "value": "Chaque mois, le %lld",
+   "value": "Chaque mois, le %@",
    "state": "machine"
   },
   "it": {
-   "value": "Ogni mese, il giorno %lld",
+   "value": "Ogni mese, il giorno %@",
    "state": "machine"
   },
   "es": {
-   "value": "El día %lld de cada mes",
+   "value": "El día %@ de cada mes",
    "state": "machine"
   },
   "nl": {
-   "value": "Maandelijks op dag %lld",
+   "value": "Maandelijks op dag %@",
    "state": "machine"
   }
  },
@@ -42043,6 +43003,25 @@
   }
  },
  {
+  "id": "settings.general.country",
+  "surface": "ios",
+  "tr": "Ülke",
+  "en": "Country",
+  "enState": "machine",
+  "context": "Settings › General: row showing the user’s country (from the App Store country, changeable here). The country decides the banks, the default currency and local suggestions. The value is the country name.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Pays",
+   "state": "machine"
+  }
+ },
+ {
   "id": "settings.general.header",
   "surface": "ios",
   "tr": "Genel",
@@ -43218,6 +44197,44 @@
   }
  },
  {
+  "id": "settings.profile.addName",
+  "surface": "ios",
+  "tr": "Adını ekle",
+  "en": "Add your name",
+  "enState": "machine",
+  "context": "Settings › profile header: shown in place of the name when the account has no name yet (tinted, tappable).",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Ajoutez votre nom",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "settings.profile.edit",
+  "surface": "ios",
+  "tr": "Profili düzenle",
+  "en": "Edit profile",
+  "enState": "machine",
+  "context": "Settings › profile header: link under the name and email that opens the profile screen.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Modifier le profil",
+   "state": "machine"
+  }
+ },
+ {
   "id": "settings.profile.fallbackName",
   "surface": "ios",
   "tr": "Profil",
@@ -43248,6 +44265,25 @@
   },
   "nl": {
    "value": "Je profiel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "settings.profile.hint",
+  "surface": "ios",
+  "tr": "Profil bilgilerini açar",
+  "en": "Opens your profile",
+  "enState": "machine",
+  "context": "VoiceOver hint of the Settings profile header.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (screen added after the inventory).",
+  "fr": {
+   "value": "Ouvre votre profil",
    "state": "machine"
   }
  },
@@ -45643,8 +46679,7 @@
   "id": "tx.add.recurring.repeatsMonthly",
   "surface": "ios",
   "tr": "Her ayın %@ tekrarlar",
-  "trCatalog": "Her ayın %lld. günü tekrarlar",
-  "en": "Repeats monthly on day %lld",
+  "en": "Repeats monthly on day %@",
   "enState": "machine",
   "context": "Subtitle of the Recurring toggle when it is on: the day of the month it repeats (taken from the transaction date).",
   "locations": [
@@ -45653,35 +46688,35 @@
   ],
   "placeholders": [
    {
-    "token": "%lld",
+    "token": "%@",
     "name": "dayOfMonth",
-    "type": "int",
+    "type": "text",
     "source": "Calendar day of the transaction date",
-    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one)",
+    "meaning": "day of the month, 1–31, as a plain number (each language adds its own ordinal if it needs one) (a formatted number; in Turkish with its possessive suffix, \"15’i\")",
     "example": "26"
    }
   ],
   "plural": false,
   "maxChars": null,
-  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish.",
+  "notes": "Pass the day as a plain Int. Do not use NumberFormatter .ordinal: it gives wrong results for many languages (fr needs \"le 5\" but \"le 1er\", it \"il giorno 5\", de \"am 5.\"). English uses \"day 5\" (as Google Calendar does). Turkish today glues a suffix to the day; trCatalog is the suffix-free Turkish. i18n refactor: in Turkish the app passes this argument with its Turkish suffix (TurkishSuffix, only when the UI is Turkish), so the Turkish catalog value stays exactly as the app showed it; other languages get the plain value.",
   "de": {
-   "value": "Wiederholt sich monatlich am %lld.",
+   "value": "Wiederholt sich monatlich am %@.",
    "state": "machine"
   },
   "fr": {
-   "value": "Se répète le %lld de chaque mois",
+   "value": "Se répète le %@ de chaque mois",
    "state": "machine"
   },
   "it": {
-   "value": "Si ripete ogni mese il giorno %lld",
+   "value": "Si ripete ogni mese il giorno %@",
    "state": "machine"
   },
   "es": {
-   "value": "Se repite el día %lld de cada mes",
+   "value": "Se repite el día %@ de cada mes",
    "state": "machine"
   },
   "nl": {
-   "value": "Herhaalt elke maand op dag %lld",
+   "value": "Herhaalt elke maand op dag %@",
    "state": "machine"
   }
  },
@@ -50945,6 +51980,104 @@
   },
   "nl": {
    "value": "Weekoverzicht",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.codeLabel",
+  "surface": "email",
+  "tr": "Bu adresi yabidi hesabına eklemek için doğrulama kodun:",
+  "en": "Your code to add this address to your yabidi account:",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). HTML body: label above the large code.",
+  "locations": [
+   "api/internal/sender/resend.go:103"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (moved from api/internal/i18n/messages.extra.json); greeting and validity come from api.email.code.*.",
+  "fr": {
+   "value": "Votre code pour ajouter cette adresse à votre compte yabidi :",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.codeLine",
+  "surface": "email",
+  "tr": "Bu adresi yabidi hesabına eklemek için doğrulama kodun: {code}",
+  "en": "Your code to add this address to your yabidi account: {code}",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Plain-text body line that shows the code.",
+  "locations": [
+   "api/internal/sender/resend.go:103"
+  ],
+  "placeholders": [
+   {
+    "token": "{code}",
+    "name": "code",
+    "type": "string",
+    "source": "code",
+    "meaning": "6-digit verification code (digits only)",
+    "example": "482913"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (moved from api/internal/i18n/messages.extra.json); greeting and validity come from api.email.code.*.",
+  "fr": {
+   "value": "Votre code pour ajouter cette adresse à votre compte yabidi : {code}",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.ignore",
+  "surface": "email",
+  "tr": "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.",
+  "en": "If you didn’t ask for this code, you can ignore this email. Your address won’t be added to any account.",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Last paragraph: what to do if the user did not ask for the code.",
+  "locations": [
+   "api/internal/sender/resend.go:103"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (moved from api/internal/i18n/messages.extra.json); greeting and validity come from api.email.code.*.",
+  "fr": {
+   "value": "Si vous n’avez pas demandé ce code, vous pouvez ignorer cet e-mail. Votre adresse ne sera ajoutée à aucun compte.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Si vous n’avez pas demandé ce code, vous pouvez ignorer ce courriel. Votre adresse ne sera ajoutée à aucun compte.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.email.change.subject",
+  "surface": "email",
+  "tr": "yabidi doğrulama kodun: {code}",
+  "en": "Your yabidi verification code: {code}",
+  "enState": "machine",
+  "context": "Email-change code email (sent when the user adds or changes the email address on their account, from Profile). Email subject line.",
+  "locations": [
+   "api/internal/sender/resend.go:103"
+  ],
+  "placeholders": [
+   {
+    "token": "{code}",
+    "name": "code",
+    "type": "string",
+    "source": "code",
+    "meaning": "6-digit verification code (digits only)",
+    "example": "482913"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor (moved from api/internal/i18n/messages.extra.json); greeting and validity come from api.email.code.*.",
+  "fr": {
+   "value": "Votre code de vérification yabidi : {code}",
    "state": "machine"
   }
  },

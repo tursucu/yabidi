@@ -334,8 +334,9 @@ struct YBTextField: View {
     var leadingUnit = false
     @FocusState private var focused: Bool
 
+    /// Yerelleştirilen etiketle. Hata metni doğrulamada kurulur (`String`), olduğu gibi yazılır.
     init(label: LocalizedStringResource, text: Binding<String>, placeholder: LocalizedStringResource? = nil,
-         help: LocalizedStringResource? = nil, error: LocalizedStringResource? = nil, keyboard: UIKeyboardType = .default,
+         help: LocalizedStringResource? = nil, error: String? = nil, keyboard: UIKeyboardType = .default,
          trailing: String? = nil, leadingUnit: Bool = false) {
         self.label = Text(label)
         _text = text

@@ -331,7 +331,7 @@ final class FinanceSync: FinanceBackend {
             retryTask = nil
             if firstLoad {
                 needsOnboarding = !view.profile.onboarded && view.accounts.isEmpty
-                syncTimeZone()
+                syncDeviceProfile()
             }
             if pendingOperations == 0 { status = .synced; hasPendingChanges = false }
         case .failure(let error):
@@ -368,12 +368,21 @@ final class FinanceSync: FinanceBackend {
         Task { await profile.load() }
     }
 
-    /// Cihazın saat dilimi profildekinden farklıysa yazılır (hatırlatmalar bu saatle hesaplanır).
-    private func syncTimeZone() {
+    /// Cihazın saat dilimi ve dili profildekinden farklıysa yazılır (hatırlatmalar bu saatle ve bu dille gönderilir);
+    /// ülke profilde yoksa App Store ülkesinden yazılır (sunucu varsayılan para birimini ülkeden seçer).
+    private func syncDeviceProfile() {
+        var change = ProfileChange()
         let zone = TimeZone.current.identifier
-        guard store.profile.timeZone != zone else { return }
+        if store.profile.timeZone != zone { change.timeZone = zone }
+        if store.profile.locale != L10n.bcp47 { change.locale = L10n.bcp47 }
+        let needsCountry = store.profile.country.isEmpty
+        guard needsCountry || change != ProfileChange() else { return }
         let store = store
-        Task { try? await store.updateProfile(ProfileChange(timeZone: zone)) }
+        Task {
+            var change = change
+            if needsCountry { change.country = await AppCountry.detect() }
+            try? await store.updateProfile(change)
+        }
     }
 
     // MARK: - Yeniden deneme

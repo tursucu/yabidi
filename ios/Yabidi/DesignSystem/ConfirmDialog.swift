@@ -94,8 +94,8 @@ private struct YBConfirmDialogPresenter: ViewModifier {
 
 #Preview {
     @Previewable @State var shown = true
-    Button("Çıkış yap") { shown = true }
-        .ybConfirmDialog(Text("Çıkış yapılsın mı?"), isPresented: $shown,
-                         message: Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
-                         confirmTitle: "Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right") {}
+    Button(.settingsSignOutButton) { shown = true }
+        .ybConfirmDialog(Text(.settingsSignOutConfirmTitle), isPresented: $shown,
+                         message: Text(.settingsSignOutConfirmMessageDemo),
+                         confirmTitle: .settingsSignOutButton, systemImage: "rectangle.portrait.and.arrow.right") {}
 }

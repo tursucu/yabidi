@@ -95,6 +95,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("account.header.investmentFallback", defaultValue: "Investment", locale: L10n.locale, bundle: .main)
     }
 
+    /// Account ending in %@
+    static func accountHeaderLastFourA11y(lastFour: String) -> LocalizedStringResource {
+        LocalizedStringResource("account.header.lastFourA11y", defaultValue: "Account ending in \(lastFour)", locale: L10n.locale, bundle: .main)
+    }
+
     /// Last updated %@
     static func accountHeaderLastUpdatedA11y(time: String) -> LocalizedStringResource {
         LocalizedStringResource("account.header.lastUpdatedA11y", defaultValue: "Last updated \(time)", locale: L10n.locale, bundle: .main)
@@ -670,8 +675,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("addAccount.form.currentValue", defaultValue: "Current value", locale: L10n.locale, bundle: .main)
     }
 
-    /// Day %lld
-    static func addAccountFormDayOfMonth(day: Int) -> LocalizedStringResource {
+    /// Day %@
+    static func addAccountFormDayOfMonth(day: String) -> LocalizedStringResource {
         LocalizedStringResource("addAccount.form.dayOfMonth", defaultValue: "Day \(day)", locale: L10n.locale, bundle: .main)
     }
 
@@ -2095,8 +2100,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("celebration.goalDone.message.generic", defaultValue: "Nice work. You reached another goal.", locale: L10n.locale, bundle: .main)
     }
 
-    /// %1$lld of %2$lld goals complete
-    static func celebrationGoalDoneProgress(completedCount: Int, totalGoals: Int) -> LocalizedStringResource {
+    /// %1$@ of %2$lld goals complete
+    static func celebrationGoalDoneProgress(completedCount: String, totalGoals: Int) -> LocalizedStringResource {
         LocalizedStringResource("celebration.goalDone.progress", defaultValue: "\(completedCount) of \(totalGoals) goals complete", locale: L10n.locale, bundle: .main)
     }
 
@@ -2155,8 +2160,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("celebration.paidOff.noDebtsLeft", defaultValue: "No debts left", locale: L10n.locale, bundle: .main)
     }
 
-    /// %1$lld of %2$lld debts paid off
-    static func celebrationPaidOffProgress(paidOffCount: Int, totalDebts: Int) -> LocalizedStringResource {
+    /// %1$@ of %2$lld debts paid off
+    static func celebrationPaidOffProgress(paidOffCount: String, totalDebts: Int) -> LocalizedStringResource {
         LocalizedStringResource("celebration.paidOff.progress", defaultValue: "\(paidOffCount) of \(totalDebts) debts paid off", locale: L10n.locale, bundle: .main)
     }
 
@@ -2620,8 +2625,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("debts.detail.info.statementDate", defaultValue: "Statement date", locale: L10n.locale, bundle: .main)
     }
 
-    /// Day %lld of each month
-    static func debtsDetailInfoStatementDayValue(dayOfMonth: Int) -> LocalizedStringResource {
+    /// Day %@ of each month
+    static func debtsDetailInfoStatementDayValue(dayOfMonth: String) -> LocalizedStringResource {
         LocalizedStringResource("debts.detail.info.statementDayValue", defaultValue: "Day \(dayOfMonth) of each month", locale: L10n.locale, bundle: .main)
     }
 
@@ -3045,6 +3050,41 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("ds.typingIndicator.accessibilityLabel", defaultValue: "Assistant is typing", locale: L10n.locale, bundle: .main)
     }
 
+    /// New email
+    static var emailChangeFieldLabel: LocalizedStringResource {
+        LocalizedStringResource("email.change.fieldLabel", defaultValue: "New email", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We’ll send a 6-digit code to this address.
+    static var emailChangeMessage: LocalizedStringResource {
+        LocalizedStringResource("email.change.message", defaultValue: "We’ll send a 6-digit code to this address.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Apple.
+    static var emailChangeMessageApple: LocalizedStringResource {
+        LocalizedStringResource("email.change.messageApple", defaultValue: "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Apple.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We’ll send a 6-digit code to this address. Once you enter it, you’ll sign in with this address.
+    static var emailChangeMessageEmail: LocalizedStringResource {
+        LocalizedStringResource("email.change.messageEmail", defaultValue: "We’ll send a 6-digit code to this address. Once you enter it, you’ll sign in with this address.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Google.
+    static var emailChangeMessageGoogle: LocalizedStringResource {
+        LocalizedStringResource("email.change.messageGoogle", defaultValue: "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Google.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your new email
+    static var emailChangeTitle: LocalizedStringResource {
+        LocalizedStringResource("email.change.title", defaultValue: "Your new email", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Email updated
+    static var emailChangeUpdatedToast: LocalizedStringResource {
+        LocalizedStringResource("email.change.updatedToast", defaultValue: "Email updated", locale: L10n.locale, bundle: .main)
+    }
+
     /// The assistant is busy right now. Try again in a little while.
     static var errorAssistantBusy: LocalizedStringResource {
         LocalizedStringResource("error.assistant.busy", defaultValue: "The assistant is busy right now. Try again in a little while.", locale: L10n.locale, bundle: .main)
@@ -3088,6 +3128,16 @@ nonisolated extension LocalizedStringResource {
     /// Can’t send a code right now. Try again in a moment.
     static var errorAuthCodeUnavailable: LocalizedStringResource {
         LocalizedStringResource("error.auth.codeUnavailable", defaultValue: "Can’t send a code right now. Try again in a moment.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Another yabidi account already uses this email. Enter a different address.
+    static var errorAuthEmailTaken: LocalizedStringResource {
+        LocalizedStringResource("error.auth.emailTaken", defaultValue: "Another yabidi account already uses this email. Enter a different address.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This email is already on your account.
+    static var errorAuthEmailUnchanged: LocalizedStringResource {
+        LocalizedStringResource("error.auth.emailUnchanged", defaultValue: "This email is already on your account.", locale: L10n.locale, bundle: .main)
     }
 
     /// Couldn’t verify your identity. Try signing in again.
@@ -3143,6 +3193,11 @@ nonisolated extension LocalizedStringResource {
     /// Couldn’t reach the server. Try again in a moment.
     static var errorNetworkUnreachable: LocalizedStringResource {
         LocalizedStringResource("error.network.unreachable", defaultValue: "Couldn’t reach the server. Try again in a moment.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This photo couldn’t be read. Choose another photo.
+    static var errorPhotoUnreadable: LocalizedStringResource {
+        LocalizedStringResource("error.photo.unreadable", defaultValue: "This photo couldn’t be read. Choose another photo.", locale: L10n.locale, bundle: .main)
     }
 
     /// Canceled.
@@ -3830,6 +3885,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("launch.intro.chat.body", defaultValue: "Type or say what you spent. The assistant fills in the amount, category, and account.", locale: L10n.locale, bundle: .main)
     }
 
+    /// 5
+    static var launchIntroChatSampleAmount: LocalizedStringResource {
+        LocalizedStringResource("launch.intro.chat.sampleAmount", defaultValue: "5", locale: L10n.locale, bundle: .main)
+    }
+
     /// Add coffee $5
     static var launchIntroChatSampleMessage: LocalizedStringResource {
         LocalizedStringResource("launch.intro.chat.sampleMessage", defaultValue: "Add coffee $5", locale: L10n.locale, bundle: .main)
@@ -3875,9 +3935,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("launch.intro.debt.title", defaultValue: "Track your debt payoff step by step", locale: L10n.locale, bundle: .main)
     }
 
-    /// By continuing, you agree to the **Terms** and acknowledge the **Privacy Policy**.
+    /// By continuing, you agree to the [Terms](https://yabidi.com/terms) and acknowledge the [Privacy Policy](https://yabidi.com/privacy).
     static var launchLegalAgreement: LocalizedStringResource {
-        LocalizedStringResource("launch.legal.agreement", defaultValue: "By continuing, you agree to the **Terms** and acknowledge the **Privacy Policy**.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("launch.legal.agreement", defaultValue: "By continuing, you agree to the [Terms](https://yabidi.com/terms) and acknowledge the [Privacy Policy](https://yabidi.com/privacy).", locale: L10n.locale, bundle: .main)
     }
 
     /// Loading your data
@@ -4260,6 +4320,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("onboarding.budget.currencyA11y", defaultValue: "Currency, Turkish lira", locale: L10n.locale, bundle: .main)
     }
 
+    /// %1$@ (%2$@)
+    static func onboardingBudgetCurrencyOption(currencyName: String, currencyCode: String) -> LocalizedStringResource {
+        LocalizedStringResource("onboarding.budget.currencyOption", defaultValue: "\(currencyName) (\(currencyCode))", locale: L10n.locale, bundle: .main)
+    }
+
     /// Turkish lira (TRY)
     static var onboardingBudgetCurrencyTRY: LocalizedStringResource {
         LocalizedStringResource("onboarding.budget.currencyTRY", defaultValue: "Turkish lira (TRY)", locale: L10n.locale, bundle: .main)
@@ -4368,6 +4433,26 @@ nonisolated extension LocalizedStringResource {
     /// Track my spending
     static var onboardingGoalsTrackSpendingTitle: LocalizedStringResource {
         LocalizedStringResource("onboarding.goals.trackSpending.title", defaultValue: "Track my spending", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Continue
+    static var onboardingNameContinue: LocalizedStringResource {
+        LocalizedStringResource("onboarding.name.continue", defaultValue: "Continue", locale: L10n.locale, bundle: .main)
+    }
+
+    /// We’ll use it to greet you in notifications and chat. You can change it later in Profile.
+    static var onboardingNameMessage: LocalizedStringResource {
+        LocalizedStringResource("onboarding.name.message", defaultValue: "We’ll use it to greet you in notifications and chat. You can change it later in Profile.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t save your name. Check your connection and try again, or skip this step.
+    static var onboardingNameSaveFailed: LocalizedStringResource {
+        LocalizedStringResource("onboarding.name.saveFailed", defaultValue: "Couldn’t save your name. Check your connection and try again, or skip this step.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// What’s your name?
+    static var onboardingNameTitle: LocalizedStringResource {
+        LocalizedStringResource("onboarding.name.title", defaultValue: "What’s your name?", locale: L10n.locale, bundle: .main)
     }
 
     /// Allow notifications
@@ -4810,6 +4895,151 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("plans.sectionPicker.accessibilityLabel", defaultValue: "Section", locale: L10n.locale, bundle: .main)
     }
 
+    /// You sign in with Apple. Your email is only used for notifications and emails, and your sign-in stays the same.
+    static var profileEmailFootnoteApple: LocalizedStringResource {
+        LocalizedStringResource("profile.email.footnoteApple", defaultValue: "You sign in with Apple. Your email is only used for notifications and emails, and your sign-in stays the same.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your email is also how you sign in. If you change it, you’ll sign in with the new address.
+    static var profileEmailFootnoteEmail: LocalizedStringResource {
+        LocalizedStringResource("profile.email.footnoteEmail", defaultValue: "Your email is also how you sign in. If you change it, you’ll sign in with the new address.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You sign in with Google. Your email is only used for notifications and emails, and your sign-in stays the same.
+    static var profileEmailFootnoteGoogle: LocalizedStringResource {
+        LocalizedStringResource("profile.email.footnoteGoogle", defaultValue: "You sign in with Google. Your email is only used for notifications and emails, and your sign-in stays the same.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Change it with a code sent to the new address
+    static var profileEmailHint: LocalizedStringResource {
+        LocalizedStringResource("profile.email.hint", defaultValue: "Change it with a code sent to the new address", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Last name
+    static var profileFamilyName: LocalizedStringResource {
+        LocalizedStringResource("profile.familyName", defaultValue: "Last name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// First name
+    static var profileGivenName: LocalizedStringResource {
+        LocalizedStringResource("profile.givenName", defaultValue: "First name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Apple shares your name only the first time you sign in. You can add it here.
+    static var profileNameAppleFootnote: LocalizedStringResource {
+        LocalizedStringResource("profile.name.appleFootnote", defaultValue: "Apple shares your name only the first time you sign in. You can add it here.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your name is used to greet you in notifications and chat. A first or last name is enough.
+    static var profileNameEditFootnote: LocalizedStringResource {
+        LocalizedStringResource("profile.name.editFootnote", defaultValue: "Your name is used to greet you in notifications and chat. A first or last name is enough.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Name
+    static var profileNameEditTitle: LocalizedStringResource {
+        LocalizedStringResource("profile.name.editTitle", defaultValue: "Name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your last name
+    static var profileNameFamilyPlaceholder: LocalizedStringResource {
+        LocalizedStringResource("profile.name.familyPlaceholder", defaultValue: "Your last name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your name is used to greet you in notifications and chat.
+    static var profileNameFootnote: LocalizedStringResource {
+        LocalizedStringResource("profile.name.footnote", defaultValue: "Your name is used to greet you in notifications and chat.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your first name
+    static var profileNameGivenPlaceholder: LocalizedStringResource {
+        LocalizedStringResource("profile.name.givenPlaceholder", defaultValue: "Your first name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Edits your first and last name
+    static var profileNameHint: LocalizedStringResource {
+        LocalizedStringResource("profile.name.hint", defaultValue: "Edits your first and last name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t save your name. Check your connection and try again.
+    static var profileNameSaveFailed: LocalizedStringResource {
+        LocalizedStringResource("profile.name.saveFailed", defaultValue: "Couldn’t save your name. Check your connection and try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Use up to %lld characters.
+    static func profileNameTooLong(maxLength: Int) -> LocalizedStringResource {
+        LocalizedStringResource("profile.name.tooLong", defaultValue: "Use up to \(maxLength) characters.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Name updated
+    static var profileNameUpdatedToast: LocalizedStringResource {
+        LocalizedStringResource("profile.name.updatedToast", defaultValue: "Name updated", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Profile
+    static var profileNavTitle: LocalizedStringResource {
+        LocalizedStringResource("profile.navTitle", defaultValue: "Profile", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Change photo
+    static var profilePhotoChange: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.change", defaultValue: "Change photo", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Choose photo
+    static var profilePhotoChoose: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.choose", defaultValue: "Choose photo", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Remove
+    static var profilePhotoRemove: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.remove", defaultValue: "Remove", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Remove profile photo
+    static var profilePhotoRemoveA11y: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removeA11y", defaultValue: "Remove profile photo", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Remove photo
+    static var profilePhotoRemoveConfirmButton: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removeConfirmButton", defaultValue: "Remove photo", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your initials will show instead. You can choose a new photo anytime.
+    static var profilePhotoRemoveConfirmMessage: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removeConfirmMessage", defaultValue: "Your initials will show instead. You can choose a new photo anytime.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Remove your profile photo?
+    static var profilePhotoRemoveConfirmTitle: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removeConfirmTitle", defaultValue: "Remove your profile photo?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t remove your photo. Check your connection.
+    static var profilePhotoRemoveFailed: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removeFailed", defaultValue: "Couldn’t remove your photo. Check your connection.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Profile photo removed
+    static var profilePhotoRemovedToast: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.removedToast", defaultValue: "Profile photo removed", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Profile photo updated
+    static var profilePhotoUpdatedToast: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.updatedToast", defaultValue: "Profile photo updated", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t upload your photo. Check your connection.
+    static var profilePhotoUploadFailed: LocalizedStringResource {
+        LocalizedStringResource("profile.photo.uploadFailed", defaultValue: "Couldn’t upload your photo. Check your connection.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Personal info
+    static var profileSectionPersonal: LocalizedStringResource {
+        LocalizedStringResource("profile.section.personal", defaultValue: "Personal info", locale: L10n.locale, bundle: .main)
+    }
+
     /// Add recurring payment
     static var recurringAdd: LocalizedStringResource {
         LocalizedStringResource("recurring.add", defaultValue: "Add recurring payment", locale: L10n.locale, bundle: .main)
@@ -4845,8 +5075,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("recurring.priceIncrease.title", defaultValue: "\(paymentTitle) went up", locale: L10n.locale, bundle: .main)
     }
 
-    /// Monthly on day %lld
-    static func recurringRowMonthly(dayOfMonth: Int) -> LocalizedStringResource {
+    /// Monthly on day %@
+    static func recurringRowMonthly(dayOfMonth: String) -> LocalizedStringResource {
         LocalizedStringResource("recurring.row.monthly", defaultValue: "Monthly on day \(dayOfMonth)", locale: L10n.locale, bundle: .main)
     }
 
@@ -5340,6 +5570,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.general.baseCurrency", defaultValue: "Primary currency", locale: L10n.locale, bundle: .main)
     }
 
+    /// Country
+    static var settingsGeneralCountry: LocalizedStringResource {
+        LocalizedStringResource("settings.general.country", defaultValue: "Country", locale: L10n.locale, bundle: .main)
+    }
+
     /// General
     static var settingsGeneralHeader: LocalizedStringResource {
         LocalizedStringResource("settings.general.header", defaultValue: "General", locale: L10n.locale, bundle: .main)
@@ -5500,9 +5735,24 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.privacy.faceID.heading", defaultValue: "Face ID", locale: L10n.locale, bundle: .main)
     }
 
+    /// Add your name
+    static var settingsProfileAddName: LocalizedStringResource {
+        LocalizedStringResource("settings.profile.addName", defaultValue: "Add your name", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Edit profile
+    static var settingsProfileEdit: LocalizedStringResource {
+        LocalizedStringResource("settings.profile.edit", defaultValue: "Edit profile", locale: L10n.locale, bundle: .main)
+    }
+
     /// Your profile
     static var settingsProfileFallbackName: LocalizedStringResource {
         LocalizedStringResource("settings.profile.fallbackName", defaultValue: "Your profile", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Opens your profile
+    static var settingsProfileHint: LocalizedStringResource {
+        LocalizedStringResource("settings.profile.hint", defaultValue: "Opens your profile", locale: L10n.locale, bundle: .main)
     }
 
     /// Lock with Face ID
@@ -5820,8 +6070,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("tx.add.recurring.examples", defaultValue: "Like rent, bills, or subscriptions", locale: L10n.locale, bundle: .main)
     }
 
-    /// Repeats monthly on day %lld
-    static func txAddRecurringRepeatsMonthly(dayOfMonth: Int) -> LocalizedStringResource {
+    /// Repeats monthly on day %@
+    static func txAddRecurringRepeatsMonthly(dayOfMonth: String) -> LocalizedStringResource {
         LocalizedStringResource("tx.add.recurring.repeatsMonthly", defaultValue: "Repeats monthly on day \(dayOfMonth)", locale: L10n.locale, bundle: .main)
     }
 

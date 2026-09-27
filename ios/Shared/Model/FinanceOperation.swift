@@ -200,6 +200,10 @@ struct ProfileChange: Codable, Sendable, Equatable {
     var notifyBudget: Bool?
     var notifyWeekly: Bool?
     var timeZone: String?
+    /// ISO 3166-1 alfa-2 ("US").
+    var country: String?
+    /// BCP 47 ("en-US").
+    var locale: String?
 }
 
 /// Sunucu işlemlerini yapan taraf: gerçek modda `FinanceSync` (GraphQL). Örnek veri modunda yoktur; görünüm önceden

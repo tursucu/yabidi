@@ -173,6 +173,6 @@ enum ProfilePhotoError: LocalizedError {
     case unreadable
 
     var errorDescription: String? {
-        String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf seç.")
+        String(localized: .errorPhotoUnreadable)
     }
 }

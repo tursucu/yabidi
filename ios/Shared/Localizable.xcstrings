@@ -541,6 +541,36 @@
         }
       }
     },
+    "account.header.lastFourA11y": {
+      "comment": "Bank account detail › header: VoiceOver label of the masked account number (•••• 5530) when the account is not shown as a Turkish IBAN (US and Canadian accounts, non-TRY accounts).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account ending in %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compte se terminant par %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compte se terminant par %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap numarası, son dört hane %@"
+          }
+        }
+      }
+    },
     "account.header.lastUpdatedA11y": {
       "comment": "VoiceOver label for the time at the top right of the account detail header (the visible text is only the time).",
       "extractionState": "manual",
@@ -3998,25 +4028,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Day %lld"
+            "value": "Day %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le %lld"
+            "value": "Le %@"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le %lld"
+            "value": "Le %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayın %lld"
+            "value": "Ayın %@"
           }
         }
       }
@@ -13417,13 +13447,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg goal complete"
+                      "value": "%1$@ of %arg goal complete"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg goals complete"
+                      "value": "%1$@ of %arg goals complete"
                     }
                   }
                 }
@@ -13445,19 +13475,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectifs atteints : %1$lld sur %arg"
+                      "value": "Objectifs atteints : %1$@ sur %arg"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectif atteint : %1$lld sur %arg"
+                      "value": "Objectif atteint : %1$@ sur %arg"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectifs atteints : %1$lld sur %arg"
+                      "value": "Objectifs atteints : %1$@ sur %arg"
                     }
                   }
                 }
@@ -13479,19 +13509,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectifs atteints : %1$lld sur %arg"
+                      "value": "Objectifs atteints : %1$@ sur %arg"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectif atteint : %1$lld sur %arg"
+                      "value": "Objectif atteint : %1$@ sur %arg"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Objectifs atteints : %1$lld sur %arg"
+                      "value": "Objectifs atteints : %1$@ sur %arg"
                     }
                   }
                 }
@@ -13502,7 +13532,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld hedeften %1$lld tanesi tamamlandı"
+            "value": "%2$lld hedeften %1$@ tamamlandı"
           }
         }
       }
@@ -13855,13 +13885,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg debt paid off"
+                      "value": "%1$@ of %arg debt paid off"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg debts paid off"
+                      "value": "%1$@ of %arg debts paid off"
                     }
                   }
                 }
@@ -13883,19 +13913,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dettes remboursées : %1$lld sur %arg"
+                      "value": "Dettes remboursées : %1$@ sur %arg"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dette remboursée : %1$lld sur %arg"
+                      "value": "Dette remboursée : %1$@ sur %arg"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dettes remboursées : %1$lld sur %arg"
+                      "value": "Dettes remboursées : %1$@ sur %arg"
                     }
                   }
                 }
@@ -13917,19 +13947,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dettes remboursées : %1$lld sur %arg"
+                      "value": "Dettes remboursées : %1$@ sur %arg"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dette remboursée : %1$lld sur %arg"
+                      "value": "Dette remboursée : %1$@ sur %arg"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Dettes remboursées : %1$lld sur %arg"
+                      "value": "Dettes remboursées : %1$@ sur %arg"
                     }
                   }
                 }
@@ -13940,7 +13970,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld borçtan %1$lld tanesi kapandı"
+            "value": "%2$lld borçtan %1$@ kapandı"
           }
         }
       }
@@ -16760,25 +16790,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Day %lld of each month"
+            "value": "Day %@ of each month"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le %lld de chaque mois"
+            "value": "Le %@ de chaque mois"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le %lld de chaque mois"
+            "value": "Le %@ de chaque mois"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her ayın %lld. günü"
+            "value": "Her ayın %@"
           }
         }
       }
@@ -19429,6 +19459,216 @@
         }
       }
     },
+    "email.change.fieldLabel": {
+      "comment": "Change email sheet: label of the email field. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New email"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nouvelle adresse e-mail"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nouvelle adresse courriel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni e-posta"
+          }
+        }
+      }
+    },
+    "email.change.message": {
+      "comment": "Change email sheet: explanation (sign-in method unknown).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll send a 6-digit code to this address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresine 6 haneli bir kod göndereceğiz."
+          }
+        }
+      }
+    },
+    "email.change.messageApple": {
+      "comment": "Change email sheet: explanation for Sign in with Apple users.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Apple."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les e-mails y seront envoyés. Vous continuerez à vous connecter avec Apple."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les courriels y seront envoyés. Vous continuerez à vous connecter avec Apple."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Apple ile girişin değişmez."
+          }
+        }
+      }
+    },
+    "email.change.messageEmail": {
+      "comment": "Change email sheet: explanation for users who sign in with an email code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll send a 6-digit code to this address. Once you enter it, you’ll sign in with this address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Une fois le code saisi, vous vous connecterez avec cette adresse."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Une fois le code saisi, vous vous connecterez avec cette adresse."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresine 6 haneli bir kod göndereceğiz. Kodu yazınca bu adres giriş adresin olur."
+          }
+        }
+      }
+    },
+    "email.change.messageGoogle": {
+      "comment": "Change email sheet: explanation for Google sign-in users.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll send a 6-digit code to this address. Notifications and emails will go there. You’ll still sign in with Google."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les e-mails y seront envoyés. Vous continuerez à vous connecter avec Google."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous enverrons un code à 6 chiffres à cette adresse. Les notifications et les courriels y seront envoyés. Vous continuerez à vous connecter avec Google."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Google ile girişin değişmez."
+          }
+        }
+      }
+    },
+    "email.change.title": {
+      "comment": "Change email sheet: title above the explanation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your new email"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nouvelle adresse e-mail"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nouvelle adresse courriel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni e-posta adresin"
+          }
+        }
+      }
+    },
+    "email.change.updatedToast": {
+      "comment": "Toast after the new email address was verified.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adresse e-mail mise à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adresse courriel mise à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta adresin güncellendi"
+          }
+        }
+      }
+    },
     "error.assistant.busy": {
       "comment": "Assistant chat stream error ai_rate_limited / ai_overloaded, used only when the server sends no message of its own.",
       "extractionState": "manual",
@@ -19695,6 +19935,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kod şu an gönderilemiyor. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "error.auth.emailTaken": {
+      "comment": "Change email: the new address belongs to another account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another yabidi account already uses this email. Enter a different address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un autre compte yabidi utilise déjà cette adresse. Saisissez une autre adresse."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un autre compte yabidi utilise déjà cette adresse. Saisissez une autre adresse."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adresle açılmış başka bir yabidi hesabı var. Başka bir adres yaz."
+          }
+        }
+      }
+    },
+    "error.auth.emailUnchanged": {
+      "comment": "Change email: the new address is the current one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email is already on your account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette adresse est déjà associée à votre compte."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette adresse est déjà associée à votre compte."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adres zaten hesabında kayıtlı."
           }
         }
       }
@@ -20025,6 +20325,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sunucuya ulaşılamadı. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "error.photo.unreadable": {
+      "comment": "Error when a chosen photo (profile photo) can’t be read, from the phone or the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo couldn’t be read. Choose another photo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de lire cette photo. Choisissez-en une autre."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de lire cette photo. Choisissez-en une autre."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu fotoğraf okunamadı. Başka bir fotoğraf seç."
           }
         }
       }
@@ -22640,7 +22970,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ bütçesi %1$@ doldu"
+            "value": "%2$@ bütçesinin %1$@ doldu"
           }
         }
       }
@@ -22670,7 +23000,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$@ bütçesi de %3$@ dolu"
+            "value": "%1$@ · %2$@ %3$@"
           }
         }
       }
@@ -23216,7 +23546,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ ayında markete %1$@ harcadın; %4$@ ayına göre %3$@ az."
+            "value": "%2$@ markete %1$@ harcadın, %4$@ %3$@ az."
           }
         }
       }
@@ -23276,7 +23606,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ ayında markete %1$@ harcadın; %3$@ ayıyla aynı."
+            "value": "%2$@ markete %1$@ harcadın, %3$@ ile aynı."
           }
         }
       }
@@ -23336,7 +23666,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ ayında markete %1$@ harcadın; %4$@ ayına göre %3$@ fazla."
+            "value": "%2$@ markete %1$@ harcadın, %4$@ %3$@ fazla."
           }
         }
       }
@@ -24547,6 +24877,36 @@
         }
       }
     },
+    "launch.intro.chat.sampleAmount": {
+      "comment": "Launch carousel slide 1 illustration: the number (only digits, no currency, no separators) shown as the amount of the example expense row. It must be the same number as in launch.intro.chat.sampleMessage (\"Add coffee $5\" → 5). The app formats it in the device’s currency. (max ~6 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "3"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "3"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85"
+          }
+        }
+      }
+    },
     "launch.intro.chat.sampleMessage": {
       "comment": "Launch carousel slide 1 illustration: the user's chat bubble to the assistant, an example of adding an expense by typing it. Use a typical local coffee price and currency. (max ~24 chars)",
       "extractionState": "manual",
@@ -24818,31 +25178,31 @@
       }
     },
     "launch.legal.agreement": {
-      "comment": "Launch (welcome) screen: small centered legal line under the sign-in buttons. **…** is Markdown bold around the two document names (Terms of Service and Privacy Policy); keep the markers around them.",
+      "comment": "Launch (welcome) screen: small centered legal line under the sign-in buttons. The two document names are Markdown links to the website ([name](url)); tapping opens the page. Keep the link syntax and the URLs (use the site’s page for your language when it exists: https://yabidi.com/<lang>/terms; otherwise the English page).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "By continuing, you agree to the **Terms** and acknowledge the **Privacy Policy**."
+            "value": "By continuing, you agree to the [Terms](https://yabidi.com/terms) and acknowledge the [Privacy Policy](https://yabidi.com/privacy)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "En continuant, vous acceptez les **Conditions d’utilisation** et confirmez avoir lu la **Politique de confidentialité**."
+            "value": "En continuant, vous acceptez les [Conditions d’utilisation](https://yabidi.com/terms) et confirmez avoir lu la [Politique de confidentialité](https://yabidi.com/privacy)."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "En continuant, vous acceptez les **Conditions d’utilisation** et confirmez avoir lu la **Politique de confidentialité**."
+            "value": "En continuant, vous acceptez les [Conditions d’utilisation](https://yabidi.com/terms) et confirmez avoir lu la [Politique de confidentialité](https://yabidi.com/privacy)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devam ederek **Koşullar**’ı ve **Gizlilik**’i kabul edersin."
+            "value": "Devam ederek [Koşullar](https://yabidi.com/tr/terms)’ı ve [Gizlilik](https://yabidi.com/tr/privacy)’i kabul edersin."
           }
         }
       }
@@ -27175,6 +27535,36 @@
         }
       }
     },
+    "onboarding.budget.currencyOption": {
+      "comment": "Setup step 3: the only (checked) item in the currency menu above the amount, for any base currency other than Turkish lira (which uses onboarding.budget.currencyTRY). E.g. 'US dollar (USD)', 'Canadian dollar (CAD)'. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "onboarding.budget.currencyTRY": {
       "comment": "Setup step 3: the only (checked) item in the currency menu above the amount. (max ~28 chars)",
       "extractionState": "manual",
@@ -27957,6 +28347,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Harcamalarımı takip etmek"
+          }
+        }
+      }
+    },
+    "onboarding.name.continue": {
+      "comment": "Onboarding › name step: primary button that saves the name and goes to the next step. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuer"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
+          }
+        }
+      }
+    },
+    "onboarding.name.message": {
+      "comment": "Onboarding › name step: explanation under the title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll use it to greet you in notifications and chat. You can change it later in Profile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous l’utiliserons pour vous saluer dans les notifications et la conversation. Vous pourrez le modifier plus tard dans Profil."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous l’utiliserons pour vous saluer dans les notifications et la conversation. Vous pourrez le modifier plus tard dans Profil."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimlerde ve sohbette sana adınla hitap edelim. Sonra Profil’den değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "onboarding.name.saveFailed": {
+      "comment": "Onboarding › name step: error when saving the name fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your name. Check your connection and try again, or skip this step."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez, ou passez cette étape."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez, ou passez cette étape."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene ya da atla."
+          }
+        }
+      }
+    },
+    "onboarding.name.title": {
+      "comment": "Onboarding › name step: title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What’s your name?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Comment vous appelez-vous ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Comment vous appelez-vous?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın ne?"
           }
         }
       }
@@ -29546,7 +30056,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaynak: %@"
+            "value": "%@"
           }
         }
       }
@@ -30601,6 +31111,924 @@
         }
       }
     },
+    "profile.email.footnoteApple": {
+      "comment": "Profile screen: footnote under the email row for Sign in with Apple users.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You sign in with Apple. Your email is only used for notifications and emails, and your sign-in stays the same."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous vous connectez avec Apple. Votre adresse e-mail sert uniquement aux notifications et aux e-mails. Votre connexion ne change pas."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous vous connectez avec Apple. Votre adresse courriel sert uniquement aux notifications et aux courriels. Votre connexion ne change pas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez."
+          }
+        }
+      }
+    },
+    "profile.email.footnoteEmail": {
+      "comment": "Profile screen: footnote under the email row for users who sign in with an email code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your email is also how you sign in. If you change it, you’ll sign in with the new address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre adresse e-mail sert aussi à vous connecter. Si vous la modifiez, vous vous connecterez avec la nouvelle adresse."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre adresse courriel sert aussi à vous connecter. Si vous la modifiez, vous vous connecterez avec la nouvelle adresse."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta adresin aynı zamanda giriş adresin. Değiştirirsen yeni adresle giriş yaparsın."
+          }
+        }
+      }
+    },
+    "profile.email.footnoteGoogle": {
+      "comment": "Profile screen: footnote under the email row for Google sign-in users.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You sign in with Google. Your email is only used for notifications and emails, and your sign-in stays the same."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous vous connectez avec Google. Votre adresse e-mail sert uniquement aux notifications et aux e-mails. Votre connexion ne change pas."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous vous connectez avec Google. Votre adresse courriel sert uniquement aux notifications et aux courriels. Votre connexion ne change pas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez."
+          }
+        }
+      }
+    },
+    "profile.email.hint": {
+      "comment": "VoiceOver hint of the email row on the profile screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change it with a code sent to the new address"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifiable avec un code envoyé à la nouvelle adresse"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifiable avec un code envoyé à la nouvelle adresse"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni adresine gönderilen kodla değiştirirsin"
+          }
+        }
+      }
+    },
+    "profile.familyName": {
+      "comment": "Profile screen and name editor: label of the last-name field/row. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soyadı"
+          }
+        }
+      }
+    },
+    "profile.givenName": {
+      "comment": "Profile screen and name editor: label of the first-name field/row. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prénom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prénom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        }
+      }
+    },
+    "profile.name.appleFootnote": {
+      "comment": "Profile screen: footnote for Sign in with Apple users whose name is empty.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple shares your name only the first time you sign in. You can add it here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple ne partage votre nom qu’à la première connexion. Vous pouvez l’ajouter ici."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple ne partage votre nom qu’à la première connexion. Vous pouvez l’ajouter ici."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple adını yalnızca ilk girişte paylaşır. Adını buradan yazabilirsin."
+          }
+        }
+      }
+    },
+    "profile.name.editFootnote": {
+      "comment": "Name editor sheet: footnote under the fields.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name is used to greet you in notifications and chat. A first or last name is enough."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom sert à vous saluer dans les notifications et la conversation. Un prénom ou un nom suffit."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom sert à vous saluer dans les notifications et la conversation. Un prénom ou un nom suffit."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır. Ad ya da soyadından biri yeter."
+          }
+        }
+      }
+    },
+    "profile.name.editTitle": {
+      "comment": "Name editor sheet: navigation title. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad ve soyadı"
+          }
+        }
+      }
+    },
+    "profile.name.familyPlaceholder": {
+      "comment": "Name editor and onboarding name step: placeholder of the last-name field. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your last name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soyadın"
+          }
+        }
+      }
+    },
+    "profile.name.footnote": {
+      "comment": "Profile screen: footnote under the name rows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name is used to greet you in notifications and chat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom sert à vous saluer dans les notifications et la conversation."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre nom sert à vous saluer dans les notifications et la conversation."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır."
+          }
+        }
+      }
+    },
+    "profile.name.givenPlaceholder": {
+      "comment": "Name editor and onboarding name step: placeholder of the first-name field. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre prénom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre prénom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın"
+          }
+        }
+      }
+    },
+    "profile.name.hint": {
+      "comment": "VoiceOver hint of the first-name and last-name rows on the profile screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edits your first and last name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifie votre prénom et votre nom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifie votre prénom et votre nom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adını ve soyadını düzenler"
+          }
+        }
+      }
+    },
+    "profile.name.saveFailed": {
+      "comment": "Name editor: error when saving the name fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your name. Check your connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre nom. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "profile.name.tooLong": {
+      "comment": "Name editor and onboarding name step: field error when a name is too long.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Use up to %lld character."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Use up to %lld characters."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractères maximum."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractère maximum."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractères maximum."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractères maximum."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractère maximum."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld caractères maximum."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok %lld karakter olabilir."
+          }
+        }
+      }
+    },
+    "profile.name.updatedToast": {
+      "comment": "Toast after the name was saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom mis à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom mis à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adın güncellendi"
+          }
+        }
+      }
+    },
+    "profile.navTitle": {
+      "comment": "Profile screen: navigation title (photo, name, email). (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Profil"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Profil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil bilgileri"
+          }
+        }
+      }
+    },
+    "profile.photo.change": {
+      "comment": "Profile screen: button under the avatar when a photo is set (opens the photo picker). (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Changer de photo"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Changer de photo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğrafı değiştir"
+          }
+        }
+      }
+    },
+    "profile.photo.choose": {
+      "comment": "Profile screen: button under the avatar when there is no photo yet (opens the photo picker). (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir une photo"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisir une photo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf seç"
+          }
+        }
+      }
+    },
+    "profile.photo.remove": {
+      "comment": "Profile screen: small button next to Change photo. (max ~18 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldır"
+          }
+        }
+      }
+    },
+    "profile.photo.removeA11y": {
+      "comment": "VoiceOver label of the Remove button under the avatar.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove profile photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la photo de profil"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la photo de profil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil fotoğrafını kaldır"
+          }
+        }
+      }
+    },
+    "profile.photo.removeConfirmButton": {
+      "comment": "Destructive button of the remove-photo confirmation. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la photo"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la photo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğrafı kaldır"
+          }
+        }
+      }
+    },
+    "profile.photo.removeConfirmMessage": {
+      "comment": "Confirmation sheet body before removing the profile photo.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your initials will show instead. You can choose a new photo anytime."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos initiales s’afficheront à la place. Vous pouvez choisir une nouvelle photo à tout moment."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos initiales s’afficheront à la place. Vous pouvez choisir une nouvelle photo à tout moment."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğrafının yerine adının baş harfleri görünür. İstediğin zaman yeni fotoğraf seçebilirsin."
+          }
+        }
+      }
+    },
+    "profile.photo.removeConfirmTitle": {
+      "comment": "Confirmation sheet title before removing the profile photo.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove your profile photo?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer votre photo de profil ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer votre photo de profil?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil fotoğrafı kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "profile.photo.removeFailed": {
+      "comment": "Error toast when removing the photo fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t remove your photo. Check your connection."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de supprimer la photo. Vérifiez votre connexion."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de supprimer la photo. Vérifiez votre connexion."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf kaldırılamadı, bağlantını kontrol et"
+          }
+        }
+      }
+    },
+    "profile.photo.removedToast": {
+      "comment": "Toast after the profile photo was removed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile photo removed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Photo de profil supprimée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Photo de profil supprimée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil fotoğrafın kaldırıldı"
+          }
+        }
+      }
+    },
+    "profile.photo.updatedToast": {
+      "comment": "Toast after a new profile photo was uploaded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile photo updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Photo de profil mise à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Photo de profil mise à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil fotoğrafın güncellendi"
+          }
+        }
+      }
+    },
+    "profile.photo.uploadFailed": {
+      "comment": "Error toast when the photo upload fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t upload your photo. Check your connection."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’envoyer la photo. Vérifiez votre connexion."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’envoyer la photo. Vérifiez votre connexion."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf yüklenemedi, bağlantını kontrol et"
+          }
+        }
+      }
+    },
+    "profile.section.personal": {
+      "comment": "Profile screen: section header above the name and email rows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal info"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Informations personnelles"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Renseignements personnels"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişisel bilgiler"
+          }
+        }
+      }
+    },
     "recurring.add": {
       "comment": "Opens Add transaction with “Recurring” switched on: primary button of the Recurring empty state, and VoiceOver label of the “+” toolbar button on Recurring. (max ~28 chars)",
       "extractionState": "manual",
@@ -30818,25 +32246,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monthly on day %lld"
+            "value": "Monthly on day %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Chaque mois, le %lld"
+            "value": "Chaque mois, le %@"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Chaque mois, le %lld"
+            "value": "Chaque mois, le %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her ayın %lld. günü"
+            "value": "Her ayın %@"
           }
         }
       }
@@ -34195,6 +35623,36 @@
         }
       }
     },
+    "settings.general.country": {
+      "comment": "Settings › General: row showing the user’s country (from the App Store country, changeable here). The country decides the banks, the default currency and local suggestions. The value is the country name. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pays"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pays"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ülke"
+          }
+        }
+      }
+    },
     "settings.general.header": {
       "comment": "Profile screen: section header (language, currency, appearance, categories). (max ~32 chars)",
       "extractionState": "manual",
@@ -35203,6 +36661,66 @@
         }
       }
     },
+    "settings.profile.addName": {
+      "comment": "Settings › profile header: shown in place of the name when the account has no name yet (tinted, tappable). (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajoutez votre nom"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajoutez votre nom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adını ekle"
+          }
+        }
+      }
+    },
+    "settings.profile.edit": {
+      "comment": "Settings › profile header: link under the name and email that opens the profile screen. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifier le profil"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modifier le profil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profili düzenle"
+          }
+        }
+      }
+    },
     "settings.profile.fallbackName": {
       "comment": "Profile screen header: shown in place of the user's name when no name is known yet (under a generic person avatar). (max ~24 chars)",
       "extractionState": "manual",
@@ -35229,6 +36747,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profil"
+          }
+        }
+      }
+    },
+    "settings.profile.hint": {
+      "comment": "VoiceOver hint of the Settings profile header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens your profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvre votre profil"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvre votre profil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil bilgilerini açar"
           }
         }
       }
@@ -37304,25 +38852,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repeats monthly on day %lld"
+            "value": "Repeats monthly on day %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Se répète le %lld de chaque mois"
+            "value": "Se répète le %@ de chaque mois"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Se répète le %lld de chaque mois"
+            "value": "Se répète le %@ de chaque mois"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her ayın %lld. günü tekrarlar"
+            "value": "Her ayın %@ tekrarlar"
           }
         }
       }

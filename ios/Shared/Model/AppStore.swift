@@ -94,6 +94,8 @@ final class AppStore {
     var userName: String { view.profile.userName }
     /// Toplamların para birimi (profil; kullanıcı seçmediyse ülkesinin para birimi).
     var baseCurrency: String { view.profile.baseCurrency }
+    /// Kullanıcının ülkesi (ISO alfa-2); bilinmiyorsa boş.
+    var country: String { view.profile.country }
     var onboarded: Bool { view.profile.onboarded }
     /// Arşivdekiler dahil (eski hareketlerdeki hesap adları için).
     var accounts: [Account] { view.accounts }

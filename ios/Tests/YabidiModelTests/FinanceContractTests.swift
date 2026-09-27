@@ -261,6 +261,9 @@ struct FinanceContractTests {
     static var profile: FinanceProfile {
         var profile = MockData.profile
         profile.netWorthSnapshots = [NetWorthSnapshot(month: "2026-08", value: 22_160)]
+        // Boş ülke ve dil yazılmaz; alanların sözleşmesi dolu değerle denetlenir.
+        profile.country = "TR"
+        profile.locale = "tr-TR"
         return profile
     }
 
@@ -292,7 +295,8 @@ struct FinanceContractTests {
         let goal = GoalForm(id: id, name: "Tatil", symbol: "sun.max", target: 1, deadline: Self.date, accountID: id)
         let payment = DebtPaymentForm(id: id, debtID: id, amount: 1, fromAccountID: id, date: Self.date)
         let profile = ProfileChange(userName: "Ayşe", onboarded: true, amountsHidden: true, baseCurrency: "TRY", notifyPayments: true,
-                                    paymentReminderDays: 3, notifyBudget: true, notifyWeekly: true, timeZone: "Europe/Istanbul")
+                                    paymentReminderDays: 3, notifyBudget: true, notifyWeekly: true, timeZone: "Europe/Istanbul",
+                                    country: "TR", locale: "tr-TR")
         let part = SplitPart(id: id, category: .food, amount: 1)
         let cases: [(any Encodable, String)] = [
             (tx, "TransactionFormInput"), (account, "AccountFormInput"), (goal, "GoalFormInput"),
@@ -380,7 +384,7 @@ struct FinanceContractTests {
                                    date: AppClock.date(2026, 9, 26, 14, 32), installments: 3)
         let request = try FinanceDocuments.mutation(.addTransaction(form))
         #expect(request.document.hasPrefix("mutation AddTransaction($input: TransactionFormInput!)"))
-        #expect(request.document.contains("result: addTransaction(input: $input) { ...View }"))
+        #expect(request.document.contains("result: addTransaction(input: $input) { ...View profile { country locale } }"))
         let variables = try #require(try JSONSerialization.jsonObject(with: request.variables) as? [String: Any])
         let input = try #require(variables["input"] as? [String: Any])
         #expect(input["id"] as? String == "0B000000-0000-0000-0000-000000000001")
