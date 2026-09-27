@@ -4320,6 +4320,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("onboarding.budget.currencyA11y", defaultValue: "Currency, Turkish lira", locale: L10n.locale, bundle: .main)
     }
 
+    /// Change it anytime in Profile
+    static var onboardingBudgetCurrencyChangeHint: LocalizedStringResource {
+        LocalizedStringResource("onboarding.budget.currencyChangeHint", defaultValue: "Change it anytime in Profile", locale: L10n.locale, bundle: .main)
+    }
+
     /// %1$@ (%2$@)
     static func onboardingBudgetCurrencyOption(currencyName: String, currencyCode: String) -> LocalizedStringResource {
         LocalizedStringResource("onboarding.budget.currencyOption", defaultValue: "\(currencyName) (\(currencyCode))", locale: L10n.locale, bundle: .main)
@@ -4348,11 +4353,6 @@ nonisolated extension LocalizedStringResource {
     /// Enter how much you plan to spend each month. You can change it anytime.
     static var onboardingBudgetMessageNoHistory: LocalizedStringResource {
         LocalizedStringResource("onboarding.budget.messageNoHistory", defaultValue: "Enter how much you plan to spend each month. You can change it anytime.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// More currencies coming soon
-    static var onboardingBudgetMoreCurrenciesSoon: LocalizedStringResource {
-        LocalizedStringResource("onboarding.budget.moreCurrenciesSoon", defaultValue: "More currencies coming soon", locale: L10n.locale, bundle: .main)
     }
 
     /// No income yet this month

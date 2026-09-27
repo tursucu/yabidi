@@ -16,7 +16,7 @@ struct OnbBudgetStep: View {
 
     var body: some View {
         OnbStepPage {
-            OnbTitleBlock(title: Text("Aylık bütçen ne olsun?"), message: message)
+            OnbTitleBlock(title: Text(.onboardingBudgetTitle), message: message)
             amountCard
             if !options.isEmpty {
                 HStack(spacing: YBSpace.s2) {
@@ -34,8 +34,8 @@ struct OnbBudgetStep: View {
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 InsightIcon(systemImage: "sparkles")
                 Text(store.history.isEmpty
-                     ? "Kategorilere genel bir başlangıç dağılımıyla bölerim; sonra her birini değiştirebilirsin."
-                     : "Kategori bütçelerini geçmiş harcamalarına göre ben dağıtırım; sonra her birini değiştirebilirsin.")
+                     ? String(localized: .onboardingBudgetAiNoteDefault)
+                     : String(localized: .onboardingBudgetAiNoteHistory))
                     .font(.callout)
                     .foregroundStyle(.ybText)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,7 +43,7 @@ struct OnbBudgetStep: View {
             .ybCard()
         } dock: {
             Button(action: submit) {
-                Text("Devam et").ybBusy(busy)
+                Text(.commonContinueAction).ybBusy(busy)
             }
             .buttonStyle(.yb(.primary, size: .block))
             .disabled(busy)
@@ -51,7 +51,7 @@ struct OnbBudgetStep: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Bitti") { focused = false }
+                Button(.commonDone) { focused = false }
             }
         }
         .onAppear { text = display(amount) }
@@ -82,21 +82,20 @@ struct OnbBudgetStep: View {
         VStack(spacing: YBSpace.s2) {
             currencyButton
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if Fmt.symbolLeads(currency) { symbol }
                 TextField("0", text: $text)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .focused($focused)
                     .fixedSize()
                     .foregroundStyle(.ybText)
-                    .accessibilityLabel("Aylık bütçe")
-                Text(Fmt.symbol(for: "TRY"))
-                    .foregroundStyle(.ybTextSecondary)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(.onboardingBudgetAmountA11y)
+                if !Fmt.symbolLeads(currency) { symbol }
             }
             .ybAmountLarge()
             Group {
                 if showError {
-                    Label("Bir tutar yaz.", systemImage: "exclamationmark.circle.fill")
+                    Label(.onboardingBudgetAmountError, systemImage: "exclamationmark.circle.fill")
                         .foregroundStyle(.ybNegative)
                 } else {
                     approx.foregroundStyle(.ybTextSecondary)
@@ -119,14 +118,31 @@ struct OnbBudgetStep: View {
         .onTapGesture { focused = true }
     }
 
-    /// Para birimi kapsülü: bütçe şimdilik yalnızca TRY.
+    /// Bütçenin para birimi: kullanıcının temel para birimi (Ayarlar'dan değişir).
+    private var currency: String { store.baseCurrency }
+
+    /// Tutarın yanındaki simge ("₺" sonda; "$" başta).
+    private var symbol: some View {
+        Text(verbatim: Fmt.symbol(for: currency))
+            .foregroundStyle(.ybTextSecondary)
+            .accessibilityHidden(true)
+    }
+
+    /// Para birimi kapsülü: bütçe temel para biriminde kurulur.
     private var currencyButton: some View {
         Menu {
-            Button {} label: { Label("Türk lirası (TRY)", systemImage: "checkmark") }
-            Text("Diğer para birimleri yakında")
+            Button {} label: {
+                if currency == "TRY" {
+                    Label(.onboardingBudgetCurrencyTRY, systemImage: "checkmark")
+                } else {
+                    Label(.onboardingBudgetCurrencyOption(currencyName: Fmt.currencyName(currency), currencyCode: currency),
+                          systemImage: "checkmark")
+                }
+            }
+            Text(.onboardingBudgetCurrencyChangeHint)
         } label: {
             HStack(spacing: YBSpace.s1) {
-                Text("TRY")
+                Text(verbatim: currency)
                 Image(systemName: "chevron.down").font(.caption2.weight(.bold))
             }
             .font(.subheadline.weight(.semibold))
@@ -138,14 +154,14 @@ struct OnbBudgetStep: View {
             .frame(minHeight: YBSize.touchMin)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel("Para birimi, Türk lirası")
+        .accessibilityLabel(.onboardingBudgetCurrencyA11y)
     }
 
     /// "Aylık gelir 42.500 ₺" (sunucunun bu ayki geliri).
     private var approx: Text {
         let income = store.monthIncome
-        guard income > 0 else { return Text("Aylık gelir henüz yok") }
-        return Text("Aylık gelir \(Fmt.money(income, decimals: false))")
+        guard income > 0 else { return Text(.onboardingBudgetNoIncome) }
+        return Text(.onboardingBudgetIncome(income: Fmt.money(income, decimals: false)))
     }
 
     // MARK: Öneri
@@ -156,10 +172,10 @@ struct OnbBudgetStep: View {
         let start = store.budgetStart
         guard let average = start.averageExpense, start.averageMonths > 0 else {
             return store.budgets.isEmpty
-                ? Text("Ayda ne kadar harcamayı planladığını yaz. İstediğin zaman değiştirebilirsin.")
-                : Text("Kategori bütçelerinin toplamıyla başlayabilir, sonra değiştirebilirsin.")
+                ? Text(.onboardingBudgetMessageNoHistory)
+                : Text(.onboardingBudgetMessageExistingBudgets)
         }
-        return Text("Son \(start.averageMonths) ayda ortalama \(Fmt.money(average, decimals: false)) harcamışsın. Buna göre bir başlangıç seçebilirsin.")
+        return Text(.onboardingBudgetMessageAverage(months: start.averageMonths, averageSpending: Fmt.money(average, decimals: false)))
     }
 
     /// Hazır seçenekler sunucudan: önerinin (kategori bütçeleri toplamı) altındaki iki yuvarlak tutar ve öneri,

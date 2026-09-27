@@ -33974,6 +33974,25 @@
   }
  },
  {
+  "id": "onboarding.budget.currencyChangeHint",
+  "surface": "ios",
+  "tr": "Profil’den değiştirebilirsin",
+  "en": "Change it anytime in Profile",
+  "enState": "machine",
+  "context": "Setup step 3: second (disabled) line in the currency menu above the amount, under the checked base currency. 'Profile' is the in-app Profile screen (settings.navTitle) where the Primary currency row lives.",
+  "locations": [
+   "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 36,
+  "notes": "Added by the i18n refactor; replaces onboarding.budget.moreCurrenciesSoon ('More currencies coming soon'), which is no longer true now that the base currency can be changed in Profile › General (and App Review flags 'coming soon' copy).",
+  "fr": {
+   "value": "Vous pouvez la modifier dans Profil",
+   "state": "machine"
+  }
+ },
+ {
   "id": "onboarding.budget.currencyOption",
   "surface": "ios",
   "tr": "%1$@ (%2$@)",
@@ -34224,40 +34243,6 @@
   },
   "nl": {
    "value": "Vul in hoeveel je per maand wilt uitgeven. Je kunt het altijd aanpassen.",
-   "state": "machine"
-  }
- },
- {
-  "id": "onboarding.budget.moreCurrenciesSoon",
-  "surface": "ios",
-  "tr": "Diğer para birimleri yakında",
-  "en": "More currencies coming soon",
-  "enState": "machine",
-  "context": "Setup step 3: disabled info line in the currency menu.",
-  "locations": [
-   "ios/Yabidi/Features/Onboarding/OnbBudgetStep.swift:126"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 32,
-  "de": {
-   "value": "Weitere Währungen folgen bald",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "D’autres devises arrivent bientôt",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Altre valute in arrivo",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Pronto habrá más monedas",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Meer valuta volgen binnenkort",
    "state": "machine"
   }
  },

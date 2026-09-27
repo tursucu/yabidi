@@ -17,10 +17,10 @@ struct OnbAccountsStep: View {
 
     var body: some View {
         OnbStepPage {
-            OnbTitleBlock(title: Text("Hesaplarını ekle"),
+            OnbTitleBlock(title: Text(.onboardingAccountsTitle),
                           message: Capabilities.documentReading
-                            ? Text("En hızlısı ekstre ya da hesap dökümü göndermek. Okuyup alanları ben dolduruyorum.")
-                            : Text("Banka hesabını, kartını ya da nakdini ekle; bakiyeyi sen yazarsın."))
+                            ? Text(.onboardingAccountsMessageWithDocuments)
+                            : Text(.onboardingAccountsMessageManual))
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 // Belge okuma yalnızca örnek verilerde; gerçek veride hesaplar elle eklenir.
                 if Capabilities.documentReading {
@@ -31,23 +31,23 @@ struct OnbAccountsStep: View {
             .fixedSize(horizontal: false, vertical: true)
 
             if !items.isEmpty {
-                YBSectionHeader(title: "Eklenenler", trailing: "\(checkedCount) hesap")
+                YBSectionHeader(title: .onboardingAccountsAddedHeader, trailing: String(localized: .onboardingAccountsAddedCount(checkedCount: checkedCount)))
                 YBList {
                     ForEach($items) { $item in
                         row($item)
                     }
                 }
             }
-            Text("Kalanları sonra da ekleyebilirsin; plan kendini günceller.")
+            Text(.onboardingAccountsAddLaterNote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
         } dock: {
             Button(action: onContinue) {
                 Group {
                     if checkedCount > 0 {
-                        Text("\(checkedCount) hesapla devam et")
+                        Text(.onboardingAccountsContinueCount(checkedCount: checkedCount))
                     } else {
-                        Text("Hesap eklemeden devam et")
+                        Text(.onboardingAccountsContinueNone)
                     }
                 }
                 .ybBusy(busy)
@@ -79,14 +79,14 @@ struct OnbAccountsStep: View {
             .frame(width: 30, height: 30)
             .background(.ybPrimarySoft, in: RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
             .accessibilityHidden(true)
-            Text("Belge yükle").font(.headline).foregroundStyle(.ybText)
+            Text(.onboardingAccountsUploadDocument).font(.headline).foregroundStyle(.ybText)
             Group {
                 if reading {
-                    Text("Okunuyor…")
+                    Text(.onboardingAccountsReading)
                 } else if next == nil {
-                    Text("Hepsi eklendi")
+                    Text(.onboardingAccountsAllAdded)
                 } else {
-                    Text("Ekstre, döküm, PDF")
+                    Text(.onboardingAccountsUploadDocumentSubtitle)
                 }
             }
             .font(.footnote)
@@ -104,8 +104,8 @@ struct OnbAccountsStep: View {
                 .frame(width: 30, height: 30)
                 .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
                 .accessibilityHidden(true)
-            Text("Elle ekle").font(.headline).foregroundStyle(.ybText)
-            Text("Banka, kart, nakit").font(.footnote).foregroundStyle(.ybTextSecondary)
+            Text(.onboardingAccountsAddManually).font(.headline).foregroundStyle(.ybText)
+            Text(.onboardingAccountsAddManuallySubtitle).font(.footnote).foregroundStyle(.ybTextSecondary)
         }
     }
 
@@ -140,7 +140,7 @@ struct OnbAccountsStep: View {
                         YBAmount(value: it.account.balance, currency: it.account.currency,
                                  color: it.isOn ? nil : .ybTextSecondary)
                         if it.account.isLiability {
-                            Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
+                            Text(.onboardingAccountsOwedCaption).font(.footnote).foregroundStyle(.ybTextSecondary)
                         }
                     }
                     YBCheckbox(isOn: it.isOn)
@@ -158,15 +158,15 @@ struct OnbAccountsStep: View {
         case .document:
             HStack(spacing: 6) {
                 Text(item.account.institution)
-                YBBadge(text: "Dökümden", systemImage: "sparkles", tone: .ai)
+                YBBadge(text: .onboardingAccountsFromBankStatementBadge, systemImage: "sparkles", tone: .ai)
             }
         case .statement:
             HStack(spacing: 6) {
                 Text(item.account.kind.title)
-                YBBadge(text: "Ekstreden", systemImage: "sparkles", tone: .ai)
+                YBBadge(text: .onboardingAccountsFromStatementBadge, systemImage: "sparkles", tone: .ai)
             }
         case .manual:
-            Text(item.account.kind == .cash ? "Elle" : item.account.kind.title + " · Elle")
+            Text(item.account.kind == .cash ? String(localized: .onboardingAccountsSourceManual) : item.account.kind.title + " · Elle")
         }
     }
 

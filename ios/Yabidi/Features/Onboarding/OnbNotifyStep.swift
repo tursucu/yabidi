@@ -17,11 +17,11 @@ struct OnbNotifyStep: View {
                     .frame(width: 88, height: 88)
                     .background(.ybPrimarySoft, in: Circle())
                     .accessibilityHidden(true)
-                Text("Ödemeleri kaçırma")
+                Text(.onboardingNotifyTitle)
                     .font(.ybTitle1)
                     .foregroundStyle(.ybText)
                     .accessibilityAddTraits(.isHeader)
-                Text("Sadece önemli anlarda haber veririm.")
+                Text(.onboardingNotifyMessage)
                     .font(.body)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -29,9 +29,9 @@ struct OnbNotifyStep: View {
             .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: YBSpace.s3) {
-                YBBenefitRow(systemImage: "calendar", text: Text("Son ödeme gününden 3 gün önce hatırlatma"))
-                YBBenefitRow(systemImage: "exclamationmark.triangle", text: Text("Bütçe %80’e gelince kısa bir not"))
-                YBBenefitRow(systemImage: "doc.text", text: Text("Ekstre kesildiğinde özet"))
+                YBBenefitRow(systemImage: "calendar", text: Text(.onboardingNotifyBenefitDueDate))
+                YBBenefitRow(systemImage: "exclamationmark.triangle", text: Text(.onboardingNotifyBenefitBudget))
+                YBBenefitRow(systemImage: "doc.text", text: Text(.onboardingNotifyBenefitStatement))
             }
             .padding(.top, YBSpace.s1)
         } dock: {
@@ -39,20 +39,20 @@ struct OnbNotifyStep: View {
                 HStack(spacing: YBSpace.s2) {
                     if requesting {
                         ProgressView().tint(.ybOnPrimary)
-                        Text("İzin bekleniyor")
+                        Text(.onboardingNotifyWaiting)
                     } else {
-                        Text("Bildirimlere izin ver")
+                        Text(.onboardingNotifyAllow)
                     }
                 }
             }
             .buttonStyle(.yb(.primary, size: .block))
             .allowsHitTesting(!requesting)
 
-            Button("Şimdi değil", action: onFinish)
+            Button(.commonNotNow, action: onFinish)
                 .buttonStyle(.yb(.text))
                 .disabled(requesting)
 
-            Text("Ayarlar’dan istediğin zaman değiştirebilirsin.")
+            Text(.onboardingNotifyFootnote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .multilineTextAlignment(.center)

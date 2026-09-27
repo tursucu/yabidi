@@ -27535,6 +27535,36 @@
         }
       }
     },
+    "onboarding.budget.currencyChangeHint": {
+      "comment": "Setup step 3: second (disabled) line in the currency menu above the amount, under the checked base currency. 'Profile' is the in-app Profile screen (settings.navTitle) where the Primary currency row lives. (max ~36 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change it anytime in Profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez la modifier dans Profil"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez la modifier dans Profil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil’den değiştirebilirsin"
+          }
+        }
+      }
+    },
     "onboarding.budget.currencyOption": {
       "comment": "Setup step 3: the only (checked) item in the currency menu above the amount, for any base currency other than Turkish lira (which uses onboarding.budget.currencyTRY). E.g. 'US dollar (USD)', 'Canadian dollar (CAD)'. (max ~28 chars)",
       "extractionState": "manual",
@@ -27789,36 +27819,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayda ne kadar harcamayı planladığını yaz. İstediğin zaman değiştirebilirsin."
-          }
-        }
-      }
-    },
-    "onboarding.budget.moreCurrenciesSoon": {
-      "comment": "Setup step 3: disabled info line in the currency menu. (max ~32 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More currencies coming soon"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "D’autres devises arrivent bientôt"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "D’autres devises arrivent bientôt"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diğer para birimleri yakında"
           }
         }
       }

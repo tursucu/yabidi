@@ -77,11 +77,11 @@ struct OnboardingFlow: View {
             }
             .buttonStyle(.plain)
             .glassEffect(.regular.interactive(), in: .circle)
-            .accessibilityLabel("Geri")
+            .accessibilityLabel(.onboardingBackA11y)
 
             OnbProgressBar(current: index + 1, total: steps.count)
 
-            Button("Atla", action: skip)
+            Button(.commonSkip, action: skip)
                 .buttonStyle(.yb(.text, size: .compact))
         }
         .padding(.horizontal, YBSpace.s4)
@@ -216,7 +216,7 @@ struct OnboardingFlow: View {
         } catch let error as FinanceOperationError {
             nameError = error.message
         } catch {
-            nameError = String(localized: "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene ya da atla.")
+            nameError = String(localized: .onboardingNameSaveFailed)
         }
         return false
     }
@@ -288,7 +288,7 @@ extension Account {
     /// bakiye, para birimi). Türetilen değerleri kayıttan sonra sunucu hesaplar.
     init(draft form: AccountForm) {
         self.init(id: form.id, name: form.name, institution: form.institution ?? "", kind: form.kind, balance: form.balance)
-        currency = form.currency ?? "TRY"
+        currency = form.currency ?? Fmt.baseCurrency
         note = form.note
     }
 }
@@ -311,8 +311,8 @@ struct OnbProgressBar: View {
         .frame(maxWidth: .infinity)
         .animation(.smooth(duration: 0.3), value: current)
         .accessibilityElement()
-        .accessibilityLabel("Kurulum")
-        .accessibilityValue("Adım \(current) / \(total)")
+        .accessibilityLabel(.onboardingProgressA11yLabel)
+        .accessibilityValue(.onboardingProgressA11yValue(current: current, total: total))
     }
 }
 
