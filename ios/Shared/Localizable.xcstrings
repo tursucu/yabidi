@@ -42649,6 +42649,66 @@
         }
       }
     },
+    "widget.budget.empty.message": {
+      "comment": "Budget widget when the user has no budget: second line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set one up to see your month here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Créez-en un pour voir votre mois ici."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Créez-en un pour voir votre mois ici."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurunca ayın durumu burada görünür."
+          }
+        }
+      }
+    },
+    "widget.budget.empty.title": {
+      "comment": "Budget widget when the user has no budget. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No budget yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas encore de budget"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas encore de budget"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz bütçen yok"
+          }
+        }
+      }
+    },
     "widget.budget.header": {
       "comment": "'Budget' widget: small header label with the current month's name (e.g. 'September budget'). (max ~16 chars)",
       "extractionState": "manual",
@@ -42817,6 +42877,114 @@
         }
       }
     },
+    "widget.budget.remainingA11y": {
+      "comment": "Budget widget: VoiceOver version of widget.budget.remaining (the amount is spoken, \"hidden amount\" in private mode).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ left, %arg day to go"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ left, %arg days to go"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jours"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jour"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jours"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jours"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jour"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "Il reste %1$@ et %arg jours"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan %1$@, %2$lld gün"
+          }
+        }
+      }
+    },
     "widget.control.addExpense": {
       "comment": "Control Center control: title shown on the control and its name in the controls gallery; opens the app to add an expense. (max ~16 chars)",
       "extractionState": "manual",
@@ -42877,36 +43045,6 @@
         }
       }
     },
-    "widget.control.scanReceipt": {
-      "comment": "Control Center control: title and gallery name; opens the app's receipt scanner. (max ~16 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan receipt"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scanner un ticket"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Scanner un reçu"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiş tara"
-          }
-        }
-      }
-    },
     "widget.lock.budgetGaugeLabel": {
       "comment": "Lock screen circular widget: label of the budget gauge (the ring shows the percent used; the label is mainly read by VoiceOver). (max ~12 chars)",
       "extractionState": "manual",
@@ -42933,6 +43071,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bütçe"
+          }
+        }
+      }
+    },
+    "widget.lock.budgetStaleA11y": {
+      "comment": "Lock Screen circular widget: VoiceOver label when the summary could not be refreshed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget, not updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Budget, pas à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Budget, pas à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütçe, güncellenemedi"
           }
         }
       }
@@ -43023,6 +43191,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yaklaşan ödeme yok"
+          }
+        }
+      }
+    },
+    "widget.lock.paymentStale": {
+      "comment": "Lock Screen rectangular widget: next payment date when the summary could not be refreshed (days left are not shown because they may be out of date).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · not updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · pas à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · pas à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · güncellenemedi"
           }
         }
       }
@@ -43173,6 +43371,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "yabidi’yi aç"
+          }
+        }
+      }
+    },
+    "widget.stale": {
+      "comment": "Widgets: short note when the summary could not be refreshed (the last numbers stay on screen), and the message when there is nothing to show yet. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "güncellenemedi"
           }
         }
       }

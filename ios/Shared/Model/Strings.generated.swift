@@ -6680,6 +6680,16 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("widget.budget.description", defaultValue: "See your monthly budget and the categories to keep an eye on.", locale: L10n.locale, bundle: .main)
     }
 
+    /// Set one up to see your month here.
+    static var widgetBudgetEmptyMessage: LocalizedStringResource {
+        LocalizedStringResource("widget.budget.empty.message", defaultValue: "Set one up to see your month here.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// No budget yet
+    static var widgetBudgetEmptyTitle: LocalizedStringResource {
+        LocalizedStringResource("widget.budget.empty.title", defaultValue: "No budget yet", locale: L10n.locale, bundle: .main)
+    }
+
     /// %@ budget
     static func widgetBudgetHeader(monthName: String) -> LocalizedStringResource {
         LocalizedStringResource("widget.budget.header", defaultValue: "\(monthName) budget", locale: L10n.locale, bundle: .main)
@@ -6695,6 +6705,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("widget.budget.remaining", defaultValue: "\(remaining) left · \(daysLeft) days to go", locale: L10n.locale, bundle: .main)
     }
 
+    /// %1$@ left, %2$lld days to go
+    static func widgetBudgetRemainingA11y(remaining: String, daysLeft: Int) -> LocalizedStringResource {
+        LocalizedStringResource("widget.budget.remainingA11y", defaultValue: "\(remaining) left, \(daysLeft) days to go", locale: L10n.locale, bundle: .main)
+    }
+
     /// Add expense
     static var widgetControlAddExpense: LocalizedStringResource {
         LocalizedStringResource("widget.control.addExpense", defaultValue: "Add expense", locale: L10n.locale, bundle: .main)
@@ -6705,14 +6720,14 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("widget.control.askAssistant", defaultValue: "Ask assistant", locale: L10n.locale, bundle: .main)
     }
 
-    /// Scan receipt
-    static var widgetControlScanReceipt: LocalizedStringResource {
-        LocalizedStringResource("widget.control.scanReceipt", defaultValue: "Scan receipt", locale: L10n.locale, bundle: .main)
-    }
-
     /// Budget
     static var widgetLockBudgetGaugeLabel: LocalizedStringResource {
         LocalizedStringResource("widget.lock.budgetGaugeLabel", defaultValue: "Budget", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Budget, not updated
+    static var widgetLockBudgetStaleA11y: LocalizedStringResource {
+        LocalizedStringResource("widget.lock.budgetStaleA11y", defaultValue: "Budget, not updated", locale: L10n.locale, bundle: .main)
     }
 
     /// See your budget, next payment, and today’s spending.
@@ -6728,6 +6743,11 @@ nonisolated extension LocalizedStringResource {
     /// No upcoming payments
     static var widgetLockNoUpcomingPayment: LocalizedStringResource {
         LocalizedStringResource("widget.lock.noUpcomingPayment", defaultValue: "No upcoming payments", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %@ · not updated
+    static func widgetLockPaymentStale(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("widget.lock.paymentStale", defaultValue: "\(date) · not updated", locale: L10n.locale, bundle: .main)
     }
 
     /// Today: %@
@@ -6753,6 +6773,11 @@ nonisolated extension LocalizedStringResource {
     /// Open yabidi
     static var widgetOpenApp: LocalizedStringResource {
         LocalizedStringResource("widget.openApp", defaultValue: "Open yabidi", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Not updated
+    static var widgetStale: LocalizedStringResource {
+        LocalizedStringResource("widget.stale", defaultValue: "Not updated", locale: L10n.locale, bundle: .main)
     }
 
     /// Add

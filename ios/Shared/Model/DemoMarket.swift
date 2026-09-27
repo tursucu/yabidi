@@ -6,13 +6,13 @@ import Foundation
 ///
 /// Seçim açılışta bir kez, uygulama örnek veri modunda açıldıysa yapılır (`resolve`):
 /// 1. `-ybDemoMarket us|ca|tr` argümanı (ekran görüntüleri).
-/// 2. Cihazın ilk dili Türkçeyse Türkiye. Geçici kural: arayüz bugün yalnızca Türkçe; TR ekran görüntüsü tabanı
-///    (ios/scripts/snap.sh) değişmesin diye. İngilizce arayüz gelince kaldırılır.
+/// 2. Cihazın ilk dili Türkçeyse Türkiye: Türkçe arayüzde Türkçe adlı set (TR ekran görüntüsü tabanı da budur,
+///    ios/scripts/snap.sh).
 /// 3. Cihaz bölgesi: US → ABD, CA → Kanada, TR → Türkiye, diğer her bölge ABD.
 /// 4. Bölge yoksa ABD.
 ///
-/// Gerçek modda (SwiftUI önizlemeleri, uygulama içi testler, widget galerisi) örnek görünüm Türkiye setidir; tutar
-/// birimi ve saat de gerçek modunkidir (TRY, İstanbul), bölgeden bağımsız.
+/// Gerçek modda (SwiftUI önizlemeleri, uygulama içi testler) örnek görünüm Türkiye setidir; tutar birimi ve saat de
+/// gerçek modunkidir, bölgeden bağımsız. Widget galerisi seti cihazın dili ve bölgesiyle seçer (`resolve`).
 ///
 /// App Store ülkesi (StoreKit `Storefront.current`) kullanılmaz: yalnızca async okunur, set ise ilk kareden önce
 /// gerekir; senkron `SKPaymentQueue.storefront` iOS 18'den beri kullanımdan kalktı.

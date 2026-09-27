@@ -50271,6 +50271,44 @@
   }
  },
  {
+  "id": "widget.budget.empty.message",
+  "surface": "widget",
+  "tr": "Kurunca ayın durumu burada görünür.",
+  "en": "Set one up to see your month here.",
+  "enState": "machine",
+  "context": "Budget widget when the user has no budget: second line.",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Créez-en un pour voir votre mois ici.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "widget.budget.empty.title",
+  "surface": "widget",
+  "tr": "Henüz bütçen yok",
+  "en": "No budget yet",
+  "enState": "machine",
+  "context": "Budget widget when the user has no budget.",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pas encore de budget",
+   "state": "machine"
+  }
+ },
+ {
   "id": "widget.budget.header",
   "surface": "widget",
   "tr": "%@ bütçesi",
@@ -50425,6 +50463,49 @@
   }
  },
  {
+  "id": "widget.budget.remainingA11y",
+  "surface": "widget",
+  "tr": "Kalan %1$@, %2$lld gün",
+  "en": {
+   "one": "%1$@ left, %2$lld day to go",
+   "other": "%1$@ left, %2$lld days to go"
+  },
+  "enState": "machine",
+  "context": "Budget widget: VoiceOver version of widget.budget.remaining (the amount is spoken, \"hidden amount\" in private mode).",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "remaining",
+    "type": "money",
+    "source": "summary.spokenMoney(budget.remaining)",
+    "meaning": "budget left this month (spoken form)",
+    "example": "$1,230"
+   },
+   {
+    "token": "%2$lld",
+    "name": "daysLeft",
+    "type": "count",
+    "source": "summary.budget.daysLeft",
+    "meaning": "days left in the month",
+    "example": "4"
+   }
+  ],
+  "plural": true,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "plural": {
+    "one": "Il reste %1$@ et %2$lld jour",
+    "many": "Il reste %1$@ et %2$lld jours",
+    "other": "Il reste %1$@ et %2$lld jours"
+   },
+   "state": "machine"
+  }
+ },
+ {
   "id": "widget.control.addExpense",
   "surface": "widget",
   "tr": "Harcama ekle",
@@ -50501,46 +50582,6 @@
   }
  },
  {
-  "id": "widget.control.scanReceipt",
-  "surface": "widget",
-  "tr": "Fiş tara",
-  "en": "Scan receipt",
-  "enState": "machine",
-  "context": "Control Center control: title and gallery name; opens the app's receipt scanner.",
-  "locations": [
-   "ios/YabidiWidgets/YabidiWidgets.swift:363",
-   "ios/YabidiWidgets/YabidiWidgets.swift:366"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 16,
-  "de": {
-   "value": "Beleg scannen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Scanner un ticket",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Scanner un reçu",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Scansiona scontrino",
-   "state": "machine",
-   "short": "Foto scontrino"
-  },
-  "es": {
-   "value": "Escanear ticket",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Scan kassabon",
-   "state": "machine"
-  }
- },
- {
   "id": "widget.lock.budgetGaugeLabel",
   "surface": "widget",
   "tr": "Bütçe",
@@ -50571,6 +50612,25 @@
   },
   "nl": {
    "value": "Budget",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "widget.lock.budgetStaleA11y",
+  "surface": "widget",
+  "tr": "Bütçe, güncellenemedi",
+  "en": "Budget, not updated",
+  "enState": "machine",
+  "context": "Lock Screen circular widget: VoiceOver label when the summary could not be refreshed.",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Budget, pas à jour",
    "state": "machine"
   }
  },
@@ -50676,6 +50736,34 @@
   },
   "nl": {
    "value": "Geen komende betalingen",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "widget.lock.paymentStale",
+  "surface": "widget",
+  "tr": "%@ · güncellenemedi",
+  "en": "%@ · not updated",
+  "enState": "machine",
+  "context": "Lock Screen rectangular widget: next payment date when the summary could not be refreshed (days left are not shown because they may be out of date).",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonth(p.date)",
+    "meaning": "due date (day and month)",
+    "example": "Oct 12"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "%@ · pas à jour",
    "state": "machine"
   }
  },
@@ -50868,6 +50956,25 @@
   },
   "nl": {
    "value": "Open yabidi",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "widget.stale",
+  "surface": "widget",
+  "tr": "güncellenemedi",
+  "en": "Not updated",
+  "enState": "machine",
+  "context": "Widgets: short note when the summary could not be refreshed (the last numbers stay on screen), and the message when there is nothing to show yet.",
+  "locations": [
+   "ios/YabidiWidgets/YabidiWidgets.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pas à jour",
    "state": "machine"
   }
  },

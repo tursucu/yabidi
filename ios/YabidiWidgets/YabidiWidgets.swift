@@ -23,11 +23,17 @@ struct YabidiEntry: TimelineEntry {
     /// Özet güncellenemedi: son rakamlar "güncellenemedi" notuyla gösterilir.
     var isStale = false
 
-    /// Galeri, yer tutucu ve örnek veri modu: örnek görünüm. Galeri ve yer tutucu Türkiye setini gösterir
-    /// (`DemoMarket`); örnek veri modunda uygulamanın seti.
-    static func sample(market: DemoMarket = .tr, at date: Date = .now) -> YabidiEntry {
+    /// Galeri, yer tutucu ve örnek veri modu: örnek görünüm. Galeri ve yer tutucu cihazın diline ve bölgesine göre seti
+    /// gösterir (Türkçe cihazda Türkiye, ABD'de ABD, Kanada'da Kanada; `DemoMarket.resolve`); örnek veri modunda
+    /// uygulamanın seti.
+    static func sample(market: DemoMarket = galleryMarket, at date: Date = .now) -> YabidiEntry {
         let view = market == .tr ? FinanceView.demo : FinanceView.demoFile(for: market)?.financeView
         return YabidiEntry(date: date, content: view.map { .summary(WidgetSummary(view: $0)) } ?? .openApp)
+    }
+
+    /// Galerinin seti: cihazın dili ve bölgesi (uygulamanın açılış argümanı widget'a gelmez).
+    static var galleryMarket: DemoMarket {
+        DemoMarket.resolve(argument: nil, languages: Locale.preferredLanguages, region: Locale.current.region?.identifier)
     }
 
     static func openApp(at date: Date = .now) -> YabidiEntry {
@@ -67,22 +73,29 @@ private extension WidgetSummary {
 
     /// VoiceOver için tutar.
     func spokenMoney(_ value: Decimal?, currency: String? = nil, sign: SignDisplay = .auto) -> String {
-        value == nil ? String(localized: "gizli tutar") : money(value, currency: currency, sign: sign)
+        value == nil ? String(localized: .commonHiddenAmount) : money(value, currency: currency, sign: sign)
     }
 
-    var monthTitle: String { Fmt.monthName(budget.month ?? AppClock.today) + " bütçesi" }
+    var monthTitle: String { String(localized: .widgetBudgetHeader(monthName: Fmt.monthName(budget.month ?? AppClock.today))) }
 }
 
 // MARK: - Ortak parçalar
 
 private struct WidgetHeader: View {
-    let title: String
+    let title: Text
+
+    init(title: LocalizedStringResource) { self.title = Text(title) }
+
+    /// Olduğu gibi gösterilen başlık (ay bütçesi).
+    @_disfavoredOverload
+    init(title: String) { self.title = Text(verbatim: title) }
+
     var body: some View {
         HStack(spacing: 6) {
             Image("mark").resizable().renderingMode(.template).foregroundStyle(.ybPrimary)
                 .frame(width: 14, height: 14)
                 .widgetAccentable()
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.ybTextSecondary)
+            title.font(.caption.weight(.semibold)).foregroundStyle(.ybTextSecondary)
         }
     }
 }
@@ -90,7 +103,7 @@ private struct WidgetHeader: View {
 /// Özet güncellenemedi: son rakamların yanında sessiz bir not.
 private struct StaleNote: View {
     var body: some View {
-        Label("güncellenemedi", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+        Label(.widgetStale, systemImage: "exclamationmark.arrow.triangle.2.circlepath")
             .font(.caption2)
             .foregroundStyle(.ybTextTertiary)
             .lineLimit(1)
@@ -121,7 +134,7 @@ private struct WidgetRing: View {
 
 /// Gösterilecek özet yokken: işaret ve "yabidi’yi aç" (ya da "güncellenemedi"); dokununca uygulama açılır.
 private struct WidgetMessage: View {
-    var text = "yabidi’yi aç"
+    var text: LocalizedStringResource = .widgetOpenApp
 
     var body: some View {
         VStack(spacing: 8) {
@@ -145,7 +158,7 @@ private struct HomeWidgetBody<Content: View>: View {
             switch entry.content {
             case .summary(let summary): content(summary, entry.isStale)
             case .openApp: WidgetMessage()
-            case .unavailable: WidgetMessage(text: "güncellenemedi")
+            case .unavailable: WidgetMessage(text: .widgetStale)
             }
         }
         .containerBackground(for: .widget) { Color.ybSurface }
@@ -159,8 +172,8 @@ struct TodayWidget: Widget {
         StaticConfiguration(kind: "yabidi.today", provider: YabidiProvider()) { entry in
             HomeWidgetBody(entry: entry) { TodayWidgetView(summary: $0, stale: $1) }
         }
-        .configurationDisplayName("Bugün")
-        .description("Bugünkü harcaman ve hızlı ekleme.")
+        .configurationDisplayName(.widgetTodayName)
+        .description(.widgetTodayDescription)
         .supportedFamilies([.systemSmall])
     }
 }
@@ -171,7 +184,7 @@ private struct TodayWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            WidgetHeader(title: "Bugün")
+            WidgetHeader(title: .widgetTodayHeader)
             if stale { StaleNote() }
             Spacer(minLength: 0)
             Text(summary.money(summary.todayTotal))
@@ -181,9 +194,9 @@ private struct TodayWidgetView: View {
                 .lineLimit(1)
                 .foregroundStyle(.ybText)
                 .accessibilityLabel(summary.spokenMoney(summary.todayTotal))
-            Text("\(summary.todayCount) hareket").font(.footnote).foregroundStyle(.ybTextSecondary)
+            Text(.widgetTodayTransactionCount(count: summary.todayCount)).font(.footnote).foregroundStyle(.ybTextSecondary)
             Link(destination: URL(string: "yabidi://add")!) {
-                Label("Ekle", systemImage: "plus")
+                Label(.widgetTodayAdd, systemImage: "plus")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.ybOnPrimary)
                     .frame(maxWidth: .infinity, minHeight: 32)
@@ -202,8 +215,8 @@ struct BudgetWidget: Widget {
         StaticConfiguration(kind: "yabidi.budget", provider: YabidiProvider()) { entry in
             HomeWidgetBody(entry: entry) { BudgetWidgetView(summary: $0, stale: $1) }
         }
-        .configurationDisplayName("Bütçe")
-        .description("Aylık bütçe ve dikkat isteyen kategoriler.")
+        .configurationDisplayName(.widgetBudgetName)
+        .description(.widgetBudgetDescription)
         .supportedFamilies([.systemMedium])
     }
 }
@@ -231,9 +244,10 @@ private struct BudgetWidgetView: View {
                     }
                 }
                 .frame(maxHeight: .infinity)
-                Text("Kalan \(summary.money(summary.budget.remaining)) · \(summary.budget.daysLeft) gün")
+                Text(.widgetBudgetRemaining(remaining: summary.money(summary.budget.remaining), daysLeft: summary.budget.daysLeft))
                     .font(.footnote).foregroundStyle(.ybTextSecondary)
-                    .accessibilityLabel("Kalan \(summary.spokenMoney(summary.budget.remaining)), \(summary.budget.daysLeft) gün")
+                    .accessibilityLabel(.widgetBudgetRemainingA11y(remaining: summary.spokenMoney(summary.budget.remaining),
+                                                                   daysLeft: summary.budget.daysLeft))
             }
         }
         .widgetURL(URL(string: "yabidi://budget"))
@@ -268,8 +282,8 @@ private struct BudgetWidgetView: View {
     private var noBudget: some View {
         VStack(alignment: .leading, spacing: 4) {
             Spacer(minLength: 0)
-            Text("Henüz bütçen yok").font(.subheadline.weight(.semibold)).foregroundStyle(.ybText)
-            Text("Kurunca ayın durumu burada görünür.").font(.footnote).foregroundStyle(.ybTextSecondary)
+            Text(.widgetBudgetEmptyTitle).font(.subheadline.weight(.semibold)).foregroundStyle(.ybText)
+            Text(.widgetBudgetEmptyMessage).font(.footnote).foregroundStyle(.ybTextSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -282,8 +296,8 @@ struct NetWorthWidget: Widget {
         StaticConfiguration(kind: "yabidi.networth", provider: YabidiProvider()) { entry in
             HomeWidgetBody(entry: entry) { NetWorthWidgetView(summary: $0, stale: $1) }
         }
-        .configurationDisplayName("Net değer")
-        .description("Varlıklar eksi borçlar.")
+        .configurationDisplayName(.widgetNetWorthName)
+        .description(.widgetNetWorthDescription)
         .supportedFamilies([.systemSmall])
     }
 }
@@ -294,7 +308,7 @@ private struct NetWorthWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            WidgetHeader(title: "Net değer")
+            WidgetHeader(title: .widgetNetWorthHeader)
             if stale { StaleNote() }
             Spacer(minLength: 0)
             Text(summary.money(summary.netWorth.value))
@@ -315,7 +329,7 @@ private struct NetWorthWidgetView: View {
                     .foregroundStyle(rising ? Color.ybPositive : Color.ybTextSecondary)
             } else {
                 Text(Fmt.hidden).font(.footnote).foregroundStyle(.ybTextSecondary)
-                    .accessibilityLabel("gizli tutar")
+                    .accessibilityLabel(.commonHiddenAmount)
             }
         }
         .widgetURL(URL(string: "yabidi://accounts"))
@@ -330,8 +344,8 @@ struct LockScreenWidget: Widget {
             LockScreenView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName("yabidi")
-        .description("Bütçe, yaklaşan ödeme ve bugünkü harcama.")
+        .configurationDisplayName(.widgetLockName)
+        .description(.widgetLockDescription)
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -343,8 +357,8 @@ private struct LockScreenView: View {
     var body: some View {
         switch entry.content {
         case .summary(let summary): content(summary, stale: entry.isStale)
-        case .openApp: message("yabidi’yi aç")
-        case .unavailable: message("güncellenemedi")
+        case .openApp: message(.widgetOpenApp)
+        case .unavailable: message(.widgetStale)
         }
     }
 
@@ -353,18 +367,19 @@ private struct LockScreenView: View {
         switch family {
         case .accessoryCircular:
             Gauge(value: min(1, summary.budget.progress)) {
-                Text("Bütçe")
+                Text(.widgetLockBudgetGaugeLabel)
             } currentValueLabel: {
                 Text(summary.budget.count == 0 ? "—" : Fmt.percent(summary.budget.progress * 100)).monospacedDigit()
             }
             .gaugeStyle(.accessoryCircularCapacity)
-            .accessibilityLabel(stale ? "Bütçe, güncellenemedi" : "Bütçe")
+            .accessibilityLabel(stale ? LocalizedStringResource.widgetLockBudgetStaleA11y : .widgetLockBudgetGaugeLabel)
             .widgetURL(URL(string: "yabidi://budget"))
         case .accessoryRectangular:
             if let p = summary.nextPayment {
                 VStack(alignment: .leading, spacing: 1) {
                     // Güncellenemediyse kalan gün yazılmaz (gün geçmiş olabilir); tarih doğrudur.
-                    Label(stale ? "\(Fmt.dayMonth(p.date)) · güncellenemedi" : "\(Fmt.dayMonth(p.date)) · \(DueRule.text(daysLeft: p.daysLeft))",
+                    Label(stale ? String(localized: .widgetLockPaymentStale(date: Fmt.dayMonth(p.date)))
+                                : Fmt.dayMonth(p.date) + " · " + DueRule.text(daysLeft: p.daysLeft),
                           systemImage: stale ? "exclamationmark.arrow.triangle.2.circlepath" : "calendar")
                         .font(.caption.weight(.semibold))
                     Text(p.title).font(.subheadline.weight(.semibold))
@@ -375,23 +390,24 @@ private struct LockScreenView: View {
                 .widgetURL(URL(string: "yabidi://debt/\(p.accountId.uuidString)"))
             } else {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Yaklaşan ödeme yok").font(.subheadline)
-                    if stale { Text("güncellenemedi").font(.caption) }
+                    Text(.widgetLockNoUpcomingPayment).font(.subheadline)
+                    if stale { Text(.widgetStale).font(.caption) }
                 }
             }
         default:
             if stale {
-                Label("Bugün \(summary.money(summary.todayTotal))", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                Label(.widgetLockTodayInline(todayTotal: summary.money(summary.todayTotal)),
+                      systemImage: "exclamationmark.arrow.triangle.2.circlepath")
                     .monospacedDigit()
             } else {
-                Text("Bugün \(summary.money(summary.todayTotal))").monospacedDigit()
+                Text(.widgetLockTodayInline(todayTotal: summary.money(summary.todayTotal))).monospacedDigit()
             }
         }
     }
 
     /// Özet yokken (token yok ya da ilk özet alınamadı): işaret ve mesaj.
     @ViewBuilder
-    private func message(_ text: String) -> some View {
+    private func message(_ text: LocalizedStringResource) -> some View {
         switch family {
         case .accessoryCircular:
             ZStack {
@@ -422,10 +438,10 @@ struct AddExpenseControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "yabidi.control.add") {
             ControlWidgetButton(action: OpenURLIntent(URL(string: "yabidi://add")!)) {
-                Label("Harcama ekle", systemImage: "plus")
+                Label(.widgetControlAddExpense, systemImage: "plus")
             }
         }
-        .displayName("Harcama ekle")
+        .displayName(.widgetControlAddExpense)
     }
 }
 
@@ -435,10 +451,10 @@ struct AskAssistantControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "yabidi.control.assistant") {
             ControlWidgetButton(action: OpenURLIntent(URL(string: "yabidi://assistant")!)) {
-                Label("Asistana sor", systemImage: "sparkles")
+                Label(.widgetControlAskAssistant, systemImage: "sparkles")
             }
         }
-        .displayName("Asistana sor")
+        .displayName(.widgetControlAskAssistant)
     }
 }
 
