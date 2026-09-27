@@ -158,6 +158,10 @@ networks:
     internal: true
 
 volumes:
+  # Birim adları ortam dosyasından: aynı sunucuda test ve canlı verisi karışmasın (canlıda
+  # MONGO_VOLUME=yabidi_prod_mongo-data). Boşsa eski adlar (test sunucusunun birimleri).
   mongo-data:
+    name: ${MONGO_VOLUME:-yabidi_mongo-data}
   caddy-data:
+    name: ${CADDY_VOLUME:-yabidi_caddy-data}
   caddy-config:

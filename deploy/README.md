@@ -44,7 +44,9 @@ Tek sunucuda API, MongoDB ve Caddy. Önce test sunucusu (`test.yabidi.com`, `APP
    - Canlıda Backups açık (günlük sunucu görüntüsü, ücretin %20'si).
 3. Sunucunun IPv4 adresini not et.
 
-Test sunucusu: CX23, Helsinki, Ubuntu 26.04. Adresi ekipte; repoya yazılmaz. Canlının adım adım kurulumu: [docs/launch/production.md](../docs/launch/production.md).
+Test sunucusu: CX23, Helsinki, Ubuntu 26.04. Adresi ekipte; repoya yazılmaz.
+
+**27 Eylül 2026 (kurucu kararı):** canlı (`api.yabidi.com`, `APP_ENV=production`) ayrı sunucu yerine bu sunucuda açıldı. Test ortamı durduruldu, silinmedi: verisi `yabidi_mongo-data` biriminde duruyor. Canlı kendi birimlerini kullanır (`MONGO_VOLUME=yabidi_prod_mongo-data`, `CADDY_VOLUME=yabidi_prod_caddy-data`). 80 ve 443'ü tek Caddy tuttuğu için iki ortam aynı anda çalışmaz. Test gerekirse ayrı bir küçük sunucuya kurulur ya da iki alan adını tek Caddy'de toplayan bir düzene geçilir. Canlının adım adım kurulumu: [docs/launch/production.md](../docs/launch/production.md).
 
 **MongoDB sürümü:** MongoDB 8, Linux çekirdeği 6.19 ve üstünde açılmaz (SERVER-121912). Ubuntu 26.04'ün çekirdeği 7.0 olduğu için varsayılan `mongo:7.0`'dır. `mongo:8` yalnızca 6.19'dan eski çekirdekte (ör. Ubuntu 24.04) `MONGO_IMAGE=mongo:8` ile kullanılabilir. Sürüm yalnızca yükseltilir, düşürülmez.
 
