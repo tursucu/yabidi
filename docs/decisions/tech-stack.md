@@ -21,7 +21,7 @@ yabidi global ve sade bir kişisel finans uygulaması. İki tip kullanıcıya hi
 | Giriş | Sign in with Apple ve Google; API kendi JWT'sini ve dönen yenileme jetonunu verir |
 | Yapay zeka | Claude, resmi Anthropic Go SDK ile, yalnızca sunucudan |
 | Hesap | Deterministik motor; ortak test örnekleri `spec/` altında |
-| Abonelik | RevenueCat |
+| Abonelik | StoreKit 2 ve kendi sunucumuz (RevenueCat yok; pricing-and-subscriptions.md) |
 | İzleme | Sentry (çökme) + gizlilik odaklı analitik |
 | Yerel geliştirme | Docker Compose (MongoDB + API) |
 
@@ -57,7 +57,7 @@ yabidi global ve sade bir kişisel finans uygulaması. İki tip kullanıcıya hi
 
 | Konu | Seçim |
 |---|---|
-| Uçlar | `/graphql` (veri), `/v1/chat` (NDJSON akışı), `/v1/chat/memory/extract`, `/v1/auth/{apple,google,refresh,logout}`, `/v1/uploads`, `/v1/webhooks/revenuecat`, `/healthz` |
+| Uçlar | `/graphql` (veri), `/v1/chat` (NDJSON akışı), `/v1/chat/memory/extract`, `/v1/auth/{apple,google,refresh,logout}`, `/v1/uploads`, `/v1/billing/transactions`, `/v1/webhooks/appstore`, `/healthz` |
 | GraphQL | gqlgen, önce şema; sorgu derinliği ve maliyet sınırı; yalnızca uygulamanın bildiği sorgular (persisted queries) |
 | Tutarlar | Veritabanında `int64` kuruş + ISO 4217; GraphQL'de `Money { amount: String!, currency: String! }` |
 | Kullanıcı ayrımı | Her veritabanı erişimi `userId`'yi zorunlu ekleyen tek depo katmanından geçer; testle korunur |

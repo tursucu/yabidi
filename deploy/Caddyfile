@@ -2,7 +2,8 @@
 #
 # Sunucu tarayıcılara, arama motorlarına ve yapay zekâ botlarına görünmez:
 # yalnızca X-Yabidi-Key başlığı CLIENT_KEY'e eşit istekler API'ye gider, gerisi
-# 404 (403 değil: kapının varlığı da belli olmasın). /robots.txt her şeyi
+# 404 (403 değil: kapının varlığı da belli olmasın). Tek istisna Apple'ın App
+# Store bildirimidir (@appstore, aşağıda). /robots.txt her şeyi
 # yasaklar; her yanıtta X-Robots-Tag var, Server başlığı yok. ACME doğrulamaları
 # (HTTP-01 ve TLS-ALPN-01) Caddy'nin kendisinde, yollardan önce yapılır.
 #
@@ -56,11 +57,13 @@ http:// {
 	}
 
 	# App Store Server Notifications V2 (https://DOMAIN/v1/webhooks/appstore): Apple anahtarsız
-	# gelir. Kapı yalnızca bu yol ve POST için açılır; API yalnızca Apple imzalı (JWS)
-	# bildirimi kabul eder (docs/decisions/pricing-and-subscriptions.md).
+	# gelir. Kapı yalnızca bu yol ve POST için ve yalnızca Apple'ın ağından (17.0.0.0/8; Apple
+	# bildirimleri bu bloktan gönderir) açılır; API yalnızca Apple imzalı (JWS) bildirimi kabul
+	# eder (docs/decisions/pricing-and-subscriptions.md). Başka IP'den anahtarsız istek 404'tür.
 	@appstore {
 		method POST
 		path /v1/webhooks/appstore
+		remote_ip 17.0.0.0/8
 	}
 	handle @appstore {
 		request_body {

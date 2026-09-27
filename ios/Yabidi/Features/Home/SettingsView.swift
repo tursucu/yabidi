@@ -32,7 +32,7 @@ struct SettingsView: View {
     var body: some View {
         YBPage {
             profileHeader
-            premiumCard
+            SubscriptionRow()
             generalSection
             notificationSection
             securitySection
@@ -103,56 +103,6 @@ struct SettingsView: View {
 
     private var headerInitials: String? {
         profile.initials ?? (profile.state == .loaded ? nil : PersonName.initials(given: store.userName, family: nil, email: nil))
-    }
-
-    @ViewBuilder
-    private var premiumCard: some View {
-        if store.isPremium {
-            HStack(spacing: YBSpace.s3) {
-                IconTile(systemImage: "crown.fill", primary: true, size: 32)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(.settingsPremiumTitle)
-                        .font(.headline)
-                        .foregroundStyle(.ybText)
-                    Text(.settingsPremiumActiveSubtitle)
-                        .font(.footnote)
-                        .foregroundStyle(.ybTextSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                YBBadge(text: String(localized: .settingsPremiumActiveBadge), systemImage: "checkmark", tone: .positive)
-            }
-            .padding(.horizontal, YBSpace.s4)
-            .padding(.vertical, 14)
-            .ybCard(padding: 0)
-            .accessibilityElement(children: .combine)
-        } else {
-            Button {
-                router.present(.paywall)
-            } label: {
-                HStack(spacing: YBSpace.s3) {
-                    Image(systemName: "crown")
-                        .font(.system(size: 20, weight: .semibold))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(.settingsPremiumTitle)
-                            .font(.headline)
-                        Text(.settingsPremiumUpsellSubtitle)
-                            .font(.footnote)
-                            .opacity(0.85)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(.ybOnPrimary)
-                .padding(.horizontal, YBSpace.s4)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(HomePremiumBannerStyle())
-            .accessibilityHint(.settingsPremiumHint)
-        }
     }
 
     // MARK: - Genel
@@ -423,15 +373,12 @@ struct SettingsView: View {
                 YBSettingsRow(.settingsSupportHelp, systemImage: "questionmark.circle")
             }
             .buttonStyle(.ybRow)
-            NavigationLink {
-                HomeInfoPage(topic: .terms)
-            } label: {
+            // Tam metinler yabidi.com'da (App Review 3.1.2 ve 5.1.1): uygulamadaki özet değil.
+            Link(destination: PaywallView.termsURL) {
                 YBSettingsRow(.settingsSupportTerms, systemImage: "doc.text")
             }
             .buttonStyle(.ybRow)
-            NavigationLink {
-                HomeInfoPage(topic: .privacy)
-            } label: {
+            Link(destination: PaywallView.privacyURL) {
                 YBSettingsRow(.settingsSupportPrivacy, systemImage: "hand.raised")
             }
             .buttonStyle(.ybRow)
@@ -508,15 +455,6 @@ struct SettingsView: View {
 }
 
 // MARK: - Parçalar
-
-/// Premium bandı: `primary` zemin, basılıyken `primary-pressed`.
-private struct HomePremiumBannerStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? Color.ybPrimaryPressed : Color.ybPrimary,
-                        in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-    }
-}
 
 /// Kategoriler: sembol, ad ve aylık bütçe (salt okunur; bütçe Planlar'da değişir).
 private struct HomeSettingsCategoriesPage: View {

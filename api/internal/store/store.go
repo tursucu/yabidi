@@ -321,6 +321,7 @@ type Store interface {
 	Jobs
 	ReviewLogins
 	AppleTokens
+	Billing
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

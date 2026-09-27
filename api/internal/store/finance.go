@@ -477,8 +477,10 @@ type Finance interface {
 	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını ve widget
 	// token'larını, cihazlarını, profil fotoğrafını, doğrulama kodlarını
 	// (kullanıcıya bağlı kodlar ve e-posta kullanıcısının adresine giden giriş
-	// kodu), gönderilmiş hatırlatma kayıtlarını ve en son kullanıcı kaydını
-	// siler. Apple yenileme token'ı silinmeden önce Apple'da iptal kuyruğuna
-	// taşınır (apple.go). Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
+	// kodu), gönderilmiş hatırlatma kayıtlarını, App Store abonelik kayıtlarını
+	// (kullanıcının token'ıyla ya da kendisine bağlı) ve bunların işlenmiş
+	// bildirim kayıtlarını, en son da kullanıcı kaydını siler. Apple yenileme
+	// token'ı silinmeden önce Apple'da iptal kuyruğuna taşınır (apple.go).
+	// Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
 	DeleteUserData(ctx context.Context, userID ID) error
 }

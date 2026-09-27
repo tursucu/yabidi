@@ -34,12 +34,19 @@ type ResolverRoot interface {
 	FinanceView() FinanceViewResolver
 	Mutation() MutationResolver
 	Query() QueryResolver
+	User() UserResolver
 }
 
 type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	AIQuota struct {
+		Limit    func(childComplexity int) int
+		ResetsAt func(childComplexity int) int
+		Used     func(childComplexity int) int
+	}
+
 	Account struct {
 		Balance                func(childComplexity int) int
 		CardLimit              func(childComplexity int) int
@@ -82,6 +89,18 @@ type ComplexityRoot struct {
 		MonthIn         func(childComplexity int) int
 		MonthOut        func(childComplexity int) int
 		MonthStartValue func(childComplexity int) int
+	}
+
+	AppStoreSubscription struct {
+		AutoRenewProductID   func(childComplexity int) int
+		Environment          func(childComplexity int) int
+		ExpiresAt            func(childComplexity int) int
+		GracePeriodExpiresAt func(childComplexity int) int
+		IsTrial              func(childComplexity int) int
+		ProductID            func(childComplexity int) int
+		Status               func(childComplexity int) int
+		TrialUsed            func(childComplexity int) int
+		WillRenew            func(childComplexity int) int
 	}
 
 	Budget struct {
@@ -632,15 +651,19 @@ type ComplexityRoot struct {
 	}
 
 	User struct {
-		CreatedAt     func(childComplexity int) int
-		DisplayName   func(childComplexity int) int
-		Email         func(childComplexity int) int
-		EmailVerified func(childComplexity int) int
-		FamilyName    func(childComplexity int) int
-		GivenName     func(childComplexity int) int
-		ID            func(childComplexity int) int
-		PhotoVersion  func(childComplexity int) int
-		Provider      func(childComplexity int) int
+		AiQuota         func(childComplexity int) int
+		AppAccountToken func(childComplexity int) int
+		CreatedAt       func(childComplexity int) int
+		DisplayName     func(childComplexity int) int
+		Email           func(childComplexity int) int
+		EmailVerified   func(childComplexity int) int
+		FamilyName      func(childComplexity int) int
+		GivenName       func(childComplexity int) int
+		ID              func(childComplexity int) int
+		PhotoVersion    func(childComplexity int) int
+		Plan            func(childComplexity int) int
+		Provider        func(childComplexity int) int
+		Subscription    func(childComplexity int) int
 	}
 }
 
@@ -727,6 +750,12 @@ type QueryResolver interface {
 	PaymentPreview(ctx context.Context, debtID string, amount decimal.Decimal, fromAccountID *string) (*model.PaymentPreview, error)
 	TransactionPreview(ctx context.Context, input model.TransactionPreviewInput) (*model.TransactionPreview, error)
 }
+type UserResolver interface {
+	Plan(ctx context.Context, obj *model.User) (model.Plan, error)
+	Subscription(ctx context.Context, obj *model.User) (*model.AppStoreSubscription, error)
+	AiQuota(ctx context.Context, obj *model.User) (*model.AIQuota, error)
+	AppAccountToken(ctx context.Context, obj *model.User) (string, error)
+}
 
 // endregion ************************** generated!.gotpl **************************
 
@@ -745,6 +774,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
+
+	case "AIQuota.limit":
+		if e.ComplexityRoot.AIQuota.Limit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AIQuota.Limit(childComplexity), true
+	case "AIQuota.resetsAt":
+		if e.ComplexityRoot.AIQuota.ResetsAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AIQuota.ResetsAt(childComplexity), true
+	case "AIQuota.used":
+		if e.ComplexityRoot.AIQuota.Used == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AIQuota.Used(childComplexity), true
 
 	case "Account.balance":
 		if e.ComplexityRoot.Account.Balance == nil {
@@ -958,6 +1006,61 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccountStat.MonthStartValue(childComplexity), true
+
+	case "AppStoreSubscription.autoRenewProductId":
+		if e.ComplexityRoot.AppStoreSubscription.AutoRenewProductID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.AutoRenewProductID(childComplexity), true
+	case "AppStoreSubscription.environment":
+		if e.ComplexityRoot.AppStoreSubscription.Environment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.Environment(childComplexity), true
+	case "AppStoreSubscription.expiresAt":
+		if e.ComplexityRoot.AppStoreSubscription.ExpiresAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.ExpiresAt(childComplexity), true
+	case "AppStoreSubscription.gracePeriodExpiresAt":
+		if e.ComplexityRoot.AppStoreSubscription.GracePeriodExpiresAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.GracePeriodExpiresAt(childComplexity), true
+	case "AppStoreSubscription.isTrial":
+		if e.ComplexityRoot.AppStoreSubscription.IsTrial == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.IsTrial(childComplexity), true
+	case "AppStoreSubscription.productId":
+		if e.ComplexityRoot.AppStoreSubscription.ProductID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.ProductID(childComplexity), true
+	case "AppStoreSubscription.status":
+		if e.ComplexityRoot.AppStoreSubscription.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.Status(childComplexity), true
+	case "AppStoreSubscription.trialUsed":
+		if e.ComplexityRoot.AppStoreSubscription.TrialUsed == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.TrialUsed(childComplexity), true
+	case "AppStoreSubscription.willRenew":
+		if e.ComplexityRoot.AppStoreSubscription.WillRenew == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AppStoreSubscription.WillRenew(childComplexity), true
 
 	case "Budget.category":
 		if e.ComplexityRoot.Budget.Category == nil {
@@ -3599,6 +3702,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.UpcomingPayment.Title(childComplexity), true
 
+	case "User.aiQuota":
+		if e.ComplexityRoot.User.AiQuota == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.AiQuota(childComplexity), true
+	case "User.appAccountToken":
+		if e.ComplexityRoot.User.AppAccountToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.AppAccountToken(childComplexity), true
 	case "User.createdAt":
 		if e.ComplexityRoot.User.CreatedAt == nil {
 			break
@@ -3647,12 +3762,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.User.PhotoVersion(childComplexity), true
+	case "User.plan":
+		if e.ComplexityRoot.User.Plan == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Plan(childComplexity), true
 	case "User.provider":
 		if e.ComplexityRoot.User.Provider == nil {
 			break
 		}
 
 		return e.ComplexityRoot.User.Provider(childComplexity), true
+	case "User.subscription":
+		if e.ComplexityRoot.User.Subscription == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Subscription(childComplexity), true
 
 	}
 	return 0, false
@@ -3754,7 +3881,7 @@ func newExecutionContext(
 	}
 }
 
-//go:embed "schema/devices.graphqls" "schema/finance.graphqls" "schema/finance_views.graphqls" "schema/schema.graphqls"
+//go:embed "schema/billing.graphqls" "schema/devices.graphqls" "schema/finance.graphqls" "schema/finance_views.graphqls" "schema/schema.graphqls"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -3766,6 +3893,7 @@ func sourceData(filename string) string {
 }
 
 var sources = []*ast.Source{
+	{Name: "schema/billing.graphqls", Input: sourceData("schema/billing.graphqls"), BuiltIn: false},
 	{Name: "schema/devices.graphqls", Input: sourceData("schema/devices.graphqls"), BuiltIn: false},
 	{Name: "schema/finance.graphqls", Input: sourceData("schema/finance.graphqls"), BuiltIn: false},
 	{Name: "schema/finance_views.graphqls", Input: sourceData("schema/finance_views.graphqls"), BuiltIn: false},
@@ -3776,6 +3904,18 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // childFields_* functions provide shared child field context lookups.
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
+
+func (ec *executionContext) childFields_AIQuota(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "used":
+		return ec.fieldContext_AIQuota_used(ctx, field)
+	case "limit":
+		return ec.fieldContext_AIQuota_limit(ctx, field)
+	case "resetsAt":
+		return ec.fieldContext_AIQuota_resetsAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AIQuota", field.Name)
+}
 
 func (ec *executionContext) childFields_Account(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
@@ -3863,6 +4003,30 @@ func (ec *executionContext) childFields_AccountStat(ctx context.Context, field g
 		return ec.fieldContext_AccountStat_assetShare(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type AccountStat", field.Name)
+}
+
+func (ec *executionContext) childFields_AppStoreSubscription(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "productId":
+		return ec.fieldContext_AppStoreSubscription_productId(ctx, field)
+	case "status":
+		return ec.fieldContext_AppStoreSubscription_status(ctx, field)
+	case "expiresAt":
+		return ec.fieldContext_AppStoreSubscription_expiresAt(ctx, field)
+	case "gracePeriodExpiresAt":
+		return ec.fieldContext_AppStoreSubscription_gracePeriodExpiresAt(ctx, field)
+	case "isTrial":
+		return ec.fieldContext_AppStoreSubscription_isTrial(ctx, field)
+	case "trialUsed":
+		return ec.fieldContext_AppStoreSubscription_trialUsed(ctx, field)
+	case "willRenew":
+		return ec.fieldContext_AppStoreSubscription_willRenew(ctx, field)
+	case "autoRenewProductId":
+		return ec.fieldContext_AppStoreSubscription_autoRenewProductId(ctx, field)
+	case "environment":
+		return ec.fieldContext_AppStoreSubscription_environment(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AppStoreSubscription", field.Name)
 }
 
 func (ec *executionContext) childFields_Budget(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -4851,6 +5015,14 @@ func (ec *executionContext) childFields_User(ctx context.Context, field graphql.
 		return ec.fieldContext_User_createdAt(ctx, field)
 	case "photoVersion":
 		return ec.fieldContext_User_photoVersion(ctx, field)
+	case "plan":
+		return ec.fieldContext_User_plan(ctx, field)
+	case "subscription":
+		return ec.fieldContext_User_subscription(ctx, field)
+	case "aiQuota":
+		return ec.fieldContext_User_aiQuota(ctx, field)
+	case "appAccountToken":
+		return ec.fieldContext_User_appAccountToken(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
 }
@@ -6023,6 +6195,75 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 
 // region    **************************** field.gotpl *****************************
 
+func (ec *executionContext) _AIQuota_used(ctx context.Context, field graphql.CollectedField, obj *model.AIQuota) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AIQuota_used(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Used, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AIQuota_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AIQuota", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AIQuota_limit(ctx context.Context, field graphql.CollectedField, obj *model.AIQuota) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AIQuota_limit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Limit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AIQuota_limit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AIQuota", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _AIQuota_resetsAt(ctx context.Context, field graphql.CollectedField, obj *model.AIQuota) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AIQuota_resetsAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ResetsAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AIQuota_resetsAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AIQuota", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
 func (ec *executionContext) _Account_id(ctx context.Context, field graphql.CollectedField, obj *model.Account) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -6826,6 +7067,213 @@ func (ec *executionContext) _AccountStat_assetShare(ctx context.Context, field g
 }
 func (ec *executionContext) fieldContext_AccountStat_assetShare(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("AccountStat", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_productId(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_productId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ProductID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_productId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_status(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.SubscriptionStatus) graphql.Marshaler {
+			return ec.marshalNSubscriptionStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSubscriptionStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type SubscriptionStatus does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_expiresAt(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_expiresAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ExpiresAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_expiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_gracePeriodExpiresAt(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_gracePeriodExpiresAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.GracePeriodExpiresAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_gracePeriodExpiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type Time does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_isTrial(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_isTrial(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsTrial, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_isTrial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_trialUsed(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_trialUsed(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TrialUsed, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_trialUsed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_willRenew(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_willRenew(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.WillRenew, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_willRenew(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_autoRenewProductId(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_autoRenewProductId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AutoRenewProductID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_autoRenewProductId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _AppStoreSubscription_environment(ctx context.Context, field graphql.CollectedField, obj *model.AppStoreSubscription) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppStoreSubscription_environment(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Environment, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.StoreEnvironment) graphql.Marshaler {
+			return ec.marshalNStoreEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐStoreEnvironment(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AppStoreSubscription_environment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AppStoreSubscription", field, false, false, errors.New("field of type StoreEnvironment does not have child fields"))
 }
 
 func (ec *executionContext) _Budget_id(ctx context.Context, field graphql.CollectedField, obj *model.Budget) (ret graphql.Marshaler) {
@@ -17688,6 +18136,116 @@ func (ec *executionContext) fieldContext_User_photoVersion(_ context.Context, fi
 	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
+func (ec *executionContext) _User_plan(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_plan(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.User().Plan(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Plan) graphql.Marshaler {
+			return ec.marshalNPlan2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPlan(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, true, true, errors.New("field of type Plan does not have child fields"))
+}
+
+func (ec *executionContext) _User_subscription(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_subscription(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.User().Subscription(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AppStoreSubscription) graphql.Marshaler {
+			return ec.marshalOAppStoreSubscription2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAppStoreSubscription(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_User_subscription(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "User",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AppStoreSubscription(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _User_aiQuota(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_aiQuota(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.User().AiQuota(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AIQuota) graphql.Marshaler {
+			return ec.marshalNAIQuota2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAIQuota(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_aiQuota(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "User",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AIQuota(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _User_appAccountToken(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_appAccountToken(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.User().AppAccountToken(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_User_appAccountToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("User", field, true, true, errors.New("field of type ID does not have child fields"))
+}
+
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -20394,6 +20952,54 @@ func (ec *executionContext) unmarshalInputTransactionPreviewInput(ctx context.Co
 
 // region    **************************** object.gotpl ****************************
 
+var aIQuotaImplementors = []string{"AIQuota"}
+
+func (ec *executionContext) _AIQuota(ctx context.Context, sel ast.SelectionSet, obj *model.AIQuota) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, aIQuotaImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AIQuota")
+		case "used":
+			out.Values[i] = ec._AIQuota_used(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "limit":
+			out.Values[i] = ec._AIQuota_limit(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "resetsAt":
+			out.Values[i] = ec._AIQuota_resetsAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
 var accountImplementors = []string{"Account"}
 
 func (ec *executionContext) _Account(ctx context.Context, sel ast.SelectionSet, obj *model.Account) graphql.Marshaler {
@@ -20645,6 +21251,84 @@ func (ec *executionContext) _AccountStat(ctx context.Context, sel ast.SelectionS
 		case "assetShare":
 			out.Values[i] = ec._AccountStat_assetShare(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var appStoreSubscriptionImplementors = []string{"AppStoreSubscription"}
+
+func (ec *executionContext) _AppStoreSubscription(ctx context.Context, sel ast.SelectionSet, obj *model.AppStoreSubscription) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, appStoreSubscriptionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AppStoreSubscription")
+		case "productId":
+			out.Values[i] = ec._AppStoreSubscription_productId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "status":
+			out.Values[i] = ec._AppStoreSubscription_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "expiresAt":
+			out.Values[i] = ec._AppStoreSubscription_expiresAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "gracePeriodExpiresAt":
+			out.Values[i] = ec._AppStoreSubscription_gracePeriodExpiresAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "isTrial":
+			out.Values[i] = ec._AppStoreSubscription_isTrial(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "trialUsed":
+			out.Values[i] = ec._AppStoreSubscription_trialUsed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "willRenew":
+			out.Values[i] = ec._AppStoreSubscription_willRenew(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "autoRenewProductId":
+			out.Values[i] = ec._AppStoreSubscription_autoRenewProductId(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "environment":
+			out.Values[i] = ec._AppStoreSubscription_environment(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		default:
@@ -25181,48 +25865,200 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		case "id":
 			out.Values[i] = ec._User_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "displayName":
 			out.Values[i] = ec._User_displayName(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "givenName":
 			out.Values[i] = ec._User_givenName(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "familyName":
 			out.Values[i] = ec._User_familyName(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "email":
 			out.Values[i] = ec._User_email(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "emailVerified":
 			out.Values[i] = ec._User_emailVerified(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "provider":
 			out.Values[i] = ec._User_provider(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "createdAt":
 			out.Values[i] = ec._User_createdAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "photoVersion":
 			out.Values[i] = ec._User_photoVersion(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
+		case "plan":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._User_plan(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "subscription":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._User_subscription(ctx, field, obj)
+				if res == graphql.RequiredNull {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "aiQuota":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._User_aiQuota(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "appAccountToken":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._User_appAccountToken(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.IsDeferred() {
+				deferredFieldSet.AddField(field)
+				fieldIndex := len(deferredFieldSet.Values) - 1
+				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, deferredFieldSet)
+				})
+
+				for _, deferrable := range field.Deferrables {
+					view, ok := deferLabelToView[deferrable.Label]
+					if !ok {
+						view = deferredFieldSet.NewView()
+						deferLabelToView[deferrable.Label] = view
+					}
+					view.AddIndices(fieldIndex)
+				}
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -25635,6 +26471,20 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 // endregion **************************** object.gotpl ****************************
 
 // region    ***************************** type.gotpl *****************************
+
+func (ec *executionContext) marshalNAIQuota2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAIQuota(ctx context.Context, sel ast.SelectionSet, v model.AIQuota) graphql.Marshaler {
+	return ec._AIQuota(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAIQuota2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAIQuota(ctx context.Context, sel ast.SelectionSet, v *model.AIQuota) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AIQuota(ctx, sel, v)
+}
 
 func (ec *executionContext) marshalNAccount2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAccount(ctx context.Context, sel ast.SelectionSet, v model.Account) graphql.Marshaler {
 	return ec._Account(ctx, sel, &v)
@@ -26560,6 +27410,16 @@ func (ec *executionContext) marshalNPayoffStrategy2githubᚗcomᚋtursucuᚋyabi
 	return v
 }
 
+func (ec *executionContext) unmarshalNPlan2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPlan(ctx context.Context, v any) (model.Plan, error) {
+	var res model.Plan
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPlan2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐPlan(ctx context.Context, sel ast.SelectionSet, v model.Plan) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNProfileUpdateInput2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐProfileUpdateInput(ctx context.Context, v any) (model.ProfileUpdateInput, error) {
 	res, err := ec.unmarshalInputProfileUpdateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -26802,6 +27662,16 @@ func (ec *executionContext) unmarshalNSplitPartInput2ᚕgithubᚗcomᚋtursucu�
 	return res, nil
 }
 
+func (ec *executionContext) unmarshalNStoreEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐStoreEnvironment(ctx context.Context, v any) (model.StoreEnvironment, error) {
+	var res model.StoreEnvironment
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNStoreEnvironment2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐStoreEnvironment(ctx context.Context, sel ast.SelectionSet, v model.StoreEnvironment) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v any) (string, error) {
 	res, err := graphql.UnmarshalString(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -26816,6 +27686,16 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNSubscriptionStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSubscriptionStatus(ctx context.Context, v any) (model.SubscriptionStatus, error) {
+	var res model.SubscriptionStatus
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSubscriptionStatus2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSubscriptionStatus(ctx context.Context, sel ast.SelectionSet, v model.SubscriptionStatus) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalNSyncResult2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐSyncResult(ctx context.Context, sel ast.SelectionSet, v model.SyncResult) graphql.Marshaler {
@@ -27164,6 +28044,13 @@ func (ec *executionContext) unmarshalOAccountInput2ᚕgithubᚗcomᚋtursucuᚋy
 		}
 	}
 	return res, nil
+}
+
+func (ec *executionContext) marshalOAppStoreSubscription2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐAppStoreSubscription(ctx context.Context, sel ast.SelectionSet, v *model.AppStoreSubscription) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._AppStoreSubscription(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOBoolean2bool(ctx context.Context, v any) (bool, error) {

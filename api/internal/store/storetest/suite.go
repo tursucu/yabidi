@@ -39,6 +39,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	runAssistant(t, newStore)  // assistant.go: yapay zeka onayı, örnek mesaj, bildirimler
 	runReview(t, newStore)     // review.go: inceleme hesabı işareti ve denetim kaydı
 	runApple(t, newStore)      // apple.go: Apple yenileme token'ları ve iptal kuyruğu
+	runBilling(t, newStore)    // billing.go: App Store abonelikleri
 }
 
 var t0 = time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

@@ -14,6 +14,7 @@ Tek sunucuda API, MongoDB ve Caddy. Önce test sunucusu (`test.yabidi.com`, `APP
   - `/robots.txt` her şeyi yasaklar.
   - Her yanıtta `X-Robots-Tag: noindex, …` vardır, `Server` başlığı yoktur.
   - Anahtar uygulamanın içindedir; bu gerçek bir kimlik doğrulaması değil, gizleme perdesidir. Asıl kimlik Bearer token'dır.
+  - Tek istisna Apple'ın abonelik bildirimidir: `POST /v1/webhooks/appstore`, yalnızca Apple'ın bildirim ağından (`17.0.0.0/8`) anahtarsız geçer. Aynı yolun GET'i, başka bir yol ya da başka bir IP yine `404` alır. API bildirimin imzasını Apple'ın köküne zincirleyerek doğrular (14. adım).
 - Veri Docker birimlerindedir: `yabidi_mongo-data` (veritabanı) ve `yabidi_caddy-data` (sertifikalar).
 - Sunucuda dosya düzeni:
   - `/opt/yabidi/api` ve `/opt/yabidi/deploy`: `deploy.sh` gönderir.
@@ -25,7 +26,7 @@ Tek sunucuda API, MongoDB ve Caddy. Önce test sunucusu (`test.yabidi.com`, `APP
 | Dosya | Ne işe yarar |
 | --- | --- |
 | `docker-compose.prod.yml` | `api` (`../api`'den derlenir), `mongo` (varsayılan `mongo:7.0`), `caddy:2`. Yeniden başlatma, sağlık kontrolü, günlük döndürme, iç ağlar. |
-| `Caddyfile` | Alan adı, ters vekil (`flush_interval -1`: sohbet akışı beklemeden gider), güvenlik başlıkları, gövde sınırı (2 MiB), erişim günlüğü, kapı anahtarı. |
+| `Caddyfile` | Alan adı, ters vekil (`flush_interval -1`: sohbet akışı beklemeden gider), güvenlik başlıkları, gövde sınırı (2 MiB; App Store bildiriminde 256 KiB), erişim günlüğü, kapı anahtarı ve App Store bildirimi istisnası (14. adım). |
 | `.env.production.example` | Ortam dosyasının örneği: canlının sabit değerleri dolu, sırlar boş, açıklamalar Türkçe. `api/internal/config/deploy_test.go` compose listesiyle ve API'nin okuduklarıyla ayrışırsa kırılır. |
 | `mongo-init/10-app-user.js` | API'nin Mongo hesabı: yalnızca `yabidi` veritabanında `readWrite` + `dbAdmin`. |
 | `server-setup.sh` | Sunucunun ilk kurulumu. Tekrar çalıştırılabilir. |
@@ -105,7 +106,7 @@ Sırları şöyle üret:
 - **Test sunucusu:** `APP_ENV=staging`, `DOMAIN=test.yabidi.com`, `OTP_TEST_CODE=` 6 rakam (bkz. 6. adım).
 - **`CLIENT_KEY`:** uygulamanın derlemesindeki `X-Yabidi-Key` değeriyle aynı olmalıdır; farklıysa her istek `404` alır.
 - **Canlıda gerekenler** (boşsa `deploy.sh` uyarır, API ERROR "alert" yazar): `RESEND_API_KEY`, `APNS_*`, `APPLE_SIWA_*`, `ANTHROPIC_API_KEY`, `GOOGLE_CLIENT_IDS`, inceleme hesabı.
-- **İsteğe bağlı:** `FREE_AI_MESSAGES_PER_MONTH` (10), `MIN_APP_VERSION` (1.0), `SUPPORT_URL`, `BACKUP_REMOTE`.
+- **İsteğe bağlı:** `FREE_AI_MESSAGES_PER_MONTH` (10), `MIN_APP_VERSION` (1.0), `SUPPORT_URL`, `BACKUP_REMOTE`, `APPSTORE_*` (14. adım; canlıda `APPSTORE_APP_APPLE_ID` önerilir).
 
 ## 5. Kurulum ve güncelleme
 
@@ -236,7 +237,8 @@ Adım adım: **[docs/launch/production.md](../docs/launch/production.md)** (sunu
 3. `cp deploy/.env.production.example ~/yabidi-secrets/prod/compose.env`; bütün sırlar yeni üretilir.
 4. `deploy/deploy.sh ~/yabidi-secrets/prod/compose.env`.
 5. iOS: `ios/scripts/testflight.sh ~/yabidi-secrets/prod/compose.env` (`https://api.yabidi.com` ve canlının `CLIENT_KEY`'i).
-6. Test verisi canlıya taşınmaz.
+6. App Store Connect'te Production Server URL'yi `https://api.yabidi.com/v1/webhooks/appstore` yap; `APPSTORE_APP_APPLE_ID`'yi doldur (14. adım).
+7. Test verisi canlıya taşınmaz.
 
 ## 11a. İnceleme hesabı (App Review)
 
@@ -273,3 +275,41 @@ MongoDB Atlas'a (Frankfurt) geçiş ayrı bir iştir: `docker-compose.prod.yml`'
 - **Mongo açılmıyor, günlükte çekirdek uyarısı var:** `MONGO_IMAGE`'i boş bırak (mongo:7.0). MongoDB 8 çekirdek 6.19+ ile çalışmaz.
 - **`port is already allocated`:** 80 ya da 443'ü başka bir konteyner tutuyor. `docker ps` ile bul ve durdur.
 - **Derleme hatası (`buildx`):** `server-setup.sh`'ı yeniden çalıştır (buildx kurar). `deploy.sh`, buildx yoksa compose'un kendi derleyicisini kullanır.
+
+## 14. App Store abonelik bildirimleri
+
+Abonelikler StoreKit 2 ve kendi sunucumuzla yürür (RevenueCat yok; `docs/decisions/pricing-and-subscriptions.md`). Uygulama satın alınca imzalı işlemi `POST /v1/billing/transactions`'a (anahtarla, oturumla) gönderir. Yenileme, iptal, iade ve ödeme sorunlarını Apple `POST /v1/webhooks/appstore`'a bildirir (App Store Server Notifications V2).
+
+App Store Connect › Uygulama › Uygulama Bilgileri › App Store Server Notifications:
+- **Sandbox Server URL:** `https://test.yabidi.com/v1/webhooks/appstore`
+- **Production Server URL:** `https://api.yabidi.com/v1/webhooks/appstore` (canlı sunucu açılınca; o zamana kadar boş)
+- **Sürüm:** Version 2
+
+App Review ve canlıya bağlı TestFlight derlemeleri sandbox'ta satın alır. Bu işlemler canlıya uygulamadan gelir (`POST /v1/billing/transactions`) ve Premium hemen açılır; bildirimleri ise Sandbox adresine (test sunucusu) gider. Canlının sandbox bildirimlerini de alması istenirse Sandbox Server URL canlının adresi yapılır (Apple iki ortamda aynı adrese izin verir); o zaman test sunucusu bildirim almaz.
+
+Caddy bu yolu anahtarsız geçirir, ama yalnızca `POST` ve yalnızca `17.0.0.0/8`'den (Apple'ın belgelediği blok; sandbox ve production için aynı). Apple bloğu değiştirirse `Caddyfile`'daki `@appstore` eşleyicisinin `remote_ip` satırı güncellenir. API şunları denetler:
+- imza zinciri gömülü Apple Root CA - G3'e (`api/internal/billing/certs`) ve Apple'ın uzantıları;
+- bundle kimliği (`com.yabidi.app`), ortam (`APPSTORE_ENVIRONMENTS`) ve doluysa uygulama kimliği (`APPSTORE_APP_APPLE_ID`);
+- `notificationUUID`: aynı bildirim ikinci kez işlenmez.
+
+Ortam değişkenleri (ortam dosyasında, hepsi isteğe bağlı):
+
+| Değişken | Varsayılan | Açıklama |
+| --- | --- | --- |
+| `APPSTORE_ENVIRONMENTS` | `Production,Sandbox` | Kabul edilen ortamlar. App Review ve TestFlight satın alımları canlı uygulamada da Sandbox imzalıdır, bu yüzden canlıda da Sandbox açık kalır. `Xcode` yalnızca `APP_ENV=dev`'dedir. |
+| `APPSTORE_APP_APPLE_ID` | boş | App Store Connect'teki sayısal Apple ID. Doluysa Production bildirimlerinde denetlenir. |
+| `APPSTORE_BUNDLE_ID` | `APPLE_BUNDLE_ID` | İmzalı işlemdeki bundle kimliği. |
+
+Deneme bildirimi: App Store Connect API'sinin "Request a Test Notification" ucu ya da App Store Connect'teki düğme. Günlükte şu satır görünür: `app store bildirimi result=test type=TEST … environment=Sandbox`.
+
+Günlükte `result` alanı şu değerleri alır:
+- `processed`: işlendi.
+- `duplicate`: daha önce işlenmişti.
+- `ignored`: ortam kabul edilmiyor ya da ürün bizim değil.
+- `test`: deneme bildirimi.
+
+İmzası geçmeyen bildirim `400 invalid_notification` alır. Kayıt yazılamazsa `500` döner. Apple production'da beş kez yeniden dener (1, 12, 24, 48 ve 72 saat arayla); sandbox'ta yeniden denemez.
+
+Sorun giderme:
+- **Bildirim gelmiyor:** Caddy günlüğünde `/v1/webhooks/appstore` isteğine bak. `404` ise istek Apple ağından gelmemiş ya da yöntem `POST` değildir.
+- **`400`:** API günlüğündeki `app store bildirimi reddedildi` satırının `err` alanı nedeni söyler; örneğin başka bir bundle ya da imza zinciri.
