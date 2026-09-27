@@ -3,8 +3,10 @@ import Charts
 
 // MARK: - Kapanış planı (zaman çizelgesi)
 
-/// `YbDebts` · Kapanış planı: her borç için bugünden kapanış ayına yatay çubuk, sonunda `positive` onay noktası.
-/// Ay sütunları "Eki, Kas…" etiketli; ay sınırlarında dikey ızgara.
+/// `YbDebts` · Kapanış planı: her borç için bugünden kapanış ayına yatay çubuk, sonunda `positive` onay noktası ve
+/// yanında kapanış ayı ("Oca 2035"); tarih yazısı noktanın bitmiş değil hedef olduğunu söyler. En çok 10 yıl gösterilir;
+/// daha uzak kapanış çubuğu sona dayar, onay yerine devam oku alır. İki yıla kadar ay sütunları "Eki, Kas…" etiketli ve
+/// ay sınırlarında dikey ızgara; daha uzun planlarda eksen yılları gösterir.
 struct PlanPayoffTimelineChart: View {
     struct Row: Identifiable {
         let id: UUID
@@ -16,16 +18,27 @@ struct PlanPayoffTimelineChart: View {
     let rows: [Row]
     let months: Int
 
-    /// Gösterilen ay sayısı (en az 1, en çok 60).
+    /// Gösterilen en uzun süre (10 yıl).
+    private static let maxMonths = 120
+
+    /// Gösterilen ay sayısı (en az 1, en çok 120).
     private var total: Int {
-        min(60, max(1, months, rows.compactMap(\.month).max() ?? 1))
+        min(Self.maxMonths, max(1, months, rows.compactMap(\.month).max() ?? 1))
     }
 
+    /// İki yıldan uzun planlarda eksen yıl gösterir; aylık ızgara çok sıklaşırdı.
+    private var yearly: Bool { total > 24 }
+
     private var labelStride: Int { total <= 8 ? 1 : Int((Double(total) / 8).rounded(.up)) }
+
+    /// Kapanış tarihi yazısı için çizelgenin sağında bırakılan pay (ay cinsinden).
+    private var trailingRoom: Double { Double(total) * 0.24 + 1 }
 
     private func key(_ row: Row) -> String { row.id.uuidString }
 
     private func end(of month: Int) -> Double { Double(min(month, total)) - 0.08 }
+
+    private func payoffDate(_ month: Int) -> Date { AppClock.addMonths(month, to: AppClock.today) }
 
     var body: some View {
         Chart {
@@ -44,20 +57,28 @@ struct PlanPayoffTimelineChart: View {
                         .foregroundStyle(Color.ybPrimary)
                         .cornerRadius(7)
                     PointMark(x: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month)), y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)))
-                        .symbol { PlanCheckDot() }
+                        .symbol {
+                            if month > total { PlanContinueDot() } else { PlanCheckDot() }
+                        }
+                        .annotation(position: .trailing, alignment: .leading, spacing: 4) {
+                            Text(Fmt.monthYearShort(payoffDate(month)))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Color.ybTextSecondary)
+                                .fixedSize()
+                        }
                 }
             }
         }
-        .chartXScale(domain: 0...Double(total))
+        .chartXScale(domain: 0...(Double(total) + trailingRoom))
         .chartXAxis {
-            AxisMarks(values: Array(0...total).map(Double.init)) { _ in
+            AxisMarks(values: gridValues) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
                     .foregroundStyle(Color.ybBorder)
             }
             AxisMarks(values: labelCenters) { value in
                 AxisValueLabel {
                     if let center = value.as(Double.self) {
-                        Text(monthLabel(center))
+                        Text(axisLabel(center))
                             .font(.caption2)
                             .foregroundStyle(Color.ybTextSecondary)
                     }
@@ -81,13 +102,29 @@ struct PlanPayoffTimelineChart: View {
         .accessibilityLabel(accessibilitySummary)
     }
 
-    private var labelCenters: [Double] {
-        stride(from: 1, through: total, by: labelStride).map { Double($0) - 0.5 }
+    /// Yıl sınırları (ocak ayları): uzun planlarda ızgara ve etiketler bunlarda.
+    private var januaries: [Int] {
+        (1...total).filter { AppClock.calendar.component(.month, from: payoffDate($0)) == 1 }
     }
 
-    private func monthLabel(_ center: Double) -> String {
-        let month = Int((center + 0.5).rounded())
-        return Fmt.monthShort(AppClock.addMonths(month, to: AppClock.today))
+    private var gridValues: [Double] {
+        guard yearly else { return Array(0...total).map(Double.init) }
+        return ([0] + januaries + [total]).map(Double.init)
+    }
+
+    private var labelCenters: [Double] {
+        guard yearly else { return stride(from: 1, through: total, by: labelStride).map { Double($0) - 0.5 } }
+        // Çok yıllı planlarda her yılı yazmaya yer yoksa atlayarak (en çok ~8 etiket).
+        let years = januaries
+        let step = max(1, Int((Double(years.count) / 8).rounded(.up)))
+        return stride(from: 0, to: years.count, by: step).map { Double(years[$0]) }
+    }
+
+    private func axisLabel(_ value: Double) -> String {
+        if yearly {
+            return String(AppClock.calendar.component(.year, from: payoffDate(Int(value.rounded()))))
+        }
+        return Fmt.monthShort(payoffDate(Int((value + 0.5).rounded())))
     }
 
     private func name(for key: String) -> String {
@@ -109,6 +146,19 @@ private struct PlanCheckDot: View {
         ZStack {
             Circle().fill(Color.ybPositive)
             Image(systemName: "checkmark")
+                .font(.system(size: 7, weight: .black))
+                .foregroundStyle(Color.ybSurface)
+        }
+        .frame(width: 14, height: 14)
+    }
+}
+
+/// Kapanış gösterilen 10 yılın ötesinde: çubuk sona dayanır, onay yerine devam oku.
+private struct PlanContinueDot: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.ybPrimary)
+            Image(systemName: "arrow.right")
                 .font(.system(size: 7, weight: .black))
                 .foregroundStyle(Color.ybSurface)
         }
