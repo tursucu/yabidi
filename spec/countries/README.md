@@ -190,7 +190,7 @@ Okuma:
 | kredi | `details[]` (`appFit`: fits, partial, missing) | Kredi türünün nasıl ödendiği ve bugünkü kredi modeline uyup uymadığı |
 | satıcı | `aliases`, `altCategories`, `transactionKind`, `regions`, `tags` | Bkz. "Eşleştirme" |
 | tekrarlayan | `pattern`, `frequency`, `regions` | Ekstre metni, olağan sıklık, bölge |
-| sıklık | `fourWeekly`, `bimonthly` ve diğerleri | `weekly`, `biweekly` (iki haftada bir), `fourWeekly` (dört haftada bir, yılda 13), `semimonthly` (ayda iki), `monthly`, `bimonthly` (iki ayda bir), `quarterly`, `semiannual`, `yearly`, `irregular`. Uygulama bugün yalnızca weekly, monthly, yearly destekler |
+| sıklık | `fourWeekly`, `bimonthly` ve diğerleri | `weekly`, `biweekly` (iki haftada bir), `fourWeekly` (dört haftada bir, yılda 13), `semimonthly` (ayda iki), `monthly`, `bimonthly` (iki ayda bir), `quarterly`, `semiannual`, `yearly`, `irregular`. Uygulama weekly, biweekly, semimonthly, monthly ve yearly destekler (27 Eylül 2026) |
 | destek | `channels`, `hours`, `free`, `languages`, `regions` | Kanal, saatler, ücretsiz mi, diller, bölge |
 | destek | ek diziler | `crisis`, `debt`, `gambling` dışında aynı biçimde diziler: Türkiye'de `consumer` (şikâyet kanalları) ve `violence` (Alo 183) |
 
@@ -210,7 +210,7 @@ Okuma:
 ## Ürünü etkileyen bulgular
 
 ### Kartlar
-1. **Faiz tabanı:** ABD, Kanada, İngiltere ve İrlanda APR ile, Türkiye aylık oranla konuşur. Uygulama yalnızca aylık oran saklar (`monthlyInterestPercent`); APR girişi ve dönüşüm gerekir. Dönüşüm ülkeye göre değişir:
+1. **Faiz tabanı:** ABD, Kanada, İngiltere ve İrlanda APR ile, Türkiye aylık oranla konuşur. Hesap motoru aylık oranla çalışır (`monthlyInterestPercent`); 27 Eylül 2026'dan beri form ABD ve Kanada'da APR alır (`annualInterestPercent`, aylık = APR ÷ 12, 4 ondalık; `api/internal/calc/market.go`), İngiltere ve İrlanda'nın efektif APR'si henüz ayrı çevrilmiyor. Dönüşüm ülkeye göre değişir:
    - ABD ve Kanada'da kart APR'si nominaldir: aylık = APR/12 (ABD'de faiz günlük APR/365 işler). ABD ortalaması 2026 ikinci çeyrekte faiz ödenen hesaplarda %22,15 (Fed G.19).
    - İngiltere ve İrlanda'da APR ücretleri de içeren efektif yıllık orandır: aylık = (1+APR)^(1/12) − 1. İrlanda'da APR yıllık 30 € kart damga vergisini de içerir: Bank of Ireland Classic'te faiz %16,12, APR %22,1.
 2. **Asgari ödeme:** bugünkü motor "bakiye × tek yüzde, varsayılan %20" (Türkiye kuralı). Diğer ülkelerde %20 çok yüksektir:
@@ -221,10 +221,11 @@ Okuma:
    - **Türkiye:** yüzde kart **limitine** göre: limit 50.000 TL'ye kadar %20, üstü %40 (BDDK 10970). Faiz tavanı ise **bakiyeye** göre (TCMB, 1 Ocak 2026'dan beri): 30.000 TL altı aylık %3,25, 30.000–180.000 TL %3,75, üstü %4,25; gecikme +0,30 puan. Tavanlara KKDF (%15) ve BSMV (%15) eklenir; gerçek maliyet yaklaşık 1,3 katı. 2027 başına kadar limitler gelire göre yeniden hizalanıyor, daha çok kart %20 dilimine düşecek.
    - **Batı Avrupa'nın çoğu, ayrıca DK, HR, IS ve SI:** kartlar ay sonunda tamamen ödenir (charge ya da ertelenmiş borç kartı; `defaultPercent` "100").
    - **Öneri:** asgari ödeme motoru formülü profilden alsın: `defaultPercent`, `plusInterestAndFees`, `floor`, `tiers` (limit dilimi), `regional`.
+   - **Uygulandı (27 Eylül 2026, ABD, Kanada, Türkiye):** kullanıcı oran yazmadıysa sunucu ülkenin kuralını uygular (`api/internal/calc/market.go`; değerler bu profillerle testte karşılaştırılır): ABD en az 35 $ ya da %1 + o ayın faizi, Kanada en az 10 $ ya da %3, Türkiye limit 50.000 TL'ye kadar %20, üstü %40. Québec'in %5'i (`regional`) bölge bilgisi gelince eklenir.
 3. **Karta bağlı alt bakiyeler** modelde yok: ABD'de charge kart (Amex, her ay tamamı), mağaza kartlarında ertelenmiş faiz (deferred interest), kart taksit planları (My Chase Plan, Citi Flex, Amex Plan It, CIBC Pace It), İngiltere'de 0% promosyon bakiyeleri.
 
 ### Gelir ve tekrarlayan ödemeler
-4. **Maaş sıklığı:** ABD'de işyerlerinin %43'ü iki haftada bir, %27'si haftalık, %19,8'i ayda iki kez, %10,3'ü aylık öder (BLS). Kanada'da iki haftalık yaygın. İngiltere'de dört haftalık bordro var; Child Benefit ve devlet emekli aylığı dört haftada bir gelir. Uygulama yalnızca haftalık, aylık ve yıllık tekrar destekliyor: `biweekly`, `semimonthly` ve `fourWeekly` eklenmeli. Batı Avrupa'da 13. ve 14. maaşlar var (`payFrequency.extraPayments`).
+4. **Maaş sıklığı:** ABD'de işyerlerinin %43'ü iki haftada bir, %27'si haftalık, %19,8'i ayda iki kez, %10,3'ü aylık öder (BLS). Kanada'da iki haftalık yaygın. İngiltere'de dört haftalık bordro var; Child Benefit ve devlet emekli aylığı dört haftada bir gelir. `biweekly` ve `semimonthly` 27 Eylül 2026'da eklendi (kural: `docs/decisions/server-calculations.md` › Düzenli kurallar); `fourWeekly` eksik. Batı Avrupa'da 13. ve 14. maaşlar var (`payFrequency.extraPayments`).
 5. **Faturalar ayda bir gelmiyor:**
    - İki ayda bir: Hydro-Québec, BC Hydro, İrlanda'da enerji.
    - Üç ayda bir: ABD tahmini vergi; ödeme günleri arası 2, 3 ve 4 ay.
@@ -250,7 +251,7 @@ Okuma:
 12. **Tavanlar:** Kanada'da 1 Ocak 2025'ten beri yıllık %35 suç faizi tavanı, payday için 100 $ başına 14 $. ABD'de payday tek seferlik geri ödenir (yaklaşık %391 APR), İngiltere'de günlük %0,8 tavanı var.
 
 ### Takvim, yerel ayar ve kurumlar
-13. **Hafta başlangıcı:** ABD, Kanada, İzlanda ve Malta'da pazar (CLDR); diğer profillerde pazartesi. Sunucu takvimi bugün hep pazartesi başlıyor (`finance_views.graphqls`); haftalık bütçe ve rapor ülkeden gelmeli.
+13. **Hafta başlangıcı:** ABD, Kanada, İzlanda ve Malta'da pazar (CLDR); diğer profillerde pazartesi. 27 Eylül 2026'dan beri sunucunun haftası ülkeden gelir (ABD ve Kanada pazar, diğerleri pazartesi; `api/internal/calc/market.go`): haftalık özet bildirimi ve sohbetin haftası. Haftalık rapor son 7 gündür.
 14. **Storefront alfa-3** döner, profil alfa-2 kullanır (yukarıda).
 15. **Sunucu varsayılanları** TRY ve Europe/Istanbul; profildeki `currency` ve `timeZone` kullanılmalı.
 16. **Ödeme ağları harcama değildir:** Zelle, Venmo, Cash App, Interac e-Transfer, FAST/EFT/havale, Zippay transferdir. ABD'de ve Kanada'da kira da çoğu zaman bu yollarla ödenir.
@@ -263,9 +264,9 @@ Okuma:
 ### Kurucu kararı gerekenler
 1. Hangi yeni kategori anahtarları eklenecek? 34 profildeki kullanıma göre sıra: insurance, fuel, travel, taxes, giftsDonations, kids, personalCare, savings, pets, fees.
 2. Döner krediler için ayrı hesap türü ("creditLine") açılsın mı, yoksa kart motoru mu kullanılsın?
-3. APR girişi, ülkeye göre dönüşüm ve formüllü asgari ödeme (taban, faiz artı yüzde, limit dilimi, eyalet kuralı) ne zaman gelecek?
-4. Yeni tekrar sıklıkları (`biweekly`, `semimonthly`, `fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
-5. Haftanın ilk günü ülkeye göre mi olsun?
+3. ABD ve Kanada APR girişi ve ABD, Kanada, Türkiye asgari ödeme kuralları geldi (27 Eylül 2026). Efektif APR dönüşümü (İngiltere, İrlanda) ve eyalet kuralı (Québec %5) ne zaman gelecek?
+4. `biweekly` ve `semimonthly` eklendi; diğer tekrar sıklıkları (`fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
+5. Haftanın ilk günü ülkeye göre oldu (27 Eylül 2026: ABD ve Kanada pazar). İzlanda ve Malta profilleri bağlanınca onlar da pazar başlar.
 6. Gelire bağlı öğrenim kredileri ve escrow'lu konut kredisi nasıl gösterilecek?
 7. Satıcı listeleri 60–120 hedefinin üstünde; kırpılsın mı?
 8. Profili olmayan ülkede kullanıcı ne görecek?

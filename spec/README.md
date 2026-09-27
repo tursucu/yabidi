@@ -40,10 +40,10 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 - **Hikâye:** sağlıklı, orta gelirli bir hane ve iki gerçekçi sorun.
   - Yeme-içme bütçesi sınırda (%86 ABD, %85 Kanada); başka aşım yok, toplam bütçe normalde.
   - Bir kart kapatılıyor: başlangıç borcu bugünkünden büyük, bu ay ödeme yapıldı.
-  - Maaş iki haftada birdir (11 ve 25 Eylül; Temmuz'da üç maaş). Uygulamada iki haftalık tekrar olmadığı için maaş tekrarlayan listesinde yoktur.
+  - Maaş iki haftada birdir (11 ve 25 Eylül; Temmuz'da üç maaş). Tekrarlayan listesinde iki haftalık (`biweekly`) seridir, sonraki 9 Ekim.
 - **Tarihler** setin saat dilimiyle yazılır: New York ve Toronto'da `-04:00`, Türkiye'de `+03:00`.
-- **Faiz:** `monthlyInterestPercent` ABD ve Kanada'da APR ÷ 12'dir, 4 ondalığa yuvarlanır (ör. %27,24 → `2.27`, %20,99 → `1.7492`).
-- **Asgari ödeme:** ABD'de %1 + aylık faizin sabit karşılığı; Kanada'da bakiyenin %3'ü.
+- **Faiz:** ABD ve Kanada setlerinde yıllık oran (APR) yazılır (`annualInterestPercent`); aylık oranı (`monthlyInterestPercent`) sunucu hesaplar: APR ÷ 12, 4 ondalığa yuvarlanır (ör. %27,24 → `2.27`, %20,99 → `1.7492`). Formun hangi oranı soracağını görünümdeki `marketRules.interestBasis` söyler.
+- **Asgari ödeme:** ABD ve Kanada kartlarında oran yazılmaz; sunucu ülkenin kuralını uygular (ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi, Kanada en az 10 $ ya da %3). Setteki tutarlar kuralın sonucudur.
 - **Metinler** (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir: ABD ve Kanada'da İngilizce.
 - **Sabit seriler** (geçmiş aylar, Ağustos'un kategori harcamaları ve birikimli harcaması, abonelik zammı) `calc.DemoFixedFor`'dadır.
   - Geçmiş veri dosyasındaki `history` ile aynıdır ve testte denetlenir.

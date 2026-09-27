@@ -14,8 +14,9 @@ import (
 )
 
 // RecurringMonthlyTotal duraklatılmamış tekrarlayan giderlerin aylık toplamı
-// (AppStore.recurringMonthlyTotal): haftalık × 4, aylık × 1, yıllık / 12
-// kuruşa yuvarlanır. Gelirler ve bilinmeyen sıklık sayılmaz.
+// (AppStore.recurringMonthlyTotal): haftalık × 4, iki haftalık × 26 / 12
+// (yılda 26 ödeme; kuruşa yuvarlanır), ayda iki kez × 2, aylık × 1, yıllık /
+// 12 (kuruşa yuvarlanır). Gelirler ve bilinmeyen sıklık sayılmaz.
 func RecurringMonthlyTotal(items []store.RecurringPayment) decimal.Decimal {
 	total := zero()
 	for _, r := range items {
@@ -32,6 +33,10 @@ func recurringMonthly(r store.RecurringPayment) *apd.Decimal {
 	switch r.Frequency {
 	case FrequencyWeekly:
 		return mul(amount, fromInt(4))
+	case FrequencyBiweekly:
+		return roundTo(quo(mul(amount, fromInt(26)), fromInt(12)), 2)
+	case FrequencySemimonthly:
+		return mul(amount, fromInt(2))
 	case FrequencyMonthly:
 		return amount
 	case FrequencyYearly:
@@ -84,6 +89,26 @@ func NextMonthlyDate(after time.Time, clk Clock) time.Time {
 	return next
 }
 
+// maxRecurringSteps yeni serinin ilk tarihi aranırken en çok dönem (haftalıkta
+// ~40 yıl); bozuk tarihte döngüyü sınırlar.
+const maxRecurringSteps = 2080
+
+// NextRecurringDate hareketten açılan serinin ilk tarihi: hareketin tarihinden
+// dönem adımlarıyla (RecurringStep) bugünden sonraki ilk tarih. Aylık ve
+// bilinmeyen sıklık NextMonthlyDate'tir (uygulamanın bugünkü kuralı).
+func NextRecurringDate(frequency string, after time.Time, clk Clock) time.Time {
+	if frequency == FrequencyMonthly || !KnownFrequency(frequency) {
+		return NextMonthlyDate(after, clk)
+	}
+	today := clk.Today()
+	for k := 1; k <= maxRecurringSteps; k++ {
+		if next := RecurringStep(frequency, after, k, clk); next.After(today) {
+			return next
+		}
+	}
+	return NextMonthlyDate(after, clk)
+}
+
 // RecurringSync hareketin tekrarlayan işaretine göre yapılacak değişiklik
 // (TxRecurring.sync). Add doluysa eklenir, RemoveID doluysa o kayıt silinir.
 type RecurringSync struct {
@@ -92,11 +117,12 @@ type RecurringSync struct {
 }
 
 // SyncRecurring hareket kaydedilince tekrarlayan listesini günceller: hareket
-// tekrarlayan işaretliyse ve eşleşen kayıt yoksa aylık yeni kayıt açılır;
-// işaret kaldırıldıysa (original işaretliydi) eşleşen kayıt silinir. Eşleşme
-// önce yeni hâle, yoksa eski hâle göre aranır (ad değişse de aynı seri).
-// Transferde değişiklik yoktur.
-func SyncRecurring(items []store.RecurringPayment, tx store.Transaction, original *store.Transaction, clk Clock, newID string) RecurringSync {
+// tekrarlayan işaretliyse ve eşleşen kayıt yoksa yeni kayıt açılır (sıklık
+// frequency, boşsa aylık; ilk tarih NextRecurringDate); işaret kaldırıldıysa
+// (original işaretliydi) eşleşen kayıt silinir. Eşleşme önce yeni hâle, yoksa
+// eski hâle göre aranır (ad değişse de aynı seri). Var olan serinin sıklığı
+// değişmez. Transferde değişiklik yoktur.
+func SyncRecurring(items []store.RecurringPayment, tx store.Transaction, original *store.Transaction, frequency string, clk Clock, newID string) RecurringSync {
 	if tx.Kind == KindTransfer {
 		return RecurringSync{}
 	}
@@ -108,9 +134,12 @@ func SyncRecurring(items []store.RecurringPayment, tx store.Transaction, origina
 		if i >= 0 {
 			return RecurringSync{}
 		}
+		if !KnownFrequency(frequency) {
+			frequency = FrequencyMonthly
+		}
 		return RecurringSync{Add: &store.RecurringPayment{
 			UserID: tx.UserID, ID: newID, Title: tx.Title, Amount: tx.Amount, Category: tx.Category,
-			AccountID: tx.AccountID, Frequency: FrequencyMonthly, NextDate: NextMonthlyDate(tx.Date, clk),
+			AccountID: tx.AccountID, Frequency: frequency, NextDate: NextRecurringDate(frequency, tx.Date, clk),
 			IsIncome: tx.Kind == KindIncome,
 		}}
 	}

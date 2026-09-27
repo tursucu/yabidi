@@ -39,7 +39,7 @@ Telefon yalnızca gösterir (server-calculations.md). Ülkeye özgü her şey su
   | Türkiye | vadesiz, vadeli, KMH, BES, altın hesabı |
 - **Kart ve borç kuralları:**
   - **Faiz girişi:** ABD, Kanada ve Avrupa'da yıllık oran (APR, effektiver Jahreszins), Türkiye'de aylık oran. Hesabı her ülkede sunucudaki aynı motor yapar.
-  - **Asgari ödemenin varsayılanı ülke profilinden gelir, kullanıcı değiştirebilir.** Tipik kurallar:
+  - **Asgari ödemenin varsayılanı ülke profilinden gelir, kullanıcı değiştirebilir.** ABD, Kanada ve Türkiye kuralları sunucuda uygulanıyor (27 Eylül; kullanıcı oran yazmadıysa, `api/internal/calc/market.go`). Tipik kurallar:
     - Türkiye: limite göre %20 ya da %40 (bugünkü varsayılan %20).
     - ABD: bakiyenin %1'i + faiz + ücretler; en az 25–40 $.
     - Kanada: bakiyenin %2–3'ü, en az 10 $.
@@ -91,7 +91,7 @@ Telefon yalnızca gösterir (server-calculations.md). Ülkeye özgü her şey su
     - Hesaplar: RBC, TD, CIBC Dividend Visa, TD Auto Finance ve Wealthsimple TFSA.
   - Üçü de aynı ana göredir: 26 Eylül 2026 12:00, setin saat diliminde. Setlerin hikâyesi `spec/README.md`'de.
 - **Rakamları sunucu hesaplar.** `api/internal/calc/demoexport` her seti bellek deposuna yazar ve toplamları setin para biriminde hesaplar (`calc.Rates.In`). Görünüm GraphQL `financeView` yanıtıdır; telefon yalnızca gösterir.
-- **Faiz:** model aylık oran tutar (`monthlyInterestPercent`). ABD ve Kanada setlerinde bu alan APR ÷ 12'dir, 4 ondalığa yuvarlanır (%27,24 → 2,27; %20,99 → 1,7492). Yıllık oran alanı gelince setler ona geçer.
+- **Faiz:** hesap motoru aylık oranla çalışır (`monthlyInterestPercent`). ABD ve Kanada'da form yıllık oranı (APR) sorar (`annualInterestPercent`); hangisinin sorulacağını görünümdeki `marketRules.interestBasis` söyler. Sunucu aylığa çevirir: APR ÷ 12, 4 ondalığa yuvarlanır (%27,24 → 2,27; %20,99 → 1,7492). ABD ve Kanada setleri yıllık oranla yazılır.
 - **Uygulama seti örnek veri modunda açılışta bir kez seçer** (`DemoMarket`):
   1. `-ybDemoMarket us|ca|tr` argümanı (ekran görüntüleri; `YB_DEMO_MARKET=us ios/scripts/snap.sh …`).
   2. Cihazın ilk dili Türkçeyse Türkiye.

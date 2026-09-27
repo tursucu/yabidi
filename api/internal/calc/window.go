@@ -35,10 +35,11 @@ type SpendWindow struct {
 	TopMerchants []SpendMerchant
 }
 
-// WeekStart haftanın ilk günü, Pazartesi 00:00 (AppClock firstWeekday = 2).
+// WeekStart t'nin haftasının ilk günü, 00:00: takvimin haftası (varsayılan
+// Pazartesi, AppClock firstWeekday = 2; ABD ve Kanada'da Pazar, WithWeekStart).
 func (c Clock) WeekStart(t time.Time) time.Time {
 	day := c.StartOfDay(t)
-	offset := (int(day.Weekday()) + 6) % 7
+	offset := (int(day.Weekday()) - int(c.firstDay) + 7) % 7
 	return c.AddDays(-offset, day)
 }
 

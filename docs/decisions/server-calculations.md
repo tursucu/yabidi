@@ -40,7 +40,9 @@ Kaynak: `ios/Shared/Model/AppStore.swift`, `DebtPlanner.swift`, `Rules.swift`.
 
 ## Düzenli kurallar (varsayılan kararlar, 26 Eylül; değiştirilebilir)
 - **Ay başı:** kullanıcının saatiyle her ayın 1'inde hedeflerin "bu ay biriktirilen" tutarı ve ücretsiz sohbet sayacı sıfırlanır. Ücretsiz sohbet sınırı ayda 10 mesajdır ve sunucu sayar.
-- **Tekrarlayan ödeme:** eşleşen bir hareket girilince sonraki tarihe geçer (haftalık +7 gün, aylık +1 ay ay sonuna sıkıştırılarak, yıllık +1 yıl). Ödenmeden tarihi geçerse gün bitiminde yine bir sonraki tarihe geçer.
+- **Tekrarlayan ödeme:** eşleşen bir hareket girilince sonraki tarihe geçer (haftalık +7 gün, iki haftalık +14 gün, aylık +1 ay ay sonuna sıkıştırılarak, yıllık +1 yıl). Ödenmeden tarihi geçerse gün bitiminde yine bir sonraki tarihe geçer.
+  - **Ayda iki kez** (27 Eylül): seri her ay D ve D + 15. gündedir. D sonraki tarihin gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son günü 15. D = 15'in eşi ayın son günüdür (ABD'de yaygın "15'i ve ay sonu" bordrosu); D + 15 ayı aşarsa (Şubat) ayın son günü. Örnekler ve testler: `spec/fixtures/recurrence.json`.
+  - Aylık toplam: haftalık × 4, iki haftalık × 26 / 12, ayda iki kez × 2, yıllık ÷ 12.
 - **Borç ödemesi:**
   - Kredide taksit tutarı kadar ödeme yapılınca ödenen taksit sayısı bir artar, sonraki ödeme tarihi bir ay ileri gider.
   - Kartta dönem ödemesi tamamlanınca son ödeme tarihi gelecek aya geçer, sonraki ödeme tutarı kalan borç olur, asgari ödeme yeniden hesaplanır.

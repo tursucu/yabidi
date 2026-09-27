@@ -14,6 +14,11 @@ func pay(clk Clock, y int, m time.Month, d int, amount, after decimal.Decimal) S
 	return SchedulePayment{Date: day(clk, y, m, d, 12), Amount: amount, BalanceAfter: after}
 }
 
+// trMinimum Türkiye kuralıyla kartın asgari ödeme girdileri (limit yok: %20); pct verilirse o.
+func trMinimum(pct *decimal.Decimal) CardMinimum {
+	return CardMinimum{Percent: pct, Rule: MarketFor(CountryTR).Minimum}
+}
+
 func fmtSchedule(s DebtSchedule) string {
 	out := ""
 	if s.InstallmentsPaid != nil {
@@ -79,7 +84,7 @@ func TestAdvanceDebtScheduleLoan(t *testing.T) {
 			"paid 19 date - amount - min 2130.00"},
 	}
 	for _, c := range cases {
-		got := AdvanceDebtSchedule(AccountLoan, base, c.payments, c.balance, &total, nil, clk)
+		got := AdvanceDebtSchedule(AccountLoan, base, c.payments, c.balance, &total, trMinimum(nil), clk)
 		if s := fmtSchedule(got); s != c.want {
 			t.Errorf("%s: %s, beklenen %s", c.name, s, c.want)
 		}
@@ -87,48 +92,48 @@ func TestAdvanceDebtScheduleLoan(t *testing.T) {
 	// Son taksit: ödenen ≥ toplam ise takvim boşalır (ödeme olmasa da).
 	last := base
 	last.InstallmentsPaid = ptr(35)
-	got := AdvanceDebtSchedule(AccountLoan, last, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "100")}, "100", &total, nil, clk)
+	got := AdvanceDebtSchedule(AccountLoan, last, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "100")}, "100", &total, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "paid 36 date - amount - min 2130.00" {
 		t.Errorf("son taksit: %s", s)
 	}
 	done := base
 	done.InstallmentsPaid = ptr(36)
-	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, done, nil, "100", &total, nil, clk)); s != "paid 36 date - amount - min 2130.00" {
+	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, done, nil, "100", &total, trMinimum(nil), clk)); s != "paid 36 date - amount - min 2130.00" {
 		t.Errorf("biten taksitler: %s", s)
 	}
 	// Taksit tutarı tabandaki asgari (taksit); yoksa o anki tutar.
 	noMin := base
 	noMin.MinimumPayment = nil
 	noMin.NextPaymentAmount = ptr(decimal.Decimal("2500.00"))
-	got = AdvanceDebtSchedule(AccountLoan, noMin, []SchedulePayment{pay(clk, 2026, time.September, 30, "2500", "35700")}, "35700", nil, nil, clk)
+	got = AdvanceDebtSchedule(AccountLoan, noMin, []SchedulePayment{pay(clk, 2026, time.September, 30, "2500", "35700")}, "35700", nil, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "paid 19 date 2026-11-01 12:00 amount 2500.00 min -" {
 		t.Errorf("asgarisiz: %s", s)
 	}
 	// 31'inde taksit: kısa ayda ayın sonu, sonra yine 31.
 	jan := DebtSchedule{InstallmentsPaid: ptr(0), NextPaymentDate: ptr(day(clk, 2026, time.January, 31, 9)),
 		NextPaymentAmount: ptr(decimal.Decimal("1000")), MinimumPayment: ptr(decimal.Decimal("1000"))}
-	got = AdvanceDebtSchedule(AccountLoan, jan, []SchedulePayment{pay(clk, 2026, time.January, 31, "1000", "9000")}, "9000", nil, nil, clk)
+	got = AdvanceDebtSchedule(AccountLoan, jan, []SchedulePayment{pay(clk, 2026, time.January, 31, "1000", "9000")}, "9000", nil, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "paid 1 date 2026-02-28 09:00 amount 1000 min 1000" {
 		t.Errorf("31 → Şubat: %s", s)
 	}
 	got = AdvanceDebtSchedule(AccountLoan, jan, []SchedulePayment{pay(clk, 2026, time.January, 31, "1000", "9000"),
-		pay(clk, 2026, time.February, 28, "1000", "8000")}, "8000", nil, nil, clk)
+		pay(clk, 2026, time.February, 28, "1000", "8000")}, "8000", nil, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "paid 2 date 2026-03-31 09:00 amount 1000 min 1000" {
 		t.Errorf("31 → Mart: %s", s)
 	}
 	// Tarihi ya da tutarı olmayan taban ilerlemez; kapanmış kredide yine boşalır.
 	noDate := base
 	noDate.NextPaymentDate = nil
-	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, noDate, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "0")}, "0", &total, nil, clk)); s != "paid 18 date - amount - min 2130.00" {
+	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, noDate, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "0")}, "0", &total, trMinimum(nil), clk)); s != "paid 18 date - amount - min 2130.00" {
 		t.Errorf("tarihsiz: %s", s)
 	}
 	noAmount := base
 	noAmount.NextPaymentAmount = nil
-	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, noAmount, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "36070")}, "36070", &total, nil, clk)); s != "paid 18 date 2026-10-01 12:00 amount - min 2130.00" {
+	if s := fmtSchedule(AdvanceDebtSchedule(AccountLoan, noAmount, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "36070")}, "36070", &total, trMinimum(nil), clk)); s != "paid 18 date 2026-10-01 12:00 amount - min 2130.00" {
 		t.Errorf("tutarsız: %s", s)
 	}
 	// Diğer türlerde taban aynen.
-	if got := AdvanceDebtSchedule(AccountPerson, base, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "0")}, "0", &total, nil, clk); fmtSchedule(got) != fmtSchedule(base) {
+	if got := AdvanceDebtSchedule(AccountPerson, base, []SchedulePayment{pay(clk, 2026, time.September, 30, "2130", "0")}, "0", &total, trMinimum(nil), clk); fmtSchedule(got) != fmtSchedule(base) {
 		t.Errorf("kişi borcu değişti: %s", fmtSchedule(got))
 	}
 }
@@ -163,7 +168,7 @@ func TestAdvanceDebtScheduleCard(t *testing.T) {
 			"date 2026-11-12 12:00 amount - min 0.00"},
 	}
 	for _, c := range cases {
-		got := AdvanceDebtSchedule(AccountCreditCard, base, c.payments, "0", nil, c.pct, clk)
+		got := AdvanceDebtSchedule(AccountCreditCard, base, c.payments, "0", nil, trMinimum(c.pct), clk)
 		if s := fmtSchedule(got); s != c.want {
 			t.Errorf("%s: %s, beklenen %s", c.name, s, c.want)
 		}
@@ -172,19 +177,19 @@ func TestAdvanceDebtScheduleCard(t *testing.T) {
 	got := AdvanceDebtSchedule(AccountCreditCard, base, []SchedulePayment{
 		pay(clk, 2026, time.September, 25, "2190", "6552.30"),
 		pay(clk, 2026, time.October, 5, "6552.30", "0"), // hâlâ eski döneme ait (12 Eki ve öncesi)
-	}, "0", nil, nil, clk)
+	}, "0", nil, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "date 2026-11-12 12:00 amount 6552.30 min 1310.46" {
 		t.Errorf("yeni dönem: %s", s)
 	}
 	got = AdvanceDebtSchedule(AccountCreditCard, base, []SchedulePayment{
 		pay(clk, 2026, time.September, 25, "2190", "6552.30"),
 		pay(clk, 2026, time.October, 13, "6552.30", "1000"),
-	}, "1000", nil, nil, clk)
+	}, "1000", nil, trMinimum(nil), clk)
 	if s := fmtSchedule(got); s != "date 2026-12-12 12:00 amount 1000.00 min 200.00" {
 		t.Errorf("iki dönem: %s", s)
 	}
 	// Kartta borç kapansa da takvim boşalmaz (kural yalnızca kredide).
-	if s := fmtSchedule(AdvanceDebtSchedule(AccountCreditCard, base, nil, "0", nil, nil, clk)); s != "date 2026-10-12 12:00 amount 2190.00 min 1748.46" {
+	if s := fmtSchedule(AdvanceDebtSchedule(AccountCreditCard, base, nil, "0", nil, trMinimum(nil), clk)); s != "date 2026-10-12 12:00 amount 2190.00 min 1748.46" {
 		t.Errorf("kapanmış kart: %s", s)
 	}
 }

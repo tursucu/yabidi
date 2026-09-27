@@ -207,6 +207,7 @@ enum FinanceDocuments {
     static let viewFragments = """
     fragment View on FinanceView {
       today currentMonth daysLeftInMonth timeZone serverTime
+      marketRules { interestBasis }
       profile {
         userName onboarded debtStrategy debtMonthlyBudget aiMessagesUsed amountsHidden
         netWorthSnapshots { month value }
@@ -214,7 +215,7 @@ enum FinanceDocuments {
       }
       accounts {
         id name institution lastFour kind balance currency note monthChangePercent connectionBroken isManual isArchived
-        cardLimit statementDay monthlyInterestPercent minimumPayment minimumPaymentPercent nextPaymentAmount
+        cardLimit statementDay monthlyInterestPercent annualInterestPercent minimumPayment minimumPaymentPercent nextPaymentAmount
         nextPaymentDate originalBalance installmentsPaid installmentsTotal
       }
       transactions {

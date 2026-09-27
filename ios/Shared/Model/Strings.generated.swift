@@ -480,6 +480,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("addAccount.error.amountOwed", defaultValue: "Enter how much you owe.", locale: L10n.locale, bundle: .main)
     }
 
+    /// Enter a rate between 0 and 240.
+    static var addAccountErrorAnnualInterestRange: LocalizedStringResource {
+        LocalizedStringResource("addAccount.error.annualInterestRange", defaultValue: "Enter a rate between 0 and 240.", locale: L10n.locale, bundle: .main)
+    }
+
     /// Enter the bank name.
     static var addAccountErrorBankName: LocalizedStringResource {
         LocalizedStringResource("addAccount.error.bankName", defaultValue: "Enter the bank name.", locale: L10n.locale, bundle: .main)
@@ -573,6 +578,16 @@ nonisolated extension LocalizedStringResource {
     /// 0.00
     static var addAccountFormAmountPlaceholder: LocalizedStringResource {
         LocalizedStringResource("addAccount.form.amountPlaceholder", defaultValue: "0.00", locale: L10n.locale, bundle: .main)
+    }
+
+    /// APR (%)
+    static var addAccountFormAnnualInterest: LocalizedStringResource {
+        LocalizedStringResource("addAccount.form.annualInterest", defaultValue: "APR (%)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// 22.15
+    static var addAccountFormAnnualInterestPlaceholder: LocalizedStringResource {
+        LocalizedStringResource("addAccount.form.annualInterestPlaceholder", defaultValue: "22.15", locale: L10n.locale, bundle: .main)
     }
 
     /// Balance
@@ -715,9 +730,19 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("addAccount.form.minimumPayment", defaultValue: "Minimum payment (%)", locale: L10n.locale, bundle: .main)
     }
 
+    /// Automatic
+    static var addAccountFormMinimumPaymentAuto: LocalizedStringResource {
+        LocalizedStringResource("addAccount.form.minimumPaymentAuto", defaultValue: "Automatic", locale: L10n.locale, bundle: .main)
+    }
+
     /// The rate on your statement
     static var addAccountFormMinimumPaymentHelp: LocalizedStringResource {
         LocalizedStringResource("addAccount.form.minimumPaymentHelp", defaultValue: "The rate on your statement", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The rate on your statement. If empty, we use the usual rule.
+    static var addAccountFormMinimumPaymentHelpAuto: LocalizedStringResource {
+        LocalizedStringResource("addAccount.form.minimumPaymentHelpAuto", defaultValue: "The rate on your statement. If empty, we use the usual rule.", locale: L10n.locale, bundle: .main)
     }
 
     /// Monthly interest (%)
@@ -4075,9 +4100,19 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("model.category.transport", defaultValue: "Transportation", locale: L10n.locale, bundle: .main)
     }
 
+    /// Every 2 weeks
+    static var modelFrequencyBiweekly: LocalizedStringResource {
+        LocalizedStringResource("model.frequency.biweekly", defaultValue: "Every 2 weeks", locale: L10n.locale, bundle: .main)
+    }
+
     /// Monthly
     static var modelFrequencyMonthly: LocalizedStringResource {
         LocalizedStringResource("model.frequency.monthly", defaultValue: "Monthly", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Twice a month
+    static var modelFrequencySemimonthly: LocalizedStringResource {
+        LocalizedStringResource("model.frequency.semimonthly", defaultValue: "Twice a month", locale: L10n.locale, bundle: .main)
     }
 
     /// Weekly
@@ -5050,6 +5085,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("recurring.priceIncrease.title", defaultValue: "\(paymentTitle) went up", locale: L10n.locale, bundle: .main)
     }
 
+    /// Every other %@
+    static func recurringRowBiweekly(weekday: String) -> LocalizedStringResource {
+        LocalizedStringResource("recurring.row.biweekly", defaultValue: "Every other \(weekday)", locale: L10n.locale, bundle: .main)
+    }
+
     /// Monthly on day %@
     static func recurringRowMonthly(dayOfMonth: String) -> LocalizedStringResource {
         LocalizedStringResource("recurring.row.monthly", defaultValue: "Monthly on day \(dayOfMonth)", locale: L10n.locale, bundle: .main)
@@ -5058,6 +5098,11 @@ nonisolated extension LocalizedStringResource {
     /// %@ · Paused
     static func recurringRowPaused(schedule: String) -> LocalizedStringResource {
         LocalizedStringResource("recurring.row.paused", defaultValue: "\(schedule) · Paused", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Twice a month · next %@
+    static func recurringRowSemimonthly(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("recurring.row.semimonthly", defaultValue: "Twice a month · next \(date)", locale: L10n.locale, bundle: .main)
     }
 
     /// Amount varies · %@
@@ -6055,9 +6100,34 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("tx.add.recurring.examples", defaultValue: "Like rent, bills, or subscriptions", locale: L10n.locale, bundle: .main)
     }
 
+    /// Frequency
+    static var txAddRecurringFrequency: LocalizedStringResource {
+        LocalizedStringResource("tx.add.recurring.frequency", defaultValue: "Frequency", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Repeats every 2 weeks
+    static var txAddRecurringRepeatsBiweekly: LocalizedStringResource {
+        LocalizedStringResource("tx.add.recurring.repeatsBiweekly", defaultValue: "Repeats every 2 weeks", locale: L10n.locale, bundle: .main)
+    }
+
     /// Repeats monthly on day %@
     static func txAddRecurringRepeatsMonthly(dayOfMonth: String) -> LocalizedStringResource {
         LocalizedStringResource("tx.add.recurring.repeatsMonthly", defaultValue: "Repeats monthly on day \(dayOfMonth)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Repeats twice a month
+    static var txAddRecurringRepeatsSemimonthly: LocalizedStringResource {
+        LocalizedStringResource("tx.add.recurring.repeatsSemimonthly", defaultValue: "Repeats twice a month", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Repeats weekly
+    static var txAddRecurringRepeatsWeekly: LocalizedStringResource {
+        LocalizedStringResource("tx.add.recurring.repeatsWeekly", defaultValue: "Repeats weekly", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Repeats yearly
+    static var txAddRecurringRepeatsYearly: LocalizedStringResource {
+        LocalizedStringResource("tx.add.recurring.repeatsYearly", defaultValue: "Repeats yearly", locale: L10n.locale, bundle: .main)
     }
 
     /// Recurring

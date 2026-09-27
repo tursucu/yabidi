@@ -24,12 +24,6 @@ const (
 // MaxPlanMonths simülasyonun en çok ay sayısıdır.
 const MaxPlanMonths = 240
 
-// Aylık borç bütçesi seçicisinin sınırları (PlanDebtsSection).
-const (
-	DebtBudgetStep = 500
-	DebtBudgetMax  = 100_000
-)
-
 // DebtInput simülasyona giren borç (iOS DebtPlanInput).
 type DebtInput struct {
 	ID      string
@@ -315,13 +309,14 @@ func MinimumPaymentTotal(debts []DebtInput) decimal.Decimal {
 	return wire(t)
 }
 
-// DebtBudgetRange aylık borç bütçesi seçicisinin sınırları (PlanDebtsSection):
-// alt sınır max(500, asgariler toplamı 500'ün katına yukarı), üst sınır
-// 100.000, adım 500.
-func DebtBudgetRange(debts []DebtInput) (lower, upper, step decimal.Decimal) {
-	stepN := fromInt(DebtBudgetStep)
+// DebtBudgetRange aylık borç bütçesi seçicisinin sınırları (PlanDebtsSection),
+// taban para biriminin adımlarıyla (Steps): alt sınır max(adım, asgariler
+// toplamı adımın katına yukarı), üst sınır DebtBudgetMax, adım DebtBudget
+// (TRY 500 · 100.000, USD ve CAD 50 · 10.000).
+func DebtBudgetRange(debts []DebtInput, steps Steps) (lower, upper, step decimal.Decimal) {
+	stepN := num(steps.DebtBudget)
 	up := RoundUpToStep(MinimumPaymentTotal(debts), wire(stepN))
-	return wire(maxNum(stepN, num(up))), wire(fromInt(DebtBudgetMax)), wire(stepN)
+	return wire(maxNum(stepN, num(up))), Canonical(steps.DebtBudgetMax), wire(stepN)
 }
 
 // DebtOriginalTotal borçların başlangıç toplamı (AppStore.debtOriginalTotal):

@@ -43,7 +43,8 @@
 // # Takvim
 //
 // Clock iOS AppClock'un karşılığıdır: Gregoryen takvim, kullanıcının saat
-// dilimi, hafta Pazartesi başlar. Gün farkı takvim günüdür (saat farkı
+// dilimi, hafta Pazartesi başlar (ABD ve Kanada'da Pazar: ClockFor, Market).
+// Gün farkı takvim günüdür (saat farkı
 // sayılmaz), ay eklemek ayın son gününe kırpar (31 Ocak + 1 ay = 28 Şubat), ay
 // farkı Foundation Calendar'ın .month farkıyla aynıdır.
 //

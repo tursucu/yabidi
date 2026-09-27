@@ -250,6 +250,10 @@ struct RecurringView: View {
             schedule = String(localized: .recurringRowMonthly(dayOfMonth: dayText))
         case .weekly:
             schedule = String(localized: .recurringRowWeekly(weekday: Fmt.weekday(payment.nextDate)))
+        case .biweekly:
+            schedule = String(localized: .recurringRowBiweekly(weekday: Fmt.weekday(payment.nextDate)))
+        case .semimonthly:
+            schedule = String(localized: .recurringRowSemimonthly(date: Fmt.dayMonth(payment.nextDate)))
         case .yearly:
             schedule = String(localized: .recurringRowYearly(date: Fmt.dayMonth(payment.nextDate)))
         }

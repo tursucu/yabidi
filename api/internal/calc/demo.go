@@ -20,8 +20,8 @@ func DemoFixed(clk Clock) *Fixed { return demoSets["tr"].fixed(clk) }
 //
 // ABD ve Kanada setlerinde birikimli seri aynı eğridir (Ağustos gideri ×
 // (gün/31)^0,9), kuruşa yuvarlanır; son gün Ağustos giderinin kendisidir.
-// Bütçe önerisinin ortalaması bu setlerde yoktur: öneri adımı (SuggestionStep,
-// 500) TL'ye göredir ve dolar tutarlarında anlamsız bir öneri üretirdi.
+// Bütçe önerisinin ortalaması bu setlerde yoktur: hikâyelerinde öneri kartı
+// yoktur (öneri adımı dolar setlerinde 50'dir, Steps.Suggestion).
 func DemoFixedFor(market string, clk Clock) *Fixed {
 	s, ok := demoSets[market]
 	if !ok {

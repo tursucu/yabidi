@@ -504,18 +504,47 @@ private struct AddTransactionSheet: View {
             }
     }
 
+    /// Yeni seri açılıyorsa sıklık seçilir (2 haftada bir, ayda iki kez…); tarihleri sunucu hesaplar.
+    private var opensSeries: Bool { form.isRecurring && editing?.isRecurring != true }
+
     private var recurringToggle: some View {
-        let date = finalDate
-        let day = AppClock.calendar.component(.day, from: date)
-        return YBSettingsRow(
-            title: Text(.txAddRecurringTitle),
-            // Türkçede gün iyelik ekiyle: "Her ayın 26’sı tekrarlar".
-            subtitle: Text(form.isRecurring
-                           ? .txAddRecurringRepeatsMonthly(dayOfMonth: Fmt.day(date) + (L10n.isTurkish ? TxTurkish.accusative(day) : ""))
-                           : .txAddRecurringExamples),
-            accessory: .toggle($form.isRecurring)
-        )
+        VStack(spacing: 0) {
+            YBSettingsRow(
+                title: Text(.txAddRecurringTitle),
+                subtitle: form.isRecurring ? recurrenceText : Text(.txAddRecurringExamples),
+                accessory: .toggle($form.isRecurring)
+            )
+            if opensSeries {
+                Divider().padding(.leading, YBSpace.s4)
+                Menu {
+                    Picker(.txAddRecurringFrequency, selection: $form.recurrenceFrequency) {
+                        ForEach(RecurrenceFrequency.allCases, id: \.self) { frequency in
+                            Text(verbatim: frequency.title).tag(frequency)
+                        }
+                    }
+                } label: {
+                    YBSettingsRow(.txAddRecurringFrequency, value: form.recurrenceFrequency.title, accessory: .menu)
+                }
+                .buttonStyle(.ybRow)
+            }
+        }
         .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
+        .sensoryFeedback(.selection, trigger: form.recurrenceFrequency)
+    }
+
+    /// "Her ayın 5’i tekrarlar" ("Repeats monthly on day 5"), "2 haftada bir tekrarlar" ("Repeats every 2 weeks").
+    private var recurrenceText: Text {
+        switch form.recurrenceFrequency {
+        case .monthly:
+            let date = finalDate
+            let day = AppClock.calendar.component(.day, from: date)
+            // Türkçede gün iyelik ekiyle: "Her ayın 26’sı tekrarlar".
+            return Text(.txAddRecurringRepeatsMonthly(dayOfMonth: Fmt.day(date) + (L10n.isTurkish ? TxTurkish.accusative(day) : "")))
+        case .weekly: return Text(.txAddRecurringRepeatsWeekly)
+        case .biweekly: return Text(.txAddRecurringRepeatsBiweekly)
+        case .semimonthly: return Text(.txAddRecurringRepeatsSemimonthly)
+        case .yearly: return Text(.txAddRecurringRepeatsYearly)
+        }
     }
 
     private var bottomBar: some View {
@@ -617,6 +646,7 @@ private struct AddTransactionSheet: View {
             source: original == nil ? .manual : nil,
             isRecurring: form.isRecurring,
             recurringID: seriesID,
+            recurrenceFrequency: opensSeries ? form.recurrenceFrequency : nil,
             installments: installmentsAllowed ? form.installments : 1,
             currency: form.currency
         )
@@ -659,6 +689,8 @@ private struct AddForm: Equatable {
     var installments = 1
     var note = ""
     var isRecurring = false
+    /// Açılacak serinin sıklığı (yalnızca yeni seride gönderilir).
+    var recurrenceFrequency: RecurrenceFrequency = .monthly
 }
 
 private enum AddDay: Hashable {

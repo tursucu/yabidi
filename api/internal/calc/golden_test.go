@@ -491,7 +491,7 @@ func TestGoldenBudgetDistribution(t *testing.T) {
 		if err := json.Unmarshal(c.Total, &total); err != nil {
 			t.Fatal(err)
 		}
-		got := DefaultBudgets(decimal.Decimal(total))
+		got := DefaultBudgets(decimal.Decimal(total), StepsFor("TRY", nil))
 		if len(got) != len(c.Result) {
 			t.Errorf("varsayılan %s: %+v, beklenen %+v", total, got, c.Result)
 			continue
@@ -518,7 +518,7 @@ func TestGoldenBudgetDistribution(t *testing.T) {
 		for _, b := range budgets {
 			after[b.Category] = string(Canonical(b.Limit))
 		}
-		for _, l := range RescaleBudgets(budgets, decimal.Decimal(fmt.Sprint(total))) {
+		for _, l := range RescaleBudgets(budgets, decimal.Decimal(fmt.Sprint(total)), StepsFor("TRY", nil)) {
 			after[l.Category] = string(l.Limit)
 		}
 		want := map[string]string{}

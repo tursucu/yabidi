@@ -22,7 +22,7 @@ struct AddAccountView: View {
                 .accessibilityHidden(kind != nil)
                 .allowsHitTesting(kind == nil)
             if let kind {
-                AcctAccountForm(kind: kind, busy: saving) { form in save(form) }
+                AcctAccountForm(kind: kind, interestBasis: store.marketRules.interestBasis, busy: saving) { form in save(form) }
                     .id(kind)
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
@@ -169,6 +169,8 @@ struct AddAccountView: View {
 struct AcctAccountForm: View {
     let kind: AccountKind
     var existing: Account?
+    /// Faizin sorulduğu taban (sunucunun `marketRules`'ı): ABD ve Kanada yıllık (APR), Türkiye aylık.
+    var interestBasis: InterestBasis
     var submitTitle: LocalizedStringResource
     @Binding var isDirty: Bool
     /// Kayıt sürüyor: düğmede bekleme göstergesi.
@@ -185,16 +187,17 @@ struct AcctAccountForm: View {
     @State private var newID = UUID()
 
     /// `installmentsLeft`: düzenlenen kredinin kalan taksit sayısı (sunucu).
-    init(kind: AccountKind, existing: Account? = nil, installmentsLeft: Int? = nil,
+    init(kind: AccountKind, existing: Account? = nil, installmentsLeft: Int? = nil, interestBasis: InterestBasis = .monthly,
          submitTitle: LocalizedStringResource = .addAccountFormSubmit, isDirty: Binding<Bool> = .constant(false), busy: Bool = false,
          onSubmit: @escaping (AccountForm) -> Void) {
         self.kind = kind
         self.existing = existing
+        self.interestBasis = interestBasis
         self.submitTitle = submitTitle
         self._isDirty = isDirty
         self.busy = busy
         self.onSubmit = onSubmit
-        let start = AcctFormFields(kind: kind, account: existing, installmentsLeft: installmentsLeft)
+        let start = AcctFormFields(kind: kind, account: existing, installmentsLeft: installmentsLeft, interestBasis: interestBasis)
         _fields = State(initialValue: start)
         _initial = State(initialValue: start)
     }
@@ -299,16 +302,24 @@ struct AcctAccountForm: View {
                     leadingUnit: Fmt.symbolLeads(currency))
     }
 
+    /// ABD ve Kanada'da yıllık oran (APR), Türkiye'de aylık oran sorulur; aylığa çevirmeyi sunucu yapar.
+    private var annualRate: Bool { interestBasis == .annual }
+
     private var rateField: some View {
-        YBTextField(label: .addAccountFormMonthlyInterest, text: $fields.rate, placeholder: .addAccountFormMonthlyInterestPlaceholder,
+        YBTextField(label: annualRate ? LocalizedStringResource.addAccountFormAnnualInterest : .addAccountFormMonthlyInterest,
+                    text: $fields.rate,
+                    placeholder: annualRate ? LocalizedStringResource.addAccountFormAnnualInterestPlaceholder
+                                            : .addAccountFormMonthlyInterestPlaceholder,
                     help: kind == .creditCard ? LocalizedStringResource.addAccountFormMonthlyInterestHelp : nil,
                     error: error(.rate), keyboard: .decimalPad)
     }
 
-    /// Asgari ödeme oranı ülkeye ve limite göre değişir; kullanıcı ekstresindeki oranı yazar.
+    /// Asgari ödeme oranı ülkeye ve limite göre değişir; kullanıcı ekstresindeki oranı yazar. Boşsa sunucu ülkenin
+    /// kuralını uygular (ABD en az 35 $ ya da %1 + faiz, Kanada en az 10 $ ya da %3, Türkiye limite göre %20 ya da %40).
     private var minimumPercentField: some View {
-        YBTextField(label: .addAccountFormMinimumPayment, text: $fields.minimumPercent, placeholder: "20",
-                    help: .addAccountFormMinimumPaymentHelp, error: error(.minimumPercent), keyboard: .decimalPad)
+        YBTextField(label: .addAccountFormMinimumPayment, text: $fields.minimumPercent,
+                    placeholder: .addAccountFormMinimumPaymentAuto, help: .addAccountFormMinimumPaymentHelpAuto,
+                    error: error(.minimumPercent), keyboard: .decimalPad)
     }
 
     private var currencyPicker: some View {
@@ -389,8 +400,10 @@ struct AcctAccountForm: View {
             if amount == nil { e[.amount] = String(localized: .addAccountErrorCardBalance) }
             else if let amount, amount < 0 { e[.amount] = String(localized: .addAccountErrorNegativeBalance) }
             else if let amount, let limit, limit > 0, amount > limit { e[.amount] = String(localized: .addAccountErrorOverLimit) }
-            if let p = acctParseAmount(fields.minimumPercent), p >= 1, p <= 100 {} else {
-                e[.minimumPercent] = String(localized: .addAccountErrorMinimumPaymentRange)
+            if !fields.minimumPercent.acctTrimmed.isEmpty {
+                if let p = acctParseAmount(fields.minimumPercent), p >= 1, p <= 100 {} else {
+                    e[.minimumPercent] = String(localized: .addAccountErrorMinimumPaymentRange)
+                }
             }
         case .loan:
             if (amount ?? 0) <= 0 { e[.amount] = String(localized: .addAccountErrorRemainingBalance) }
@@ -400,7 +413,11 @@ struct AcctAccountForm: View {
             if (amount ?? 0) <= 0 { e[.amount] = String(localized: .addAccountErrorAmountOwed) }
         }
         if kind == .creditCard || kind == .loan, !fields.rate.acctTrimmed.isEmpty {
-            if let r = acctParseAmount(fields.rate), r >= 0, r <= 20 {} else { e[.rate] = String(localized: .addAccountErrorInterestRange) }
+            let maxRate: Decimal = annualRate ? 240 : 20
+            if let r = acctParseAmount(fields.rate), r >= 0, r <= maxRate {} else {
+                e[.rate] = annualRate ? String(localized: .addAccountErrorAnnualInterestRange)
+                                      : String(localized: .addAccountErrorInterestRange)
+            }
         }
         return e
     }
@@ -446,18 +463,27 @@ struct AcctAccountForm: View {
             form.cardLimit = acctParseAmount(fields.limit)
             form.statementDay = fields.statementDay
             form.dueDay = fields.dueDay
-            form.monthlyInterestPercent = rate
-            form.minimumPaymentPercent = acctParseAmount(fields.minimumPercent)
+            setRate(rate, on: &form)
+            form.minimumPaymentPercent = fields.minimumPercent.acctTrimmed.isEmpty ? nil : acctParseAmount(fields.minimumPercent)
         case .loan:
             form.institution = institution
             form.remainingInstallments = Int(fields.installments.acctTrimmed)
             form.installmentAmount = acctParseAmount(fields.installmentAmount)
-            form.monthlyInterestPercent = rate
+            setRate(rate, on: &form)
             form.dueDay = fields.paymentDay
         case .person:
             form.note = note.isEmpty ? nil : note
         }
         return form
+    }
+
+    /// Faiz pazarın tabanıyla gider: yıllık (APR) ya da aylık.
+    private func setRate(_ rate: Decimal?, on form: inout AccountForm) {
+        if annualRate {
+            form.annualInterestPercent = rate
+        } else {
+            form.monthlyInterestPercent = rate
+        }
     }
 }
 
@@ -471,15 +497,16 @@ struct AcctFormFields: Equatable {
     var limit = ""
     var statementDay = 1
     var dueDay = 11
+    /// Faiz: pazarın tabanında (yıllık APR ya da aylık).
     var rate = ""
-    /// Kart asgari ödeme oranı; yeni kartta 20 önerilir.
-    var minimumPercent = "20"
+    /// Kart asgari ödeme oranı; boşsa sunucu ülkenin kuralını uygular.
+    var minimumPercent = ""
     var installments = ""
     var installmentAmount = ""
     var paymentDay = 1
     var note = ""
 
-    init(kind: AccountKind, account: Account?, installmentsLeft: Int? = nil) {
+    init(kind: AccountKind, account: Account?, installmentsLeft: Int? = nil, interestBasis: InterestBasis = .monthly) {
         guard let a = account else { return }
         name = a.name
         if kind == .bank || kind == .creditCard || kind == .loan || kind == .investment { institution = a.institution }
@@ -491,7 +518,8 @@ struct AcctFormFields: Equatable {
         let day = a.nextPaymentDate.map { AppClock.calendar.component(.day, from: $0) }
         dueDay = day ?? 11
         paymentDay = day ?? 1
-        rate = a.monthlyInterestPercent.map { Fmt.number($0) } ?? ""
+        let shownRate = interestBasis == .annual ? a.annualInterestPercent : a.monthlyInterestPercent
+        rate = shownRate.map { Fmt.number($0) } ?? ""
         if let percent = a.minimumPaymentPercent {
             minimumPercent = Fmt.number(percent, fraction: percent == percent.rounded(0) ? 0 : 2)
         }
@@ -526,6 +554,7 @@ struct AcctEditAccountSheet: View {
         NavigationStack {
             AcctAccountForm(kind: account.kind, existing: account,
                             installmentsLeft: store.debtStatus(account.id)?.installmentsLeft,
+                            interestBasis: store.marketRules.interestBasis,
                             submitTitle: .commonSave, isDirty: $isDirty,
                             busy: saving) { form in
                 save(form)

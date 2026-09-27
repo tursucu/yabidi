@@ -142,18 +142,18 @@ func TestRemindersInEnglish(t *testing.T) {
 	check(t, byKey(Plan(b, time.Date(2026, 9, 29, 20, 0, 0, 0, ny))), "budget:food:2026-09:80",
 		"You’ve used 82% of your Food & dining budget", "$540 left, with 1 day to go this month.")
 
-	// Haftalık özet.
+	// Haftalık özet: ABD'de hafta Pazar başlar, özet Cumartesi 19:00'da.
 	w := Input{Profile: p, Transactions: []store.Transaction{
 		usdExpense("market", "642.50", time.Date(2026, 9, 26, 14, 32, 0, 0, ny), "USD"),
 		usdExpense("market", "1200.00", time.Date(2026, 9, 21, 0, 0, 0, 0, ny), "USD"),
-		usdExpense("food", "400.00", time.Date(2026, 9, 27, 18, 0, 0, 0, ny), "USD"),
+		usdExpense("food", "400.00", time.Date(2026, 9, 26, 18, 0, 0, 0, ny), "USD"),
 	}}
 	w.Profile.NotifyWeekly = true
-	sunday := time.Date(2026, 9, 27, 19, 0, 0, 0, ny)
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Weekly summary",
+	saturday := time.Date(2026, 9, 26, 19, 0, 0, 0, ny)
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Weekly summary",
 		"You spent $2,242.50 this week, most of it on Groceries ($1,842.50).")
 	w.Transactions = nil
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Weekly summary", "No spending recorded this week.")
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Weekly summary", "No spending recorded this week.")
 
 	// Adla: "Ad, metin"; düz metinle başlayan şablonda ilk harf küçülür.
 	named := Input{Profile: p, Accounts: debtAccounts(due, "USD")[:1], Recurring: recurringItems(time.Date(2026, 10, 10, 12, 0, 0, 0, ny), "")[:1]}
@@ -167,9 +167,9 @@ func TestRemindersInEnglish(t *testing.T) {
 	check(t, got, "budget:food:2026-09:80", "Mehmet, you’ve used 82% of your Food & dining budget", "$540 left, with 4 days to go this month.")
 	check(t, got, "budget:entertainment:2026-09:100", "Mehmet, Entertainment is over budget", "$1,720 of $1,500 spent")
 	w.Profile.UserName = "Mehmet"
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Weekly summary", "Mehmet, no spending recorded this week.")
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Weekly summary", "Mehmet, no spending recorded this week.")
 	w.Transactions = []store.Transaction{usdExpense("market", "642.50", time.Date(2026, 9, 26, 14, 32, 0, 0, ny), "USD")}
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Weekly summary",
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Weekly summary",
 		"Mehmet, you spent $642.50 this week, most of it on Groceries ($642.50).")
 }
 
@@ -231,20 +231,21 @@ func TestRemindersInCanadianFrench(t *testing.T) {
 		"Il reste 540\u00a0$ et 4 jours avant la fin du mois.")
 	check(t, got, "budget:entertainment:2026-09:100", "Mehmet, budget Loisirs dépassé", "Dépenses\u00a0: 1\u00a0720\u00a0$ sur 1\u00a0500\u00a0$")
 
+	// Kanada'da hafta Pazar başlar, özet Cumartesi 19:00'da.
 	w := Input{Profile: p, Transactions: []store.Transaction{
 		usdExpense("market", "642.50", time.Date(2026, 9, 26, 14, 32, 0, 0, to), "CAD"),
 		usdExpense("market", "1200.00", time.Date(2026, 9, 21, 0, 0, 0, 0, to), "CAD"),
-		usdExpense("food", "400.00", time.Date(2026, 9, 27, 18, 0, 0, 0, to), "CAD"),
+		usdExpense("food", "400.00", time.Date(2026, 9, 26, 18, 0, 0, 0, to), "CAD"),
 	}}
 	w.Profile.NotifyWeekly = true
-	sunday := time.Date(2026, 9, 27, 19, 0, 0, 0, to)
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Votre semaine en chiffres",
+	saturday := time.Date(2026, 9, 26, 19, 0, 0, 0, to)
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Votre semaine en chiffres",
 		"Vous avez dépensé 2\u00a0242,50\u00a0$ cette semaine, principalement dans la catégorie Épicerie (1\u00a0842,50\u00a0$).")
 	w.Profile.UserName = "Mehmet"
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Votre semaine en chiffres",
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Votre semaine en chiffres",
 		"Mehmet, vous avez dépensé 2\u00a0242,50\u00a0$ cette semaine, principalement dans la catégorie Épicerie (1\u00a0842,50\u00a0$).")
 	w.Transactions = nil
-	check(t, byKey(Plan(w, sunday)), "weekly:2026-09-27", "Votre semaine en chiffres", "Mehmet, aucune dépense enregistrée cette semaine.")
+	check(t, byKey(Plan(w, saturday)), "weekly:2026-09-26", "Votre semaine en chiffres", "Mehmet, aucune dépense enregistrée cette semaine.")
 }
 
 // Fransa Fransızcası: "mensualité", "Courses", binlik ayırıcı U+202F, euro.
@@ -289,10 +290,10 @@ func TestRemindersUseBaseCurrency(t *testing.T) {
 	b.Budgets[0].Limit = dec("350.00")
 	check(t, byKey(Plan(b, time.Date(2026, 9, 26, 10, 0, 0, 0, to))), "budget:food:2026-09:80",
 		"You’ve used 91% of your Food & dining budget", "US$32.60 left, with 4 days to go this month.")
-	// Haftalık özet tabanda (CAD, en-CA'da "$").
+	// Haftalık özet tabanda (CAD, en-CA'da "$"); Kanada'da Cumartesi 19:00.
 	w := Input{Profile: p, Transactions: []store.Transaction{usdExpense("market", "10.00", sep(26), "USD"), usdExpense("market", "5.00", sep(25), "CAD")}}
 	w.Profile.NotifyWeekly = true
-	check(t, byKey(Plan(w, time.Date(2026, 9, 27, 19, 0, 0, 0, to))), "weekly:2026-09-27", "Weekly summary",
+	check(t, byKey(Plan(w, time.Date(2026, 9, 26, 19, 0, 0, 0, to))), "weekly:2026-09-26", "Weekly summary",
 		"You spent $18.80 this week, most of it on Groceries ($18.80).")
 }
 

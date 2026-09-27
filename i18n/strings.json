@@ -3766,6 +3766,25 @@
   }
  },
  {
+  "id": "addAccount.error.annualInterestRange",
+  "surface": "ios",
+  "tr": "0 ile 240 arasında bir oran yaz.",
+  "en": "Enter a rate between 0 and 240.",
+  "enState": "machine",
+  "context": "Add or edit a credit card or loan: validation error for the annual rate (APR) field.",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AddAccountView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Saisissez un taux compris entre 0 et 240.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "addAccount.error.bankName",
   "surface": "ios",
   "tr": "Banka adını yaz.",
@@ -4428,6 +4447,48 @@
   },
   "nl": {
    "value": "0,00",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "addAccount.form.annualInterest",
+  "surface": "ios",
+  "tr": "Yıllık faiz (APR)",
+  "en": "APR (%)",
+  "enState": "machine",
+  "context": "Add or edit a credit card or loan: interest rate field label in markets that quote an annual rate (US and Canada). Türkiye uses the monthly rate (addAccount.form.monthlyInterest).",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AddAccountView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 20,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "TAEG (%)",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Taux annuel (%)",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "addAccount.form.annualInterestPlaceholder",
+  "surface": "ios",
+  "tr": "22,15",
+  "en": "22.15",
+  "enState": "machine",
+  "context": "Placeholder of the annual interest (APR) field: an example rate with the locale's decimal separator.",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AddAccountView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 8,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "22,15",
    "state": "machine"
   }
  },
@@ -5461,6 +5522,25 @@
   }
  },
  {
+  "id": "addAccount.form.minimumPaymentAuto",
+  "surface": "ios",
+  "tr": "Otomatik",
+  "en": "Automatic",
+  "enState": "machine",
+  "context": "Add or edit a credit card: placeholder of the optional minimum payment (%) field; when empty the server applies the country's rule.",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AddAccountView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 12,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Automatique",
+   "state": "machine"
+  }
+ },
+ {
   "id": "addAccount.form.minimumPaymentHelp",
   "surface": "ios",
   "tr": "Ekstrende yazan oran",
@@ -5491,6 +5571,25 @@
   },
   "nl": {
    "value": "Het percentage op je afschrift",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "addAccount.form.minimumPaymentHelpAuto",
+  "surface": "ios",
+  "tr": "Ekstrende yazan oran; boşsa ülkenin kuralı",
+  "en": "The rate on your statement. If empty, we use the usual rule.",
+  "enState": "machine",
+  "context": "Add or edit a credit card: help under the optional minimum payment (%) field. Empty means the usual rule of the user's country.",
+  "locations": [
+   "ios/Yabidi/Features/Accounts/AddAccountView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Le taux indiqué sur votre relevé. Vide : la règle habituelle.",
    "state": "machine"
   }
  },
@@ -32128,6 +32227,25 @@
   }
  },
  {
+  "id": "model.frequency.biweekly",
+  "surface": "ios",
+  "tr": "2 haftada bir",
+  "en": "Every 2 weeks",
+  "enState": "machine",
+  "context": "Recurrence frequency (picker option and label): every two weeks (US \"biweekly\" paychecks and bills).",
+  "locations": [
+   "ios/Shared/Model/Models.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 22,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Toutes les 2 semaines",
+   "state": "machine"
+  }
+ },
+ {
   "id": "model.frequency.monthly",
   "surface": "ios",
   "tr": "Aylık",
@@ -32159,6 +32277,25 @@
   },
   "nl": {
    "value": "Maandelijks",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "model.frequency.semimonthly",
+  "surface": "ios",
+  "tr": "Ayda iki kez",
+  "en": "Twice a month",
+  "enState": "machine",
+  "context": "Recurrence frequency (picker option and label): twice a month, e.g. on the 1st and the 15th (US and Canadian paychecks).",
+  "locations": [
+   "ios/Shared/Model/Models.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 22,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Deux fois par mois",
    "state": "machine"
   }
  },
@@ -38850,6 +38987,34 @@
   }
  },
  {
+  "id": "recurring.row.biweekly",
+  "surface": "ios",
+  "tr": "2 haftada bir · %@",
+  "en": "Every other %@",
+  "enState": "machine",
+  "context": "Recurring payments › row subtitle for a biweekly payment: the weekday of the next payment (e.g. \"Every other Friday\").",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/RecurringView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "weekday",
+    "type": "string",
+    "source": "Fmt.weekday(payment.nextDate)",
+    "meaning": "weekday name of the next payment",
+    "example": "Friday"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Un %@ sur deux",
+   "state": "machine"
+  }
+ },
+ {
   "id": "recurring.row.monthly",
   "surface": "ios",
   "tr": "Her ayın %@",
@@ -38934,6 +39099,34 @@
   },
   "nl": {
    "value": "%@ · Gepauzeerd",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "recurring.row.semimonthly",
+  "surface": "ios",
+  "tr": "Ayda iki kez · %@",
+  "en": "Twice a month · next %@",
+  "enState": "machine",
+  "context": "Recurring payments › row subtitle for a semimonthly payment, with the date of the next one.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/RecurringView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonth(payment.nextDate)",
+    "meaning": "day and month of the next payment",
+    "example": "Oct 12"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Deux fois par mois · prochain le %@",
    "state": "machine"
   }
  },
@@ -46502,6 +46695,44 @@
   }
  },
  {
+  "id": "tx.add.recurring.frequency",
+  "surface": "ios",
+  "tr": "Sıklık",
+  "en": "Frequency",
+  "enState": "machine",
+  "context": "Add transaction › Recurring › row and picker label for how often the new series repeats.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/AddTransactionView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Fréquence",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.add.recurring.repeatsBiweekly",
+  "surface": "ios",
+  "tr": "2 haftada bir tekrarlar",
+  "en": "Repeats every 2 weeks",
+  "enState": "machine",
+  "context": "Add transaction › Recurring toggle subtitle when on and the frequency is every two weeks.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/AddTransactionView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Se répète toutes les 2 semaines",
+   "state": "machine"
+  }
+ },
+ {
   "id": "tx.add.recurring.repeatsMonthly",
   "surface": "ios",
   "tr": "Her ayın %@ tekrarlar",
@@ -46543,6 +46774,63 @@
   },
   "nl": {
    "value": "Herhaalt elke maand op dag %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.add.recurring.repeatsSemimonthly",
+  "surface": "ios",
+  "tr": "Ayda iki kez tekrarlar",
+  "en": "Repeats twice a month",
+  "enState": "machine",
+  "context": "Add transaction › Recurring toggle subtitle when on and the frequency is twice a month.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/AddTransactionView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Se répète deux fois par mois",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.add.recurring.repeatsWeekly",
+  "surface": "ios",
+  "tr": "Her hafta tekrarlar",
+  "en": "Repeats weekly",
+  "enState": "machine",
+  "context": "Add transaction › Recurring toggle subtitle when on and the frequency is weekly.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/AddTransactionView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Se répète chaque semaine",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.add.recurring.repeatsYearly",
+  "surface": "ios",
+  "tr": "Her yıl tekrarlar",
+  "en": "Repeats yearly",
+  "enState": "machine",
+  "context": "Add transaction › Recurring toggle subtitle when on and the frequency is yearly.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/AddTransactionView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor for the US/CA rules (biweekly and semimonthly recurrence, APR, automatic minimum payment).",
+  "fr": {
+   "value": "Se répète chaque année",
    "state": "machine"
   }
  },

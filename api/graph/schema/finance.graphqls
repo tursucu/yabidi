@@ -60,8 +60,19 @@ enum TransactionSource {
   receipt
 }
 
+"""
+Tekrar sıklığı. Adımlar sunucudadır (internal/calc RecurringStep, spec/fixtures/recurrence.json). İstemci bilmediği
+değeri hata saymamalıdır: yeni sıklıklar eklenebilir.
+"""
 enum RecurrenceFrequency {
   weekly
+  "İki haftada bir (yılda 26): nextDate'ten 14 günlük adımlar."
+  biweekly
+  """
+  Ayda iki kez (yılda 24): her ay D ve D + 15. gün. D nextDate'in gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son
+  günü 15. D = 15'in eşi ayın son günüdür ("15'i ve ay sonu"); D + 15 ayı aşarsa (Şubat) ayın son günü.
+  """
+  semimonthly
   monthly
   yearly
 }
@@ -117,11 +128,20 @@ type Account {
   cardLimit: Decimal
   "Hesap kesim günü (1-31)."
   statementDay: Int
-  "Aylık faiz yüzdesi (\"4.25\")."
+  "Aylık faiz yüzdesi (\"4.25\"). Hesaplar her pazarda bu oranla yapılır."
   monthlyInterestPercent: Decimal
-  "Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit."
+  """
+  Yıllık faiz yüzdesi ("27.24"). financeView'da pazarın faiz tabanı yıllıksa (marketRules.interestBasis annual: ABD,
+  Kanada) gösterilecek oran: kullanıcının yıllık girdiği oran (aylık oranla tutarlıysa), yoksa aylık × 12 (2 ondalık);
+  aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
+  """
+  annualInterestPercent: Decimal
+  """
+  Kartta asgari ödeme (kayıtta ve dönem ödenince hesaplanır): minimumPaymentPercent varsa borç × oran, yoksa ülkenin
+  kuralı (AccountFormInput.minimumPaymentPercent); kredide taksit.
+  """
   minimumPayment: Decimal
-  "Kredi kartının asgari ödeme oranı (\"20\")."
+  "Kullanıcının yazdığı kart asgari ödeme oranı (\"20\"); yazmadıysa null (asgari ödeme ülkenin kuralıyla)."
   minimumPaymentPercent: Decimal
   nextPaymentAmount: Decimal
   nextPaymentDate: Time
@@ -232,7 +252,7 @@ type FinanceProfile {
   paymentReminderDays: Int!
   "Bütçenin %80'i ve aşımı. Varsayılan true."
   notifyBudget: Boolean!
-  "Haftalık özet (Pazar 19:00). Varsayılan false."
+  "Haftalık özet: haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi). Varsayılan false."
   notifyWeekly: Boolean!
   "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
   timeZone: String!
@@ -287,6 +307,8 @@ input AccountInput {
   cardLimit: Decimal
   statementDay: Int
   monthlyInterestPercent: Decimal
+  "Yıllık girilen faiz; saklanır. monthlyInterestPercent verilmezse ondan türetilir (yıllık ÷ 12, 4 ondalık)."
+  annualInterestPercent: Decimal
   minimumPayment: Decimal
   minimumPaymentPercent: Decimal
   nextPaymentAmount: Decimal

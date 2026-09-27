@@ -14,6 +14,8 @@ struct FinanceView: Codable, Equatable, Sendable {
     /// Bu ayın bugünden sonra kalan günü.
     var daysLeftInMonth = 0
     var timeZone = "Europe/Istanbul"
+    /// Kullanıcının pazarının kuralları (faiz tabanı); sunucu seçer.
+    var marketRules = MarketRules()
 
     var profile = FinanceProfile()
     /// Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar.
@@ -63,6 +65,7 @@ struct FinanceView: Codable, Equatable, Sendable {
         currentMonth = try c.decodeIfPresent(Date.self, forKey: .currentMonth)
         daysLeftInMonth = try value(.daysLeftInMonth, empty.daysLeftInMonth)
         timeZone = try value(.timeZone, empty.timeZone)
+        marketRules = try value(.marketRules, empty.marketRules)
         profile = try value(.profile, empty.profile)
         accounts = try value(.accounts, empty.accounts)
         transactions = try value(.transactions, empty.transactions)
@@ -88,15 +91,33 @@ struct FinanceView: Codable, Equatable, Sendable {
     }
 }
 
+/// Pazarın kuralları (sunucu, `MarketRules`): ülke profilinden gelen varsayılanlar.
+struct MarketRules: Codable, Equatable, Sendable {
+    /// Kart ve kredi faizinin sorulduğu ve gösterildiği taban. Yoksa aylık (eski sunucu, Türkiye).
+    var interestBasis: InterestBasis = .monthly
+}
+
+/// Faiz tabanı: Türkiye aylık oran, ABD ve Kanada yıllık oran (APR). Hesapları sunucu aylık oranla yapar.
+enum InterestBasis: String, Codable, Equatable, Sendable {
+    case monthly, annual
+
+    /// Bilinmeyen değer (sonradan eklenen bir taban, ör. efektif yıllık) yıllık okunur: yıllık bir orandır.
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = InterestBasis(rawValue: raw) ?? .annual
+    }
+}
+
 /// Kurulumun bütçe adımı (sunucu).
 struct BudgetStart: Codable, Equatable, Sendable {
-    /// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa nil.
+    /// Geçmişin son en çok 3 ayının ortalama gideri, taban para biriminin adımına yuvarlanmış (TRY 100, USD 10); geçmiş
+    /// yoksa nil.
     var averageExpense: Decimal?
     /// Ortalamaya giren ay sayısı (en çok 3).
     var averageMonths = 0
     /// Önerilen toplam: kategori bütçelerinin toplamı (tam lira); bütçe yoksa 0.
     var suggestedTotal: Decimal = 0
-    /// Seçenekler, küçükten büyüğe (önerinin altındaki iki 5.000 katı ve önerinin kendisi).
+    /// Seçenekler, küçükten büyüğe (önerinin altındaki iki hazır tutar adımı katı, TRY 5.000 ve USD 500, ve önerinin kendisi).
     var presets: [DecimalText] = []
 }
 
@@ -190,7 +211,7 @@ struct BudgetLine: Codable, Equatable, Sendable {
     var usedPercent: Int
     var state: BudgetState
     var isFixed: Bool
-    /// Aşılan bütçede önerilen yeni limit (harcama, 250'nin katına yukarı).
+    /// Aşılan bütçede önerilen yeni limit (harcama, taban para biriminin aşım adımına yukarı: TRY 250, USD 25).
     var suggestedLimit: Decimal?
 }
 

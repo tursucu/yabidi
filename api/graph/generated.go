@@ -48,6 +48,7 @@ type ComplexityRoot struct {
 	}
 
 	Account struct {
+		AnnualInterestPercent  func(childComplexity int) int
 		Balance                func(childComplexity int) int
 		CardLimit              func(childComplexity int) int
 		ConnectionBroken       func(childComplexity int) int
@@ -311,6 +312,7 @@ type ComplexityRoot struct {
 		Goals             func(childComplexity int) int
 		GoalsOverview     func(childComplexity int) int
 		History           func(childComplexity int) int
+		MarketRules       func(childComplexity int) int
 		MonthSummary      func(childComplexity int, month *string) int
 		NetWorth          func(childComplexity int) int
 		Notifications     func(childComplexity int) int
@@ -369,6 +371,12 @@ type ComplexityRoot struct {
 		Date     func(childComplexity int) int
 		DaysLeft func(childComplexity int) int
 		Number   func(childComplexity int) int
+	}
+
+	MarketRules struct {
+		Country       func(childComplexity int) int
+		InterestBasis func(childComplexity int) int
+		WeekStart     func(childComplexity int) int
 	}
 
 	MemoryItem struct {
@@ -794,6 +802,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AIQuota.Used(childComplexity), true
 
+	case "Account.annualInterestPercent":
+		if e.ComplexityRoot.Account.AnnualInterestPercent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Account.AnnualInterestPercent(childComplexity), true
 	case "Account.balance":
 		if e.ComplexityRoot.Account.Balance == nil {
 			break
@@ -1969,6 +1983,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceView.History(childComplexity), true
+	case "FinanceView.marketRules":
+		if e.ComplexityRoot.FinanceView.MarketRules == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceView.MarketRules(childComplexity), true
 	case "FinanceView.monthSummary":
 		if e.ComplexityRoot.FinanceView.MonthSummary == nil {
 			break
@@ -2252,6 +2272,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Installment.Number(childComplexity), true
+
+	case "MarketRules.country":
+		if e.ComplexityRoot.MarketRules.Country == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketRules.Country(childComplexity), true
+	case "MarketRules.interestBasis":
+		if e.ComplexityRoot.MarketRules.InterestBasis == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketRules.InterestBasis(childComplexity), true
+	case "MarketRules.weekStart":
+		if e.ComplexityRoot.MarketRules.WeekStart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketRules.WeekStart(childComplexity), true
 
 	case "MemoryItem.createdAt":
 		if e.ComplexityRoot.MemoryItem.CreatedAt == nil {
@@ -3949,6 +3988,8 @@ func (ec *executionContext) childFields_Account(ctx context.Context, field graph
 		return ec.fieldContext_Account_statementDay(ctx, field)
 	case "monthlyInterestPercent":
 		return ec.fieldContext_Account_monthlyInterestPercent(ctx, field)
+	case "annualInterestPercent":
+		return ec.fieldContext_Account_annualInterestPercent(ctx, field)
 	case "minimumPayment":
 		return ec.fieldContext_Account_minimumPayment(ctx, field)
 	case "minimumPaymentPercent":
@@ -4427,6 +4468,8 @@ func (ec *executionContext) childFields_FinanceView(ctx context.Context, field g
 		return ec.fieldContext_FinanceView_currentMonth(ctx, field)
 	case "daysLeftInMonth":
 		return ec.fieldContext_FinanceView_daysLeftInMonth(ctx, field)
+	case "marketRules":
+		return ec.fieldContext_FinanceView_marketRules(ctx, field)
 	case "profile":
 		return ec.fieldContext_FinanceView_profile(ctx, field)
 	case "accounts":
@@ -4563,6 +4606,18 @@ func (ec *executionContext) childFields_Installment(ctx context.Context, field g
 		return ec.fieldContext_Installment_daysLeft(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Installment", field.Name)
+}
+
+func (ec *executionContext) childFields_MarketRules(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "country":
+		return ec.fieldContext_MarketRules_country(ctx, field)
+	case "interestBasis":
+		return ec.fieldContext_MarketRules_interestBasis(ctx, field)
+	case "weekStart":
+		return ec.fieldContext_MarketRules_weekStart(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MarketRules", field.Name)
 }
 
 func (ec *executionContext) childFields_MemoryItem(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -6606,6 +6661,29 @@ func (ec *executionContext) _Account_monthlyInterestPercent(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_Account_monthlyInterestPercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Account", field, false, false, errors.New("field of type Decimal does not have child fields"))
+}
+
+func (ec *executionContext) _Account_annualInterestPercent(ctx context.Context, field graphql.CollectedField, obj *model.Account) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Account_annualInterestPercent(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AnnualInterestPercent, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *decimal.Decimal) graphql.Marshaler {
+			return ec.marshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Account_annualInterestPercent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Account", field, false, false, errors.New("field of type Decimal does not have child fields"))
 }
 
@@ -10702,6 +10780,38 @@ func (ec *executionContext) fieldContext_FinanceView_daysLeftInMonth(_ context.C
 	return graphql.NewScalarFieldContext("FinanceView", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
+func (ec *executionContext) _FinanceView_marketRules(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceView_marketRules(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MarketRules, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MarketRules) graphql.Marshaler {
+			return ec.marshalNMarketRules2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMarketRules(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceView_marketRules(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FinanceView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MarketRules(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _FinanceView_profile(ctx context.Context, field graphql.CollectedField, obj *model.FinanceView) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12163,6 +12273,75 @@ func (ec *executionContext) _Installment_daysLeft(ctx context.Context, field gra
 }
 func (ec *executionContext) fieldContext_Installment_daysLeft(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Installment", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _MarketRules_country(ctx context.Context, field graphql.CollectedField, obj *model.MarketRules) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketRules_country(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Country, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketRules_country(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _MarketRules_interestBasis(ctx context.Context, field graphql.CollectedField, obj *model.MarketRules) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketRules_interestBasis(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InterestBasis, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.InterestBasis) graphql.Marshaler {
+			return ec.marshalNInterestBasis2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInterestBasis(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketRules_interestBasis(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type InterestBasis does not have child fields"))
+}
+
+func (ec *executionContext) _MarketRules_weekStart(ctx context.Context, field graphql.CollectedField, obj *model.MarketRules) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketRules_weekStart(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.WeekStart, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Weekday) graphql.Marshaler {
+			return ec.marshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketRules_weekStart(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type Weekday does not have child fields"))
 }
 
 func (ec *executionContext) _MemoryItem_id(ctx context.Context, field graphql.CollectedField, obj *model.MemoryItem) (ret graphql.Marshaler) {
@@ -19316,7 +19495,7 @@ func (ec *executionContext) unmarshalInputAccountFormInput(ctx context.Context, 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "kind", "name", "institution", "lastFour", "balance", "currency", "note", "cardLimit", "statementDay", "dueDay", "monthlyInterestPercent", "minimumPaymentPercent", "remainingInstallments", "installmentAmount"}
+	fieldsInOrder := [...]string{"id", "kind", "name", "institution", "lastFour", "balance", "currency", "note", "cardLimit", "statementDay", "dueDay", "monthlyInterestPercent", "annualInterestPercent", "minimumPaymentPercent", "remainingInstallments", "installmentAmount"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -19407,6 +19586,13 @@ func (ec *executionContext) unmarshalInputAccountFormInput(ctx context.Context, 
 				return it, err
 			}
 			it.MonthlyInterestPercent = data
+		case "annualInterestPercent":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("annualInterestPercent"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AnnualInterestPercent = data
 		case "minimumPaymentPercent":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("minimumPaymentPercent"))
 			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
@@ -19444,7 +19630,7 @@ func (ec *executionContext) unmarshalInputAccountInput(ctx context.Context, obj 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "name", "institution", "lastFour", "kind", "balance", "currency", "note", "monthChangePercent", "connectionBroken", "isManual", "isArchived", "cardLimit", "statementDay", "monthlyInterestPercent", "minimumPayment", "minimumPaymentPercent", "nextPaymentAmount", "nextPaymentDate", "originalBalance", "installmentsPaid", "installmentsTotal"}
+	fieldsInOrder := [...]string{"id", "name", "institution", "lastFour", "kind", "balance", "currency", "note", "monthChangePercent", "connectionBroken", "isManual", "isArchived", "cardLimit", "statementDay", "monthlyInterestPercent", "annualInterestPercent", "minimumPayment", "minimumPaymentPercent", "nextPaymentAmount", "nextPaymentDate", "originalBalance", "installmentsPaid", "installmentsTotal"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -19556,6 +19742,13 @@ func (ec *executionContext) unmarshalInputAccountInput(ctx context.Context, obj 
 				return it, err
 			}
 			it.MonthlyInterestPercent = data
+		case "annualInterestPercent":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("annualInterestPercent"))
+			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AnnualInterestPercent = data
 		case "minimumPayment":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("minimumPayment"))
 			data, err := ec.unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx, v)
@@ -20613,7 +20806,7 @@ func (ec *executionContext) unmarshalInputTransactionFormInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "amount", "kind", "category", "accountID", "toAccountID", "date", "note", "source", "isRecurring", "recurringID", "installments", "installmentCurrent", "installmentTotal", "currency"}
+	fieldsInOrder := [...]string{"id", "title", "amount", "kind", "category", "accountID", "toAccountID", "date", "note", "source", "isRecurring", "recurringID", "recurrenceFrequency", "installments", "installmentCurrent", "installmentTotal", "currency"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -20704,6 +20897,13 @@ func (ec *executionContext) unmarshalInputTransactionFormInput(ctx context.Conte
 				return it, err
 			}
 			it.RecurringID = data
+		case "recurrenceFrequency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("recurrenceFrequency"))
+			data, err := ec.unmarshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.RecurrenceFrequency = data
 		case "installments":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installments"))
 			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
@@ -21084,6 +21284,11 @@ func (ec *executionContext) _Account(ctx context.Context, sel ast.SelectionSet, 
 			}
 		case "monthlyInterestPercent":
 			out.Values[i] = ec._Account_monthlyInterestPercent(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "annualInterestPercent":
+			out.Values[i] = ec._Account_annualInterestPercent(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -22714,6 +22919,11 @@ func (ec *executionContext) _FinanceView(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
+		case "marketRules":
+			out.Values[i] = ec._FinanceView_marketRules(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "profile":
 			out.Values[i] = ec._FinanceView_profile(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -23631,6 +23841,54 @@ func (ec *executionContext) _Installment(ctx context.Context, sel ast.SelectionS
 			}
 		case "daysLeft":
 			out.Values[i] = ec._Installment_daysLeft(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var marketRulesImplementors = []string{"MarketRules"}
+
+func (ec *executionContext) _MarketRules(ctx context.Context, sel ast.SelectionSet, obj *model.MarketRules) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, marketRulesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MarketRules")
+		case "country":
+			out.Values[i] = ec._MarketRules_country(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "interestBasis":
+			out.Values[i] = ec._MarketRules_interestBasis(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "weekStart":
+			out.Values[i] = ec._MarketRules_weekStart(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -27198,6 +27456,26 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
+func (ec *executionContext) unmarshalNInterestBasis2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInterestBasis(ctx context.Context, v any) (model.InterestBasis, error) {
+	var res model.InterestBasis
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInterestBasis2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐInterestBasis(ctx context.Context, sel ast.SelectionSet, v model.InterestBasis) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) marshalNMarketRules2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMarketRules(ctx context.Context, sel ast.SelectionSet, v *model.MarketRules) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MarketRules(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNMemoryItem2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐMemoryItem(ctx context.Context, sel ast.SelectionSet, v model.MemoryItem) graphql.Marshaler {
 	return ec._MemoryItem(ctx, sel, &v)
 }
@@ -27889,6 +28167,16 @@ func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋap
 	return ec._User(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx context.Context, v any) (model.Weekday, error) {
+	var res model.Weekday
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx context.Context, sel ast.SelectionSet, v model.Weekday) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {
 	return ec.___Directive(ctx, sel, &v)
 }
@@ -28337,6 +28625,22 @@ func (ec *executionContext) marshalOPriceChange2ᚖgithubᚗcomᚋtursucuᚋyabi
 		return graphql.Null
 	}
 	return ec._PriceChange(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx context.Context, v any) (*model.RecurrenceFrequency, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.RecurrenceFrequency)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx context.Context, sel ast.SelectionSet, v *model.RecurrenceFrequency) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) unmarshalORecurringPaymentInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentInputᚄ(ctx context.Context, v any) ([]model.RecurringPaymentInput, error) {

@@ -2851,6 +2851,36 @@
         }
       }
     },
+    "addAccount.error.annualInterestRange": {
+      "comment": "Add or edit a credit card or loan: validation error for the annual rate (APR) field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a rate between 0 and 240."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saisissez un taux compris entre 0 et 240."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Saisissez un taux compris entre 0 et 240."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 ile 240 arasında bir oran yaz."
+          }
+        }
+      }
+    },
     "addAccount.error.bankName": {
       "comment": "Inline error under the 'Bank' field (bank account, credit card, loan) when it's empty.",
       "extractionState": "manual",
@@ -3417,6 +3447,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "0,00"
+          }
+        }
+      }
+    },
+    "addAccount.form.annualInterest": {
+      "comment": "Add or edit a credit card or loan: interest rate field label in markets that quote an annual rate (US and Canada). Türkiye uses the monthly rate (addAccount.form.monthlyInterest). (max ~20 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APR (%)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "TAEG (%)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Taux annuel (%)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıllık faiz (APR)"
+          }
+        }
+      }
+    },
+    "addAccount.form.annualInterestPlaceholder": {
+      "comment": "Placeholder of the annual interest (APR) field: an example rate with the locale's decimal separator. (max ~8 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "22.15"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "22,15"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "22,15"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "22,15"
           }
         }
       }
@@ -4261,6 +4351,36 @@
         }
       }
     },
+    "addAccount.form.minimumPaymentAuto": {
+      "comment": "Add or edit a credit card: placeholder of the optional minimum payment (%) field; when empty the server applies the country's rule. (max ~12 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        }
+      }
+    },
     "addAccount.form.minimumPaymentHelp": {
       "comment": "Credit card form › help text under 'Minimum payment (%)'.",
       "extractionState": "manual",
@@ -4287,6 +4407,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ekstrende yazan oran"
+          }
+        }
+      }
+    },
+    "addAccount.form.minimumPaymentHelpAuto": {
+      "comment": "Add or edit a credit card: help under the optional minimum payment (%) field. Empty means the usual rule of the user's country.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rate on your statement. If empty, we use the usual rule."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le taux indiqué sur votre relevé. Vide : la règle habituelle."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le taux indiqué sur votre relevé. Vide : la règle habituelle."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstrende yazan oran; boşsa ülkenin kuralı"
           }
         }
       }
@@ -26017,6 +26167,36 @@
         }
       }
     },
+    "model.frequency.biweekly": {
+      "comment": "Recurrence frequency (picker option and label): every two weeks (US \"biweekly\" paychecks and bills). (max ~22 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 2 weeks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toutes les 2 semaines"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toutes les 2 semaines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 haftada bir"
+          }
+        }
+      }
+    },
     "model.frequency.monthly": {
       "comment": "How often a recurring payment repeats (label or picker value). Defined on RecurrenceFrequency; not read by any screen yet. (shared with widget) (max ~14 chars)",
       "extractionState": "manual",
@@ -26043,6 +26223,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aylık"
+          }
+        }
+      }
+    },
+    "model.frequency.semimonthly": {
+      "comment": "Recurrence frequency (picker option and label): twice a month, e.g. on the 1st and the 15th (US and Canadian paychecks). (max ~22 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twice a month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deux fois par mois"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deux fois par mois"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayda iki kez"
           }
         }
       }
@@ -32089,6 +32299,36 @@
         }
       }
     },
+    "recurring.row.biweekly": {
+      "comment": "Recurring payments › row subtitle for a biweekly payment: the weekday of the next payment (e.g. \"Every other Friday\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every other %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un %@ sur deux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un %@ sur deux"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 haftada bir · %@"
+          }
+        }
+      }
+    },
     "recurring.row.monthly": {
       "comment": "Schedule subtitle of a monthly recurring payment row (may be followed by “ · account” or “ · Paused”).",
       "extractionState": "manual",
@@ -32145,6 +32385,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · Duraklatıldı"
+          }
+        }
+      }
+    },
+    "recurring.row.semimonthly": {
+      "comment": "Recurring payments › row subtitle for a semimonthly payment, with the date of the next one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twice a month · next %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deux fois par mois · prochain le %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deux fois par mois · prochain le %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayda iki kez · %@"
           }
         }
       }
@@ -38755,6 +39025,66 @@
         }
       }
     },
+    "tx.add.recurring.frequency": {
+      "comment": "Add transaction › Recurring › row and picker label for how often the new series repeats. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fréquence"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fréquence"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıklık"
+          }
+        }
+      }
+    },
+    "tx.add.recurring.repeatsBiweekly": {
+      "comment": "Add transaction › Recurring toggle subtitle when on and the frequency is every two weeks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats every 2 weeks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète toutes les 2 semaines"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète toutes les 2 semaines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 haftada bir tekrarlar"
+          }
+        }
+      }
+    },
     "tx.add.recurring.repeatsMonthly": {
       "comment": "Subtitle of the Recurring toggle when it is on: the day of the month it repeats (taken from the transaction date).",
       "extractionState": "manual",
@@ -38781,6 +39111,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Her ayın %@ tekrarlar"
+          }
+        }
+      }
+    },
+    "tx.add.recurring.repeatsSemimonthly": {
+      "comment": "Add transaction › Recurring toggle subtitle when on and the frequency is twice a month.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats twice a month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète deux fois par mois"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète deux fois par mois"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayda iki kez tekrarlar"
+          }
+        }
+      }
+    },
+    "tx.add.recurring.repeatsWeekly": {
+      "comment": "Add transaction › Recurring toggle subtitle when on and the frequency is weekly.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats weekly"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète chaque semaine"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète chaque semaine"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her hafta tekrarlar"
+          }
+        }
+      }
+    },
+    "tx.add.recurring.repeatsYearly": {
+      "comment": "Add transaction › Recurring toggle subtitle when on and the frequency is yearly.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats yearly"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète chaque année"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se répète chaque année"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her yıl tekrarlar"
           }
         }
       }

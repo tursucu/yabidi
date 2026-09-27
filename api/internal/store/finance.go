@@ -35,6 +35,7 @@ type Account struct {
 	CardLimit              *decimal.Decimal `bson:"cardLimit,omitempty"`
 	StatementDay           *int             `bson:"statementDay,omitempty"`
 	MonthlyInterestPercent *decimal.Decimal `bson:"monthlyInterestPercent,omitempty"`
+	AnnualInterestPercent  *decimal.Decimal `bson:"annualInterestPercent,omitempty"` // yıllık girilen faiz (APR); hesaplar aylık orandır, aylık girildiyse boş
 	MinimumPayment         *decimal.Decimal `bson:"minimumPayment,omitempty"`
 	MinimumPaymentPercent  *decimal.Decimal `bson:"minimumPaymentPercent,omitempty"`
 	NextPaymentAmount      *decimal.Decimal `bson:"nextPaymentAmount,omitempty"`
