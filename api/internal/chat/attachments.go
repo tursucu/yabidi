@@ -66,7 +66,8 @@ func validateAttachments(list []Attachment) (string, string) {
 		if utf8.RuneCountInString(a.Text) > MaxAttachmentRunes {
 			return "attachment_too_large", "Bir ekin metni en çok 30.000 karakter olabilir."
 		}
-		a.Text = cleanDocumentText(a.Text)
+		// Telefonun atladığı kart numarası da maskelenir (cardmask.go).
+		a.Text, _ = maskCardNumbers(cleanDocumentText(a.Text))
 		if a.Text == "" {
 			return "invalid_request", "attachments[].text boş olamaz."
 		}
