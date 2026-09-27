@@ -7,7 +7,7 @@ import Testing
 @Suite(.serialized)
 struct AssistantEngineTests {
     init() {
-        AIConsent.grant()
+        AIConsent.markGranted()
         VoiceAudioSession.isEnabled = false
     }
 
@@ -17,6 +17,8 @@ struct AssistantEngineTests {
         model.textThrottle = .zero
         // Simülatörün dilinden bağımsız: yedek motor Türkçe kullanıcıda açık.
         model.allowsLocalFallback = true
+        model.consentService = FakeConsentService()
+        model.consent = .inMemory()
         return (model, engine)
     }
 
@@ -351,10 +353,12 @@ struct AssistantEngineTests {
     }
 
     @Test func consentIsAskedBeforeTheFirstRemoteMessage() async throws {
-        AIConsent.revoke()
-        defer { AIConsent.grant() }
         let server = FakeChatServer()
         let (model, _) = makeModel(server)
+        model.consent = .inMemory(false)
+        let consent = FakeConsentService()
+        consent.fail = true
+        model.consentService = consent
         let store = AppStore(mode: .demo)
         model.draft = "kahve 85 lira ekle"
 
@@ -363,17 +367,108 @@ struct AssistantEngineTests {
         #expect(server.requests.isEmpty)
         #expect(model.draft == "kahve 85 lira ekle")
 
+        // Sunucuya yazılamazsa sayfa açık kalır, hata görünür, mesaj gitmez.
         model.answerConsent(true)
+        #expect(await waitUntil { model.consentError != nil })
+        #expect(model.sheet == .consent && !model.consent.isGranted && server.requests.isEmpty)
+
+        // Onay sunucuya sürümüyle yazılınca sayfa kapanır ve bekleyen mesaj gider.
+        consent.fail = false
+        model.answerConsent(true)
+        #expect(await waitUntil { model.sheet == nil })
+        #expect(consent.grants == [AIConsent.version] && model.consent.isGranted)
         model.sheetDidDismiss()
         #expect(await waitUntil { server.requests.count == 1 })
         #expect(server.requests[0].message?.text == "kahve 85 lira ekle")
         #expect(model.draft.isEmpty)
 
         // Yerel motorda (örnek veri) onay sorulmaz.
-        AIConsent.revoke()
         let local = AssistantModel(engine: LocalAssistantEngine.instant())
+        local.consent = .inMemory(false)
         #expect(local.send("merhaba", store: store))
         #expect(local.sheet == nil)
+    }
+
+    /// Sunucu onayı bilmiyorsa (geri çekildi ya da yeni sürüm) 403: mesaj gönderilmemiş sayılır, onay yeniden sorulur
+    /// ve kabul edilince aynı metin gider.
+    @Test func serverSideConsentRequiredAsksAgain() async throws {
+        let server = FakeChatServer()
+        server.scripts = [
+            [.fail(APIError.server(code: "ai_consent_required", status: 403))],
+            [.event(.line(#"{"v":1,"type":"text","delta":"Tamam."}"#)),
+             .event(.line(#"{"v":1,"type":"done","messageId":"m1","stopReason":"end_turn","conversationId":"c1"}"#))],
+        ]
+        let (model, _) = makeModel(server)
+        let store = AppStore(mode: .demo)
+
+        model.send("bütçem nasıl", store: store)
+        #expect(await waitUntil { model.sheet == .consent })
+        #expect(!model.consent.isGranted)
+        #expect(!model.messages.contains { if case .userText = $0.body { true } else { false } })
+        #expect(model.draft == "bütçem nasıl")
+
+        model.answerConsent(true)
+        #expect(await waitUntil { model.sheet == nil })
+        model.sheetDidDismiss()
+        #expect(await waitUntil { server.requests.count == 2 && model.turnTick == 2 })
+        #expect(server.requests[1].message?.text == "bütçem nasıl")
+        #expect(model.assistantTexts.last == "Tamam.")
+    }
+
+    /// İlk çalıştırma çipi: hareket eklemeyi gösterir, sunucuya `intro` ile gider ve yerel sayacı artırmaz; bir kez görünür.
+    @Test func introChipSendsTheDemoMessageOnce() async throws {
+        AIIntro.reset()
+        defer { AIIntro.reset() }
+        let server = FakeChatServer()
+        server.scripts = [[
+            .event(.line(#"{"v":1,"type":"text","delta":"Kahveyi ekleyeyim."}"#)),
+            .event(.line(#"{"v":1,"type":"done","messageId":"m1","stopReason":"end_turn","conversationId":"c1"}"#)),
+        ]]
+        let (model, _) = makeModel(server)
+        let store = AppStore(mode: .demo)
+        model.prepare(store: store)
+        let used = store.aiMessagesUsed
+        let opening = try #require(model.messages.first { if case .chips(let set) = $0.body { set.persistent } else { false } })
+        guard case .chips(let set) = opening.body, let intro = set.chips.first, case .ask(let question) = intro.action else {
+            Issue.record("açılışta ilk çalıştırma çipi bekleniyordu")
+            return
+        }
+        #expect(question.isIntro)
+        #expect(intro.title == AsstQuestion.addCoffee(currency: store.profile.baseCurrency).text)
+
+        model.tap(intro, in: opening.id, store: store, router: Router())
+        #expect(await waitUntil { model.turnTick == 1 })
+        #expect(server.requests.first?.intro == true)
+        #expect(store.aiMessagesUsed == used)
+        #expect(AIIntro.isUsed)
+        // Yeni sohbette görünmez; tutar para birimine göre.
+        model.newConversation()
+        guard case .chips(let again)? = model.messages.first(where: { if case .chips = $0.body { true } else { false } })?.body else { return }
+        #expect(!again.chips.contains { if case .ask(let q) = $0.action { q.isIntro } else { false } })
+        #expect(AsstQuestion.coffeePrice("USD") == Decimal(string: "4.5"))
+        #expect(AsstQuestion.coffeePrice("TRY") == 85)
+    }
+
+    /// Görünür "Bildir" yalnızca sunucudaki yapay zekanın cevabında, turun son balonunun altında.
+    @Test func reportButtonIsUnderTheLastBubbleOfARemoteReply() async throws {
+        let server = FakeChatServer()
+        server.scripts = [[
+            .event(.line(#"{"v":1,"type":"text","delta":"Kahveyi ekleyeyim."}"#)),
+            .event(.line(#"{"v":1,"type":"tool","id":"toolu_1","name":"show_summary","input":{"period":"this_month"}}"#)),
+            .event(.line(#"{"v":1,"type":"text","delta":"\n\nOnaylarsan kaydederim."}"#)),
+            .event(.line(#"{"v":1,"type":"done","messageId":"m1","stopReason":"end_turn","conversationId":"c1"}"#)),
+        ]]
+        let (model, _) = makeModel(server)
+        model.send("kahve 85 lira ekle", store: AppStore(mode: .demo))
+        #expect(await waitUntil { model.turnTick == 1 })
+        let texts = model.messages.filter { if case .text = $0.body { true } else { false } }
+        #expect(texts.count == 2)
+        #expect(texts.map(model.showsReportButton) == [false, true])
+
+        let local = AssistantModel(engine: LocalAssistantEngine.instant())
+        local.send("bütçem nasıl", store: AppStore(mode: .demo))
+        #expect(await waitUntil { local.turnTick == 1 })
+        #expect(!local.messages.contains(where: local.showsReportButton))
     }
 }
 

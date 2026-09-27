@@ -24,6 +24,8 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
     var locale: String
     /// İstemcinin çizebildiği araçlar; boşsa hepsi. `show_support_resources` her zaman açıktır.
     var tools: [String]
+    /// Kurulumdaki örnek mesaj (ilk çalıştırma çipi): kullanıcı başına bir kez ücretsiz kotadan düşmez.
+    var intro: Bool?
 
     init(conversationId: String? = nil, message: String? = nil, toolResults: [ChatToolResult]? = nil,
          events: [ChatAppEvent]? = nil, locale: String = AsstLanguage.chatLocale,

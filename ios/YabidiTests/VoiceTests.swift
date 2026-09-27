@@ -9,13 +9,14 @@ import Testing
 @Suite(.serialized)
 struct VoiceTests {
     init() {
-        AIConsent.grant()
+        AIConsent.markGranted()
         VoiceAudioSession.isEnabled = false
     }
 
     private func remoteModel(_ server: FakeChatServer) -> AssistantModel {
         let model = AssistantModel(engine: server.engine(), fallback: LocalAssistantEngine.instant())
         model.textThrottle = .zero
+        model.consent = .inMemory()
         return model
     }
 

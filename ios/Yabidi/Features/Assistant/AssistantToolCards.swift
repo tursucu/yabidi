@@ -133,7 +133,8 @@ enum AsstToolCards {
         case "home": .home
         case "transactions": .transactions
         case "add_transaction": .addTransaction
-        case "scan_receipt": .scanReceipt
+        // Fiş okuma v1'de yok (launch-v1 §6): eski sunucu gönderse de çip çıkmaz.
+        case "scan_receipt": AssistantModel.documentReadingAvailable ? .scanReceipt : nil
         case "budget": .budget
         case "goals": .goals
         case "debts": .debts

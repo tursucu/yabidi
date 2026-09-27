@@ -25,6 +25,8 @@ enum AssistantEngineError: Error, Equatable {
     case quotaExceeded(ChatQuotaExceeded)
     /// Asistan kapalı (`ai_unavailable`) ya da sunucuya ulaşılamadı ve henüz hiçbir şey gösterilmedi: yerel motora düşülür.
     case unavailable
+    /// Sunucuda yapay zeka onayı yok ya da geri çekildi (403 `ai_consent_required`): mesaj gönderilmedi, onay yeniden istenir.
+    case consentRequired
     /// Cevap alınamadı ya da yarıda kesildi. `retryable` ise "Tekrar dene" gösterilir; `partial` gelen metin kalır.
     case failed(message: String, retryable: Bool, partial: Bool)
 }
@@ -35,10 +37,8 @@ protocol AssistantEngine: AnyObject {
     var isRemote: Bool { get }
     /// Sunucudaki sohbetin kimliği (ilk tur bitince gelir); yerel motorda nil.
     var conversationID: String? { get }
-    /// Kullanıcı mesajına cevap üretir. `intent` hazır sorudan (çip, `AsstQuestion`) gelir: cihazdaki asistan metni
-    /// çözmeden onu cevaplar (arayüz dili ne olursa olsun); sunucu motoru yok sayar, Claude metni okur. Akış hata
-    /// fırlatırsa `AssistantEngineError`'dır; iptal edilirse sessizce biter.
-    func respond(to message: String, intent: AsstIntent?, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error>
+    /// Kullanıcı mesajına cevap üretir. Akış hata fırlatırsa `AssistantEngineError`'dır; iptal edilirse sessizce biter.
+    func respond(to prompt: AssistantPrompt, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error>
     /// Kartla yapılan işlem (onay, vazgeç, geri al) sunucuya bildirilir; model bir sonraki mesajda bunu bilir.
     func record(_ event: ChatAppEvent)
     /// "Yeni sohbet": sunucudaki sohbet bırakılır, bekleyen olaylar silinir.
@@ -47,8 +47,18 @@ protocol AssistantEngine: AnyObject {
 
 extension AssistantEngine {
     func respond(to message: String, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
-        respond(to: message, intent: nil, store: store)
+        respond(to: AssistantPrompt(text: message), store: store)
     }
+}
+
+/// Motora giden kullanıcı mesajı.
+struct AssistantPrompt {
+    var text: String
+    /// Hazır sorunun niyeti (çip, `AsstQuestion`): cihazdaki asistan metni çözmeden onu cevaplar (arayüz dili ne
+    /// olursa olsun); sunucu motoru yok sayar, Claude metni okur.
+    var intent: AsstIntent? = nil
+    /// Kurulumdaki örnek mesaj (ilk çalıştırma çipi): sunucu kullanıcı başına bir kez kotadan düşürmez.
+    var intro = false
 }
 
 // MARK: - Uzak motor (Claude)
@@ -85,7 +95,7 @@ final class RemoteAssistantEngine: AssistantEngine {
         self.locale = locale
     }
 
-    func respond(to message: String, intent: AsstIntent?, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
+    func respond(to prompt: AssistantPrompt, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: AssistantOutput.self)
         let generation = self.generation
         let task = Task { [weak self] in
@@ -96,7 +106,7 @@ final class RemoteAssistantEngine: AssistantEngine {
             // Önceki olay isteği bitsin (sunucu sohbeti kilitler).
             await self.eventTask?.value
             do {
-                try await self.run(message, store: store, generation: generation, into: continuation)
+                try await self.run(prompt, store: store, generation: generation, into: continuation)
                 continuation.finish()
             } catch {
                 continuation.finish(throwing: error)
@@ -122,14 +132,15 @@ final class RemoteAssistantEngine: AssistantEngine {
 
     // MARK: Tur
 
-    private func run(_ message: String, store: AppStore, generation: Int,
+    private func run(_ prompt: AssistantPrompt, store: AppStore, generation: Int,
                      into continuation: AsyncThrowingStream<AssistantOutput, any Error>.Continuation) async throws {
         var retriedAsNew = false
         while true {
             let events = pendingEvents
             pendingEvents = []
-            let request = ChatRequest(conversationId: conversationID, message: message,
+            var request = ChatRequest(conversationId: conversationID, message: prompt.text,
                                       events: events.isEmpty ? nil : events, locale: locale())
+            request.intro = prompt.intro ? true : nil
             var started = false
             turnActive = true
             defer { turnActive = false }
@@ -192,6 +203,7 @@ final class RemoteAssistantEngine: AssistantEngine {
             return started ? .failed(message: interrupted, retryable: true, partial: true) : .unavailable
         case APIError.server(let code, let status):
             if code == "ai_quota_exceeded" || status == 402 { return .quotaExceeded(ChatQuotaExceeded()) }
+            if code == "ai_consent_required" { return .consentRequired }
             if !started && (code == "ai_unavailable" || [502, 503, 504].contains(status)) { return .unavailable }
             let message = APIError.server(code: code, status: status).errorDescription ?? genericFailure
             return .failed(message: message, retryable: code != "message_too_long", partial: started)
@@ -242,10 +254,10 @@ final class LocalAssistantEngine: AssistantEngine {
     /// "Yazıyor" süresi (sn); testlerde 0.
     var typingDelay: () -> Double = { Double.random(in: 0.8...1.5) }
 
-    func respond(to message: String, intent: AsstIntent?, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
+    func respond(to prompt: AssistantPrompt, store: AppStore) -> AsyncThrowingStream<AssistantOutput, any Error> {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: AssistantOutput.self)
         let delay = typingDelay()
-        let intent = intent ?? AsstParser.intent(for: message)
+        let intent = prompt.intent ?? AsstParser.intent(for: prompt.text)
         let task = Task { [weak self] in
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
             guard let self, !Task.isCancelled else {
@@ -297,7 +309,10 @@ final class LocalAssistantEngine: AssistantEngine {
         case .limit(let topic):
             return [.limit(AsstLimit(topic: topic, chips: AsstChipSet(chips: Self.limitChips(topic))))]
         case .receiptHelp where !Self.documentReadingAvailable, .statementHelp where !Self.documentReadingAvailable:
-            return [.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”."))]
+            return [
+                .text(AssistantModel.documentReadingUnavailable),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction)])),
+            ]
         case .receiptHelp:
             return [
                 .text(String(localized: "Fişin fotoğrafını çek ya da galeriden seç; tutarı, yeri ve tarihi okuyup onayına sunarım.")),

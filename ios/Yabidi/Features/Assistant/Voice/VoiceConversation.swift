@@ -31,6 +31,8 @@ final class VoiceConversation: AssistantTurnObserver {
         case idle
         /// Aylık mesaj hakkı doldu.
         case quota
+        /// Yapay zeka onayı gerekiyor (onay sayfası açık).
+        case consent
         /// Kulaklık çıkarıldı.
         case route
         case error(String)
@@ -299,6 +301,8 @@ final class VoiceConversation: AssistantTurnObserver {
         awaitedCards = summary.pendingProposals
         if summary.quotaExceeded {
             afterSpeech = .paused(.quota)
+        } else if summary.consentRequired {
+            afterSpeech = .paused(.consent)
         } else if !awaitedCards.isEmpty {
             afterSpeech = .waitingForCard
         }
