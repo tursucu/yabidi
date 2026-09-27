@@ -13,6 +13,8 @@ struct SpecCoverageTests {
         "mock-data.us.json", "mock-data.ca.json", "mock-view.us.json", "mock-view.ca.json",
         "demo-chat.us.json", "demo-chat.ca.json", "demo-chat.tr.json",
         "widget-summary.json",
+        // Belge maskeleme uygulama hedefindedir (Vision/PDFKit yanında): YabidiTests › DocumentMaskerTests.
+        "document-masking.json",
     ]
 
     /// Kökteki JSON dosyaları. Alt klasörler (fixtures/) ve .jsonl dosyaları API tarafınındır.

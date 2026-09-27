@@ -27,13 +27,17 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
     /// Kurulumdaki örnek mesaj (ilk çalıştırma çipi): kullanıcı başına bir kez ücretsiz kotadan düşmez.
     var intro: Bool?
 
-    init(conversationId: String? = nil, message: String? = nil, toolResults: [ChatToolResult]? = nil,
-         events: [ChatAppEvent]? = nil, locale: String = AsstLanguage.chatLocale,
+    /// `attachments`: fiş ya da ekstrenin telefonda okunmuş, maskelenmiş metni (`DocumentReader`); varsa `message` boş
+    /// olabilir ve mesaj yine gönderilir.
+    init(conversationId: String? = nil, message: String? = nil, attachments: [ChatAttachment] = [],
+         toolResults: [ChatToolResult]? = nil, events: [ChatAppEvent]? = nil, locale: String = AsstLanguage.chatLocale,
          tools: [String] = ChatToolName.allCases.map(\.rawValue), appVersion: String = APIConfig.current.appVersion) {
         self.v = ChatProtocol.version
         self.appVersion = appVersion
         self.conversationId = conversationId
-        self.message = message.map(ChatMessageIn.init(text:))
+        if message != nil || !attachments.isEmpty {
+            self.message = ChatMessageIn(text: message ?? "", attachments: attachments.isEmpty ? nil : attachments)
+        }
         self.toolResults = toolResults
         self.events = events
         self.locale = locale
@@ -43,6 +47,45 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
 
 nonisolated struct ChatMessageIn: Codable, Sendable, Equatable {
     var text: String
+    /// Ekler (en çok 3). Görsel ya da dosya gitmez; yalnızca telefonda okunup maskelenmiş metin.
+    var attachments: [ChatAttachment]?
+
+    init(text: String, attachments: [ChatAttachment]? = nil) {
+        self.text = text
+        self.attachments = attachments
+    }
+}
+
+/// Mesaja eklenen belge: fiş, ekstre ya da başka bir belgenin telefonda okunmuş ve maskelenmiş metni
+/// (api/README.md › Sohbet protokolü › Ekler). Sunucu en çok 10 sayfa ve 30.000 karakter kabul eder (`DocumentLimits`).
+nonisolated struct ChatAttachment: Codable, Sendable, Equatable {
+    enum Kind: String, Codable, Sendable {
+        case document
+    }
+
+    /// Belgenin nereden geldiği.
+    enum Source: String, Codable, Sendable {
+        /// Kamerayla çekildi.
+        case camera
+        /// Galeriden seçildi.
+        case photo
+        /// Dosyalar'dan seçildi (PDF ya da görsel).
+        case file
+    }
+
+    var kind: Kind
+    var source: Source
+    /// Okunan sayfa sayısı (fotoğrafta 1).
+    var pages: Int
+    /// Maskelenmiş metin.
+    var text: String
+
+    init(kind: Kind = .document, source: Source, pages: Int, text: String) {
+        self.kind = kind
+        self.source = source
+        self.pages = pages
+        self.text = text
+    }
 }
 
 /// Veri aracının (`tool_request`) istemcide hesaplanan sonucu.
