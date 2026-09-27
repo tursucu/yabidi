@@ -33,6 +33,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
   3. Cihaz bölgesi: US, CA, TR; diğer bölgeler ve bölge yoksa ABD.
   - Gerçek modda (SwiftUI önizlemeleri, uygulama içi testler, widget galerisi) örnek görünüm Türkiye setidir.
   - Ayrıntı: `docs/decisions/markets-and-localization.md` §4.
+- **Premium kapıları açık:** örnek görünüm her özelliği gösterir (ekran görüntüleri): setlerde iki açık hedef ve birden çok borç olsa da `goalsOverview.canAddGoal` true, `debts.planLocked` false (sunucu `graph.Resolver.AllFeatures` ile üretir). Ücretsiz planın kilitlerini görmek için DEBUG derlemesinde `-ybDemoPlan free` (`ios/scripts/snap.sh`'ın `*-free` ve `sheet-paywall-*` ekranları).
 - **Ortak düzen:** üç set de 26 Eylül 2026 Cumartesi 12:00'dedir, setin saat diliminde. Kimlikler aynı görevdedir, bu yüzden `ios/scripts/snap.sh` her sette aynı ekranları açar:
   - `0A…01` ana banka hesabı;
   - `0A…05` ödeme sayfasının kartı (ABD ve Kanada'da kapatılan kart);

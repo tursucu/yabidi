@@ -3,6 +3,8 @@ import SwiftUI
 /// `YbDebts` · Borçlar: toplam borç, Çığ/Kartopu yöntemi, aylık ödeme bütçesi, kapanış planı, iki yöntemin faiz karşılaştırması
 /// ve ödeme sırası. Bütün rakamlar sunucunun borç planından gelir (`DebtsOverview`); yöntem ve bütçe değişikliği sunucuya
 /// gider ve plan yeniden hesaplanır.
+/// Ücretsiz planda birden çok açık borç varsa plan Premium'dadır (`debts.planLocked`): planın yerinde Premium kartı, altında
+/// borç listesi (bakiye, faiz, son ödeme; satır borç detayını açar) durur.
 struct PlanDebtsSection: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
@@ -20,6 +22,8 @@ struct PlanDebtsSection: View {
     var body: some View {
         if store.openDebts.isEmpty {
             emptyState
+        } else if store.isDebtPlanLocked {
+            lockedPlan
         } else if let plan = store.debtPlan {
             let avalanche = store.debtPlan(for: .avalanche)
             let snowball = store.debtPlan(for: .snowball)
@@ -134,9 +138,62 @@ struct PlanDebtsSection: View {
         }
     }
 
+    // MARK: Premium kapısı (ücretsiz plan, birden çok borç)
+
+    /// Plan kilitliyken: toplam borç, Premium kartı ve borç listesi. Liste ücretsizdir: bakiye, faiz, son ödeme ya da
+    /// taksit; satır borç detayını açar (ödeme, ekstre, hareketler).
+    private var lockedPlan: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s4) {
+            totalCard(nil)
+            PlanPremiumCard()
+            YBSectionHeader(title: .debtsListTitle)
+            YBList {
+                ForEach(store.openDebts) { account in
+                    NavigationLink(value: Route.debtDetail(account.id)) {
+                        debtRow(account)
+                    }
+                    .buttonStyle(.ybRow)
+                }
+            }
+        }
+    }
+
+    /// Plansız borç satırı: tür ya da kurum, faiz oranı; kredide sıradaki taksit, diğerlerinde son ödeme rozeti.
+    private func debtRow(_ account: Account) -> some View {
+        let status = store.debtStatus(account.id)
+        let rate = PlanDebtInfo.rate(account)
+        var parts: [String] = []
+        switch account.kind {
+        case .creditCard: parts.append(String(localized: .debtsOrderCreditCard))
+        case .loan: parts.append(account.institution)
+        case .person: parts.append(rate > 0 ? String(localized: .debtsOrderPerson) : String(localized: .debtsNoInterest))
+        default: parts.append(account.kind.title)
+        }
+        if rate > 0 { parts.append(PlanText.rate(rate)) }
+        var due = account.nextPaymentDate
+        if account.kind == .loan, let next = status?.nextInstallments.first, let total = account.installmentsTotal {
+            parts.append(String(localized: .debtsOrderLoanPayment(nextPaymentNumber: next.number, totalPayments: total)))
+            due = nil
+        }
+        return YBRow(title: account.name) {
+            YBAccountBadge(kind: account.kind)
+        } subtitle: {
+            HStack(spacing: 6) {
+                Text(parts.joined(separator: " · "))
+                if let due {
+                    YBBadge(text: Fmt.dayMonth(due), systemImage: "calendar", tone: PlanDebtInfo.tone(status?.dueTone))
+                }
+            }
+        } trailing: {
+            YBAmount(value: account.balance, currency: account.currency)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Toplam borç
 
-    private func totalCard(_ plan: DebtPlan) -> some View {
+    /// Toplam borç ve ödenen oran; plan varsa kalan borcun eğrisi, borçsuz olma tahmini ve toplam faiz.
+    private func totalCard(_ plan: DebtPlan?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(.debtsTotalDebt)
                 .font(.subheadline)
@@ -148,17 +205,19 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: store.debtPaidRatio, state: .done)
             }
-            // Kalan borcun plan boyunca azalışı; faizsiz borçta da görünür, bütçe değişince eğimi değişir.
-            if plan.totalBalance.count > 1 {
-                PlanBalanceChart(values: plan.totalBalance.map(\.value))
-            }
-            YBDivider()
-            HStack(alignment: .top, spacing: YBSpace.s3) {
-                KVItem(label: .debtsDebtFreeEstimate,
-                       value: plan.isFeasible ? Fmt.monthYear(plan.debtFreeDate) : String(localized: .debtsCannotEstimate))
-                KVItem(label: .debtsTotalInterest,
-                       value: "≈ " + store.money(plan.totalInterest, decimals: false),
-                       alignment: .trailing)
+            if let plan {
+                // Kalan borcun plan boyunca azalışı; faizsiz borçta da görünür, bütçe değişince eğimi değişir.
+                if plan.totalBalance.count > 1 {
+                    PlanBalanceChart(values: plan.totalBalance.map(\.value))
+                }
+                YBDivider()
+                HStack(alignment: .top, spacing: YBSpace.s3) {
+                    KVItem(label: .debtsDebtFreeEstimate,
+                           value: plan.isFeasible ? Fmt.monthYear(plan.debtFreeDate) : String(localized: .debtsCannotEstimate))
+                    KVItem(label: .debtsTotalInterest,
+                           value: "≈ " + store.money(plan.totalInterest, decimals: false),
+                           alignment: .trailing)
+                }
             }
         }
         .ybCard(large: true)
@@ -368,5 +427,15 @@ struct PlanDebtsSection: View {
         YBPage { PlanDebtsSection() }
     }
     .environment(AppStore(mode: .demo))
+    .environment(Router())
+}
+
+#Preview("Premium kapısı") {
+    let store = AppStore(mode: .demo)
+    store.replaceViewForPreview { $0 = $0.lockedForFreePlan() }
+    return NavigationStack {
+        YBPage { PlanDebtsSection() }
+    }
+    .environment(store)
     .environment(Router())
 }

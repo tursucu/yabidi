@@ -294,6 +294,12 @@ struct GoalsOverview: Codable, Equatable, Sendable {
     var completedCount = 0
     /// Tamamlanmamış hedeflerden ilerlemesi en yüksek olan.
     var nextGoalID: UUID?
+    /// Yeni hedef açılabilir mi (sunucu): Premium'da her zaman, ücretsiz planda tamamlanmamış hedef sınırın (1) altındaysa.
+    /// Eski sunucu göndermez: açık sayılır (`allowsNewGoal`).
+    var canAddGoal: Bool?
+
+    /// Yeni hedef açılabilir mi (alan yoksa açık).
+    var allowsNewGoal: Bool { canAddGoal != false }
 }
 
 struct GoalStatus: Codable, Equatable, Sendable {
@@ -327,7 +333,10 @@ struct DebtsOverview: Codable, Equatable, Sendable {
     var budgetMax: Decimal = 100_000
     var budgetStep: Decimal = 500
     var closedCount = 0
-    /// Kayıtlı yöntem ve aylık bütçeyle plan; aynı bütçeyle iki yöntem.
+    /// Birden çok borcun planı Premium kapısında (sunucu: ücretsiz planda plana 2+ borç giriyor). Kilitliyken plan,
+    /// avalanche ve snowball nil, borçlarda plan alanları boş; borç listesi açık. Eski sunucu göndermez: açık sayılır.
+    var planLocked: Bool?
+    /// Kayıtlı yöntem ve aylık bütçeyle plan; aynı bütçeyle iki yöntem. Plan kilitliyse nil.
     var plan: DebtPlan?
     var avalanche: DebtPlan?
     var snowball: DebtPlan?
@@ -335,6 +344,9 @@ struct DebtsOverview: Codable, Equatable, Sendable {
     var interestDifference: Decimal = 0
     /// Kartopunda çığdan önce kapanan ilk borç ("hızlı kazanım").
     var quickWinAccountID: UUID?
+
+    /// Plan Premium kapısında mı (alan yoksa açık).
+    var isPlanLocked: Bool { planLocked == true }
 }
 
 struct DebtStatus: Codable, Equatable, Sendable {

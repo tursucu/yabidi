@@ -195,8 +195,20 @@ final class SubscriptionService {
             merged.aiQuota = quota
         }
         entitlement = merged
+        let planChanged = store.map { $0.isPremium != merged.isPremium } ?? false
         store?.isPremium = merged.isPremium
         if let limit = merged.aiQuota?.limit { store?.aiMessagesLimit = limit }
+        // Asistan sınırsız: Premium ya da sunucunun kotasında sınır yok (ücretsiz planda kotadan muaf inceleme hesabı).
+        // İşlem yanıtında kota yoktur: Premium bittiyse sınır sonraki `refresh`'e kadar geri gelir.
+        if merged.isPremium {
+            store?.aiMessagesUnlimited = true
+        } else if let quota = fresh.aiQuota {
+            store?.aiMessagesUnlimited = quota.limit == nil
+        } else if planChanged {
+            store?.aiMessagesUnlimited = false
+        }
+        // Ücretsiz planın kilitleri (hedef sınırı, borç planı) finans görünümündedir: plan değişince yenilenir.
+        if planChanged { NotificationCenter.default.post(name: FinanceSync.planChanged, object: self) }
     }
 
     // MARK: - Ürünler

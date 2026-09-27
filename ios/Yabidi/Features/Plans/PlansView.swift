@@ -50,7 +50,7 @@ struct PlansView: View {
     private func primaryAction() {
         switch router.plansSection {
         case .budget, .goals:
-            router.present(.newGoal)
+            router.presentNewGoal(store)
         case .debts:
             router.plansPath.append(Route.addAccount)
         }

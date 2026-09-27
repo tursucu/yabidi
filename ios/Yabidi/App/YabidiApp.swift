@@ -21,6 +21,13 @@ struct YabidiApp: App {
             UserDefaults.standard.set(SessionState.signedOut.rawValue, forKey: "yb.session")
         }
         let store = AppStore()
+        #if DEBUG
+        // Ekran görüntüleri ve tasarım incelemesi: örnek veride ücretsiz planın kilitleri (`-ybDemoPlan free`: hedef sınırı
+        // dolu, birden çok borcun planı Premium'da). Varsayılan örnek görünüm her özelliği gösterir.
+        if store.mode == .demo, UserDefaults.standard.string(forKey: "ybDemoPlan") == "free" {
+            store.replaceViewForPreview { $0 = $0.lockedForFreePlan() }
+        }
+        #endif
         let connectivity = Connectivity()
         let profile = ProfileService(mode: store.mode)
         _store = State(initialValue: store)

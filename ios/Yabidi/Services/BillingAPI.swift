@@ -73,7 +73,7 @@ nonisolated struct SubscriptionEntitlement: Decodable, Sendable, Equatable {
     /// Bu ayki asistan kotası (kullanıcının saat dilimindeki ay).
     struct Quota: Decodable, Sendable, Equatable {
         let used: Int
-        /// Aylık sınır; Premium'da nil (sınırsız).
+        /// Aylık sınır; Premium'da ve kotadan muaf inceleme hesabında (ücretsiz plan) nil: sınırsız.
         let limit: Int?
         let resetsAt: Date?
 

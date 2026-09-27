@@ -72,11 +72,17 @@ SCREENS=(
   "sheet-split|yabidi://tx/$MARKET/split"
 )
 # Yalnızca YB_SCREENS ile: "ad|bağlantı|ek argümanlar". Örnek sohbetin 1. turu hareket ekler, 2. turu yeme-içme
-# harcamasını cevaplar, 3. turu borç planını simüle eder.
+# harcamasını cevaplar, 3. turu borç planını simüle eder. *-free ekranları ücretsiz planın kilitlerini gösterir
+# (-ybDemoPlan free: hedef sınırı dolu, birden çok borcun planı Premium'da; varsayılan örnek görünüm her şeyi açık gösterir).
 EXTRA_SCREENS=(
   "assistant-chat-add|yabidi://assistant|-ybDemoChatPlay 1"
   "assistant-chat-dining|yabidi://assistant|-ybDemoChatPlay 2"
   "assistant-chat-debt|yabidi://assistant|-ybDemoChatPlay 3"
+  "plans-debts-free|yabidi://debts|-ybDemoPlan free"
+  "plans-goals-free|yabidi://goals|-ybDemoPlan free"
+  "debt-detail-free|yabidi://debt/$GARANTI|-ybDemoPlan free"
+  "sheet-paywall-goals|yabidi://goal/new|-ybDemoPlan free"
+  "sheet-paywall-debtplan|yabidi://paywall/debtPlan|-ybDemoPlan free"
 )
 if [[ -n "${YB_SCREENS:-}" ]]; then
   picked=()

@@ -22111,6 +22111,36 @@
         }
       }
     },
+    "debts.detail.planPremium": {
+      "comment": "Debt detail: info banner that replaces the 'Planned this month' and 'Payoff estimate' tiles when the plan is locked (free plan, 2 or more debts). Its button opens the paywall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payoff estimates and the monthly plan for several debts are part of Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les estimations de remboursement et le plan mensuel pour plusieurs dettes font partie de Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les estimations de remboursement et le plan mensuel pour plusieurs dettes font partie de Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birden çok borcun kapanış tahmini ve aylık planı Premium'da."
+          }
+        }
+      }
+    },
     "debts.detail.plannedThisMonth": {
       "comment": "Debt detail: tile label for how much the saved payoff plan puts toward this debt this month. (max ~20 chars)",
       "extractionState": "manual",
@@ -23041,6 +23071,36 @@
         }
       }
     },
+    "debts.list.title": {
+      "comment": "Plans › Debts when the payoff plan is locked (free plan, 2 or more debts): section header above the debt list. Also a link on the assistant's debts card. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your debts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos dettes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos dettes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borçların"
+          }
+        }
+      }
+    },
     "debts.monthlyBudget.belowMinimums": {
       "comment": "Plans › Debts › budget card: warning banner when the monthly payoff budget is lower than the minimum payments.",
       "extractionState": "manual",
@@ -23487,6 +23547,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapanış planı"
+          }
+        }
+      }
+    },
+    "debts.premium.action": {
+      "comment": "Button that opens the paywall: on the locked debt plan card, the debt detail banner, the assistant's Premium card and debts card. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voir Premium"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voir Premium"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium'a bak"
+          }
+        }
+      }
+    },
+    "debts.premium.benefit.order": {
+      "comment": "Premium card benefit row (Plans › Debts and the assistant's Premium card): payoff strategy and order.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avalanche or snowball, and which debt to pay off first"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avalanche ou boule de neige, et quelle dette rembourser en premier"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avalanche ou boule de neige, et quelle dette rembourser en premier"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çığ ya da kartopu: hangi borcun önce kapanacağı"
+          }
+        }
+      }
+    },
+    "debts.premium.benefit.simulation": {
+      "comment": "Premium card benefit row (Plans › Debts and the assistant's Premium card): extra-payment simulations.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What-if simulations for paying a little more"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Des simulations pour voir l’effet d’un paiement supplémentaire"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Des simulations pour voir l’effet d’un paiement supplémentaire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Biraz fazla ödersem?” simülasyonları"
+          }
+        }
+      }
+    },
+    "debts.premium.benefit.timeline": {
+      "comment": "Premium card benefit row (Plans › Debts): timeline chart and the estimated debt-free month.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payoff timeline and debt-free date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre calendrier de remboursement et la date où vous serez sans dettes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre calendrier de remboursement et la date où vous serez libre de dettes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapanış çizelgesi ve borçsuz olma tarihi"
+          }
+        }
+      }
+    },
+    "debts.premium.freeNote": {
+      "comment": "Plans › Debts: footnote on the Premium card. Only the plan across several debts is Premium.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your debt list, payments and due-date reminders stay free."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La liste de vos dettes, vos paiements et les rappels d’échéance restent gratuits."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La liste de vos dettes, vos paiements et les rappels d’échéance demeurent gratuits."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borç listen, ödemelerin ve son ödeme hatırlatmaların ücretsiz kalır."
+          }
+        }
+      }
+    },
+    "debts.premium.message": {
+      "comment": "Plans › Debts: Premium card text under the title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With more than one debt, the payoff plan is part of yabidi Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec plus d’une dette, le plan de remboursement fait partie de yabidi Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec plus d’une dette, le plan de remboursement fait partie de yabidi Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birden çok borçta borç planı yabidi Premium'da."
+          }
+        }
+      }
+    },
+    "debts.premium.title": {
+      "comment": "Plans › Debts: title of the Premium card that replaces the payoff plan on the free plan when there are 2 or more open debts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan all your debts together"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Planifiez toutes vos dettes ensemble"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Planifiez toutes vos dettes ensemble"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm borçlarını birlikte planla"
           }
         }
       }
@@ -25831,6 +26101,36 @@
         }
       }
     },
+    "finance.error.premiumRequired": {
+      "comment": "Fallback message when the server says an action needs Premium (PREMIUM_REQUIRED). The app normally opens the paywall instead of showing it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This feature is part of yabidi Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette fonctionnalité fait partie de yabidi Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette fonctionnalité fait partie de yabidi Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu özellik yabidi Premium'da."
+          }
+        }
+      }
+    },
     "finance.error.unavailable": {
       "comment": "Toast (also announced by VoiceOver) shown when a change can't be sent: the session ended (e.g. during sign-out) or there's no server connection. The same String(localized:) key is also used in RootView.swift:142 when the server rejects a change, so the wording must fit both. (shared with widget) (max ~48 chars)",
       "extractionState": "manual",
@@ -26517,6 +26817,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Henüz hedefin yok"
+          }
+        }
+      }
+    },
+    "goals.limitNote": {
+      "comment": "Plans › Goals: small line with a lock under the 'New goal' button when the free plan's goal limit is reached. Tapping 'New goal' then opens the paywall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The free plan includes 1 active goal. Add more with Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’offre gratuite inclut 1 objectif actif. Ajoutez-en d’autres avec Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le forfait gratuit inclut 1 objectif actif. Ajoutez-en d’autres avec Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz planda 1 açık hedef var; daha fazlası Premium'da."
           }
         }
       }
@@ -35091,62 +35421,92 @@
         }
       }
     },
-    "paywall.benefit.unlimitedChat": {
-      "comment": "Paywall: first benefit row (typed chat without a monthly limit).",
+    "paywall.benefit.assistant": {
+      "comment": "Paywall: first benefit row. Premium removes the monthly assistant message limit, for typed chat and voice.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message the assistant as much as you like"
+            "value": "Unlimited assistant messages, typed or spoken"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Écrivez à l’assistant autant que vous le voulez"
+            "value": "Messages illimités avec l’assistant, à l’écrit comme à l’oral"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Écrivez à l’assistant autant que vous le voulez"
+            "value": "Messages illimités avec l’assistant, à l’écrit comme à l’oral"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asistana istediğin kadar yaz"
+            "value": "Asistana sınırsız mesaj: yazarak ya da sesle"
           }
         }
       }
     },
-    "paywall.benefit.unlimitedVoice": {
-      "comment": "Paywall: second benefit row (voice conversations without a monthly limit).",
+    "paywall.benefit.debtPlan": {
+      "comment": "Paywall: third benefit row. With more than one debt, the payoff plan (avalanche or snowball, payoff order, timeline, debt-free date, extra-payment simulations) is Premium.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Talk with the assistant as much as you like"
+            "value": "One plan for all your debts, with strategies and what-if simulations"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Parlez à l’assistant autant que vous le voulez"
+            "value": "Un seul plan pour toutes vos dettes, avec méthodes et simulations"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Parlez à l’assistant autant que vous le voulez"
+            "value": "Un seul plan pour toutes vos dettes, avec méthodes et simulations"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asistanla istediğin kadar sesli konuş"
+            "value": "Tüm borçların için tek plan: yöntem ve ek ödeme simülasyonu"
+          }
+        }
+      }
+    },
+    "paywall.benefit.goals": {
+      "comment": "Paywall: second benefit row. The free plan allows 1 active (not completed) savings goal; Premium has no limit. Also a benefit row on the assistant's Premium card for goals.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As many savings goals as you like"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autant d’objectifs d’épargne que vous le voulez"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autant d’objectifs d’épargne que vous le voulez"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstediğin kadar birikim hedefi"
           }
         }
       }
@@ -35481,8 +35841,8 @@
         }
       }
     },
-    "paywall.freePlanNote": {
-      "comment": "Paywall: footnote under the benefits. The number is the free plan's monthly assistant message limit from the server.",
+    "paywall.freePlan.summary": {
+      "comment": "Paywall: footnote under the benefits with the whole free plan. The number is the free plan's monthly assistant message limit from the server. 'Active goal' means a goal that isn't completed yet.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -35491,13 +35851,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant message a month."
+                  "value": "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and %lld assistant message a month."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month."
+                  "value": "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and %lld assistant messages a month."
                 }
               }
             }
@@ -35509,19 +35869,19 @@
               "many": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
+                  "value": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld message par mois avec l’assistant."
+                  "value": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld message par mois avec l’assistant."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
+                  "value": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
                 }
               }
             }
@@ -35533,19 +35893,19 @@
               "many": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
+                  "value": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld message par mois avec l’assistant."
+                  "value": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld message par mois avec l’assistant."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "needs_review",
-                  "value": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
+                  "value": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
                 }
               }
             }
@@ -35557,13 +35917,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+                  "value": "Ücretsiz plan: bütçe, hesap, hareket ve hatırlatmalar sınırsız; 1 açık hedef; tek borç için borç planı; asistanda ayda %lld mesaj."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+                  "value": "Ücretsiz plan: bütçe, hesap, hareket ve hatırlatmalar sınırsız; 1 açık hedef; tek borç için borç planı; asistanda ayda %lld mesaj."
                 }
               }
             }
@@ -35571,32 +35931,32 @@
         }
       }
     },
-    "paywall.intro": {
-      "comment": "Paywall: sentence under the title. Premium only lifts the assistant's monthly message limit (typed and voice).",
+    "paywall.intro.limits": {
+      "comment": "Paywall: sentence under the title, above the three benefit rows (assistant, goals, debt plan).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No monthly message limit with the AI assistant, whether you type or talk."
+            "value": "yabidi Premium lifts the limits of the free plan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral."
+            "value": "yabidi Premium lève les limites de l’offre gratuite."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral."
+            "value": "yabidi Premium lève les limites du forfait gratuit."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yapay zekâ asistanında aylık mesaj sınırı yok: yazarak ya da sesle."
+            "value": "yabidi Premium, ücretsiz planın sınırlarını kaldırır."
           }
         }
       }
@@ -36197,6 +36557,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planlar yükleniyor"
+          }
+        }
+      }
+    },
+    "paywall.reason.debtPlan": {
+      "comment": "Paywall opened from the locked debt plan (free plan, 2 or more open debts): info banner at the top. Also the title of the assistant's Premium card and a line on the assistant's debts card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning several debts together is part of Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Planifier plusieurs dettes ensemble fait partie de Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Planifier plusieurs dettes ensemble fait partie de Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birden çok borcu birlikte planlamak Premium'da."
+          }
+        }
+      }
+    },
+    "paywall.reason.goals": {
+      "comment": "Paywall opened from 'New goal' when the free plan's goal limit is reached: info banner at the top. Also the title of the assistant's Premium card for goals. 'Active' means not completed yet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one active goal is part of Premium."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plus d’un objectif actif fait partie de Premium."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plus d’un objectif actif fait partie de Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birden fazla açık hedef Premium'da."
           }
         }
       }
@@ -43741,6 +44161,36 @@
         }
       }
     },
+    "subscription.free.benefits": {
+      "comment": "Profile › Premium banner (free plan): what Premium adds (unlimited assistant messages, unlimited savings goals, a payoff plan across several debts).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited assistant, goals and debt planning"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant, objectifs et plan de remboursement sans limite"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant, objectifs et plan de remboursement sans limite"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınırsız asistan, hedef ve borç planı"
+          }
+        }
+      }
+    },
     "subscription.free.quota": {
       "comment": "Profile › Premium banner (free plan): assistant messages used this month and the monthly limit.",
       "extractionState": "manual",
@@ -43771,32 +44221,32 @@
         }
       }
     },
-    "subscription.free.subtitle": {
-      "comment": "Profile › Premium banner (free plan): what Premium adds.",
+    "subscription.free.unlimitedMessages": {
+      "comment": "Profile › Premium banner for a free-plan account without a monthly message limit (the App Review account) instead of the 'x/10 messages' counter.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited messages and voice chats with the assistant"
+            "value": "Free plan · no message limit"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Messages et conversations vocales illimités avec l’assistant"
+            "value": "Offre gratuite · messages sans limite"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Messages et conversations vocales illimités avec l’assistant"
+            "value": "Forfait gratuit · messages sans limite"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asistana sınırsız yaz, sesle sınırsız konuş"
+            "value": "Ücretsiz plan · mesaj sınırı yok"
           }
         }
       }

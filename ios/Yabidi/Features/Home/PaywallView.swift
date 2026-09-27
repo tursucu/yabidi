@@ -1,14 +1,19 @@
 import StoreKit
 import SwiftUI
 
-/// `YbPaywall`: yabidi Premium (tam sheet). Her yerden `router.present(.paywall)` ya da `yabidi://paywall` ile açılır.
-/// Yalnızca var olan özellik satılır: asistanla sınırsız yazışma ve sesli sohbet. App Review 3.1.2:
+/// `YbPaywall`: yabidi Premium (tam sheet). Her yerden `router.present(.paywall())` ya da `yabidi://paywall` ile açılır;
+/// Premium'a ait bir özellikten açılınca (`.paywall(.goals)`, `.paywall(.debtPlan)`) nedeni üstte yazar.
+/// Yalnızca var olan özellik satılır (kurucu kararı, 27 Eylül 2026): asistanla sınırsız yazışma ve sesli sohbet, sınırsız
+/// hedef, birden çok borcun birlikte planı; altta ücretsiz planın tam özeti. App Review 3.1.2:
 /// - fiyat ve dönem App Store'dan gelir (`Product.displayPrice`, abonelik dönemi); koda fiyat yazılmaz;
 /// - otomatik yenileme, ücretin alınması ve iptal açıkça yazılır;
 /// - deneme koşulları yalnızca yıllıkta ve App Store uygun derse (`isEligibleForIntroOffer`) görünür;
 /// - "Satın alımları geri yükle", Kullanım Koşulları ve Gizlilik Politikası bağlantıları vardır.
 /// Satın alma StoreKit 2 ile yapılır; hakkı sunucu verir (`SubscriptionService`). Premium açılınca sheet kapanır.
 struct PaywallView: View {
+    /// Ödeme ekranını açan Premium özelliği (hedef sınırı, birden çok borcun planı); genel girişte nil.
+    var feature: PremiumFeature? = nil
+
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
@@ -42,7 +47,11 @@ struct PaywallView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    Text(.paywallIntro)
+                    // Premium'a ait bir özellikten açıldıysa ve Premium kapalıysa nedeni: "Birden fazla açık hedef Premium'da."
+                    if let feature, !isPremium {
+                        YBBanner(tone: .info, text: feature.paywallReason)
+                    }
+                    Text(.paywallIntroLimits)
                         .font(.body)
                         .foregroundStyle(.ybTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -110,13 +119,14 @@ struct PaywallView: View {
         }
     }
 
-    /// Yalnızca uygulamada var olan özellik satılır (App Review 2.3 ve 3.1.2): asistanda aylık sınır yok, yazılı ve
-    /// sesli. Ücretsizde kalanlar da söylenir (docs/launch/app-review.md §9).
+    /// Yalnızca uygulamada var olan özellik satılır (App Review 2.3 ve 3.1.2): asistanda aylık sınır yok (yazılı ve
+    /// sesli), sınırsız hedef, birden çok borcun birlikte planı. Ücretsiz planın tam özeti altta (docs/launch/app-review.md §9).
     private var benefits: some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
-            YBBenefitRow(systemImage: "text.bubble", text: Text(.paywallBenefitUnlimitedChat))
-            YBBenefitRow(systemImage: "waveform", text: Text(.paywallBenefitUnlimitedVoice))
-            Text(.paywallFreePlanNote(freeLimit: freeLimit))
+            YBBenefitRow(systemImage: "text.bubble", text: Text(.paywallBenefitAssistant))
+            YBBenefitRow(systemImage: "target", text: Text(.paywallBenefitGoals))
+            YBBenefitRow(systemImage: "creditcard", text: Text(.paywallBenefitDebtPlan))
+            Text(.paywallFreePlanSummary(freeLimit: freeLimit))
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -478,6 +488,15 @@ private enum PaywallNotice {
     Color.ybBg
         .sheet(isPresented: .constant(true)) {
             PaywallView()
+                .environment(AppStore(mode: .demo))
+                .environment(Router())
+        }
+}
+
+#Preview("Hedef sınırı") {
+    Color.ybBg
+        .sheet(isPresented: .constant(true)) {
+            PaywallView(feature: .goals)
                 .environment(AppStore(mode: .demo))
                 .environment(Router())
         }

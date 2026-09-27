@@ -89,6 +89,12 @@ struct DebtDetailView: View {
 
             headerCard(account, status: status)
             infoTiles(account, status: status)
+            // Ücretsiz planda birden çok borç: bu borcun plan rakamları (bu ay ödenecek, kapanış) Premium'da.
+            if store.isDebtPlanLocked && !(status?.isClosed ?? (account.balance <= 0)) {
+                YBBanner(tone: .info, text: .debtsDetailPlanPremium, actionTitle: .debtsPremiumAction) {
+                    router.present(.paywall(.debtPlan))
+                }
+            }
             actionButtons(account)
 
             Picker(.debtsDetailViewPickerAccessibilityLabel, selection: $tab) {
@@ -198,8 +204,14 @@ struct DebtDetailView: View {
         }
     }
 
-    /// "Planda bu ay" ve "Kapanış tahmini" sunucunun kayıtlı planından.
+    /// "Planda bu ay" ve "Kapanış tahmini" sunucunun kayıtlı planından; plan Premium kapısındaysa (ücretsiz plan, birden
+    /// çok borç) bu iki karo yok, yerinde Premium bandı durur.
     private func tileItems(_ account: Account, status: DebtStatus?) -> [InfoItem] {
+        let items = allTileItems(account, status: status)
+        return store.isDebtPlanLocked ? Array(items.prefix(2)) : items
+    }
+
+    private func allTileItems(_ account: Account, status: DebtStatus?) -> [InfoItem] {
         let paidOff = status?.isClosed ?? (account.balance <= 0)
         let planned: String
         if paidOff {

@@ -25963,6 +25963,191 @@
   }
  },
  {
+  "id": "debts.list.title",
+  "surface": "ios",
+  "tr": "Borçların",
+  "en": "Your debts",
+  "enState": "machine",
+  "context": "Plans › Debts when the payoff plan is locked (free plan, 2 or more debts): section header above the debt list. Also a link on the assistant's debts card.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanDebtsSection.swift",
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Vos dettes",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.title",
+  "surface": "ios",
+  "tr": "Tüm borçlarını birlikte planla",
+  "en": "Plan all your debts together",
+  "enState": "machine",
+  "context": "Plans › Debts: title of the Premium card that replaces the payoff plan on the free plan when there are 2 or more open debts.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Planifiez toutes vos dettes ensemble",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.message",
+  "surface": "ios",
+  "tr": "Birden çok borçta borç planı yabidi Premium'da.",
+  "en": "With more than one debt, the payoff plan is part of yabidi Premium.",
+  "enState": "machine",
+  "context": "Plans › Debts: Premium card text under the title.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Avec plus d’une dette, le plan de remboursement fait partie de yabidi Premium.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.benefit.order",
+  "surface": "ios",
+  "tr": "Çığ ya da kartopu: hangi borcun önce kapanacağı",
+  "en": "Avalanche or snowball, and which debt to pay off first",
+  "enState": "machine",
+  "context": "Premium card benefit row (Plans › Debts and the assistant's Premium card): payoff strategy and order.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift",
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Avalanche ou boule de neige, et quelle dette rembourser en premier",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.benefit.timeline",
+  "surface": "ios",
+  "tr": "Kapanış çizelgesi ve borçsuz olma tarihi",
+  "en": "Your payoff timeline and debt-free date",
+  "enState": "machine",
+  "context": "Premium card benefit row (Plans › Debts): timeline chart and the estimated debt-free month.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Votre calendrier de remboursement et la date où vous serez sans dettes",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Votre calendrier de remboursement et la date où vous serez libre de dettes",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.benefit.simulation",
+  "surface": "ios",
+  "tr": "“Biraz fazla ödersem?” simülasyonları",
+  "en": "What-if simulations for paying a little more",
+  "enState": "machine",
+  "context": "Premium card benefit row (Plans › Debts and the assistant's Premium card): extra-payment simulations.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift",
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Des simulations pour voir l’effet d’un paiement supplémentaire",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.action",
+  "surface": "ios",
+  "tr": "Premium'a bak",
+  "en": "See Premium",
+  "enState": "machine",
+  "context": "Button that opens the paywall: on the locked debt plan card, the debt detail banner, the assistant's Premium card and debts card.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift",
+   "ios/Yabidi/Features/Plans/DebtDetailView.swift",
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift",
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Voir Premium",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.premium.freeNote",
+  "surface": "ios",
+  "tr": "Borç listen, ödemelerin ve son ödeme hatırlatmaların ücretsiz kalır.",
+  "en": "Your debt list, payments and due-date reminders stay free.",
+  "enState": "machine",
+  "context": "Plans › Debts: footnote on the Premium card. Only the plan across several debts is Premium.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanPremiumCard.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "La liste de vos dettes, vos paiements et les rappels d’échéance restent gratuits.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "La liste de vos dettes, vos paiements et les rappels d’échéance demeurent gratuits.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "debts.detail.planPremium",
+  "surface": "ios",
+  "tr": "Birden çok borcun kapanış tahmini ve aylık planı Premium'da.",
+  "en": "Payoff estimates and the monthly plan for several debts are part of Premium.",
+  "enState": "machine",
+  "context": "Debt detail: info banner that replaces the 'Planned this month' and 'Payoff estimate' tiles when the plan is locked (free plan, 2 or more debts). Its button opens the paywall.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/DebtDetailView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Les estimations de remboursement et le plan mensuel pour plusieurs dettes font partie de Premium.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "debts.monthlyBudget.belowMinimums",
   "surface": "ios",
   "tr": "Bu bütçe asgari ödemeleri karşılamıyor; tahminler eksik kalır.",
@@ -29146,6 +29331,25 @@
   }
  },
  {
+  "id": "finance.error.premiumRequired",
+  "surface": "ios",
+  "tr": "Bu özellik yabidi Premium'da.",
+  "en": "This feature is part of yabidi Premium.",
+  "enState": "machine",
+  "context": "Fallback message when the server says an action needs Premium (PREMIUM_REQUIRED). The app normally opens the paywall instead of showing it.",
+  "locations": [
+   "ios/Shared/Model/FinanceOperationError.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Cette fonctionnalité fait partie de yabidi Premium.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "finance.error.unavailable",
   "surface": "ios",
   "tr": "Değişiklik kaydedilemedi",
@@ -31196,6 +31400,29 @@
   },
   "nl": {
    "value": "Nieuw doel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "goals.limitNote",
+  "surface": "ios",
+  "tr": "Ücretsiz planda 1 açık hedef var; daha fazlası Premium'da.",
+  "en": "The free plan includes 1 active goal. Add more with Premium.",
+  "enState": "machine",
+  "context": "Plans › Goals: small line with a lock under the 'New goal' button when the free plan's goal limit is reached. Tapping 'New goal' then opens the paywall.",
+  "locations": [
+   "ios/Yabidi/Features/Plans/PlanGoalsSection.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "L’offre gratuite inclut 1 objectif actif. Ajoutez-en d’autres avec Premium.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Le forfait gratuit inclut 1 objectif actif. Ajoutez-en d’autres avec Premium.",
    "state": "machine"
   }
  },
@@ -40068,40 +40295,168 @@
   }
  },
  {
-  "id": "paywall.benefit.unlimitedChat",
+  "id": "paywall.benefit.assistant",
   "surface": "ios",
-  "tr": "Asistana istediğin kadar yaz",
-  "en": "Message the assistant as much as you like",
+  "tr": "Asistana sınırsız mesaj: yazarak ya da sesle",
+  "en": "Unlimited assistant messages, typed or spoken",
   "enState": "machine",
-  "context": "Paywall: first benefit row (typed chat without a monthly limit).",
+  "context": "Paywall: first benefit row. Premium removes the monthly assistant message limit, for typed chat and voice.",
   "locations": [
    "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
   "fr": {
-   "value": "Écrivez à l’assistant autant que vous le voulez",
+   "value": "Messages illimités avec l’assistant, à l’écrit comme à l’oral",
    "state": "machine"
   }
  },
  {
-  "id": "paywall.benefit.unlimitedVoice",
+  "id": "paywall.benefit.goals",
   "surface": "ios",
-  "tr": "Asistanla istediğin kadar sesli konuş",
-  "en": "Talk with the assistant as much as you like",
+  "tr": "İstediğin kadar birikim hedefi",
+  "en": "As many savings goals as you like",
   "enState": "machine",
-  "context": "Paywall: second benefit row (voice conversations without a monthly limit).",
+  "context": "Paywall: second benefit row. The free plan allows 1 active (not completed) savings goal; Premium has no limit. Also a benefit row on the assistant's Premium card for goals.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift",
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Autant d’objectifs d’épargne que vous le voulez",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.benefit.debtPlan",
+  "surface": "ios",
+  "tr": "Tüm borçların için tek plan: yöntem ve ek ödeme simülasyonu",
+  "en": "One plan for all your debts, with strategies and what-if simulations",
+  "enState": "machine",
+  "context": "Paywall: third benefit row. With more than one debt, the payoff plan (avalanche or snowball, payoff order, timeline, debt-free date, extra-payment simulations) is Premium.",
   "locations": [
    "ios/Yabidi/Features/Home/PaywallView.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
   "fr": {
-   "value": "Parlez à l’assistant autant que vous le voulez",
+   "value": "Un seul plan pour toutes vos dettes, avec méthodes et simulations",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.freePlan.summary",
+  "surface": "ios",
+  "tr": "Ücretsiz plan: bütçe, hesap, hareket ve hatırlatmalar sınırsız; 1 açık hedef; tek borç için borç planı; asistanda ayda %lld mesaj.",
+  "en": {
+   "one": "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and %lld assistant message a month.",
+   "other": "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and %lld assistant messages a month."
+  },
+  "enState": "machine",
+  "context": "Paywall: footnote under the benefits with the whole free plan. The number is the free plan's monthly assistant message limit from the server. 'Active goal' means a goal that isn't completed yet.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%lld",
+    "name": "freeLimit",
+    "type": "count",
+    "source": "me.aiQuota.limit",
+    "meaning": "free plan's monthly assistant message limit",
+    "example": "10"
+   }
+  ],
+  "plural": true,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "plural": {
+    "one": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld message par mois avec l’assistant.",
+    "many": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant.",
+    "other": "Offre gratuite : budgets, comptes, opérations et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld message par mois avec l’assistant.",
+    "many": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant.",
+    "other": "Forfait gratuit : budgets, comptes, transactions et rappels sans limite, 1 objectif actif, un plan de remboursement pour 1 dette et %lld messages par mois avec l’assistant."
+   },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.intro.limits",
+  "surface": "ios",
+  "tr": "yabidi Premium, ücretsiz planın sınırlarını kaldırır.",
+  "en": "yabidi Premium lifts the limits of the free plan.",
+  "enState": "machine",
+  "context": "Paywall: sentence under the title, above the three benefit rows (assistant, goals, debt plan).",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "yabidi Premium lève les limites de l’offre gratuite.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "yabidi Premium lève les limites du forfait gratuit.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.reason.goals",
+  "surface": "ios",
+  "tr": "Birden fazla açık hedef Premium'da.",
+  "en": "More than one active goal is part of Premium.",
+  "enState": "machine",
+  "context": "Paywall opened from 'New goal' when the free plan's goal limit is reached: info banner at the top. Also the title of the assistant's Premium card for goals. 'Active' means not completed yet.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift",
+   "ios/Shared/Model/PremiumFeature.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Plus d’un objectif actif fait partie de Premium.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "paywall.reason.debtPlan",
+  "surface": "ios",
+  "tr": "Birden çok borcu birlikte planlamak Premium'da.",
+  "en": "Planning several debts together is part of Premium.",
+  "enState": "machine",
+  "context": "Paywall opened from the locked debt plan (free plan, 2 or more open debts): info banner at the top. Also the title of the assistant's Premium card and a line on the assistant's debts card.",
+  "locations": [
+   "ios/Yabidi/Features/Home/PaywallView.swift",
+   "ios/Shared/Model/PremiumFeature.swift",
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift",
+   "ios/Yabidi/Features/Assistant/AssistantEngine.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Planifier plusieurs dettes ensemble fait partie de Premium.",
    "state": "machine"
   }
  },
@@ -40386,68 +40741,6 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "À la confirmation, %@ par an sont facturés à votre compte Apple.",
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.freePlanNote",
-  "surface": "ios",
-  "tr": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj.",
-  "en": {
-   "one": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant message a month.",
-   "other": "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month."
-  },
-  "enState": "machine",
-  "context": "Paywall: footnote under the benefits. The number is the free plan's monthly assistant message limit from the server.",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift"
-  ],
-  "placeholders": [
-   {
-    "token": "%lld",
-    "name": "freeLimit",
-    "type": "count",
-    "source": "me.aiQuota.limit",
-    "meaning": "free plan's monthly assistant message limit",
-    "example": "30"
-   }
-  ],
-  "plural": true,
-  "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
-  "fr": {
-   "plural": {
-    "one": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld message par mois avec l’assistant.",
-    "many": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant.",
-    "other": "Tout le reste reste gratuit : budgets, objectifs, plan de remboursement et rappels. L’offre gratuite inclut %lld messages par mois avec l’assistant."
-   },
-   "state": "machine"
-  },
-  "fr-CA": {
-   "plural": {
-    "one": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld message par mois avec l’assistant.",
-    "many": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant.",
-    "other": "Tout le reste demeure gratuit : budgets, objectifs, plan de remboursement et rappels. Le forfait gratuit inclut %lld messages par mois avec l’assistant."
-   },
-   "state": "machine"
-  }
- },
- {
-  "id": "paywall.intro",
-  "surface": "ios",
-  "tr": "Yapay zekâ asistanında aylık mesaj sınırı yok: yazarak ya da sesle.",
-  "en": "No monthly message limit with the AI assistant, whether you type or talk.",
-  "enState": "machine",
-  "context": "Paywall: sentence under the title. Premium only lifts the assistant's monthly message limit (typed and voice).",
-  "locations": [
-   "ios/Yabidi/Features/Home/PaywallView.swift"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
-  "fr": {
-   "value": "Aucune limite mensuelle de messages avec l’assistant IA, à l’écrit comme à l’oral.",
    "state": "machine"
   }
  },
@@ -48630,21 +48923,44 @@
   }
  },
  {
-  "id": "subscription.free.subtitle",
+  "id": "subscription.free.benefits",
   "surface": "ios",
-  "tr": "Asistana sınırsız yaz, sesle sınırsız konuş",
-  "en": "Unlimited messages and voice chats with the assistant",
+  "tr": "Sınırsız asistan, hedef ve borç planı",
+  "en": "Unlimited assistant, goals and debt planning",
   "enState": "machine",
-  "context": "Profile › Premium banner (free plan): what Premium adds.",
+  "context": "Profile › Premium banner (free plan): what Premium adds (unlimited assistant messages, unlimited savings goals, a payoff plan across several debts).",
   "locations": [
    "ios/Yabidi/Features/Home/SubscriptionRow.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
   "fr": {
-   "value": "Messages et conversations vocales illimités avec l’assistant",
+   "value": "Assistant, objectifs et plan de remboursement sans limite",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "subscription.free.unlimitedMessages",
+  "surface": "ios",
+  "tr": "Ücretsiz plan · mesaj sınırı yok",
+  "en": "Free plan · no message limit",
+  "enState": "machine",
+  "context": "Profile › Premium banner for a free-plan account without a monthly message limit (the App Review account) instead of the 'x/10 messages' counter.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SubscriptionRow.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added for the free-plan limits (founder, 27 Sep 2026): 1 active goal and a payoff plan for 1 debt on the free plan.",
+  "fr": {
+   "value": "Offre gratuite · messages sans limite",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Forfait gratuit · messages sans limite",
    "state": "machine"
   }
  },

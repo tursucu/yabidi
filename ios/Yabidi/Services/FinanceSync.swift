@@ -38,6 +38,8 @@ final class FinanceSync: FinanceBackend {
 
     /// Uygulama öndeyken bildirim geldi (PushService gönderir); görünüm sessizce yenilenir.
     static let remoteNotificationReceived = Notification.Name.ybRemoteNotificationReceived
+    /// Sunucunun planı değişti (SubscriptionService gönderir): Premium kilitleri için görünüm sessizce yenilenir.
+    static let planChanged = Notification.Name("yb.planChanged")
 
     private(set) var status: Status = .idle
     /// Sunucuya henüz ulaşmamış işlem var (gönderiliyor ya da yeniden denenecek).
@@ -74,6 +76,7 @@ final class FinanceSync: FinanceBackend {
     @ObservationIgnored private var pendingOperations = 0
     @ObservationIgnored private var foregroundTask: Task<Void, Never>?
     @ObservationIgnored private var pushTask: Task<Void, Never>?
+    @ObservationIgnored private var planTask: Task<Void, Never>?
 
     private static let backoff: [Duration] = [.seconds(1), .seconds(2), .seconds(5), .seconds(10)]
     private static let log = Logger(subsystem: "com.yabidi.app", category: "sync")
@@ -108,6 +111,13 @@ final class FinanceSync: FinanceBackend {
         // Uygulama açıkken gelen bildirim: sunucu hatırlatmayı `notifications`'a yazmıştır (PushService gönderir).
         pushTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: Self.remoteNotificationReceived) {
+                self?.refreshInForeground()
+            }
+        }
+        // Plan değişti (satın alma, geri yükleme, bitiş): ücretsiz planın kilitleri (hedef sınırı, borç planı) sunucunun
+        // görünümündedir, yenilenir (SubscriptionService).
+        planTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: Self.planChanged) {
                 self?.refreshInForeground()
             }
         }
@@ -220,6 +230,9 @@ final class FinanceSync: FinanceBackend {
                 if status == .offline { status = .syncing }
                 return view
             } catch let error as FinanceOperationError {
+                // Premium'a ait işlem (PREMIUM_REQUIRED): reddedilen değişiklik bandı yok, ekran ödeme sayfasını açar.
+                // Görünüm yenilenir: kilit başka cihazda ya da plan değişince değişmiş olabilir.
+                if case .premiumRequired = error { scheduleRefresh() }
                 throw error
             } catch {
                 guard generation == self.generation else { throw FinanceOperationError.unavailable }

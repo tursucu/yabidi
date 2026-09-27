@@ -55,6 +55,9 @@ final class AppStore {
     var isPremium = false
     /// Ücretsiz planda aylık asistan mesaj kotası; gerçek veride sunucunun değeri (`me.aiQuota.limit`).
     var aiMessagesLimit = 10
+    /// Asistanda aylık sınır yok: sunucunun `me.aiQuota.limit` değeri null (Premium ya da ücretsiz planda kotadan muaf
+    /// App Review inceleme hesabı). `SubscriptionService` yazar.
+    var aiMessagesUnlimited = false
     /// Bu oturumda yerel asistanla gönderilen mesajlar (sayacı sohbet sunucusu tutacak; o zamana kadar oturumluk).
     private(set) var aiMessagesSentLocally = 0
 
@@ -87,6 +90,7 @@ final class AppStore {
         view = FinanceView()
         highlightedTransactionID = nil
         isPremium = false
+        aiMessagesUnlimited = false
         aiMessagesSentLocally = 0
     }
 
@@ -149,9 +153,23 @@ final class AppStore {
 
     /// Yerel asistan bir mesaj gönderdi (ücretsiz kota).
     func countAssistantMessage() {
-        guard !isPremium, aiMessagesUsed < aiMessagesLimit else { return }
+        guard !isPremium, !aiMessagesUnlimited, aiMessagesUsed < aiMessagesLimit else { return }
         aiMessagesSentLocally += 1
     }
+
+    /// Bu ay asistana mesaj gönderilebilir mi (yerel sayaç): Premium ya da sınırsız hesapta her zaman.
+    var canSendAssistantMessage: Bool {
+        isPremium || aiMessagesUnlimited || aiMessagesUsed < aiMessagesLimit
+    }
+
+    // MARK: - Ücretsiz planın sınırları (sunucu)
+
+    /// "Yeni hedef" açılabilir mi: sunucunun görünümü (`goalsOverview.canAddGoal`; ücretsiz planda en çok 1 açık hedef).
+    /// Bu oturumda Premium açıldıysa görünüm yenilenmeden de açılır; son kararı sunucu verir (`PREMIUM_REQUIRED`).
+    var canAddGoal: Bool { isPremium || view.goalsOverview.allowsNewGoal }
+
+    /// Birden çok borcun planı kilitli (sunucu: ücretsiz planda 2+ açık borç). Plan ekranında Premium kartı görünür.
+    var isDebtPlanLocked: Bool { view.debts.isPlanLocked }
 
     // MARK: - Tarih
 
