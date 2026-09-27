@@ -7470,3 +7470,62 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("widget.today.transactionCount", defaultValue: "\(count) transactions", locale: L10n.locale, bundle: .main)
     }
 }
+
+#if DEBUG
+/// Testler için: İngilizcesi çoğul olan her anahtar, örnek argümanlarla (metinler "A1", "B2"…, sayılar 3).
+nonisolated enum L10nSamples {
+    static var plural: [(key: String, resource: LocalizedStringResource)] {
+        [
+            ("assistant.attachment.pageCount", .assistantAttachmentPageCount(pageCount: 3)),
+            ("assistant.confirm.collapsedCount", .assistantConfirmCollapsedCount(count: 3)),
+            ("assistant.confirm.saveCount", .assistantConfirmSaveCount(selectedCount: 3)),
+            ("assistant.confirm.titleMulti", .assistantConfirmTitleMulti(count: 3)),
+            ("assistant.quota.banner", .assistantQuotaBanner(freeMessageLimit: 3)),
+            ("assistant.reply.foundExpenses", .assistantReplyFoundExpenses(count: 3)),
+            ("assistant.reply.foundTransactions", .assistantReplyFoundTransactions(count: 3)),
+            ("assistant.reply.goalsSummary", .assistantReplyGoalsSummary(goalCount: 3, savedThisMonth: "B2")),
+            ("assistant.reply.statementKnown", .assistantReplyStatementKnown(knownCount: "A1", totalCount: 3)),
+            ("assistant.reply.statementNewFound", .assistantReplyStatementNewFound(count: 3)),
+            ("assistant.toast.transactionsSaved", .assistantToastTransactionsSaved(count: 3)),
+            ("auth.waitTime.hours", .authWaitTimeHours(hours: 3)),
+            ("auth.waitTime.minutes", .authWaitTimeMinutes(minutes: 3)),
+            ("auth.waitTime.seconds", .authWaitTimeSeconds(seconds: 3)),
+            ("budget.suggestion.message.months", .budgetSuggestionMessageMonths(months: 3, averageSpent: "B2", categoryName: "C3", currentLimit: "D4", nextMonth: "E5", suggestedLimit: "F6")),
+            ("budget.summary.daysLeft", .budgetSummaryDaysLeft(daysLeft: 3)),
+            ("celebration.goalDone.progress", .celebrationGoalDoneProgress(completedCount: "A1", totalGoals: 3)),
+            ("celebration.paidOff.progress", .celebrationPaidOffProgress(paidOffCount: "A1", totalDebts: 3)),
+            ("debts.detail.dueInDays", .debtsDetailDueInDays(days: 3)),
+            ("debts.detail.loanPaymentsLeft", .debtsDetailLoanPaymentsLeft(paymentsLeft: 3)),
+            ("debts.detail.loanPaymentsMade", .debtsDetailLoanPaymentsMade(paymentsMade: 3, totalPayments: 3)),
+            ("filter.apply.show", .filterApplyShow(matchCount: 3)),
+            ("goals.new.hint.projection", .goalsNewHintProjection(months: 3, monthlyAmount: "B2", netSentence: "C3")),
+            ("home.budget.overFootnote", .homeBudgetOverFootnote(overAmount: "A1", daysLeft: 3)),
+            ("home.budget.remainingFootnote", .homeBudgetRemainingFootnote(remaining: "A1", daysLeft: 3)),
+            ("home.upcoming.inPlanDays", .homeUpcomingInPlanDays(daysLeft: 3)),
+            ("home.upcoming.institutionDays", .homeUpcomingInstitutionDays(institution: "A1", daysLeft: 3)),
+            ("onboarding.accounts.continueCount", .onboardingAccountsContinueCount(checkedCount: 3)),
+            ("onboarding.budget.messageAverage", .onboardingBudgetMessageAverage(months: 3, averageSpending: "B2")),
+            ("onboarding.goals.continueCount", .onboardingGoalsContinueCount(selectedCount: 3)),
+            ("paywall.freePlanNote", .paywallFreePlanNote(freeLimit: 3)),
+            ("profile.name.tooLong", .profileNameTooLong(maxLength: 3)),
+            ("recurring.summary.paymentCount", .recurringSummaryPaymentCount(activeCount: 3)),
+            ("recurring.toast.remindDaysBefore", .recurringToastRemindDaysBefore(days: 3)),
+            ("report.caption.months", .reportCaptionMonths(monthCount: 3)),
+            ("report.merchants.count", .reportMerchantsCount(count: 3)),
+            ("rules.due.daysLeft", .rulesDueDaysLeft(daysLeft: 3)),
+            ("search.moreResults", .searchMoreResults(remaining: 3)),
+            ("search.summary", .searchSummary(count: 3, period: "B2")),
+            ("settings.data.exportSubtitle", .settingsDataExportSubtitle(transactionCount: 3)),
+            ("settings.notifications.reminderDaysBefore", .settingsNotificationsReminderDaysBefore(days: 3)),
+            ("split.toast.done", .splitToastDone(partCount: 3)),
+            ("tx.add.installmentCountA11y", .txAddInstallmentCountA11y(installments: 3)),
+            ("tx.add.installmentNote.countTotal", .txAddInstallmentNoteCountTotal(installments: 3, total: "B2")),
+            ("tx.filterChip.accountCount", .txFilterChipAccountCount(accountCount: 3)),
+            ("tx.list.filterButtonActive", .txListFilterButtonActive(activeFilterCount: 3)),
+            ("widget.budget.remaining", .widgetBudgetRemaining(remaining: "A1", daysLeft: 3)),
+            ("widget.budget.remainingA11y", .widgetBudgetRemainingA11y(remaining: "A1", daysLeft: 3)),
+            ("widget.today.transactionCount", .widgetTodayTransactionCount(count: 3)),
+        ]
+    }
+}
+#endif

@@ -45,3 +45,12 @@
 - **Resend hesabı:** e-postayla giriş kodları için.
 - **E-posta DNS kayıtları:** Cloudflare'de SPF ve DMARC eklenmeli.
 - **App Store Connect sözleşmeleri:** Paid Apps sözleşmesi, vergi ve banka bilgileri.
+
+## Güncelleme (kurucu, 27 Eylül 2026 sabah)
+- **Asistana belge ekleme v1'e girdi.** "+" menüsünde Fotoğraf çek, Fotoğraf seç ve Dosya seç (PDF dahil) var.
+  - Belge telefonda metne çevrilir: görselde Vision, PDF'te PDFKit, taranmış PDF'te sayfa sayfa OCR.
+  - Kart numarası (son 4 hane kalır), IBAN, TC kimlik numarası, SSN ve kullanıcının kendi adı telefonda maskelenir. Görsel ve dosya telefondan çıkmaz; Claude'a yalnızca maskelenmiş metin gider.
+  - Claude hareketleri onay kartı olarak önerir; kullanıcı onaylamadan hiçbir şey kaydedilmez.
+  - Bu, §6'daki "fiş ve ekstre okuma v1'den çıkar" maddesinin yerine geçer. Banka bağlantısı hâlâ v1'de yok.
+- **Sesli mod tamamen cihazda kalır** (kurucu). Claude'un ses API'si yok; bulut sesi denemesi iptal edildi.
+  - Asistan dili Türkçe, İngilizce ya da Fransızcadır: "Asistan dili" ayarı tanımayı, okuma sesini ve cevap dilini birlikte belirler.

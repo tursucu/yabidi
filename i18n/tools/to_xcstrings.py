@@ -24,6 +24,10 @@ Rules:
 - Turkish uses `trCatalog` when present, else `tr`, and is one form (Turkish does not inflect after numbers).
 - Plural entries: one placeholder -> plural variations; several -> a substitution on the counting placeholder that
   holds the whole sentence.
+- A one-form translation of a plural entry (Turkish) gets the same plural structure as the English, with the same text
+  in every plural category of its language, so it compiles into that language's stringsdict like the English. A plain
+  translation next to an English stringsdict entry made SwiftUI's Text show the English sentence for keys with a
+  substitution (Turkish UI, 27 Sep 2026); ios/YabidiTests/LocalizationPluralTests.swift guards it.
 - States: en and tr "translated"; other languages "needs_review" while machine, "translated" once reviewed or final.
 - fr-CA is an overlay in strings.json (only where Québec wording differs). The catalog gets a complete fr-CA (fr plus
   the overlay), because iOS does not fall back key by key from fr-CA to fr: a missing key shows the English default.
@@ -34,6 +38,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 LAUNCH_LANGS = "tr,fr,fr-CA"
 STATE = {"machine": "needs_review", "reviewed": "translated", "final": "translated"}
+# CLDR cardinal plural categories of the catalog languages (a one-form translation fills each of them).
+PLURAL_CATEGORIES = {"en": ["one", "other"], "tr": ["one", "other"], "fr": ["one", "many", "other"],
+                     "de": ["one", "other"], "it": ["one", "many", "other"], "es": ["one", "many", "other"],
+                     "nl": ["one", "other"]}
 POS = re.compile(r'%(\d+)\$')
 TOKEN = re.compile(r'%(?:\d+\$)?(?:@|lld)')
 SWIFT_KEYWORDS = {"as", "break", "case", "catch", "class", "continue", "default", "defer", "do", "else", "enum",
@@ -116,8 +124,11 @@ def plural_localization(forms, state, entry, mapping):
                                      "variations": {"plural": sub_forms}}}}
 
 
-def localization(value, state, entry, mapping):
+def localization(value, state, entry, mapping, lang="en"):
     value = renumber_value(value, mapping)
+    if isinstance(entry["en"], dict) and not isinstance(value, dict):
+        # One form for a plural entry: every plural category of the language gets it (see the module notes).
+        value = {cat: value for cat in PLURAL_CATEGORIES.get(lang.split("-")[0], ["one", "other"])}
     if isinstance(value, dict):
         return plural_localization(value, state, entry, mapping)
     return unit(value, state)
@@ -131,7 +142,7 @@ def build(entries, langs):
         loc = {"en": localization(e["en"], "translated", e, mapping)}
         for lang in langs:
             if lang == "tr":
-                loc["tr"] = localization(e.get("trCatalog") or e["tr"], "translated", e, mapping)
+                loc["tr"] = localization(e.get("trCatalog") or e["tr"], "translated", e, mapping, "tr")
                 continue
             t = e.get(lang)
             if not t and "-" in lang:
@@ -141,7 +152,7 @@ def build(entries, langs):
             if not t:
                 continue
             state = STATE[t.get("state", "machine")]
-            loc[lang] = localization(t["plural"] if "plural" in t else t["value"], state, e, mapping)
+            loc[lang] = localization(t["plural"] if "plural" in t else t["value"], state, e, mapping, lang)
         item = {"extractionState": "manual", "localizations": loc}
         comment = e.get("context", "")
         if e.get("maxChars"):
@@ -225,6 +236,29 @@ def accessor(e):
     return lines
 
 
+def plural_samples(entries):
+    """DEBUG list of every plural entry's accessor with sample arguments (texts "A1", "B2"…, counts 3), for the tests
+    that check each language renders its own plural text (ios/YabidiTests/LocalizationPluralTests.swift)."""
+    out = ["", "#if DEBUG",
+           "/// Testler için: İngilizcesi çoğul olan her anahtar, örnek argümanlarla (metinler \"A1\", \"B2\"…, sayılar 3).",
+           "nonisolated enum L10nSamples {",
+           "    static var plural: [(key: String, resource: LocalizedStringResource)] {",
+           "        ["]
+    for e in entries:
+        if not isinstance(e["en"], dict):
+            continue
+        ph = placeholders_in_order(e, english_order(e))
+        used, args = set(), []
+        for i, (pos, tok, p) in enumerate(ph):
+            label = swift_param(p.get("name") or "value", used)
+            value = "3" if tok.endswith("lld") else f'"{chr(ord("A") + i)}{i + 1}"'
+            args.append(f"{label}: {value}")
+        call = f".{camel(e['id'])}({', '.join(args)})" if ph else f".{camel(e['id'])}"
+        out.append(f"            (\"{e['id']}\", {call}),")
+    out += ["        ]", "    }", "}", "#endif"]
+    return out
+
+
 def swift_file(entries):
     out = ["// Bu dosya üretilir; elle değiştirme. Kaynak: i18n/strings.json, araç: i18n/tools/to_xcstrings.py.",
            "// Her metin Localizable.xcstrings'teki anahtarına bağlanır; varsayılan değer İngilizcedir (katalog yoksa, ör.",
@@ -238,6 +272,7 @@ def swift_file(entries):
             out.append("")
         out += accessor(e)
     out.append("}")
+    out += plural_samples(entries)
     return "\n".join(out) + "\n"
 
 
