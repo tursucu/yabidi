@@ -242,15 +242,15 @@ Both are aliases on the founder's Google Workspace, so a code would reach us if 
 App Review Information → Sign-in required: **User name** `review-us@yabidi.com`, **Password** the 6-digit review code. The field limit is 4000 bytes; this draft is ASCII-only and about 3,910 bytes including the contact placeholder, so the real contact line has about 90 bytes of room.
 
 ```text
+SIGN IN (NO PASSWORD)
+yabidi has no passwords: email sign-in uses a one-time 6-digit code. For review:
+1. Tap "Continue with email".
+2. Enter review-us@yabidi.com and tap "Send code".
+3. Type the 6-digit code from the Password field above. No email is sent to this address; this code is fixed for App Review.
+The account is prefilled with US sample data. If you delete it, signing in again creates a fresh copy. Sign in with Apple and Google also work.
+
 WHAT YABIDI IS
 yabidi is an AI-powered personal finance manager. People track spending, income, budgets, savings goals and debt payoff, also by talking to an AI assistant by text or voice. It is a tracking and planning tool only: not a bank, no bank connections, no payments or money movement, no lending, no trading and no financial advice. Figures come from our server's deterministic calculations; the AI (Claude by Anthropic, via our server) explains them and prepares changes the user must confirm.
-
-SIGN IN
-Data lives in the user's yabidi account on our server, so sign-in is required. Sign in with Apple and Google also work. Review account:
-1. Tap "Continue with Email".
-2. Enter review-us@yabidi.com and tap "Send code".
-3. Enter the 6-digit code from the Password field. No email is sent to this address; the code is fixed for App Review.
-The account is prefilled with US sample data. If you delete it, signing in again creates a fresh copy.
 
 AI ASSISTANT (center tab "Assistant")
 - Before the first message, a screen asks permission to share data with Anthropic. Tap "Allow and continue".
