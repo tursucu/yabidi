@@ -30,7 +30,7 @@ type Summary struct {
 	ServerTime time.Time `json:"serverTime"`
 	// Today "2026-09-27".
 	Today string `json:"today"`
-	// Currency toplamların para birimi (calc.BaseCurrency).
+	// Currency toplamların para birimi: hesap defterinin kurlarının tabanı (financeView ile aynı).
 	Currency      string           `json:"currency"`
 	AmountsHidden bool             `json:"amountsHidden"`
 	TodayTotal    *decimal.Decimal `json:"todayTotal"` // bugünün gelir − gideri (transfer 0)
@@ -109,7 +109,7 @@ func Build(bk *calc.Book, now time.Time) Summary {
 	s := Summary{
 		ServerTime:    now.UTC(),
 		Today:         clk.Today().In(clk.Location()).Format("2006-01-02"),
-		Currency:      calc.BaseCurrency,
+		Currency:      bk.Rates.Base(),
 		AmountsHidden: hidden,
 		TodayTotal:    amount(todayTotal),
 		TodayCount:    len(today),

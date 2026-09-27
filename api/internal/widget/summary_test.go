@@ -258,6 +258,30 @@ func TestSummaryHidesAmounts(t *testing.T) {
 	eq(t, "nextPayment.daysLeft", s.NextPayment.DaysLeft, shown.NextPayment.DaysLeft)
 }
 
+// Taban para birimi TRY olmayan kullanıcı ve döviz hareketi: özet yine financeView'la aynı kurlarla hesaplanır.
+// financeView'un kurları değişirse (ör. profilin tabanına geçerse) widget.Handler da aynı kurlarla kurulmalı;
+// bu test o zaman kırılır.
+func TestSummaryMatchesFinanceViewForeignCurrency(t *testing.T) {
+	f := newFixture(t)
+	f.gql(t, `mutation { updateProfile(input: {baseCurrency: "USD"}) { profile { baseCurrency } } }`, nil)
+	f.gql(t, `mutation($in: AccountFormInput!) { addAccount(input: $in) { profile { baseCurrency } } }`, map[string]any{"in": map[string]any{
+		"id": "0A000000-0000-4000-8000-0000000000AA", "kind": "bank", "name": "Chase", "institution": "Chase",
+		"balance": "1000.00", "currency": "USD"}})
+	f.gql(t, `mutation($in: TransactionFormInput!) { addTransaction(input: $in) { profile { baseCurrency } } }`, map[string]any{"in": map[string]any{
+		"id": "0B000000-0000-4000-8000-0000000000AA", "title": "Coffee", "amount": "25.50", "kind": "expense", "category": "food",
+		"accountID": "0A000000-0000-4000-8000-0000000000AA", "date": now.Format(time.RFC3339), "currency": "USD"}})
+	view := f.gql(t, dashboardQuery, nil)["financeView"].(map[string]any)
+	d := view["dashboard"].(map[string]any)
+	s, _ := f.summary(t)
+	eq(t, "todayTotal", dec(s.TodayTotal), d["todayTotal"])
+	eq(t, "todayCount", s.TodayCount, len(d["todayTransactionIDs"].([]any)))
+	eq(t, "netWorth.value", dec(s.NetWorth.Value), d["netWorth"].(map[string]any)["value"])
+	eq(t, "netWorth.changeThisMonth", dec(s.NetWorth.ChangeThisMonth), d["netWorth"].(map[string]any)["changeThisMonth"])
+	if s.TodayCount != 1 || dec(s.TodayTotal) == "0.00" {
+		t.Fatalf("döviz hareketi özete girmeli: %+v", s)
+	}
+}
+
 // Verisi olmayan kullanıcı: sıfırlar, bütçe yok, ödeme yok; listeler null değil boş.
 func TestSummaryEmpty(t *testing.T) {
 	f := newFixture(t)
