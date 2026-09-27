@@ -71,6 +71,9 @@ type Store struct {
 	sentReminders *mongo.Collection
 
 	photos *mongo.Collection
+
+	assistant *mongo.Collection
+	reports   *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -114,6 +117,9 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		sentReminders: db.Collection(colSentReminders),
 
 		photos: db.Collection(colPhotos),
+
+		assistant: db.Collection(colAssistant),
+		reports:   db.Collection(colReports),
 	}, nil
 }
 
@@ -134,6 +140,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, financeValidators())
 	maps.Copy(schemas, notifyValidators())
 	maps.Copy(schemas, photoValidators())
+	maps.Copy(schemas, assistantValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -170,6 +177,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		}
 	}
 	maps.Copy(indexes, s.notifyIndexes())
+	maps.Copy(indexes, s.assistantIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {

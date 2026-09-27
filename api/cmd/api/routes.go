@@ -70,9 +70,16 @@ func (s *server) routes() *http.ServeMux {
 	chatLimit := httpx.RateLimit(httpx.NewRateLimiter(20, 5), "chat")
 	mux.Handle("POST /v1/chat", requireAuth(chatLimit(s.chat)))
 	memoryLimit := httpx.RateLimit(httpx.NewRateLimiter(6, 3), "memory")
-	mux.Handle("POST /v1/chat/memory/extract", requireAuth(memoryLimit(&memory.Handler{Service: s.memory})))
+	mux.Handle("POST /v1/chat/memory/extract",
+		requireAuth(memoryLimit(chat.RequireConsent(s.store, &memory.Handler{Service: s.memory}))))
 	reportLimit := httpx.RateLimit(httpx.NewRateLimiter(10, 5), "chat-report")
 	mux.Handle("POST /v1/chat/report", requireAuth(reportLimit(&chat.ReportHandler{Store: s.store})))
+	// Yapay zeka veri paylaşımı onayı: sohbet ve hafıza çıkarımı onaysız 403 ai_consent_required.
+	consent := &chat.ConsentHandler{Store: s.store}
+	consentLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "ai-consent")
+	mux.Handle("GET /v1/me/ai-consent", requireAuth(consentLimit(consent)))
+	mux.Handle("POST /v1/me/ai-consent", requireAuth(consentLimit(consent)))
+	mux.Handle("DELETE /v1/me/ai-consent", requireAuth(consentLimit(consent)))
 
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
 	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.

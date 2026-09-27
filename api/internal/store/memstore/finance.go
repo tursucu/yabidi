@@ -132,6 +132,8 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 	delete(s.devices, userID)
 	delete(s.reminders, userID)
 	delete(s.photos, userID)
+	delete(s.assistant, userID)
+	s.reports = slices.DeleteFunc(s.reports, func(r store.ChatReport) bool { return r.UserID == userID })
 	s.deleteUserCodes(s.users[userID], userID)
 	delete(s.users, userID)
 	return nil

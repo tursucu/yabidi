@@ -57,6 +57,9 @@ func newEnv(t *testing.T, responses ...aitest.Response) *env {
 		t.Fatal(err)
 	}
 	seedMock(t, st, u.ID, "Europe/Istanbul")
+	if _, err := st.SetAIConsent(context.Background(), u.ID, AIConsentVersion, fixedNow); err != nil {
+		t.Fatal(err)
+	}
 	ai := aitest.New(t, responses...)
 	h := &Handler{
 		Store: st, AI: ai.Client(), Model: "claude-sonnet-5", Effort: "low",
@@ -628,6 +631,9 @@ func TestOtherUserCannotUseConversation(t *testing.T) {
 	first := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "selam"}})
 	convID := first.last()["conversationId"].(string)
 	other, _ := e.store.UpsertUser(context.Background(), store.ProviderDev, "other", store.Profile{}, fixedNow)
+	if _, err := e.store.SetAIConsent(context.Background(), other.ID, AIConsentVersion, fixedNow); err != nil {
+		t.Fatal(err)
+	}
 	res := e.post(other.ID, map[string]any{"conversationId": convID, "message": map[string]any{"text": "geçmişi göster"}})
 	if res.status != http.StatusNotFound {
 		t.Fatalf("başkasının sohbeti 404 olmalı: %d", res.status)

@@ -89,9 +89,12 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `GET /v1/me/photo` | Bearer | Profil fotoğrafı (`image/jpeg`, `ETag`); yoksa 404. |
 | `PUT /v1/me/photo` | Bearer | Fotoğraf yükler (JPEG ya da PNG, en çok 1 MB); `{photoVersion}`. |
 | `DELETE /v1/me/photo` | Bearer | Fotoğrafı kaldırır, 204. |
-| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
-| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7), 204. Aşağıda. |
+| `GET /v1/me/ai-consent` | Bearer | Yapay zeka veri paylaşımı onayı: `{granted, version, grantedAt, withdrawnAt, currentVersion}`. Aşağıda. |
+| `POST /v1/me/ai-consent` | Bearer | Onayı yazar: `{"version":"2026-09-27"}` (yalnızca güncel sürüm); aynı gövde. |
+| `DELETE /v1/me/ai-consent` | Bearer | Onayı geri çeker; aynı gövde (`granted: false`). |
+| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7.1), 204. Aşağıda. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
@@ -186,7 +189,8 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
   "toolResults": [{"toolUseId": "toolu_...", "content": {"...": "..."}, "isError": false}],
   "events": [{"type": "card_confirmed", "toolUseId": "toolu_...", "detail": {"savedCount": 2}}],
   "locale": "tr-TR",
-  "tools": ["propose_transactions", "show_summary", "..."]
+  "tools": ["propose_transactions", "show_summary", "..."],
+  "intro": false
 }
 ```
 
@@ -197,7 +201,22 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 - `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
 - `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` ve sunucunun hesapladığı veri araçları her zaman açıktır; veri aracının kartı (simülasyon) yalnızca listede varsa gider. Bilinmeyen `tool` olaylarını istemci yok saymalı.
 - `locale` cihazın BCP 47 dilidir (`tr-TR`, `en-US`, `en-CA`, `fr-CA`). `tr` ile başlıyorsa Türkçe istem; diğer her dilde İngilizce istem kullanılır ve kullanıcı turunun bağlamına `<reply_language>fr-CA</reply_language>` ile o dildeki uyarı cümlesi (`<disclaimer>`) girer, model kullanıcının dilinde cevap verir (sistem istemi önbellek için sabit kalır). `locale` yoksa ya da geçersizse `en-US`.
-- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
+- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, 403 onay, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
+- `intro`: kurulumdaki örnek mesaj (ilk çalıştırma çipi, "Kahve 85 TL ekle"). Kullanıcı başına bir kez kotadan düşmez (`assistantSettings.introUsedAt`); sonraki `intro` istekleri normal sayılır.
+
+### Yapay zeka onayı
+
+Asistan kullanıcının mesajını, sohbet geçmişini, hafızasını ve finans özetini (hesap, bütçe, hedef, borç, kategori ve işlem adları) Anthropic'e gönderir. Uygulama bunu onay sayfasında anlatır (App Store 5.1.2(i); `docs/decisions/launch-v1.md` §9); kabul edilince `POST /v1/me/ai-consent {"version"}` sunucuya yazılır (`assistantSettings`: sürüm ve an).
+
+- Onay yoksa, geri çekildiyse ya da sürümü `chat.AcceptedAIConsentVersions`'ta değilse `POST /v1/chat` ve hafıza çıkarımı akış başlamadan **403** döner; model çağrılmaz, hiçbir şey kaydedilmez, mesaj sayılmaz:
+
+```json
+{"error":{"code":"ai_consent_required","message":"Asistanı kullanmak için önce verilerini kullanmasına izin ver."}}
+```
+
+- İstemci onay sayfasını yeniden gösterir; kabul edilince onayı yazar ve mesajı yeniden gönderir.
+- Onay metni gönderilen veriyi değiştirecek biçimde güncellenirse `chat.AIConsentVersion` artar ve eski sürüm listeden çıkarılır: herkesten yeniden onay istenir.
+- Hafızayı ve sohbet geçmişini görmek ve silmek (GraphQL `memory`, `deleteMemoryItem`, `deleteAllMemory`, `deleteChatHistory`) onaysız da çalışır.
 
 ### Kota
 
@@ -211,6 +230,7 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 
 - 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
 - Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
+- Kurulumdaki örnek mesaj (`intro`) bir kez sayılmaz (yukarıda).
 - Ücretli plan sınırdan muaftır (mesajları yine sayılır). Abonelik doğrulaması (RevenueCat) bağlanana kadar `chat.Quota.IsPremium` kancası boştur: herkes ücretsiz plandadır.
 
 ### Olaylar
@@ -260,7 +280,7 @@ Arayüz araçları (sunucu modele hemen `{"status":"shown"}` ya da öneri kartla
 | `show_debts`, `show_portfolio` | `{}` |
 | `show_goals` | `{"goalName?"}` |
 | `suggest_chips` | `{"chips":["Bütçem nasıl?"]}` (1-4, en çok 40 karakter, tutarlar düz metin) |
-| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|scan_receipt\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
+| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
 | `limit` | `{"topic":"stock\|investment\|loan\|health\|legal\|tax\|politics\|other"}` |
 | `show_support_resources` | `{"kind":"debt\|gambling\|selfharm"}` — numaraları ve kurumları uygulama gösterir. |
 
@@ -320,17 +340,17 @@ Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Eski
 
 ### Bildir (`POST /v1/chat/report`)
 
-Kullanıcı bir asistan cevabına uzun basıp "Bildir" der (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilmeli).
+Kullanıcı bir asistan cevabının altındaki bayrak düğmesine (ya da uzun basma menüsündeki "Bildir"e) dokunur (App Store 1.2 ve 4.7.1: yapay zeka içeriği bildirilebilmeli).
 
 ```text
-→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi."}
+→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi.","locale":"tr-TR","appVersion":"1.0 (42)"}
 ← 204
 ```
 
 - `reason`: `wrong` (yanlış ya da uydurma bilgi), `advice` (tavsiye verdi), `harmful` (uygunsuz ya da zararlı), `other`.
 - `messageId` `done` olayındaki kimliktir; `note` isteğe bağlı, en çok 500 karakter. Mesajın metni gönderilmez, sunucudaki kayıttan okunur. Sunucuya ulaşılamayınca cihazdaki asistanın verdiği cevapta kimlik olmayabilir; o zaman ikisi de boş gelir.
 - `conversationId` başka kullanıcınınsa ya da yoksa 404 `not_found`; bozuk alan 400 `invalid_request`. Dakikada 10 bildirim.
-- Bildirim şimdilik yapılandırılmış günlüğe `"msg":"sohbet bildirimi"` satırı olarak yazılır (kullanıcı, sohbet ve mesaj kimliği, neden, not). Yönetim paneli gelince koleksiyona taşınır (açık konular).
+- Bildirim `chatReports` koleksiyonuna inceleme kuyruğu olarak yazılır (`status: open`): kullanıcı, sohbet ve mesaj kimliği, neden, not, dil, uygulama sürümü ve bildirilen turun asistan metni (sunucudaki kayıttan kopyalanır). Ayrıca günlüğe `"msg":"sohbet bildirimi"` satırı düşer. İnceleme ekranı ve destek e-postası henüz yok (açık konular).
 
 ### FinanceSnapshot
 
@@ -445,9 +465,10 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
 - Profil fotoğrafı: `userPhotos` (`_id = userId`; sunucunun kodladığı kare JPEG, sürüm ve kaynak: `google` ya da `user`). Kullanıcı kaydı sık okunduğu için resim ayrı koleksiyondadır.
+- Asistan: `assistantSettings` (`_id = userId`; yapay zeka onayının sürümü ve anı, geri çekme anı, örnek mesajın kullanıldığı an) ve `chatReports` (bildirimler; `(status, createdAt)` ve `(userId, createdAt)` indeksleri).
 - Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada).
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
+- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, asistan ayarları ve bildirimleri, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -494,7 +515,7 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 ## Açık konular
 
 - Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
-- Sohbet bildirimleri (`/v1/chat/report`) yalnızca günlüğe yazılıyor; inceleme için bir koleksiyon ve yönetim paneli ekranı gerekli.
+- Sohbet bildirimleri `chatReports`'ta birikiyor; inceleme ekranı (yönetim paneli) ve destek adresine e-posta bildirimi yok; destek sayfasına yanıt süresi (ör. 2 iş günü) yazılmalı (docs/launch/app-review.md C1).
 - Kur tablosunda şimdilik yalnızca USD ve EUR var (telefondaki sabit kurlar); CAD tabanlı kullanıcının TRY ya da USD hesabı toplamlara giremez. Gerçek kur kaynağı gerekli.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.

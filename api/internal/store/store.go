@@ -301,6 +301,7 @@ type Store interface {
 	Codes
 	Chats
 	Memory
+	Assistant
 	Finance
 	FinanceOps
 	Devices

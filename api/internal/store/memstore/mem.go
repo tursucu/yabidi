@@ -29,6 +29,8 @@ type Store struct {
 	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
 	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
 	photos     map[store.ID]store.Photo          // kullanıcı → profil fotoğrafı
+	assistant  map[store.ID]store.AssistantSettings
+	reports    []store.ChatReport // eklenme sırasında
 }
 
 var _ store.Store = (*Store)(nil)
@@ -47,6 +49,7 @@ func New() *Store {
 		devices:    map[store.ID][]store.Device{},
 		reminders:  map[store.ID]map[string]time.Time{},
 		photos:     map[store.ID]store.Photo{},
+		assistant:  map[store.ID]store.AssistantSettings{},
 	}
 }
 
