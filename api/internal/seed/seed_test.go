@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
+	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
@@ -296,8 +298,36 @@ func TestSeedAllDatasets(t *testing.T) {
 				sum.Goals != len(d.Goals) || sum.Recurring != len(d.Recurring) || sum.Notifications != len(d.Notifications) {
 				t.Fatalf("sayılar: %+v", sum)
 			}
+			// Net değer kullanıcının taban para birimindedir: arşivsiz varlıklar − borçlar,
+			// setin kendi birimiyle (kur çevirisi yok; ABD'de $23.921,68, TRY'ye çevrilmiş değil).
+			base, _ := d.Profile["baseCurrency"].(string)
+			if base == "" {
+				base = "TRY"
+			}
+			want := decimal.Decimal("0")
+			for _, a := range d.Accounts {
+				if a["currency"] != base {
+					t.Fatalf("%s: set tek para birimli olmalı (%v, taban %s)", name, a["currency"], base)
+				}
+				if archived, _ := a["isArchived"].(bool); archived {
+					continue
+				}
+				bal := decimal.Decimal(a["balance"].(string))
+				switch a["kind"] {
+				case "bank", "cash", "investment":
+					want = calc.Add(want, bal)
+				default:
+					want = calc.Sub(want, bal)
+				}
+			}
+			if calc.Cmp(decimal.Decimal(sum.NetWorth), want) != 0 {
+				t.Fatalf("%s net değeri %s, beklenen %s %s", name, sum.NetWorth, want, base)
+			}
+			if calc.Sign(decimal.Decimal(sum.MonthExpense)) <= 0 {
+				t.Fatalf("%s bu ayın gideri sunucuda hesaplanmalı: %+v", name, sum)
+			}
 			fin, _ := st.FinanceState(context.Background(), u.ID)
-			// Bu ayın hareketleri var (toplamlar kura bağlı olduğu için tarihlerden denetlenir).
+			// Bu ayın hareketleri var (tarih kaymasıyla).
 			thisMonth := 0
 			for _, tx := range fin.Transactions {
 				if tx.Date.In(d.loc).Format("2006-01") == now.Format("2006-01") && !tx.Date.After(now.Add(24*time.Hour)) {
