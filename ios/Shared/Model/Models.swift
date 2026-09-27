@@ -243,15 +243,25 @@ struct Goal: Identifiable, Hashable, Sendable, Codable {
     var accountID: UUID? = nil
 }
 
+/// Tekrar sıklığı; tarihleri sunucu hesaplar (iki haftalık 14 gün, ayda iki kez D ve D + 15. gün).
 enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable, Codable {
-    case weekly, monthly, yearly
+    case weekly, biweekly, semimonthly, monthly, yearly
 
     var title: String {
         switch self {
         case .weekly: "Haftalık"
+        case .biweekly: "2 haftada bir"
+        case .semimonthly: "Ayda iki kez"
         case .monthly: "Aylık"
         case .yearly: "Yıllık"
         }
+    }
+
+    /// Bilinmeyen değer (sunucuya sonradan eklenen bir sıklık) aylık okunur: kayıt ve görünüm çözülmeye devam eder,
+    /// tarihleri yine sunucu hesaplar.
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = RecurrenceFrequency(rawValue: raw) ?? .monthly
     }
 }
 

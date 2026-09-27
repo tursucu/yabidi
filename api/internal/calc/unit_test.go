@@ -311,18 +311,18 @@ func TestRecurringSync(t *testing.T) {
 	items := []store.RecurringPayment{{ID: "R1", Title: "Elektrik", Category: CategoryBills, Frequency: FrequencyMonthly}}
 	tx := store.Transaction{ID: "T", Title: "Elektrik faturası", Kind: KindExpense, Category: CategoryBills, IsRecurring: true,
 		Date: clk.Date(2026, 9, 26, 11, 5), Amount: "486.20"}
-	if s := SyncRecurring(items, tx, nil, clk, "NEW"); s.Add != nil || s.RemoveID != "" {
+	if s := SyncRecurring(items, tx, nil, "", clk, "NEW"); s.Add != nil || s.RemoveID != "" {
 		t.Errorf("eşleşen varken ekleme %+v", s)
 	}
 	fresh := tx
 	fresh.Title = "Su"
-	s := SyncRecurring(items, fresh, nil, clk, "NEW")
+	s := SyncRecurring(items, fresh, nil, "", clk, "NEW")
 	if s.Add == nil || s.Add.ID != "NEW" || s.Add.Frequency != FrequencyMonthly || s.Add.NextDate.Format("2006-01-02") != "2026-10-26" {
 		t.Errorf("yeni seri %+v", s.Add)
 	}
 	off := tx
 	off.IsRecurring = false
-	if s := SyncRecurring(items, off, &tx, clk, "NEW"); s.RemoveID != "R1" {
+	if s := SyncRecurring(items, off, &tx, "", clk, "NEW"); s.RemoveID != "R1" {
 		t.Errorf("kaldırma %+v", s)
 	}
 	// Kısa başlık tam eşit olmalı; gelir/gider türü aynı olmalı.

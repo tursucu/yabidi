@@ -244,6 +244,10 @@ struct RecurringView: View {
             schedule = "Her ayın " + Fmt.day(payment.nextDate) + TxTurkish.accusative(day)
         case .weekly:
             schedule = "Her hafta · " + Fmt.weekday(payment.nextDate)
+        case .biweekly:
+            schedule = "2 haftada bir · " + Fmt.weekday(payment.nextDate)
+        case .semimonthly:
+            schedule = "Ayda iki kez · " + Fmt.dayMonth(payment.nextDate)
         case .yearly:
             schedule = "Her yıl · " + Fmt.dayMonth(payment.nextDate)
         }

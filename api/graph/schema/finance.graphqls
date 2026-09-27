@@ -60,8 +60,19 @@ enum TransactionSource {
   receipt
 }
 
+"""
+Tekrar sıklığı. Adımlar sunucudadır (internal/calc RecurringStep, spec/fixtures/recurrence.json). İstemci bilmediği
+değeri hata saymamalıdır: yeni sıklıklar eklenebilir.
+"""
 enum RecurrenceFrequency {
   weekly
+  "İki haftada bir (yılda 26): nextDate'ten 14 günlük adımlar."
+  biweekly
+  """
+  Ayda iki kez (yılda 24): her ay D ve D + 15. gün. D nextDate'in gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son
+  günü 15. D = 15'in eşi ayın son günüdür ("15'i ve ay sonu"); D + 15 ayı aşarsa (Şubat) ayın son günü.
+  """
+  semimonthly
   monthly
   yearly
 }

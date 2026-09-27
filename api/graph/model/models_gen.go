@@ -776,7 +776,7 @@ type RecurringFormInput struct {
 }
 
 type RecurringOverview struct {
-	// Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış).
+	// Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, iki haftalık ×26÷12, ayda iki kez ×2, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış).
 	MonthlyTotal decimal.Decimal `json:"monthlyTotal"`
 	// monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı ("Gelirinin %35'i"); gelir yoksa null.
 	IncomeSharePercent *int `json:"incomeSharePercent,omitempty"`
@@ -961,10 +961,14 @@ type TransactionFormInput struct {
 	Note        *string   `json:"note,omitempty"`
 	// Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur.
 	Source *TransactionSource `json:"source,omitempty"`
-	// Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
+	// Tekrarlayan: eşleşen seri yoksa seri açılır (sıklık recurrenceFrequency, varsayılan aylık); düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
 	IsRecurring *bool `json:"isRecurring,omitempty"`
 	// Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir.
 	RecurringID *string `json:"recurringID,omitempty"`
+	// Açılacak serinin sıklığı (varsayılan monthly). İlk tarih hareketin tarihinden bir dönem sonrası, bugünü geçene kadar
+	// ilerletilir (iki haftalıkta 14 gün, ayda iki kezde RecurrenceFrequency.semimonthly kuralı). Seri zaten varsa
+	// sıklığı değişmez.
+	RecurrenceFrequency *RecurrenceFrequency `json:"recurrenceFrequency,omitempty"`
 	// Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır.
 	Installments *int `json:"installments,omitempty"`
 	// Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez.
@@ -1664,23 +1668,32 @@ func (e PushEnvironment) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Tekrar sıklığı. Adımlar sunucudadır (internal/calc RecurringStep, spec/fixtures/recurrence.json). İstemci bilmediği
+// değeri hata saymamalıdır: yeni sıklıklar eklenebilir.
 type RecurrenceFrequency string
 
 const (
-	RecurrenceFrequencyWeekly  RecurrenceFrequency = "weekly"
-	RecurrenceFrequencyMonthly RecurrenceFrequency = "monthly"
-	RecurrenceFrequencyYearly  RecurrenceFrequency = "yearly"
+	RecurrenceFrequencyWeekly RecurrenceFrequency = "weekly"
+	// İki haftada bir (yılda 26): nextDate'ten 14 günlük adımlar.
+	RecurrenceFrequencyBiweekly RecurrenceFrequency = "biweekly"
+	// Ayda iki kez (yılda 24): her ay D ve D + 15. gün. D nextDate'in gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son
+	// günü 15. D = 15'in eşi ayın son günüdür ("15'i ve ay sonu"); D + 15 ayı aşarsa (Şubat) ayın son günü.
+	RecurrenceFrequencySemimonthly RecurrenceFrequency = "semimonthly"
+	RecurrenceFrequencyMonthly     RecurrenceFrequency = "monthly"
+	RecurrenceFrequencyYearly      RecurrenceFrequency = "yearly"
 )
 
 var AllRecurrenceFrequency = []RecurrenceFrequency{
 	RecurrenceFrequencyWeekly,
+	RecurrenceFrequencyBiweekly,
+	RecurrenceFrequencySemimonthly,
 	RecurrenceFrequencyMonthly,
 	RecurrenceFrequencyYearly,
 }
 
 func (e RecurrenceFrequency) IsValid() bool {
 	switch e {
-	case RecurrenceFrequencyWeekly, RecurrenceFrequencyMonthly, RecurrenceFrequencyYearly:
+	case RecurrenceFrequencyWeekly, RecurrenceFrequencyBiweekly, RecurrenceFrequencySemimonthly, RecurrenceFrequencyMonthly, RecurrenceFrequencyYearly:
 		return true
 	}
 	return false

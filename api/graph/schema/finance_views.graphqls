@@ -431,7 +431,7 @@ enum RecurringState {
 }
 
 type RecurringOverview {
-  "Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış)."
+  "Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, iki haftalık ×26÷12, ayda iki kez ×2, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış)."
   monthlyTotal: Decimal!
   "monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı (\"Gelirinin %35'i\"); gelir yoksa null."
   incomeSharePercent: Int
@@ -643,10 +643,16 @@ input TransactionFormInput {
   note: String
   "Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur."
   source: TransactionSource
-  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
+  "Tekrarlayan: eşleşen seri yoksa seri açılır (sıklık recurrenceFrequency, varsayılan aylık); düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
   isRecurring: Boolean
   "Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir."
   recurringID: ID
+  """
+  Açılacak serinin sıklığı (varsayılan monthly). İlk tarih hareketin tarihinden bir dönem sonrası, bugünü geçene kadar
+  ilerletilir (iki haftalıkta 14 gün, ayda iki kezde RecurrenceFrequency.semimonthly kuralı). Seri zaten varsa
+  sıklığı değişmez.
+  """
+  recurrenceFrequency: RecurrenceFrequency
   "Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır."
   installments: Int
   "Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez."

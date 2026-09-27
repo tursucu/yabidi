@@ -1,5 +1,5 @@
 {
-  "about": "ABD örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar USD ondalık metin, tarihler New York (America/New_York) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu. Faiz alanı aylık orandır: ABD'de kart ve kredi faizi yıllık (APR) verilir, monthlyInterestPercent = APR ÷ 12, 4 ondalığa yuvarlanır (Quicksilver %27,24 → 2.27, öğrenim kredisi %4,53 → 0.3775). Asgari ödeme %1 + aylık faizin sabit karşılığıyla verilir (minimumPaymentPercent). Maaş iki haftada bir yatar (11 ve 25 Eylül); uygulamada iki haftalık tekrar olmadığı için tekrarlayan listesinde yoktur. v1'de olmayan fiş ve ekstre okuma gösterilmez (launch-v1.md §6): hareketler elle ya da asistanla (ai) girilmiştir. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir; bildirimler sunucunun İngilizce hatırlatma kalıplarındadır (i18n/strings.json). Sunucu örnek görünümü (spec/mock-view.us.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
+  "about": "ABD örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar USD ondalık metin, tarihler New York (America/New_York) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu. Faiz alanı aylık orandır: ABD'de kart ve kredi faizi yıllık (APR) verilir, monthlyInterestPercent = APR ÷ 12, 4 ondalığa yuvarlanır (Quicksilver %27,24 → 2.27, öğrenim kredisi %4,53 → 0.3775). Asgari ödeme %1 + aylık faizin sabit karşılığıyla verilir (minimumPaymentPercent). Maaş iki haftada bir yatar (11 ve 25 Eylül); tekrarlayan listesinde iki haftalık (biweekly) seridir, sonraki 9 Ekim. v1'de olmayan fiş ve ekstre okuma gösterilmez (launch-v1.md §6): hareketler elle ya da asistanla (ai) girilmiştir. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir; bildirimler sunucunun İngilizce hatırlatma kalıplarındadır (i18n/strings.json). Sunucu örnek görünümü (spec/mock-view.us.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
   "accounts": [
     {
       "balance": "4826.19",
@@ -404,6 +404,18 @@
       "isSubscription": false,
       "nextDate": "2026-09-30T12:00:00-04:00",
       "title": "GEICO"
+    },
+    {
+      "accountID": "0A000000-0000-0000-0000-000000000001",
+      "amount": "3146.20",
+      "category": "income",
+      "frequency": "biweekly",
+      "id": "0E000000-0000-0000-0000-00000000000A",
+      "isIncome": true,
+      "isPaused": false,
+      "isSubscription": false,
+      "nextDate": "2026-10-09T12:00:00-04:00",
+      "title": "Paycheck"
     }
   ],
   "referenceDay": "2026-09-26",

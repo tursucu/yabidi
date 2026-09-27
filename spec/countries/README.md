@@ -190,7 +190,7 @@ Okuma:
 | kredi | `details[]` (`appFit`: fits, partial, missing) | Kredi türünün nasıl ödendiği ve bugünkü kredi modeline uyup uymadığı |
 | satıcı | `aliases`, `altCategories`, `transactionKind`, `regions`, `tags` | Bkz. "Eşleştirme" |
 | tekrarlayan | `pattern`, `frequency`, `regions` | Ekstre metni, olağan sıklık, bölge |
-| sıklık | `fourWeekly`, `bimonthly` ve diğerleri | `weekly`, `biweekly` (iki haftada bir), `fourWeekly` (dört haftada bir, yılda 13), `semimonthly` (ayda iki), `monthly`, `bimonthly` (iki ayda bir), `quarterly`, `semiannual`, `yearly`, `irregular`. Uygulama bugün yalnızca weekly, monthly, yearly destekler |
+| sıklık | `fourWeekly`, `bimonthly` ve diğerleri | `weekly`, `biweekly` (iki haftada bir), `fourWeekly` (dört haftada bir, yılda 13), `semimonthly` (ayda iki), `monthly`, `bimonthly` (iki ayda bir), `quarterly`, `semiannual`, `yearly`, `irregular`. Uygulama weekly, biweekly, semimonthly, monthly ve yearly destekler (27 Eylül 2026) |
 | destek | `channels`, `hours`, `free`, `languages`, `regions` | Kanal, saatler, ücretsiz mi, diller, bölge |
 | destek | ek diziler | `crisis`, `debt`, `gambling` dışında aynı biçimde diziler: Türkiye'de `consumer` (şikâyet kanalları) ve `violence` (Alo 183) |
 
@@ -224,7 +224,7 @@ Okuma:
 3. **Karta bağlı alt bakiyeler** modelde yok: ABD'de charge kart (Amex, her ay tamamı), mağaza kartlarında ertelenmiş faiz (deferred interest), kart taksit planları (My Chase Plan, Citi Flex, Amex Plan It, CIBC Pace It), İngiltere'de 0% promosyon bakiyeleri.
 
 ### Gelir ve tekrarlayan ödemeler
-4. **Maaş sıklığı:** ABD'de işyerlerinin %43'ü iki haftada bir, %27'si haftalık, %19,8'i ayda iki kez, %10,3'ü aylık öder (BLS). Kanada'da iki haftalık yaygın. İngiltere'de dört haftalık bordro var; Child Benefit ve devlet emekli aylığı dört haftada bir gelir. Uygulama yalnızca haftalık, aylık ve yıllık tekrar destekliyor: `biweekly`, `semimonthly` ve `fourWeekly` eklenmeli. Batı Avrupa'da 13. ve 14. maaşlar var (`payFrequency.extraPayments`).
+4. **Maaş sıklığı:** ABD'de işyerlerinin %43'ü iki haftada bir, %27'si haftalık, %19,8'i ayda iki kez, %10,3'ü aylık öder (BLS). Kanada'da iki haftalık yaygın. İngiltere'de dört haftalık bordro var; Child Benefit ve devlet emekli aylığı dört haftada bir gelir. `biweekly` ve `semimonthly` 27 Eylül 2026'da eklendi (kural: `docs/decisions/server-calculations.md` › Düzenli kurallar); `fourWeekly` eksik. Batı Avrupa'da 13. ve 14. maaşlar var (`payFrequency.extraPayments`).
 5. **Faturalar ayda bir gelmiyor:**
    - İki ayda bir: Hydro-Québec, BC Hydro, İrlanda'da enerji.
    - Üç ayda bir: ABD tahmini vergi; ödeme günleri arası 2, 3 ve 4 ay.
@@ -264,7 +264,7 @@ Okuma:
 1. Hangi yeni kategori anahtarları eklenecek? 34 profildeki kullanıma göre sıra: insurance, fuel, travel, taxes, giftsDonations, kids, personalCare, savings, pets, fees.
 2. Döner krediler için ayrı hesap türü ("creditLine") açılsın mı, yoksa kart motoru mu kullanılsın?
 3. APR girişi, ülkeye göre dönüşüm ve formüllü asgari ödeme (taban, faiz artı yüzde, limit dilimi, eyalet kuralı) ne zaman gelecek?
-4. Yeni tekrar sıklıkları (`biweekly`, `semimonthly`, `fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
+4. `biweekly` ve `semimonthly` eklendi; diğer tekrar sıklıkları (`fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
 5. Haftanın ilk günü ülkeye göre mi olsun?
 6. Gelire bağlı öğrenim kredileri ve escrow'lu konut kredisi nasıl gösterilecek?
 7. Satıcı listeleri 60–120 hedefinin üstünde; kırpılsın mı?

@@ -229,9 +229,10 @@ func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 }
 
 // syncRecurring hareketin tekrarlayan işaretine göre seriyi açar ya da siler
-// (TxComponents TxRecurring.sync); items partide güncel tutulur.
-func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID string) {
-	s := calc.SyncRecurring(*items, tx, original, b.Clock, recurringID)
+// (TxComponents TxRecurring.sync); items partide güncel tutulur. Açılan serinin
+// sıklığı frequency'dir (boşsa aylık).
+func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID, frequency string) {
+	s := calc.SyncRecurring(*items, tx, original, frequency, b.Clock, recurringID)
 	if s.Add != nil {
 		lr := b.LedgerRecurring(*s.Add, true)
 		lr.Reflected = append(lr.Reflected, tx.ID) // seriyi açan hareket tarihi ilerletmez
@@ -278,7 +279,7 @@ func (b *book) addTransactions(ctx context.Context, f string, inputs []model.Tra
 		}
 		b.checkRates(c, field+".currency", tx)
 		ch.txs = append(ch.txs, b.LedgerTx(tx))
-		b.syncRecurring(ch, &items, tx, nil, recurringID)
+		b.syncRecurring(ch, &items, tx, nil, recurringID, seriesFrequency(in))
 	}
 	return ch, checkErr(ctx, c)
 }
@@ -303,8 +304,16 @@ func (b *book) updateTransaction(ctx context.Context, in model.TransactionFormIn
 	ch := &change{}
 	ch.txs = []store.LedgerTransaction{b.LedgerTx(tx)}
 	items := append([]store.RecurringPayment{}, b.State.Recurring...)
-	b.syncRecurring(ch, &items, tx, original, recurringID)
+	b.syncRecurring(ch, &items, tx, original, recurringID, seriesFrequency(in))
 	return ch, nil
+}
+
+// seriesFrequency formdan açılacak tekrarlayan serinin sıklığı (boşsa aylık).
+func seriesFrequency(in model.TransactionFormInput) string {
+	if in.RecurrenceFrequency == nil {
+		return ""
+	}
+	return string(*in.RecurrenceFrequency)
 }
 
 func (b *book) deleteTransactions(ctx context.Context, f string, ids []string, batch bool) (*change, error) {
@@ -509,7 +518,7 @@ func (b *book) setTransactionRecurring(ctx context.Context, rawID string, isRecu
 	tx.IsRecurring = isRecurring
 	ch := &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}
 	items := append([]store.RecurringPayment{}, b.State.Recurring...)
-	b.syncRecurring(ch, &items, tx, original, recurringID)
+	b.syncRecurring(ch, &items, tx, original, recurringID, "")
 	return ch, nil
 }
 

@@ -19963,7 +19963,7 @@ func (ec *executionContext) unmarshalInputTransactionFormInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "amount", "kind", "category", "accountID", "toAccountID", "date", "note", "source", "isRecurring", "recurringID", "installments", "installmentCurrent", "installmentTotal", "currency"}
+	fieldsInOrder := [...]string{"id", "title", "amount", "kind", "category", "accountID", "toAccountID", "date", "note", "source", "isRecurring", "recurringID", "recurrenceFrequency", "installments", "installmentCurrent", "installmentTotal", "currency"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -20054,6 +20054,13 @@ func (ec *executionContext) unmarshalInputTransactionFormInput(ctx context.Conte
 				return it, err
 			}
 			it.RecurringID = data
+		case "recurrenceFrequency":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("recurrenceFrequency"))
+			data, err := ec.unmarshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.RecurrenceFrequency = data
 		case "installments":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("installments"))
 			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
@@ -27348,6 +27355,22 @@ func (ec *executionContext) marshalOPriceChange2ᚖgithubᚗcomᚋtursucuᚋyabi
 		return graphql.Null
 	}
 	return ec._PriceChange(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx context.Context, v any) (*model.RecurrenceFrequency, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.RecurrenceFrequency)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalORecurrenceFrequency2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurrenceFrequency(ctx context.Context, sel ast.SelectionSet, v *model.RecurrenceFrequency) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) unmarshalORecurringPaymentInput2ᚕgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐRecurringPaymentInputᚄ(ctx context.Context, v any) ([]model.RecurringPaymentInput, error) {

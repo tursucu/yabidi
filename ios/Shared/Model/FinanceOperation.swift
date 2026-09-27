@@ -132,6 +132,8 @@ struct TransactionForm: Codable, Sendable, Equatable {
     var isRecurring: Bool?
     /// Açılacak tekrarlayan ödemenin kimliği ("Geri al" onu siler).
     var recurringID: UUID?
+    /// Açılacak serinin sıklığı (boşsa aylık); tarihleri sunucu hesaplar.
+    var recurrenceFrequency: RecurrenceFrequency?
     /// Taksit sayısı (yalnızca kart gideri).
     var installments: Int?
     /// Ekstre ya da asistan satırındaki taksit (ör. 3/6): verilirse `amount` taksit tutarıdır.

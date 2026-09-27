@@ -413,4 +413,14 @@ func TestNextOnOrAfter(t *testing.T) {
 	if _, ok := nextOnOrAfter("daily", base, clk.Today(), clk); ok {
 		t.Fatal("bilinmeyen sıklık")
 	}
+	// İki haftalık: 11 Eyl tabanından 14 günlük adımlarla 26 Eyl ya da sonrası (9 Eki).
+	if got, ok := nextOnOrAfter("biweekly", time.Date(2026, 9, 11, 9, 0, 0, 0, istanbul), clk.Today(), clk); !ok ||
+		!got.Equal(time.Date(2026, 10, 9, 9, 0, 0, 0, istanbul)) {
+		t.Fatalf("iki haftalık: %v %v", got, ok)
+	}
+	// Ayda iki kez (15 ve ay sonu): 31 Ağu tabanından 15 Eyl, 30 Eyl.
+	if got, ok := nextOnOrAfter("semimonthly", time.Date(2026, 8, 31, 12, 0, 0, 0, istanbul), clk.Today(), clk); !ok ||
+		!got.Equal(time.Date(2026, 9, 30, 12, 0, 0, 0, istanbul)) {
+		t.Fatalf("ayda iki kez: %v %v", got, ok)
+	}
 }

@@ -61,6 +61,7 @@ var opsCases = []struct {
 	{"KrediTakvimiIlerler", testOpsLoanSchedule},
 	{"KartTakvimiIlerler", testOpsCardSchedule},
 	{"TekrarlayanTarihiIlerler", testOpsRecurringAdvance},
+	{"IkiHaftalikVeAydaIkiKez", testOpsRecurringNewFrequencies},
 	{"KurDegisseDeBakiyeKaymaz", testOpsEffectPersisted},
 }
 
@@ -1158,6 +1159,51 @@ func testOpsRecurringAdvance(t *testing.T, o *opsUser) {
 			t.Fatalf("saklanan sonraki tarih: %v", r.NextDate)
 		}
 	}
+}
+
+// İki haftalık ve ayda iki kez: hareketten seri açma, form, ilerleme ve aylık toplam.
+func testOpsRecurringNewFrequencies(t *testing.T, o *opsUser) {
+	bank := uid(1)
+	o.bank(bank, "Checking", "5000.00")
+
+	// İki haftalık maaş: 25 Eylül'den 14 gün sonrası (9 Ekim), bugünü geçene kadar.
+	pay := txIn(uid(11), "income", "3146.20", bank, map[string]any{"title": "Paycheck", "isRecurring": true, "recurringID": uid(31),
+		"recurrenceFrequency": "biweekly", "date": "2026-09-25T09:00:00+03:00"})
+	v := o.addTx(pay)
+	r := find(v["recurring"], "id", uid(31))
+	if r == nil {
+		t.Fatalf("seri açılmalı: %v", v["recurring"])
+	}
+	expect(t, r, "biweekly", "frequency")
+	expect(t, r, true, "isIncome")
+	expect(t, r, "2026-10-09T06:00:00Z", "nextDate")
+	// Sonraki maaş (9 Eki, dönemin son günü) seriyi 23 Ekim'e taşır.
+	v = o.addTx(txIn(uid(12), "income", "3146.20", bank, map[string]any{"title": "Paycheck", "date": "2026-10-09T09:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(31)), "2026-10-23T06:00:00Z", "nextDate")
+
+	// Ayda iki kez (15'i ve ay sonu): 29 Eylül'deki ödeme 15 Ekim'e taşır.
+	half := map[string]any{"id": uid(32), "title": "Bakıcı", "amount": "1250.00", "category": "home", "accountID": bank,
+		"frequency": "semimonthly", "nextDate": "2026-09-30T12:00:00+03:00"}
+	v = o.do(`addRecurring(input: $in)`, "$in: RecurringFormInput!", half)
+	expect(t, find(v["recurring"], "id", uid(32)), "semimonthly", "frequency")
+	v = o.addTx(txIn(uid(13), "expense", "1250.00", bank, map[string]any{"title": "Bakıcı", "category": "home", "date": "2026-09-26T10:00:00+03:00"}))
+	expect(t, find(v["recurring"], "id", uid(32)), "2026-10-15T09:00:00Z", "nextDate")
+	// İki haftalık gider: aylık karşılığı 100 × 26 / 12 = 216,67; ayda iki kez × 2.
+	v = o.do(`addRecurring(input: $in)`, "$in: RecurringFormInput!", map[string]any{"id": uid(33), "title": "Temizlik", "amount": "100.00",
+		"category": "home", "frequency": "biweekly", "nextDate": "2026-10-02T12:00:00+03:00"})
+	expect(t, v, "2716.67", "recurringOverview", "monthlyTotal")
+	expect(t, v, 2, "recurringOverview", "activeCount")
+
+	// Tekrarlayan yap (liste menüsü) aylık açar; var olan serinin sıklığı formla değişmez.
+	o.addTx(txIn(uid(14), "expense", "64.99", bank, map[string]any{"title": "Verizon", "category": "bills", "date": "2026-09-15T09:00:00+03:00"}))
+	v = o.do(`setTransactionRecurring(id: $id, isRecurring: true, recurringID: $r)`, "$id: ID!", uid(14), "$r: ID!", uid(34))
+	expect(t, find(v["recurring"], "id", uid(34)), "monthly", "frequency")
+	v = o.addTx(txIn(uid(15), "income", "3146.20", bank, map[string]any{"title": "Paycheck", "isRecurring": true, "recurrenceFrequency": "semimonthly",
+		"recurringID": uid(35), "date": "2026-10-23T09:00:00+03:00"}))
+	if find(v["recurring"], "id", uid(35)) != nil {
+		t.Fatalf("eşleşen seri varken yenisi açılmamalı: %v", v["recurring"])
+	}
+	expect(t, find(v["recurring"], "id", uid(31)), "biweekly", "frequency")
 }
 
 // Hesabınkinden farklı para birimindeki hareketin etkisi yazıldığı anda saklanır:

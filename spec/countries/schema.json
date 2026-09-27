@@ -156,7 +156,7 @@
     },
     "frequency": {
       "enum": ["weekly", "biweekly", "fourWeekly", "semimonthly", "monthly", "bimonthly", "quarterly", "semiannual", "yearly", "irregular"],
-      "description": "biweekly = every two weeks (26 a year), fourWeekly = every four weeks (13 a year), semimonthly = twice a month (24 a year), bimonthly = every two months (6 a year). The app supports weekly, monthly and yearly today (RecurrenceFrequency); the others are listed so the gap is visible."
+      "description": "biweekly = every two weeks (26 a year), fourWeekly = every four weeks (13 a year), semimonthly = twice a month (24 a year), bimonthly = every two months (6 a year). The app supports weekly, biweekly, semimonthly, monthly and yearly (RecurrenceFrequency, since 2026-09-27); the others are listed so the gap is visible."
     },
     "region": {
       "type": "string",
