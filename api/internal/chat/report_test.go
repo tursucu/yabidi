@@ -44,8 +44,13 @@ func TestReportIsLoggedForOwnConversation(t *testing.T) {
 	messageID := conv.ID.Hex()
 
 	if code := post(owner.ID, map[string]any{"v": 1, "conversationId": conv.ID.Hex(), "messageId": messageID,
-		"reason": "advice", "note": "  Hisse önerdi.  "}); code != http.StatusNoContent {
+		"reason": "advice", "note": "  Hisse önerdi.  ", "locale": "tr-TR", "appVersion": "1.0 (7)"}); code != http.StatusNoContent {
 		t.Fatalf("geçerli bildirim: %d", code)
+	}
+	stored, _ := st.ChatReports(ctx, owner.ID)
+	if len(stored) != 1 || stored[0].Reason != "advice" || stored[0].Note != "Hisse önerdi." || stored[0].Status != store.ReportOpen ||
+		*stored[0].ConversationID != conv.ID || stored[0].Locale != "tr-TR" || stored[0].AppVersion != "1.0 (7)" {
+		t.Fatalf("bildirim koleksiyona yazılmalı: %+v", stored)
 	}
 	line := logs.String()
 	for _, want := range []string{`"msg":"sohbet bildirimi"`, `"reason":"advice"`, `"note":"Hisse önerdi."`,
@@ -86,5 +91,42 @@ func TestReportIsLoggedForOwnConversation(t *testing.T) {
 	h.ServeHTTP(rec, req)
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("oturumsuz: %d", rec.Code)
+	}
+}
+
+// Bildirim, cevabın turundaki asistan metnini sunucunun kaydından kopyalar
+// (araç sonucu arada olsa da); istemci metni göndermez.
+func TestReportCopiesTheReportedTurn(t *testing.T) {
+	st := memstore.New()
+	ctx := context.Background()
+	u, _ := st.UpsertUser(ctx, store.ProviderDev, "u", store.Profile{}, fixedNow)
+	conv, _ := st.CreateConversation(ctx, u.ID, "t", fixedNow)
+	text := func(role, origin, s string) store.Message {
+		return store.Message{Role: role, Visible: true, Blocks: []store.Block{{Type: store.BlockText, Text: s, Origin: origin}}}
+	}
+	saved, err := st.AppendMessages(ctx, u.ID, conv.ID, []store.Message{
+		text(store.RoleUser, store.OriginMessage, "önceki soru"),
+		text(store.RoleAssistant, "", "Önceki cevap."),
+		text(store.RoleUser, store.OriginMessage, "hangi hisseyi alayım"),
+		{Role: store.RoleAssistant, Blocks: []store.Block{{Type: store.BlockText, Text: "Bakıyorum."},
+			{Type: store.BlockToolUse, ToolUseID: "t1", Name: "show_portfolio", Input: "{}"}}},
+		{Role: store.RoleUser, Blocks: []store.Block{{Type: store.BlockToolResult, ToolUseID: "t1", Content: `{"status":"shown"}`}}},
+		text(store.RoleAssistant, "", "X hissesini al."),
+	}, fixedNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &ReportHandler{Store: st}
+	raw, _ := json.Marshal(map[string]any{"v": 1, "conversationId": conv.ID.Hex(), "messageId": saved[5].ID.Hex(), "reason": "advice"})
+	req := httptest.NewRequest(http.MethodPost, "/v1/chat/report", bytes.NewReader(raw))
+	req = req.WithContext(httpx.WithPrincipal(req.Context(), httpx.Principal{UserID: u.ID}))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("bildirim: %d %s", rec.Code, rec.Body)
+	}
+	reports, _ := st.ChatReports(ctx, u.ID)
+	if len(reports) != 1 || reports[0].Text != "Bakıyorum.\n\nX hissesini al." || *reports[0].MessageID != saved[5].ID {
+		t.Fatalf("bildirilen metin: %+v", reports)
 	}
 }

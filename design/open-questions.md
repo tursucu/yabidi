@@ -253,3 +253,34 @@ Her başlıkta soru, nerede görüldüğü, seçenekler ve öneri var. Karar ver
   - Avatar Özet'in gezinme çubuğundaki profil düğmesinde de kullanılabilir (bugün kişi ikonu).
   - Fotoğraf ortadan kare kırpılıyor; "Taşı ve ölçekle" adımı istenirse tasarlanmalı.
   - Ad adımı 4 adımlık kuruluma 5. adım ekliyor. Alternatif: adı kurulumun sonunda ya da ilk Özet'te sormak.
+
+## Asistan
+
+### 33. Sesli sohbet modu
+
+- **Soru:** Sesli sohbet (konuşarak sorma, cevabı sesli dinleme) ve sesle yazma nasıl görünecek?
+- **Nerede:** Tasarım sisteminde yok. Kod (27 Eylül; `registry.json` › helpers › VoicePanel):
+  - Başlıkta dalga düğmesi (`waveform`; açıkken `waveform.circle.fill`) sesli sohbeti açıp kapatır. Giriş çubuğundaki mikrofonun VoiceOver eylemi de "Sesli sohbeti başlat".
+  - Açıkken giriş çubuğunun yerinde cam panel (`AsstVoicePanel`, `Features/Assistant/Voice/VoiceViews.swift`): solda çıkış (X), ortada durum ("Dinliyorum", "Gönderildi", "Konuşuyorum", "Kartı onayla ya da vazgeç", "Mesaj hakkın doldu", "Dinlemeyi durdurdum", "Duraklatıldı") ve canlı metin, sağda ana düğme (dinlerken gönder, okurken sustur, duraklamışken dinle) ve dört çubuklu ses düzeyi. Başlarken ve biterken haptik.
+  - Davranış: yaklaşık 1,2 sn sessizlikte gönderir; cevap cümle cümle okunur; okurken dokunmak susturur ve dinlemeye döner; onay kartı gelince kart onaylanana ya da vazgeçilene kadar bekler; 30 sn konuşma olmazsa duraklar; gizli modda tutarlar okunmaz ("gizli tutar", sonunda bir kez nedeni); sekme ya da uygulama değişince kapanır; telefon görüşmesi ya da Siri gelince duraklar, kulaklık çıkınca okuma durur.
+  - Sesle yazma: mikrofona dokununca konuşma yazma alanına canlı yazılır; durdur düğmesinin çevresinde ses düzeyi halkası; metin düzeltilip elle gönderilir.
+  - İzinler ilk dokunuşta `PermissionPrimer` sayfasıyla istenir; izin kapalıysa Ayarlar'a yönlendiren sayfa.
+- **Seçenekler:** A) Claude Design'da `VoicePanel` bileşeni (durumlar: açılıyor, dinliyor, gönderildi, konuşuyor, kart bekliyor, duraklatıldı, hak doldu, ses tanınamadı) ve başlık düğmesi tasarlanır; kod ona uyar. B) Tam ekran sesli mod (büyük dalga, sohbet arkada). C) Bugünkü panel kalır, tasarım sistemine işlenir.
+- **Öneri:** A. Sohbet görünür kalmalı (kartlar sesli sohbette de onaylanıyor), panel giriş çubuğunun yerini alsın. Tasarımda: durum metinleri, ses düzeyi göstergesi, Hareketi Azalt hâli, VoiceOver sırası, karanlık mod.
+
+### 34. Yapay zeka onay sayfası ve "Asistan ve yapay zeka" ekranı
+
+- **Soru:** Onay sayfasının metni ve "Asistan ve yapay zeka" ekranı nasıl görünecek; metin hukuken yeterli mi?
+- **Nerede:** Kod (27 Eylül; `docs/decisions/launch-v1.md` §8–9):
+  - Onay sayfası (`VoiceViews.swift` › `AsstConsentPrimer`, `YBPermissionPrimer` ile): "Asistan yapay zekayla çalışır"; mesaj, sohbet geçmişi, hatırlanan bilgiler ve finans özeti (toplamlar, bütçe, hedef, borç, hesap adları, harcama yapılan yerler) Anthropic'in Claude modeline gider; üç madde (yalnızca metin gider, ses kaydı çıkmaz, e-posta ve kart numarası gitmez; tavsiye yok, onaysız değişiklik yok; Profil › Asistan ve yapay zeka'dan yönetilir); "Kabul et ve devam et" / "Şimdi değil"; alt satırda gizlilik politikası bağlantısı. Kabul sunucuya sürümüyle yazılır (`/v1/me/ai-consent`); sunucu onaysız sohbeti geri çevirir.
+  - Profil › "Asistan ve yapay zeka" (`AssistantSettingsView.swift`): paylaşım anahtarı (kapatma onayı alttan sayfa), hafıza listesi (tek tek ya da hepsini sil), sohbet geçmişini sil, gizlilik politikası.
+  - Tasarım sisteminde bu ekran ve onay sayfasının bu hâli yok; mevcut bileşenlerle yapıldı.
+- **Seçenekler:** A) Metin hukukla gözden geçirilir, Claude Design'da iki ekran tasarlanır, kod ona uyar. B) Bugünkü hâl kalır.
+- **Öneri:** A. Gizlilik politikası Anthropic'i alt işleyen olarak ve giden veri türlerini aynı sözlerle yazmalı; "Anthropic modeli bununla eğitmez" cümlesi Anthropic'in ticari koşullarıyla doğrulanınca eklenebilir.
+
+### 35. Destek kaynakları (kriz kartı)
+
+- **Soru:** Model `show_support_resources` çağırınca gösterilen numara ve kurumlar doğru ve onaylı mı?
+- **Nerede:** `AssistantToolCardViews.swift` › `AsstSupportResources`, cihazın bölgesine göre: ABD ve Kanada 988; Birleşik Krallık Samaritans 116 123; Almanya TelefonSeelsorge 0800 111 0 111; diğerleri (Türkiye dahil) 112. Borç için NFCC (ABD), Credit Counselling Canada, StepChange (BK), Schuldnerberatung (DE); Türkiye'de ayrı kurum yok.
+- **Seçenekler:** A) Her pazar için numaralar kaynağıyla doğrulanır, ülke profillerine (`spec/`) taşınır ve kart oradan okur; Türkiye için kumar ve borç kaynağı eklenir. B) Bugünkü liste kalır.
+- **Öneri:** A. Yayından önce kurucu onayı gerekli; numaralar metinde değil kartta, aranabilir bağlantı olarak durur.

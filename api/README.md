@@ -46,7 +46,7 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `APP_ENV` | `dev` | `dev`, `staging` (test sunucusu) ya da `production`; başka değerle sunucu açılmaz. Playground, şema sorgulama, `DEV_TOKEN` ve `/v1/dev/*` yalnızca `dev`'de açılır; `staging` production gibi davranır. |
 | `PORT` | `8080` | Dinlenen port. |
 | `MONGO_URI` | (gerekli) | `mongodb://mongo:27017/yabidi`. Yoldaki ad veritabanıdır. |
-| `JWT_SECRET` | (gerekli) | Erişim token'larını imzalar (HS256). En az 32 karakter. `openssl rand -base64 48`. |
+| `JWT_SECRET` | (gerekli) | Erişim token'larını imzalar (HS256). En az 32 karakter. `openssl rand -base64 48`. Dev dışında zayıf sırla sunucu açılmaz (belgelerdeki örnek sözcükler, az farklı karakter, tekrar eden parça, ardışık dizi); dev'de uyarı. İnceleme kodlarının özeti bundan türetilir (`REVIEW_ACCOUNTS`). |
 | `DEV_TOKEN` | boş | Yalnızca dev: `Authorization: Bearer <DEV_TOKEN>` sabit bir geliştirici kullanıcısına eşlenir. En az 16 karakter. |
 | `ANTHROPIC_API_KEY` | boş | Claude anahtarı. Boşsa sohbet ve hafıza kapalıdır. |
 | `CHAT_MODEL` | `claude-sonnet-5` | Sohbet modeli. |
@@ -57,7 +57,7 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `LOG_LEVEL` | `info` | İsteğe bağlı. |
 | `ANTHROPIC_BASE_URL` | boş | İsteğe bağlı: vekil sunucu. |
 | `APPLE_JWKS_URL`, `GOOGLE_JWKS_URL` | Apple/Google | İsteğe bağlı; testler yerel JWKS sunucusu verir. |
-| `RESEND_API_KEY` | boş | E-postayla giriş kodlarını Resend ile gönderir. Boşsa dev'de kod sunucu günlüğüne yazılır (`dev e-posta kodu`); dev dışında e-postayla giriş `503 unavailable` döner. |
+| `RESEND_API_KEY` | boş | E-postayla giriş kodlarını Resend ile gönderir. Boşsa dev'de kod sunucu günlüğüne yazılır (`dev e-posta kodu`); dev dışında e-postayla giriş `503 unavailable` döner ve `/v1/config` `email:false` yayımlar (uygulama e-posta girişini gizler). |
 | `MAIL_FROM` | `yabidi <notify@yabidi.com>` | Gönderen. Alan adında Resend'in DKIM/SPF kayıtları olmalı. |
 | `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_FILE` | boş | APNs token tabanlı kimlik: Key ID, Team ID ve `.p8` dosyasının yolu. Üçü birlikte verilir. Boşsa dev'de anlık bildirimler günlüğe yazılır; dev dışında gönderilmez (uygulama içi bildirim yine yazılır). |
 | `APNS_TOPIC` | `com.yabidi.app` | Uygulamanın bundle id'si. |
@@ -65,8 +65,19 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `FREE_AI_MESSAGES_PER_MONTH` | `10` | Ücretsiz planda ayda en çok sohbet mesajı (sunucu sayar, kullanıcının saat dilimindeki ay). `0` ücretsiz sohbeti kapatır. |
 | `OTP_TEST_CODE` | boş | Yalnızca `staging`: tam 6 rakam. Doluysa giriş kodu e-postası gönderilmez, bu kod her adreste geçer (önce `email/start` gerekir; bekleme, deneme hakkı ve süre sürer). `production`'da doluysa sunucu açılmaz; `dev`'de yok sayılır. |
 | `TRUSTED_PROXIES` | boş | X-Forwarded-For'una güvenilen ters vekiller (IP ya da CIDR, virgülle; ör. Caddy'nin Docker ağı). Doluysa IP'ye göre hız sınırları gerçek istemci adresini kullanır; boşsa başlık yok sayılır. `0.0.0.0/0` reddedilir. |
+| `APPLE_SIWA_KEY_ID`, `APPLE_SIWA_KEY_FILE` | boş | Sign in with Apple yetkili `.p8` anahtarının kimliği ve yolu (APNs ile aynı dosya olabilir). İkisi birlikte verilir. Doluysa Apple girişindeki `authorizationCode` yenileme token'ına çevrilir ve hesap silinince Apple'da iptal edilir (aşağıda). |
+| `APPLE_SIWA_TEAM_ID` | `APNS_TEAM_ID` | Apple Developer ekip kimliği (istemci sırrının `iss`'i). |
+| `TOKEN_ENCRYPTION_KEY` | boş | Saklanan Apple yenileme token'larını şifreler (AES-256-GCM): 32 baytın base64'ü, `openssl rand -base64 32`. `APPLE_SIWA_*` varken dev dışında zorunlu; dev'de boşsa `JWT_SECRET`'tan türetilir. Değişirse saklanan token'lar açılmaz. |
+| `APPLE_AUTH_URL` | `https://appleid.apple.com` | İsteğe bağlı; testler sahte Apple sunucusu verir. Dev dışında https. |
+| `REVIEW_LOGIN_ENABLED` | `false` | App Review inceleme hesaplarıyla giriş (aşağıda). Yalnızca `staging` ve `production`; `dev`'de yok sayılır. |
+| `REVIEW_ACCOUNTS` | boş | Tek satır JSON: `[{"email":"review-us@yabidi.com","codeHMAC":"<64 hex>","dataset":"us"}]`. Yalnızca `@yabidi.com`, en çok 5 adres; kodu zayıf (tekrar eden, ardışık, `OTP_TEST_CODE`) kayıtla sunucu açılmaz. Değer `go run ./cmd/review hmac` ile üretilir. |
+| `REVIEW_DATA_DIR` | spec/ (aranır) | İnceleme hesabının örnek veri setleri (`mock-data.<dataset>.json`; `tr` için `mock-data.json`). Boşsa çalışma klasöründen yukarı doğru `spec/` aranır; sunucuda `/spec`. İnceleme açıkken set yoksa sunucu açılmaz. |
+| `MIN_APP_VERSION` | `1.0` | `/v1/config`: desteklenen en eski uygulama sürümü (`1.0`, `1.2.3`). |
+| `SUPPORT_URL` | `https://yabidi.com/support` | `/v1/config`: destek sayfası (https). |
 
-Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `apns=…`, `reminders=5m0s`, `otpTest=false` gibi).
+Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `apns=…`, `siwa=true`, `reminders=5m0s`, `otpTest=false`, `reviewAccounts=1` gibi).
+
+**Canlı uyarıları:** `APP_ENV=production` iken bir özelliği kapatan eksik ayar (Resend, APNs, Sign in with Apple, Anthropic, Google, `TRUSTED_PROXIES`; inceleme hesabı açık ama Resend yok) açılışta ERROR düzeyinde, `"alert":true` alanıyla `CANLI UYARI: …` satırı olarak yazılır; sunucu yine açılır. `deploy.sh` kurulumdan sonra bu satırları gösterir. `staging`'de aynı eksikler sıradan uyarıdır.
 
 Telefon doğrulaması (SMS) v1'den kaldırıldı (26 Eylül 2026): `/v1/phone/*` uçları, `User.phone` ve `User.phoneVerified` alanları ve telefon kapısı yok. Giriş e-posta kodu, Apple ya da Google iledir.
 
@@ -78,6 +89,7 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | --- | --- | --- |
 | `GET /healthz` | yok | Canlılık; Mongo ve AI durumunu da yazar. |
 | `GET /readyz` | yok | Mongo yoksa 503. |
+| `GET /v1/config` | yok | Uygulamanın açılış ayarları: giriş yöntemleri, en eski desteklenen sürüm, destek adresi. Aşağıda. |
 | `POST /v1/auth/apple` | yok | Apple ile giriş. |
 | `POST /v1/auth/google` | yok | Google ile giriş. |
 | `POST /v1/auth/email/start` | yok | E-postaya giriş kodu gönderir, 204. |
@@ -89,9 +101,12 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `GET /v1/me/photo` | Bearer | Profil fotoğrafı (`image/jpeg`, `ETag`); yoksa 404. |
 | `PUT /v1/me/photo` | Bearer | Fotoğraf yükler (JPEG ya da PNG, en çok 1 MB); `{photoVersion}`. |
 | `DELETE /v1/me/photo` | Bearer | Fotoğrafı kaldırır, 204. |
-| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
-| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7), 204. Aşağıda. |
+| `GET /v1/me/ai-consent` | Bearer | Yapay zeka veri paylaşımı onayı: `{granted, version, grantedAt, withdrawnAt, currentVersion}`. Aşağıda. |
+| `POST /v1/me/ai-consent` | Bearer | Onayı yazar: `{"version":"2026-09-27"}` (yalnızca güncel sürüm); aynı gövde. |
+| `DELETE /v1/me/ai-consent` | Bearer | Onayı geri çeker; aynı gövde (`granted: false`). |
+| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7.1), 204. Aşağıda. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `POST /v1/auth/widget-token` | Bearer | Bu oturum ailesi için widget token'ı; ailenin eskisini siler (aşağıda). |
 | `GET /v1/widget/summary` | widget token'ı | Widget özeti. Yalnızca widget token'ıyla açılır (aşağıda). |
@@ -102,6 +117,7 @@ Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."
 
 - 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`, `email_unchanged`, `invalid_image`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
+- 403: `ai_consent_required` (sohbet ve hafıza), `forbidden_for_review_account` (inceleme hesabında e-posta değişikliği ya da bir inceleme adresine geçiş)
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
 - 404 `not_found`, 409 `conversation_busy`, 409 `email_taken` (e-posta değişikliği), 413 `too_large`, 415 `unsupported_image`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
@@ -130,7 +146,7 @@ Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kulla
 }
 ```
 
-Sunucu imzayı Apple JWKS ile (RS256, önbellekli, bilinmeyen `kid`'de yeniden çekerek), `iss = https://appleid.apple.com`, `aud = APPLE_BUNDLE_ID`, `exp` ve `nonce = hex(SHA256(rawNonce))` ile doğrular. Ad yalnızca uygulamanın ilk yetkilendirmesinde gelir; sunucu ad ve soyadını ayrı saklar ve sonraki girişlerde silmez. Apple fotoğraf vermez. `authorizationCode` v0'da kullanılmaz (Apple token iptali .p8 anahtar ister; v1).
+Sunucu imzayı Apple JWKS ile (RS256, önbellekli, bilinmeyen `kid`'de yeniden çekerek), `iss = https://appleid.apple.com`, `aud = APPLE_BUNDLE_ID`, `exp` ve `nonce = hex(SHA256(rawNonce))` ile doğrular. Ad yalnızca uygulamanın ilk yetkilendirmesinde gelir; sunucu ad ve soyadını ayrı saklar ve sonraki girişlerde silmez. Apple fotoğraf vermez. `authorizationCode` Apple'da yenileme token'ına çevrilir ve hesap silinince iptal edilir (aşağıda, "Sign in with Apple token iptali").
 
 **Google**
 
@@ -173,6 +189,63 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
 - Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
 
+## İstemci ayarları (`GET /v1/config`)
+
+Uygulama açılışta okur. Oturum istemez; Caddy'nin `X-Yabidi-Key` kapısının arkasındadır. Kullanıcıya özel ya da gizli bir şey taşımaz; 5 dakika önbelleklenir (`Cache-Control: public, max-age=300`). IP başına dakikada 60.
+
+```json
+{"signIn":{"apple":true,"google":true,"email":false},"minAppVersion":"1.0","supportUrl":"https://yabidi.com/support"}
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `signIn.apple` | Her zaman true. |
+| `signIn.google` | `GOOGLE_CLIENT_IDS` doluysa true (boşken sunucu her Google token'ını reddeder). |
+| `signIn.email` | Giriş kodu teslim edilebiliyorsa true: Resend bağlı (`RESEND_API_KEY`), `dev` (kod günlüğe yazılır) ya da test sunucusunun sabit kodu (`staging` + `OTP_TEST_CODE`). **false iken uygulama e-postayla girişi gizler**; inceleme hesabı da e-postayla girdiği için canlıda Resend şarttır. |
+| `minAppVersion` | `MIN_APP_VERSION`. Uygulamanın sürümü (`CFBundleShortVersionString`) bundan eskiyse güncelleme ekranı gösterilir. |
+| `supportUrl` | `SUPPORT_URL`; App Store Connect'teki Support URL ile aynı. |
+
+Uç `cmd/api/client_config.go`'dadır (`routes()` tek satırla bağlar).
+
+## İnceleme hesabı (App Review)
+
+docs/launch/app-review.md §4. Yalnızca `REVIEW_ACCOUNTS`'taki adresler (`@yabidi.com` takma adları) kendi sabit 6 haneli kodlarıyla girer; e-posta gönderilmez. Diğer her adres normal kodlu girişi izler ve inceleme koduyla giremez. `staging` ve `production`'da çalışır; `dev`'de yok sayılır.
+
+- **Kod düz saklanmaz:** `codeHMAC = hex(HMAC-SHA256(HKDF-SHA256(JWT_SECRET, info "yabidi/review/v1"), email + "\x00" + code))`. Düz kod yalnızca App Store Connect'te ve kurucunun parola yöneticisinde durur. `JWT_SECRET` değişirse özet yeniden üretilir. Açılışta zayıf kod (tekrar eden ya da ardışık rakamlar, `OTP_TEST_CODE`) özetle karşılaştırılarak reddedilir.
+- **`email/start`:** inceleme adresinde kod üretilmez, e-posta gönderilmez, diğer adreslerdeki gibi 204 döner. Resend kurulu olmasa da çalışır.
+- **`email/verify`:** kod özetle sabit sürede karşılaştırılır. Doğruysa e-posta kullanıcısı açılır ya da bulunur, kullanıcı kaydında **`reviewAccount: true`** olur (aynı adres listeden çıkarılıp normal kodla girerse false olur) ve token verilir. İnceleme hesapları Premium sayılır (launch-v1 §10).
+- **Sınırlar** (denetim kaydından sayılır, sunucu yeniden başlasa da sürer; IP sınırları ayrıca geçerli):
+  - 15 dakikada 5 yanlış koddan sonra 429 `too_many_requests` (`Retry-After`);
+  - bir günde 20 yanlış kodda adres kilitlenir, elle açılana kadar 429; günlüğe ERROR `"alert":true`;
+  - günde en çok 50 başarılı giriş.
+- **Denetim:** her doğrulama denemesi `reviewLogins` koleksiyonuna yazılır (zaman, adresin anahtarı, maskeli adres, kullanıcı, IP, user agent, `X-App-Version`, sonuç, istek kimliği; 400 gün TTL). Günlükte `"msg":"review login"` satırları (`event`: `review_login_start`, `ok`, `wrong_code`, `limited`, `locked`). Kod ve tam adres hiçbir yerde yazılmaz.
+- **E-posta değişikliği:** inceleme hesabında ve bir inceleme adresine geçişte 403 `forbidden_for_review_account` (adres ele geçirilemez).
+- **Örnek veri** (`internal/seed`): girişte hesapta finans verisi yoksa (yeni ya da inceleyen hesabı sildi) `dataset` seti (`REVIEW_DATA_DIR`'de `mock-data.<dataset>.json`) yüklenir.
+  - Son yükleme 24 saatten eskiyse ve hesabın son oturumu (giriş ya da token yenileme) 12 saatten eskiyse hesap silinip yeniden kurulur ve yeniden yüklenir.
+  - Yükleme uygulamanın yollarından geçer: kayıtlar `syncFinance` ile, ardından `updateProfile` işlem mutasyonu. Tabanları, borç takvimlerini, tekrarlayanların sonraki tarihini ve bu ayın net değerini sunucu türetir; bakiyeler setteki bugünkü değerlerdir.
+  - Tarihler bugüne göredir: setin günü (`referenceDay`) setin saat diliminde bugüne kayar, bütün tarihler aynı gün sayısı kadar; `history` ayları net değer geçmişi olur.
+- **Araç** (`cmd/review`, imajda `/review`):
+  - `review hmac -email <adres> [-code <kod>|-] [-dataset us]`: `REVIEW_ACCOUNTS` kaydını yazar. `JWT_SECRET` ortamdan okunur; `-code -` kodu standart girdiden okur, kod verilmezse üretip bir kez yazar.
+  - `review seed -email <adres> [-dataset us] [-reset] [-force]`: veriyi yükler; `-reset` hesabı silip yeniden kurar. Yalnızca listedeki adreslere; `-force` production dışında.
+  - `review reset -email <adres>`: `seed -reset` ile aynı.
+  - `review unlock -email <adres>`: kilidi açar.
+  - Ortam API'ninkiyle aynı: `MONGO_URI`, `APP_ENV`, `REVIEW_*`. Sunucuda: `docker compose -f docker-compose.prod.yml exec -T api /review seed -email review-us@yabidi.com -reset`.
+
+## Sign in with Apple token iptali
+
+App Store 5.1.1(v): Apple ile giren kullanıcının hesabı silinince Apple jetonu iptal edilir (`internal/siwa`; app-review.md P3, launch-v1 §11). `APPLE_SIWA_KEY_ID` ve `APPLE_SIWA_KEY_FILE` yoksa kapalıdır (canlıda uyarı).
+
+- **Girişte:** `POST /v1/auth/apple`'daki `authorizationCode` (5 dakika geçerli, tek kullanımlık) `https://appleid.apple.com/auth/token`'da (`grant_type=authorization_code`) yenileme token'ına çevrilir.
+  - İstemci sırrı `.p8` ile imzalı ES256 JWT'dir: `kid` anahtar kimliği, `iss` ekip kimliği, `sub` `APPLE_BUNDLE_ID`, `aud` `https://appleid.apple.com`, 5 dakika.
+  - Değişim en çok 5 saniye bekler; başarısız olsa da giriş sürer, günlüğe yazılır. Her girişte son token saklanır.
+- **Saklama:** token yalnızca şifreli durur (`appleTokens`, `_id` kullanıcı): AES-256-GCM, `TOKEN_ENCRYPTION_KEY`, ek veri kullanıcı kimliği (başka kaydın altında açılmaz). Biçim `v1.` + base64url(nonce ‖ şifreli metin).
+- **Silmede:** `DeleteUserData` token'ı silmeden önce iptal kuyruğuna taşır (`appleRevocations`, `_id` silinen kullanıcı). Böylece hiçbir silme yolunda iptal kaybolmaz ve silme iptali beklemez; `deleteMyAccount` kuyruğu hemen tetikler.
+- **İptal:** arka planda `https://appleid.apple.com/auth/revoke` (`token_type_hint=refresh_token`) çağrılır.
+  - Başarısızsa 1 dk, 5 dk, 15 dk, 1 sa, 3 sa, 6 sa, 12 sa, sonra günde bir; en çok 12 deneme (yaklaşık 6 gün).
+  - Her hata günlüğe yazılır; vazgeçiş ve açılamayan token ERROR `"alert":true`.
+  - Token günlüğe yazılmaz.
+- Testler sahte Apple ucuna karşı çalışır: istemci sırrının imzası ve iddiaları doğrulanır.
+
 ## Widget'lar
 
 Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan okur (karar: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md) › Widget'lar). Aşağıdaki örnek `spec/mock-data.json`'un 26 Eylül 2026 15:00 (İstanbul) özetidir.
@@ -213,7 +286,8 @@ Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan ok
   "toolResults": [{"toolUseId": "toolu_...", "content": {"...": "..."}, "isError": false}],
   "events": [{"type": "card_confirmed", "toolUseId": "toolu_...", "detail": {"savedCount": 2}}],
   "locale": "tr-TR",
-  "tools": ["propose_transactions", "show_summary", "..."]
+  "tools": ["propose_transactions", "show_summary", "..."],
+  "intro": false
 }
 ```
 
@@ -224,7 +298,22 @@ Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan ok
 - `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
 - `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` ve sunucunun hesapladığı veri araçları her zaman açıktır; veri aracının kartı (simülasyon) yalnızca listede varsa gider. Bilinmeyen `tool` olaylarını istemci yok saymalı.
 - `locale` cihazın BCP 47 dilidir (`tr-TR`, `en-US`, `en-CA`, `fr-CA`). `tr` ile başlıyorsa Türkçe istem; diğer her dilde İngilizce istem kullanılır ve kullanıcı turunun bağlamına `<reply_language>fr-CA</reply_language>` ile o dildeki uyarı cümlesi (`<disclaimer>`) girer, model kullanıcının dilinde cevap verir (sistem istemi önbellek için sabit kalır). `locale` yoksa ya da geçersizse `en-US`.
-- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
+- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, 403 onay, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
+- `intro`: kurulumdaki örnek mesaj (ilk çalıştırma çipi, "Kahve 85 TL ekle"). Kullanıcı başına bir kez kotadan düşmez (`assistantSettings.introUsedAt`); sonraki `intro` istekleri normal sayılır.
+
+### Yapay zeka onayı
+
+Asistan kullanıcının mesajını, sohbet geçmişini, hafızasını ve finans özetini (hesap, bütçe, hedef, borç, kategori ve işlem adları) Anthropic'e gönderir. Uygulama bunu onay sayfasında anlatır (App Store 5.1.2(i); `docs/decisions/launch-v1.md` §9); kabul edilince `POST /v1/me/ai-consent {"version"}` sunucuya yazılır (`assistantSettings`: sürüm ve an).
+
+- Onay yoksa, geri çekildiyse ya da sürümü `chat.AcceptedAIConsentVersions`'ta değilse `POST /v1/chat` ve hafıza çıkarımı akış başlamadan **403** döner; model çağrılmaz, hiçbir şey kaydedilmez, mesaj sayılmaz:
+
+```json
+{"error":{"code":"ai_consent_required","message":"Asistanı kullanmak için önce verilerini kullanmasına izin ver."}}
+```
+
+- İstemci onay sayfasını yeniden gösterir; kabul edilince onayı yazar ve mesajı yeniden gönderir.
+- Onay metni gönderilen veriyi değiştirecek biçimde güncellenirse `chat.AIConsentVersion` artar ve eski sürüm listeden çıkarılır: herkesten yeniden onay istenir.
+- Hafızayı ve sohbet geçmişini görmek ve silmek (GraphQL `memory`, `deleteMemoryItem`, `deleteAllMemory`, `deleteChatHistory`) onaysız da çalışır.
 
 ### Kota
 
@@ -238,6 +327,7 @@ Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan ok
 
 - 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
 - Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
+- Kurulumdaki örnek mesaj (`intro`) bir kez sayılmaz (yukarıda).
 - Ücretli plan sınırdan muaftır (mesajları yine sayılır). Abonelik doğrulaması (RevenueCat) bağlanana kadar `chat.Quota.IsPremium` kancası boştur: herkes ücretsiz plandadır.
 
 ### Olaylar
@@ -287,7 +377,7 @@ Arayüz araçları (sunucu modele hemen `{"status":"shown"}` ya da öneri kartla
 | `show_debts`, `show_portfolio` | `{}` |
 | `show_goals` | `{"goalName?"}` |
 | `suggest_chips` | `{"chips":["Bütçem nasıl?"]}` (1-4, en çok 40 karakter, tutarlar düz metin) |
-| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|scan_receipt\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
+| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
 | `limit` | `{"topic":"stock\|investment\|loan\|health\|legal\|tax\|politics\|other"}` |
 | `show_support_resources` | `{"kind":"debt\|gambling\|selfharm"}` — numaraları ve kurumları uygulama gösterir. |
 
@@ -347,17 +437,17 @@ Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Eski
 
 ### Bildir (`POST /v1/chat/report`)
 
-Kullanıcı bir asistan cevabına uzun basıp "Bildir" der (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilmeli).
+Kullanıcı bir asistan cevabının altındaki bayrak düğmesine (ya da uzun basma menüsündeki "Bildir"e) dokunur (App Store 1.2 ve 4.7.1: yapay zeka içeriği bildirilebilmeli).
 
 ```text
-→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi."}
+→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi.","locale":"tr-TR","appVersion":"1.0 (42)"}
 ← 204
 ```
 
 - `reason`: `wrong` (yanlış ya da uydurma bilgi), `advice` (tavsiye verdi), `harmful` (uygunsuz ya da zararlı), `other`.
 - `messageId` `done` olayındaki kimliktir; `note` isteğe bağlı, en çok 500 karakter. Mesajın metni gönderilmez, sunucudaki kayıttan okunur. Sunucuya ulaşılamayınca cihazdaki asistanın verdiği cevapta kimlik olmayabilir; o zaman ikisi de boş gelir.
 - `conversationId` başka kullanıcınınsa ya da yoksa 404 `not_found`; bozuk alan 400 `invalid_request`. Dakikada 10 bildirim.
-- Bildirim şimdilik yapılandırılmış günlüğe `"msg":"sohbet bildirimi"` satırı olarak yazılır (kullanıcı, sohbet ve mesaj kimliği, neden, not). Yönetim paneli gelince koleksiyona taşınır (açık konular).
+- Bildirim `chatReports` koleksiyonuna inceleme kuyruğu olarak yazılır (`status: open`): kullanıcı, sohbet ve mesaj kimliği, neden, not, dil, uygulama sürümü ve bildirilen turun asistan metni (sunucudaki kayıttan kopyalanır). Ayrıca günlüğe `"msg":"sohbet bildirimi"` satırı düşer. İnceleme ekranı ve destek e-postası henüz yok (açık konular).
 
 ### FinanceSnapshot
 
@@ -483,9 +573,12 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
 - Profil fotoğrafı: `userPhotos` (`_id = userId`; sunucunun kodladığı kare JPEG, sürüm ve kaynak: `google` ya da `user`). Kullanıcı kaydı sık okunduğu için resim ayrı koleksiyondadır.
+- Asistan: `assistantSettings` (`_id = userId`; yapay zeka onayının sürümü ve anı, geri çekme anı, örnek mesajın kullanıldığı an) ve `chatReports` (bildirimler; `(status, createdAt)` ve `(userId, createdAt)` indeksleri).
 - Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada).
+- İnceleme hesabı: `users.reviewAccount` (bool); `reviewLogins` denetim kaydı (`account` + `at` indeksli, 400 gün TTL; kullanıcı verisi değildir, hesap silinince kalır).
+- Sign in with Apple: `appleTokens` (`_id` kullanıcı, yalnızca şifreli yenileme token'ı), `appleRevocations` (iptal kuyruğu, `_id` silinen kullanıcı, `nextAt` indeksli). `deleteMyAccount` token'ı silmeden önce kuyruğa taşır.
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
+- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, asistan ayarları ve bildirimleri, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -508,7 +601,18 @@ go test ./...
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 - Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
-- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
+- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici.
+- İnceleme hesabı (`cmd/api/review_test.go`), canlıdaki gibi (dev kapalı, Resend yok):
+  - sabit kodla giriş ve `reviewAccount`;
+  - başka adresler kodla giremez, inceleme adresine e-posta gitmez;
+  - 15 dakika ve günlük sınırlar, kilit ve açma;
+  - denetim satırları; günlükte kod ve tam adres yok;
+  - e-posta değişikliği 403;
+  - girişte örnek veri, silinen hesabın yeniden kurulması.
+- HMAC formülü Python ile bağımsız hesaplanmış bir değerle sabitlenir (`internal/review`).
+- `internal/seed`: ABD, Kanada ve Türkiye setleri `syncFinance` + `updateProfile` yolundan yüklenir; net değer taban para biriminde bakiyelerin toplamına eşit; tarih kayması; yeniden kurma kuralı. Bellek ve Mongo'da.
+- `internal/siwa`: sahte Apple ucuyla token değişimi, istemci sırrının imzası, şifreli saklama, silmede kuyruk, yeniden deneme ve vazgeçiş.
+- `internal/config/deploy_test.go`: `config.Load`'un okuduğu değişkenler `deploy/docker-compose.prod.yml`'nin API listesinden ve `deploy/.env.production.example`'dan ayrışırsa kırılır. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
 - `internal/widget` özetin her rakamını aynı veride (`spec/mock-data.json`, 26 Eylül 2026) `financeView.dashboard` ile karşılaştırır; gizli modda tutarların gönderilmediğini de dener.
 
 **Eval** (`spec/chat-scope.jsonl`, 70 vaka, TR + EN + fr-CA):
@@ -527,15 +631,16 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 2. **Google**: Google Cloud Console'da OAuth izin ekranını ve "iOS" türünde bir OAuth istemcisi aç (bundle id `com.yabidi.app`). İstemci kimliğini `GOOGLE_CLIENT_IDS`'e yaz; `Info.plist`'e `GIDClientID` ve ters istemci kimliği URL şemasını ekle.
 3. **Anthropic**: Console'dan bir API anahtarı al, `.env.local`'daki `ANTHROPIC_API_KEY`'e yaz.
 4. `.env.local`'da `JWT_SECRET` ve `DEV_TOKEN` için yeni rastgele değerler üret.
-5. **Resend**: hesap aç, `yabidi.com` alan adını ekle ve verdiği DKIM/SPF kayıtlarını Namecheap DNS'ine gir. API anahtarını `.env.local`'daki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı.
-6. **APNs**: Apple Developer › Keys'te Apple Push Notifications açık bir `.p8` anahtarı oluştur (aynı anahtarda Sign in with Apple da açık olsun; hesap silmede token iptali için). Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE`'a yaz. Xcode'da Push Notifications yeteneğini ekle.
+5. **Resend**: hesap aç, `yabidi.com` alan adını ekle (dönüş alt alan adı `send`) ve istediği kayıtları Cloudflare DNS'ine gir (MX ve TXT `send`, TXT `resend._domainkey`). API anahtarını ortam dosyasındaki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı. Adım adım: docs/launch/production.md §6–§7 (SPF ve DMARC dahil).
+6. **Apple anahtarı**: Apple Developer › Keys'te Apple Push Notifications ve Sign in with Apple açık bir `.p8` anahtarı oluştur. Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`, `APPLE_SIWA_KEY_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE` ile `APPLE_SIWA_KEY_FILE`'a yaz; `TOKEN_ENCRYPTION_KEY` üret. Xcode'da Push Notifications yeteneğini ekle.
+7. **Canlı sunucu**: docs/launch/production.md.
 
 ## Açık konular
 
 - Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
-- Sohbet bildirimleri (`/v1/chat/report`) yalnızca günlüğe yazılıyor; inceleme için bir koleksiyon ve yönetim paneli ekranı gerekli.
+- Sohbet bildirimleri `chatReports`'ta birikiyor; inceleme ekranı (yönetim paneli) ve destek adresine e-posta bildirimi yok; destek sayfasına yanıt süresi (ör. 2 iş günü) yazılmalı (docs/launch/app-review.md C1).
 - Kur tablosunda şimdilik yalnızca USD ve EUR var (telefondaki sabit kurlar); CAD tabanlı kullanıcının TRY ya da USD hesabı toplamlara giremez. Gerçek kur kaynağı gerekli.
-- Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
+- Sign in with Apple token iptali, yalnızca bu sürümden sonra Apple ile giriş yapmış hesaplarda çalışır (token girişte alınır). Daha önce girip bir daha girmeyen hesabın silinmesinde iptal edilecek token yoktur; günlüğe yazılmaz, sessizce geçilir.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
 - IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir. Caddy arkasında gerçek istemci IP'si `TRUSTED_PROXIES` ile okunur.

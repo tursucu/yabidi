@@ -75,6 +75,8 @@ type Store struct {
 
 	photos *mongo.Collection
 
+	assistant    *mongo.Collection
+	reports      *mongo.Collection
 	reviewLogins *mongo.Collection
 
 	appleTokens      *mongo.Collection
@@ -124,6 +126,8 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 
 		photos: db.Collection(colPhotos),
 
+		assistant:    db.Collection(colAssistant),
+		reports:      db.Collection(colReports),
 		reviewLogins: db.Collection(colReviewLogins),
 
 		appleTokens:      db.Collection(colAppleTokens),
@@ -149,6 +153,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, financeValidators())
 	maps.Copy(schemas, notifyValidators())
 	maps.Copy(schemas, photoValidators())
+	maps.Copy(schemas, assistantValidators())
 	maps.Copy(schemas, reviewValidators())
 	maps.Copy(schemas, appleValidators())
 	maps.Copy(schemas, widgetValidators())
@@ -188,6 +193,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		}
 	}
 	maps.Copy(indexes, s.notifyIndexes())
+	maps.Copy(indexes, s.assistantIndexes())
 	maps.Copy(indexes, s.reviewIndexes())
 	maps.Copy(indexes, s.appleIndexes())
 	maps.Copy(indexes, s.widgetIndexes())

@@ -819,7 +819,7 @@ private struct AsstSimulationCard: View {
             }
         }
         .frame(height: 104)
-        .accessibilityLabel(Text("Kalan borç: mevcut planla \(Fmt.monthYear(oldDate)), ayda \(store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(simulation.extra, decimals: false)) fazlasıyla \(Fmt.monthYear(newDate))."))
+        .accessibilityLabel(Text("Kalan borç: mevcut planla \(Fmt.monthYear(oldDate)), ayda \(store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(simulation.extra, currency: store.assistantCurrency, decimals: false)) fazlasıyla \(Fmt.monthYear(newDate))."))
     }
 }
 

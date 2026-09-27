@@ -161,6 +161,12 @@ func run() error {
 	// App Review inceleme hesapları: yalnızca listedeki adresler sabit koduyla, e-posta gönderilmeden girer.
 	if cfg.ReviewLogin() {
 		authSvc.Review = review.NewAllowlist(cfg.JWTSecret, cfg.ReviewAccounts)
+		// Girişte örnek veri (review.go): veri seti yoksa sunucu açılmaz.
+		seeder, err := newReviewSeeder(cfg, st, logger)
+		if err != nil {
+			return err
+		}
+		authSvc.ReviewSeeder = seeder
 	}
 	switch {
 	case cfg.MailEnabled():
