@@ -985,9 +985,74 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.attachment.documentPhotoBlurry", defaultValue: "Blurry document photo", locale: L10n.locale, bundle: .main)
     }
 
+    /// The camera isn’t available
+    static var assistantAttachmentErrorCameraTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.cameraTitle", defaultValue: "The camera isn’t available", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I couldn’t open the camera on this device. You can choose a photo instead.
+    static var assistantAttachmentErrorCameraUnavailable: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.cameraUnavailable", defaultValue: "I couldn’t open the camera on this device. You can choose a photo instead.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I couldn’t open this file
+    static var assistantAttachmentErrorCantOpenTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.cantOpenTitle", defaultValue: "I couldn’t open this file", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This PDF is password-protected. Save a copy without the password, or take photos of the pages.
+    static var assistantAttachmentErrorLocked: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.locked", defaultValue: "This PDF is password-protected. Save a copy without the password, or take photos of the pages.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Try again with a sharp photo in good light, or enter the expense manually.
+    static var assistantAttachmentErrorNoText: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.noText", defaultValue: "Try again with a sharp photo in good light, or enter the expense manually.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I couldn’t read any text
+    static var assistantAttachmentErrorNoTextTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.noTextTitle", defaultValue: "I couldn’t read any text", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This file is too big
+    static var assistantAttachmentErrorTooBigTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.tooBigTitle", defaultValue: "This file is too big", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can read up to 30,000 characters at a time. Choose a shorter file or take photos of the pages you need.
+    static var assistantAttachmentErrorTooLong: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.tooLong", defaultValue: "I can read up to 30,000 characters at a time. Choose a shorter file or take photos of the pages you need.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can read up to 10 pages at a time. Choose a shorter file or take photos of the pages you need.
+    static var assistantAttachmentErrorTooManyPages: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.tooManyPages", defaultValue: "I can read up to 10 pages at a time. Choose a shorter file or take photos of the pages you need.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Choose a PDF or a photo of your receipt or statement.
+    static var assistantAttachmentErrorUnreadable: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.error.unreadable", defaultValue: "Choose a PDF or a photo of your receipt or statement.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %lld details hidden
+    static func assistantAttachmentHiddenCount(count: Int) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.hiddenCount", defaultValue: "\(count) details hidden", locale: L10n.locale, bundle: .main)
+    }
+
     /// %lld pages
     static func assistantAttachmentPageCount(pageCount: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.attachment.pageCount", defaultValue: "\(pageCount) pages", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Only the masked text is sent. The file stays on your phone.
+    static var assistantAttachmentPrivacyNote: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.privacyNote", defaultValue: "Only the masked text is sent. The file stays on your phone.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Reading…
+    static var assistantAttachmentReading: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.reading", defaultValue: "Reading…", locale: L10n.locale, bundle: .main)
     }
 
     /// Receipt photo
@@ -998,6 +1063,11 @@ nonisolated extension LocalizedStringResource {
     /// Blurry receipt photo
     static var assistantAttachmentReceiptPhotoBlurry: LocalizedStringResource {
         LocalizedStringResource("assistant.attachment.receiptPhotoBlurry", defaultValue: "Blurry receipt photo", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Remove attachment
+    static var assistantAttachmentRemoveA11yLabel: LocalizedStringResource {
+        LocalizedStringResource("assistant.attachment.remove.a11yLabel", defaultValue: "Remove attachment", locale: L10n.locale, bundle: .main)
     }
 
     /// Your assets
@@ -1310,6 +1380,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.reviewNote.cashAdvance", defaultValue: "I didn’t select the cash advance. You could track it as a separate debt instead.", locale: L10n.locale, bundle: .main)
     }
 
+    /// I didn’t select the lines marked Review. You can check them against the document and select them.
+    static var assistantConfirmReviewNoteDocument: LocalizedStringResource {
+        LocalizedStringResource("assistant.confirm.reviewNote.document", defaultValue: "I didn’t select the lines marked Review. You can check them against the document and select them.", locale: L10n.locale, bundle: .main)
+    }
+
     /// Save %lld transactions
     static func assistantConfirmSaveCount(selectedCount: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.saveCount", defaultValue: "Save \(selectedCount) transactions", locale: L10n.locale, bundle: .main)
@@ -1350,9 +1425,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.consent.benefit.noAdvice", defaultValue: "I don’t give advice, and I never change a record without your OK.", locale: L10n.locale, bundle: .main)
     }
 
-    /// Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.
+    /// Only text is sent: what you type or say, and the text of receipts and documents you attach, read on your phone with card numbers, IBANs, ID numbers, email addresses and your name masked. Photos, files and recordings never leave your phone.
     static var assistantConsentBenefitTextOnly: LocalizedStringResource {
-        LocalizedStringResource("assistant.consent.benefit.textOnly", defaultValue: "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("assistant.consent.benefit.textOnly", defaultValue: "Only text is sent: what you type or say, and the text of receipts and documents you attach, read on your phone with card numbers, IBANs, ID numbers, email addresses and your name masked. Photos, files and recordings never leave your phone.", locale: L10n.locale, bundle: .main)
     }
 
     /// Details are in our [Privacy Policy](https://yabidi.com/privacy).
@@ -1360,9 +1435,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.consent.details", defaultValue: "Details are in our [Privacy Policy](https://yabidi.com/privacy).", locale: L10n.locale, bundle: .main)
     }
 
-    /// To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.
+    /// To answer you, your message, the text of any receipt or document you attach, your chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.
     static var assistantConsentMessage: LocalizedStringResource {
-        LocalizedStringResource("assistant.consent.message", defaultValue: "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("assistant.consent.message", defaultValue: "To answer you, your message, the text of any receipt or document you attach, your chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.", locale: L10n.locale, bundle: .main)
     }
 
     /// To continue, allow the assistant to use your data.
@@ -3718,6 +3793,11 @@ nonisolated extension LocalizedStringResource {
     /// Email updated
     static var emailChangeUpdatedToast: LocalizedStringResource {
         LocalizedStringResource("email.change.updatedToast", defaultValue: "Email updated", locale: L10n.locale, bundle: .main)
+    }
+
+    /// This document is too long for me. I can read up to 10 pages or 30,000 characters.
+    static var errorAssistantAttachmentTooLarge: LocalizedStringResource {
+        LocalizedStringResource("error.assistant.attachmentTooLarge", defaultValue: "This document is too long for me. I can read up to 10 pages or 30,000 characters.", locale: L10n.locale, bundle: .main)
     }
 
     /// The assistant is busy right now. Try again in a little while.
@@ -7541,6 +7621,7 @@ nonisolated extension LocalizedStringResource {
 nonisolated enum L10nSamples {
     static var plural: [(key: String, resource: LocalizedStringResource)] {
         [
+            ("assistant.attachment.hiddenCount", .assistantAttachmentHiddenCount(count: 3)),
             ("assistant.attachment.pageCount", .assistantAttachmentPageCount(pageCount: 3)),
             ("assistant.confirm.collapsedCount", .assistantConfirmCollapsedCount(count: 3)),
             ("assistant.confirm.saveCount", .assistantConfirmSaveCount(selectedCount: 3)),

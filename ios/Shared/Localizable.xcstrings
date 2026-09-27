@@ -5881,6 +5881,396 @@
         }
       }
     },
+    "assistant.attachment.error.cameraTitle": {
+      "comment": "Assistant › error sheet title when the user picks Take photo on a device without a camera, or the camera failed. (max ~40 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera isn’t available"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’appareil photo n’est pas disponible"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’appareil photo n’est pas disponible"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera kullanılamıyor"
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.cameraUnavailable": {
+      "comment": "Assistant › error sheet message under 'The camera isn’t available'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t open the camera on this device. You can choose a photo instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas pu ouvrir l’appareil photo sur cet appareil. Vous pouvez plutôt choisir une photo."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas pu ouvrir l’appareil photo sur cet appareil. Vous pouvez plutôt choisir une photo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazda kamerayı açamadım. Bunun yerine fotoğraf seçebilirsin."
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.cantOpenTitle": {
+      "comment": "Assistant › error sheet title for a damaged, unsupported or password-protected file. (max ~40 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t open this file"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas pu ouvrir ce fichier"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas pu ouvrir ce fichier"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosyayı açamadım"
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.locked": {
+      "comment": "Assistant › error sheet message under 'I couldn’t open this file' for a password-protected PDF.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This PDF is password-protected. Save a copy without the password, or take photos of the pages."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce PDF est protégé par un mot de passe. Enregistrez une copie sans mot de passe ou prenez les pages en photo."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce PDF est protégé par un mot de passe. Enregistrez une copie sans mot de passe ou prenez les pages en photo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu PDF parolalı. Parolasız bir kopyasını kaydet ya da sayfaların fotoğrafını çek."
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.noText": {
+      "comment": "Assistant › error sheet message under 'I couldn’t read any text', above three photo tips.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again with a sharp photo in good light, or enter the expense manually."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayez avec une photo nette et bien éclairée, ou saisissez la dépense à la main."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayez avec une photo nette et bien éclairée, ou saisissez la dépense à la main."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işığı iyi, net bir fotoğrafla tekrar dene ya da harcamayı elle gir."
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.noTextTitle": {
+      "comment": "Assistant › error sheet title when text recognition found nothing in the photo or file (blurry, dark, blank). (max ~40 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t read any text"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pu lire aucun texte"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pu lire aucun texte"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazı okuyamadım"
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.tooBigTitle": {
+      "comment": "Assistant › error sheet title when an attached PDF has more than 10 pages or more than 30,000 characters of text. Nothing was sent. (max ~40 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is too big"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce fichier est trop volumineux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce fichier est trop volumineux"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya çok büyük"
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.tooLong": {
+      "comment": "Assistant › error sheet message under 'This file is too big' when the text read from the document is longer than 30,000 characters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can read up to 30,000 characters at a time. Choose a shorter file or take photos of the pages you need."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je peux lire jusqu’à 30 000 caractères à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je peux lire jusqu’à 30 000 caractères à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir seferde en çok 30.000 karakter okuyabilirim. Daha kısa bir dosya seç ya da gereken sayfaların fotoğrafını çek."
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.tooManyPages": {
+      "comment": "Assistant › error sheet message under 'This file is too big' when the PDF has more than 10 pages.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can read up to 10 pages at a time. Choose a shorter file or take photos of the pages you need."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je peux lire jusqu’à 10 pages à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je peux lire jusqu’à 10 pages à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir seferde en çok 10 sayfa okuyabilirim. Daha kısa bir dosya seç ya da gereken sayfaların fotoğrafını çek."
+          }
+        }
+      }
+    },
+    "assistant.attachment.error.unreadable": {
+      "comment": "Assistant › error sheet message under 'I couldn’t open this file' when the file isn't a PDF or an image, or is damaged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a PDF or a photo of your receipt or statement."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez un PDF ou une photo de votre reçu ou de votre relevé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez un PDF ou une photo de votre reçu ou de votre relevé."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fişinin ya da ekstrenin PDF’ini veya fotoğrafını seç."
+          }
+        }
+      }
+    },
+    "assistant.attachment.hiddenCount": {
+      "comment": "Assistant › attachment chip and sent-file bubble, second line: how many sensitive details (card numbers, IBANs, ID numbers, email addresses, the user's name) were masked on the phone before sending. Joined with the page count by ' · ' (e.g. '2 pages · 3 details hidden'). (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld detail hidden"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld details hidden"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld informations masquées"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld information masquée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld informations masquées"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld informations masquées"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld information masquée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld informations masquées"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bilgi gizlendi"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bilgi gizlendi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "assistant.attachment.pageCount": {
       "comment": "Assistant chat › second line of a PDF the user sent, joined with the file size by ' · ' (e.g. '3 pages · 412 KB'). Sample-data mode only (file import is demo-only today). (max ~16 chars)",
       "extractionState": "manual",
@@ -5971,6 +6361,66 @@
         }
       }
     },
+    "assistant.attachment.privacyNote": {
+      "comment": "Assistant › under the attachment chip once the document is read: reassures that the photo or file itself is not uploaded, only its text with sensitive numbers masked.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the masked text is sent. The file stays on your phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte masqué est envoyé. Le fichier reste sur votre téléphone."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte masqué est envoyé. Le fichier reste sur votre téléphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca maskelenmiş yazı gider; dosya telefonundan çıkmaz."
+          }
+        }
+      }
+    },
+    "assistant.attachment.reading": {
+      "comment": "Assistant › message field › attachment chip while the photo or file is being read on the phone (text recognition, before anything is sent). Short. (max ~18 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lecture…"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lecture…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okunuyor…"
+          }
+        }
+      }
+    },
     "assistant.attachment.receiptPhoto": {
       "comment": "Assistant chat › photo the user sent (right-aligned tile): caption shown when no image preview exists, and the tile's VoiceOver label. Sample-data mode only. (max ~20 chars)",
       "extractionState": "manual",
@@ -6027,6 +6477,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bulanık fiş fotoğrafı"
+          }
+        }
+      }
+    },
+    "assistant.attachment.remove.a11yLabel": {
+      "comment": "Assistant › attachment chip › small x button that removes the attachment before sending (also stops reading). VoiceOver label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove attachment"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retirer la pièce jointe"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retirer la pièce jointe"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eki kaldır"
           }
         }
       }
@@ -7951,6 +8431,36 @@
         }
       }
     },
+    "assistant.confirm.reviewNote.document": {
+      "comment": "Assistant chat › confirmation card from a receipt or statement › note under the rows when some rows are marked Review (the AI was unsure) and left unchecked. Offers an option, not advice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn’t select the lines marked Review. You can check them against the document and select them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas sélectionné les lignes « À vérifier ». Vous pouvez les comparer au document et les sélectionner."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je n’ai pas sélectionné les lignes « À vérifier ». Vous pouvez les comparer au document et les sélectionner."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrol edilecek satırları seçmedim; belgeyle karşılaştırıp seçebilirsin."
+          }
+        }
+      }
+    },
     "assistant.confirm.saveCount": {
       "comment": "Assistant chat › multi-transaction confirmation card › primary button; the number is how many rows are checked. (max ~28 chars)",
       "extractionState": "manual",
@@ -8318,25 +8828,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent."
+            "value": "Only text is sent: what you type or say, and the text of receipts and documents you attach, read on your phone with card numbers, IBANs, ID numbers, email addresses and your name masked. Photos, files and recordings never leave your phone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés."
+            "value": "Seul du texte est envoyé : ce que vous écrivez ou dites, et le texte des reçus et documents que vous joignez, lu sur votre téléphone avec les numéros de carte, IBAN, numéros d’identité, adresses courriel et votre nom masqués. Les photos, fichiers et enregistrements ne quittent jamais votre téléphone."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés."
+            "value": "Seul du texte est envoyé : ce que vous écrivez ou dites, et le texte des reçus et documents que vous joignez, lu sur votre téléphone avec les numéros de carte, IBAN, numéros d’identité, adresses courriel et votre nom masqués. Les photos, fichiers et enregistrements ne quittent jamais votre téléphone."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez."
+            "value": "Yalnızca metin gider: yazdıkların, söylediklerin ve eklediğin fiş ile belgelerin telefonunda okunan yazısı; kart numaraları, IBAN, kimlik numaraları, e-posta adresleri ve adın maskelenir. Fotoğraf, dosya ve ses kaydı telefonundan çıkmaz."
           }
         }
       }
@@ -8378,25 +8888,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money."
+            "value": "To answer you, your message, the text of any receipt or document you attach, your chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
+            "value": "Pour vous répondre, votre message, le texte des reçus ou documents que vous joignez, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
+            "value": "Pour vous répondre, votre message, le texte des reçus ou documents que vous joignez, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur."
+            "value": "Cevap verebilmem için mesajın, eklediğin fiş ya da belgenin yazısı, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur."
           }
         }
       }
@@ -23787,6 +24297,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-posta adresin güncellendi"
+          }
+        }
+      }
+    },
+    "error.assistant.attachmentTooLarge": {
+      "comment": "Assistant chat error attachment_too_large (the server refused an attachment over 10 pages or 30,000 characters). The app checks the same limits first, so this is rare.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This document is too long for me. I can read up to 10 pages or 30,000 characters."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce document est trop long pour moi. Je peux lire jusqu’à 10 pages ou 30 000 caractères."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce document est trop long pour moi. Je peux lire jusqu’à 10 pages ou 30 000 caractères."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belge okumak için çok uzun. En çok 10 sayfa ya da 30.000 karakter okuyabilirim."
           }
         }
       }
