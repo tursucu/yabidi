@@ -51,6 +51,8 @@
   - Belge telefonda metne çevrilir: görselde Vision, PDF'te PDFKit, taranmış PDF'te sayfa sayfa OCR.
   - Kart numarası (son 4 hane kalır), IBAN, TC kimlik numarası, SSN ve kullanıcının kendi adı telefonda maskelenir. Görsel ve dosya telefondan çıkmaz; Claude'a yalnızca maskelenmiş metin gider.
   - Claude hareketleri onay kartı olarak önerir; kullanıcı onaylamadan hiçbir şey kaydedilmez.
+  - **Belge içeriğini saklamayız (kurucu, 27 Eylül 2026):** belgenin maskelenmiş metni sunucuda mesajdan 24 saat sonra silinir (saatlik tur, en geç 25 saat). Bu sürede asistan "devam" deyince kalan satırları önerebilir; sonra belgenin yeniden eklenmesi gerekir. Sohbette belgenin yerinde "silindi" notu kalır. Ayrıntı: api/README.md › Ekler › Saklama.
+  - Gecelik yedekler o an 24 saatini doldurmamış belge metinlerini yedeğin saklama süresince taşır (deploy/backup.sh: sunucuda 14 gün, sunucu dışında 30 gün; Hetzner görüntüsü 7 gün). Gizlilik metni buna göre yazılmalı ya da yedek belge metnini dışarıda bırakmalı.
   - Bu, §6'daki "fiş ve ekstre okuma v1'den çıkar" maddesinin yerine geçer. Banka bağlantısı hâlâ v1'de yok.
 - **Sesli mod tamamen cihazda kalır** (kurucu). Claude'un ses API'si yok; bulut sesi denemesi iptal edildi.
   - Asistan dili Türkçe, İngilizce ya da Fransızcadır: "Asistan dili" ayarı tanımayı, okuma sesini ve cevap dilini birlikte belirler.

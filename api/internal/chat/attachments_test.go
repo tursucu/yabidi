@@ -119,7 +119,7 @@ func TestAttachmentWrappedAsDocumentData(t *testing.T) {
 	convID, _ := store.ParseID(res.last()["conversationId"].(string))
 	stored, _ := e.store.RecentMessages(context.Background(), e.user.ID, convID, 10)
 	user := stored[0]
-	if !user.Visible || len(user.Blocks) != 2 || user.Blocks[0].Origin != originDocument || user.Blocks[1].Origin != store.OriginMessage {
+	if !user.Visible || len(user.Blocks) != 2 || user.Blocks[0].Origin != store.OriginDocument || user.Blocks[1].Origin != store.OriginMessage {
 		t.Fatalf("saklanan kullanıcı mesajı: %+v", user)
 	}
 	if user.Blocks[0].Text != doc {
@@ -152,7 +152,7 @@ func TestAttachmentWithoutText(t *testing.T) {
 	}
 	convID, _ := store.ParseID(res.last()["conversationId"].(string))
 	stored, _ := e.store.RecentMessages(context.Background(), e.user.ID, convID, 10)
-	if len(stored[0].Blocks) != 1 || stored[0].Blocks[0].Origin != originDocument || !stored[0].Visible || stored[0].HasUserText() {
+	if len(stored[0].Blocks) != 1 || stored[0].Blocks[0].Origin != store.OriginDocument || !stored[0].Visible || stored[0].HasUserText() {
 		t.Fatalf("yalnızca belge saklanmalı: %+v", stored[0])
 	}
 }
