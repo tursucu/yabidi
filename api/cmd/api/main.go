@@ -178,6 +178,7 @@ func run() error {
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,
 		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
+		client: newClientConfig(cfg),
 	}).routes()
 
 	srv := &http.Server{

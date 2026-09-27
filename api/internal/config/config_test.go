@@ -427,6 +427,34 @@ func TestFreeAIMessagesPerMonth(t *testing.T) {
 	}
 }
 
+func TestClientSettings(t *testing.T) {
+	c, err := Load(env(base()))
+	if err != nil || c.MinAppVersion != DefaultMinAppVersion || c.SupportURL != DefaultSupportURL {
+		t.Fatalf("varsayılanlar: %v %q %q", err, c.MinAppVersion, c.SupportURL)
+	}
+	for _, v := range []string{"1", "1.0", "1.2.3", "10.20.30"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if c, err := Load(env(m)); err != nil || c.MinAppVersion != v {
+			t.Errorf("%q kabul edilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"1.0.0.0", "v1.0", "1.0-beta", "1..0", "1.0 (42)"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "MIN_APP_VERSION") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"http://yabidi.com/support", "yabidi.com/support", "https://", "https://user:pass@yabidi.com/support"} {
+		m := base()
+		m["SUPPORT_URL"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "SUPPORT_URL") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
+		}
+	}
+}
+
 // reviewJSON verilen kodla tek adreslik REVIEW_ACCOUNTS değeri (strongSecret'la).
 func reviewJSON(email, code string) string {
 	h := review.CodeHMAC(review.Key([]byte(strongSecret)), email, code)

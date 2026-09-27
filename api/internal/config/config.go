@@ -24,6 +24,7 @@ import (
 	"net/mail"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -45,7 +46,14 @@ const (
 	DefaultReminderInterval = 5 * time.Minute
 	// DefaultFreeAIMessagesPerMonth ücretsiz planın aylık sohbet mesajı sınırı.
 	DefaultFreeAIMessagesPerMonth = 10
+	// DefaultMinAppVersion desteklenen en eski uygulama sürümü (ilk sürüm).
+	DefaultMinAppVersion = "1.0"
+	// DefaultSupportURL destek sayfası (App Store Connect'teki Support URL ile aynı).
+	DefaultSupportURL = "https://yabidi.com/support"
 )
+
+// appVersionRE uygulama sürümü: 1 ile 3 parçalı sayılar ("1.0", "1.2.3").
+var appVersionRE = regexp.MustCompile(`^[0-9]{1,4}(\.[0-9]{1,4}){0,2}$`)
 
 // .env.example'daki yer tutucular. Geliştirme dışında bunlarla açılmaz.
 const (
@@ -107,6 +115,10 @@ type Config struct {
 	// ReviewDataDir REVIEW_DATA_DIR: örnek veri setlerinin klasörü (spec/). Boşsa
 	// çalışma klasöründen yukarı doğru aranır; sunucuda /spec (compose bağlar).
 	ReviewDataDir string
+	// GET /v1/config: uygulamanın desteklenen en eski sürümü (MIN_APP_VERSION,
+	// "1.0" gibi) ve destek sayfası (SUPPORT_URL, https).
+	MinAppVersion string
+	SupportURL    string
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 	// Alerts yalnızca production: canlıda bir özelliği kapatan eksik ayarlar
@@ -413,6 +425,16 @@ func Load(getenv func(string) string) (Config, error) {
 		warnOrAlert("inceleme hesabı açık ama e-postayla giriş kapalı (RESEND_API_KEY boş): /v1/config email=false, uygulama e-posta girişini gizler ve App Review inceleme hesabıyla giremez")
 	case c.IsProduction() && !c.ReviewLogin():
 		c.Warnings = append(c.Warnings, "REVIEW_LOGIN_ENABLED kapalı: App Review için inceleme hesabı yok")
+	}
+
+	// Uygulamaya yayımlanan ayarlar (GET /v1/config).
+	c.MinAppVersion = get("MIN_APP_VERSION", DefaultMinAppVersion)
+	if !appVersionRE.MatchString(c.MinAppVersion) {
+		errs = append(errs, fmt.Errorf(`MIN_APP_VERSION "1.0" ya da "1.2.3" biçiminde olmalı (şu an %q)`, c.MinAppVersion))
+	}
+	c.SupportURL = get("SUPPORT_URL", DefaultSupportURL)
+	if u, err := url.Parse(c.SupportURL); err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
+		errs = append(errs, fmt.Errorf("SUPPORT_URL https:// ile başlayan tam adres olmalı (ör. %s)", DefaultSupportURL))
 	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {
