@@ -7,7 +7,7 @@ Phase 1 (27 Sep 2026) made English (US) the source language, kept Turkish exactl
 - Diğer ekiplerin dosyaları (asistan ve ses, widget'lar, abonelik, örnek veri) ilk aşamada değişmedi; hâlâ Türkçe metin içeriyorlar (aşağıda dosya dosya).
 - Sunucudaki bütçe ve borç adımları (500, 250) TRY büyüklüğünde; taban para birimine göre ölçeklenmeli.
 - Asistanın yerel ayrıştırıcısı (AssistantParser) Türkçe cümle anlıyor; İngilizce ve Fransızca için çeviri değil yeni kurallar gerekir.
-- Avrupa dilleri (de, it, es, nl) ilk aşamada eklenen 62 metnin çevirisini bekliyor.
+- Avrupa dilleri (de, it, es, nl) ilk aşamada eklenen ya da kısalan 63 metnin çevirisini bekliyor.
 
 ## How phase 1 works (for whoever continues)
 
@@ -27,7 +27,7 @@ Counts are string literals that look Turkish (UI text; log lines excluded) on 27
 | Assistant and voice | `ios/Yabidi/Features/Assistant/*` (AssistantModel 72, AssistantCardViews 61, AssistantToolCardViews 47, AssistantParser 43, VoiceViews 42, AssistantEngine 40, AssistantSettingsView 25, AssistantSpeech 17, AssistantView 14, AssistantMessageViews 12, CameraView 12, AssistantSupport 8, SpeechTranscription 4, AssistantToolCards 3, VoiceConversation 1), `ios/Yabidi/Services/ChatProtocol.swift` 4 | ~405 | 186 entries in `strings.json` point at `Features/Assistant` and are already in the catalog with accessors; the views still use Turkish literals and need the same conversion as the other screens (texts added on main since 26 Sep, such as the AI consent and memory screens, are not in `strings.json` yet). `AssistantParser` and the local engine understand Turkish sentences ("85 lira kahve"): English and French need their own parsing rules and examples, not a translation. Server side: `api/internal/chat` (system prompt, tool results, refusals, quota texts; surface `api` in `strings.json`). |
 | Widgets | `ios/YabidiWidgets/YabidiWidgets.swift` (31) | 31 | The 21 widget strings (surface `widget`) are already in `ios/Shared/Localizable.xcstrings`, and `ios/Shared` belongs to the widget target, so the generated accessors work there; only the widget code needs converting. |
 | Subscriptions | `ios/Yabidi/Features/Home/PaywallView.swift` (23), `api/internal/billing`, `deploy/` | 23 | 30 entries in `strings.json` point at `PaywallView`. Prices come from StoreKit and are localized by the system. The Premium card in Profile is converted. |
-| Demo data | `ios/Shared/Model/MockData.swift` (49) | 49 | This is the Turkish demo set and stays Turkish on purpose; the US and Canadian sets are `DemoData/mock-view.us.json` and `mock-view.ca.json`. Related demo-only Turkish: the split suggestion notes in `SplitView.swift` (`SplitSeed`, "Gıda, 9 kalem") shown only for the Turkish demo receipt, and the demo profile name in `ProfileService.swift`. |
+| Demo data | `ios/Shared/Model/MockData.swift` (49) | 49 | This is the Turkish demo set and stays Turkish on purpose; the US and Canadian sets are `DemoData/mock-view.us.json` and `mock-view.ca.json`. Related demo-only Turkish: the split suggestion notes in `SplitView.swift` (`SplitSeed`, "Gıda, 9 kalem") shown only for the Turkish demo receipt, and the demo profile ("Ayşe Yılmaz", ad@ornek.com) in `ProfileService.swift`, which also appears in the US and Canadian demo screens. The Canadian set is English only: in fr-CA its account names ("Chequing", "Savings"), goal names and notifications stay English, so French App Store screenshots need a French variant of the set. |
 
 ## 2. Server work
 
@@ -42,13 +42,20 @@ Counts are string literals that look Turkish (UI text; log lines excluded) on 27
 - Turkish-only helpers: `TurkishSuffix` in `Rules.swift` (vowel harmony, month and number words), `TxTurkish`, `HomeSuffix` and the `acct…Suffix` functions run only for Turkish. `acctMockIBAN` knows Turkish bank codes; it only builds the demo IBAN.
 - `AuthService.useDevToken` names the DEBUG developer session "Geliştirici" (DEBUG builds only).
 - Developer logs (`Logger`) stay Turkish.
+- The app-hosted tests (`ios/YabidiTests`, assistant and voice) expect Turkish text and formats, so the scheme's test action runs them with language `tr` and region `TR`. Drop that once the assistant is localized.
 - `ios/Shared/Model/FinanceView.swift` pre-load defaults (`budgetMin`, `budgetStep` 500) as above.
 
 ## 4. Languages beyond the launch set
 
-`validate.py` reports de, it, es and nl as incomplete: 62 strings added in phase 1 (profile editing, email change, name step, country row, currency option, email-change email, assistant settings row, launch sample amount) have no translation in those languages yet. Use the kit in `tools/translation-brief.md`. `fr-CA` overrides exist only where Canadian usage differs; everything else falls back to `fr` when the catalog is built.
+`validate.py` reports de, it, es and nl as incomplete: 63 strings (62 added in phase 1: profile editing, email change, name step, country row, currency option, email-change email, assistant settings row, launch sample amount; plus the shortened `addAccount.chooser.privacyNote`) have no translation in those languages yet. Use the kit in `tools/translation-brief.md`. `fr-CA` overrides exist only where Canadian usage differs; everything else falls back to `fr` when the catalog is built.
 
-## 5. Checks worth adding
+## 5. Layout notes from the en-US and fr-CA screenshot run
+
+- `YBBadge` never shrinks (`.fixedSize()`), so a long badge next to other content pushes the row, and then the whole page, wider than the screen. Keep badge translations within `maxChars`; phase 1 shortened fr `onboarding.accounts.fromBankStatementBadge` for this reason. `accounts.row.disconnectedBadge` (fr "Connexion interrompue", 21 > 18) was not seen in the demo screens and is worth a check.
+- 37 fr and fr-CA entries are longer than their `maxChars` and carry a `"short"` form. The catalog uses `"value"` only; the screens seen in the demo all fit, so the short forms were not wired in. If a tight spot shows up, either use the short form as the value or give that spot its own key.
+- Money inputs place the symbol by locale (`Fmt.symbolLeads`): "$ 0.00" leads, "0,00 $" and "0,00 ₺" trail.
+
+## 6. Checks worth adding
 
 - A build step (or CI job) that runs `to_xcstrings.py --check` and `to_server.py --check`, so an edited `strings.json` cannot ship without regenerated catalogs.
 - Snapshot runs per market: `YB_DEMO_MARKET=us YB_LANG=en YB_LOCALE=en_US ios/scripts/snap.sh …`, `YB_DEMO_MARKET=ca YB_LANG=fr-CA YB_LOCALE=fr_CA …`, and the Turkish baseline with `YB_LANG=tr YB_LOCALE=tr_TR`. Onboarding steps can be opened directly in DEBUG with `-yb.session onboarding -ybOnboardingStep budget`.
