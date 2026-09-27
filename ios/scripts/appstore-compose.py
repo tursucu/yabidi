@@ -153,9 +153,9 @@ def compose(raw, caption, canvas, style, tokens, draft=None):
 
     # Alt yazı bloğu: her zaman iki satırlık yer; satırlar blokta dikey ortalanır (büyük harf üstü ile taban çizgisi).
     font, lines = fit_caption(caption, style["caption"], W)
-    line_height = round(style["caption"]["lineHeight"] * round(style["caption"]["size"] * W))
+    line_height = round(style["caption"]["lineHeight"] * font.size)
     top = round(layout["captionTop"] * W)
-    block = 2 * line_height
+    block = 2 * round(style["caption"]["lineHeight"] * round(style["caption"]["size"] * W))
     cap = -font.getbbox("H", anchor="ls")[1]
     ink_height = (len(lines) - 1) * line_height + cap
     baseline = top + (block - ink_height) / 2 + cap
@@ -185,11 +185,11 @@ def compose(raw, caption, canvas, style, tokens, draft=None):
     image.paste(phone, (x, y), phone)
 
     if draft:
-        draft_label(image, draft, style, tokens)
+        draft_label(image, draft, style)
     return image
 
 
-def draft_label(image, text, style, tokens):
+def draft_label(image, text, style):
     """Taslak görüntünün yanlışlıkla yüklenmemesi için üst kenarda etiket."""
     W = image.width
     font = load_font({"fonts": style["caption"]["fonts"], "weight": "Semibold"}, round(0.022 * W))

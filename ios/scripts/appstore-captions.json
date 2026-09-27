@@ -1,0 +1,69 @@
+{
+  "about": "App Store ekran görüntülerinin sırası, alt yazıları ve görünüşü (ios/scripts/appstore-shots.sh, appstore-compose.py). Alt yazılar en çok iki satır, cümle düzeninde; yalnızca v1'deki özellikler (fiş okuma, banka bağlantısı yok), tavsiye dili yok. Elle satır bölmek için \\n. shots[].capture ios/scripts/snap.sh'taki ekran adıdır (assistant-chat-* örnek sohbetin 1., 2., 3. turu). Renkler design/system/tokens.json'dan (tokenTheme temasının değeri).",
+  "theme": "dark",
+  "tokenTheme": "light",
+  "background": "primary",
+  "caption": {
+    "color": "on-primary",
+    "fonts": ["/System/Library/Fonts/SFNSRounded.ttf", "/System/Library/Fonts/SFNS.ttf"],
+    "weight": "Bold",
+    "size": 0.078,
+    "minSize": 0.064,
+    "lineHeight": 1.14,
+    "maxWidth": 0.86
+  },
+  "layout": {
+    "captionTop": 0.11,
+    "gap": 0.075,
+    "bottom": 0.07,
+    "maxDeviceWidth": 0.86
+  },
+  "device": {
+    "bezel": 0.032,
+    "edge": 0.006,
+    "outerRadius": 0.168,
+    "screenRadius": 0.136,
+    "bezelColor": "#1B1C1F",
+    "edgeColor": "#2E3035"
+  },
+  "shadow": {
+    "color": "#0B1A4D",
+    "opacity": 0.55,
+    "blur": 0.03,
+    "offsetY": 0.02
+  },
+  "shots": [
+    { "file": "01-assistant-add", "capture": "assistant-chat-add" },
+    { "file": "02-summary", "capture": "home" },
+    { "file": "03-budget", "capture": "plans-budget" },
+    { "file": "04-debt-plan", "capture": "plans-debts" },
+    { "file": "05-goals", "capture": "plans-goals" },
+    { "file": "06-assistant-ask", "capture": "assistant-chat-dining" }
+  ],
+  "captions": {
+    "en-US": {
+      "01-assistant-add": "Just tell yabidi what you spent",
+      "02-summary": "See where your money goes",
+      "03-budget": "A budget that keeps you on track",
+      "04-debt-plan": "Your debt-free date, step by step",
+      "05-goals": "Save for what matters",
+      "06-assistant-ask": "Talk to your money"
+    },
+    "en-CA": {
+      "01-assistant-add": "Just tell yabidi what you spent",
+      "02-summary": "See where your money goes",
+      "03-budget": "A budget that keeps you on track",
+      "04-debt-plan": "Your debt-free date, step by step",
+      "05-goals": "Save for what matters",
+      "06-assistant-ask": "Talk to your money"
+    },
+    "tr": {
+      "01-assistant-add": "Harcamanı yaz ya da söyle",
+      "02-summary": "Paranın nereye gittiğini gör",
+      "03-budget": "Bütçeni yolunda tut",
+      "04-debt-plan": "Borçsuz olacağın güne adım adım",
+      "05-goals": "Hedeflerin için biriktir",
+      "06-assistant-ask": "Paranla konuş"
+    }
+  }
+}
