@@ -36,7 +36,11 @@
    - Ortak hesap yöneticide kalır. Ayrılanın eklediği hareketler ortak hesapta kalır ve kimin eklediği görünür.
 
 ## Abonelik
-- **Satın alma:** App Store ve Google Play'den, RevenueCat üzerinden yapılır. Sunucu RevenueCat bildirimiyle hakları günceller.
+- **Satın alma:** v1'deki altyapıyla, StoreKit 2 ve kendi sunucumuz; RevenueCat yok (pricing-and-subscriptions.md).
+  - Aile aboneliği aynı "yabidi Premium" grubunda ayrı bir ürün olur.
+  - Sunucu işlemi ve App Store Server Notifications'ı doğrulayıp hakkı yöneticiye yazar (`api/internal/billing`).
+  - Eşin Premium'u yöneticinin hakkından türer.
+  - Google Play gelince onun faturalandırması sunucuya ayrıca eklenir.
 - **Aile hakkı:** yöneticinin aile aboneliği iki üyeye de Premium verir.
 - **Abonelik biterse:** paylaşım ve ortak hesap salt okunur olur; veri silinmez.
 - **Apple'ın "Aile Paylaşımı"ndan farkı:** o ayrı bir özellik. Bizimki e-postayla davettir, Android'le de çalışır.
