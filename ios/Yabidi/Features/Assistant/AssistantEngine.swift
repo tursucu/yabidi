@@ -330,9 +330,7 @@ final class LocalAssistantEngine: AssistantEngine {
             ]
         case .greeting:
             return [
-                .text(Self.documentReadingAvailable
-                      ? String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")
-                      : String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")),
+                .text(String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")),
                 .chips(AsstChipSet(chips: Self.questionChips(currency: store.assistantCurrency))),
             ]
         case .thanks:

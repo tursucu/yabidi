@@ -183,9 +183,14 @@ nonisolated final class RecognizerPipeline: TranscriptionPipeline, @unchecked Se
         }
     }
 
+    /// Tanıyıcının son hatası (tanı ve testler için; metin yoksa neden).
+    var failure: String? { lock.withLock { failureText } }
+    private var failureText: String?
+
     private func handle(result: SFSpeechRecognitionResult?, error: (any Error)?) {
         let (text, resume): (String, CheckedContinuation<String, Never>?) = lock.withLock {
             if let result { latest = result.bestTranscription.formattedString }
+            if let error { failureText = (error as NSError).domain + " " + String((error as NSError).code) + ": " + error.localizedDescription }
             var resume: CheckedContinuation<String, Never>?
             if error != nil || result?.isFinal == true {
                 done = true
