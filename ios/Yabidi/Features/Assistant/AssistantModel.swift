@@ -1747,13 +1747,22 @@ enum AIConsent {
 
     private static var key: String { prefix + (AuthService.shared.user?.id ?? "anon") }
 
-    static var isGranted: Bool { UserDefaults.standard.string(forKey: key) == version }
+    /// Bu oturumda öğrenilen durum (kayıt yazılamasa da geçerli; ör. açılış argümanı aynı anahtarı gölgelediğinde).
+    private static var session: [String: Bool] = [:]
+
+    static var isGranted: Bool { session[key] ?? (UserDefaults.standard.string(forKey: key) == version) }
 
     /// Sunucu onayı yazdı.
-    static func markGranted() { UserDefaults.standard.set(version, forKey: key) }
+    static func markGranted() {
+        session[key] = true
+        UserDefaults.standard.set(version, forKey: key)
+    }
 
     /// Onay geri çekildi ya da sunucu bilmiyor; sonraki mesajda onay sayfası yeniden açılır.
-    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+    static func clear() {
+        session[key] = false
+        UserDefaults.standard.removeObject(forKey: key)
+    }
 }
 
 /// Onayın cihazdaki kaydı: gerçekte hesaba göre `AIConsent` (UserDefaults), testlerde bellekte.
