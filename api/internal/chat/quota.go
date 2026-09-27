@@ -30,8 +30,8 @@ type Quota struct {
 	// (FREE_AI_MESSAGES_PER_MONTH). 0 ise ücretsiz planda sohbet kapalıdır.
 	FreePerMonth int
 	// IsPremium ücretli planı olan kullanıcıyı sınırdan muaf tutar (mesajları
-	// yine sayılır). nil ise herkes ücretsiz plandadır.
-	// TODO(RevenueCat): abonelik doğrulaması gelince bağlanacak.
+	// yine sayılır). nil ise herkes ücretsiz plandadır. Sunucuda
+	// billing.Service.IsPremium bağlıdır (App Store aboneliği, cmd/api/main.go).
 	IsPremium func(ctx context.Context, userID store.ID) (bool, error)
 }
 

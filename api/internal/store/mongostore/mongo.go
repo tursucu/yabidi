@@ -48,6 +48,9 @@ const (
 
 	// Widget'ların salt okunur token'ları.
 	colWidgetTokens = "widgetTokens"
+	// App Store abonelikleri ve işlenmiş sunucu bildirimleri (billing.go).
+	colAppStoreSubs          = "appStoreSubscriptions"
+	colAppStoreNotifications = "appStoreNotifications"
 )
 
 // Store MongoDB deposudur.
@@ -82,6 +85,9 @@ type Store struct {
 	appleTokens      *mongo.Collection
 	appleRevocations *mongo.Collection
 	widgets          *mongo.Collection
+
+	appStoreSubs          *mongo.Collection
+	appStoreNotifications *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -133,6 +139,9 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		appleTokens:      db.Collection(colAppleTokens),
 		appleRevocations: db.Collection(colAppleRevocations),
 		widgets:          db.Collection(colWidgetTokens),
+
+		appStoreSubs:          db.Collection(colAppStoreSubs),
+		appStoreNotifications: db.Collection(colAppStoreNotifications),
 	}, nil
 }
 
@@ -157,6 +166,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, reviewValidators())
 	maps.Copy(schemas, appleValidators())
 	maps.Copy(schemas, widgetValidators())
+	maps.Copy(schemas, billingValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -197,6 +207,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(indexes, s.reviewIndexes())
 	maps.Copy(indexes, s.appleIndexes())
 	maps.Copy(indexes, s.widgetIndexes())
+	maps.Copy(indexes, s.billingIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {

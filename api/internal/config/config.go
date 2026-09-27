@@ -28,6 +28,7 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -165,6 +166,13 @@ type Config struct {
 	// TokenEncryptionKey saklanan Apple yenileme token'larını şifreler (AES-256-GCM,
 	// 32 bayt; TOKEN_ENCRYPTION_KEY base64). Değişirse eski token'lar açılmaz.
 	TokenEncryptionKey []byte
+	// App Store abonelikleri (internal/billing). AppStoreBundleID imzalı işlemdeki
+	// bundleId (varsayılan APPLE_BUNDLE_ID); AppStoreEnvironments kabul edilen
+	// ortamlar (Production, Sandbox; Xcode yalnızca dev); AppStoreAppAppleID
+	// doluysa Production bildirimlerinde uygulama kimliği denetlenir.
+	AppStoreBundleID     string
+	AppStoreEnvironments []string
+	AppStoreAppAppleID   int64
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 	// Alerts yalnızca production: canlıda bir özelliği kapatan eksik ayarlar
@@ -244,9 +252,51 @@ func (c Config) String() string {
 	if c.ReviewLogin() {
 		reviewAccounts = len(c.ReviewAccounts)
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s siwa=%t reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d reviewAccounts=%d",
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s siwa=%t reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d reviewAccounts=%d appStore=%s",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
-		mail, mode("apns", c.APNSEnabled()), c.SIWAEnabled(), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth, reviewAccounts)
+		mail, mode("apns", c.APNSEnabled()), c.SIWAEnabled(), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth, reviewAccounts,
+		strings.Join(c.AppStoreEnvironments, "+"))
+}
+
+// App Store ortamları (APPSTORE_ENVIRONMENTS; internal/store.StoreEnv* ile aynı yazım).
+var appStoreEnvironments = []string{"Production", "Sandbox", "Xcode"}
+
+// defaultAppStoreEnvironments Production ve Sandbox her ortamda kabul edilir:
+// App Review ve TestFlight satın alımları canlı uygulamada da Sandbox imzalıdır.
+// dev ayrıca Xcode'daki yerel StoreKit testini kabul eder.
+func defaultAppStoreEnvironments(env string) string {
+	if env == EnvDev {
+		return "Production,Sandbox,Xcode"
+	}
+	return "Production,Sandbox"
+}
+
+// parseAppStoreEnvironments virgüllü listeyi okur (büyük/küçük harf fark etmez).
+func parseAppStoreEnvironments(raw, env string) ([]string, error) {
+	var out []string
+	for _, s := range strings.Split(raw, ",") {
+		if s = strings.TrimSpace(s); s == "" {
+			continue
+		}
+		known := ""
+		for _, e := range appStoreEnvironments {
+			if strings.EqualFold(s, e) {
+				known = e
+			}
+		}
+		switch {
+		case known == "":
+			return nil, fmt.Errorf("APPSTORE_ENVIRONMENTS yalnızca Production, Sandbox ve Xcode içerebilir (%q geçersiz)", s)
+		case known == "Xcode" && env != EnvDev:
+			return nil, errors.New("APPSTORE_ENVIRONMENTS'ta Xcode yalnızca APP_ENV=dev iken olabilir (yerel imza Apple'a zincirlenmez)")
+		case !slices.Contains(out, known):
+			out = append(out, known)
+		}
+	}
+	if len(out) == 0 {
+		return nil, errors.New("APPSTORE_ENVIRONMENTS boş olamaz (ör. Production,Sandbox)")
+	}
+	return out, nil
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -526,6 +576,21 @@ func Load(getenv func(string) string) (Config, error) {
 	c.SupportURL = get("SUPPORT_URL", DefaultSupportURL)
 	if u, err := url.Parse(c.SupportURL); err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
 		errs = append(errs, fmt.Errorf("SUPPORT_URL https:// ile başlayan tam adres olmalı (ör. %s)", DefaultSupportURL))
+	}
+
+	// App Store abonelikleri.
+	c.AppStoreBundleID = get("APPSTORE_BUNDLE_ID", c.AppleBundleID)
+	if envs, err := parseAppStoreEnvironments(get("APPSTORE_ENVIRONMENTS", defaultAppStoreEnvironments(c.Env)), c.Env); err != nil {
+		errs = append(errs, err)
+	} else {
+		c.AppStoreEnvironments = envs
+	}
+	if raw := get("APPSTORE_APP_APPLE_ID", ""); raw != "" {
+		if id, err := strconv.ParseInt(raw, 10, 64); err != nil || id <= 0 {
+			errs = append(errs, errors.New("APPSTORE_APP_APPLE_ID App Store Connect'teki sayısal uygulama kimliği olmalı (ör. 6739012345)"))
+		} else {
+			c.AppStoreAppAppleID = id
+		}
 	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {

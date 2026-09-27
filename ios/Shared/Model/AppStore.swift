@@ -51,10 +51,10 @@ final class AppStore {
 
     /// Kaydedilen satır listede 1,5 sn vurgulanır.
     var highlightedTransactionID: UUID?
-    /// Premium (satın alma henüz örnek; sunucuya gitmez).
+    /// Premium: gerçek veride sunucunun kararı (`me.plan`), `SubscriptionService` yazar.
     var isPremium = false
-    /// Ücretsiz planda aylık asistan mesaj kotası.
-    let aiMessagesLimit = 10
+    /// Ücretsiz planda aylık asistan mesaj kotası; gerçek veride sunucunun değeri (`me.aiQuota.limit`).
+    var aiMessagesLimit = 10
     /// Bu oturumda yerel asistanla gönderilen mesajlar (sayacı sohbet sunucusu tutacak; o zamana kadar oturumluk).
     private(set) var aiMessagesSentLocally = 0
 

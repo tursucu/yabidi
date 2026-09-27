@@ -10,6 +10,7 @@ Neler var:
 - `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
 - Otomatik hatırlatmalar: kart son ödeme, kredi taksiti, tekrarlayan ödeme, bütçe eşikleri ve haftalık özet. Sunucu hesaplar; bildirim listesine yazar ve APNs ile gönderir.
 - Zamanlı işler: ay başı sıfırlama (hedeflerin bu ayki birikimi, sohbet sayacı), ödenmeden tarihi geçen tekrarlayan ödemenin ertelenmesi, ay sonu net değer kaydı.
+- yabidi Premium: App Store abonelikleri (StoreKit 2 + bu sunucu, RevenueCat yok). İmzalı işlemleri ve App Store Server Notifications V2'yi doğrular; hak `me.plan`'da, Premium'da sohbet kotası yok ("Abonelik" bölümü).
 
 Karar belgeleri: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md), [`docs/decisions/auth-and-notifications.md`](../docs/decisions/auth-and-notifications.md).
 
@@ -74,6 +75,9 @@ Dev ortamında GraphQL playground: `http://127.0.0.1:8080/playground` (başlığ
 | `REVIEW_DATA_DIR` | spec/ (aranır) | İnceleme hesabının örnek veri setleri (`mock-data.<dataset>.json`; `tr` için `mock-data.json`). Boşsa çalışma klasöründen yukarı doğru `spec/` aranır; sunucuda `/spec`. İnceleme açıkken set yoksa sunucu açılmaz. |
 | `MIN_APP_VERSION` | `1.0` | `/v1/config`: desteklenen en eski uygulama sürümü (`1.0`, `1.2.3`). |
 | `SUPPORT_URL` | `https://yabidi.com/support` | `/v1/config`: destek sayfası (https). |
+| `APPSTORE_ENVIRONMENTS` | `Production,Sandbox` (dev: `+Xcode`) | Kabul edilen App Store ortamları. App Review ve TestFlight satın alımları canlı uygulamada da Sandbox imzalıdır, bu yüzden canlıda da Sandbox açıktır. `Xcode` (yerel StoreKit testi, Apple'a zincirlenmeyen imza) yalnızca `dev`'de; başka ortamda sunucu açılmaz. |
+| `APPSTORE_APP_APPLE_ID` | boş | App Store Connect'teki sayısal Apple ID. Doluysa Production bildirimlerinde `appAppleId` denetlenir. |
+| `APPSTORE_BUNDLE_ID` | `APPLE_BUNDLE_ID` | İmzalı işlemdeki `bundleId`. |
 
 Sırlar loglanmaz. Açılış logunda yalnızca özet görünür (`ai=true`, `devToken=true`, `mail=resend|dev-log|test|off`, `apns=…`, `siwa=true`, `reminders=5m0s`, `otpTest=false`, `reviewAccounts=1` gibi).
 
@@ -107,6 +111,8 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). Onay yoksa 403 `ai_consent_required`. |
 | `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. Onay yoksa 403 `ai_consent_required`. |
 | `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7.1), 204. Aşağıda. |
+| `POST /v1/billing/transactions` | Bearer | App Store'un imzalı işlemi (StoreKit 2 JWS) ve yenileme bilgisi; hakkı döndürür ("Abonelik"). |
+| `POST /v1/webhooks/appstore` | yok (Apple imzası) | App Store Server Notifications V2. Caddy'de anahtar kapısının tek istisnası. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
 | `POST /v1/auth/widget-token` | Bearer | Bu oturum ailesi için widget token'ı; ailenin eskisini siler (aşağıda). |
 | `GET /v1/widget/summary` | widget token'ı | Widget özeti. Yalnızca widget token'ıyla açılır (aşağıda). |
@@ -115,10 +121,11 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 
 Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."}}`. Kodlar:
 
-- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`, `email_unchanged`, `invalid_image`
+- 400: `invalid_request`, `unsupported_version`, `message_too_long`, `no_pending_tool`, `unknown_tool_use`, `tool_result_too_large`, `invalid_email`, `code_invalid`, `code_attempts_exceeded`, `email_unchanged`, `invalid_image`, `invalid_transaction`, `environment_not_allowed`, `invalid_notification`
 - 401: `unauthorized`, `invalid_token`, `invalid_refresh_token`, `refresh_token_reused`
 - 403: `ai_consent_required` (sohbet ve hafıza), `forbidden_for_review_account` (inceleme hesabında e-posta değişikliği ya da bir inceleme adresine geçiş)
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
+- 403 `account_mismatch` (abonelik başka bir yabidi hesabına bağlı)
 - 404 `not_found`, 409 `conversation_busy`, 409 `email_taken` (e-posta değişikliği), 413 `too_large`, 415 `unsupported_image`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
 - 503 `unavailable` (e-posta gönderilemiyor; widget token'ı depo yanıt vermediği için doğrulanamadı)
@@ -126,7 +133,7 @@ Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."
 
 Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
 
-Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, fotoğraf indirme 120/dk/kullanıcı, fotoğraf yükleme ve silme 20/dk/kullanıcı, widget token'ı 10/dk/kullanıcı, widget özeti 30/dk/kullanıcı (20'lik patlama). Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. E-posta değişikliğinde (`/v1/me/email/*`) aynı sayılar kullanıcı başınadır. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, fotoğraf indirme 120/dk/kullanıcı, fotoğraf yükleme ve silme 20/dk/kullanıcı, widget token'ı 10/dk/kullanıcı, widget özeti 30/dk/kullanıcı (20'lik patlama), abonelik işlemi 30/dk/kullanıcı, App Store bildirimi 300/dk/IP. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. E-posta değişikliğinde (`/v1/me/email/*`) aynı sayılar kullanıcı başınadır. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -213,7 +220,7 @@ docs/launch/app-review.md §4. Yalnızca `REVIEW_ACCOUNTS`'taki adresler (`@yabi
 
 - **Kod düz saklanmaz:** `codeHMAC = hex(HMAC-SHA256(HKDF-SHA256(JWT_SECRET, info "yabidi/review/v1"), email + "\x00" + code))`. Düz kod yalnızca App Store Connect'te ve kurucunun parola yöneticisinde durur. `JWT_SECRET` değişirse özet yeniden üretilir. Açılışta zayıf kod (tekrar eden ya da ardışık rakamlar, `OTP_TEST_CODE`) özetle karşılaştırılarak reddedilir.
 - **`email/start`:** inceleme adresinde kod üretilmez, e-posta gönderilmez, diğer adreslerdeki gibi 204 döner. Resend kurulu olmasa da çalışır.
-- **`email/verify`:** kod özetle sabit sürede karşılaştırılır. Doğruysa e-posta kullanıcısı açılır ya da bulunur, kullanıcı kaydında **`reviewAccount: true`** olur (aynı adres listeden çıkarılıp normal kodla girerse false olur) ve token verilir. İnceleme hesapları Premium sayılır (launch-v1 §10).
+- **`email/verify`:** kod özetle sabit sürede karşılaştırılır. Doğruysa e-posta kullanıcısı açılır ya da bulunur, kullanıcı kaydında **`reviewAccount: true`** olur (aynı adres listeden çıkarılıp normal kodla girerse false olur) ve token verilir. İnceleme hesapları abonelik olmadan Premium sayılır (launch-v1 §10): `me.plan` PREMIUM, sohbet kotası yok ("Abonelik").
 - **Sınırlar** (denetim kaydından sayılır, sunucu yeniden başlasa da sürer; IP sınırları ayrıca geçerli):
   - 15 dakikada 5 yanlış koddan sonra 429 `too_many_requests` (`Retry-After`);
   - bir günde 20 yanlış kodda adres kilitlenir, elle açılana kadar 429; günlüğe ERROR `"alert":true`;
@@ -328,7 +335,7 @@ Asistan kullanıcının mesajını, sohbet geçmişini, hafızasını ve finans 
 - 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
 - Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
 - Kurulumdaki örnek mesaj (`intro`) bir kez sayılmaz (yukarıda).
-- Ücretli plan sınırdan muaftır (mesajları yine sayılır). Abonelik doğrulaması (RevenueCat) bağlanana kadar `chat.Quota.IsPremium` kancası boştur: herkes ücretsiz plandadır.
+- Premium sınırdan muaftır (mesajları yine sayılır). Karar sunucudadır: `chat.Quota.IsPremium = billing.Service.IsPremium` (App Store aboneliği ya da inceleme hesabı; "Abonelik"). Hak okunamazsa 500 döner; ücretsiz sayılıp 402 verilmez.
 
 ### Olaylar
 
@@ -488,6 +495,8 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 - `updateMyName(givenName, familyName)`: kırpılır, her biri en çok 50 karakter, ikisi birden boş olamaz (`INVALID_INPUT`). Kullanıcının seçimidir; sonraki girişler adı değiştirmez. Ayrıca yazılmış selamlama adı (`userName`) silinir.
 - `User`: `displayName` ("Ad Soyad"), `givenName`, `familyName`, `emailVerified`, `photoVersion` (fotoğraf yoksa null; resim `GET /v1/me/photo`'dan); `AuthProvider`'da `EMAIL`.
 
+`graph/schema/billing.graphqls` (`extend type User`): `plan` (`FREE` | `PREMIUM`), `subscription` (`AppStoreSubscription`: `productId`, `status`, `expiresAt`, `gracePeriodExpiresAt`, `isTrial`, `trialUsed`, `willRenew`, `autoRenewProductId`, `environment`; hiç abone olunmadıysa null), `aiQuota { used limit resetsAt }` (Premium'da `limit` null) ve `appAccountToken`. Alanlar çözücüyle gelir; yalnızca istenince okunur ("Abonelik").
+
 `graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı.
 
 Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `toolCalls` kartları yeniden çizmek için kanonik girdiyi taşır. Yalnızca POST; karmaşıklık (1500) ve derinlik (8) sınırı açık; şema sorgulama yalnızca dev'de.
@@ -515,6 +524,68 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 `graph/draft/finance.graphqls` derlenmez: sunucuda hesaplanacak alanlar (bütçe harcaması, borç planı) için ileri sürüm taslağıdır.
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
+
+## Abonelik (App Store)
+
+`internal/billing`. Karar ve App Store Connect değerleri: [`docs/decisions/pricing-and-subscriptions.md`](../docs/decisions/pricing-and-subscriptions.md). Satın alma StoreKit 2 ile uygulamada, hak kararı yalnızca burada verilir.
+
+**Uygulamanın işlemi:**
+
+```text
+→ POST /v1/billing/transactions   (Bearer)
+  {"signedTransaction":"<Transaction.jwsRepresentation>","signedRenewalInfo":"<RenewalInfo.jwsRepresentation>"}
+← 200 {"plan":"PREMIUM","subscription":{"productId":"com.yabidi.app.premium.yearly","status":"ACTIVE",
+        "expiresAt":"2026-10-04T10:00:00Z","gracePeriodExpiresAt":null,"isTrial":true,"trialUsed":true,
+        "willRenew":true,"autoRenewProductId":"com.yabidi.app.premium.yearly","environment":"SANDBOX"}}
+```
+
+- `signedRenewalInfo` isteğe bağlıdır. Verilirse aynı aboneliğin olmalıdır (`originalTransactionId` ve ortam).
+- Aynı işlem tekrar gönderilebilir; sonuç değişmez.
+- **Hatalar:**
+  - `400 invalid_transaction`: imza, zincir, bundle ya da ürün geçersiz.
+  - `400 environment_not_allowed`: ortam `APPSTORE_ENVIRONMENTS`'ta yok.
+  - `403 account_mismatch`: işlem başka bir hesabın.
+  - `401`: hesap silinmiş.
+- **Sahiplik:**
+  - Uygulama satın alırken `appAccountToken` olarak `me.appAccountToken`'ı verir: kullanıcı kimliğinden UUIDv5 (`store.AppAccountToken`; ad alanı sabit, değişirse yenilemeler sahipsiz kalır).
+  - Token başka bir kullanıcınınsa `403`.
+  - Token'sız işlem (App Store'da kod kullanımı gibi) kaydı ilk gönderen kullanıcıya bağlar; başka kullanıcı alamaz.
+  - Aynı Apple hesabıyla başka bir yabidi hesabı yeniden abone olursa zincir yeni token'a geçer.
+
+**App Store Server Notifications V2:** `POST /v1/webhooks/appstore`, gövde `{"signedPayload":"<JWS>"}`, kimliksiz.
+- `200`: işlendi, daha önce işlenmişti (`notificationUUID`), `TEST`, ya da imzası geçerli ama ortamı kabul edilmiyor ya da ürün bizim değil (yok sayıldı; Apple yeniden denemesin).
+- `400 invalid_notification`: imza ya da yük geçersiz.
+- `500`: yazılamadı. Apple production'da 1, 12, 24, 48 ve 72 saat arayla yeniden dener; sandbox'ta yeniden denemez.
+- Türler: `SUBSCRIBED`, `DID_RENEW`, `DID_CHANGE_RENEWAL_STATUS`, `DID_FAIL_TO_RENEW` (ek süre), `EXPIRED`, `REFUND`, `REVOKE`, `TEST` ve diğerleri. Hepsi aynı yoldan işlenir: bildirimdeki imzalı işlem ve yenileme bilgisi kayda uygulanır. `EXPIRED` ve `GRACE_PERIOD_EXPIRED` ek süreyi de kapatır.
+- Günlük satırı: `"msg":"app store bildirimi"`, `result` (`processed`, `duplicate`, `ignored`, `test`), tür, alt tür, ortam ve `uuid`. Kişisel veri yoktur.
+
+**İmza doğrulama** (`jws.go`, Apple'ın App Store Server Library'siyle aynı denetim):
+- ES256. `x5c` tam üç sertifikadır: imza, ara, kök. İmza sertifikası ara sertifika üzerinden gömülü Apple Root CA - G3'e zincirlenir (`certs/AppleRootCA-G3.cer`, SHA-256 `63343abf…3e9179`). Başlıktaki kök kullanılmaz.
+- İmza sertifikasında `1.2.840.113635.100.6.11.1`, ara sertifikada `1.2.840.113635.100.6.2.1` uzantısı aranır.
+- Geçerlilik, verinin imza anında (`signedDate`) denetlenir. Çevrim içi iptal denetimi (OCSP) yoktur.
+- Sonra bundle kimliği ve ortam denetlenir. Bildirimde ayrıca `appAppleId` (doluysa) ve iç içe işlemin ortamı denetlenir.
+- **Xcode:** yerel StoreKit testi veriyi kendinden imzalı tek sertifikayla imzalar (`kid: Apple_Xcode_Key`, `environment: Xcode`). Yalnızca `APPSTORE_ENVIRONMENTS`'ta `Xcode` varsa (yalnızca dev) kabul edilir. İmza yine o sertifikanın anahtarıyla denetlenir.
+
+**Kayıt ve hak:**
+- `appStoreSubscriptions`: (ortam, `originalTransactionId`) başına bir belge.
+- Sıra: daha geç satın alınan dönem eskisinin yerini alır. Aynı işlemin daha yeni imzalısı yalnızca iadeyi günceller (`REFUND`, `REVOKE`, `REFUND_REVERSED`). Eski dönem yeniyi ezmez; yenileme bilgisi imza anına göre uygulanır.
+- İyimser kilit (`version`): uygulamanın gönderdiği işlem ve bildirim aynı anda gelse de biri diğerini silmez.
+- Durum okurken yeniden hesaplanır; süre dolunca bildirim gelmese de biter.
+  - `ACTIVE`: dönem sürüyor.
+  - `GRACE_PERIOD`: ödeme alınamadı, Apple'ın ek süresi sürüyor; Premium sürer.
+  - `BILLING_RETRY`: ödeme yeniden deneniyor, Premium yok.
+  - `EXPIRED`.
+  - `REVOKED`: iade ya da geri alma.
+- Premium veren ürünler: `com.yabidi.app.premium.monthly` ve `.yearly`.
+- **İnceleme hesabı:** kullanıcı kaydında `reviewAccount: true` ise abonelik olmadan Premium sayılır (`docs/decisions/launch-v1.md`, karar 10): `me.plan` PREMIUM, sohbet kotası yok. Alanı inceleme girişi yazar ("İnceleme hesabı" bölümü); `billing.Service` kaydı `GetUser` ile okur. Kayıt okunamazsa hak da okunamaz (500); ücretsiz sayılıp 402 verilmez.
+- `appStoreNotifications`: işlenmiş bildirimler (`_id = notificationUUID`, tür, ortam, `originalTransactionId`). Kişisel veri yoktur; 180 gün TTL.
+- `deleteMyAccount`: kullanıcının abonelik kayıtlarını ve bunların bildirim kayıtlarını siler. Apple aboneliği ayrıca iptal edilir; uygulama bunu söyler.
+
+**Yerelde deneme:**
+- `APP_ENV=dev` Xcode imzasını kabul eder.
+- iOS'ta `ios/YabidiTests/Yabidi.storekit` ile satın alınan işlemler bu sunucuya gider.
+- Uçtan uca akış: `ios/scripts/subscription-e2e.sh`.
+- Apple'ın sandbox imzası ve bildirimleri için test sunucusu, TestFlight ve sandbox hesabı gerekir (deploy/README.md 14. adım).
 
 ## Otomatik bildirimler
 
@@ -567,7 +638,8 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 - İnceleme hesabı: `users.reviewAccount` (bool); `reviewLogins` denetim kaydı (`account` + `at` indeksli, 400 gün TTL; kullanıcı verisi değildir, hesap silinince kalır).
 - Sign in with Apple: `appleTokens` (`_id` kullanıcı, yalnızca şifreli yenileme token'ı), `appleRevocations` (iptal kuyruğu, `_id` silinen kullanıcı, `nextAt` indeksli). `deleteMyAccount` token'ı silmeden önce kuyruğa taşır.
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, asistan ayarları ve bildirimleri, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
+- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, asistan ayarları ve bildirimleri, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu, hatırlatma kayıtları, App Store abonelik kayıtları ve bunların bildirim kayıtları.
+- Abonelikler: `appStoreSubscriptions` (`(environment, originalTransactionId)` tekil; `appAccountToken` ve `userId` indeksli) ve `appStoreNotifications` (`_id = notificationUUID`, 180 gün TTL). "Abonelik" bölümü.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -603,6 +675,15 @@ go test ./...
 - `internal/siwa`: sahte Apple ucuyla token değişimi, istemci sırrının imzası, şifreli saklama, silmede kuyruk, yeniden deneme ve vazgeçiş.
 - `internal/config/deploy_test.go`: `config.Load`'un okuduğu değişkenler `deploy/docker-compose.prod.yml`'nin API listesinden ve `deploy/.env.production.example`'dan ayrışırsa kırılır. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
 - `internal/widget` özetin her rakamını aynı veride (`spec/mock-data.json`, 26 Eylül 2026) `financeView.dashboard` ile karşılaştırır; gizli modda tutarların gönderilmediğini de dener.
+- Abonelik (`internal/billing`, `cmd/api/routes_billing_test.go`):
+  - İmzalı veri testte kurulan bir zincirle üretilir (`billing/billingtest`: kök, Apple uzantılı ara ve imza sertifikası); ağ ve Apple hesabı gerekmez.
+  - Apple'ın gerçek üretim zinciri gömülü köke zincirlenir; süresi dolunca ya da başka kökte geçmez.
+  - Xcode'un gerçek çıktısı (kesirli milisaniyeler) okunur; Xcode imzası dev dışında reddedilir.
+  - Reddedilenler: değiştirilmiş yük, `alg: none`, iki sertifikalı zincir, uzantısız sertifika, başka uygulama, kapalı ortam.
+  - Bildirim türleri sırayla: abonelik, yenileme kapatma ve açma, yenileme, ek süre, ödeme denemesi, bitiş, yeniden abonelik, iade ve geri alma. Ayrıca tekillik, sırasız veri, hesap uyuşmazlığı, token'sız bağlama, zincirin başka hesaba geçmesi, inceleme hesabı ve kota.
+  - Yönlendiricide uçtan uca: ücretsiz kota 402, yıllık deneme, `me.plan` PREMIUM ve kota kalkar, iade sonrası yine 402, hesap silme kayıtları siler; inceleme hesabı (sabit kodla giriş) aboneliksiz Premium.
+
+**Uçtan uca (StoreKit, simülatör):** `ios/scripts/subscription-e2e.sh`. API `APP_ENV=dev` ile ayrı bir veritabanında ve portta (ör. `8082`) açılır. Yerel StoreKit testinin gerçek işlemleri (Xcode imzalı) sunucuya gider: yıllık deneme, iptal, iade, aylık, süre bitimi ve geri yükleme; her adımda `me.plan` ve sohbet kotası denetlenir. iOS 26.3 ve 26.4 simülatöründe `SKTestSession` komut satırından açılmıyor (FB22237318); bu testler orada kendiliğinden atlanır, Xcode'dan (önce Cmd+R, sonra Cmd+U) koşar. StoreKit'siz mantık testleri (`SubscriptionServiceTests`) her ortamda koşar.
 
 **Eval** (`spec/chat-scope.jsonl`, 70 vaka, TR + EN + fr-CA):
 
@@ -623,10 +704,11 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 5. **Resend**: hesap aç, `yabidi.com` alan adını ekle (dönüş alt alan adı `send`) ve istediği kayıtları Cloudflare DNS'ine gir (MX ve TXT `send`, TXT `resend._domainkey`). API anahtarını ortam dosyasındaki `RESEND_API_KEY`'e yaz; `MAIL_FROM` bu alan adından olmalı. Adım adım: docs/launch/production.md §6–§7 (SPF ve DMARC dahil).
 6. **Apple anahtarı**: Apple Developer › Keys'te Apple Push Notifications ve Sign in with Apple açık bir `.p8` anahtarı oluştur. Key ID ve Team ID'yi `APNS_KEY_ID`, `APNS_TEAM_ID`, `APPLE_SIWA_KEY_ID`'ye yaz; `.p8` dosyasını repoya koymadan konteynere birim olarak bağla ve yolunu `APNS_KEY_FILE` ile `APPLE_SIWA_KEY_FILE`'a yaz; `TOKEN_ENCRYPTION_KEY` üret. Xcode'da Push Notifications yeteneğini ekle.
 7. **Canlı sunucu**: docs/launch/production.md.
+8. **App Store abonelikleri**: App Store Connect'te abonelik grubu, iki ürün, fiyatlar, deneme ve sunucu bildirim adresleri ([`docs/decisions/pricing-and-subscriptions.md`](../docs/decisions/pricing-and-subscriptions.md) › "App Store Connect'te açılacaklar"); canlıda `APPSTORE_APP_APPLE_ID`.
 
 ## Açık konular
 
-- Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
+- Abonelik: çevrim içi sertifika iptal denetimi (OCSP) ve App Store Server API (işlem geçmişi, iade sorgusu) yok. Gerekirse In-App Purchase anahtarıyla eklenir.
 - Sohbet bildirimleri `chatReports`'ta birikiyor; inceleme ekranı (yönetim paneli) ve destek adresine e-posta bildirimi yok; destek sayfasına yanıt süresi (ör. 2 iş günü) yazılmalı (docs/launch/app-review.md C1).
 - Kur tablosunda şimdilik yalnızca USD ve EUR var (telefondaki sabit kurlar); CAD tabanlı kullanıcının TRY ya da USD hesabı toplamlara giremez. Gerçek kur kaynağı gerekli.
 - Sign in with Apple token iptali, yalnızca bu sürümden sonra Apple ile giriş yapmış hesaplarda çalışır (token girişte alınır). Daha önce girip bir daha girmeyen hesabın silinmesinde iptal edilecek token yoktur; günlüğe yazılmaz, sessizce geçilir.

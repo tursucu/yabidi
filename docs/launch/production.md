@@ -307,11 +307,12 @@ Abonelik bildirimlerinin (yenileme, iptal, iade, fatura sorunu) adresi:
 **`https://api.yabidi.com/v1/webhooks/appstore`**
 
 - App Store Connect › yabidi › General › App Information › **App Store Server Notifications**:
-  - Production Server URL ve Sandbox Server URL: ikisi de bu adres.
+  - Production Server URL: bu adres.
+  - Sandbox Server URL: `https://test.yabidi.com/v1/webhooks/appstore` (test sunucusu; deploy/README.md 14. adım).
   - Version: **Version 2**.
-- Uç noktayı abonelik ekibi (subscriptions) yazıyor. Sunucu bildirimi Apple'ın imzasıyla (JWS) doğrular. App Review sandbox'ta satın aldığı için canlı sunucu sandbox işlemlerini ve bildirimlerini de kabul etmeli (app-review.md S5); göndermeden önce bunu abonelik ekibiyle doğrula.
-- Caddy yalnızca bu yol ve POST için anahtar kapısını açar (deploy/Caddyfile). Uç noktası canlıya çıkmadan gelen bildirim 404 alır; Apple yeniden dener.
-- Uç nokta kurulunca App Store Connect'ten bir test bildirimi gönderip API günlüğünde gördüğünü doğrula.
+- Sunucu bildirimi Apple'ın imzasıyla (JWS) doğrular. Canlı sunucu sandbox işlemlerini ve bildirimlerini de kabul eder (`APPSTORE_ENVIRONMENTS` varsayılanı `Production,Sandbox`; app-review.md S5). App Review'un sandbox satın alımı canlıya uygulamadan gelir ve Premium hemen açılır; bunun için bildirim gerekmez.
+- Caddy anahtar kapısını yalnızca bu yol, POST ve Apple'ın ağı (`17.0.0.0/8`) için açar (deploy/Caddyfile). Uç noktası canlıya çıkmadan gelen bildirim 404 alır; Apple production'da 72 saate kadar arayla beş kez yeniden dener.
+- Uç nokta kurulunca App Store Connect'ten bir test bildirimi gönderip API günlüğünde gördüğünü doğrula (`result=test`).
 
 ## 14. iOS derlemesini canlıya çevirme (lider)
 
