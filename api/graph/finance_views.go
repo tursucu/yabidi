@@ -14,6 +14,7 @@ import (
 	"crypto/sha1"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -23,12 +24,18 @@ import (
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/ledger"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
 // Bir partide en çok kayıt (addTransactions, deleteTransactions).
 const maxOpBatch = 200
+
+// approxCurrency approxTRY'nin birimi (calc.ApproxTRY): TL karşılığı yalnızca
+// taban para birimi TRY olan kullanıcıda yazılır ve gösterilir.
+const approxCurrency = "TRY"
 
 // previewQueries argüman hatası INVALID_INPUT'a çevrilen önizleme sorguları.
 var previewQueries = map[string]bool{"debtPlan": true, "goalPreview": true, "paymentPreview": true, "transactionPreview": true}
@@ -93,10 +100,13 @@ func derivedID(parts ...string) string {
 
 // ---- Hâl ----
 
+// transaction saklanan hareket (başlığı kullanıcının yazdığı gibi; boş olabilir).
+// Yazmalar bundan kurulur; gösterilen başlık State'tedir.
 func (b *book) transaction(id string) *store.Transaction {
-	for _, t := range b.State.Transactions {
+	for _, t := range b.Raw.Transactions {
 		if t.ID == id {
-			return &t
+			tx := t.Transaction
+			return &tx
 		}
 	}
 	return nil
@@ -163,12 +173,53 @@ func finEmpty(f store.FinanceChanges) bool {
 // book kullanıcının türetilmiş hâli (ledger.Book) ve işlemlerin yardımcıları.
 type book struct{ *ledger.Book }
 
+// loadBook kayıtları okur ve türetir: toplamlar profildeki taban para
+// biriminde, gösterilen metinler kullanıcının dilinde (userLocale).
 func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time) (*book, error) {
 	raw, err := r.Store.LedgerState(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	return &book{ledger.Derive(userID, raw, now, r.Rates)}, nil
+	return &book{ledger.DeriveIn(userID, raw, now, r.Rates, r.userLocale(ctx, userID, raw.Profile))}, nil
+}
+
+// userLocale kullanıcının dili (i18n.UserLocale): profildeki locale; yoksa en
+// son kaydolan cihazın locale'i (yalnızca o zaman cihazlar okunur; okunamazsa
+// günlüğe yazılır, istek sürer); o da yoksa ülkesiz eski kullanıcıda Türkçe,
+// diğerlerinde İngilizce.
+func (r *Resolver) userLocale(ctx context.Context, userID store.ID, p store.FinanceProfile) string {
+	device := ""
+	if p.Locale == "" {
+		devices, err := r.Store.ListDevices(ctx, userID)
+		if err != nil {
+			slog.Warn("graphql: cihazlar okunamadı, dil profilden", "err", err, "requestId", httpx.GetRequestID(ctx))
+		}
+		device = store.NewestLocale(devices)
+	}
+	return i18n.UserLocale(p.Locale, device, p.Country)
+}
+
+// presented API'ye verilecek hâlin kopyasıdır: hesapların eski Türkçe
+// varsayılanları temizlenir (ledger.StripLegacyDefaults; örnek görünümde
+// değil: örnek set kendi dilinde yazılır, spec/mock-data.json), taban para
+// birimi TRY değilse hareketlerin TL karşılığı (approxTRY) verilmez.
+func (r *Resolver) presented(st store.FinanceState, base string) store.FinanceState {
+	if r.DemoFixed == nil {
+		accounts := make([]store.Account, len(st.Accounts))
+		for i, a := range st.Accounts {
+			accounts[i] = ledger.StripLegacyDefaults(a)
+		}
+		st.Accounts = accounts
+	}
+	if calc.CurrencyOf(base) != approxCurrency {
+		txs := make([]store.Transaction, len(st.Transactions))
+		for i, tx := range st.Transactions {
+			tx.ApproxTRY = nil
+			txs[i] = tx
+		}
+		st.Transactions = txs
+	}
+	return st
 }
 
 // write değişikliği yazar: önce bu okumada kurulan tabanlar (değişiklikten önce;
@@ -278,14 +329,14 @@ func (r *Resolver) query(ctx context.Context) (*book, error) {
 // ---- Görünüm ----
 
 func (r *Resolver) financeView(b *book) *model.FinanceView {
-	fs := toFinanceState(b.State, b.Now)
-	for i, t := range b.State.Transactions {
+	state := r.presented(b.State, b.Rates.Base())
+	fs := toFinanceState(state, b.Now)
+	for i, t := range state.Transactions {
 		if t.InstallmentTotal != nil && *t.InstallmentTotal > 1 {
 			v := mulInt(t.Amount, *t.InstallmentTotal)
 			fs.Transactions[i].InstallmentTotalAmount = &v
 		}
 	}
-	state := b.State
 	return &model.FinanceView{
 		ServerTime:      fs.ServerTime,
 		TimeZone:        b.Clock.Location().String(),

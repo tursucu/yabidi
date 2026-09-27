@@ -1,0 +1,453 @@
+{
+  "api.account.brokerageInstitution": {
+    "en": "Brokerage",
+    "fr": "Courtier",
+    "fr-CA": "Courtier",
+    "tr": "Aracı kurum"
+  },
+  "api.account.cashInstitution": {
+    "en": "Cash",
+    "fr": "Espèces",
+    "fr-CA": "Argent comptant",
+    "tr": "Nakit"
+  },
+  "api.account.manualNote": {
+    "en": "Updated manually",
+    "fr": "Mise à jour manuelle",
+    "fr-CA": "Mise à jour manuelle",
+    "tr": "Elle güncelleniyor"
+  },
+  "api.account.personInstitution": {
+    "en": "Personal",
+    "fr": "Entre proches",
+    "fr-CA": "Entre proches",
+    "tr": "Kişisel"
+  },
+  "api.account.personNoDate": {
+    "en": "no date",
+    "fr": "sans date",
+    "fr-CA": "sans date",
+    "tr": "tarih yok"
+  },
+  "api.account.personNote": {
+    "en": "Interest-free · {note}",
+    "fr": "Sans intérêt · {note}",
+    "fr-CA": "Sans intérêt · {note}",
+    "tr": "Faizsiz · {note}"
+  },
+  "api.category.bills": {
+    "en": "Bills & utilities",
+    "fr": "Factures",
+    "fr-CA": "Factures",
+    "tr": "Faturalar"
+  },
+  "api.category.education": {
+    "en": "Education",
+    "fr": "Éducation",
+    "fr-CA": "Éducation",
+    "tr": "Eğitim"
+  },
+  "api.category.entertainment": {
+    "en": "Entertainment",
+    "fr": "Loisirs",
+    "fr-CA": "Loisirs",
+    "tr": "Eğlence"
+  },
+  "api.category.food": {
+    "en": "Food & dining",
+    "fr": "Restaurants",
+    "fr-CA": "Restaurants",
+    "tr": "Yeme-içme"
+  },
+  "api.category.health": {
+    "en": "Health",
+    "fr": "Santé",
+    "fr-CA": "Santé",
+    "tr": "Sağlık"
+  },
+  "api.category.home": {
+    "en": "Housing",
+    "fr": "Logement",
+    "fr-CA": "Logement",
+    "tr": "Ev ve kira"
+  },
+  "api.category.income": {
+    "en": "Income",
+    "fr": "Revenus",
+    "fr-CA": "Revenus",
+    "tr": "Gelir"
+  },
+  "api.category.market": {
+    "en": "Groceries",
+    "fr": "Courses",
+    "fr-CA": "Épicerie",
+    "tr": "Market"
+  },
+  "api.category.other": {
+    "en": "Other",
+    "fr": "Autres",
+    "fr-CA": "Autres",
+    "tr": "Diğer"
+  },
+  "api.category.shopping": {
+    "en": "Shopping",
+    "fr": "Shopping",
+    "fr-CA": "Magasinage",
+    "tr": "Alışveriş"
+  },
+  "api.category.transport": {
+    "en": "Transportation",
+    "fr": "Transports",
+    "fr-CA": "Transports",
+    "tr": "Ulaşım"
+  },
+  "api.chat.disclaimer": {
+    "en": "Simulation, not advice.",
+    "fr": "Simulation, pas un conseil.",
+    "fr-CA": "Simulation, pas un conseil.",
+    "tr": "Simülasyondur, tavsiye değildir."
+  },
+  "api.chat.error.busy": {
+    "en": "The assistant is busy right now. Try again in a moment.",
+    "fr": "L’assistant est très sollicité en ce moment. Réessayez dans un instant.",
+    "fr-CA": "L’assistant est très sollicité en ce moment. Réessayez dans un instant.",
+    "tr": "Asistan şu an çok yoğun. Biraz sonra tekrar dene."
+  },
+  "api.chat.error.failed": {
+    "en": "The assistant couldn’t reply. Try again.",
+    "fr": "L’assistant n’a pas pu répondre. Réessayez.",
+    "fr-CA": "L’assistant n’a pas pu répondre. Réessayez.",
+    "tr": "Asistan cevap veremedi. Tekrar dene."
+  },
+  "api.chat.error.internal": {
+    "en": "Something went wrong. Try again.",
+    "fr": "Un problème est survenu. Réessayez.",
+    "fr-CA": "Un problème est survenu. Réessayez.",
+    "tr": "Beklenmeyen bir hata oldu. Tekrar dene."
+  },
+  "api.chat.error.timeout": {
+    "en": "The reply took too long. Try again.",
+    "fr": "La réponse a pris trop de temps. Réessayez.",
+    "fr-CA": "La réponse a pris trop de temps. Réessayez.",
+    "tr": "Cevap zaman aşımına uğradı. Tekrar dene."
+  },
+  "api.chat.error.unavailable": {
+    "en": "The assistant isn’t available right now. Try again in a moment.",
+    "fr": "L’assistant n’est pas disponible pour le moment. Réessayez dans un instant.",
+    "fr-CA": "L’assistant n’est pas disponible pour le moment. Réessayez dans un instant.",
+    "tr": "Asistan şu an kullanılamıyor. Biraz sonra tekrar dene."
+  },
+  "api.chat.numberRemoved": {
+    "en": "[number removed]",
+    "fr": "[numéro supprimé]",
+    "fr-CA": "[numéro supprimé]",
+    "tr": "[numara kaldırıldı]"
+  },
+  "api.chat.quotaExceeded": {
+    "en": {
+      "one": "You’ve used your {limit} free message for this month. It renews on {date}.",
+      "other": "You’ve used your {limit} free messages for this month. They renew on {date}."
+    },
+    "fr": {
+      "many": "Vous avez utilisé vos {limit} messages gratuits de ce mois-ci. Ils seront renouvelés le {date}.",
+      "one": "Vous avez utilisé votre {limit} message gratuit de ce mois-ci. Il sera renouvelé le {date}.",
+      "other": "Vous avez utilisé vos {limit} messages gratuits de ce mois-ci. Ils seront renouvelés le {date}."
+    },
+    "fr-CA": {
+      "many": "Vous avez utilisé vos {limit} messages gratuits de ce mois-ci. Ils seront renouvelés le {date}.",
+      "one": "Vous avez utilisé votre {limit} message gratuit de ce mois-ci. Il sera renouvelé le {date}.",
+      "other": "Vous avez utilisé vos {limit} messages gratuits de ce mois-ci. Ils seront renouvelés le {date}."
+    },
+    "tr": "Bu ayki {limit} ücretsiz mesaj hakkın doldu. Hakların {date} yenilenir."
+  },
+  "api.chat.refusal": {
+    "en": "I can’t help with that. Want to look at this month’s spending instead?",
+    "fr": "Je ne peux pas vous aider sur ce point. Voulez-vous plutôt regarder vos dépenses de ce mois-ci ?",
+    "fr-CA": "Je ne peux pas vous aider sur ce point. Voulez-vous plutôt regarder vos dépenses de ce mois-ci?",
+    "tr": "Bu konuda yardımcı olamıyorum. İstersen bu ayki harcamalarına bakalım."
+  },
+  "api.email.code.codeLabel": {
+    "en": "Your yabidi sign-in code:",
+    "fr": "Votre code de connexion yabidi :",
+    "fr-CA": "Votre code de connexion yabidi :",
+    "tr": "yabidi giriş kodun:"
+  },
+  "api.email.code.codeLine": {
+    "en": "Your yabidi sign-in code: {code}",
+    "fr": "Votre code de connexion yabidi : {code}",
+    "fr-CA": "Votre code de connexion yabidi : {code}",
+    "tr": "yabidi giriş kodun: {code}"
+  },
+  "api.email.code.greeting": {
+    "en": "Hi,",
+    "fr": "Bonjour,",
+    "fr-CA": "Bonjour,",
+    "tr": "Merhaba,"
+  },
+  "api.email.code.ignore": {
+    "en": "If you didn’t ask for this code, you can ignore this email.",
+    "fr": "Si vous n’avez pas demandé ce code, vous pouvez ignorer cet e-mail.",
+    "fr-CA": "Si vous n’avez pas demandé ce code, vous pouvez ignorer ce courriel.",
+    "tr": "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin."
+  },
+  "api.email.code.subject": {
+    "en": "Your yabidi sign-in code: {code}",
+    "fr": "Votre code de connexion yabidi : {code}",
+    "fr-CA": "Votre code de connexion yabidi : {code}",
+    "tr": "yabidi giriş kodun: {code}"
+  },
+  "api.email.code.validity": {
+    "en": "This code expires in 10 minutes. Don’t share it with anyone. yabidi will never ask you for it.",
+    "fr": "Ce code expire dans 10 minutes. Ne le communiquez à personne. yabidi ne vous le demandera jamais.",
+    "fr-CA": "Ce code expire dans 10 minutes. Ne le communiquez à personne. yabidi ne vous le demandera jamais.",
+    "tr": "Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez."
+  },
+  "api.reminder.budget.bodyDaysLeft": {
+    "en": {
+      "one": "{amount} left, with {days} day to go this month.",
+      "other": "{amount} left, with {days} days to go this month."
+    },
+    "fr": {
+      "many": "Il reste {amount} et {days} jours avant la fin du mois.",
+      "one": "Il reste {amount} et {days} jour avant la fin du mois.",
+      "other": "Il reste {amount} et {days} jours avant la fin du mois."
+    },
+    "fr-CA": {
+      "many": "Il reste {amount} et {days} jours avant la fin du mois.",
+      "one": "Il reste {amount} et {days} jour avant la fin du mois.",
+      "other": "Il reste {amount} et {days} jours avant la fin du mois."
+    },
+    "tr": "Ay sonuna {days} gün var, {amount} kaldı."
+  },
+  "api.reminder.budget.bodyDaysLeftUsedUp": {
+    "en": {
+      "one": "You’ve used the whole budget, with {days} day to go this month.",
+      "other": "You’ve used the whole budget, with {days} days to go this month."
+    },
+    "fr": {
+      "many": "Vous avez utilisé tout le budget, à {days} jours de la fin du mois.",
+      "one": "Vous avez utilisé tout le budget, à {days} jour de la fin du mois.",
+      "other": "Vous avez utilisé tout le budget, à {days} jours de la fin du mois."
+    },
+    "fr-CA": {
+      "many": "Vous avez utilisé tout le budget, à {days} jours de la fin du mois.",
+      "one": "Vous avez utilisé tout le budget, à {days} jour de la fin du mois.",
+      "other": "Vous avez utilisé tout le budget, à {days} jours de la fin du mois."
+    },
+    "tr": "Ay sonuna {days} gün var, bütçe doldu."
+  },
+  "api.reminder.budget.bodyLastDay": {
+    "en": "Last day of the month. {amount} left.",
+    "fr": "Dernier jour du mois. Il reste {amount}.",
+    "fr-CA": "Dernier jour du mois. Il reste {amount}.",
+    "tr": "Ayın son günü, {amount} kaldı."
+  },
+  "api.reminder.budget.bodyLastDayUsedUp": {
+    "en": "Last day of the month. You’ve used the whole budget.",
+    "fr": "Dernier jour du mois. Vous avez utilisé tout le budget.",
+    "fr-CA": "Dernier jour du mois. Vous avez utilisé tout le budget.",
+    "tr": "Ayın son günü, bütçe doldu."
+  },
+  "api.reminder.budget.overBody": {
+    "en": "{spent} of {limit} spent",
+    "fr": "Dépenses : {spent} sur {limit}",
+    "fr-CA": "Dépenses : {spent} sur {limit}",
+    "tr": "{spent} / {limit}"
+  },
+  "api.reminder.budget.overTitle": {
+    "en": "{category} is over budget",
+    "fr": "Budget {category} dépassé",
+    "fr-CA": "Budget {category} dépassé",
+    "tr": "{category} bütçesi aşıldı"
+  },
+  "api.reminder.budget.warningTitle": {
+    "en": "You’ve used {percent} of your {category} budget",
+    "fr": "Vous avez utilisé {percent} de votre budget {category}",
+    "fr-CA": "Vous avez utilisé {percent} de votre budget {category}",
+    "tr": "{category} bütçesinin {percent} doldu"
+  },
+  "api.reminder.debtBody.balance": {
+    "en": "Balance {amount} · due {date}",
+    "fr": "Solde : {amount} · échéance le {date}",
+    "fr-CA": "Solde : {amount} · échéance le {date}",
+    "tr": "Borç {amount} · son gün {date}"
+  },
+  "api.reminder.debtBody.installment": {
+    "en": "Loan payment {amount} · due {date}",
+    "fr": "Mensualité : {amount} · échéance le {date}",
+    "fr-CA": "Versement mensuel : {amount} · échéance le {date}",
+    "tr": "Taksit {amount} · son gün {date}"
+  },
+  "api.reminder.debtBody.loanBalance": {
+    "en": "Remaining balance {amount} · due {date}",
+    "fr": "Reste à rembourser : {amount} · échéance le {date}",
+    "fr-CA": "Reste à rembourser : {amount} · échéance le {date}",
+    "tr": "Kalan borç {amount} · son gün {date}"
+  },
+  "api.reminder.debtBody.minimum": {
+    "en": "Minimum payment {amount} · due {date}",
+    "fr": "Paiement minimum : {amount} · échéance le {date}",
+    "fr-CA": "Paiement minimum : {amount} · échéance le {date}",
+    "tr": "Asgari {amount} · son gün {date}"
+  },
+  "api.reminder.debtBody.payment": {
+    "en": "Payment {amount} · due {date}",
+    "fr": "Paiement : {amount} · échéance le {date}",
+    "fr-CA": "Paiement : {amount} · échéance le {date}",
+    "tr": "Ödeme {amount} · son gün {date}"
+  },
+  "api.reminder.debtDue.cardInDays": {
+    "en": {
+      "one": "{name} payment is due in {days} day",
+      "other": "{name} payment is due in {days} days"
+    },
+    "fr": {
+      "many": "{name} : à payer dans {days} jours",
+      "one": "{name} : à payer dans {days} jour",
+      "other": "{name} : à payer dans {days} jours"
+    },
+    "fr-CA": {
+      "many": "{name} : à payer dans {days} jours",
+      "one": "{name} : à payer dans {days} jour",
+      "other": "{name} : à payer dans {days} jours"
+    },
+    "tr": "{name} son ödeme {days} gün sonra"
+  },
+  "api.reminder.debtDue.cardToday": {
+    "en": "{name} payment is due today",
+    "fr": "{name} : à payer aujourd’hui",
+    "fr-CA": "{name} : à payer aujourd’hui",
+    "tr": "{name} son ödeme bugün"
+  },
+  "api.reminder.debtDue.cardTomorrow": {
+    "en": "{name} payment is due tomorrow",
+    "fr": "{name} : à payer demain",
+    "fr-CA": "{name} : à payer demain",
+    "tr": "{name} son ödeme yarın"
+  },
+  "api.reminder.debtDue.loanInDays": {
+    "en": {
+      "one": "{name} payment is due in {days} day",
+      "other": "{name} payment is due in {days} days"
+    },
+    "fr": {
+      "many": "{name} : mensualité à payer dans {days} jours",
+      "one": "{name} : mensualité à payer dans {days} jour",
+      "other": "{name} : mensualité à payer dans {days} jours"
+    },
+    "fr-CA": {
+      "many": "{name} : versement à payer dans {days} jours",
+      "one": "{name} : versement à payer dans {days} jour",
+      "other": "{name} : versement à payer dans {days} jours"
+    },
+    "tr": "{name} taksiti {days} gün sonra"
+  },
+  "api.reminder.debtDue.loanToday": {
+    "en": "{name} payment is due today",
+    "fr": "{name} : mensualité à payer aujourd’hui",
+    "fr-CA": "{name} : versement à payer aujourd’hui",
+    "tr": "{name} taksiti bugün"
+  },
+  "api.reminder.debtDue.loanTomorrow": {
+    "en": "{name} payment is due tomorrow",
+    "fr": "{name} : mensualité à payer demain",
+    "fr-CA": "{name} : versement à payer demain",
+    "tr": "{name} taksiti yarın"
+  },
+  "api.reminder.recurring.body.monthlyPayment": {
+    "en": "{amount} · monthly payment",
+    "fr": "{amount} · paiement mensuel",
+    "fr-CA": "{amount} · paiement mensuel",
+    "tr": "{amount} · aylık ödeme"
+  },
+  "api.reminder.recurring.body.monthlySubscription": {
+    "en": "{amount} · monthly subscription",
+    "fr": "{amount} · abonnement mensuel",
+    "fr-CA": "{amount} · abonnement mensuel",
+    "tr": "{amount} · aylık abonelik"
+  },
+  "api.reminder.recurring.body.payment": {
+    "en": "{amount} · payment",
+    "fr": "{amount} · paiement",
+    "fr-CA": "{amount} · paiement",
+    "tr": "{amount} · ödeme"
+  },
+  "api.reminder.recurring.body.subscription": {
+    "en": "{amount} · subscription",
+    "fr": "{amount} · abonnement",
+    "fr-CA": "{amount} · abonnement",
+    "tr": "{amount} · abonelik"
+  },
+  "api.reminder.recurring.body.weeklyPayment": {
+    "en": "{amount} · weekly payment",
+    "fr": "{amount} · paiement hebdomadaire",
+    "fr-CA": "{amount} · paiement hebdomadaire",
+    "tr": "{amount} · haftalık ödeme"
+  },
+  "api.reminder.recurring.body.weeklySubscription": {
+    "en": "{amount} · weekly subscription",
+    "fr": "{amount} · abonnement hebdomadaire",
+    "fr-CA": "{amount} · abonnement hebdomadaire",
+    "tr": "{amount} · haftalık abonelik"
+  },
+  "api.reminder.recurring.body.yearlyPayment": {
+    "en": "{amount} · yearly payment",
+    "fr": "{amount} · paiement annuel",
+    "fr-CA": "{amount} · paiement annuel",
+    "tr": "{amount} · yıllık ödeme"
+  },
+  "api.reminder.recurring.body.yearlySubscription": {
+    "en": "{amount} · yearly subscription",
+    "fr": "{amount} · abonnement annuel",
+    "fr-CA": "{amount} · abonnement annuel",
+    "tr": "{amount} · yıllık abonelik"
+  },
+  "api.reminder.recurring.title": {
+    "en": "{name} is due tomorrow",
+    "fr": "{name} : à payer demain",
+    "fr-CA": "{name} : à payer demain",
+    "tr": "{name} ödemesi yarın"
+  },
+  "api.reminder.weekly.body": {
+    "en": "You spent {total} this week, most of it on {category} ({topAmount}).",
+    "fr": "Vous avez dépensé {total} cette semaine, principalement dans la catégorie {category} ({topAmount}).",
+    "fr-CA": "Vous avez dépensé {total} cette semaine, principalement dans la catégorie {category} ({topAmount}).",
+    "tr": "Bu hafta {total} harcadın; en çok {category} ({topAmount})."
+  },
+  "api.reminder.weekly.bodyEmpty": {
+    "en": "No spending recorded this week.",
+    "fr": "Aucune dépense enregistrée cette semaine.",
+    "fr-CA": "Aucune dépense enregistrée cette semaine.",
+    "tr": "Bu hafta harcama kaydın yok."
+  },
+  "api.reminder.weekly.title": {
+    "en": "Weekly summary",
+    "fr": "Votre semaine en chiffres",
+    "fr-CA": "Votre semaine en chiffres",
+    "tr": "Haftalık özet"
+  },
+  "api.tx.debtPaymentTitle": {
+    "en": "{name} payment",
+    "fr": "Paiement {name}",
+    "fr-CA": "Paiement {name}",
+    "tr": "{name} ödemesi"
+  },
+  "api.tx.defaultIncomeTitle": {
+    "en": "Income",
+    "fr": "Revenu",
+    "fr-CA": "Revenu",
+    "tr": "Gelir"
+  },
+  "api.tx.defaultTransferTitle": {
+    "en": "Transfer",
+    "fr": "Virement",
+    "fr-CA": "Virement",
+    "tr": "Transfer"
+  },
+  "api.tx.transferTitle": {
+    "en": "Transfer to {name}",
+    "fr": "Virement vers {name}",
+    "fr-CA": "Virement vers {name}",
+    "tr": "{name} transferi"
+  }
+}

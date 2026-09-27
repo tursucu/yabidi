@@ -220,13 +220,32 @@ func TestBaseCurrency(t *testing.T) {
 		t.Errorf("TRY ay %+v", f)
 	}
 	// Tablo tabanı içermiyorsa yalnızca tabanla aynı birimdeki tutarlar toplanır.
-	cad := phone.In("CAD")
+	cad := NewRates(map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10"}).In("CAD")
 	cadTxs := []store.Transaction{
 		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "CAD", Date: day},
 		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
 	}
 	if f := MonthFlowsOf(cadTxs, day, clk, cad); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
 		t.Errorf("CAD ay %+v", f)
+	}
+	// Sunucunun tablosunda CAD var (1 USD = 1,4145 CAD): 10 $ = 10 × 46,20 / 32,66 = 14,15 CA$.
+	if f := MonthFlowsOf(cadTxs, day, clk, phone.In("CAD")); f.Expense != "22.55" || len(f.MissingRates) > 0 {
+		t.Errorf("CAD ay (telefon kurları) %+v", f)
+	}
+	if v, ok := usd.Convert("10", "CAD", "USD"); !ok || v != "7.07" {
+		t.Errorf("CAD→USD %s %v", v, ok)
+	}
+	// Bölmenin yeni parçaları ve borç ödemesi tabanın biriminde (nil kurlarda TRY).
+	orig := store.Transaction{ID: "S", Kind: KindExpense, Category: CategoryFood, Amount: "30.00", Currency: "USD", Date: day}
+	parts := []SplitPart{{CategoryFood, "10.00"}, {CategoryMarket, "20.00"}}
+	if s, err := SplitTransaction(nil, orig, parts, func() string { return "S2" }, usd); err != nil || len(s.Added) != 1 || s.Added[0].Currency != "USD" {
+		t.Errorf("USD bölme %+v %v", s, err)
+	}
+	if s, _ := SplitTransaction(nil, orig, parts, func() string { return "S2" }, nil); s.Added[0].Currency != "TRY" {
+		t.Errorf("TRY bölme %+v", s)
+	}
+	if p := DebtPaymentTransaction(store.Account{ID: "D", Name: "Chase"}, "5.00", nil, day, "P", "cad"); p.Currency != "CAD" || p.Title != "" {
+		t.Errorf("borç ödemesi %+v", p)
 	}
 	// Önizleme: taban birimi çevrilmez; diğerinde taban karşılığı ve 1 birimin taban karşılığı.
 	if p := PreviewTransaction(TransactionPreviewInput{Kind: KindExpense, Amount: "40.00", Currency: "USD", Installments: 1}, clk, usd); p.ApproxTRY != nil || p.FXRate != nil {

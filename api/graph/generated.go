@@ -252,8 +252,10 @@ type ComplexityRoot struct {
 		AiMessagesUsed      func(childComplexity int) int
 		AmountsHidden       func(childComplexity int) int
 		BaseCurrency        func(childComplexity int) int
+		Country             func(childComplexity int) int
 		DebtMonthlyBudget   func(childComplexity int) int
 		DebtStrategy        func(childComplexity int) int
+		Locale              func(childComplexity int) int
 		NetWorthSnapshots   func(childComplexity int) int
 		NotifyBudget        func(childComplexity int) int
 		NotifyPayments      func(childComplexity int) int
@@ -1653,6 +1655,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceProfile.BaseCurrency(childComplexity), true
+	case "FinanceProfile.country":
+		if e.ComplexityRoot.FinanceProfile.Country == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.Country(childComplexity), true
 	case "FinanceProfile.debtMonthlyBudget":
 		if e.ComplexityRoot.FinanceProfile.DebtMonthlyBudget == nil {
 			break
@@ -1665,6 +1673,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FinanceProfile.DebtStrategy(childComplexity), true
+	case "FinanceProfile.locale":
+		if e.ComplexityRoot.FinanceProfile.Locale == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FinanceProfile.Locale(childComplexity), true
 	case "FinanceProfile.netWorthSnapshots":
 		if e.ComplexityRoot.FinanceProfile.NetWorthSnapshots == nil {
 			break
@@ -4207,6 +4221,10 @@ func (ec *executionContext) childFields_FinanceProfile(ctx context.Context, fiel
 		return ec.fieldContext_FinanceProfile_timeZone(ctx, field)
 	case "baseCurrency":
 		return ec.fieldContext_FinanceProfile_baseCurrency(ctx, field)
+	case "country":
+		return ec.fieldContext_FinanceProfile_country(ctx, field)
+	case "locale":
+		return ec.fieldContext_FinanceProfile_locale(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type FinanceProfile", field.Name)
 }
@@ -9825,6 +9843,52 @@ func (ec *executionContext) _FinanceProfile_baseCurrency(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_FinanceProfile_baseCurrency(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_country(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_country(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Country, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_country(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _FinanceProfile_locale(ctx context.Context, field graphql.CollectedField, obj *model.FinanceProfile) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_FinanceProfile_locale(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Locale, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_FinanceProfile_locale(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("FinanceProfile", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
@@ -19273,7 +19337,7 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone", "baseCurrency"}
+	fieldsInOrder := [...]string{"userName", "onboarded", "debtStrategy", "debtMonthlyBudget", "aiMessagesUsed", "amountsHidden", "netWorthSnapshots", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone", "baseCurrency", "country", "locale"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -19371,6 +19435,20 @@ func (ec *executionContext) unmarshalInputFinanceProfileInput(ctx context.Contex
 				return it, err
 			}
 			it.BaseCurrency = data
+		case "country":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("country"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Country = data
+		case "locale":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("locale"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Locale = data
 		}
 	}
 	return it, nil
@@ -19654,7 +19732,7 @@ func (ec *executionContext) unmarshalInputProfileUpdateInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"userName", "onboarded", "amountsHidden", "baseCurrency", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone"}
+	fieldsInOrder := [...]string{"userName", "onboarded", "amountsHidden", "baseCurrency", "notifyPayments", "paymentReminderDays", "notifyBudget", "notifyWeekly", "timeZone", "country", "locale"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -19724,6 +19802,20 @@ func (ec *executionContext) unmarshalInputProfileUpdateInput(ctx context.Context
 				return it, err
 			}
 			it.TimeZone = data
+		case "country":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("country"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Country = data
+		case "locale":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("locale"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Locale = data
 		}
 	}
 	return it, nil
@@ -21794,6 +21886,16 @@ func (ec *executionContext) _FinanceProfile(ctx context.Context, sel ast.Selecti
 			}
 		case "baseCurrency":
 			out.Values[i] = ec._FinanceProfile_baseCurrency(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "country":
+			out.Values[i] = ec._FinanceProfile_country(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "locale":
+			out.Values[i] = ec._FinanceProfile_locale(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/tursucu/yabidi/api/internal/httpx"
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -40,14 +41,15 @@ func (h *Handler) Google(w http.ResponseWriter, r *http.Request) {
 }
 
 // EmailStart POST /v1/auth/email/start: adrese giriş kodu gönderir, 204.
-// Adres kayıtlı olsun olmasın yanıt aynıdır.
+// Adres kayıtlı olsun olmasın yanıt aynıdır. E-postanın dili isteğin
+// Accept-Language başlığındaki ilk tr, fr ya da en dilidir (yoksa en).
 func (h *Handler) EmailStart(w http.ResponseWriter, r *http.Request) {
 	var req EmailStartRequest
 	if err := httpx.DecodeJSON(w, r, &req, maxAuthBody); err != nil {
 		httpx.WriteDecodeError(w, err)
 		return
 	}
-	if err := h.Service.StartEmail(r.Context(), req.Email); err != nil {
+	if err := h.Service.StartEmail(r.Context(), req.Email, requestLocale(r)); err != nil {
 		h.respond(w, r, TokenResponse{}, err)
 		return
 	}
@@ -67,6 +69,7 @@ func (h *Handler) EmailVerify(w http.ResponseWriter, r *http.Request) {
 
 // EmailChangeStart POST /v1/me/email/start (Bearer): oturumdaki kullanıcının yeni
 // adresine doğrulama kodu gönderir, 204. Gövde e-postayla girişteki gibidir.
+// E-posta profildeki dilde (yoksa Accept-Language, o da yoksa en).
 func (h *Handler) EmailChangeStart(w http.ResponseWriter, r *http.Request) {
 	p, ok := httpx.PrincipalFrom(r.Context())
 	if !ok {
@@ -78,7 +81,7 @@ func (h *Handler) EmailChangeStart(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteDecodeError(w, err)
 		return
 	}
-	if err := h.Service.StartEmailChange(r.Context(), p.UserID, req.Email); err != nil {
+	if err := h.Service.StartEmailChange(r.Context(), p.UserID, req.Email, requestLocale(r)); err != nil {
 		h.writeError(w, r, err)
 		return
 	}
@@ -105,6 +108,11 @@ func (h *Handler) EmailChangeVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.WriteJSON(w, http.StatusOK, EmailChangeResponse{Email: u.Email, EmailVerified: u.EmailVerified})
+}
+
+// requestLocale isteğin Accept-Language başlığındaki ilk tr, fr ya da en dil etiketi (yoksa "en").
+func requestLocale(r *http.Request) string {
+	return i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"))
 }
 
 type refreshRequest struct {

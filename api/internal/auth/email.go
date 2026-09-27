@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -35,8 +36,10 @@ type EmailVerifyRequest struct {
 // StartEmail adrese giriş kodu gönderir. Adres kayıtlı olsun olmasın aynı
 // davranır: kod her durumda gider (kayıt ve giriş aynı akış), hesap varlığı
 // sızmaz. Bekleme süresi ya da saatlik sınır *otp.LimitError döner. Test
-// sunucusunda (otp test kipi) e-posta gitmez; sabit kod geçer.
-func (s *Service) StartEmail(ctx context.Context, email string) error {
+// sunucusunda (otp test kipi) e-posta gitmez; sabit kod geçer. E-posta
+// locale'in dilindedir: profil yoktur, handler isteğin Accept-Language
+// başlığını verir (i18n.FromAcceptLanguage; boşsa İngilizce).
+func (s *Service) StartEmail(ctx context.Context, email, locale string) error {
 	addr, ok := NormalizeEmail(email)
 	if !ok {
 		return ErrInvalidEmail
@@ -53,7 +56,7 @@ func (s *Service) StartEmail(ctx context.Context, email string) error {
 		s.log().Info("test modu: kod gönderilmedi", "channel", "email", "to", sender.Mask(addr))
 		return nil
 	}
-	if err := s.Mailer.SendCode(ctx, addr, code); err != nil {
+	if err := s.Mailer.SendCode(ctx, addr, code, i18n.LangOf(locale)); err != nil {
 		// Adres ve kod günlüğe yazılmaz.
 		s.log().Error("giriş kodu e-postası gönderilemedi", "err", err)
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)

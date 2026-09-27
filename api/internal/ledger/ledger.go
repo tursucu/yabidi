@@ -12,6 +12,7 @@ import (
 
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -20,8 +21,11 @@ type Book struct {
 	UserID store.ID
 	Now    time.Time
 	Clock  calc.Clock
-	// Rates TRY dışı tutarların kurları; nil ise calc.PhoneRates.
+	// Rates kurlar ve kullanıcının taban para birimi (profile.baseCurrency;
+	// Derive kurar, tablo verilmediyse calc.PhoneRates).
 	Rates calc.Rates
+	// Locale kullanıcıya gösterilen metinlerin dili (boş başlıklı hareketin başlığı).
+	Locale i18n.Locale
 	// Raw depodan okunan kayıtlar (işlem katmanı alanlarıyla).
 	Raw store.LedgerState
 	// Bases hesap tabanları (Raw.Accounts sırasıyla): bakiye = taban + hareketlerin etkisi.
@@ -30,19 +34,32 @@ type Book struct {
 	Schedules []*store.DebtSchedule
 	// RecurringBases tekrarlayanların sonraki tarih tabanı (Raw.Recurring sırasıyla).
 	RecurringBases []store.LedgerRecurring
-	// State türetilmiş hâl: bakiyeler, takvimler, sonraki tarihler ve bu ayki birikimler hesaplanmış.
+	// State türetilmiş hâl: bakiyeler, takvimler, sonraki tarihler ve bu ayki
+	// birikimler hesaplanmış; hareket başlıkları gösterilen başlıktır
+	// (TransactionTitle: boş başlık Locale dilinde doldurulur). Yazılacak
+	// hareket Raw'dan alınır (saklanan başlıkla).
 	State store.FinanceState
 }
 
 // HasSchedule hesap türünün ödeme takvimi var mı (kart ve kredi).
 func HasSchedule(kind string) bool { return kind == calc.AccountCreditCard || kind == calc.AccountLoan }
 
-// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle kurulur.
-// Türetme yalnızca kayıtlara ve saat dilimine bağlıdır; now yalnızca bu ayki
-// birikimi (hedefler) belirler.
+// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle, toplamlar
+// profildeki taban para birimiyle kurulur (rates.In(profile.baseCurrency);
+// rates nil ise calc.PhoneRates). Türetme yalnızca kayıtlara, saat dilimine ve
+// taban para birimine bağlıdır; now yalnızca bu ayki birikimi (hedefler)
+// belirler. Gösterilen başlıkların dili profilden gelir (i18n.UserLocale:
+// profildeki dil, yoksa ülke boşsa Türkçe, değilse İngilizce); cihaz dilini de
+// hesaba katan çağıran DeriveIn'i kullanır.
 func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *Book {
+	return DeriveIn(userID, raw, now, rates, i18n.UserLocale(raw.Profile.Locale, "", raw.Profile.Country))
+}
+
+// DeriveIn Derive'dır; gösterilen metinlerin dili locale'dir (BCP 47).
+func DeriveIn(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates, locale string) *Book {
 	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Raw: raw, State: raw.Finance(),
+	rates = rates.In(raw.Profile.BaseCurrency)
+	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Locale: i18n.Parse(locale), Raw: raw, State: raw.Finance(),
 		Bases: make([]decimal.Decimal, len(raw.Accounts)), Schedules: make([]*store.DebtSchedule, len(raw.Accounts)),
 		RecurringBases: make([]store.LedgerRecurring, len(raw.Recurring))}
 
@@ -68,6 +85,10 @@ func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Ra
 		}
 		b.Schedules[i] = s
 		b.ApplySchedule(&b.State.Accounts[i], *s)
+	}
+	// Gösterilen başlıklar (tekrarlayan eşleşmesi de bunlarla yapılır).
+	for i := range b.State.Transactions {
+		b.State.Transactions[i].Title = TransactionTitle(b.State.Transactions[i], b.State.Accounts, b.Locale)
 	}
 	// Tekrarlayanların sonraki tarihi.
 	for i, r := range raw.Recurring {
@@ -318,16 +339,28 @@ func (b *Book) DueDay(a *store.Account, def int) int {
 
 // ---- Tekrarlayan ödeme ----
 
-// Matching seriyle eşleşen hareketler (calc.RecurringMatches), tarih sırasıyla.
+// Matching seriyle eşleşen hareketler (calc.RecurringMatches, gösterilen
+// başlıkla: boş başlıklı hareket kullanıcının dilindeki varsayılan başlığıyla
+// eşleşir), tarih sırasıyla.
 func (b *Book) Matching(r store.RecurringPayment) []store.LedgerTransaction {
 	var out []store.LedgerTransaction
-	for _, tx := range b.Raw.Transactions {
-		if calc.RecurringMatches(r, tx.Transaction) {
+	for i, tx := range b.Raw.Transactions {
+		shown := tx.Transaction
+		if i < len(b.State.Transactions) && b.State.Transactions[i].ID == tx.ID {
+			shown.Title = b.State.Transactions[i].Title
+		}
+		if calc.RecurringMatches(r, shown) {
 			out = append(out, tx)
 		}
 	}
 	sortByDate(out)
 	return out
+}
+
+// Shown hareketin gösterilen başlıklı kopyası (TransactionTitle, Locale dilinde).
+func (b *Book) Shown(tx store.Transaction) store.Transaction {
+	tx.Title = TransactionTitle(tx, b.State.Accounts, b.Locale)
+	return tx
 }
 
 // MatchingIDs seriyle eşleşen hareketlerin kimlikleri.

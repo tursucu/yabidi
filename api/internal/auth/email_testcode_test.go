@@ -25,7 +25,7 @@ func TestEmailTestMode(t *testing.T) {
 	ctx := context.Background()
 
 	// Sağlayıcı bağlı olsa da gönderilmez; günlükte kod ve tam adres yok.
-	if err := f.svc.StartEmail(ctx, "Ayse@Ornek.com"); err != nil {
+	if err := f.svc.StartEmail(ctx, "Ayse@Ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	if m.sent != 0 {
@@ -52,10 +52,10 @@ func TestEmailTestMode(t *testing.T) {
 
 	// Kurallar sürer: bekleme süresi, geçersiz adres, yanlış kod, tek kullanım.
 	var lim *otp.LimitError
-	if err := f.svc.StartEmail(ctx, "yeni@ornek.com"); !errors.As(err, &lim) {
+	if err := f.svc.StartEmail(ctx, "yeni@ornek.com", ""); !errors.As(err, &lim) {
 		t.Fatalf("bekleme süresi: %v", err)
 	}
-	if err := f.svc.StartEmail(ctx, "bozuk"); !errors.Is(err, ErrInvalidEmail) {
+	if err := f.svc.StartEmail(ctx, "bozuk", ""); !errors.Is(err, ErrInvalidEmail) {
 		t.Fatalf("geçersiz adres: %v", err)
 	}
 	if _, err := f.svc.VerifyEmail(ctx, "yeni@ornek.com", "135791", Meta{}); !errors.Is(err, otp.ErrCodeInvalid) {
@@ -75,7 +75,7 @@ func TestEmailTestMode(t *testing.T) {
 
 	// Test kipi kapalıyken sağlayıcısız uç eskisi gibi 503'tür.
 	f.svc.Codes.TestCode = ""
-	if err := f.svc.StartEmail(ctx, "baska@ornek.com"); !errors.Is(err, ErrUnavailable) {
+	if err := f.svc.StartEmail(ctx, "baska@ornek.com", ""); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("sağlayıcı yok: %v", err)
 	}
 }

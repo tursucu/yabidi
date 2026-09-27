@@ -43,12 +43,18 @@ type RateTable struct {
 	try map[string]decimal.Decimal
 }
 
-// phoneTable telefondaki sabit kurlardır (TxComponents TxFX, 26 Eyl kuru). Yalnızca okunur.
-var phoneTable = map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10"}
+// phoneTable telefondaki sabit kurlardır (TxComponents TxFX, 26 Eyl kuru) ve
+// CAD. Yalnızca okunur.
+//
+// CAD telefonda yok; Kanada için sunucuda eklendi (27 Eyl 2026): TCMB 25 Eyl
+// 2026 gösterge kurları (bülten 2026/181) çapraz kuru 1 USD = 1,4145 CAD,
+// tablodaki USD kuruna uygulandı: 46,20 / 1,4145 = 32,66. Böylece USD ↔ CAD
+// çevrimi o günün kuruyla aynıdır (CAD ↔ TRY tablonun USD kuruna bağlı kalır).
+var phoneTable = map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10", "CAD": "32.66"}
 
 // PhoneRates telefondaki sabit kurlardır (TxComponents TxFX, 26 Eyl kuru:
-// USD 46.20, EUR 50.10), TRY tabanla. Gerçek kur kaynağı gelene kadar
-// varsayılan budur.
+// USD 46.20, EUR 50.10; sunucuda ayrıca CAD 32.66, phoneTable), TRY tabanla.
+// Gerçek kur kaynağı gelene kadar varsayılan budur.
 func PhoneRates() Rates { return &RateTable{try: phoneTable} }
 
 // NewRates TRY üzerinden verilen tabloyla (kod → 1 birimin TRY karşılığı)

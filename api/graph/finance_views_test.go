@@ -327,7 +327,7 @@ func checkMockView(t *testing.T, fx, v map[string]any) {
 			t.Fatalf("%s: %d kayıt, beklenen %d", list, len(got), len(want))
 		}
 		for i := range want {
-			sameRecord(t, list, want[i].(map[string]any), got[i].(map[string]any))
+			sameRecord(t, list, shown(list, want[i].(map[string]any)), got[i].(map[string]any))
 		}
 	}
 	for i, x := range fx["budgets"].([]any) {

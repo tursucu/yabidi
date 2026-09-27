@@ -15,15 +15,19 @@ import (
 )
 
 type Account struct {
-	ID          string      `json:"id"`
-	Name        string      `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Kurum adı; boş olabilir (nakit ve kişi borcunda hep boş, yatırımda kullanıcı yazmadıysa boş): uygulama türe göre
+	// kendi dilinde gösterir. Eski sunucunun yazdığı Türkçe varsayılanlar ("Nakit", "Kişisel", "Aracı kurum") boş döner.
 	Institution string      `json:"institution"`
 	LastFour    *string     `json:"lastFour,omitempty"`
 	Kind        AccountKind `json:"kind"`
 	// Varlıkta bakiye; borçta kalan borç (pozitif).
 	Balance  decimal.Decimal `json:"balance"`
 	Currency string          `json:"currency"`
-	Note     *string         `json:"note,omitempty"`
+	// Kullanıcının notu (yatırımda açıklama, kişi borcunda ödeme notu). Eski Türkçe varsayılanlar temizlenmiş döner: nakitte
+	// "Elle güncelleniyor" null, kişi borcunda "Faizsiz · X" X, "tarih yok" null.
+	Note *string `json:"note,omitempty"`
 	// Yatırım: bu ayki değişim yüzdesi.
 	MonthChangePercent *float64 `json:"monthChangePercent,omitempty"`
 	ConnectionBroken   bool     `json:"connectionBroken"`
@@ -46,8 +50,9 @@ type Account struct {
 	InstallmentsTotal     *int             `json:"installmentsTotal,omitempty"`
 }
 
-// Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
-// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+// Hesap formu (ekleme ve düzenleme). Sunucu dilden bağımsız saklar: nakit ve kişi borcunda kurum boş, yatırımda
+// kurum ve açıklama yazıldığı gibi (boş olabilir); varsayılan metinleri uygulama kendi dilinde gösterir. Sunucu
+// türetir: kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
 // tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
 // taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
 type AccountFormInput struct {
@@ -60,9 +65,9 @@ type AccountFormInput struct {
 	LastFour *string `json:"lastFour,omitempty"`
 	// Varlıkta bakiye (nakit ve yatırımda ≥ 0); kartta güncel borç (0…limit); kredide kalan borç (> 0); kişide borç (> 0).
 	Balance decimal.Decimal `json:"balance"`
-	// 3 büyük harf, varsayılan TRY.
+	// 3 büyük harf; varsayılan taban para birimi (profile.baseCurrency).
 	Currency *string `json:"currency,omitempty"`
-	// Yatırımda açıklama; kişide ödeme notu ("Faizsiz · <not>" yazılır).
+	// Yatırımda açıklama; kişide ödeme notu (yazıldığı gibi saklanır; uygulama "Faizsiz · <not>" diye gösterir).
 	Note *string `json:"note,omitempty"`
 	// Kart: limit (> 0).
 	CardLimit *decimal.Decimal `json:"cardLimit,omitempty"`
@@ -129,7 +134,7 @@ type AccountStat struct {
 	DueDaysLeft *int `json:"dueDaysLeft,omitempty"`
 	// Borç: 30 günlük pencereyle ton; kapandıysa ya da tarih yoksa null.
 	DueTone *DueTone `json:"dueTone,omitempty"`
-	// Arşivsiz varlık hesabının varlıklar toplamındaki payı (0…1, TRY karşılığıyla); diğerlerinde null.
+	// Arşivsiz varlık hesabının varlıklar toplamındaki payı (0…1, taban para birimi karşılığıyla); diğerlerinde null.
 	AssetShare *float64 `json:"assetShare,omitempty"`
 }
 
@@ -439,8 +444,15 @@ type FinanceProfile struct {
 	NotifyWeekly bool `json:"notifyWeekly"`
 	// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan "Europe/Istanbul".
 	TimeZone string `json:"timeZone"`
-	// Toplamların para birimi (ISO 4217). Varsayılan "TRY".
+	// Toplamların para birimi (ISO 4217). Kullanıcı seçmediyse ülkeden: US → USD, CA → CAD, TR → TRY, başka ülke → USD;
+	// ülke de yazılmamışsa TRY (eski kullanıcı).
 	BaseCurrency string `json:"baseCurrency"`
+	// Ülke (ISO 3166-1 alfa-2, ör. "US"): bankaları, para birimini ve kuralları belirler. Yazılmamışsa boş.
+	Country string `json:"country"`
+	// Sunucu metinlerinin (hatırlatma, e-posta, varsayılan başlık) dili ve biçimi (BCP 47, ör. "en-US", "fr-CA", "tr-TR").
+	// Uygulama her açılışta yazar. Yazılmamışsa boş: sunucu en son kaydolan cihazın dilini, o da yoksa İngilizceyi kullanır
+	// (ülkesi de yazılmamış eski kullanıcıda Türkçe).
+	Locale string `json:"locale"`
 }
 
 // Yalnızca gönderilen alanlar yazılır. netWorthSnapshots gönderilirse listenin tamamının yerine geçer.
@@ -460,8 +472,12 @@ type FinanceProfileInput struct {
 	NotifyWeekly        *bool `json:"notifyWeekly,omitempty"`
 	// IANA adı (ör. "Europe/Istanbul"); tanınmayan ad INVALID_INPUT.
 	TimeZone *string `json:"timeZone,omitempty"`
-	// 3 büyük harf (ör. "TRY").
+	// 3 büyük harf (ör. "USD"). Yazılmazsa ülkeden gelir.
 	BaseCurrency *string `json:"baseCurrency,omitempty"`
+	// 2 harf (ISO 3166-1 alfa-2; küçük harf büyütülür).
+	Country *string `json:"country,omitempty"`
+	// BCP 47 dil etiketi (harf, rakam, tire; ilk alt etiket 2–3 harf; en çok 35 karakter; "_" "-" olur).
+	Locale *string `json:"locale,omitempty"`
 }
 
 // Kullanıcının tüm finans verisi.
@@ -533,7 +549,7 @@ type FinanceView struct {
 	Fixed *calc.Fixed `json:"-"`
 	// Hesapların anı.
 	Now time.Time `json:"-"`
-	// TRY dışı tutarların kurları (nil: calc.PhoneRates).
+	// Kurlar ve toplamların taban para birimi (profile.baseCurrency; kur tablosu nil ise calc.PhoneRates).
 	Rates calc.Rates `json:"-"`
 	// Görünümün kurulduğu hâl (bakiyeler hesaplanmış).
 	State *store.FinanceState `json:"-"`
@@ -746,7 +762,7 @@ type ProfileUpdateInput struct {
 	UserName      *string `json:"userName,omitempty"`
 	Onboarded     *bool   `json:"onboarded,omitempty"`
 	AmountsHidden *bool   `json:"amountsHidden,omitempty"`
-	// ISO 4217 (3 büyük harf).
+	// ISO 4217 (3 büyük harf). Kullanıcının seçimi; yazılmazsa ülkeden gelir (FinanceProfile.baseCurrency).
 	BaseCurrency   *string `json:"baseCurrency,omitempty"`
 	NotifyPayments *bool   `json:"notifyPayments,omitempty"`
 	// 0–7
@@ -755,6 +771,10 @@ type ProfileUpdateInput struct {
 	NotifyWeekly        *bool `json:"notifyWeekly,omitempty"`
 	// IANA adı (ör. "Europe/Istanbul").
 	TimeZone *string `json:"timeZone,omitempty"`
+	// Ülke: 2 harf (ISO 3166-1 alfa-2, ör. "US"; küçük harf büyütülür). Kurulumda ve Ayarlar'da yazılır.
+	Country *string `json:"country,omitempty"`
+	// Dil: BCP 47 etiketi (ör. "en-US", "fr-CA"; "_" "-" olur, en çok 35 karakter). Uygulama her açılışta yazar.
+	Locale *string `json:"locale,omitempty"`
 }
 
 type Query struct {
@@ -915,7 +935,11 @@ type ToolCall struct {
 }
 
 type Transaction struct {
-	ID    string `json:"id"`
+	ID string `json:"id"`
+	// Kullanıcının yazdığı başlık. Boş bırakılan başlık boş saklanır ve kullanıcının dilinde (profile.locale) varsayılan
+	// başlıkla döner: gider → kategori adı, gelir → "Income", borca transfer → "<hedef> payment", diğer transfer →
+	// "Transfer to <hedef>", hedefsiz transfer → "Transfer". Eski kayıtta saklanan Türkçe varsayılan ("<hedef> ödemesi"…)
+	// boş sayılır.
 	Title string `json:"title"`
 	// Her zaman pozitif; yönü kind belirler.
 	Amount    decimal.Decimal `json:"amount"`
@@ -935,18 +959,20 @@ type Transaction struct {
 	// Fiş mevcut harekete bağlandı.
 	ReceiptMatched bool   `json:"receiptMatched"`
 	Currency       string `json:"currency"`
-	// Döviz hareketinde TL karşılığı.
+	// Döviz hareketinde TL karşılığı; yalnızca taban para birimi TRY iken (diğer tabanlarda null).
 	ApproxTry *decimal.Decimal `json:"approxTRY,omitempty"`
 	// Taksitli harekette toplam tutar (amount × installmentTotal; düzenleme formu). Yalnızca financeView ve işlem yanıtlarında dolu.
 	InstallmentTotalAmount *decimal.Decimal `json:"installmentTotalAmount,omitempty"`
 }
 
 // Hareket formu (ekleme ve düzenleme). Sunucu türetir: taksit tutarı, kategori (gelirde income, transferde
-// other), boş başlık, approxTRY, tekrarlayan ödeme bağlantısı. needsReview kayıtta false olur.
+// other), approxTRY (taban TRY iken), tekrarlayan ödeme bağlantısı. needsReview kayıtta false olur.
 type TransactionFormInput struct {
 	// Yeni harekette istemcinin ürettiği UUID; düzenlemede hareketin kimliği.
 	ID string `json:"id"`
-	// Boşsa: gider → kategori adı, gelir → "Gelir", transfer → "<hedef> ödemesi" (hedef borçsa) ya da "<hedef> transferi".
+	// Boşsa boş saklanır; görünümde kullanıcının dilinde varsayılan başlık gelir (Transaction.title: gider → kategori
+	// adı, gelir → "Income", borca transfer → "<hedef> payment", diğer transfer → "Transfer to <hedef>"). O hareketin
+	// varsayılan başlığıyla aynı metin (kullanıcının dilinde ya da eski Türkçe) de boş saklanır.
 	Title string `json:"title"`
 	// Tutar (> 0). Taksitli kart giderinde toplam tutar; sunucu taksite böler.
 	Amount decimal.Decimal `json:"amount"`
@@ -970,7 +996,7 @@ type TransactionFormInput struct {
 	// Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez.
 	InstallmentCurrent *int `json:"installmentCurrent,omitempty"`
 	InstallmentTotal   *int `json:"installmentTotal,omitempty"`
-	// Para birimi (3 büyük harf); yeni harekette varsayılan TRY, düzenlemede verilmezse eski değer. TRY dışında approxTRY sunucu kuruyla yazılır.
+	// Para birimi (3 büyük harf); yeni harekette varsayılan taban para birimi (profile.baseCurrency), düzenlemede verilmezse eski değer. Taban TRY iken TRY dışında approxTRY sunucu kuruyla yazılır.
 	Currency *string `json:"currency,omitempty"`
 }
 
@@ -999,9 +1025,9 @@ type TransactionPreview struct {
 	Installments int `json:"installments"`
 	// Taksit başına tutar: toplam / taksit, kuruşa yuvarlanmış.
 	InstallmentAmount decimal.Decimal `json:"installmentAmount"`
-	// TRY dışında taksit başına TL karşılığı.
+	// Taban para birimi TRY iken TRY dışı birimde taksit başına TL karşılığı; taban TRY değilse null.
 	ApproxTry *decimal.Decimal `json:"approxTRY,omitempty"`
-	// Kullanılan kur (1 birim = fxRate TRY); TRY'de null.
+	// Kullanılan kur: 1 birim = fxRate taban para birimi (profile.baseCurrency); tabanın kendi biriminde null.
 	FxRate *decimal.Decimal `json:"fxRate,omitempty"`
 	// Kart harcamasının gireceği ekstre ayı (YYYY-MM): gün ≤ kesim günüyse bu ayın kesimi, değilse gelecek ayınki; ekstre kesimden sonraki aydır. Kart değilse null.
 	StatementMonth *string `json:"statementMonth,omitempty"`
@@ -1014,7 +1040,8 @@ type TransactionPreviewInput struct {
 	AccountID    *string          `json:"accountID,omitempty"`
 	Date         time.Time        `json:"date"`
 	Installments *int             `json:"installments,omitempty"`
-	Currency     *string          `json:"currency,omitempty"`
+	// 3 büyük harf; varsayılan taban para birimi (profile.baseCurrency).
+	Currency *string `json:"currency,omitempty"`
 }
 
 type TransactionTotals struct {
@@ -1029,8 +1056,9 @@ type TransactionTotals struct {
 }
 
 type UpcomingPayment struct {
-	AccountID   string      `json:"accountID"`
-	Title       string      `json:"title"`
+	AccountID string `json:"accountID"`
+	Title     string `json:"title"`
+	// Hesabın kurumu (Account.institution gibi; boş olabilir).
 	Institution string      `json:"institution"`
 	Kind        AccountKind `json:"kind"`
 	// Hesabın nextPaymentAmount'u.

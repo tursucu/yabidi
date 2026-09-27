@@ -180,8 +180,9 @@ func testOpsBalanceEffects(t *testing.T, o *opsUser) {
 	o.bank(bank, "Maaş", "1000.00")
 	o.card(card, "Kart", "0.00")
 	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": cash, "kind": "cash", "name": "Cüzdan", "balance": "200.00"})
-	expect(t, find(v["accounts"], "id", cash), "Nakit", "institution")
-	expect(t, find(v["accounts"], "id", cash), "Elle güncelleniyor", "note")
+	// Dile bağlı varsayılan saklanmaz: kurum boş, not yok (uygulama "Nakit"/"Cash" diye gösterir).
+	expect(t, find(v["accounts"], "id", cash), "", "institution")
+	expect(t, find(v["accounts"], "id", cash), nil, "note")
 
 	t1, t2, t3, t4 := uid(11), uid(12), uid(13), uid(14)
 	v = o.addTx(txIn(t1, "expense", "100.00", bank, nil))
@@ -445,8 +446,8 @@ func testOpsDebtPaymentClosesDebt(t *testing.T, o *opsUser) {
 	o.bank(bank, "Maaş", "10000.00")
 	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": person, "kind": "person", "name": "Ablam", "balance": "3000.00"})
 	a := find(v["accounts"], "id", person)
-	expect(t, a, "Kişisel", "institution")
-	expect(t, a, "Faizsiz · tarih yok", "note")
+	expect(t, a, "", "institution")
+	expect(t, a, nil, "note")
 	expect(t, a, "3000.00", "originalBalance")
 
 	res := query(t, o.h, o.id, `query($d: ID!, $f: ID!) { paymentPreview(debtID: $d, amount: "3000.00", fromAccountID: $f) {
@@ -527,7 +528,7 @@ func testOpsAccountForms(t *testing.T, o *opsUser) {
 
 	inv := uid(3)
 	v = o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": inv, "kind": "investment", "name": "Fon", "balance": "1000.00"})
-	expect(t, find(v["accounts"], "id", inv), "Aracı kurum", "institution")
+	expect(t, find(v["accounts"], "id", inv), "", "institution")
 	expect(t, find(v["accounts"], "id", inv), true, "isManual")
 
 	// Yatırım değeri: bu ayki değişim ay başı değerine göre yeniden hesaplanır.

@@ -20,9 +20,9 @@ type Resolver struct {
 	// DemoFixed doluysa finans görünümleri örnek veri modunun sabit serilerini
 	// kullanır (spec/mock-view.json üretimi); gerçek sunucuda nil.
 	DemoFixed *calc.Fixed
-	// Rates kurlar ve toplamların taban para birimi (calc.Rates: TRY üzerinden
-	// tablo, taban In ile); nil ise TRY taban ve telefondaki sabit kurlar
-	// (calc.PhoneRates: USD 46.20, EUR 50.10).
+	// Rates kur tablosu (calc.Rates, TRY üzerinden); nil ise sabit kurlar
+	// (calc.PhoneRates: USD 46.20, EUR 50.10, CAD 32.66). Toplamların tabanı
+	// her kullanıcının profile.baseCurrency'sidir (ledger.Derive: Rates.In).
 	Rates calc.Rates
 }
 

@@ -15,6 +15,7 @@ import (
 
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -266,7 +267,34 @@ func (c *checker) profile(in model.FinanceProfileInput) store.FinanceProfilePatc
 	if cur := in.BaseCurrency; cur != nil {
 		c.currency("profile.baseCurrency", *cur)
 	}
+	if v := in.Country; v != nil {
+		country, ok := countryCode(*v)
+		if !ok {
+			c.fail("profile.country", "2 harf olmalı (ISO 3166-1, ör. US)")
+		}
+		p.Country = &country
+	}
+	if v := in.Locale; v != nil {
+		tag, ok := i18n.NormalizeTag(*v)
+		if !ok {
+			c.fail("profile.locale", "BCP 47 dil etiketi olmalı (ör. en-US)")
+		}
+		p.Locale = &tag
+	}
 	return p
+}
+
+// countryCode ülke kodunu denetler: tam 2 ASCII harf, büyük harfe çevrilir ("us" → "US").
+func countryCode(v string) (string, bool) {
+	if len(v) != 2 {
+		return "", false
+	}
+	for i := 0; i < 2; i++ {
+		if c := v[i] | 0x20; c < 'a' || c > 'z' {
+			return "", false
+		}
+	}
+	return strings.ToUpper(v), true
 }
 
 // validTimeZone adı tanınan bir IANA saat dilimiyse true. Boş ad ve "Local"
@@ -432,7 +460,7 @@ func toFinanceProfile(p store.FinanceProfile) *model.FinanceProfile {
 		DebtMonthlyBudget: p.DebtMonthlyBudget, AiMessagesUsed: p.AIMessagesUsed, AmountsHidden: p.AmountsHidden,
 		NetWorthSnapshots: snaps, NotifyPayments: p.NotifyPayments, PaymentReminderDays: p.PaymentReminderDays,
 		NotifyBudget: p.NotifyBudget, NotifyWeekly: p.NotifyWeekly, TimeZone: p.TimeZone,
-		BaseCurrency: p.BaseCurrency,
+		BaseCurrency: p.BaseCurrency, Country: p.Country, Locale: p.Locale,
 	}
 }
 

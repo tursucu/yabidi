@@ -46,11 +46,13 @@ var (
 	ErrUnauthorized = errors.New("auth: yetkisiz")
 )
 
-// Store giriş işlemlerinin deposu: kimlik ilkeleri ve profil fotoğrafı
-// (Google girişinde resim bizim veritabanımıza alınır).
+// Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı (Google
+// girişinde resim bizim veritabanımıza alınır) ve e-posta değişikliği
+// e-postasının dili için finans profili (FinanceProfile.Locale).
 type Store interface {
 	store.Identity
 	store.Photos
+	FinanceProfile(ctx context.Context, userID store.ID) (store.FinanceProfile, error)
 }
 
 // Service giriş ve token işlemleri.

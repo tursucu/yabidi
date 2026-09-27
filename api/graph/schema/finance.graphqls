@@ -93,12 +93,20 @@ enum PayoffStrategy {
 type Account {
   id: ID!
   name: String!
+  """
+  Kurum adı; boş olabilir (nakit ve kişi borcunda hep boş, yatırımda kullanıcı yazmadıysa boş): uygulama türe göre
+  kendi dilinde gösterir. Eski sunucunun yazdığı Türkçe varsayılanlar ("Nakit", "Kişisel", "Aracı kurum") boş döner.
+  """
   institution: String!
   lastFour: String
   kind: AccountKind!
   "Varlıkta bakiye; borçta kalan borç (pozitif)."
   balance: Decimal!
   currency: String!
+  """
+  Kullanıcının notu (yatırımda açıklama, kişi borcunda ödeme notu). Eski Türkçe varsayılanlar temizlenmiş döner: nakitte
+  "Elle güncelleniyor" null, kişi borcunda "Faizsiz · X" X, "tarih yok" null.
+  """
   note: String
   "Yatırım: bu ayki değişim yüzdesi."
   monthChangePercent: Float
@@ -124,6 +132,12 @@ type Account {
 
 type Transaction {
   id: ID!
+  """
+  Kullanıcının yazdığı başlık. Boş bırakılan başlık boş saklanır ve kullanıcının dilinde (profile.locale) varsayılan
+  başlıkla döner: gider → kategori adı, gelir → "Income", borca transfer → "<hedef> payment", diğer transfer →
+  "Transfer to <hedef>", hedefsiz transfer → "Transfer". Eski kayıtta saklanan Türkçe varsayılan ("<hedef> ödemesi"…)
+  boş sayılır.
+  """
   title: String!
   "Her zaman pozitif; yönü kind belirler."
   amount: Decimal!
@@ -143,7 +157,7 @@ type Transaction {
   "Fiş mevcut harekete bağlandı."
   receiptMatched: Boolean!
   currency: String!
-  "Döviz hareketinde TL karşılığı."
+  "Döviz hareketinde TL karşılığı; yalnızca taban para birimi TRY iken (diğer tabanlarda null)."
   approxTRY: Decimal
 }
 
@@ -222,8 +236,19 @@ type FinanceProfile {
   notifyWeekly: Boolean!
   "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
   timeZone: String!
-  "Toplamların para birimi (ISO 4217). Varsayılan \"TRY\"."
+  """
+  Toplamların para birimi (ISO 4217). Kullanıcı seçmediyse ülkeden: US → USD, CA → CAD, TR → TRY, başka ülke → USD;
+  ülke de yazılmamışsa TRY (eski kullanıcı).
+  """
   baseCurrency: String!
+  "Ülke (ISO 3166-1 alfa-2, ör. \"US\"): bankaları, para birimini ve kuralları belirler. Yazılmamışsa boş."
+  country: String!
+  """
+  Sunucu metinlerinin (hatırlatma, e-posta, varsayılan başlık) dili ve biçimi (BCP 47, ör. "en-US", "fr-CA", "tr-TR").
+  Uygulama her açılışta yazar. Yazılmamışsa boş: sunucu en son kaydolan cihazın dilini, o da yoksa İngilizceyi kullanır
+  (ülkesi de yazılmamış eski kullanıcıda Türkçe).
+  """
+  locale: String!
 }
 
 "Kullanıcının tüm finans verisi."
@@ -356,8 +381,12 @@ input FinanceProfileInput {
   notifyWeekly: Boolean
   "IANA adı (ör. \"Europe/Istanbul\"); tanınmayan ad INVALID_INPUT."
   timeZone: String
-  "3 büyük harf (ör. \"TRY\")."
+  "3 büyük harf (ör. \"USD\"). Yazılmazsa ülkeden gelir."
   baseCurrency: String
+  "2 harf (ISO 3166-1 alfa-2; küçük harf büyütülür)."
+  country: String
+  "BCP 47 dil etiketi (harf, rakam, tire; ilk alt etiket 2–3 harf; en çok 35 karakter; \"_\" \"-\" olur)."
+  locale: String
 }
 
 "Bir eşitleme partisi. upsert kimliğe göre ekler ya da tamamen değiştirir; delete olmayan kimliği yok sayar."

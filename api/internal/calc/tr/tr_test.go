@@ -207,6 +207,7 @@ func TestSpecTurkishSuffix(t *testing.T) {
 func TestSpecChartAxisMoney(t *testing.T) {
 	var fx struct {
 		Money []struct {
+			Locale   string
 			Value    float64
 			Currency *string
 			Expected string
@@ -214,6 +215,9 @@ func TestSpecChartAxisMoney(t *testing.T) {
 	}
 	readJSON(t, specPath("chart-axis.json"), &fx)
 	for _, c := range fx.Money {
+		if c.Locale != "" && c.Locale != "tr" {
+			continue // Türkçe dışındaki yerel ayar durumları uygulamanındır (CLDR kısa biçim)
+		}
 		currency := "TRY"
 		if c.Currency != nil {
 			currency = *c.Currency

@@ -5,10 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/i18n"
 )
 
 // DefaultMailFrom MAIL_FROM varsayılanı.
@@ -34,15 +37,15 @@ type resendEmail struct {
 	HTML    string   `json:"html"`
 }
 
-// SendCode giriş kodu e-postasını gönderir.
-func (r *Resend) SendCode(ctx context.Context, to, code string) error {
-	subject, text, html := CodeEmail(code)
+// SendCode giriş kodu e-postasını lang dilinde gönderir.
+func (r *Resend) SendCode(ctx context.Context, to, code string, lang i18n.Lang) error {
+	subject, text, html := CodeEmail(code, lang)
 	return r.send(ctx, to, subject, text, html)
 }
 
-// SendEmailChangeCode e-posta değişikliği doğrulama kodunu gönderir.
-func (r *Resend) SendEmailChangeCode(ctx context.Context, to, code string) error {
-	subject, text, html := EmailChangeEmail(code)
+// SendEmailChangeCode e-posta değişikliği doğrulama kodunu lang dilinde gönderir.
+func (r *Resend) SendEmailChangeCode(ctx context.Context, to, code string, lang i18n.Lang) error {
+	subject, text, html := EmailChangeEmail(code, lang)
 	return r.send(ctx, to, subject, text, html)
 }
 
@@ -87,30 +90,42 @@ func (r *Resend) send(ctx context.Context, to, subject, text, html string) error
 	return fmt.Errorf("resend: %d %s: %s", resp.StatusCode, e.Name, e.Message)
 }
 
-// CodeEmail giriş kodu e-postasının konusu, düz metni ve HTML'idir. Kod yalnızca rakamdır.
-func CodeEmail(code string) (subject, text, html string) {
-	return codeEmail("yabidi giriş kodun: "+code, "yabidi giriş kodun:", code,
-		"Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.")
+// CodeEmail giriş kodu e-postasının konusu, düz metni ve HTML'idir, lang
+// dilinde (api.email.code.*; Türkçesi bugünküyle aynı). Kod yalnızca rakamdır.
+func CodeEmail(code string, lang i18n.Lang) (subject, text, html string) {
+	return codeEmail(lang, "api.email.code", code)
 }
 
 // EmailChangeEmail e-posta değişikliği doğrulama e-postasıdır: oturumdaki
-// kullanıcı bu adresi hesabına eklemek istiyor. Kod yalnızca rakamdır.
-func EmailChangeEmail(code string) (subject, text, html string) {
-	return codeEmail("yabidi doğrulama kodun: "+code, "Bu adresi yabidi hesabına eklemek için doğrulama kodun:", code,
-		"Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.")
+// kullanıcı bu adresi hesabına eklemek istiyor (api.email.change.*;
+// selamlama ve süre notu girişteki gibi). Kod yalnızca rakamdır.
+func EmailChangeEmail(code string, lang i18n.Lang) (subject, text, html string) {
+	return codeEmail(lang, "api.email.change", code)
 }
 
-func codeEmail(subject, lead, code, ignore string) (string, string, string) {
-	text := "Merhaba,\n\n" +
-		lead + " " + code + "\n\n" +
-		"Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\n" +
+// codeEmail kodlu e-postayı kurar: prefix'in subject, codeLabel (HTML'de kodun
+// üstü), codeLine (düz metinde kodlu satır) ve ignore metinleri; selamlama ve
+// süre notu api.email.code.*'dır. HTML'in lang özniteliği metnin dilidir.
+func codeEmail(lang i18n.Lang, prefix, code string) (string, string, string) {
+	l := i18n.Locale{Lang: lang}
+	if l.Lang == "" {
+		l.Lang = i18n.EN
+	}
+	args := i18n.Args{"code": code}
+	greeting := l.Text("api.email.code.greeting", nil)
+	validity := l.Text("api.email.code.validity", nil)
+	ignore := l.Text(prefix+".ignore", nil)
+	text := greeting + "\n\n" +
+		l.Text(prefix+".codeLine", args) + "\n\n" +
+		validity + "\n\n" +
 		ignore + "\n"
-	html := `<!doctype html><html lang="tr"><body style="margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e">` +
-		`<p style="margin:0 0 16px">Merhaba,</p>` +
-		`<p style="margin:0 0 8px">` + lead + `</p>` +
-		`<p style="margin:0 0 16px;font-size:32px;font-weight:600;letter-spacing:6px;font-family:Menlo,Consolas,monospace">` + code + `</p>` +
-		`<p style="margin:0 0 16px">Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.</p>` +
-		`<p style="margin:0;color:#6e6e73;font-size:13px">` + ignore + `</p>` +
+	esc := html.EscapeString
+	body := `<!doctype html><html lang="` + esc(string(l.Lang)) + `"><body style="margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e">` +
+		`<p style="margin:0 0 16px">` + esc(greeting) + `</p>` +
+		`<p style="margin:0 0 8px">` + esc(l.Text(prefix+".codeLabel", nil)) + `</p>` +
+		`<p style="margin:0 0 16px;font-size:32px;font-weight:600;letter-spacing:6px;font-family:Menlo,Consolas,monospace">` + esc(code) + `</p>` +
+		`<p style="margin:0 0 16px">` + esc(validity) + `</p>` +
+		`<p style="margin:0;color:#6e6e73;font-size:13px">` + esc(ignore) + `</p>` +
 		`</body></html>`
-	return subject, text, html
+	return l.Text(prefix+".subject", args), text, body
 }

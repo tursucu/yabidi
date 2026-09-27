@@ -16,6 +16,7 @@ import (
 	"github.com/tursucu/yabidi/api/graph"
 	"github.com/tursucu/yabidi/api/internal/auth"
 	"github.com/tursucu/yabidi/api/internal/chat"
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/push"
@@ -33,15 +34,30 @@ type inbox struct {
 	mu      sync.Mutex
 	codes   map[string]string
 	changes map[string]string
+	langs   map[string]i18n.Lang // adres → son e-postanın dili
 }
 
-func (b *inbox) put(to, code string) {
+func (b *inbox) put(to, code string, lang i18n.Lang) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.codes == nil {
 		b.codes = map[string]string{}
 	}
 	b.codes[to] = code
+	b.setLang(to, lang)
+}
+
+func (b *inbox) setLang(to string, lang i18n.Lang) {
+	if b.langs == nil {
+		b.langs = map[string]i18n.Lang{}
+	}
+	b.langs[to] = lang
+}
+
+func (b *inbox) lang(to string) i18n.Lang {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.langs[to]
 }
 
 func (b *inbox) get(to string) string {
@@ -56,18 +72,19 @@ func (b *inbox) change(to string) string {
 	return b.changes[to]
 }
 
-func (b *inbox) SendCode(_ context.Context, to, code string) error {
-	b.put(to, code)
+func (b *inbox) SendCode(_ context.Context, to, code string, lang i18n.Lang) error {
+	b.put(to, code, lang)
 	return nil
 }
 
-func (b *inbox) SendEmailChangeCode(_ context.Context, to, code string) error {
+func (b *inbox) SendEmailChangeCode(_ context.Context, to, code string, lang i18n.Lang) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.changes == nil {
 		b.changes = map[string]string{}
 	}
 	b.changes[to] = code
+	b.setLang(to, lang)
 	return nil
 }
 

@@ -9,6 +9,8 @@ import (
 	"context"
 
 	"github.com/tursucu/yabidi/api/graph/model"
+	"github.com/tursucu/yabidi/api/internal/i18n"
+	"github.com/tursucu/yabidi/api/internal/ledger"
 )
 
 // SyncFinance is the resolver for the syncFinance field.
@@ -62,5 +64,7 @@ func (r *queryResolver) Finance(ctx context.Context) (*model.FinanceState, error
 	if err != nil {
 		return nil, internal(ctx, err)
 	}
-	return toFinanceState(st, now), nil
+	// Boş (ya da eski Türkçe varsayılan) başlık kullanıcının dilinde; hesaplar yeni biçimde.
+	st.Transactions = ledger.ShowTitles(st.Transactions, st.Accounts, i18n.Parse(r.userLocale(ctx, p.UserID, st.Profile)))
+	return toFinanceState(r.presented(st, st.Profile.BaseCurrency), now), nil
 }
