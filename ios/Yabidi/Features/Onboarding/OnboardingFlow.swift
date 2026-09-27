@@ -203,6 +203,14 @@ struct OnboardingFlow: View {
         accounts = picks.compactMap { kind, source in
             store.activeAccounts.first { $0.kind == kind }.map { OnbAccountItem(account: $0, source: source) }
         }
+        #if DEBUG
+        // Ekran görüntüleri için adım: `-ybOnboardingStep budget` (name, goals, accounts, budget, notify).
+        if let raw = UserDefaults.standard.string(forKey: "ybOnboardingStep"),
+           let start = OnbStep.allCases.first(where: { "\($0)" == raw }) {
+            if start == .name { asksName = true }
+            current = start
+        }
+        #endif
     }
 
     /// Ad sunucuya yazılır (`updateMyName`); selamlama adı sunucuda bu adı izler ve sonraki işlemlerin görünümüyle gelir.

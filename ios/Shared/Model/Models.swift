@@ -352,13 +352,14 @@ struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
 // Aşağıdaki kap eklemeleri bu modüldeki sentezlenen Codable uygulamalarında tekil Decimal ve Date alanlarına uygulanır;
 // dateEncodingStrategy bu alanları etkilemez. Dizi ve sözlük içindeki değerler Foundation'ın varsayılanıyla kodlanır.
 // Çözerken sayı olarak gelen tutar ve başka ISO 8601 yazımları ("Z", "+0300", kesirli saniye) da kabul edilir; sunucunun
-// gün ve ay alanları ("2026-09-26", "2026-09") İstanbul takvimiyle günün ya da ayın başı olur.
+// gün ve ay alanları ("2026-09-26", "2026-09") uygulama takviminin saat dilimiyle günün ya da ayın başı olur.
 
 enum WireFormat {
     /// Uygulama takviminin saat dilimi; AppClock da bunu kullanır (AppClock uygulamada ana aktöre bağlı olduğu için
-    /// burada tutulur). Gerçek modda İstanbul; örnek veride setin saat dilimi (ABD New York, Kanada Toronto; `DemoMarket`).
-    nonisolated static let timeZone = TimeZone(identifier: DataMode.current == .demo ? DemoMarket.current.timeZoneIdentifier
-                                                                                     : "Europe/Istanbul") ?? .current
+    /// burada tutulur). Gerçek modda cihazın saat dilimi (uygulama açılışta profile yazar, sunucu günleri aynı saatle
+    /// hesaplar); örnek veride setin saat dilimi (Türkiye İstanbul, ABD New York, Kanada Toronto; `DemoMarket`).
+    nonisolated static let timeZone: TimeZone = DataMode.current == .demo
+        ? TimeZone(identifier: DemoMarket.current.timeZoneIdentifier) ?? .current : .current
     nonisolated private static let dateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: timeZone)
     nonisolated private static let fractionalDateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon,
                                                                                  includingFractionalSeconds: true,

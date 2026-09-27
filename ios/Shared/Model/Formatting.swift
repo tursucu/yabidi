@@ -12,10 +12,9 @@ enum AppClock {
         return c
     }()
 
-    /// Günlerin ve ayların saat dilimi. Gerçek modda cihazın saat dilimi: uygulama açılışta profile yazar
-    /// (`FinanceProfile.timeZone`), sunucu günleri aynı saatle hesaplar. Örnek veride setin saat dilimi (Türkiye
-    /// İstanbul, ABD New York, Kanada Toronto; `WireFormat.timeZone`, `DemoMarket`).
-    nonisolated static let timeZone: TimeZone = DataMode.current == .demo ? WireFormat.timeZone : .current
+    /// Günlerin ve ayların saat dilimi (`WireFormat.timeZone`): gerçek modda cihazınki (uygulama açılışta profile yazar,
+    /// `FinanceProfile.timeZone`; sunucu günleri aynı saatle hesaplar), örnek veride setinki.
+    nonisolated static var timeZone: TimeZone { WireFormat.timeZone }
 
     /// Örnek verilerin günü.
     static let demoDay: Date = date(2026, 9, 26)
