@@ -41,6 +41,11 @@ func (c *checker) dayOfMonth(field string, v *int) {
 	}
 }
 
+// sameDecimal iki isteğe bağlı ondalık aynı mı (ikisi de boş ya da değerleri eşit).
+func sameDecimal(a, b *decimal.Decimal) bool {
+	return (a == nil) == (b == nil) && (a == nil || calc.Cmp(*a, *b) == 0)
+}
+
 // trimmedText boşlukları atar ve uzunluğu denetler; required ise boş olamaz.
 func (c *checker) trimmedText(field, v string, max int, required bool) string {
 	v = strings.TrimSpace(v)
@@ -645,12 +650,15 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 				c.fail(f+".balance", "borç 0 ile kart limiti arasında olmalı")
 			}
 		}
-		percent := calc.Canonical(calc.DefaultMinimumPaymentPercent)
+		// Kullanıcının yazdığı asgari ödeme oranı saklanır; yazılmadıysa boş kalır
+		// ve asgari ödeme ülkenin kuralıyla hesaplanır (calc.CardMinimum).
+		var percent *decimal.Decimal
 		if in.MinimumPaymentPercent != nil {
-			percent = calc.Canonical(*in.MinimumPaymentPercent)
-			if calc.Cmp(percent, "1") < 0 || calc.Cmp(percent, "100") > 0 {
+			p := calc.Canonical(*in.MinimumPaymentPercent)
+			if calc.Cmp(p, "1") < 0 || calc.Cmp(p, "100") > 0 {
 				c.fail(f+".minimumPaymentPercent", "1 ile 100 arasında olmalı")
 			}
+			percent = &p
 		}
 		statementDay := 1
 		switch {
@@ -660,15 +668,18 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 			statementDay = *a.StatementDay
 		}
 		balanceChanged := isNew || calc.Cmp(balance, a.Balance) != 0
-		percentChanged := isNew || a.MinimumPaymentPercent == nil || calc.Cmp(percent, *a.MinimumPaymentPercent) != 0
+		// Asgari tutar girdileri değişince yeniden hesaplanır: oran; kuralla
+		// hesaplanıyorsa limit (dilim) ve faiz de. Değilse ödemeyle ilerlemiş tutar kalır.
+		minimumChanged := !sameDecimal(percent, a.MinimumPaymentPercent) ||
+			(percent == nil && (!sameDecimal(&limit, a.CardLimit) || !sameDecimal(rate, a.MonthlyInterestPercent)))
 		a.Institution, a.LastFour, a.CardLimit, a.StatementDay = institution, lastFour, &limit, &statementDay
-		a.MonthlyInterestPercent, a.MinimumPaymentPercent = rate, &percent
+		a.MonthlyInterestPercent, a.MinimumPaymentPercent = rate, percent
 		if balanceChanged {
 			a.Balance = balance
 			a.NextPaymentAmount = &balance
 		}
-		if balanceChanged || percentChanged || a.MinimumPayment == nil {
-			mp := calc.MinimumPayment(a.Balance, percent)
+		if balanceChanged || minimumChanged || a.MinimumPayment == nil {
+			mp := calc.CardMinimumOf(a, b.Market).Amount(a.Balance)
 			a.MinimumPayment = &mp
 		}
 		nextDate(11)

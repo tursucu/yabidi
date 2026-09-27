@@ -128,9 +128,12 @@ type Account {
   aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
   """
   annualInterestPercent: Decimal
-  "Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit."
+  """
+  Kartta asgari ödeme (kayıtta ve dönem ödenince hesaplanır): minimumPaymentPercent varsa borç × oran, yoksa ülkenin
+  kuralı (AccountFormInput.minimumPaymentPercent); kredide taksit.
+  """
   minimumPayment: Decimal
-  "Kredi kartının asgari ödeme oranı (\"20\")."
+  "Kullanıcının yazdığı kart asgari ödeme oranı (\"20\"); yazmadıysa null (asgari ödeme ülkenin kuralıyla)."
   minimumPaymentPercent: Decimal
   nextPaymentAmount: Decimal
   nextPaymentDate: Time

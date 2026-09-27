@@ -39,7 +39,7 @@ Telefon yalnızca gösterir (server-calculations.md). Ülkeye özgü her şey su
   | Türkiye | vadesiz, vadeli, KMH, BES, altın hesabı |
 - **Kart ve borç kuralları:**
   - **Faiz girişi:** ABD, Kanada ve Avrupa'da yıllık oran (APR, effektiver Jahreszins), Türkiye'de aylık oran. Hesabı her ülkede sunucudaki aynı motor yapar.
-  - **Asgari ödemenin varsayılanı ülke profilinden gelir, kullanıcı değiştirebilir.** Tipik kurallar:
+  - **Asgari ödemenin varsayılanı ülke profilinden gelir, kullanıcı değiştirebilir.** ABD, Kanada ve Türkiye kuralları sunucuda uygulanıyor (27 Eylül; kullanıcı oran yazmadıysa, `api/internal/calc/market.go`). Tipik kurallar:
     - Türkiye: limite göre %20 ya da %40 (bugünkü varsayılan %20).
     - ABD: bakiyenin %1'i + faiz + ücretler; en az 25–40 $.
     - Kanada: bakiyenin %2–3'ü, en az 10 $.

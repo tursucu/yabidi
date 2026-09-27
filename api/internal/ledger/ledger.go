@@ -299,7 +299,7 @@ func (b *Book) ApplySchedule(a *store.Account, base store.DebtSchedule) {
 	}
 	s := calc.AdvanceDebtSchedule(a.Kind, calc.DebtSchedule{InstallmentsPaid: base.InstallmentsPaid, NextPaymentDate: base.NextPaymentDate,
 		NextPaymentAmount: base.NextPaymentAmount, MinimumPayment: base.MinimumPayment, DueDay: base.DueDay},
-		payments, a.Balance, a.InstallmentsTotal, a.MinimumPaymentPercent, b.Clock)
+		payments, a.Balance, a.InstallmentsTotal, calc.CardMinimumOf(*a, b.Market), b.Clock)
 	a.InstallmentsPaid, a.NextPaymentDate, a.NextPaymentAmount, a.MinimumPayment = s.InstallmentsPaid, s.NextPaymentDate, s.NextPaymentAmount, s.MinimumPayment
 }
 

@@ -1,5 +1,5 @@
 {
-  "about": "Kanada örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar CAD ondalık metin, tarihler Toronto (America/Toronto) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu. Faiz yıllık oranla (APR) yazılır (annualInterestPercent); Kanada'da kart ve kredi faizi böyle verilir. Aylık oranı (monthlyInterestPercent) sunucu hesaplar: APR ÷ 12, 4 ondalığa yuvarlanır (Dividend Visa %20,99 → 1.7492, taşıt kredisi %6,99 → 0.5825). Asgari ödeme bakiyenin %3'üdür (FCAC; en az 10 CAD). Maaş iki haftada bir yatar (11 ve 25 Eylül); tekrarlayan listesinde iki haftalık (biweekly) seridir, sonraki 9 Ekim. v1'de olmayan fiş ve ekstre okuma gösterilmez (launch-v1.md §6): hareketler elle ya da asistanla (ai) girilmiştir. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir; bildirimler sunucunun İngilizce hatırlatma kalıplarındadır (i18n/strings.json). Sunucu örnek görünümü (spec/mock-view.ca.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
+  "about": "Kanada örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar CAD ondalık metin, tarihler Toronto (America/Toronto) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu. Faiz yıllık oranla (APR) yazılır (annualInterestPercent); Kanada'da kart ve kredi faizi böyle verilir. Aylık oranı (monthlyInterestPercent) sunucu hesaplar: APR ÷ 12, 4 ondalığa yuvarlanır (Dividend Visa %20,99 → 1.7492, taşıt kredisi %6,99 → 0.5825). Kartta asgari ödeme oranı yazılmaz: sunucu Kanada kuralını uygular (en az 10 CAD ya da bakiyenin %3'ü, FCAC; Dividend Visa 110.32). Maaş iki haftada bir yatar (11 ve 25 Eylül); tekrarlayan listesinde iki haftalık (biweekly) seridir, sonraki 9 Ekim. v1'de olmayan fiş ve ekstre okuma gösterilmez (launch-v1.md §6): hareketler elle ya da asistanla (ai) girilmiştir. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir; bildirimler sunucunun İngilizce hatırlatma kalıplarındadır (i18n/strings.json). Sunucu örnek görünümü (spec/mock-view.ca.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
   "accounts": [
     {
       "balance": "4215.80",
@@ -51,7 +51,6 @@
       "kind": "creditCard",
       "lastFour": "2046",
       "minimumPayment": "110.32",
-      "minimumPaymentPercent": "3.00",
       "name": "Dividend Visa",
       "nextPaymentAmount": "2918.30",
       "nextPaymentDate": "2026-10-05T12:00:00-04:00",

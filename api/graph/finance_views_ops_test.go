@@ -63,6 +63,7 @@ var opsCases = []struct {
 	{"TekrarlayanTarihiIlerler", testOpsRecurringAdvance},
 	{"IkiHaftalikVeAydaIkiKez", testOpsRecurringNewFrequencies},
 	{"FaizTabani", testOpsInterestBasis},
+	{"AsgariOdemeUlkeKurali", testOpsMinimumPaymentRules},
 	{"KurDegisseDeBakiyeKaymaz", testOpsEffectPersisted},
 }
 
@@ -492,8 +493,8 @@ func testOpsAccountForms(t *testing.T, o *opsUser) {
 	v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": card, "kind": "creditCard", "name": "Bonus",
 		"institution": "Garanti BBVA", "lastFour": "4821", "balance": "5000.00", "cardLimit": "20000.00", "dueDay": 12})
 	a := find(v["accounts"], "id", card)
-	expect(t, a, "1000.00", "minimumPayment") // %20 varsayılan
-	expect(t, a, "20.00", "minimumPaymentPercent")
+	expect(t, a, "1000.00", "minimumPayment") // oran yazılmadı: Türkiye kuralı, limit 50.000'e kadar %20
+	expect(t, a, nil, "minimumPaymentPercent")
 	expect(t, a, "5000.00", "nextPaymentAmount")
 	expect(t, a, "5000.00", "originalBalance")
 	expect(t, a, "2026-10-12T09:00:00Z", "nextPaymentDate") // 12'si, bugünden sonraki ilk
@@ -1275,6 +1276,68 @@ func testOpsInterestBasis(t *testing.T, o *opsUser) {
 	if code, field := o.fails(`addAccount(input: $in)`, "$in: AccountFormInput!", bad); code != "INVALID_INPUT" || field != "input.annualInterestPercent" {
 		t.Fatalf("üst sınır: %s %s", code, field)
 	}
+}
+
+// Kartın asgari ödemesi: oran yazılmadıysa ülkenin kuralı (TR limit dilimi, ABD en az
+// 35 $ ya da %1 + faiz, Kanada en az 10 $ ya da %3); oran yazıldıysa borç × oran.
+func testOpsMinimumPaymentRules(t *testing.T, o *opsUser) {
+	card := func(id, balance, limit, currency string, extra map[string]any) map[string]any {
+		in := map[string]any{"id": id, "kind": "creditCard", "name": "Kart " + id[len(id)-2:], "institution": "Banka",
+			"balance": balance, "cardLimit": limit, "dueDay": 19, "currency": currency}
+		for k, v := range extra {
+			in[k] = v
+		}
+		return in
+	}
+	add := func(in map[string]any) map[string]any {
+		v := o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", in)
+		return find(v["accounts"], "id", in["id"].(string))
+	}
+
+	// Türkiye: limit 50.000'e kadar %20, üstü %40; yazılan oran saklanır.
+	expect(t, add(card(uid(1), "10000.00", "50000.00", "TRY", nil)), "2000.00", "minimumPayment")
+	high := card(uid(2), "10000.00", "60000.00", "TRY", nil)
+	a := add(high)
+	expect(t, a, "4000.00", "minimumPayment")
+	expect(t, a, nil, "minimumPaymentPercent")
+	a = add(card(uid(3), "10000.00", "60000.00", "TRY", map[string]any{"minimumPaymentPercent": "25"}))
+	expect(t, a, "2500.00", "minimumPayment")
+	expect(t, a, "25.00", "minimumPaymentPercent")
+	// Limit dilim değiştirince (bakiye aynı) kural yeniden uygulanır.
+	high["cardLimit"] = "45000.00"
+	v := o.do(`updateAccount(input: $in)`, "$in: AccountFormInput!", high)
+	expect(t, find(v["accounts"], "id", uid(2)), "2000.00", "minimumPayment")
+
+	// ABD: en az 35 $ ya da bakiyenin %1'i + o ayın faizi; borç tabandan küçükse tamamı.
+	o.do(`updateProfile(input: {baseCurrency: "USD"})`)
+	quick := card(uid(11), "2860.00", "6000.00", "USD", map[string]any{"annualInterestPercent": "27.24"})
+	expect(t, add(quick), "93.52", "minimumPayment") // 28,60 + 64,92
+	expect(t, add(card(uid(12), "1000.00", "5000.00", "USD", map[string]any{"annualInterestPercent": "22.15"})), "35.00", "minimumPayment")
+	expect(t, add(card(uid(13), "20.00", "5000.00", "USD", map[string]any{"annualInterestPercent": "22.15"})), "20.00", "minimumPayment")
+	expect(t, add(card(uid(14), "0.00", "5000.00", "USD", nil)), "0.00", "minimumPayment")
+	// Faiz değişince kural yeniden uygulanır.
+	quick["annualInterestPercent"] = "0"
+	v = o.do(`updateAccount(input: $in)`, "$in: AccountFormInput!", quick)
+	expect(t, find(v["accounts"], "id", uid(11)), "35.00", "minimumPayment") // %1 = 28,60 < 35
+	quick["annualInterestPercent"] = "27.24"
+	o.do(`updateAccount(input: $in)`, "$in: AccountFormInput!", quick)
+	// Dönem ödenince yeni asgari kuralla: 1.500 × %1 + 1.500 × %2,27 = 15,00 + 34,05.
+	bank := uid(20)
+	o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": bank, "kind": "bank", "name": "Checking",
+		"institution": "Chase", "balance": "10000.00", "currency": "USD"})
+	o.addTx(txIn(uid(21), "expense", "1500.00", uid(11), map[string]any{"date": "2026-09-21T10:00:00+03:00", "currency": "USD"}))
+	v = o.addTx(txIn(uid(22), "transfer", "2860.00", bank, map[string]any{"toAccountID": uid(11), "currency": "USD",
+		"date": "2026-09-26T10:00:00+03:00"}))
+	a = find(v["accounts"], "id", uid(11))
+	expect(t, a, "1500.00", "nextPaymentAmount")
+	expect(t, a, "49.05", "minimumPayment")
+
+	// Kanada: en az 10 $ ya da bakiyenin %3'ü.
+	o.do(`updateProfile(input: {baseCurrency: "CAD"})`)
+	expect(t, add(card(uid(31), "3677.17", "7500.00", "CAD", map[string]any{"annualInterestPercent": "20.99"})), "110.32", "minimumPayment")
+	expect(t, add(card(uid(32), "200.00", "7500.00", "CAD", nil)), "10.00", "minimumPayment")
+	// Kanada kuralı yabancı para birimli kartta tabansız: 200 × %3.
+	expect(t, add(card(uid(33), "200.00", "7500.00", "USD", nil)), "6.00", "minimumPayment")
 }
 
 // Hesabınkinden farklı para birimindeki hareketin etkisi yazıldığı anda saklanır:

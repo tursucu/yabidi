@@ -229,6 +229,47 @@ func TestDemoFixedSets(t *testing.T) {
 	}
 }
 
+// TestMarketMinimumPayments ABD ve Kanada kartlarında asgari ödeme oranı yazılmaz;
+// setteki asgari tutar ülkenin kuralıdır (ABD en az 35 $ ya da %1 + faiz, Kanada
+// en az 10 $ ya da %3). TR kartları oranı yazar (%20).
+func TestMarketMinimumPayments(t *testing.T) {
+	for _, set := range Sets() {
+		var out map[string]any
+		if err := json.Unmarshal(build(t, set), &out); err != nil {
+			t.Fatal(err)
+		}
+		market := calc.MarketFor(set.Market)
+		cards := 0
+		for _, a := range at(out, "financeView", "accounts").([]any) {
+			if at(a, "kind") != calc.AccountCreditCard {
+				continue
+			}
+			cards++
+			if set.Market == "tr" {
+				if str(at(a, "minimumPaymentPercent")) != "20.00" {
+					t.Errorf("tr %s: oran %v", at(a, "name"), at(a, "minimumPaymentPercent"))
+				}
+				continue
+			}
+			ptr := func(v any) *decimal.Decimal {
+				if v == nil {
+					return nil
+				}
+				d := dec(v)
+				return &d
+			}
+			want := market.Minimum.Amount(dec(at(a, "balance")), ptr(at(a, "monthlyInterestPercent")), ptr(at(a, "cardLimit")), str(at(a, "currency")))
+			if at(a, "minimumPaymentPercent") != nil || calc.Cmp(dec(at(a, "minimumPayment")), want) != 0 {
+				t.Errorf("%s %s: asgari %v (oran %v), kural %s", set.Market, at(a, "name"), at(a, "minimumPayment"),
+					at(a, "minimumPaymentPercent"), want)
+			}
+		}
+		if cards == 0 {
+			t.Errorf("%s: kart yok", set.Market)
+		}
+	}
+}
+
 // TestMarketRatesAreMonthlyAPR ABD ve Kanada setlerinde faiz yıllık oranla (APR)
 // yazılır; görünümde aylık oran APR ÷ 12'dir (4 ondalık), yıllık oran aynen döner
 // ve form yıllık sorar (marketRules.interestBasis annual). TR aylıktır.

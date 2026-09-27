@@ -66,12 +66,12 @@ func (s DebtSchedule) DueDateAt(k int, clk Clock) time.Time {
 //     ödemeler sayılır; daha öncekiler önceki döneme aittir. Dönemdeki
 //     ödemeler dönem borcuna ulaşınca son ödeme günü bir ay ilerler, dönem
 //     sıfırlanır, yeni dönem borcu ödemeden sonraki bakiyedir (0 ya da eksiyse
-//     boş; sonraki ödemeler takvimi ilerletmez), asgari ödeme bakiye × oran /
-//     100 (oran yoksa 20).
+//     boş; sonraki ödemeler takvimi ilerletmez), asgari ödeme o bakiyenin
+//     asgarisidir (minimum: kartın oranı, yoksa ülkenin kuralı; CardMinimum).
 //
 // Sonraki ödeme tarihi ya da tutarı boşsa ödemeler takvimi ilerletmez.
 func AdvanceDebtSchedule(kind string, base DebtSchedule, payments []SchedulePayment, balance decimal.Decimal,
-	installmentsTotal *int, minimumPaymentPercent *decimal.Decimal, clk Clock) DebtSchedule {
+	installmentsTotal *int, minimum CardMinimum, clk Clock) DebtSchedule {
 	if kind != AccountLoan && kind != AccountCreditCard {
 		return base
 	}
@@ -116,11 +116,7 @@ func AdvanceDebtSchedule(kind string, base DebtSchedule, payments []SchedulePaym
 				if Sign(after) > 0 {
 					s.NextPaymentAmount = &after
 				}
-				percent := decimal.Decimal(DefaultMinimumPaymentPercent)
-				if minimumPaymentPercent != nil {
-					percent = *minimumPaymentPercent
-				}
-				mp := MinimumPayment(after, percent)
+				mp := minimum.Amount(after)
 				s.MinimumPayment = &mp
 			}
 			next := base.DueDateAt(k, clk)

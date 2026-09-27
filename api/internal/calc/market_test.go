@@ -45,6 +45,73 @@ func TestMarketsMatchCountryProfiles(t *testing.T) {
 		if m.Country != p.Country || m.InterestBasis != basis {
 			t.Errorf("%s: faiz tabanı %s, profil %s", p.Country, m.InterestBasis, p.Cards.InterestBasis)
 		}
+		// Asgari ödeme: yüzde, faiz eklenmesi, taban ve para birimi, limit dilimleri.
+		mp, r := p.Cards.MinimumPayment, m.Minimum
+		currency := mp.FloorCurrency
+		if currency == "" {
+			currency = p.Currency
+		}
+		if Cmp(r.Percent, decimal.Decimal(mp.DefaultPercent)) != 0 || r.PlusInterest != mp.PlusInterestAndFees ||
+			Cmp(r.Floor, decimal.Decimal(mp.Floor)) != 0 || r.Currency != currency {
+			t.Errorf("%s: asgari kural %+v, profil %+v", p.Country, r, mp)
+		}
+		if len(mp.Tiers) > 0 && mp.TierBasis != "cardLimit" {
+			t.Errorf("%s: dilim tabanı %s (motor kart limitine göre)", p.Country, mp.TierBasis)
+		}
+		if len(r.Tiers) != len(mp.Tiers) {
+			t.Fatalf("%s: dilimler %v, profil %v", p.Country, r.Tiers, mp.Tiers)
+		}
+		for i, tier := range mp.Tiers {
+			if Cmp(r.Tiers[i].Percent, decimal.Decimal(tier.Percent)) != 0 || (tier.UpTo == "") != (r.Tiers[i].UpTo == "") ||
+				(tier.UpTo != "" && Cmp(r.Tiers[i].UpTo, decimal.Decimal(tier.UpTo)) != 0) {
+				t.Errorf("%s: dilim %d %+v, profil %+v", p.Country, i, r.Tiers[i], tier)
+			}
+		}
+	}
+}
+
+func TestMinimumPaymentRules(t *testing.T) {
+	d := func(s string) *decimal.Decimal { v := decimal.Decimal(s); return &v }
+	us, ca, tr := MarketFor(CountryUS).Minimum, MarketFor(CountryCA).Minimum, MarketFor(CountryTR).Minimum
+	cases := []struct {
+		name     string
+		rule     MinimumPaymentRule
+		balance  string
+		rate     *decimal.Decimal
+		limit    *decimal.Decimal
+		currency string
+		want     string
+	}{
+		{"ABD: %1 + faiz (28,60 + 64,92)", us, "2860.00", d("2.27"), d("6000"), "USD", "93.52"},
+		{"ABD: %1 + faiz ayrı yuvarlanır (14,08 + 29,85)", us, "1408.06", d("2.12"), nil, "USD", "43.93"},
+		{"ABD: 35 $ taban", us, "1000.00", d("1.8458"), d("5000"), "USD", "35.00"},
+		{"ABD: borç tabandan küçükse tamamı", us, "20.00", d("1.8458"), d("5000"), "USD", "20.00"},
+		{"ABD: faizsiz kart %1, taban 35", us, "5000.00", nil, d("9000"), "USD", "50.00"},
+		{"ABD: başka para biriminde taban yok", us, "1000.00", d("1.5"), nil, "EUR", "25.00"},
+		{"Kanada: %3", ca, "3677.17", d("1.7492"), d("7500"), "CAD", "110.32"},
+		{"Kanada: 10 $ taban", ca, "200.00", nil, d("7500"), "CAD", "10.00"},
+		{"Kanada: tabandan küçük borç", ca, "5.00", nil, d("7500"), "CAD", "5.00"},
+		{"Türkiye: limit 50.000'e kadar %20", tr, "8742.30", d("4.25"), d("40000"), "TRY", "1748.46"},
+		{"Türkiye: limit tam 50.000 %20", tr, "10000.00", nil, d("50000.00"), "TRY", "2000.00"},
+		{"Türkiye: limit 50.000 üstü %40", tr, "8742.30", d("4.25"), d("60000"), "TRY", "3496.92"},
+		{"Türkiye: limit yok %20", tr, "3180.00", nil, nil, "TRY", "636.00"},
+		{"Türkiye: dövizli kartta dilim yok %20", tr, "1000.00", nil, d("60000"), "USD", "200.00"},
+		{"borç yok", us, "-50.00", d("2.27"), nil, "USD", "0.00"},
+		{"boş kural bugünkü varsayılan %20", MinimumPaymentRule{}, "100.00", nil, nil, "TRY", "20.00"},
+	}
+	for _, c := range cases {
+		if got := c.rule.Amount(decimal.Decimal(c.balance), c.rate, c.limit, c.currency); string(got) != c.want {
+			t.Errorf("%s: %s, beklenen %s", c.name, got, c.want)
+		}
+	}
+	// Yazılan oran kuralın önüne geçer; oran yoksa pazarın kuralı.
+	card := store.Account{Balance: "2860.00", MonthlyInterestPercent: d("2.27"), CardLimit: d("6000"), Currency: "USD"}
+	if got := CardMinimumOf(card, MarketFor(CountryUS)).Amount(card.Balance); got != "93.52" {
+		t.Errorf("kural: %s", got)
+	}
+	card.MinimumPaymentPercent = d("20")
+	if got := CardMinimumOf(card, MarketFor(CountryUS)).Amount(card.Balance); got != "572.00" {
+		t.Errorf("yazılan oran: %s", got)
 	}
 }
 

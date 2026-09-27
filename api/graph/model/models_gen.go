@@ -39,9 +39,10 @@ type Account struct {
 	// Kanada) gösterilecek oran: kullanıcının yıllık girdiği oran (aylık oranla tutarlıysa), yoksa aylık × 12 (2 ondalık);
 	// aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
 	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
-	// Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit.
+	// Kartta asgari ödeme (kayıtta ve dönem ödenince hesaplanır): minimumPaymentPercent varsa borç × oran, yoksa ülkenin
+	// kuralı (AccountFormInput.minimumPaymentPercent); kredide taksit.
 	MinimumPayment *decimal.Decimal `json:"minimumPayment,omitempty"`
-	// Kredi kartının asgari ödeme oranı ("20").
+	// Kullanıcının yazdığı kart asgari ödeme oranı ("20"); yazmadıysa null (asgari ödeme ülkenin kuralıyla).
 	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
 	NextPaymentAmount     *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
 	NextPaymentDate       *time.Time       `json:"nextPaymentDate,omitempty"`
@@ -51,7 +52,7 @@ type Account struct {
 }
 
 // Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
-// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100, oran yoksa ülkenin kuralı) ve sonraki ödeme tutarı, son ödeme ve taksit
 // tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
 // taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
 type AccountFormInput struct {
@@ -80,7 +81,10 @@ type AccountFormInput struct {
 	// yukarı: %20,99 → 1.7492) ve yıllık oran saklanır (Account.annualInterestPercent aynen döner). monthlyInterestPercent ile
 	// birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
 	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
-	// Kart: asgari ödeme oranı (1–100, varsayılan 20).
+	// Kart: asgari ödeme oranı (1–100); verilirse saklanır, asgari ödeme borç × oran. Verilmezse ülkenin kuralı (kural koda
+	// gömülmez, ülke profilinden): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi, Kanada en az 10 $ ya da %3 (hangisi
+	// büyükse), Türkiye kart limiti 50.000 TL'ye kadar %20, üstü %40; borç tabandan küçükse borcun tamamı; profili bağlanmamış
+	// ülkede %20. Kural bakiye, limit ve faiz değişince yeniden uygulanır.
 	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
 	// Kredi: kalan taksit sayısı (1–480).
 	RemainingInstallments *int `json:"remainingInstallments,omitempty"`

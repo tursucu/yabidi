@@ -221,6 +221,7 @@ Okuma:
    - **Türkiye:** yüzde kart **limitine** göre: limit 50.000 TL'ye kadar %20, üstü %40 (BDDK 10970). Faiz tavanı ise **bakiyeye** göre (TCMB, 1 Ocak 2026'dan beri): 30.000 TL altı aylık %3,25, 30.000–180.000 TL %3,75, üstü %4,25; gecikme +0,30 puan. Tavanlara KKDF (%15) ve BSMV (%15) eklenir; gerçek maliyet yaklaşık 1,3 katı. 2027 başına kadar limitler gelire göre yeniden hizalanıyor, daha çok kart %20 dilimine düşecek.
    - **Batı Avrupa'nın çoğu, ayrıca DK, HR, IS ve SI:** kartlar ay sonunda tamamen ödenir (charge ya da ertelenmiş borç kartı; `defaultPercent` "100").
    - **Öneri:** asgari ödeme motoru formülü profilden alsın: `defaultPercent`, `plusInterestAndFees`, `floor`, `tiers` (limit dilimi), `regional`.
+   - **Uygulandı (27 Eylül 2026, ABD, Kanada, Türkiye):** kullanıcı oran yazmadıysa sunucu ülkenin kuralını uygular (`api/internal/calc/market.go`; değerler bu profillerle testte karşılaştırılır): ABD en az 35 $ ya da %1 + o ayın faizi, Kanada en az 10 $ ya da %3, Türkiye limit 50.000 TL'ye kadar %20, üstü %40. Québec'in %5'i (`regional`) bölge bilgisi gelince eklenir.
 3. **Karta bağlı alt bakiyeler** modelde yok: ABD'de charge kart (Amex, her ay tamamı), mağaza kartlarında ertelenmiş faiz (deferred interest), kart taksit planları (My Chase Plan, Citi Flex, Amex Plan It, CIBC Pace It), İngiltere'de 0% promosyon bakiyeleri.
 
 ### Gelir ve tekrarlayan ödemeler
@@ -263,7 +264,7 @@ Okuma:
 ### Kurucu kararı gerekenler
 1. Hangi yeni kategori anahtarları eklenecek? 34 profildeki kullanıma göre sıra: insurance, fuel, travel, taxes, giftsDonations, kids, personalCare, savings, pets, fees.
 2. Döner krediler için ayrı hesap türü ("creditLine") açılsın mı, yoksa kart motoru mu kullanılsın?
-3. APR girişi, ülkeye göre dönüşüm ve formüllü asgari ödeme (taban, faiz artı yüzde, limit dilimi, eyalet kuralı) ne zaman gelecek?
+3. ABD ve Kanada APR girişi ve ABD, Kanada, Türkiye asgari ödeme kuralları geldi (27 Eylül 2026). Efektif APR dönüşümü (İngiltere, İrlanda) ve eyalet kuralı (Québec %5) ne zaman gelecek?
 4. `biweekly` ve `semimonthly` eklendi; diğer tekrar sıklıkları (`fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
 5. Haftanın ilk günü ülkeye göre mi olsun?
 6. Gelire bağlı öğrenim kredileri ve escrow'lu konut kredisi nasıl gösterilecek?

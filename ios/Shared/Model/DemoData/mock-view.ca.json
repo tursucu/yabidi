@@ -182,7 +182,7 @@
         "kind": "creditCard",
         "lastFour": "2046",
         "minimumPayment": "110.32",
-        "minimumPaymentPercent": "3.00",
+        "minimumPaymentPercent": null,
         "monthChangePercent": null,
         "monthlyInterestPercent": "1.7492",
         "name": "Dividend Visa",

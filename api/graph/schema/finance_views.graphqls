@@ -692,7 +692,7 @@ input SplitPartInput {
 
 """
 Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
-"Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+"Aracı kurum"), kartın asgari ödemesi (borç × oran / 100, oran yoksa ülkenin kuralı) ve sonraki ödeme tutarı, son ödeme ve taksit
 tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
 taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
 """
@@ -724,7 +724,12 @@ input AccountFormInput {
   birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
   """
   annualInterestPercent: Decimal
-  "Kart: asgari ödeme oranı (1–100, varsayılan 20)."
+  """
+  Kart: asgari ödeme oranı (1–100); verilirse saklanır, asgari ödeme borç × oran. Verilmezse ülkenin kuralı (kural koda
+  gömülmez, ülke profilinden): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi, Kanada en az 10 $ ya da %3 (hangisi
+  büyükse), Türkiye kart limiti 50.000 TL'ye kadar %20, üstü %40; borç tabandan küçükse borcun tamamı; profili bağlanmamış
+  ülkede %20. Kural bakiye, limit ve faiz değişince yeniden uygulanır.
+  """
   minimumPaymentPercent: Decimal
   "Kredi: kalan taksit sayısı (1–480)."
   remainingInstallments: Int
