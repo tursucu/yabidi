@@ -2,7 +2,7 @@
 title: Terms of Use
 ---
 
-These terms are an agreement between you and <mark>TODO(founder): legal name of the company or person, registered address</mark> ("yabidi", "we", "us"). They apply to the yabidi app for iPhone and to yabidi.com. By creating an account or using yabidi, you agree to them. Please also read our [Privacy Policy](/privacy), which explains how we handle your data.
+These terms are an agreement between you and Mehmet Turşucu, the independent developer who builds and runs yabidi ("yabidi", "we", "us"; contact: [mehmet.tursucu@yabidi.com](mailto:mehmet.tursucu@yabidi.com)). They apply to the yabidi app for iPhone and to yabidi.com. By creating an account or using yabidi, you agree to them. Please also read our [Privacy Policy](/privacy), which explains how we handle your data.
 
 ## Who can use yabidi
 

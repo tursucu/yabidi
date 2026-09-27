@@ -16,9 +16,9 @@ Bu politika; yabidi'nin hangi bilgileri topladığını, bunları neden topladı
 
 ## Biz kimiz
 
-yabidi, <mark>TODO(founder): şirketin ya da kişinin yasal adı, kayıtlı adresi</mark> ("yabidi", "biz") tarafından sunulur. Kişisel verilerinizin nasıl ve neden kullanılacağına biz karar veririz. Bu nedenle GDPR ve Birleşik Krallık GDPR'ı kapsamında veri sorumlusu (data controller), Türkiye'de 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu ve Kanada hukuku kapsamında kişisel bilgilerinizden sorumlu kuruluş biziz.
+yabidi, bağımsız geliştirici Mehmet Turşucu tarafından geliştirilir ve işletilir; arkasında bir şirket yoktur ("yabidi", "biz"). Kişisel verilerinizin nasıl ve neden kullanılacağına biz karar veririz. Bu nedenle GDPR ve Birleşik Krallık GDPR'ı kapsamında veri sorumlusu (data controller), Türkiye'de 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu ve Kanada hukuku kapsamında kişisel bilgilerinizden sorumlu kişi biziz.
 
-Bu politikadaki her konuda bize [privacy@yabidi.com](mailto:privacy@yabidi.com) adresinden ulaşabilirsiniz.
+Bu politikadaki her konuda bize [privacy@yabidi.com](mailto:privacy@yabidi.com) adresinden, Mehmet Turşucu'ya doğrudan [mehmet.tursucu@yabidi.com](mailto:mehmet.tursucu@yabidi.com) adresinden ulaşabilirsiniz.
 
 ## Topladığımız bilgiler
 

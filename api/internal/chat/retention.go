@@ -17,8 +17,10 @@ import (
 // REMINDER_INTERVAL=0 iken de çalışır. Tur tek sorgudur ve tekrar çağrılabilir;
 // günlüğe yalnızca sayı yazılır, içerik yazılmaz.
 
-// DocumentPurgeInterval silme turlarının aralığı. Belge metni en geç
-// DocumentTextTTL + DocumentPurgeInterval sonra silinir.
+// DocumentPurgeInterval silme turlarının aralığı. Tur, DocumentTextTTL'den bir
+// aralık önceki mesajları siler: tur saatte bir çalıştığı için metin en geç
+// DocumentTextTTL (24 saat) sonra silinmiş olur (gizlilik politikası "24 saat
+// içinde" der).
 const DocumentPurgeInterval = time.Hour
 
 // purgeTimeout bir turun en uzun süresi.
@@ -74,11 +76,11 @@ func (p *DocumentPurger) Start(ctx context.Context) {
 	}()
 }
 
-// RunOnce bir tur: DocumentTextTTL'den eski mesajların belge metnini siler ve
-// değişen mesaj sayısını döndürür.
+// RunOnce bir tur: DocumentTextTTL − DocumentPurgeInterval'den (23 saat) eski
+// mesajların belge metnini siler ve değişen mesaj sayısını döndürür.
 func (p *DocumentPurger) RunOnce(ctx context.Context) (int, error) {
 	start := time.Now()
-	before := p.now().Add(-store.DocumentTextTTL)
+	before := p.now().Add(-(store.DocumentTextTTL - DocumentPurgeInterval))
 	rctx, cancel := context.WithTimeout(ctx, purgeTimeout)
 	defer cancel()
 	n, err := p.Store.PurgeDocumentBlocks(rctx, before)

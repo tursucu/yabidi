@@ -2,7 +2,7 @@
 title: Kullanım Koşulları
 ---
 
-Bu koşullar, sizinle <mark>TODO(founder): şirketin ya da kişinin yasal adı, kayıtlı adresi</mark> ("yabidi", "biz") arasındaki sözleşmedir. iPhone için yabidi uygulamasına ve yabidi.com'a uygulanır. Bir hesap oluşturarak ya da yabidi'yi kullanarak bu koşulları kabul etmiş olursunuz. Verilerinizi nasıl işlediğimizi anlatan [Gizlilik Politikamızı](/tr/privacy) da okumanızı rica ederiz.
+Bu koşullar, sizinle yabidi'yi geliştiren ve işleten bağımsız geliştirici Mehmet Turşucu ("yabidi", "biz"; iletişim: [mehmet.tursucu@yabidi.com](mailto:mehmet.tursucu@yabidi.com)) arasındaki sözleşmedir. iPhone için yabidi uygulamasına ve yabidi.com'a uygulanır. Bir hesap oluşturarak ya da yabidi'yi kullanarak bu koşulları kabul etmiş olursunuz. Verilerinizi nasıl işlediğimizi anlatan [Gizlilik Politikamızı](/tr/privacy) da okumanızı rica ederiz.
 
 ## yabidi'yi kimler kullanabilir
 

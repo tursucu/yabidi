@@ -16,9 +16,9 @@ This policy explains what information yabidi collects, why we collect it, who we
 
 ## Who we are
 
-yabidi is provided by <mark>TODO(founder): legal name of the company or person, registered address</mark> ("yabidi", "we", "us"). We decide how and why your personal data is used, which makes us the data controller under the GDPR and UK GDPR, the "veri sorumlusu" under Turkey's KVKK, and the organization responsible for your personal information under Canadian law.
+yabidi is developed and operated by Mehmet Turşucu, an independent developer; there is no company behind it ("yabidi", "we", "us"). We decide how and why your personal data is used, which makes us the data controller under the GDPR and UK GDPR, the "veri sorumlusu" under Turkey's KVKK, and the individual accountable for your personal information under Canadian law.
 
-You can reach us about anything in this policy at [privacy@yabidi.com](mailto:privacy@yabidi.com).
+You can reach us about anything in this policy at [privacy@yabidi.com](mailto:privacy@yabidi.com), or write to Mehmet directly at [mehmet.tursucu@yabidi.com](mailto:mehmet.tursucu@yabidi.com).
 
 ## Information we collect
 

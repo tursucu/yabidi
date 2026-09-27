@@ -38,13 +38,14 @@ func TestPurgedDocumentInHistoryBuildsValidRequest(t *testing.T) {
 
 	var logs bytes.Buffer
 	purger := &DocumentPurger{Store: e.store, Logger: slog.New(slog.NewJSONHandler(&logs, nil))}
-	purger.Now = func() time.Time { return fixedNow.Add(23 * time.Hour) }
+	purger.Now = func() time.Time { return fixedNow.Add(22 * time.Hour) }
 	if n, err := purger.RunOnce(context.Background()); n != 0 || err != nil {
-		t.Fatalf("23 saatlik belge kalmalı: %d %v", n, err)
+		t.Fatalf("22 saatlik belge kalmalı: %d %v", n, err)
 	}
-	purger.Now = func() time.Time { return fixedNow.Add(25 * time.Hour) }
+	// Tur saatte bir: 23 saati geçen metin bu turda silinir, 24 saate kalmaz.
+	purger.Now = func() time.Time { return fixedNow.Add(23*time.Hour + time.Minute) }
 	if n, err := purger.RunOnce(context.Background()); n != 1 || err != nil {
-		t.Fatalf("25 saatlik belge silinmeli: %d %v", n, err)
+		t.Fatalf("23 saati geçen belge silinmeli: %d %v", n, err)
 	}
 	if strings.Contains(logs.String(), "GIZLIMARKET") || !strings.Contains(logs.String(), `"messages":1`) {
 		t.Fatalf("günlükte yalnızca sayı olmalı:\n%s", logs.String())
@@ -133,7 +134,7 @@ func TestDocumentPurgerStart(t *testing.T) {
 	for i := range 2 {
 		select {
 		case before := <-st.calls:
-			if !before.Equal(fixedNow.Add(-24 * time.Hour)) {
+			if !before.Equal(fixedNow.Add(-23 * time.Hour)) {
 				t.Fatalf("tur %d: sınır %v", i, before)
 			}
 		case <-time.After(5 * time.Second):
