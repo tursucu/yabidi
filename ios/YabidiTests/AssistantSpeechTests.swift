@@ -139,6 +139,8 @@ import Testing
                 == "Paid 1748 dollars and 46 cents and 1500 dollars.")
         #expect(AsstText.resolve("Paid $1,748.46, €100.50 and CAD1,500.00.", hidden: true) == "Paid ••••, •••• and ••••.")
         #expect(AsstText.resolve("Kira 1.500,00 CAD ve −₺640,50.", hidden: true) == "Kira •••• ve ••••.")
+        #expect(AsstText.resolve("Kira 1.500,00 CA$, CA$25.", hidden: true) == "Kira ••••, ••••.")
+        #expect(AsstSpeech.speakable("Kira 1.500 CA$.", hidden: false, language: "en").text == "Kira 1500 dollars.")
         // "try" kelimesi para birimi değildir.
         #expect(AsstText.resolve("Let's try 100 more ideas.", hidden: true) == "Let's try 100 more ideas.")
         #expect(AsstSpeech.parseNumber("1,748.46")?.value == Decimal(string: "1748.46"))

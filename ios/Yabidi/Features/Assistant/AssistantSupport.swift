@@ -3,13 +3,45 @@ import PhotosUI
 import PDFKit
 import UIKit
 
+// MARK: - Para birimi
+
+extension AppStore {
+    /// Asistanın tutar birimi: kullanıcının taban para birimi (profile.baseCurrency; sohbet sunucusu toplamları bununla
+    /// hesaplar). Örnek veride setin birimi (`Fmt.defaultCurrency`: USD, CAD, TRY).
+    var assistantCurrency: String {
+        guard mode == .live else { return Fmt.defaultCurrency }
+        let code = profile.baseCurrency.uppercased()
+        return code.count == 3 ? code : Fmt.defaultCurrency
+    }
+}
+
+/// Borca ek ödeme önerileri (çipler): para birimine göre yuvarlak tutarlar; örnek veride dosyadaki hazır planların
+/// tutarları (telefonda plan hesaplanmaz, yalnızca hazır sonuç gösterilir).
+enum AsstDebtExtras {
+    static func options(currency: String) -> [Decimal] {
+        if DataMode.current == .demo, let extras = FinanceView.demoFile?.previews?.debtPlan?.compactMap(\.extraMonthly),
+           !extras.isEmpty {
+            return Array(Set(extras)).sorted()
+        }
+        return currency.uppercased() == "TRY" ? [500, 1_000, 2_000] : [50, 100, 200]
+    }
+
+    /// Çipteki tutar: TRY'de 1.000 ₺, diğerlerinde en küçük seçenek (ör. 50 $).
+    static func suggested(currency: String) -> Decimal {
+        let all = options(currency: currency)
+        if currency.uppercased() == "TRY", all.contains(1_000) { return 1_000 }
+        return all.first ?? 1_000
+    }
+}
+
 // MARK: - Asistan metni (tutar belirteçleri + kalın/madde)
 
 /// Asistan metinleri tutarları belirteçle taşır; balon çizilirken gizli moda göre ("••••") biçimlenir.
 enum AsstText {
     /// Tutar belirteci: `⟪642.5|n|1⟫` (değer | işaret a/s/n | kuruş 1/0), TRY dışında dördüncü alan para birimi:
     /// `⟪1500|n|0|USD⟫` (sunucu kullanıcının taban para birimiyle gönderir; api/README.md › Tutar belirteci).
-    static func money(_ value: Decimal, sign: SignDisplay = .never, decimals: Bool = true, currency: String = "TRY") -> String {
+    static func money(_ value: Decimal, sign: SignDisplay = .never, decimals: Bool = true,
+                      currency: String = Fmt.defaultCurrency) -> String {
         let code: String = switch sign {
         case .auto: "a"
         case .always: "s"

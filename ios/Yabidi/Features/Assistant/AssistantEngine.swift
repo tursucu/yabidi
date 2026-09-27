@@ -333,14 +333,14 @@ final class LocalAssistantEngine: AssistantEngine {
                 .text(Self.documentReadingAvailable
                       ? String(localized: "Merhaba! Harcama ekleyebilir, fiş ya da ekstre okuyabilir, bu ayın özetini çıkarabilirim. Nereden başlayalım?")
                       : String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")),
-                .chips(AsstChipSet(chips: Self.questionChips())),
+                .chips(AsstChipSet(chips: Self.questionChips(currency: store.assistantCurrency))),
             ]
         case .thanks:
             return [.text(String(localized: "Rica ederim. Başka bir şey olursa buradayım."))]
         case .unknown:
             return [
                 .text(String(localized: "Bunu tam anlayamadım. Harcama eklemek için tutarıyla yazabilirsin, örneğin “kahve 85 lira ekle”. Şunları da sorabilirsin:")),
-                .chips(AsstChipSet(chips: Self.questionChips())),
+                .chips(AsstChipSet(chips: Self.questionChips(currency: store.assistantCurrency))),
             ]
         }
     }
@@ -421,7 +421,8 @@ final class LocalAssistantEngine: AssistantEngine {
             .text(lines.joined(separator: "\n")),
             .simulationNote,
             .chips(AsstChipSet(chips: [
-                AsstQuestion.extraForDebts(1_000).chip(),
+                AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: store.assistantCurrency),
+                                           currency: store.assistantCurrency).chip(),
                 AsstChip(title: String(localized: "Borç planını aç"), systemImage: "list.bullet", action: .openDebts),
             ])),
         ]
@@ -517,8 +518,9 @@ final class LocalAssistantEngine: AssistantEngine {
         }
     }
 
-    static func questionChips() -> [AsstChip] {
-        [AsstQuestion.whereSpent.chip(), AsstQuestion.budget.chip(), AsstQuestion.extraForDebts(1_000).chip()]
+    static func questionChips(currency: String) -> [AsstChip] {
+        [AsstQuestion.whereSpent.chip(), AsstQuestion.budget.chip(),
+         AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: currency), currency: currency).chip()]
     }
 }
 

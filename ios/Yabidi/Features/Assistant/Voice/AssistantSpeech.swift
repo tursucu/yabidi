@@ -205,7 +205,7 @@ enum AsstSpeech {
     private static let codes = #"(?-i:TRY|USD|EUR|GBP|CAD|AUD|CHF|JPY)"#
     /// Sunucunun düz metin yazdığı tutarlar: "1.748,46 ₺", "₺1,748.46", "$100.50", "CAD1,500.00", "1.500,00 CAD".
     private static let looseRegex: NSRegularExpression? = try? NSRegularExpression(pattern:
-        #"(?<![\p{L}\d.,])([−\-+]?)(?:([$€£₺]|\#(codes)(?!\p{L}))\s?(\#(number))|(\#(number))\s?(₺|\$|€|£|(?-i:TL)\b|\#(codes)\b|lira(?:ya|dan|lık|lik)?\b|dolar\b|dollars?\b|euros?\b|avro\b))"#,
+        #"(?<![\p{L}\d.,])([−\-+]?)(?:((?-i:CA)\$|[$€£₺]|\#(codes)(?!\p{L}))\s?(\#(number))|(\#(number))\s?((?-i:CA)\$|₺|\$|€|£|(?-i:TL)\b|\#(codes)\b|lira(?:ya|dan|lık|lik)?\b|dolar\b|dollars?\b|euros?\b|avro\b))"#,
         options: [.caseInsensitive])
 
     /// Metinde belirteçsiz yazılmış tutarları bulur ve değiştirir ("1.748,46 ₺", "−640,50 ₺", "85 lira", "$100.50").
@@ -225,6 +225,7 @@ enum AsstSpeech {
             let digits = group(3) ?? group(4) ?? ""
             let symbol = (group(2) ?? group(5) ?? "").lowercased()
             let currency: String = switch symbol {
+            case "ca$": "CAD"
             case "$", "dolar", "dollar", "dollars": "USD"
             case "€", "euro", "euros", "avro": "EUR"
             case "£": "GBP"

@@ -51,7 +51,7 @@ struct AssistantEngineTests {
         #expect(await waitUntil { model.turnTick == 1 })
         #expect(model.assistantTexts.last?.contains("bütçen") == true)
         // İngilizce "1,000" Türkçe çözümleyicide 1 olurdu; niyetle simülasyon 1.000 ile kurulur.
-        model.send("What if I put 1,000 more toward my debts?", intent: AsstQuestion.extraForDebts(1_000).intent, store: store)
+        model.send("What if I put 1,000 more toward my debts?", intent: AsstQuestion.extraForDebts(1_000, currency: "TRY").intent, store: store)
         #expect(await waitUntil { model.turnTick == 2 })
         guard case .simulation(let simulation)? = model.cards.last?.card.kind else {
             Issue.record("simülasyon kartı bekleniyordu")
@@ -59,7 +59,7 @@ struct AssistantEngineTests {
         }
         #expect(simulation.extra == 1_000)
         #expect(AsstQuestion.whereSpent.chip().action == .ask(.whereSpent))
-        #expect(AsstQuestion.extraMonthlyForDebts(500).text.contains("ayda"))
+        #expect(AsstQuestion.extraMonthlyForDebts(500, currency: "TRY").text.contains("ayda"))
     }
 
     @Test func streamedTextAndToolBecomeBubbleAndCard() async throws {
@@ -434,7 +434,7 @@ struct AssistantEngineTests {
             return
         }
         #expect(question.isIntro)
-        #expect(intro.title == AsstQuestion.addCoffee(currency: store.profile.baseCurrency).text)
+        #expect(intro.title == AsstQuestion.addCoffee(currency: store.assistantCurrency).text)
 
         model.tap(intro, in: opening.id, store: store, router: Router())
         #expect(await waitUntil { model.turnTick == 1 })
@@ -447,6 +447,16 @@ struct AssistantEngineTests {
         #expect(!again.chips.contains { if case .ask(let q) = $0.action { q.isIntro } else { false } })
         #expect(AsstQuestion.coffeePrice("USD") == Decimal(string: "4.5"))
         #expect(AsstQuestion.coffeePrice("TRY") == 85)
+    }
+
+    /// Çiplerdeki tutarlar kullanıcının para biriminde: TRY'de 1.000 ₺, diğerlerinde küçük yuvarlak tutar; örnek veride
+    /// dosyadaki hazır planların tutarları.
+    @Test func chipAmountsFollowTheCurrency() {
+        #expect(AsstDebtExtras.suggested(currency: "TRY") == 1_000)
+        #expect(AsstQuestion.extraForDebts(50, currency: "USD").text.contains(Fmt.money(50, currency: "USD", decimals: false)))
+        #expect(AsstText.money(12, decimals: false, currency: "CAD") == "⟪12|n|0|CAD⟫")
+        let coffee = Fmt.money(Decimal(string: "4.5")!, currency: "CAD", sign: .never)
+        #expect(AsstQuestion.addCoffee(currency: "CAD").text.contains(coffee))
     }
 
     /// Görünür "Bildir" yalnızca sunucudaki yapay zekanın cevabında, turun son balonunun altında.

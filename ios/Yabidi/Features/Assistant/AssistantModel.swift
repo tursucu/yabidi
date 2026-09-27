@@ -118,10 +118,10 @@ enum AsstQuestion: Hashable {
     case debts
     case portfolio
     case goals
-    /// "Borçlarıma 1.000 ₺ fazla ayırsam?"
-    case extraForDebts(Decimal)
+    /// "Borçlarıma 1.000 ₺ fazla ayırsam?" (tutar kullanıcının para biriminde: `AsstDebtExtras`)
+    case extraForDebts(Decimal, currency: String)
     /// "Borçlarıma ayda 500 ₺ fazla ayırsam?" (simülasyon kartındaki "Başka tutar dene")
-    case extraMonthlyForDebts(Decimal)
+    case extraMonthlyForDebts(Decimal, currency: String)
     /// İlk çalıştırma çipi: asistanla hareket eklemeyi gösterir ("Kahve 85 ₺ ekle"; tutar kullanıcının para
     /// biriminde). Kurulumdaki örnek mesajdır: sunucu bir kez kotadan düşürmez (`intro`).
     case addCoffee(currency: String)
@@ -150,8 +150,10 @@ enum AsstQuestion: Hashable {
         case .debts: String(localized: "Borçlarım ne durumda?")
         case .portfolio: String(localized: "Portföy dağılımım")
         case .goals: String(localized: "Birikim hedeflerim")
-        case .extraForDebts(let amount): String(localized: "Borçlarıma \(Fmt.money(amount, decimals: false)) fazla ayırsam?")
-        case .extraMonthlyForDebts(let amount): String(localized: "Borçlarıma ayda \(Fmt.money(amount, decimals: false)) fazla ayırsam?")
+        case .extraForDebts(let amount, let currency):
+            String(localized: "Borçlarıma \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
+        case .extraMonthlyForDebts(let amount, let currency):
+            String(localized: "Borçlarıma ayda \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
         case .addCoffee(let currency):
             String(localized: "Kahve \(Self.coffeeAmountText(currency)) ekle")
         }
@@ -169,7 +171,7 @@ enum AsstQuestion: Hashable {
         case .debts: .debts
         case .portfolio: .portfolio
         case .goals: .goals
-        case .extraForDebts(let amount), .extraMonthlyForDebts(let amount): .simulation(amount)
+        case .extraForDebts(let amount, _), .extraMonthlyForDebts(let amount, _): .simulation(amount)
         case .addCoffee(let currency):
             .expenses([AsstParsedItem(title: String(localized: "Kahve"), amount: Self.coffeePrice(currency), kind: .expense,
                                       category: .food)], dayOffset: 0, hint: nil)
@@ -335,8 +337,8 @@ struct AsstItem: Identifiable, Hashable {
     /// Emin olunmayan satır: "Kontrol et" rozetiyle, seçilmemiş gelir.
     var needsReview = false
     var note: String?
-    /// TRY dışı tutarın para birimi (sunucu TL karşılığını hesaplar).
-    var currency = "TRY"
+    /// Tutarın para birimi (varsayılan: görünümün birimi; asistan kullanıcının taban para birimini verir).
+    var currency = Fmt.defaultCurrency
     /// Taksitli kart alışverişi: `amount` toplamdır, taksit tutarını sunucu hesaplar.
     var installments: Int?
 
@@ -516,7 +518,7 @@ final class AssistantModel {
     /// Onayın cihazdaki son bilinen durumu; testlerde bellekte.
     @ObservationIgnored var consent = AIConsentCache.standard
     /// Açılış çiplerinin para birimi (ilk çalıştırma çipinin tutarı); ekran açılınca profilden (`prepare`).
-    @ObservationIgnored private var openingCurrency = Locale.current.currency?.identifier ?? "TRY"
+    @ObservationIgnored private var openingCurrency = Fmt.defaultCurrency
 
     /// Sunucuya ulaşılamadı ve cihazdaki asistan bu dili anlamıyor.
     static var unavailableMessage: String { String(localized: "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene.") }
@@ -585,9 +587,11 @@ final class AssistantModel {
         messages = Self.openingMessages(currency: openingCurrency)
     }
 
-    /// Asistan ekranı açılınca: açılış çiplerini kullanıcının para birimiyle kurar (ilk çalıştırma çipinin tutarı).
+    /// Asistan ekranı açılınca: açılış çiplerini kullanıcının para birimiyle kurar (ilk çalıştırma ve borç çiplerinin
+    /// tutarları).
     func prepare(store: AppStore) {
-        let currency = store.profile.baseCurrency.uppercased()
+        lastStore = store
+        let currency = store.assistantCurrency
         guard currency != openingCurrency else { return }
         openingCurrency = currency
         guard let index = messages.firstIndex(where: { message in
@@ -1259,12 +1263,14 @@ final class AssistantModel {
         guard case .simulation(var sim)? = cardKind(messageID), !sim.askedOther else { return }
         sim.askedOther = true
         mutateCard(messageID) { $0.kind = .simulation(sim) }
-        let amounts = ([500, 1_000, 2_000] as [Decimal]).filter { $0 != sim.extra }.prefix(2)
+        let currency = lastStore?.assistantCurrency ?? Fmt.defaultCurrency
+        let amounts = AsstDebtExtras.options(currency: currency).filter { $0 != sim.extra }.prefix(2)
         reply(delay: 0.7) { [weak self] in
             self?.append(.text(String(localized: "Hangi tutarı deneyelim?")))
             self?.append(.chips(AsstChipSet(chips: amounts.map { amount in
-                let money = Fmt.money(amount, decimals: false)
-                return AsstQuestion.extraMonthlyForDebts(amount).chip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil)
+                let money = Fmt.money(amount, currency: currency, decimals: false)
+                return AsstQuestion.extraMonthlyForDebts(amount, currency: currency)
+                    .chip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil)
             })))
         }
     }
@@ -1578,7 +1584,7 @@ final class AssistantModel {
             chips.append(AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo))
         }
         chips.append(AsstQuestion.whereSpent.chip())
-        chips.append(AsstQuestion.extraForDebts(1_000).chip())
+        chips.append(AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: currency), currency: currency).chip())
         return chips
     }
 
