@@ -40,6 +40,12 @@ func applyTransaction(rec *store.Subscription, tx *Transaction) bool {
 			rec.AppAccountToken = token
 			rec.UserID = nil
 		}
+		if rec.RenewalSignedAt.Before(purchase) {
+			// Eldeki yenileme bilgisi yeni dönemden eski: yeni dönem ödendi, yenileme bu ürünle açıktır.
+			// Gerçek yenileme bilgisi gelince (aynı istekte ya da bildirimde) yerini alır.
+			rec.AutoRenew, rec.AutoRenewProductID = true, tx.ProductID
+			rec.GracePeriodExpiresAt, rec.BillingRetry, rec.ExpirationIntent = nil, false, 0
+		}
 		return true
 	case tx.TransactionID == rec.TransactionID && !signed.Before(rec.TransactionSignedAt):
 		rec.RevokedAt, rec.RevocationReason = tx.RevocationDate.ptr(), tx.RevocationReason

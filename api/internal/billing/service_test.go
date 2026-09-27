@@ -282,6 +282,36 @@ func TestNotificationLifecycle(t *testing.T) {
 	f.expect(f.a, PlanFree, "REVOKED")
 }
 
+// Yenileme bilgisi olmadan gelen yeni dönem: eski "yenileme kapalı" bilgisi yeni satın almayı yenilenmez göstermez.
+func TestNewPeriodWithoutRenewalInfo(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	orig := "6500"
+	first := f.tx(&f.a, orig, "6500", ProductYearly, t0, t0.Add(7*day))
+	if _, err := f.svc.SubmitTransaction(ctx, f.a.ID, first, f.renewal(orig, ProductYearly, false, t0.Add(time.Hour))); err != nil {
+		t.Fatal(err)
+	}
+	if f.ent(f.a).Subscription.WillRenew {
+		t.Fatal("yenileme kapalıydı")
+	}
+	f.now = t0.Add(8 * day)
+	monthly := f.tx(&f.a, orig, "6501", ProductMonthly, f.now, f.now.Add(30*day))
+	if _, err := f.svc.SubmitTransaction(ctx, f.a.ID, monthly, ""); err != nil {
+		t.Fatal(err)
+	}
+	e := f.expect(f.a, PlanPremium, "ACTIVE")
+	if !e.Subscription.WillRenew || e.Subscription.AutoRenewProductID == nil || *e.Subscription.AutoRenewProductID != ProductMonthly {
+		t.Fatalf("yeni satın almada yenileme açık ve ürün aylık olmalı: %+v", e.Subscription)
+	}
+	// Daha yeni yenileme bilgisi yine yerini alır.
+	if _, err := f.svc.SubmitTransaction(ctx, f.a.ID, monthly, f.renewal(orig, ProductMonthly, false, f.now.Add(time.Hour))); err != nil {
+		t.Fatal(err)
+	}
+	if f.ent(f.a).Subscription.WillRenew {
+		t.Fatal("yeni yenileme bilgisi uygulanmalı")
+	}
+}
+
 // REVOKE (Aile Paylaşımı geri alındı) ve geç gelen eski EXPIRED yeni dönemi bozmaz.
 func TestRevokeAndStaleExpired(t *testing.T) {
 	f := newFixture(t)
