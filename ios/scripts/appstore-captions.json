@@ -1,20 +1,22 @@
 {
-  "about": "App Store ekran görüntülerinin sırası, alt yazıları ve görünüşü (ios/scripts/appstore-shots.sh, appstore-compose.py). Alt yazılar en çok iki satır, cümle düzeninde; yalnızca derlemedeki özellikler (banka bağlantısı yok), tavsiye dili yok. Elle satır bölmek için \\n. shots[].capture ios/scripts/snap.sh'taki ekran adıdır (assistant-chat-* örnek sohbetin 1., 2., 3. turu). themes: light varsayılan teslimdir (design/appstore/<dil>/), dark Product Page Optimization denemesi içindir (design/appstore/<dil>/dark/); renkler design/system/tokens.json'dan, tokenTheme temasının değeriyle.",
+  "about": "App Store ekran görüntülerinin sırası, alt yazıları ve görünüşü (ios/scripts/appstore-shots.sh, appstore-compose.py). Alt yazılar en çok iki satır, cümle düzeninde; yalnızca derlemedeki özellikler (banka bağlantısı yok), tavsiye dili yok. Elle satır bölmek için \\n. shots[].capture ios/scripts/snap.sh'taki ekran adıdır (assistant-chat-* örnek sohbetin 1., 2., 3. turu). shots[].premium: ekran Premium'a ait bir özelliği gösteriyor, alt yazının üstünde Premium rozeti durur (App Review 2.3.2). themes: light varsayılan teslimdir (design/appstore/<dil>/), dark Product Page Optimization denemesi içindir (design/appstore/<dil>/dark/); renkler design/system/tokens.json'dan, tokenTheme temasının değeriyle.",
   "themes": {
     "light": {
-      "about": "Açık tema uygulama; zemin primary (#2B5CF0), alt yazı on-primary (beyaz).",
+      "about": "Açık tema uygulama; zemin primary (#2B5CF0), alt yazı on-primary (beyaz). Premium rozeti zeminin tersi: on-primary dolgu, primary yazı.",
       "tokenTheme": "light",
       "background": "primary",
       "captionColor": "on-primary",
-      "shadow": { "color": "#0B1A4D", "opacity": 0.5, "blur": 0.03, "offsetY": 0.02 }
+      "shadow": { "color": "#0B1A4D", "opacity": 0.5, "blur": 0.03, "offsetY": 0.02 },
+      "premium": { "background": "on-primary", "color": "primary" }
     },
     "dark": {
-      "about": "Koyu tema uygulama; zemin koyu temanın primary-soft'u (#1E2A4A, marka mavisinin koyusu), alt yazı text-primary (#EDEFF2).",
+      "about": "Koyu tema uygulama; zemin koyu temanın primary-soft'u (#1E2A4A, marka mavisinin koyusu), alt yazı text-primary (#EDEFF2). Premium rozeti uygulamadaki gibi: primary dolgu, on-primary yazı.",
       "tokenTheme": "dark",
       "background": "primary-soft",
       "captionColor": "text-primary",
       "shadow": { "color": "#05070C", "opacity": 0.6, "blur": 0.03, "offsetY": 0.02 },
-      "device": { "edgeColor": "#3A404A" }
+      "device": { "edgeColor": "#3A404A" },
+      "premium": { "background": "primary", "color": "on-primary" }
     }
   },
   "caption": {
@@ -24,6 +26,17 @@
     "minSize": 0.064,
     "lineHeight": 1.14,
     "maxWidth": 0.86
+  },
+  "premium": {
+    "about": "Premium rozeti (shots[].premium): uygulamadaki Premium rozetinin (design/system/components/Badge; taç ve \"Premium\", 600, tam yuvarlak kapsül; 22 pt yükseklik, 12 pt yazı, 8 pt yatay boşluk, 4 pt ikon arası) büyütülmüşü, alt yazının ilk satırının üstünde ortada. Yazı her dilde \"Premium\" (ürün adı). size: yazı boyu, tuval genişliğine oran; height, paddingX, icon, gap yazı boyuna oran; spacing: rozetle alt yazının büyük harf üstü arası, tuval genişliğine oran. Renkler temanın görünüşünde (themes.*.premium).",
+    "text": "Premium",
+    "weight": "Semibold",
+    "size": 0.034,
+    "height": 1.84,
+    "paddingX": 0.67,
+    "icon": 1.0,
+    "gap": 0.33,
+    "spacing": 0.03
   },
   "layout": {
     "about": "deviceWidth: telefonun genişliği (tuval genişliğine oran). screenCrop: ekranın görünen yüksekliği (ham çekime oran); sekme çubuğunun hemen üstü, camın arkasında kırılan metin görünmesin diye. Web görselleri de aynı yerden kesilir.",
@@ -42,8 +55,8 @@
     { "file": "01-assistant-add", "capture": "assistant-chat-add" },
     { "file": "02-summary", "capture": "home" },
     { "file": "03-budget", "capture": "plans-budget" },
-    { "file": "04-debt-plan", "capture": "plans-debts" },
-    { "file": "05-goals", "capture": "plans-goals" },
+    { "file": "04-debt-plan", "capture": "plans-debts", "premium": true },
+    { "file": "05-goals", "capture": "plans-goals", "premium": true },
     { "file": "06-assistant-ask", "capture": "assistant-chat-dining" }
   ],
   "captions": {
