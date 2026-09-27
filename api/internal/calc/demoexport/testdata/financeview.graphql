@@ -37,7 +37,7 @@ fragment View on FinanceView {
     items {
       goalID progress progressPercent remaining savedThisMonth isCompleted monthsLeft monthlyNeeded deadlinePassed
     }
-    totalSaved savedThisMonth activeCount completedCount nextGoalID
+    totalSaved savedThisMonth activeCount completedCount nextGoalID canAddGoal
   }
   debts {
     items {
@@ -47,7 +47,7 @@ fragment View on FinanceView {
       statement { cutDate isCut amount }
       lastPaymentAmount closedAmount
     }
-    liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount
+    liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount planLocked
     plan { ...Plan }
     avalanche { ...Plan }
     snowball { ...Plan }

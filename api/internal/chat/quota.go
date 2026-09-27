@@ -24,15 +24,31 @@ import (
 // DefaultFreeMessagesPerMonth ücretsiz planın aylık mesaj sınırıdır.
 const DefaultFreeMessagesPerMonth = 10
 
-// Quota sohbet kotasının ayarlarıdır.
+// Quota sohbet kotasının ve planın ayarlarıdır. Quota nil ise (testler, eval)
+// ne kota ne ücretsiz planın sınırları vardır: her araç açıktır.
 type Quota struct {
 	// FreePerMonth ücretsiz planda ayda en çok kullanıcı mesajı
 	// (FREE_AI_MESSAGES_PER_MONTH). 0 ise ücretsiz planda sohbet kapalıdır.
 	FreePerMonth int
-	// IsPremium ücretli planı olan kullanıcıyı sınırdan muaf tutar (mesajları
-	// yine sayılır). nil ise herkes ücretsiz plandadır. Sunucuda
-	// billing.Service.IsPremium bağlıdır (App Store aboneliği, cmd/api/main.go).
+	// IsPremium ücretli planı olan kullanıcı: sınırdan muaftır (mesajları yine
+	// sayılır) ve Premium'a ait hesaplar açıktır (birden çok borcun planı:
+	// anlık görüntünün debtPlan'ı, simulate_debt_extra; calc/limits.go). nil
+	// ise herkes ücretsiz plandadır. Sunucuda billing.Service.IsPremium bağlıdır
+	// (App Store aboneliği, cmd/api/main.go).
 	IsPremium func(ctx context.Context, userID store.ID) (bool, error)
+	// IsExempt ücretsiz planda olup sınırdan muaf kullanıcı (App Review'un
+	// inceleme hesabı): mesajları yine sayılır, Premium'a ait hesaplar kapalı
+	// kalır. nil ise kimse muaf değil. Sunucuda billing.Service.AIQuotaExempt.
+	IsExempt func(ctx context.Context, userID store.ID) (bool, error)
+}
+
+// premium kullanıcı Premium mı; Quota ya da IsPremium yoksa false. Hak
+// okunamazsa hata döner (ücretsiz sayılıp sessizce kilitlenmez ya da 402 verilmez).
+func (q *Quota) premium(ctx context.Context, userID store.ID) (bool, error) {
+	if q == nil || q.IsPremium == nil {
+		return false, nil
+	}
+	return q.IsPremium(ctx, userID)
 }
 
 // quotaStore kotanın depo yöntemleri (store.Jobs).
@@ -78,18 +94,20 @@ type quotaExceeded struct {
 }
 
 // charge mesajı sayar. Sınır dolduysa yanıtı yazar ve nil, false döner.
-func (h *Handler) charge(w http.ResponseWriter, r *http.Request, userID store.ID, clk calc.Clock, locale string) (*quotaCharge, bool) {
+// premium isteğin başında okunan plandır; Premium ve muaf kullanıcı sınırsızdır.
+func (h *Handler) charge(w http.ResponseWriter, r *http.Request, userID store.ID, clk calc.Clock, locale string, premium bool) (*quotaCharge, bool) {
 	ctx := r.Context()
 	limit := h.Quota.FreePerMonth
-	if h.Quota.IsPremium != nil {
-		premium, err := h.Quota.IsPremium(ctx, userID)
-		if err != nil {
-			h.internal(w, r, "abonelik okunamadı", err)
+	exempt := premium
+	if !exempt && h.Quota.IsExempt != nil {
+		var err error
+		if exempt, err = h.Quota.IsExempt(ctx, userID); err != nil {
+			h.internal(w, r, "kota muafiyeti okunamadı", err)
 			return nil, false
 		}
-		if premium {
-			limit = math.MaxInt32
-		}
+	}
+	if exempt {
+		limit = math.MaxInt32
 	}
 	month := clk.MonthKey(clk.Now())
 	now := clk.Now()

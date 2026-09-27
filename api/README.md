@@ -10,7 +10,7 @@ Neler var:
 - `POST /graphql`: finans verisi (sunucu tek kaynaktır), profil ve bildirim tercihleri, cihaz kaydı, sohbet geçmişi, hafıza; silme işlemleri ve hesabı silme.
 - Otomatik hatırlatmalar: kart son ödeme, kredi taksiti, tekrarlayan ödeme, bütçe eşikleri ve haftalık özet. Sunucu hesaplar; bildirim listesine yazar ve APNs ile gönderir.
 - Zamanlı işler: ay başı sıfırlama (hedeflerin bu ayki birikimi, sohbet sayacı), ödenmeden tarihi geçen tekrarlayan ödemenin ertelenmesi, ay sonu net değer kaydı.
-- yabidi Premium: App Store abonelikleri (StoreKit 2 + bu sunucu, RevenueCat yok). İmzalı işlemleri ve App Store Server Notifications V2'yi doğrular; hak `me.plan`'da, Premium'da sohbet kotası yok ("Abonelik" bölümü).
+- yabidi Premium: App Store abonelikleri (StoreKit 2 + bu sunucu, RevenueCat yok). İmzalı işlemleri ve App Store Server Notifications V2'yi doğrular; hak `me.plan`'da. Premium'da sohbet kotası, hedef sınırı ve borç planının kilidi yok ("Abonelik" ve "Ücretsiz planın sınırları").
 
 Karar belgeleri: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md), [`docs/decisions/auth-and-notifications.md`](../docs/decisions/auth-and-notifications.md).
 
@@ -223,7 +223,7 @@ docs/launch/app-review.md §4. Yalnızca `REVIEW_ACCOUNTS`'taki adresler (`@yabi
 
 - **Kod düz saklanmaz:** `codeHMAC = hex(HMAC-SHA256(HKDF-SHA256(JWT_SECRET, info "yabidi/review/v1"), email + "\x00" + code))`. Düz kod yalnızca App Store Connect'te ve kurucunun parola yöneticisinde durur. `JWT_SECRET` değişirse özet yeniden üretilir. Açılışta zayıf kod (tekrar eden ya da ardışık rakamlar, `OTP_TEST_CODE`) özetle karşılaştırılarak reddedilir.
 - **`email/start`:** inceleme adresinde kod üretilmez, e-posta gönderilmez, diğer adreslerdeki gibi 204 döner. Resend kurulu olmasa da çalışır.
-- **`email/verify`:** kod özetle sabit sürede karşılaştırılır. Doğruysa e-posta kullanıcısı açılır ya da bulunur, kullanıcı kaydında **`reviewAccount: true`** olur (aynı adres listeden çıkarılıp normal kodla girerse false olur) ve token verilir. İnceleme hesapları abonelik olmadan Premium sayılır (launch-v1 §10): `me.plan` PREMIUM, sohbet kotası yok ("Abonelik").
+- **`email/verify`:** kod özetle sabit sürede karşılaştırılır. Doğruysa e-posta kullanıcısı açılır ya da bulunur, kullanıcı kaydında **`reviewAccount: true`** olur (aynı adres listeden çıkarılıp normal kodla girerse false olur) ve token verilir. İnceleme hesabı ücretsiz plandadır (launch-v1 §10): hedef sınırını, kilitli borç planını ve ödeme ekranlarını görür, sandbox'ta satın alınca herkes gibi Premium olur. Yalnızca sohbet kotasından muaftır: `me.aiQuota.limit` null, 402 yok ("Abonelik").
 - **Sınırlar** (denetim kaydından sayılır, sunucu yeniden başlasa da sürer; IP sınırları ayrıca geçerli):
   - 15 dakikada 5 yanlış koddan sonra 429 `too_many_requests` (`Retry-After`);
   - bir günde 20 yanlış kodda adres kilitlenir, elle açılana kadar 429; günlüğe ERROR `"alert":true`;
@@ -341,7 +341,7 @@ KART •••• 4821
 - **Saklama (24 saat):** belge bloğu kullanıcı mesajıyla birlikte saklanır (blok kaynağı `document`), ama metni en çok 24 saat (`store.DocumentTextTTL`): bu sürede "devam" deyince model kalan satırları geçmişteki belgeden önerir. Sonra metin sunucudan silinir: blok kalır, metni sabit not olur (`store.PurgedDocumentText`: `[Belge metni 24 saat sonra silindi. / Document text deleted after 24 hours.]`) ve `purged: true` işaretlenir. Blok silinmez; yalnızca belgeyle açılan tur boş kalmaz (Anthropic boş içeriği reddeder), model notu görür ve devam için belgenin yeniden eklenmesini ister.
   - Silme turu API sürecindedir (`chat.DocumentPurger`, `internal/chat/retention.go`): açılışta bir kez, sonra saatte bir; `createdAt`'i 24 saatten eski mesajlarda tek `updateMany` (`store.PurgeDocumentBlocks`). Hatırlatma döngüsünden bağımsızdır, `REMINDER_INTERVAL=0` iken de çalışır. Metin en geç 25 saatte silinir; sunucu kapalı kaldıysa açılıştaki tur gecikeni siler. Tekrar çağrılabilir; günlüğe yalnızca sayı yazılır (`belge metni silme turu`, `messages`).
   - Belge metni başka yerde saklanmaz: sohbet geçmişi (GraphQL `messages`), sohbet başlığı ve hafıza çıkarımı yalnızca kullanıcının yazdığını okur; bildirim (`chatReports`) yalnızca asistanın cevabını kopyalar; günlüğe yalnızca ek sayısı yazılır. Asistanın cevabı ve öneri kartı (`propose_transactions` girdisi) belgeden çıkarılan satırları (işyeri, tutar, tarih) taşıyabilir; bunlar sohbetin parçası olarak kalır. Geçmiş ya da hesap silinince hepsi silinir.
-- **Kota:** ekli mesaj tek mesajdır (Premium sınırsız).
+- **Kota:** ekli mesaj tek mesajdır (Premium ve inceleme hesabı sınırsız).
 - **Onay:** mevcut yapay zeka onayı kapsar; onay metni ekli belgelerin maskelenmiş metninin de gönderildiğini söyler (`i18n/strings.json` › `assistant.consent.*`). Onay sürümü değişmedi.
 
 ### Yapay zeka onayı
@@ -371,7 +371,7 @@ Asistan kullanıcının mesajını, eklediği belgelerin telefonda maskelenmiş 
 - 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
 - Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
 - Kurulumdaki örnek mesaj (`intro`) bir kez sayılmaz (yukarıda).
-- Premium sınırdan muaftır (mesajları yine sayılır). Karar sunucudadır: `chat.Quota.IsPremium = billing.Service.IsPremium` (App Store aboneliği ya da inceleme hesabı; "Abonelik"). Hak okunamazsa 500 döner; ücretsiz sayılıp 402 verilmez.
+- Premium sınırdan muaftır (mesajları yine sayılır); App Review'un inceleme hesabı da ücretsiz planda kalıp sınırdan muaftır. Karar sunucudadır: `chat.Quota.IsPremium = billing.Service.IsPremium` (App Store aboneliği), `chat.Quota.IsExempt = billing.Service.AIQuotaExempt` (inceleme hesabı; "Abonelik"). Hak ya da muafiyet okunamazsa 500 döner; ücretsiz sayılıp 402 verilmez.
 
 ### Olaylar
 
@@ -429,9 +429,9 @@ Veri araçları sunucuda, kullanıcının saklanan verisiyle hesaplanır (`inter
 | Araç | `input` | Modele giden sonuç |
 | --- | --- | --- |
 | `query_transactions` | `{"from?","to?","kind?","categoryKeys?","text?","minAmount?","maxAmount?","groupBy":"none\|category\|merchant\|day\|week\|month","limit":20,"currency"}` | `{"currency","from?","to?","count","expenseTotal","incomeTotal","transferTotal?","groupBy","rows?":[{"date","title","amount","kind","categoryKey","originalAmount?","currency?"}],"groups?":[{"key","count","expense","income","transfer?"}],"truncated?"}` — tarih iki uç dahil, kullanıcının saat dilimiyle; metin başlıkta ya da notta aranır. `none`: en yeni `limit` satır; kategori ve yer: toplam gidere göre ilk `limit` grup; gün, hafta (Pazartesi), ay: zamana göre, en yeni `limit` grup. Toplamlar süzülen hareketlerin hepsinindir. |
-| `simulate_debt_extra` | `{"extraMonthly":"1000.00","strategy?","currency"}` | `{"currency","strategy","extraMonthly","current":{"monthlyBudget","isFeasible","months?","debtFreeDate?","totalInterest?"},"proposed":{…},"monthsSaved?","interestSaved?"}` — bugünkü plan kayıtlı aylık borç bütçesiyle, önerilen plan bütçe + `extraMonthly` ile (`calc.SimulateDebtPlan`); plan uygulanamıyorsa ay ve tarih yazılmaz. Borç yoksa `{"status":"no_debts",…}`. |
+| `simulate_debt_extra` | `{"extraMonthly":"1000.00","strategy?","currency"}` | `{"currency","strategy","extraMonthly","current":{"monthlyBudget","isFeasible","months?","debtFreeDate?","totalInterest?"},"proposed":{…},"monthsSaved?","interestSaved?"}` — bugünkü plan kayıtlı aylık borç bütçesiyle, önerilen plan bütçe + `extraMonthly` ile (`calc.SimulateDebtPlan`); plan uygulanamıyorsa ay ve tarih yazılmaz. Borç yoksa `{"status":"no_debts",…}`. Ücretsiz planda plana birden çok borç giriyorsa hesaplanmaz: `{"status":"premium_required","feature":"debtPlan"}` ("Ücretsiz planın sınırları"). |
 
-`simulate_debt_extra` istemcinin `tools` listesindeyse (ya da liste boşsa) sonuç ayrıca `tool` olayıyla simülasyon kartı olarak gider: `input` yukarıdaki sonuç ve `"balances":{"current":["52922.30",…],"proposed":[…]}` (ay ay kalan toplam borç, 0. eleman bugün). Kart girdisi mesajda saklanır, geçmişte yeniden çizilir.
+`simulate_debt_extra` istemcinin `tools` listesindeyse (ya da liste boşsa) sonuç ayrıca `tool` olayıyla simülasyon kartı olarak gider: `input` yukarıdaki sonuç ve `"balances":{"current":["52922.30",…],"proposed":[…]}` (ay ay kalan toplam borç, 0. eleman bugün). Kart girdisi mesajda saklanır, geçmişte yeniden çizilir. Plan kilitliyse kartın girdisi modelinkiyle aynıdır (`{"status":"premium_required","feature":"debtPlan"}`): uygulama Premium kartını gösterir ve ödeme ekranını açar; istemdeki kural modele bunu tek nazik cümleyle, rakamsız söyletir ve uyarı cümlesi eklenmez.
 
 Tutarlar her yerde ondalık metindir; istemci `Decimal(string:)` ile okur.
 
@@ -515,7 +515,8 @@ Modelin finans bağlamını sunucu kurar (`chat.BuildSnapshot`): kullanıcının
 | `budgets[]` | ≤ 20 | `categoryKey`, `limit`, `spent`, `remaining` (aşımda negatif), `usedPercent`, `state` (`normal\|warning\|over\|done`), `isFixed?` |
 | `goals[]` | ≤ 20 | `name`, `target`, `saved`, `savedThisMonth?`, `progressPercent`, `deadline?`, `monthlyNeeded?`, `isCompleted?` |
 | `debts[]` | ≤ 20 | `name`, `kind` (`creditCard\|loan\|person`), `balance`, `monthlyRatePercent?`, `minimumPayment?`, `minimumPaymentPercent?`, `nextPaymentDate?`, `nextPaymentAmount?`, `cardLimit?`, `lastFour?`, `installmentsPaid?`, `installmentsTotal?` |
-| `debtPlan?` | nesne | `monthlyBudget`, `strategy`, `months`, `debtFreeDate`, `totalInterest`, `isFeasible` (`calc.SimulateDebtPlan`, kayıtlı yöntem ve aylık bütçe) |
+| `debtPlan?` | nesne | `monthlyBudget`, `strategy`, `months`, `debtFreeDate`, `totalInterest`, `isFeasible` (`calc.SimulateDebtPlan`, kayıtlı yöntem ve aylık bütçe); plan kilitliyse yok |
+| `debtPlanLocked?` | bool | Ücretsiz planda birden çok borç var: plan Premium'dadır, `debtPlan` gönderilmez ("Ücretsiz planın sınırları") |
 | `upcomingPayments[]` | ≤ 20 | `title`, `amount`, `date`, `kind` (`creditCard\|loan\|bill\|subscription\|other`) |
 | `recurring[]?` | ≤ 40 | `title`, `amount`, `frequency`, `nextDate`, `categoryKey`, `isSubscription?`, `isIncome?`, `isPaused?` |
 | `accounts[]?` | ≤ 30 | `name`, `kind`, `balance`, `institution?`, `lastFour?`, `monthChangePercent?` |
@@ -541,7 +542,7 @@ Kategori anahtarları iOS `Category.rawValue` ile aynıdır: `market`, `food`, `
 - `updateMyName(givenName, familyName)`: kırpılır, her biri en çok 50 karakter, ikisi birden boş olamaz (`INVALID_INPUT`). Kullanıcının seçimidir; sonraki girişler adı değiştirmez. Ayrıca yazılmış selamlama adı (`userName`) silinir.
 - `User`: `displayName` ("Ad Soyad"), `givenName`, `familyName`, `emailVerified`, `photoVersion` (fotoğraf yoksa null; resim `GET /v1/me/photo`'dan); `AuthProvider`'da `EMAIL`.
 
-`graph/schema/billing.graphqls` (`extend type User`): `plan` (`FREE` | `PREMIUM`), `subscription` (`AppStoreSubscription`: `productId`, `status`, `expiresAt`, `gracePeriodExpiresAt`, `isTrial`, `trialUsed`, `willRenew`, `autoRenewProductId`, `environment`; hiç abone olunmadıysa null), `aiQuota { used limit resetsAt }` (Premium'da `limit` null) ve `appAccountToken`. Alanlar çözücüyle gelir; yalnızca istenince okunur ("Abonelik").
+`graph/schema/billing.graphqls` (`extend type User`): `plan` (`FREE` | `PREMIUM`), `subscription` (`AppStoreSubscription`: `productId`, `status`, `expiresAt`, `gracePeriodExpiresAt`, `isTrial`, `trialUsed`, `willRenew`, `autoRenewProductId`, `environment`; hiç abone olunmadıysa null), `aiQuota { used limit resetsAt }` (Premium'da ve kotadan muaf inceleme hesabında `limit` null) ve `appAccountToken`. Alanlar çözücüyle gelir; yalnızca istenince okunur ("Abonelik").
 
 `graph/schema/devices.graphqls`: `registerDevice(input: {token, platform: ios|android, environment: sandbox|production, locale})` ve `unregisterDevice(token)`. Cihazlar `devices` koleksiyonunda `(userId, token)` ile tutulur; aynı token başka hesaba geçerse eski kayıt silinir. Hesap başına en çok 10 cihaz (en eski güncellenen silinir). iOS token'ı 32–200 karakterlik hex olmalı.
 
@@ -567,12 +568,25 @@ Mesajlar en yeniden eskiye sayfalanır. Asistan metni iOS belirteciyle gelir; `t
 | --- | --- |
 | `INVALID_INPUT` | Geçersiz alan. Mesaj alanı söyler (`upsertAccounts[2].lastFour: 4 rakam olmalı`), `extensions.field` aynı yolu taşır. Kurallar: kimlikler UUID; ad, başlık, kurum ve sembol en çok 200, not ve bildirim metni en çok 1000 karakter; `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; taksit ve sayaçlar negatif olamaz; `netWorthSnapshots` en çok 120 kayıt, ay `YYYY-MM` ve tekrarsız; `paymentReminderDays` 0–7; `timeZone` tanınan IANA adı; `country` 2 harf; `locale` BCP 47 etiketi (en çok 35 karakter); aynı kimlik bir listede iki kez ya da hem upsert hem delete olarak gelemez. |
 | `TOO_MANY_CHANGES` | Partide 500'den çok kayıt var (upsert + delete; profil sayılmaz). |
+| `PREMIUM_REQUIRED` | Ücretsiz planda Premium'a ait işlem; `extensions.feature` `goals` (sınırın üstünde yeni hedef: `addGoal`, `syncFinance`) ya da `debtPlan` (birden çok borcun planı: `setDebtStrategy`, `debtPlan`). Hiçbir şey yazılmaz; uygulama ödeme ekranını açar. |
 
 Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL_VALIDATION_FAILED` döner; bu durumda da hiçbir şey yazılmaz.
 
 `graph/draft/finance.graphqls` derlenmez: sunucuda hesaplanacak alanlar (bütçe harcaması, borç planı) için ileri sürüm taslağıdır.
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
+
+### Ücretsiz planın sınırları
+
+Kurucu kararı, 27 Eylül 2026 ([`docs/decisions/pricing-and-subscriptions.md`](../docs/decisions/pricing-and-subscriptions.md)). Kurallar `internal/calc/limits.go`'dadır; karar yalnızca sunucudadır, uygulama görünümdeki kilidi gösterir.
+
+- **Ücretsiz:** bütçeler, hesaplar, hareketler ve hatırlatmalar sınırsız; en çok 1 **tamamlanmamış** hedef (tamamlanan sayılmaz; hedeflerin arşivi yok); borç planı yalnızca plana tek borç girerken (arşivsiz, bakiyesi > 0 kart, kredi ve kişi borcu); asistanda ayda 10 mesaj.
+- **Premium:** sınırsız hedef, birden çok borcun birlikte planı (yöntem, ödeme sırası, zaman çizelgesi ve grafik, borçsuz olma tarihi, "ek ödersem" simülasyonları, planın aylık bütçesi), sınırsız asistan.
+- **Görünüm:** `goalsOverview.canAddGoal` (yeni hedef açılabilir mi) ve `debts.planLocked` (kilitliyken `plan`, `avalanche`, `snowball` null, borç satırlarında plan alanları boş, açık borçlar hesap sırasıyla). Borç listesi, bakiyeler, son ödeme tarihleri, asgari ödemeler, ödemeler ve hatırlatmalar hep açıktır.
+- **İşlemler:** `addGoal` sınır doluyken `PREMIUM_REQUIRED` (`feature: goals`); aynı kimlik yeniden gelirse önce "değişiklik yok" döner (ağ hatasında yeniden gönderme). `syncFinance` de sınırın üstünde yeni açık hedef getiren partiyi reddeder. Plan kilitliyken `setDebtStrategy` ve `debtPlan` `PREMIUM_REQUIRED` (`feature: debtPlan`); kayıtlı yöntem ve bütçe silinmez.
+- **Premium bitince:** hedeflerin hepsi kalır, düzenlenir, para eklenir ve silinir; yalnızca sınırın üstünde yeni hedef açılamaz. İki ve daha çok borçta plan kilitlenir, borçlar yerinde kalır.
+- **Sohbet:** anlık görüntü kilitli planı taşımaz (`debtPlanLocked`), `simulate_debt_extra` `premium_required` döner (Araçlar). Asistanın hedef açan aracı yoktur.
+- **Kimin için açık:** Premium (`billing.Service.IsPremium`). Örnek görünüm (`calc/demoexport`, ekran görüntüleri) ve sunucunun yazdığı örnek veri (`internal/seed`) `graph.Resolver.AllFeatures` ile her özelliği gösterir. İnceleme hesabı ücretsiz plandadır (yalnızca sohbet kotasından muaf).
 
 ### Pazar kuralları
 
@@ -637,7 +651,7 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
   - `EXPIRED`.
   - `REVOKED`: iade ya da geri alma.
 - Premium veren ürünler: `com.yabidi.app.premium.monthly` ve `.yearly`.
-- **İnceleme hesabı:** kullanıcı kaydında `reviewAccount: true` ise abonelik olmadan Premium sayılır (`docs/decisions/launch-v1.md`, karar 10): `me.plan` PREMIUM, sohbet kotası yok. Alanı inceleme girişi yazar ("İnceleme hesabı" bölümü); `billing.Service` kaydı `GetUser` ile okur. Kayıt okunamazsa hak da okunamaz (500); ücretsiz sayılıp 402 verilmez.
+- **İnceleme hesabı:** kullanıcı kaydında `reviewAccount: true` ise ücretsiz plandadır ama sohbet kotasından muaftır (`docs/decisions/launch-v1.md`, karar 10): `me.plan` FREE, `aiQuota.limit` null, 402 yok; hedef sınırı ve borç planının kilidi uygulanır, böylece inceleme ekibi ödeme ekranlarını bulur ve sandbox'ta satın alır (satın alınca Premium). Alanı inceleme girişi yazar ("İnceleme hesabı" bölümü); `billing.Service.AIQuotaExempt` kaydı `GetUser` ile okur. Kayıt okunamazsa muafiyet de okunamaz (500); ücretsiz sayılıp 402 verilmez.
 - `appStoreNotifications`: işlenmiş bildirimler (`_id = notificationUUID`, tür, ortam, `originalTransactionId`). Kişisel veri yoktur; 180 gün TTL.
 - `deleteMyAccount`: kullanıcının abonelik kayıtlarını ve bunların bildirim kayıtlarını siler. Apple aboneliği ayrıca iptal edilir; uygulama bunu söyler.
 
@@ -734,6 +748,7 @@ go test ./...
   - e-posta değişikliği 403;
   - girişte örnek veri, silinen hesabın yeniden kurulması.
 - HMAC formülü Python ile bağımsız hesaplanmış bir değerle sabitlenir (`internal/review`).
+- Ücretsiz planın sınırları: `internal/calc/limits_test.go` (açık hedef sayımı, tek ve çok borç, kilitli planda boş plan alanları), `graph/limits_test.go` (gerçek sunucu gibi `AllFeatures` kapalı: ikinci hedef ve `syncFinance` `PREMIUM_REQUIRED`, yeniden gönderme, tamamlanan hedef, düzenleme ve silme serbest, kilitli plan ve simülasyon, arşiv, Premium ve süresi biten abonelik, inceleme hesabı), `internal/chat/limits_test.go` (anlık görüntü, `premium_required` kartı, uyarısız cevap, kotadan muaf hesap). Hesap testleri örnek verinin tamamını yazdığı için `AllFeatures` ile koşar.
 - `internal/seed`: ABD, Kanada ve Türkiye setleri `syncFinance` + `updateProfile` yolundan yüklenir; net değer taban para biriminde bakiyelerin toplamına eşit; tarih kayması; yeniden kurma kuralı. Bellek ve Mongo'da.
 - `internal/siwa`: sahte Apple ucuyla token değişimi, istemci sırrının imzası, şifreli saklama, silmede kuyruk, yeniden deneme ve vazgeçiş.
 - `internal/config/deploy_test.go`: `config.Load`'un okuduğu değişkenler `deploy/docker-compose.prod.yml`'nin API listesinden ve `deploy/.env.production.example`'dan ayrışırsa kırılır. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
@@ -744,7 +759,7 @@ go test ./...
   - Xcode'un gerçek çıktısı (kesirli milisaniyeler) okunur; Xcode imzası dev dışında reddedilir.
   - Reddedilenler: değiştirilmiş yük, `alg: none`, iki sertifikalı zincir, uzantısız sertifika, başka uygulama, kapalı ortam.
   - Bildirim türleri sırayla: abonelik, yenileme kapatma ve açma, yenileme, ek süre, ödeme denemesi, bitiş, yeniden abonelik, iade ve geri alma. Ayrıca tekillik, sırasız veri, hesap uyuşmazlığı, token'sız bağlama, zincirin başka hesaba geçmesi, inceleme hesabı ve kota.
-  - Yönlendiricide uçtan uca: ücretsiz kota 402, yıllık deneme, `me.plan` PREMIUM ve kota kalkar, iade sonrası yine 402, hesap silme kayıtları siler; inceleme hesabı (sabit kodla giriş) aboneliksiz Premium.
+  - Yönlendiricide uçtan uca: ücretsiz kota 402, yıllık deneme, `me.plan` PREMIUM ve kota kalkar, iade sonrası yine 402, hesap silme kayıtları siler; inceleme hesabı (sabit kodla giriş, ABD örnek seti) ücretsiz planda ama kotasız: hedef sınırı ve kilitli borç planı görünür, sandbox satın almayla Premium olur.
 
 **Uçtan uca (StoreKit, simülatör):** `ios/scripts/subscription-e2e.sh`. API `APP_ENV=dev` ile ayrı bir veritabanında ve portta (ör. `8082`) açılır. Yerel StoreKit testinin gerçek işlemleri (Xcode imzalı) sunucuya gider: yıllık deneme, iptal, iade, aylık, süre bitimi ve geri yükleme; her adımda `me.plan` ve sohbet kotası denetlenir. iOS 26.3 ve 26.4 simülatöründe `SKTestSession` komut satırından açılmıyor (FB22237318); bu testler orada kendiliğinden atlanır, Xcode'dan (önce Cmd+R, sonra Cmd+U) koşar. StoreKit'siz mantık testleri (`SubscriptionServiceTests`) her ortamda koşar.
 

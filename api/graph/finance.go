@@ -98,6 +98,55 @@ func inputPath(p ast.Path) string {
 	return b.String()
 }
 
+// checkSyncGoals ücretsiz planda partinin hedef sınırının üstünde yeni hedef açmadığını denetler; açıyorsa
+// PREMIUM_REQUIRED (feature "goals") döner ve partiden hiçbir şey yazılmaz.
+func (r *Resolver) checkSyncGoals(ctx context.Context, userID store.ID, ch store.FinanceChanges) error {
+	free, err := r.freePlan(ctx, userID)
+	if err != nil {
+		return internal(ctx, err)
+	}
+	if !free {
+		return nil
+	}
+	st, err := r.Store.FinanceState(ctx, userID)
+	if err != nil {
+		return internal(ctx, err)
+	}
+	if syncCreatesGoalsOverLimit(st.Goals, ch) {
+		return premiumRequired(ctx, featureGoals)
+	}
+	return nil
+}
+
+// syncCreatesGoalsOverLimit parti ücretsiz planın sınırının üstünde yeni hedef açıyor mu: partiden sonra
+// tamamlanmamış hedef sayısı sınırı aşıyor ve parti en az bir yeni (kimliği kayıtlı olmayan) tamamlanmamış hedef
+// getiriyor. Var olan hedefi düzenlemek (tamamlanmışı yeniden açmak dahil) ve silmek serbesttir; sınırı aşan eski
+// hedefler kalır (Premium'u biten kullanıcı).
+func syncCreatesGoalsOverLimit(existing []store.Goal, ch store.FinanceChanges) bool {
+	after := make(map[string]store.Goal, len(existing))
+	for _, g := range existing {
+		after[g.ID] = g
+	}
+	created := false
+	for _, g := range ch.UpsertGoals {
+		if _, ok := after[g.ID]; !ok && !calc.GoalIsCompleted(g) {
+			created = true
+		}
+		after[g.ID] = g
+	}
+	for _, id := range ch.DeleteGoals {
+		delete(after, id)
+	}
+	if !created {
+		return false
+	}
+	goals := make([]store.Goal, 0, len(after))
+	for _, g := range after {
+		goals = append(goals, g)
+	}
+	return calc.ActiveGoalCount(goals) > calc.FreeActiveGoals
+}
+
 // changeCount partideki kayıt sayısıdır (upsert + delete, profil hariç).
 func changeCount(c model.FinanceChanges) int {
 	return len(c.UpsertAccounts) + len(c.DeleteAccounts) + len(c.UpsertTransactions) + len(c.DeleteTransactions) +

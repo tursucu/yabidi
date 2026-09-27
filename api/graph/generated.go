@@ -264,6 +264,7 @@ type ComplexityRoot struct {
 		OriginalTotal      func(childComplexity int) int
 		PaidRatio          func(childComplexity int) int
 		Plan               func(childComplexity int) int
+		PlanLocked         func(childComplexity int) int
 		QuickWinAccountID  func(childComplexity int) int
 		Snowball           func(childComplexity int) int
 	}
@@ -359,6 +360,7 @@ type ComplexityRoot struct {
 
 	GoalsOverview struct {
 		ActiveCount    func(childComplexity int) int
+		CanAddGoal     func(childComplexity int) int
 		CompletedCount func(childComplexity int) int
 		Items          func(childComplexity int) int
 		NextGoalID     func(childComplexity int) int
@@ -1742,6 +1744,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DebtsOverview.Plan(childComplexity), true
+	case "DebtsOverview.planLocked":
+		if e.ComplexityRoot.DebtsOverview.PlanLocked == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DebtsOverview.PlanLocked(childComplexity), true
 	case "DebtsOverview.quickWinAccountID":
 		if e.ComplexityRoot.DebtsOverview.QuickWinAccountID == nil {
 			break
@@ -2218,6 +2226,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.GoalsOverview.ActiveCount(childComplexity), true
+	case "GoalsOverview.canAddGoal":
+		if e.ComplexityRoot.GoalsOverview.CanAddGoal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GoalsOverview.CanAddGoal(childComplexity), true
 	case "GoalsOverview.completedCount":
 		if e.ComplexityRoot.GoalsOverview.CompletedCount == nil {
 			break
@@ -4391,6 +4405,8 @@ func (ec *executionContext) childFields_DebtsOverview(ctx context.Context, field
 		return ec.fieldContext_DebtsOverview_budgetStep(ctx, field)
 	case "closedCount":
 		return ec.fieldContext_DebtsOverview_closedCount(ctx, field)
+	case "planLocked":
+		return ec.fieldContext_DebtsOverview_planLocked(ctx, field)
 	case "plan":
 		return ec.fieldContext_DebtsOverview_plan(ctx, field)
 	case "avalanche":
@@ -4597,6 +4613,8 @@ func (ec *executionContext) childFields_GoalsOverview(ctx context.Context, field
 		return ec.fieldContext_GoalsOverview_completedCount(ctx, field)
 	case "nextGoalID":
 		return ec.fieldContext_GoalsOverview_nextGoalID(ctx, field)
+	case "canAddGoal":
+		return ec.fieldContext_GoalsOverview_canAddGoal(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type GoalsOverview", field.Name)
 }
@@ -9931,6 +9949,29 @@ func (ec *executionContext) fieldContext_DebtsOverview_closedCount(_ context.Con
 	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Int does not have child fields"))
 }
 
+func (ec *executionContext) _DebtsOverview_planLocked(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DebtsOverview_planLocked(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PlanLocked, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_DebtsOverview_planLocked(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("DebtsOverview", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
 func (ec *executionContext) _DebtsOverview_plan(ctx context.Context, field graphql.CollectedField, obj *model.DebtsOverview) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9944,10 +9985,10 @@ func (ec *executionContext) _DebtsOverview_plan(ctx context.Context, field graph
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
-			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+			return ec.marshalODebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
 		},
 		true,
-		true,
+		false,
 	)
 }
 func (ec *executionContext) fieldContext_DebtsOverview_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9976,10 +10017,10 @@ func (ec *executionContext) _DebtsOverview_avalanche(ctx context.Context, field 
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
-			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+			return ec.marshalODebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
 		},
 		true,
-		true,
+		false,
 	)
 }
 func (ec *executionContext) fieldContext_DebtsOverview_avalanche(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10008,10 +10049,10 @@ func (ec *executionContext) _DebtsOverview_snowball(ctx context.Context, field g
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
-			return ec.marshalNDebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
+			return ec.marshalODebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx, selections, v)
 		},
 		true,
-		true,
+		false,
 	)
 }
 func (ec *executionContext) fieldContext_DebtsOverview_snowball(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12190,6 +12231,29 @@ func (ec *executionContext) _GoalsOverview_nextGoalID(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_GoalsOverview_nextGoalID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _GoalsOverview_canAddGoal(ctx context.Context, field graphql.CollectedField, obj *model.GoalsOverview) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_GoalsOverview_canAddGoal(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CanAddGoal, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_GoalsOverview_canAddGoal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("GoalsOverview", field, false, false, errors.New("field of type Boolean does not have child fields"))
 }
 
 func (ec *executionContext) _Installment_number(ctx context.Context, field graphql.CollectedField, obj *model.Installment) (ret graphql.Marshaler) {
@@ -22687,19 +22751,24 @@ func (ec *executionContext) _DebtsOverview(ctx context.Context, sel ast.Selectio
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "planLocked":
+			out.Values[i] = ec._DebtsOverview_planLocked(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "plan":
 			out.Values[i] = ec._DebtsOverview_plan(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
+			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "avalanche":
 			out.Values[i] = ec._DebtsOverview_avalanche(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
+			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "snowball":
 			out.Values[i] = ec._DebtsOverview_snowball(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
+			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "interestDifference":
@@ -23821,6 +23890,11 @@ func (ec *executionContext) _GoalsOverview(ctx context.Context, sel ast.Selectio
 		case "nextGoalID":
 			out.Values[i] = ec._GoalsOverview_nextGoalID(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "canAddGoal":
+			out.Values[i] = ec._GoalsOverview_canAddGoal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		default:
@@ -28460,6 +28534,13 @@ func (ec *executionContext) marshalOCategoryKey2ᚖgithubᚗcomᚋtursucuᚋyabi
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) marshalODebtPlan2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐDebtPlan(ctx context.Context, sel ast.SelectionSet, v *model.DebtPlan) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._DebtPlan(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalODecimal2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋapiᚋinternalᚋdecimalᚐDecimal(ctx context.Context, v any) (*decimal.Decimal, error) {

@@ -222,6 +222,7 @@ func goalsBlock(bk *calc.Book) *model.GoalsOverview {
 	out := &model.GoalsOverview{
 		Items: make([]model.GoalStatus, 0, len(o.Items)), TotalSaved: o.TotalSaved, SavedThisMonth: o.SavedThisMonth,
 		ActiveCount: o.ActiveCount, CompletedCount: o.CompletedCount, NextGoalID: optStr(o.NextGoalID),
+		CanAddGoal: bk.CanAddGoal(),
 	}
 	for _, s := range o.Items {
 		out.Items = append(out.Items, model.GoalStatus{
@@ -260,8 +261,12 @@ func debtsBlock(bk *calc.Book) *model.DebtsOverview {
 	out := &model.DebtsOverview{
 		Items: make([]model.DebtStatus, 0, len(d.Items)), LiabilitiesTotal: d.LiabilitiesTotal, OriginalTotal: d.OriginalTotal,
 		PaidRatio: d.PaidRatio, MinimumTotal: d.MinimumTotal, BudgetMin: d.BudgetMin, BudgetMax: d.BudgetMax, BudgetStep: d.BudgetStep,
-		ClosedCount: d.ClosedCount, Plan: debtPlanBlock(d.Plan, clk), Avalanche: debtPlanBlock(d.Avalanche, clk),
-		Snowball: debtPlanBlock(d.Snowball, clk), InterestDifference: d.InterestDifference, QuickWinAccountID: optStr(d.QuickWinAccountID),
+		ClosedCount: d.ClosedCount, PlanLocked: d.PlanLocked, InterestDifference: d.InterestDifference,
+		QuickWinAccountID: optStr(d.QuickWinAccountID),
+	}
+	// Kilitli planda (ücretsiz plan, birden çok borç) planlar gönderilmez: Premium kartı gösterilir.
+	if !d.PlanLocked {
+		out.Plan, out.Avalanche, out.Snowball = debtPlanBlock(d.Plan, clk), debtPlanBlock(d.Avalanche, clk), debtPlanBlock(d.Snowball, clk)
 	}
 	for _, s := range d.Items {
 		item := model.DebtStatus{
@@ -400,6 +405,7 @@ func (r *Resolver) previewBook(ctx context.Context) (*calc.Book, *book, error) {
 	}
 	bk := calc.NewBook(b.State, b.Clock, b.Rates)
 	bk.Fixed = r.DemoFixed
+	bk.FreePlan = b.FreePlan
 	return bk, b, nil
 }
 

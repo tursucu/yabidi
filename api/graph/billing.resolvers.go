@@ -40,7 +40,14 @@ func (r *userResolver) AiQuota(ctx context.Context, obj *model.User) (*model.AIQ
 	if err != nil {
 		return nil, notFound(ctx)
 	}
-	q, err := r.billing().AIQuota(ctx, userID, e.Plan == model.PlanPremium.String())
+	// Premium ve kotadan muaf inceleme hesabı (ücretsiz planda) sınırsızdır.
+	unlimited := e.Plan == model.PlanPremium.String()
+	if !unlimited {
+		if unlimited, err = r.billing().AIQuotaExempt(ctx, userID); err != nil {
+			return nil, internal(ctx, err)
+		}
+	}
+	q, err := r.billing().AIQuota(ctx, userID, unlimited)
 	if err != nil {
 		return nil, internal(ctx, err)
 	}

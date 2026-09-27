@@ -944,11 +944,16 @@ func (b *book) goalFromForm(c *checker, in model.GoalFormInput, isNew bool) (nam
 	return name, symbol
 }
 
+// addGoal hedef açar. Ücretsiz planda tamamlanmamış hedef sınırı doluysa (calc.GoalLimitReached) PREMIUM_REQUIRED;
+// aynı kimlik tekrar gelirse (ağ hatasında yeniden gönderme) sınırdan önce değişiklik yok döner.
 func (b *book) addGoal(ctx context.Context, in model.GoalFormInput) (*change, error) {
 	c := &checker{}
 	id := c.id("input.id", in.ID)
 	if b.goalIndex(id) >= 0 {
 		return nil, checkErr(ctx, c)
+	}
+	if b.FreePlan && calc.GoalLimitReached(b.State.Goals) {
+		return nil, premiumRequired(ctx, featureGoals)
 	}
 	name, symbol := b.goalFromForm(c, in, true)
 	if err := checkErr(ctx, c); err != nil {
@@ -1119,9 +1124,14 @@ func (b *book) recordDebtPayment(ctx context.Context, in model.DebtPaymentInput)
 	return &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}, nil
 }
 
+// setDebtStrategy planın yöntemini ve aylık bütçesini yazar. Plan kilitliyse (ücretsiz planda plana birden çok borç
+// giriyor) PREMIUM_REQUIRED; kayıtlı ayarlar kalır, Premium'da plan onlarla açılır.
 func (b *book) setDebtStrategy(ctx context.Context, strategy *model.PayoffStrategy, monthlyBudget *decimal.Decimal) (*change, error) {
 	if strategy == nil && monthlyBudget == nil {
 		return nil, invalidInput(ctx, "strategy", "strategy ya da monthlyBudget verilmeli")
+	}
+	if b.debtPlanLocked() {
+		return nil, premiumRequired(ctx, featureDebtPlan)
 	}
 	patch := store.FinanceProfilePatch{}
 	p := b.State.Profile

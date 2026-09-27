@@ -68,12 +68,12 @@ fragment V on FinanceView {
 	spending { category amount previousAmount change share }
 	budget { ...Budget }
 	goalsOverview { items { goalID progress progressPercent remaining savedThisMonth isCompleted monthsLeft monthlyNeeded deadlinePassed }
-		totalSaved savedThisMonth activeCount completedCount nextGoalID }
+		totalSaved savedThisMonth activeCount completedCount nextGoalID canAddGoal }
 	debts {
 		items { accountID isClosed owed paidRatio cardUtilization cardAvailable monthlyInterest installmentsLeft dueDaysLeft dueTone
 			plannedThisMonth payoffMonth payoffDate order nextInstallments { number date amount daysLeft }
 			statement { cutDate isCut amount } lastPaymentAmount closedAmount }
-		liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount
+		liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount planLocked
 		plan { ...Plan } avalanche { ...Plan } snowball { ...Plan } interestDifference quickWinAccountID
 	}
 	accountStats { accountID monthIn monthOut monthStartValue monthChange dueDaysLeft dueTone assetShare }
@@ -537,7 +537,7 @@ func TestFinanceViewReplaysMockData(t *testing.T) {
 func TestFinanceViewEmptyUser(t *testing.T) {
 	st := memstore.New()
 	u, _ := st.UpsertUser(context.Background(), store.ProviderDev, "dev", store.Profile{}, now)
-	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, AllFeatures: true}, false)
 	v := view(t, h, u.ID)
 	expect(t, v, "0.00", "dashboard", "netWorth", "value")
 	expect(t, v, "[]", "dashboard", "upcomingPayments")
@@ -595,7 +595,7 @@ func TestFinanceViewDemoFixedHistory(t *testing.T) {
 	st := memstore.New()
 	ctx := context.Background()
 	u, _ := st.UpsertUser(ctx, store.ProviderApple, "sub", store.Profile{DisplayName: "Ayşe"}, now)
-	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: calc.DemoFixed(calc.NewClock(now, nil))}, false)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: calc.DemoFixed(calc.NewClock(now, nil)), AllFeatures: true}, false)
 	replayMockData(t, h, st, u.ID)
 	v := view(t, h, u.ID)
 	expect(t, v, "1237.70", "dashboard", "netWorth", "changeThisMonth")
@@ -641,7 +641,7 @@ func TestFinanceViewReplaysMockDataMongo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, AllFeatures: true}, false)
 	fx := replayMockData(t, h, st, u.ID)
 	checkMockView(t, fx, view(t, h, u.ID))
 

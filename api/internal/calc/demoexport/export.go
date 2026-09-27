@@ -123,7 +123,9 @@ func Build(set Set, mockData []byte, viewQuery string) (map[string]any, error) {
 		return nil, err
 	}
 	// Toplamlar setin para biriminde (gerçek sunucu kullanıcının profile.baseCurrency'siyle aynısını yapar).
-	resolver := &graph.Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: fixed, Rates: calc.PhoneRates().In(currency)}
+	// Örnek görünüm her özelliği gösterir (ekran görüntüleri): ücretsiz planın sınırları uygulanmaz.
+	resolver := &graph.Resolver{Store: st, Now: func() time.Time { return now }, DemoFixed: fixed, Rates: calc.PhoneRates().In(currency),
+		AllFeatures: true}
 	h := graph.NewHandler(resolver, false)
 	run := func(q string, vars map[string]any) (map[string]any, error) {
 		body, _ := json.Marshal(map[string]any{"query": q, "variables": vars})

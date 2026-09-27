@@ -171,7 +171,17 @@ func finEmpty(f store.FinanceChanges) bool {
 }
 
 // book kullanıcının türetilmiş hâli (ledger.Book) ve işlemlerin yardımcıları.
-type book struct{ *ledger.Book }
+type book struct {
+	*ledger.Book
+	// FreePlan kullanıcı ücretsiz planda: Premium sınırları uygulanır (calc/limits.go; Resolver.freePlan).
+	FreePlan bool
+}
+
+// debtPlanLocked borç planı Premium kapısında: ücretsiz planda plana birden çok borç giriyor.
+func (b *book) debtPlanLocked() bool {
+	inputs, _ := calc.DebtPlanInputs(b.State.Accounts, b.Rates)
+	return b.FreePlan && calc.DebtPlanNeedsPremium(inputs)
+}
 
 // loadBook kayıtları okur ve türetir: toplamlar profildeki taban para
 // biriminde, gösterilen metinler kullanıcının dilinde (userLocale).
@@ -185,7 +195,7 @@ func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time)
 	// para biriminde (profile.baseCurrency; boşsa TRY), sohbetle aynı
 	// (internal/chat/handler.go). Bakiyeler hesabın kendi biriminde kalır.
 	b.Rates = r.Rates.In(raw.Profile.BaseCurrency)
-	return &book{b}, nil
+	return &book{Book: b}, nil
 }
 
 // userLocale kullanıcının dili (i18n.UserLocale): profildeki locale; yoksa en
@@ -283,7 +293,7 @@ func (r *Resolver) settle(ctx context.Context, b *book) error {
 }
 
 // mutate bir işlemi çalıştırır: oturum ve telefon denetimi, okuma, işlem
-// (doğrulama hatasında hiçbir şey yazılmaz), yazma, yeniden okuma ve görünüm.
+// (doğrulama ya da Premium hatasında hiçbir şey yazılmaz), yazma, yeniden okuma ve görünüm.
 func (r *Resolver) mutate(ctx context.Context, op func(b *book) (*change, error)) (*model.FinanceView, error) {
 	p, err := principal(ctx)
 	if err != nil {
@@ -292,11 +302,16 @@ func (r *Resolver) mutate(ctx context.Context, op func(b *book) (*change, error)
 	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
+	free, err := r.freePlan(ctx, p.UserID)
+	if err != nil {
+		return nil, internal(ctx, err)
+	}
 	now := r.now()
 	b, err := r.loadBook(ctx, p.UserID, now)
 	if err != nil {
 		return nil, internal(ctx, err)
 	}
+	b.FreePlan = free
 	ch, err := op(b)
 	if err != nil {
 		return nil, err
@@ -308,6 +323,7 @@ func (r *Resolver) mutate(ctx context.Context, op func(b *book) (*change, error)
 		if b, err = r.loadBook(ctx, p.UserID, now); err != nil {
 			return nil, internal(ctx, err)
 		}
+		b.FreePlan = free
 	}
 	if err := r.settle(ctx, b); err != nil {
 		return nil, internal(ctx, err)
@@ -315,7 +331,7 @@ func (r *Resolver) mutate(ctx context.Context, op func(b *book) (*change, error)
 	return r.financeView(b), nil
 }
 
-// query okuma sorguları için kullanıcının hâlini açar (yazmaz).
+// query okuma sorguları için kullanıcının hâlini açar (yazmaz); ücretsiz planın sınırları hâldedir (FreePlan).
 func (r *Resolver) query(ctx context.Context) (*book, error) {
 	p, err := principal(ctx)
 	if err != nil {
@@ -324,10 +340,15 @@ func (r *Resolver) query(ctx context.Context) (*book, error) {
 	if err := r.requireUser(ctx, p); err != nil {
 		return nil, err
 	}
+	free, err := r.freePlan(ctx, p.UserID)
+	if err != nil {
+		return nil, internal(ctx, err)
+	}
 	b, err := r.loadBook(ctx, p.UserID, r.now())
 	if err != nil {
 		return nil, internal(ctx, err)
 	}
+	b.FreePlan = free
 	return b, nil
 }
 
@@ -364,6 +385,7 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		Now:             b.Now,
 		Fixed:           r.DemoFixed,
 		Rates:           b.Rates,
+		FreePlan:        b.FreePlan,
 	}
 }
 
@@ -378,6 +400,7 @@ func viewBook(obj *model.FinanceView) *calc.Book {
 	clk := calc.ClockFor(obj.Now, obj.State.Profile)
 	bk := calc.NewBook(*obj.State, clk, obj.Rates)
 	bk.Fixed = obj.Fixed
+	bk.FreePlan = obj.FreePlan
 	return bk
 }
 

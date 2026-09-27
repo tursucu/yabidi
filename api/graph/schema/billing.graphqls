@@ -4,9 +4,13 @@
 
 "Kullanıcının planı."
 enum Plan {
-  "Takip özelliklerinin hepsi; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj."
+  """
+  Bütçeler, hesaplar, hareketler ve hatırlatmalar sınırsız; en çok 1 tamamlanmamış hedef; borç planı plana tek borç
+  girerken; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj. İnceleme hesabı da bu plandadır (yalnızca sohbet
+  kotasından muaf).
+  """
   FREE
-  "yabidi Premium: sınırsız asistan (yazılı ve sesli)."
+  "yabidi Premium: sınırsız asistan (yazılı ve sesli), sınırsız hedef, birden çok borcun birlikte planı."
   PREMIUM
 }
 
@@ -53,7 +57,7 @@ type AppStoreSubscription {
 type AIQuota {
   "Bu ay gönderilen mesaj (Premium'da da sayılır)."
   used: Int!
-  "Aylık sınır; Premium'da null (sınırsız)."
+  "Aylık sınır; Premium'da ve kotadan muaf inceleme hesabında null (sınırsız)."
   limit: Int
   "Sayacın sıfırlandığı an: gelecek ayın başı."
   resetsAt: Time!

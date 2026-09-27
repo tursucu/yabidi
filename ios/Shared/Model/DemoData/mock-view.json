@@ -1029,6 +1029,7 @@
         ],
         "totalInterest": "7442.76"
       },
+      "planLocked": false,
       "quickWinAccountID": "0A000000-0000-0000-0000-000000000008",
       "snowball": {
         "cumulativeInterest": [
@@ -1146,6 +1147,7 @@
     ],
     "goalsOverview": {
       "activeCount": 2,
+      "canAddGoal": true,
       "completedCount": 1,
       "items": [
         {

@@ -22,15 +22,17 @@ import (
 // saklanmaz. Biçim eski istemcilerin gönderdiğiyle aynıdır
 // (spec/fixtures/snapshot.json); istekteki snapshot alanı artık yok sayılır.
 type Snapshot struct {
-	V                int           `json:"v,omitempty"`
-	Today            string        `json:"today"`    // "2026-09-26" (kullanıcının saat dilimi)
-	Month            string        `json:"month"`    // "2026-09"
-	Currency         string        `json:"currency"` // ISO 4217, ör. "TRY"
-	Totals           Totals        `json:"totals"`
-	Budgets          []BudgetLine  `json:"budgets"`
-	Goals            []GoalLine    `json:"goals"`
-	Debts            []DebtLine    `json:"debts"`
-	DebtPlan         *DebtPlan     `json:"debtPlan,omitempty"`
+	V        int          `json:"v,omitempty"`
+	Today    string       `json:"today"`    // "2026-09-26" (kullanıcının saat dilimi)
+	Month    string       `json:"month"`    // "2026-09"
+	Currency string       `json:"currency"` // ISO 4217, ör. "TRY"
+	Totals   Totals       `json:"totals"`
+	Budgets  []BudgetLine `json:"budgets"`
+	Goals    []GoalLine   `json:"goals"`
+	Debts    []DebtLine   `json:"debts"`
+	DebtPlan *DebtPlan    `json:"debtPlan,omitempty"`
+	// DebtPlanLocked ücretsiz planda birden çok borç var: plan (debtPlan) Premium'dadır, gönderilmez (calc/limits.go).
+	DebtPlanLocked   bool          `json:"debtPlanLocked,omitempty"`
 	UpcomingPayments []PaymentLine `json:"upcomingPayments"`
 	Recurring        []Recurring   `json:"recurring,omitempty"`
 	Accounts         []AccountLine `json:"accounts,omitempty"`
@@ -233,6 +235,7 @@ func BuildSnapshot(b *calc.Book) Snapshot {
 		Goals:            goalLines(st.Goals, o.Goals, clk),
 		Debts:            debtLines(st.Accounts, clk, base),
 		DebtPlan:         debtPlanLine(o.DebtPlan, clk),
+		DebtPlanLocked:   o.DebtPlanLocked,
 		UpcomingPayments: paymentLines(o.Upcoming, clk, base),
 		Recurring:        recurringLines(st.Recurring, st.Accounts, clk, base),
 		Accounts:         accountLines(st.Accounts, base),

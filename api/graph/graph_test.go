@@ -63,7 +63,9 @@ func setup(t *testing.T, dev bool) (http.Handler, *memstore.Store, store.User, s
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, dev), st, u, c
+	// Hesap testleri örnek verinin tamamını (iki açık hedef, dört borç) yazar: ücretsiz planın sınırları kapalı.
+	// Sınırlar limits_test.go'da, gerçek sunucu gibi denenir.
+	return NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, AllFeatures: true}, dev), st, u, c
 }
 
 func TestMe(t *testing.T) {
@@ -190,7 +192,7 @@ func TestLimits(t *testing.T) {
 
 func TestDepthLimit(t *testing.T) {
 	// Şema özyinelemesiz; sınırın çalıştığını düşük bir eşikle doğrula.
-	h2 := NewHandler(&Resolver{Store: memstore.New()}, false)
+	h2 := NewHandler(&Resolver{Store: memstore.New(), AllFeatures: true}, false)
 	h2.Use(DepthLimit{Max: 2})
 	res := query(t, h2, store.NewID(), `{ conversations { edges { node { id } } } }`, nil)
 	if len(res.Errors) == 0 || res.Errors[0].Extensions["code"] != "DEPTH_LIMIT_EXCEEDED" {

@@ -73,9 +73,13 @@ func (s *Seeder) log() *slog.Logger {
 	return slog.Default()
 }
 
-// handler uygulamanın GraphQL sunucusudur (canlıdaki gibi: şema sorgulama kapalı).
+// handler uygulamanın GraphQL sunucusudur (canlıdaki gibi: şema sorgulama kapalı). Örnek seti sunucu yazar:
+// ücretsiz planın sınırları (hedef, borç planı) yüklemeyi durdurmaz; hesap sonra kendi planına göre görünür
+// (inceleme hesabı ücretsiz planda, sınırları görür).
 func (s *Seeder) handler() http.Handler {
-	s.once.Do(func() { s.gql = graph.NewHandler(&graph.Resolver{Store: s.Store, Now: s.now}, false) })
+	s.once.Do(func() {
+		s.gql = graph.NewHandler(&graph.Resolver{Store: s.Store, Now: s.now, AllFeatures: true}, false)
+	})
 	return s.gql
 }
 
