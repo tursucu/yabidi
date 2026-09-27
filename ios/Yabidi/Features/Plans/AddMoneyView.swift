@@ -16,7 +16,7 @@ struct AddMoneyView: View {
     @State private var saving = false
 
     /// Hızlı tutarlar temel para biriminin büyüklüğüne göre: TRY'de 500 · 1.000 · 2.000, diğerlerinde 50 · 100 · 250.
-    private static var quickAmounts: [Decimal] { Fmt.baseCurrency == "TRY" ? [500, 1_000, 2_000] : [50, 100, 250] }
+    private static var quickAmounts: [Decimal] { Fmt.defaultCurrency == "TRY" ? [500, 1_000, 2_000] : [50, 100, 250] }
 
     private var amount: Decimal? { PlanText.parseAmount(text) }
     private var isValid: Bool { (amount ?? 0) > 0 }

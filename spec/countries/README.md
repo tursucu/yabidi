@@ -12,7 +12,7 @@ Kurucu kararı (26 Eylül 2026, [`docs/decisions/markets-and-localization.md`](.
 | `validate.mjs` | Doğrulayıcı (Node 20, bağımlılık yok). Eşleştirme normalizasyonunun başvuru kodu da buradadır (`normalize`). |
 | `us.json`, `ca.json`, `gb.json`, `ie.json`, `tr.json` | ABD, Kanada, Birleşik Krallık, İrlanda, Türkiye (A grubu, bu belge). |
 | `de.json`, `at.json`, `ch.json`, `fr.json`, `be.json`, `nl.json`, `lu.json`, `it.json`, `es.json`, `pt.json` | Batı Avrupa (B grubu); ayrıntı `notes-b.md`. |
-| diğer `<ülke>.json` | Kuzey, Orta ve Doğu Avrupa (C grubu); ayrıntı `notes-c.md`. |
+| `se.json`, `no.json`, `dk.json`, `fi.json`, `is.json`, `pl.json`, `cz.json`, `sk.json`, `hu.json`, `ro.json`, `bg.json`, `hr.json`, `si.json`, `ee.json`, `lv.json`, `lt.json`, `gr.json`, `cy.json`, `mt.json` | Kuzey, Orta ve Doğu Avrupa (C grubu); ayrıntı `notes-c.md`. |
 
 Bu klasör API'nindir. iOS'taki `SpecCoverageTests` yalnızca kökteki `spec/*.json` dosyalarına bakar, alt klasörlere bakmaz; buraya dosya eklemek iOS testlerini etkilemez.
 
@@ -121,26 +121,27 @@ Satıcı alanları:
 
 Daha iyi bir anahtar gerektiğinde satır `"category": "other", "proposedCategory": "<anahtar>"` olarak yazılır. Anahtar kabul edilene kadar API aşağıdaki yedek anahtarı kullanabilir; böylece bugünkü sınıflandırma "other"a düşmez. Her yeni anahtar Claude Design'da renk ve ikon ister.
 
-Kullanım sayıları satıcı/tekrarlayan satır sayısıdır. A = US, CA, GB, IE, TR (bu belge); B = 10 Batı Avrupa ülkesi (`notes-b.md`). C grubunun sayıları `notes-c.md`'dedir.
+Kullanım sayıları satıcı/tekrarlayan satır sayısıdır. A = US, CA, GB, IE, TR (bu belge); B = 10 Batı Avrupa ülkesi (`notes-b.md`); C = 19 Kuzey, Orta ve Doğu Avrupa ülkesi (`notes-c.md`). Toplam 34 profil.
 
-| Anahtar | Ne girer | Bugünkü yedek | US | CA | GB | IE | TR | A toplam | B toplam | A+B |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `insurance` | Sigorta şirketleri, sağlık sigortası primleri, DASK, trafik sigortası | `bills` | 4/9 | 7/4 | 9/7 | 11/7 | 11/7 | 42/34 | 104/36 | **216** |
-| `fuel` | Akaryakıt istasyonları, EV şarj | `transport` | 20/0 | 11/0 | 8/0 | 6/0 | 10/0 | 55/0 | 58/0 | **113** |
-| `travel` | Havayolu, otel, konaklama, seyahat sitesi, araç kiralama, uzun yol feribotu | `transport` (havayolu, kiralama), `other` (otel) | 11/0 | 5/0 | 8/0 | 6/0 | 7/0 | 37/0 | 61/0 | **98** |
-| `taxes` | Vergi dairesi, emlak ve araç vergisi, council tax, trafik cezası | `bills` | 2/3 | 5/4 | 3/4 | 3/3 | 5/3 | 18/17 | 26/30 | **91** |
-| `giftsDonations` | Bağış kuruluşları, bağış platformları | `other` | 2/0 | 1/0 | 3/0 | 3/0 | 5/1 | 14/1 | 38/1 | **54** |
-| `personalCare` | Kuaför, berber, kozmetik ve güzellik zincirleri | `shopping` | 3/0 | 1/0 | 2/0 | 0/0 | 5/0 | 11/0 | 25/0 | **36** |
-| `kids` | Kreş ve çocuk bakımı, oyuncak ve bebek mağazası | `shopping` (oyuncak), `education` (kreş) | 0/0 | 1/1 | 2/1 | 1/1 | 2/1 | 6/4 | 18/8 | **36** |
-| `pets` | Evcil hayvan mağazası, veteriner | `shopping` | 3/0 | 3/0 | 2/0 | 3/0 | 2/0 | 13/0 | 19/0 | **32** |
-| `savings` | Otomatik birikim uygulamaları, BES ve emeklilik katkısı, yatırım hesabına aktarım | `other` (transfer) | 1/0 | 1/2 | 2/0 | 1/2 | 1/1 | 6/5 | 0/18 | **29** |
-| `fees` | Banka ve kart ücretleri, faiz satırları, kart damga vergisi (İrlanda) | `other` | 2/0 | 4/0 | 3/0 | 2/0 | 6/1 | 17/1 | 0/0 | **18** |
+| Anahtar | Ne girer | Bugünkü yedek | US | CA | GB | IE | TR | A | B | C | Toplam |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `insurance` | Sigorta şirketleri, sağlık sigortası primleri, DASK, trafik sigortası | `bills` | 4/9 | 7/4 | 9/7 | 11/7 | 11/7 | 42/34 | 104/36 | 69/35 | **320** |
+| `fuel` | Akaryakıt istasyonları, EV şarj | `transport` | 20/0 | 11/0 | 8/0 | 6/0 | 10/0 | 55/0 | 58/0 | 81/0 | **194** |
+| `travel` | Havayolu, otel, konaklama, seyahat sitesi, araç kiralama, uzun yol feribotu | `transport` (havayolu, kiralama), `other` (otel) | 11/0 | 5/0 | 8/0 | 6/0 | 7/0 | 37/0 | 61/0 | 74/0 | **172** |
+| `taxes` | Vergi dairesi, emlak ve araç vergisi, council tax, trafik cezası | `bills` | 2/3 | 5/4 | 3/4 | 3/3 | 5/3 | 18/17 | 26/30 | 25/26 | **142** |
+| `giftsDonations` | Bağış kuruluşları, bağış platformları | `other` | 2/0 | 1/0 | 3/0 | 3/0 | 5/1 | 14/1 | 38/1 | 13/0 | **67** |
+| `kids` | Kreş ve çocuk bakımı, oyuncak ve bebek mağazası | `shopping` (oyuncak), `education` (kreş) | 0/0 | 1/1 | 2/1 | 1/1 | 2/1 | 6/4 | 18/8 | 7/19 | **62** |
+| `personalCare` | Kuaför, berber, kozmetik ve güzellik zincirleri | `shopping` | 3/0 | 1/0 | 2/0 | 0/0 | 5/0 | 11/0 | 25/0 | 10/0 | **46** |
+| `savings` | Otomatik birikim uygulamaları, BES ve emeklilik katkısı, yatırım hesabına aktarım | `other` (transfer) | 1/0 | 1/2 | 2/0 | 1/2 | 1/1 | 6/5 | 0/18 | 0/14 | **43** |
+| `pets` | Evcil hayvan mağazası, veteriner | `shopping` | 3/0 | 3/0 | 2/0 | 3/0 | 2/0 | 13/0 | 19/0 | 9/0 | **41** |
+| `fees` | Banka ve kart ücretleri, faiz satırları, kart damga vergisi (İrlanda) | `other` | 2/0 | 4/0 | 3/0 | 2/0 | 6/1 | 17/1 | 0/0 | 0/0 | **18** |
 
 Okuma:
 - **Sigorta** en güçlü aday. ABD'de sağlık ve oto primleri, Avrupa'da doğrudan ödenen sağlık sigortası (Krankenkasse, zorgverzekering, mutuelle), Türkiye'de DASK, trafik sigortası ve kasko.
 - **Akaryakıt** ve **seyahat** satıcı sayısında büyük. Bugün `transport` yedeği işi büyük ölçüde görür; ayrı anahtar bütçede "ulaşım" ile "yakıt"ı ayırmak içindir.
 - **Vergiler** tekrarlayan ödemelerde öne çıkıyor: İngiltere council tax, ABD tahmini vergi ve emlak vergisi, Türkiye MTV ve emlak vergisi.
-- **Ücretler** B grubunda hiç kullanılmadı, çünkü banka ücret satırlarının yazımı doğrulanamadı. A grubunda satırlar ülke metinleriyle yazıldı ("MONTHLY SERVICE FEE", "KART AIDATI", "GOVT STAMP DUTY").
+- **Çocuk** C grubunda tekrarlayan ödemelerde öne çıkıyor (kreş ücretleri).
+- **Ücretler** B ve C gruplarında hiç kullanılmadı, çünkü banka ücret satırlarının yazımı doğrulanamadı. A grubunda satırlar ülke metinleriyle yazıldı ("MONTHLY SERVICE FEE", "KART AIDATI", "GOVT STAMP DUTY").
 
 ## Kredi türleri sözlüğü
 
@@ -161,6 +162,7 @@ Okuma:
 | `business` | Ticari kredi |
 | `leasing` | Araç kiralama/leasing (DE, CH, IT, FR, NL) |
 | `salaryAssignment` | Maaştan kesintili kredi (İtalya, cessione del quinto) |
+| `housingSavings` | Konut tasarruf sözleşmesi ve ona bağlı kredi (CZ stavební spoření, SK stavebné sporenie, HR stambena štednja) |
 
 ## İsteğe bağlı uzantılar
 
@@ -217,7 +219,7 @@ Okuma:
    - **İngiltere:** 5 £ (bazı kartlarda 25 £) taban; faiz + ücretler + bakiyenin %1'i, ya da bazı kartlarda %2,25–4,25. FCA kalıcı borç kuralları: 18 ayda uyarı, 27 ayda yeniden, 36 ayda 3–4 yıllık geri ödeme teklifi ya da kartın askıya alınması.
    - **İrlanda:** yasal formül yok; AIB %3 ya da 6,35 €, Bank of Ireland %2,5.
    - **Türkiye:** yüzde kart **limitine** göre: limit 50.000 TL'ye kadar %20, üstü %40 (BDDK 10970). Faiz tavanı ise **bakiyeye** göre (TCMB, 1 Ocak 2026'dan beri): 30.000 TL altı aylık %3,25, 30.000–180.000 TL %3,75, üstü %4,25; gecikme +0,30 puan. Tavanlara KKDF (%15) ve BSMV (%15) eklenir; gerçek maliyet yaklaşık 1,3 katı. 2027 başına kadar limitler gelire göre yeniden hizalanıyor, daha çok kart %20 dilimine düşecek.
-   - **Batı Avrupa'nın çoğu:** kartlar ay sonunda tamamen ödenir (B grubu, `defaultPercent` "100").
+   - **Batı Avrupa'nın çoğu, ayrıca DK, HR, IS ve SI:** kartlar ay sonunda tamamen ödenir (charge ya da ertelenmiş borç kartı; `defaultPercent` "100").
    - **Öneri:** asgari ödeme motoru formülü profilden alsın: `defaultPercent`, `plusInterestAndFees`, `floor`, `tiers` (limit dilimi), `regional`.
 3. **Karta bağlı alt bakiyeler** modelde yok: ABD'de charge kart (Amex, her ay tamamı), mağaza kartlarında ertelenmiş faiz (deferred interest), kart taksit planları (My Chase Plan, Citi Flex, Amex Plan It, CIBC Pace It), İngiltere'de 0% promosyon bakiyeleri.
 
@@ -248,7 +250,7 @@ Okuma:
 12. **Tavanlar:** Kanada'da 1 Ocak 2025'ten beri yıllık %35 suç faizi tavanı, payday için 100 $ başına 14 $. ABD'de payday tek seferlik geri ödenir (yaklaşık %391 APR), İngiltere'de günlük %0,8 tavanı var.
 
 ### Takvim, yerel ayar ve kurumlar
-13. **Hafta başlangıcı:** ABD ve Kanada'da pazar (CLDR). Sunucu takvimi bugün hep pazartesi başlıyor (`finance_views.graphqls`); haftalık bütçe ve rapor ülkeden gelmeli.
+13. **Hafta başlangıcı:** ABD, Kanada, İzlanda ve Malta'da pazar (CLDR); diğer profillerde pazartesi. Sunucu takvimi bugün hep pazartesi başlıyor (`finance_views.graphqls`); haftalık bütçe ve rapor ülkeden gelmeli.
 14. **Storefront alfa-3** döner, profil alfa-2 kullanır (yukarıda).
 15. **Sunucu varsayılanları** TRY ve Europe/Istanbul; profildeki `currency` ve `timeZone` kullanılmalı.
 16. **Ödeme ağları harcama değildir:** Zelle, Venmo, Cash App, Interac e-Transfer, FAST/EFT/havale, Zippay transferdir. ABD'de ve Kanada'da kira da çoğu zaman bu yollarla ödenir.
@@ -259,7 +261,7 @@ Okuma:
 ## Açık sorular
 
 ### Kurucu kararı gerekenler
-1. Hangi yeni kategori anahtarları eklenecek? Sayılara göre sıra: insurance, fuel, travel, taxes, giftsDonations, personalCare, kids, pets, savings, fees.
+1. Hangi yeni kategori anahtarları eklenecek? 34 profildeki kullanıma göre sıra: insurance, fuel, travel, taxes, giftsDonations, kids, personalCare, savings, pets, fees.
 2. Döner krediler için ayrı hesap türü ("creditLine") açılsın mı, yoksa kart motoru mu kullanılsın?
 3. APR girişi, ülkeye göre dönüşüm ve formüllü asgari ödeme (taban, faiz artı yüzde, limit dilimi, eyalet kuralı) ne zaman gelecek?
 4. Yeni tekrar sıklıkları (`biweekly`, `semimonthly`, `fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
@@ -282,7 +284,11 @@ Okuma:
 - **IE:** GRAI ulusal kumar dışlama kaydı henüz başlamadı. Text About It anahtar kelimesi: kendi sitesi TALK, HSE sayfaları HELLO diyor; TALK yazıldı.
 - **TR:** Sağlık Bakanlığı psikolojik destek sayfası okunamadı; ulusal intihar hattı doğrulanmadı.
 - **B grubu:** listesi `notes-b.md` › "Unverified or omitted" (FR SOS Amitié, IT Telefono Verde, ES Teléfono de la Esperanza, NL OpenOverGokken, BE 106/107, PT SNS 24 ve diğerleri).
-- **C grubu:** `notes-c.md`.
+- **C grubu** (ayrıntı `notes-c.md`):
+  - Dosyaya girmeyenler: PL 116 123 (alan adında barındırma sayfası çıkıyor), SK Nezábudka, RO Telefonul Sufletului (alan adı çözülmüyor), LV ve CY 116 111, GR 10306 (Bakanlık yalnızca salgın dönemi hattı olarak listeliyor).
+  - GR 1018 dosyada, ama saatleri doğrulanmadı.
+  - Borç danışma hattı doğrulanamayan ülkeler: RO, BG, HR, SI, EE, LV, LT, GR, CY, MT.
+  - Kumar yardım hattı doğrulanamayan ülkeler: CZ, SK, HU, BG, HR, SI, EE, LV, LT, GR.
 
 ### Doğrulanamayan veri (dosyada, notta işaretli)
 - **Ekstre biçimleri** gerçek ekstrelerle karşılaştırılmadı:

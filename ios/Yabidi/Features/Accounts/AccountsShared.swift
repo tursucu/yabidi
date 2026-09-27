@@ -45,7 +45,7 @@ struct AcctTrendPoint: Identifiable, Hashable {
 struct AcctTrendChart: View {
     @Environment(AppStore.self) private var store
     let points: [AcctTrendPoint]
-    var currency: String = Fmt.baseCurrency
+    var currency: String = Fmt.defaultCurrency
     var height: CGFloat = 140
     /// Sesli özet ("Net değer, Nisan … ile Eylül … arasında yükseliyor.").
     let summary: String
@@ -130,7 +130,7 @@ struct AcctTrendChart: View {
 /// Eksen etiketi: "0", "15 bin ₺", "7,5 bin ₺", "1,2 mn ₺" (tr); diğer dillerde yerel ayarın kısa para biçimi ("$15K").
 func acctAxisMoney(_ value: Double, currency: String? = nil) -> String {
     if value == 0 { return "0" }
-    let code = currency ?? Fmt.baseCurrency
+    let code = currency ?? Fmt.defaultCurrency
     guard L10n.isTurkish else { return ChartAxis.money(value, currency: code) }
     let sign = value < 0 ? Fmt.minus : ""
     let a = abs(value)
@@ -180,9 +180,10 @@ func acctDayOfMonthText(_ day: Int) -> String {
 
 // MARK: - Banka hesabı bilgileri
 
-/// "Vadesiz", "Birikim" ya da "Döviz" (modelde alt tür yok; ad ve para biriminden çıkarılır).
+/// "Vadesiz", "Birikim" ya da "Döviz" (modelde alt tür yok; ad ve para biriminden çıkarılır). Döviz, tabandan
+/// (`Fmt.defaultCurrency`) farklı birimdeki hesaptır.
 func acctBankType(_ account: Account) -> String {
-    if account.currency != Fmt.baseCurrency { return String(localized: .accountBankTypeForeignCurrency) }
+    if account.currency != Fmt.defaultCurrency { return String(localized: .accountBankTypeForeignCurrency) }
     let name = account.name.lowercased(with: Fmt.locale)
     if ["birikim", "saving", "épargne"].contains(where: { name.contains($0) }) { return String(localized: .accountBankTypeSavings) }
     return String(localized: .accountBankTypeChecking)

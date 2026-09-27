@@ -295,15 +295,15 @@ struct YBSectionHeader: View {
         self.action = action
     }
 
-    /// Olduğu gibi gösterilen başlık ve bağlantı metniyle.
+    /// Olduğu gibi gösterilen başlık ve bağlantı metniyle (bağlantı yoksa nil).
     @_disfavoredOverload
     init(title: some StringProtocol, trailing: String? = nil, trailingColor: Color = .ybTextSecondary,
-         spacing: CGFloat? = nil, actionTitle: String, action: (() -> Void)? = nil) {
+         spacing: CGFloat? = nil, actionTitle: String?, action: (() -> Void)? = nil) {
         self.title = Text(title)
         self.trailing = trailing
         self.trailingColor = trailingColor
         self.spacing = spacing
-        self.actionTitle = Text(actionTitle)
+        self.actionTitle = actionTitle.map { Text($0) }
         self.action = action
     }
 
@@ -566,6 +566,7 @@ enum AmountStyle {
 struct YBAmount: View {
     @Environment(AppStore.self) private var store
     let value: Decimal
+    /// Para birimi (nil: kullanıcının temel para birimi, `Fmt.defaultCurrency`).
     var currency: String?
     var sign: SignDisplay = .auto
     var decimals = true

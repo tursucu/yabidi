@@ -26,7 +26,7 @@ struct FinanceProfile: Codable, Equatable, Sendable {
     var timeZone = "Europe/Istanbul"
     /// Toplamların ve raporların para birimi (ISO 4217). Kullanıcı seçmediyse sunucu ülkeden verir (ABD USD, Kanada CAD,
     /// Türkiye TRY). Varsayılan yalnızca Türk örnek verinin (MockData) ve eski kaydın değeridir; sunucu her zaman gönderir,
-    /// profil gelene kadar tutarlar `Fmt.baseCurrency` (cihazın bölgesi) ile yazılır.
+    /// profil gelene kadar tutarlar `Fmt.defaultCurrency` (cihazın bölgesi) ile yazılır.
     var baseCurrency = "TRY"
     /// Kullanıcının ülkesi (ISO 3166-1 alfa-2, ör. "US"); bilinmiyorsa boş. Uygulama ilk açılışta App Store ülkesinden
     /// yazar, kullanıcı Ayarlar'dan değiştirir. Bankalar, para birimi ve kategori önerileri buna göre gelir.

@@ -13,10 +13,9 @@ enum AppClock {
     }()
 
     /// Günlerin ve ayların saat dilimi. Gerçek modda cihazın saat dilimi: uygulama açılışta profile yazar
-    /// (`FinanceProfile.timeZone`), sunucu günleri aynı saatle hesaplar. Örnek veriler İstanbul saatiyle kurulu olduğu
-    /// için örnek modda İstanbul.
-    nonisolated static let timeZone: TimeZone = DataMode.current == .demo ? demoTimeZone : .current
-    nonisolated static let demoTimeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+    /// (`FinanceProfile.timeZone`), sunucu günleri aynı saatle hesaplar. Örnek veride setin saat dilimi (Türkiye
+    /// İstanbul, ABD New York, Kanada Toronto; `WireFormat.timeZone`, `DemoMarket`).
+    nonisolated static let timeZone: TimeZone = DataMode.current == .demo ? WireFormat.timeZone : .current
 
     /// Örnek verilerin günü.
     static let demoDay: Date = date(2026, 9, 26)
@@ -82,19 +81,22 @@ enum Fmt {
     static let minus = "\u{2212}"
     static let nbsp = "\u{00A0}"
 
-    /// Kullanıcının temel para birimi (`FinanceProfile.baseCurrency`, sunucu profili; `AppStore` profil gelince yazar):
-    /// para birimi verilmeyen tutarlar bununla yazılır. Profil gelene kadar cihazın bölgesinin para birimi.
-    nonisolated(unsafe) static var baseCurrency: String = Locale.current.currency?.identifier ?? "USD"
+    /// Para birimi verilmeyen tutarların birimi: kullanıcının temel para birimi, sunucunun toplamları hesapladığı taban.
+    /// Gerçek modda `FinanceProfile.baseCurrency` (`AppStore` profil gelince yazar; o zamana kadar cihazın bölgesinin
+    /// para birimi); örnek veride setin birimi (USD, CAD, TRY; `DemoMarket`).
+    nonisolated(unsafe) static var defaultCurrency: String = DataMode.current == .demo
+        ? DemoMarket.current.currency : (Locale.current.currency?.identifier ?? "USD")
 
-    /// Para biriminin simgesi. Türkçede "₺", "$", "€", "£", diğerleri kod; diğer dillerde yerel ayarın simgesi
-    /// (en-US'de CAD "CA$", en-CA'da USD "US$", fr-CA'da USD "$ US"), yerel ayarda simgesi olmayan para biriminde dar
-    /// simge (İngilizcede TRY "₺").
+    /// Para biriminin simgesi. Türkçede tr_TR'deki gibi (CLDR) "₺", "$", "CA$", "€", "£", diğerleri kod; diğer dillerde
+    /// yerel ayarın simgesi (en-US'de CAD "CA$", en-CA'da CAD "$" ve USD "US$", fr-CA'da USD "$ US"), yerel ayarda
+    /// simgesi olmayan para biriminde dar simge (İngilizcede TRY "₺").
     static func symbol(for currency: String, locale: Locale? = nil) -> String {
         let locale = locale ?? self.locale
         if L10n.isTurkish(locale) {
             switch currency {
             case "TRY": return "₺"
             case "USD": return "$"
+            case "CAD": return "CA$"
             case "EUR": return "€"
             case "GBP": return "£"
             default: return currency
@@ -110,7 +112,7 @@ enum Fmt {
     static func symbolLeads(_ currency: String? = nil, locale: Locale? = nil) -> Bool {
         let locale = locale ?? self.locale
         if L10n.isTurkish(locale) { return false }
-        return !(currencyText(1, currency ?? baseCurrency, fraction: 0, locale: locale).first?.isNumber ?? false)
+        return !(currencyText(1, currency ?? defaultCurrency, fraction: 0, locale: locale).first?.isNumber ?? false)
     }
 
     /// "1.250,50" (tr), "1,250.50" (en) gibi sayı.
@@ -131,11 +133,11 @@ enum Fmt {
     }
 
     /// Tutar: "1.250,50 ₺" (tr), "$1,250.50" (en-US), "1 250,50 $" (fr-CA). `decimals: false` → "42.500 ₺", "$42,500".
-    /// Para birimi verilmezse kullanıcının temel para birimi (`baseCurrency`).
+    /// Para birimi verilmezse kullanıcının temel para birimi (`defaultCurrency`).
     static func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true,
                       locale: Locale? = nil) -> String {
         let locale = locale ?? self.locale
-        let code = currency ?? baseCurrency
+        let code = currency ?? defaultCurrency
         let magnitude = value < 0 ? -value : value
         let body: String
         if L10n.isTurkish(locale) {

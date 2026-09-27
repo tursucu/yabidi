@@ -21,9 +21,12 @@ type Resolver struct {
 	// kullanır (spec/mock-view.json üretimi); gerçek sunucuda nil.
 	DemoFixed *calc.Fixed
 	// Rates kur tablosu (calc.Rates, TRY üzerinden); nil ise sabit kurlar
-	// (calc.PhoneRates: USD 46.20, EUR 50.10, CAD 32.66). Toplamların tabanı
-	// her kullanıcının profile.baseCurrency'sidir (ledger.Derive: Rates.In).
+	// (calc.PhoneRates: USD 46.20, EUR 50.10, CAD 33.48). Toplamların tabanı
+	// her kullanıcının profile.baseCurrency'sidir (loadBook: Rates.In).
 	Rates calc.Rates
+	// AccountDeleted deleteMyAccount başarıyla bitince çağrılır (nil olabilir):
+	// Apple token iptal kuyruğunu hemen işletir (siwa.Service.Kick).
+	AccountDeleted func(userID store.ID)
 }
 
 func (r *Resolver) now() time.Time {

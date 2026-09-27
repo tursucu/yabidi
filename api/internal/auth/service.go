@@ -27,6 +27,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/photo"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -46,12 +47,14 @@ var (
 	ErrUnauthorized = errors.New("auth: yetkisiz")
 )
 
-// Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı (Google
-// girişinde resim bizim veritabanımıza alınır) ve e-posta değişikliği
-// e-postasının dili için finans profili (FinanceProfile.Locale).
+// Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı
+// (Google girişinde resim bizim veritabanımıza alınır), inceleme girişlerinin
+// denetim kaydı ve e-posta değişikliği e-postasının dili için finans profili
+// (FinanceProfile.Locale).
 type Store interface {
 	store.Identity
 	store.Photos
+	store.ReviewLogins
 	FinanceProfile(ctx context.Context, userID store.ID) (store.FinanceProfile, error)
 }
 
@@ -68,6 +71,13 @@ type Service struct {
 	Mailer sender.Mailer
 	// Photos Google girişinde profil resmini indirir (photo.Fetcher); nil ise resim alınmaz.
 	Photos PhotoFetcher
+	// AppleTokens Apple girişindeki authorizationCode'u yenileme token'ına çevirip
+	// şifreli saklar (internal/siwa); hesap silinince Apple'da iptal edilir. nil ise alınmaz.
+	AppleTokens AppleTokenSaver
+	// Review App Review inceleme hesaplarının izin listesi (REVIEW_ACCOUNTS); nil ise kapalı.
+	Review *review.Allowlist
+	// ReviewSeeder inceleme hesabına girişte örnek veriyi yükler; nil ise yüklenmez.
+	ReviewSeeder ReviewSeeder
 	// DevToken boş değilse (yalnızca APP_ENV=dev) sabit geliştirici kullanıcısına eşlenir.
 	DevToken string
 	Now      func() time.Time
@@ -82,9 +92,23 @@ type PhotoFetcher interface {
 	Fetch(ctx context.Context, url string) ([]byte, error)
 }
 
-// Meta oturumla saklanan istemci bilgisi.
+// AppleTokenSaver Apple'ın authorizationCode'unu yenileme token'ına çevirip saklar (siwa.Service).
+type AppleTokenSaver interface {
+	SaveFromCode(ctx context.Context, userID store.ID, code string) error
+}
+
+// Apple token değişiminin sınırları: kod birkaç yüz karakterdir; Apple yavaşsa giriş en çok bu kadar bekler.
+const (
+	maxAppleCodeLen    = 1024
+	appleExchangeLimit = 5 * time.Second
+)
+
+// Meta istemci bilgisi: UserAgent oturumla saklanır; IP ve AppVersion
+// (X-App-Version başlığı, varsa) yalnızca inceleme girişlerinin denetim kaydına yazılır.
 type Meta struct {
-	UserAgent string
+	UserAgent  string
+	IP         string
+	AppVersion string
 }
 
 // UserInfo yanıttaki kullanıcı özeti.
@@ -129,8 +153,9 @@ func (s *Service) now() time.Time {
 
 // SignInApple Apple kimlik token'ını doğrular, kullanıcıyı bulur/açar ve token verir.
 //
-// authorizationCode v0'da kullanılmaz. Apple token iptali (hesap silmede
-// zorunlu) .p8 anahtarıyla client secret üretmeyi ister; v1 işidir.
+// authorizationCode varsa Apple'da yenileme token'ına çevrilip şifreli
+// saklanır (AppleTokens); hesap silinince Apple'da iptal edilir (App Store
+// 5.1.1(v)). Değişim başarısız olsa da giriş sürer; yalnızca günlüğe yazılır.
 func (s *Service) SignInApple(ctx context.Context, req AppleRequest, meta Meta) (TokenResponse, error) {
 	if req.IdentityToken == "" || len(req.IdentityToken) > 8192 || req.RawNonce == "" || len(req.RawNonce) > 256 {
 		return TokenResponse{}, ErrInvalidToken
@@ -154,7 +179,25 @@ func (s *Service) SignInApple(ctx context.Context, req AppleRequest, meta Meta) 
 	if err != nil {
 		return TokenResponse{}, err
 	}
+	s.saveAppleToken(ctx, user.ID, req.AuthorizationCode)
 	return s.issue(ctx, user, store.NewID(), meta)
+}
+
+// saveAppleToken hesap silinince Apple'da iptal edebilmek için yenileme
+// token'ını alır. Hata girişi bozmaz; kod ve token günlüğe yazılmaz.
+func (s *Service) saveAppleToken(ctx context.Context, userID store.ID, code string) {
+	if s.AppleTokens == nil || code == "" {
+		return
+	}
+	if len(code) > maxAppleCodeLen {
+		s.log().Warn("apple authorizationCode çok uzun; yok sayıldı", "userId", userID.Hex())
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, appleExchangeLimit)
+	defer cancel()
+	if err := s.AppleTokens.SaveFromCode(ctx, userID, code); err != nil {
+		s.log().Warn("apple yenileme token'ı alınamadı; hesap silinince iptal edilemez", "err", err, "userId", userID.Hex())
+	}
 }
 
 // SignInGoogle Google ID token'ını doğrular, kullanıcıyı bulur/açar ve token verir.

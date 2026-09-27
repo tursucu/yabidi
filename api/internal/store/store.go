@@ -4,7 +4,8 @@
 // ve bunu her filtreye ekler. userID almadan kullanıcı verisi okuyan bir yol
 // yoktur. İstisnalar kimlik doğrulama ilkelleridir: UpsertUser (sağlayıcı +
 // sub ile kimliği bulur), SessionByTokenHash (yenileme token'ının özetiyle
-// oturumu bulur) ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
+// oturumu bulur), WidgetTokenByHash (widget token'ının özetiyle kaydı bulur)
+// ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
 // Ayrıca RegisterDevice aynı token'ı başka kullanıcıdan siler ve
 // ReminderUserIDs zamanlayıcı için yalnızca kimlikleri sayfalar.
 package store
@@ -71,6 +72,11 @@ const (
 //
 // Telefon doğrulaması v1'den kaldırıldı (26 Eylül 2026): eski belgelerde kalan
 // phone, phoneVerified ve phoneVerifiedAt alanları okunmaz.
+//
+// ReviewAccount: App Review inceleme hesabı (docs/launch/app-review.md §4).
+// İzin listesindeki (REVIEW_ACCOUNTS) bir adresle sabit kodla girişte true
+// olur; aynı adresle normal kodlu girişte (adres listeden çıkarılınca) false
+// olur. İnceleme hesapları Premium sayılır (docs/decisions/launch-v1.md §10).
 type User struct {
 	ID             ID        `bson:"_id"`
 	Provider       string    `bson:"provider"`
@@ -82,6 +88,7 @@ type User struct {
 	GivenName      string    `bson:"givenName,omitempty"`
 	FamilyName     string    `bson:"familyName,omitempty"`
 	NameSetByUser  bool      `bson:"nameSetByUser,omitempty"`
+	ReviewAccount  bool      `bson:"reviewAccount,omitempty"`
 	CreatedAt      time.Time `bson:"createdAt"`
 	UpdatedAt      time.Time `bson:"updatedAt"`
 	LastLoginAt    time.Time `bson:"lastLoginAt"`
@@ -99,6 +106,9 @@ type Profile struct {
 	GivenName     string
 	FamilyName    string
 	DisplayName   string
+	// ReviewAccount nil ise dokunulmaz; değilse User.ReviewAccount'a yazılır
+	// (e-postayla girişte: izin listesindeki adres true, diğerleri false).
+	ReviewAccount *bool
 }
 
 // Session bir yenileme token'ıdır. Her yenilemede yeni kayıt açılır; aynı
@@ -254,10 +264,12 @@ type Identity interface {
 	// MarkSessionRotated oturumu yalnızca döndürülmemiş ve iptal edilmemişse
 	// işaretler; başka bir istek önce davrandıysa false döner.
 	MarkSessionRotated(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
+	// RevokeSessionFamily ailenin oturumlarını iptal eder ve widget token'larını siler.
 	RevokeSessionFamily(ctx context.Context, userID, familyID ID, now time.Time) error
 	// SessionActive erişim token'ındaki oturum iptal edilmemiş ve süresi
 	// dolmamışsa true.
 	SessionActive(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
+	WidgetTokens
 }
 
 // Chats sohbet ve mesaj deposu.
@@ -301,11 +313,14 @@ type Store interface {
 	Codes
 	Chats
 	Memory
+	Assistant
 	Finance
 	FinanceOps
 	Devices
 	Reminders
 	Jobs
+	ReviewLogins
+	AppleTokens
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

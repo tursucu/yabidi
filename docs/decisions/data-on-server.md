@@ -2,7 +2,7 @@
 
 **Karar (kurucu, 26 Eylül 2026):** "Komple API üzerinden konuşsun."
 - Uygulama internetsiz kullanılamaz.
-- Telefonda finans verisi tutulmaz. Telefonda yalnızca Keychain'deki yenileme token'ı durur; açık oturumun verisi bellektedir.
+- Telefonda finans verisi tutulmaz. Telefonda yalnızca Keychain'deki yenileme token'ı (ve widget'ın salt okunur token'ı, aşağıda) durur; açık oturumun verisi bellektedir.
 - Sunucu tek kaynaktır.
 
 Bu, "önce telefonda" adımının (telefonda kalıcı JSON dosyası) yerine geçer. Örnek veri modu (ekran görüntüsü testleri, önizlemeler) yalnızca bellekte çalışır ve sunucuya bağlanmaz.
@@ -35,7 +35,7 @@ Biçim `spec/mock-data.json` ile aynıdır. iOS modelleri (`Account`, `Transacti
    - İstemci `finance`'i yeniden yükler; bellek sunucudaki hale döner.
    - Kullanıcıya "Değişiklik kaydedilemedi" bandı gösterilir.
 6. **Çakışma:** şimdilik tek cihaz varsayılır; son yazan kazanır.
-7. **Çıkış:** token'lar silinir, bellek boşaltılır.
+7. **Çıkış:** token'lar (widget token'ı dahil) silinir, bellek boşaltılır, widget'lar "yabidi’yi aç"a döner.
 8. **Hesabı silme:** `deleteMyAccount` başarılı olursa çıkış yapılır. Hata olursa hiçbir şey silinmemiş sayılır ve kullanıcıya söylenir.
 
 ## Sunucu kuralları
@@ -51,10 +51,24 @@ Biçim `spec/mock-data.json` ile aynıdır. iOS modelleri (`Account`, `Transacti
   - `lastFour` 4 rakam; `currency` 3 büyük harf; `statementDay` 1–31; sayaçlar negatif olamaz.
   - `netWorthSnapshots` en çok 120 kayıt, ay biçimi `YYYY-MM`.
 
+## Widget'lar (istisna)
+
+Widget'lar uygulamayı açmadan kendi özetini sunucudan okur (kurucunun bildirimi, 27 Eylül 2026: "widget 'yabidi'yi aç' diyor, açınca da veri gelmiyor"). Telefonda yine finans verisi tutulmaz; tek istisna widget'ın token'ıdır.
+
+- **Token Keychain'de, ortak grupta:** uygulama girişte ve her açılışta `POST /v1/auth/widget-token` ile salt okunur bir token alır ve ortak Keychain grubuna (`<takım>.com.yabidi.shared`) yazar; widget yalnızca okur. Başka dosya, App Group ya da önbellek yok.
+  - Token yenileme token'ı değildir: kapsamı yalnızca `widget:read`, yani `GET /v1/widget/summary`. 30 gün geçerlidir, oturum ailesine bağlıdır.
+  - Çıkışta, hesap silinince ve oturum ailesi iptal edilince (yenileme token'ının tekrar kullanımı) sunucuda iptal edilir; uygulama da Keychain'den siler.
+  - Yenileme token'ı uygulamanın kendi grubunda kalır, widget onu göremez.
+- **Rakamlar sunucudan:** özet `financeView.dashboard` ile aynı hesaplardan gelir (bugün, bu ayın bütçesi ve dikkat isteyen bütçeler, net değer, sıradaki ödeme). Widget hesap yapmaz; gizli modda tutarlar hiç gönderilmez.
+- **Güncelleme:** widget yaklaşık 30 dakikada bir ve gece yarısından hemen sonra yenilenir. Uygulama her başarılı değişiklikten sonra widget'ları yeniden yükler (en çok 20 saniyede bir).
+- **Hata:** token yoksa ya da reddedildiyse widget "yabidi’yi aç" der. Ağ hatasında son görüntü "güncellenemedi" notuyla kalır; rakam uydurulmaz. Son özet yalnızca widget sürecinin belleğinde durur, diske yazılmaz.
+- **Örnek veri modu ve galeri** örnek görünümü gösterir; uygulama örnek modda açılınca Keychain'e yalnızca bir "örnek" işareti yazar.
+
+Ayrıntı: `api/README.md` › Widget'lar.
+
 ## Sonra
 
 - **Sunucuda iş kuralları:** artık karar oldu, bütün hesaplar sunucuya taşınıyor; ayrıntı `server-calculations.md`'de.
 - **Sayfalama ve kısmi yükleme:** çok hareketi olan kullanıcılar için.
 - **Çok cihaz:** `updatedAt` ile çakışma denetimi.
-- **Widget'lar:** veriyi API'den okur. Uygulamayla ortak Keychain ve App Group gerekir; o zamana kadar widget "Aç" durumunu gösterir.
 - **Canlı:** `api.yabidi.com` açılana kadar bu sürüm telefonda çalışmaz. Geliştirme simülatörde, yerel Docker API'siyle yapılır.

@@ -180,7 +180,12 @@ func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time)
 	if err != nil {
 		return nil, err
 	}
-	return &book{ledger.DeriveIn(userID, raw, now, r.Rates, r.userLocale(ctx, userID, raw.Profile))}, nil
+	b := ledger.DeriveIn(userID, raw, now, r.Rates, r.userLocale(ctx, userID, raw.Profile))
+	// Toplamlar (net değer, ay özeti, bütçe, borç planı, rapor) kullanıcının taban
+	// para biriminde (profile.baseCurrency; boşsa TRY), sohbetle aynı
+	// (internal/chat/handler.go). Bakiyeler hesabın kendi biriminde kalır.
+	b.Rates = r.Rates.In(raw.Profile.BaseCurrency)
+	return &book{b}, nil
 }
 
 // userLocale kullanıcının dili (i18n.UserLocale): profildeki locale; yoksa en

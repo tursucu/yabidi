@@ -36781,6 +36781,66 @@
         }
       }
     },
+    "settings.security.assistant": {
+      "comment": "Profile › Security and privacy: row that opens the Assistant and AI settings (data sharing with the AI provider, memory, chat history). (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant and AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant et IA"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant et IA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan ve yapay zeka"
+          }
+        }
+      }
+    },
+    "settings.security.assistantSubtitle": {
+      "comment": "Profile › Security and privacy: subtitle under the Assistant and AI row. (max ~44 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data sharing, memory and chat history"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partage des données, mémoire et historique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partage des données, mémoire et historique"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri paylaşımı, hafıza ve sohbet geçmişi"
+          }
+        }
+      }
+    },
     "settings.security.faceIDLock": {
       "comment": "Profile › Security & privacy: toggle row title. (max ~28 chars)",
       "extractionState": "manual",

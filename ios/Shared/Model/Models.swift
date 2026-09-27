@@ -353,8 +353,10 @@ struct MonthSummary: Identifiable, Hashable, Sendable, Codable {
 // gün ve ay alanları ("2026-09-26", "2026-09") İstanbul takvimiyle günün ya da ayın başı olur.
 
 enum WireFormat {
-    /// AppClock ile aynı saat dilimi (AppClock uygulamada ana aktöre bağlı olduğu için burada ayrıca tutulur).
-    nonisolated static let timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+    /// Uygulama takviminin saat dilimi; AppClock da bunu kullanır (AppClock uygulamada ana aktöre bağlı olduğu için
+    /// burada tutulur). Gerçek modda İstanbul; örnek veride setin saat dilimi (ABD New York, Kanada Toronto; `DemoMarket`).
+    nonisolated static let timeZone = TimeZone(identifier: DataMode.current == .demo ? DemoMarket.current.timeZoneIdentifier
+                                                                                     : "Europe/Istanbul") ?? .current
     nonisolated private static let dateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: timeZone)
     nonisolated private static let fractionalDateStyle = Date.ISO8601FormatStyle(timeZoneSeparator: .colon,
                                                                                  includingFractionalSeconds: true,

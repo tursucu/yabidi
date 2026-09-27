@@ -551,7 +551,7 @@ private enum HomeReportAxis {
         if value == 0 { return "0" }
         // Türkçe ve TRY: tasarımın yazımı ("25 bin ₺"); diğerleri temel para birimiyle yerel ayarın kısa biçimi ("$25K",
         // "25 bin $").
-        guard L10n.isTurkish, Fmt.baseCurrency == "TRY" else { return ChartAxis.money(value) }
+        guard L10n.isTurkish, Fmt.defaultCurrency == "TRY" else { return ChartAxis.money(value) }
         if value >= 1_000_000 {
             let number = Fmt.number(Decimal(value / 1_000_000), fraction: value.truncatingRemainder(dividingBy: 1_000_000) == 0 ? 0 : 1)
             return String(localized: .reportAxisMillions(number: number))

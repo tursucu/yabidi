@@ -57,8 +57,10 @@ var projectionTools = map[string]bool{"simulate_debt_extra": true, "show_debts":
 // Mandatory istemci listesinde olmasa da her zaman sunulan araçlar (güvenlik).
 var mandatoryTools = map[string]bool{"show_support_resources": true}
 
+// screens open_screen'in açabildiği ekranlar. Fiş ve ekstre okuma v1'de yok:
+// scan_receipt yok (docs/decisions/launch-v1.md §6).
 var screens = []string{
-	"home", "transactions", "add_transaction", "scan_receipt", "budget", "goals", "debts",
+	"home", "transactions", "add_transaction", "budget", "goals", "debts",
 	"accounts", "report", "recurring", "notifications", "settings", "search", "debt_detail", "account_detail",
 }
 

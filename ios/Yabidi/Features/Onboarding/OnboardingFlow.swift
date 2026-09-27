@@ -288,7 +288,7 @@ extension Account {
     /// bakiye, para birimi). Türetilen değerleri kayıttan sonra sunucu hesaplar.
     init(draft form: AccountForm) {
         self.init(id: form.id, name: form.name, institution: form.institution ?? "", kind: form.kind, balance: form.balance)
-        currency = form.currency ?? Fmt.baseCurrency
+        currency = form.currency ?? Fmt.defaultCurrency
         note = form.note
     }
 }

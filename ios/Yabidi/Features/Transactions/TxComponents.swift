@@ -76,7 +76,7 @@ enum TxAmountFormat {
 /// birimindeki karşılığını ve kuru sunucu verir).
 enum TxFX {
     static var currencies: [String] {
-        var codes = [Fmt.baseCurrency]
+        var codes = [Fmt.defaultCurrency]
         for code in ["TRY", "USD", "CAD", "EUR"] where !codes.contains(code) { codes.append(code) }
         return codes
     }

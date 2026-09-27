@@ -897,6 +897,10 @@ func testOpsProfileStrategyAndPreviews(t *testing.T, o *opsUser) {
 	expect(t, v, "1500.00", "profile", "debtMonthlyBudget")
 
 	// Borç planı önizlemesi: ek ödeme bütçeye eklenir, yöntem verilirse o.
+	// Toplamlar taban para biriminde hesaplanır; plan TRY kartla TRY tabanda denenir
+	// (EUR tabanda 3000 TRY borç ≈ 59,88 EUR olur ve bütçeyle ilk ayda kapanırdı).
+	v = o.do(`updateProfile(input: {baseCurrency: "TRY"})`)
+	expect(t, v, "TRY", "profile", "baseCurrency")
 	card := uid(1)
 	o.card(card, "Kart", "3000.00")
 	res := query(t, o.h, o.id, `{ a: debtPlan { strategy monthlyBudget months } b: debtPlan(strategy: avalanche, extraMonthly: "1500") { strategy monthlyBudget months } }`, nil)

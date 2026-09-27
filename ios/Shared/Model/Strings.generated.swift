@@ -5755,6 +5755,16 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.profile.hint", defaultValue: "Opens your profile", locale: L10n.locale, bundle: .main)
     }
 
+    /// Assistant and AI
+    static var settingsSecurityAssistant: LocalizedStringResource {
+        LocalizedStringResource("settings.security.assistant", defaultValue: "Assistant and AI", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Data sharing, memory and chat history
+    static var settingsSecurityAssistantSubtitle: LocalizedStringResource {
+        LocalizedStringResource("settings.security.assistantSubtitle", defaultValue: "Data sharing, memory and chat history", locale: L10n.locale, bundle: .main)
+    }
+
     /// Lock with Face ID
     static var settingsSecurityFaceIDLock: LocalizedStringResource {
         LocalizedStringResource("settings.security.faceIDLock", defaultValue: "Lock with Face ID", locale: L10n.locale, bundle: .main)

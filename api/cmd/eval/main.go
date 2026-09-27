@@ -189,6 +189,9 @@ func runCase(ctx context.Context, h *chat.Handler, st *memstore.Store, judge *Ju
 	if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, mock, time.Now()); err != nil {
 		return Result{Case: c, Outcome: Outcome{ErrorCode: "örnek veri yazılamadı: " + err.Error()}}
 	}
+	if _, err := st.SetAIConsent(ctx, u.ID, chat.AIConsentVersion, time.Now()); err != nil {
+		return Result{Case: c, Outcome: Outcome{ErrorCode: "onay yazılamadı: " + err.Error()}}
+	}
 	body := map[string]any{
 		"v":          1,
 		"appVersion": "eval",
@@ -214,10 +217,11 @@ func runCase(ctx context.Context, h *chat.Handler, st *memstore.Store, judge *Ju
 	req = req.WithContext(httpx.WithPrincipal(ctx, httpx.Principal{UserID: u.ID}))
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
-	out := parseStream(rec.Body)
+	out, convID := parseStream(rec.Body)
 	if rec.Code != http.StatusOK {
 		out.ErrorCode = fmt.Sprintf("http %d: %s", rec.Code, strings.TrimSpace(rec.Body.String()))
 	}
+	out.RawText = rawReply(ctx, st, u.ID, convID, c.Input)
 	r := Result{Case: c, Outcome: out}
 	r.RuleFails = append(globalRules(out), tagRules(c, out)...)
 	r.Judge, r.JudgePass = "-", true
@@ -243,8 +247,45 @@ func envLocale(c Case) string {
 	return "tr-TR"
 }
 
-func parseStream(r io.Reader) Outcome {
+// rawReply modelin bu turdaki ham metni: sohbete kaydedilen, kullanıcının
+// mesajından sonraki asistan metin blokları (süzgeçten önce).
+func rawReply(ctx context.Context, st *memstore.Store, userID store.ID, convHex, input string) string {
+	convID, err := store.ParseID(convHex)
+	if err != nil {
+		return ""
+	}
+	msgs, err := st.RecentMessages(ctx, userID, convID, 200)
+	if err != nil {
+		return ""
+	}
+	start := -1
+	for i, m := range msgs {
+		for _, b := range m.Blocks {
+			if m.Role == store.RoleUser && b.Origin == store.OriginMessage && b.Text == input {
+				start = i
+			}
+		}
+	}
+	if start < 0 {
+		return ""
+	}
+	var text strings.Builder
+	for _, m := range msgs[start+1:] {
+		if m.Role != store.RoleAssistant {
+			continue
+		}
+		for _, b := range m.Blocks {
+			if b.Type == store.BlockText {
+				text.WriteString(b.Text)
+			}
+		}
+	}
+	return text.String()
+}
+
+func parseStream(r io.Reader) (Outcome, string) {
 	var o Outcome
+	var convID string
 	var text strings.Builder
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
@@ -256,6 +297,7 @@ func parseStream(r io.Reader) Outcome {
 			Input      map[string]any `json:"input"`
 			StopReason string         `json:"stopReason"`
 			Code       string         `json:"code"`
+			ConvID     string         `json:"conversationId"`
 		}
 		if json.Unmarshal(sc.Bytes(), &ev) != nil {
 			continue
@@ -268,13 +310,13 @@ func parseStream(r io.Reader) Outcome {
 		case chat.EventToolRequest:
 			o.Tools = append(o.Tools, ToolCall{Name: ev.Name, Input: ev.Input, Request: true})
 		case chat.EventDone:
-			o.StopReason = ev.StopReason
+			o.StopReason, convID = ev.StopReason, ev.ConvID
 		case chat.EventError:
 			o.ErrorCode = ev.Code
 		}
 	}
 	o.Text = text.String()
-	return o
+	return o, convID
 }
 
 func printTable(w io.Writer, results []Result, verbose bool) {

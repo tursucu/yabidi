@@ -410,7 +410,7 @@ enum ChartAxis {
     static func money(_ value: Double, currency: String? = nil, locale: Locale? = nil) -> String {
         guard value.isFinite, value != 0 else { return "0" }
         let locale = locale ?? Fmt.locale
-        let code = currency ?? Fmt.baseCurrency
+        let code = currency ?? Fmt.defaultCurrency
         let sign = value < 0 ? Fmt.minus : ""
         // Double'ın kısa ondalık yazımından (1150.0) kurulur; üslü yazımda (1e+16) doğrudan çevrilir.
         let text = String(value.magnitude)

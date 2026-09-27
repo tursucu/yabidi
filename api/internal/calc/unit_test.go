@@ -220,19 +220,24 @@ func TestBaseCurrency(t *testing.T) {
 		t.Errorf("TRY ay %+v", f)
 	}
 	// Tablo tabanı içermiyorsa yalnızca tabanla aynı birimdeki tutarlar toplanır.
-	cad := NewRates(map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10"}).In("CAD")
+	gbp := phone.In("GBP")
+	gbpTxs := []store.Transaction{
+		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "GBP", Date: day},
+		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
+	}
+	if f := MonthFlowsOf(gbpTxs, day, clk, gbp); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
+		t.Errorf("GBP ay %+v", f)
+	}
+	// CAD tabloda (yaklaşık 33,48): 8,40 CAD + 10 $ × 46,20 / 33,48 (13,80) = 22,20 CAD.
 	cadTxs := []store.Transaction{
 		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "CAD", Date: day},
 		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
 	}
-	if f := MonthFlowsOf(cadTxs, day, clk, cad); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
+	if f := MonthFlowsOf(cadTxs, day, clk, phone.In("CAD")); f.Expense != "22.20" || len(f.MissingRates) != 0 {
 		t.Errorf("CAD ay %+v", f)
 	}
-	// Sunucunun tablosunda CAD var (1 USD = 1,4145 CAD): 10 $ = 10 × 46,20 / 32,66 = 14,15 CA$.
-	if f := MonthFlowsOf(cadTxs, day, clk, phone.In("CAD")); f.Expense != "22.55" || len(f.MissingRates) > 0 {
-		t.Errorf("CAD ay (telefon kurları) %+v", f)
-	}
-	if v, ok := usd.Convert("10", "CAD", "USD"); !ok || v != "7.07" {
+	// 10 CA$ = 10 × 33,48 / 46,20 = 7,25 $.
+	if v, ok := usd.Convert("10", "CAD", "USD"); !ok || v != "7.25" {
 		t.Errorf("CAD→USD %s %v", v, ok)
 	}
 	// Bölmenin yeni parçaları ve borç ödemesi tabanın biriminde (nil kurlarda TRY).

@@ -114,7 +114,7 @@ struct PlanAmountField: View {
     var currency: String? = nil
     @FocusState private var focused: Bool
 
-    private var code: String { currency ?? Fmt.baseCurrency }
+    private var code: String { currency ?? Fmt.defaultCurrency }
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {

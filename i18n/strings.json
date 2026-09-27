@@ -44273,6 +44273,44 @@
   }
  },
  {
+  "id": "settings.security.assistant",
+  "surface": "ios",
+  "tr": "Asistan ve yapay zeka",
+  "en": "Assistant and AI",
+  "enState": "machine",
+  "context": "Profile › Security and privacy: row that opens the Assistant and AI settings (data sharing with the AI provider, memory, chat history).",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Row added on main by the assistant team (AssistantSettingsView); localized during the i18n merge.",
+  "fr": {
+   "value": "Assistant et IA",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "settings.security.assistantSubtitle",
+  "surface": "ios",
+  "tr": "Veri paylaşımı, hafıza ve sohbet geçmişi",
+  "en": "Data sharing, memory and chat history",
+  "enState": "machine",
+  "context": "Profile › Security and privacy: subtitle under the Assistant and AI row.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 44,
+  "notes": "Row added on main by the assistant team (AssistantSettingsView); localized during the i18n merge.",
+  "fr": {
+   "value": "Partage des données, mémoire et historique",
+   "state": "machine"
+  }
+ },
+ {
   "id": "settings.security.faceIDLock",
   "surface": "ios",
   "tr": "Face ID ile kilitle",

@@ -1,0 +1,630 @@
+{
+  "$schema": "./schema.json",
+  "country": "FI",
+  "name": {"en": "Finland", "local": "Suomi", "tr": "Finlandiya", "sv": "Finland"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["fi-FI", "sv-FI"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Helsinki",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "fi.op",
+      "name": "OP",
+      "legalName": "OP Osuuskunta (OP Financial Group)",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["OP", "OSUUSPANKKI", "OP RYHMA", "POHJOLA PANKKI"],
+      "domain": "op.fi",
+      "note": "Largest Finnish banking group: about 100 member co-operative banks under one brand.",
+      "sources": ["https://www.op.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.nordea",
+      "name": "Nordea",
+      "legalName": "Nordea Bank Abp",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["NORDEA"],
+      "domain": "nordea.fi",
+      "sources": ["https://www.nordea.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.danske-bank",
+      "name": "Danske Bank",
+      "legalName": "Danske Bank A/S, Suomen sivuliike",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["DANSKE BANK"],
+      "domain": "danskebank.fi",
+      "sources": ["https://danskebank.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.s-pankki",
+      "name": "S-Pankki",
+      "legalName": "S-Pankki Oyj",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["S PANKKI", "S BANK", "HANDELSBANKEN"],
+      "domain": "s-pankki.fi",
+      "note": "Bank of the S Group co-operatives; bought Handelsbanken's Finnish private-customer business (announced May 2023) and in July 2026 made a tender offer for Oma Säästöpankki.",
+      "sources": [
+        "https://www.s-pankki.fi/",
+        "https://fi.wikipedia.org/wiki/S-Pankki",
+        "https://fi.wikipedia.org/wiki/Oma_S%C3%A4%C3%A4st%C3%B6pankki"
+      ]
+    },
+    {
+      "id": "fi.saastopankki",
+      "name": "Säästöpankki",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["SAASTOPANKKI", "SP PANKKI"],
+      "domain": "saastopankki.fi",
+      "note": "Savings Banks Group: independent local savings banks with a shared brand.",
+      "sources": ["https://www.saastopankki.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.omasp",
+      "name": "Oma Säästöpankki",
+      "legalName": "Oma Säästöpankki Oyj",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["OMA SAASTOPANKKI", "OMASP"],
+      "domain": "omasp.fi",
+      "note": "Listed savings bank; S-Pankki announced a tender offer for all shares in July 2026 (pending on 26 Sept 2026).",
+      "sources": ["https://www.omasp.fi/", "https://fi.wikipedia.org/wiki/Oma_S%C3%A4%C3%A4st%C3%B6pankki"]
+    },
+    {
+      "id": "fi.pop-pankki",
+      "name": "POP Pankki",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 7,
+      "aliases": ["POP PANKKI"],
+      "domain": "poppankki.fi",
+      "note": "Group of local co-operative banks.",
+      "sources": ["https://www.poppankki.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.aktia",
+      "name": "Aktia",
+      "legalName": "Aktia Pankki Oyj",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["AKTIA"],
+      "domain": "aktia.fi",
+      "sources": ["https://www.aktia.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.alandsbanken",
+      "name": "Ålandsbanken",
+      "legalName": "Ålandsbanken Abp",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 9,
+      "aliases": ["ALANDSBANKEN", "BANK OF ALAND"],
+      "domain": "alandsbanken.fi",
+      "sources": ["https://www.alandsbanken.fi/", "https://en.wikipedia.org/wiki/List_of_banks_in_Finland"]
+    },
+    {
+      "id": "fi.nordnet",
+      "name": "Nordnet",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 10,
+      "aliases": ["NORDNET"],
+      "domain": "nordnet.fi",
+      "sources": ["https://www.nordnet.fi/"]
+    },
+    {
+      "id": "fi.mobilepay",
+      "name": "MobilePay",
+      "legalName": "Vipps MobilePay AS",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 11,
+      "aliases": ["MOBILEPAY", "VIPPS MOBILEPAY"],
+      "domain": "mobilepay.fi",
+      "note": "P2P and shop payments linked to the user's card; listed for statement matching.",
+      "sources": ["https://www.mobilepay.fi/", "https://no.wikipedia.org/wiki/Vipps"]
+    },
+    {
+      "id": "fi.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 12,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "fi.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Bank AB (publ)",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 13,
+      "aliases": ["KLARNA"],
+      "domain": "klarna.com",
+      "sources": ["https://www.klarna.com/fi/"]
+    },
+    {
+      "id": "fi.resurs-bank",
+      "name": "Resurs Bank",
+      "type": "bank",
+      "kinds": ["loan", "creditCard"],
+      "rank": 14,
+      "aliases": ["RESURS BANK"],
+      "domain": "resursbank.fi",
+      "sources": ["https://www.resursbank.fi/"]
+    },
+    {
+      "id": "fi.bank-norwegian",
+      "name": "Bank Norwegian",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 15,
+      "aliases": ["BANK NORWEGIAN"],
+      "domain": "banknorwegian.fi",
+      "group": "NOBA Bank Group",
+      "sources": ["https://www.banknorwegian.fi/"]
+    },
+    {
+      "id": "fi.tf-bank",
+      "name": "TF Bank",
+      "type": "bank",
+      "kinds": ["loan", "creditCard", "bank"],
+      "rank": 16,
+      "aliases": ["TF BANK"],
+      "domain": "tfbank.fi",
+      "sources": ["https://tfbank.fi/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "investment",
+      "id": "fi.osakesaastotili",
+      "name": {"en": "Equity savings account", "local": "Osakesäästötili (OST)"},
+      "note": "Listed shares only; gains and dividends inside the account are taxed only on withdrawal; deposits up to 100,000 EUR.",
+      "taxAdvantaged": true,
+      "sources": ["https://fi.wikipedia.org/wiki/Osakes%C3%A4%C3%A4st%C3%B6tili"]
+    },
+    {
+      "kind": "investment",
+      "id": "fi.ps-sopimus",
+      "name": {"en": "Voluntary pension savings", "local": "PS-sopimus (pitkäaikaissäästösopimus)"},
+      "note": "Long-term savings contract with a yearly tax-deductible limit; locked until retirement age.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "fi.asp-tili",
+      "name": {"en": "First-home savings account", "local": "ASP-tili"},
+      "note": "Savings for a first home that give better loan terms, an interest subsidy and a state guarantee.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "fi.kayttotili",
+      "name": {"en": "Current account", "local": "Käyttötili"},
+      "note": "Everyday account with debit or combination card."
+    },
+    {"kind": "bank", "id": "fi.saastotili", "name": {"en": "Savings account", "local": "Säästötili"}},
+    {
+      "kind": "loan",
+      "id": "fi.asuntolaina",
+      "name": {"en": "Mortgage", "local": "Asuntolaina"},
+      "note": "Usually tied to 12-month Euribor plus a margin; payment changes when the reference rate resets."
+    },
+    {
+      "kind": "loan",
+      "id": "fi.opintolaina",
+      "name": {"en": "Student loan", "local": "Opintolaina"},
+      "note": "State-guaranteed bank loan granted through Kela."
+    },
+    {
+      "kind": "loan",
+      "id": "fi.kulutusluotto",
+      "name": {"en": "Consumer loan", "local": "Kulutusluotto"},
+      "note": "Unsecured credit; interest is capped by the Consumer Protection Act."
+    },
+    {
+      "kind": "creditCard",
+      "id": "fi.yhdistelmakortti",
+      "name": {"en": "Combination card", "local": "Yhdistelmäkortti"},
+      "note": "One card with a debit and a credit side; the user chooses at the terminal."
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Card rates are usually Euribor-linked: S-Pankki Visa Credit 3-month Euribor (2.484%, July 2026) + 11.95%; Nordea Credit 3-month Euribor + 14.90% (APRC example 23.3%). Typical total about 14-18% a year; todellinen vuosikorko is the quoted comparison figure. Consumer credit has a statutory interest cap (20% from 1 Sept 2019); a later change could not be verified here.",
+    "defaultRatePercent": "16",
+    "minimumPayment": {
+      "rule": "Pay in full within about 30 interest-free days or pay a chosen instalment: Nordea Credit 3-100% of the balance, S-Pankki at least 40 EUR.",
+      "defaultPercent": "3",
+      "floor": "40",
+      "floorCurrency": "EUR",
+      "sources": [
+        "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/nordea-credit.html",
+        "https://www.s-pankki.fi/fi/kortit/s-etukortti-visa-credit-luottokortti/"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Combination cards (debit + credit) are common. Instalment purchases (osamaksu) at retailers and BNPL (Klarna, Walley, Resurs) are widely used online; S-Pankki lets cardholders skip two instalment months a year.",
+    "sources": [
+      "https://www.s-pankki.fi/fi/kortit/s-etukortti-visa-credit-luottokortti/",
+      "https://www.nordea.fi/henkiloasiakkaat/palvelumme/maksu-luottokortit/nordea-credit.html",
+      "https://fi.wikipedia.org/wiki/Pikavippi"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "student", "auto", "personal", "bnpl"],
+    "notes": "Mortgages are mostly variable, tied to 12-month Euribor, often with a housing-company loan share (yhtiölaina) paid through the monthly housing fee. Student loans are state-guaranteed bank loans. Consumer credit falls under a statutory interest cap.",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "Mortgage", "local": "Asuntolaina"},
+        "note": "Euribor + margin, reset every 12 months; many flats also carry a share of the housing company's loan inside the monthly vastike.",
+        "appFit": "partial"
+      }
+    ]
+  },
+  "merchants": [
+    {"pattern": "K CITYMARKET", "name": "K-Citymarket", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "K SUPERMARKET", "name": "K-Supermarket", "category": "market"},
+    {"pattern": "K MARKET", "name": "K-Market", "category": "market"},
+    {"pattern": "PRISMA", "name": "Prisma", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "S MARKET", "name": "S-market", "category": "market"},
+    {"pattern": "SALE", "name": "Sale", "category": "market"},
+    {"pattern": "ALEPA", "name": "Alepa", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "TOKMANNI", "name": "Tokmanni", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "HALPA HALLI", "name": "Halpa-Halli", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "R KIOSKI", "name": "R-kioski", "category": "market"},
+    {"pattern": "ALKO", "name": "Alko", "category": "market", "note": "State alcohol retail monopoly."},
+    {"pattern": "NESTE", "name": "Neste", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "ABC",
+      "name": "ABC",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "S Group fuel stations with restaurants."
+    },
+    {"pattern": "ST1", "name": "St1", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "HSL", "name": "HSL", "category": "transport"},
+    {"pattern": "VR", "name": "VR", "category": "transport", "note": "State rail operator."},
+    {"pattern": "NYSSE", "name": "Nysse", "category": "transport"},
+    {"pattern": "FOLI", "name": "Föli", "category": "transport"},
+    {"pattern": "MATKAHUOLTO", "name": "Matkahuolto", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "EASYPARK", "name": "EasyPark", "category": "transport"},
+    {"pattern": "HESBURGER", "name": "Hesburger", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "ROBERTS COFFEE", "name": "Robert's Coffee", "category": "food"},
+    {"pattern": "ESPRESSO HOUSE", "name": "Espresso House", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "FOODORA", "name": "Foodora", "category": "food"},
+    {"pattern": "ELISA", "name": "Elisa", "category": "bills"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "DNA", "name": "DNA", "category": "bills"},
+    {"pattern": "HELEN", "name": "Helen", "category": "bills"},
+    {"pattern": "FORTUM", "name": "Fortum", "category": "bills"},
+    {"pattern": "CARUNA", "name": "Caruna", "category": "bills"},
+    {"pattern": "HSY", "name": "HSY (water and waste)", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "RUUTU", "name": "Ruutu+", "category": "entertainment"},
+    {"pattern": "VIAPLAY", "name": "Viaplay", "category": "entertainment"},
+    {"pattern": "STORYTEL", "name": "Storytel", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "FINNKINO", "name": "Finnkino", "category": "entertainment"},
+    {"pattern": "VEIKKAUS", "name": "Veikkaus", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "VERKKOKAUPPA COM", "name": "Verkkokauppa.com", "category": "shopping"},
+    {"pattern": "GIGANTTI", "name": "Gigantti", "category": "shopping"},
+    {"pattern": "POWER", "name": "Power", "category": "shopping"},
+    {"pattern": "CLAS OHLSON", "name": "Clas Ohlson", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "MOTONET", "name": "Motonet", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "K RAUTA", "name": "K-Rauta", "category": "home"},
+    {"pattern": "BILTEMA", "name": "Biltema", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "STOCKMANN", "name": "Stockmann", "category": "shopping"},
+    {"pattern": "SOKOS", "name": "Sokos", "category": "shopping"},
+    {"pattern": "H M", "aliases": ["HENNES MAURITZ"], "name": "H&M", "category": "shopping"},
+    {"pattern": "LINDEX", "name": "Lindex", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "TORI", "name": "Tori.fi", "category": "shopping"},
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {
+      "pattern": "SUOMALAINEN KIRJAKAUPPA",
+      "name": "Suomalainen Kirjakauppa",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "YLIOPISTON APTEEKKI", "name": "Yliopiston Apteekki", "category": "health"},
+    {"pattern": "APTEEKKI", "name": "Apteekki (pharmacy)", "category": "health"},
+    {"pattern": "TERVEYSTALO", "name": "Terveystalo", "category": "health"},
+    {"pattern": "MEHILAINEN", "name": "Mehiläinen", "category": "health"},
+    {"pattern": "ELIXIA", "name": "Elixia", "category": "health"},
+    {"pattern": "MUSTI JA MIRRI", "name": "Musti ja Mirri", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "FINNAIR", "name": "Finnair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "VIKING LINE", "name": "Viking Line", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "TALLINK SILJA",
+      "aliases": ["SILJA LINE"],
+      "name": "Tallink Silja",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "IF VAKUUTUS", "name": "If", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "LAHITAPIOLA", "name": "LähiTapiola", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "POHJOLA VAKUUTUS",
+      "name": "Pohjola Vakuutus",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "SUOMEN PUNAINEN RISTI",
+      "name": "Finnish Red Cross",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "VEROHALLINTO",
+      "name": "Verohallinto",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually tax refunds."
+    },
+    {
+      "pattern": "TRAFICOM",
+      "name": "Traficom",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Vehicle tax."
+    },
+    {
+      "pattern": "KELA",
+      "name": "Kela",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Social security benefits and student grants."
+    },
+    {
+      "pattern": "KEVA",
+      "name": "Keva",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Public-sector pensions."
+    },
+    {
+      "pattern": "ILMARINEN",
+      "name": "Ilmarinen",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Earnings-related pensions."
+    },
+    {"pattern": "MOBILEPAY", "name": "MobilePay", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "KLARNA", "name": "Klarna", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EPASSI",
+      "name": "ePassi",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "Employee benefit wallet (lunch, sports, culture)."
+    },
+    {
+      "pattern": "OTTO",
+      "name": "Otto. cash machine",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Helen, Fortum, Oomi, Väre and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Electricity transmission (Caruna, Elenia and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water, waste and district heating",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly",
+      "note": "Often included in rent or the housing fee for flats."
+    },
+    {"name": "Elisa", "kind": "telecom", "category": "bills", "pattern": "ELISA", "frequency": "monthly"},
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "DNA", "kind": "telecom", "category": "bills", "pattern": "DNA", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Ruutu+",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "RUUTU",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Viaplay",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VIAPLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Storytel",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "STORYTEL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Housing company fee (yhtiövastike)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly",
+      "note": "Maintenance fee; may include a financing share for the housing company's loan."
+    },
+    {"name": "Rent (vuokra)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Home insurance (kotivakuutus)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Car insurance (liikennevakuutus)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Unemployment fund (työttömyyskassa)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Often paid with trade-union dues."
+    },
+    {"name": "Trade union dues (ammattiliitto)", "kind": "other", "category": "other", "frequency": "monthly"},
+    {
+      "name": "Daycare fee (varhaiskasvatusmaksu)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HSL season ticket",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "HSL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Property tax (kiinteistövero)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Vehicle tax (ajoneuvovero)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "TRAFICOM",
+      "frequency": "yearly"
+    },
+    {"name": "Gym (Elixia and others)", "kind": "subscription", "category": "health", "frequency": "monthly"}
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://112.fi/",
+        "verified": "2026-09-26",
+        "source": "https://mieli.fi/tukea-ja-apua/kriisipuhelin/",
+        "note": "Verified on MIELI's page (112.fi blocked automated checks)."
+      },
+      {
+        "name": "MIELI Kriisipuhelin",
+        "contact": "09 2525 0111",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "languages": ["fi", "sv"],
+        "url": "https://mieli.fi/",
+        "verified": "2026-09-26",
+        "source": "https://mieli.fi/tukea-ja-apua/kriisipuhelin/",
+        "note": "MIELI charges nothing; the caller pays only their operator's normal call price."
+      }
+    ],
+    "debt": [
+      {
+        "name": "Talous- ja velkaneuvonta (public debt advice)",
+        "contact": "https://www.oikeuspalveluvirasto.fi/talous-ja-velkaneuvonta/palvelumme/asiointikanavat/",
+        "channels": ["phone", "chat", "web"],
+        "free": true,
+        "url": "https://www.oikeuspalveluvirasto.fi/talous-ja-velkaneuvonta/",
+        "verified": "2026-09-26",
+        "source": "https://www.oikeuspalveluvirasto.fi/talous-ja-velkaneuvonta/palvelumme/asiointikanavat/",
+        "note": "State service; phone advice every weekday through regional offices, chat in Finnish, Swedish and English."
+      },
+      {
+        "name": "Takuusäätiö Velkalinja",
+        "contact": "0800 9 8009",
+        "channels": ["phone", "chat"],
+        "free": true,
+        "url": "https://www.takuusaatio.fi/",
+        "verified": "2026-09-26",
+        "source": "https://www.takuusaatio.fi/"
+      }
+    ],
+    "gambling": [
+      {
+        "name": "Peluuri",
+        "contact": "0800 100 101",
+        "channels": ["phone", "chat"],
+        "hours": "Phone Mon-Fri 12-18; chat Mon-Fri 12-15",
+        "free": true,
+        "url": "https://www.peluuri.fi/",
+        "verified": "2026-09-26",
+        "source": "https://www.peluuri.fi/"
+      }
+    ]
+  },
+  "notes": "Rank blends size and consumer reach: OP, Nordea, Danske Bank and S-Pankki lead; savings and co-operative banks follow. S-Pankki took over Handelsbanken's Finnish private customers and in July 2026 offered to buy Oma Säästöpankki (pending). Yle is financed through the Yle tax collected with income tax, so there is no licence bill. Flats are owned through housing companies: the monthly yhtiövastike is a main recurring cost. Card and mortgage rates move with Euribor. Unverified: the current level of the consumer-credit interest cap after 2019 (20% introduced 1 Sept 2019). Merchant and recurring sources: chain and operator websites; S-Pankki and Nordea card pages; Finnish Wikipedia (S-Pankki, Oma Säästöpankki, Osakesäästötili)."
+}

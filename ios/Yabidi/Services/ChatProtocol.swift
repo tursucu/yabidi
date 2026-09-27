@@ -19,13 +19,16 @@ nonisolated struct ChatRequest: Codable, Sendable, Equatable {
     var message: ChatMessageIn?
     var toolResults: [ChatToolResult]?
     var events: [ChatAppEvent]?
-    /// "en" ile başlarsa İngilizce, yoksa Türkçe.
+    /// Cihazın dili (BCP 47: "tr-TR", "en-US", "fr-CA"). Sunucu "tr" ile Türkçe, diğer dillerde İngilizce istemle
+    /// kullanıcının dilinde konuşur; hata ve kota metinleri de bu dilde gelir. Yoksa sunucu en-US sayar.
     var locale: String
     /// İstemcinin çizebildiği araçlar; boşsa hepsi. `show_support_resources` her zaman açıktır.
     var tools: [String]
+    /// Kurulumdaki örnek mesaj (ilk çalıştırma çipi): kullanıcı başına bir kez ücretsiz kotadan düşmez.
+    var intro: Bool?
 
     init(conversationId: String? = nil, message: String? = nil, toolResults: [ChatToolResult]? = nil,
-         events: [ChatAppEvent]? = nil, locale: String = "tr-TR",
+         events: [ChatAppEvent]? = nil, locale: String = AsstLanguage.chatLocale,
          tools: [String] = ChatToolName.allCases.map(\.rawValue), appVersion: String = APIConfig.current.appVersion) {
         self.v = ChatProtocol.version
         self.appVersion = appVersion

@@ -49,7 +49,7 @@ func (h *Handler) EmailStart(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteDecodeError(w, err)
 		return
 	}
-	if err := h.Service.StartEmail(r.Context(), req.Email, requestLocale(r)); err != nil {
+	if err := h.Service.StartEmailFrom(r.Context(), req.Email, requestLocale(r), meta(r)); err != nil {
 		h.respond(w, r, TokenResponse{}, err)
 		return
 	}
@@ -171,6 +171,8 @@ func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 		httpx.WriteError(w, http.StatusConflict, "email_taken", "Bu adresle açılmış başka bir yabidi hesabı var.")
 	case errors.Is(err, ErrEmailUnchanged):
 		httpx.WriteError(w, http.StatusBadRequest, "email_unchanged", "Bu adres zaten hesabında kayıtlı.")
+	case errors.Is(err, ErrReviewAccount):
+		httpx.WriteError(w, http.StatusForbidden, "forbidden_for_review_account", "İnceleme hesabında bu işlem yapılamaz.")
 	case errors.Is(err, store.ErrNotFound):
 		// Hesap silinmiş, erişim token'ının süresi dolmamış: istemci oturumu kapatır.
 		httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "Oturum gerekli.")
@@ -182,5 +184,5 @@ func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 }
 
 func meta(r *http.Request) Meta {
-	return Meta{UserAgent: r.UserAgent()}
+	return Meta{UserAgent: r.UserAgent(), IP: httpx.ClientIP(r), AppVersion: r.Header.Get("X-App-Version")}
 }

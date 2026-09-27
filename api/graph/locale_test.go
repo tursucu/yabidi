@@ -107,15 +107,15 @@ func TestProfileCountryAndLocale(t *testing.T) {
 
 // Taban para birimi USD ve CAD olan kullanıcı: yeni hesap ve hareket tabanda,
 // toplamlar tabanda, TL karşılığı (approxTRY) ne yazılır ne gösterilir; başka
-// birimdeki tutar sunucu kuruyla (USD 46,20, EUR 50,10, CAD 32,66 TRY) çevrilir.
+// birimdeki tutar sunucu kuruyla (USD 46,20, EUR 50,10, yaklaşık CAD 33,48 TRY) çevrilir.
 func TestBaseCurrencyProfiles(t *testing.T) {
 	for _, c := range []struct {
 		country, base, balance, total, fxRate string
 	}{
 		// 10 € = 10 × 50,10 / 46,20 = 10,84 $; 1000 − 100 − 10,84 = 889,16; nakitle 909,16.
 		{"US", "USD", "889.16", "909.16", "1.08441558"},
-		// 10 € = 10 × 50,10 / 32,66 = 15,34 CA$; 1000 − 100 − 15,34 = 884,66; nakitle 904,66.
-		{"CA", "CAD", "884.66", "904.66", "1.53398653"},
+		// 10 € = 10 × 50,10 / 33,48 = 14,96 CA$; 1000 − 100 − 14,96 = 885,04; nakitle 905,04.
+		{"CA", "CAD", "885.04", "905.04", "1.49641577"},
 	} {
 		t.Run(c.base, func(t *testing.T) {
 			o := newOpsUser(t)

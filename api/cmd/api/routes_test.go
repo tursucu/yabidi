@@ -207,9 +207,31 @@ func TestEmailFinanceAndChatFlow(t *testing.T) {
 	if r := call(t, h, "/v1/chat", "", chatBody); r.status != http.StatusUnauthorized {
 		t.Fatalf("oturumsuz chat: %d", r.status)
 	}
+	// Yapay zeka onayı olmadan sohbet ve hafıza çıkarımı 403; onay sunucuya yazılınca açılır.
+	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusForbidden || !strings.Contains(string(r.body), `"code":"ai_consent_required"`) {
+		t.Fatalf("onaysız chat: %d %s", r.status, r.body)
+	}
+	if r := call(t, h, "/v1/chat/memory/extract", tok, map[string]any{"conversationId": strings.Repeat("a", 24)}); r.status != http.StatusForbidden {
+		t.Fatalf("onaysız hafıza çıkarımı: %d %s", r.status, r.body)
+	}
+	if r := call(t, h, "/v1/me/ai-consent", tok, map[string]any{"version": chat.AIConsentVersion}); r.status != http.StatusOK ||
+		r.json(t)["granted"] != true {
+		t.Fatalf("onay: %d %s", r.status, r.body)
+	}
 	// Bağlamı sunucu kurar; burada AI anahtarı olmadığı için akış ai_unavailable ile biter.
 	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusOK || !strings.Contains(string(r.body), `"code":"ai_unavailable"`) {
 		t.Fatalf("chat: %d %s", r.status, r.body)
+	}
+	// Onay geri çekilince sohbet yeniden kapanır.
+	withdraw := httptest.NewRequest(http.MethodDelete, "/v1/me/ai-consent", http.NoBody)
+	withdraw.Header.Set("Authorization", "Bearer "+tok)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, withdraw)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"granted":false`) {
+		t.Fatalf("onayı geri çekme: %d %s", rec.Code, rec.Body)
+	}
+	if r := call(t, h, "/v1/chat", tok, chatBody); r.status != http.StatusForbidden {
+		t.Fatalf("geri çekilen onayla chat: %d %s", r.status, r.body)
 	}
 	dev := map[string]any{"in": map[string]any{"token": strings.Repeat("ab", 32), "platform": "ios", "environment": "sandbox", "locale": "tr-TR"}}
 	if res := gql(t, h, tok, `mutation($in: DeviceInput!) { registerDevice(input: $in) }`, dev); res["data"].(map[string]any)["registerDevice"] != true {
@@ -246,7 +268,10 @@ func TestEmailFinanceAndChatFlow(t *testing.T) {
 		t.Fatalf("finance bildirimleri: %v", fin)
 	}
 
-	// Dev token de sohbete girer.
+	// Dev token de sohbete girer (onaydan sonra).
+	if r := call(t, h, "/v1/me/ai-consent", devToken, map[string]any{"version": chat.AIConsentVersion}); r.status != http.StatusOK {
+		t.Fatalf("dev onayı: %d %s", r.status, r.body)
+	}
 	if r := call(t, h, "/v1/chat", devToken, chatBody); r.status != http.StatusOK {
 		t.Fatalf("dev kullanıcısı: %d %s", r.status, r.body)
 	}

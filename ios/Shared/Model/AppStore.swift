@@ -66,17 +66,17 @@ final class AppStore {
         self.mode = mode
         if mode == .demo {
             view = FinanceView.demo ?? FinanceView()
-            Fmt.baseCurrency = view.profile.baseCurrency
+            Fmt.defaultCurrency = view.profile.baseCurrency
         }
     }
 
     // MARK: - Sunucu görünümü
 
     /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı. Para birimi verilmeyen tutarlar
-    /// profilin temel para birimiyle yazılır (`Fmt.baseCurrency`).
+    /// profilin temel para birimiyle yazılır (`Fmt.defaultCurrency`).
     func apply(_ view: FinanceView) {
         if view.profile.aiMessagesUsed != self.view.profile.aiMessagesUsed { aiMessagesSentLocally = 0 }
-        Fmt.baseCurrency = view.profile.baseCurrency
+        Fmt.defaultCurrency = view.profile.baseCurrency
         self.view = view
     }
 
@@ -302,9 +302,10 @@ final class AppStore {
 
     // MARK: - Tutar gösterimi
 
-    /// Gizli moda saygılı tutar metni. Para birimi verilmezse temel para birimi.
+    /// Gizli moda saygılı tutar metni. Para birimi verilmezse kullanıcının temel para birimi (`Fmt.defaultCurrency`:
+    /// profil gelince onun `baseCurrency`'si, o zamana kadar cihazın bölgesininki).
     func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true) -> String {
-        amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency ?? baseCurrency, sign: sign, decimals: decimals)
+        amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency, sign: sign, decimals: decimals)
     }
 
     // MARK: - İşlemler

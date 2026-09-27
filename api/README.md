@@ -89,10 +89,15 @@ Test sunucusu (`test.yabidi.com`, `APP_ENV=staging` + `OTP_TEST_CODE`) ve kurulu
 | `GET /v1/me/photo` | Bearer | Profil fotoğrafı (`image/jpeg`, `ETag`); yoksa 404. |
 | `PUT /v1/me/photo` | Bearer | Fotoğraf yükler (JPEG ya da PNG, en çok 1 MB); `{photoVersion}`. |
 | `DELETE /v1/me/photo` | Bearer | Fotoğrafı kaldırır, 204. |
-| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). |
-| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. |
-| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7), 204. Aşağıda. |
+| `GET /v1/me/ai-consent` | Bearer | Yapay zeka veri paylaşımı onayı: `{granted, version, grantedAt, withdrawnAt, currentVersion}`. Aşağıda. |
+| `POST /v1/me/ai-consent` | Bearer | Onayı yazar: `{"version":"2026-09-27"}` (yalnızca güncel sürüm); aynı gövde. |
+| `DELETE /v1/me/ai-consent` | Bearer | Onayı geri çeker; aynı gövde (`granted: false`). |
+| `POST /v1/chat` | Bearer | Sohbet akışı (NDJSON). Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/memory/extract` | Bearer | Bir sohbetten hafıza çıkarır. Onay yoksa 403 `ai_consent_required`. |
+| `POST /v1/chat/report` | Bearer | Asistan cevabını bildirir (App Store 1.2 ve 4.7.1), 204. Aşağıda. |
 | `POST /graphql` | Bearer | GraphQL. Gövde en çok 1 MB. |
+| `POST /v1/auth/widget-token` | Bearer | Bu oturum ailesi için widget token'ı; ailenin eskisini siler (aşağıda). |
+| `GET /v1/widget/summary` | widget token'ı | Widget özeti. Yalnızca widget token'ıyla açılır (aşağıda). |
 | `GET /playground` | yok | Yalnızca dev. |
 | `POST /v1/dev/notifications/run` | Bearer | Yalnızca dev: çağıranın zamanlı işlerini ve hatırlatmalarını hemen çalıştırır (aşağıda). |
 
@@ -103,12 +108,12 @@ Hata biçimi (akış başlamadan önce): `{"error":{"code":"...","message":"..."
 - 402 `ai_quota_exceeded` (sohbet; ücretsiz planın aylık mesaj sınırı doldu, aşağıda)
 - 404 `not_found`, 409 `conversation_busy`, 409 `email_taken` (e-posta değişikliği), 413 `too_large`, 415 `unsupported_image`
 - 429 `rate_limited`; kod uçlarında `too_many_requests` (ikisi de `Retry-After` ile)
-- 503 `unavailable` (e-posta gönderilemiyor)
+- 503 `unavailable` (e-posta gönderilemiyor; widget token'ı depo yanıt vermediği için doğrulanamadı)
 - Hafıza ucu: 503 `ai_unavailable`, 502 `ai_error`
 
 Kod hataları bilerek 400'dür, 401 değil: istemci 401'de oturumunu yeniler.
 
-Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, fotoğraf indirme 120/dk/kullanıcı, fotoğraf yükleme ve silme 20/dk/kullanıcı. Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. E-posta değişikliğinde (`/v1/me/email/*`) aynı sayılar kullanıcı başınadır. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
+Hız sınırları: giriş 30/dk/IP, sohbet 20/dk/kullanıcı, hafıza 6/dk/kullanıcı, GraphQL 120/dk/kullanıcı, fotoğraf indirme 120/dk/kullanıcı, fotoğraf yükleme ve silme 20/dk/kullanıcı, widget token'ı 10/dk/kullanıcı, widget özeti 30/dk/kullanıcı (20'lik patlama). Kod istekleri (`email/start`) IP başına saatte 20; doğrulama ucu dakikada 30. E-posta değişikliğinde (`/v1/me/email/*`) aynı sayılar kullanıcı başınadır. Adres başına sınırlar (60 sn bekleme, saatte 5 kod) veritabanındadır. Bellek içi sınırlar tek örnek içindir.
 
 ## Giriş akışı (iOS)
 
@@ -172,6 +177,31 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 - Yenileme token'ını Keychain'de tut. `401` alınca `POST /v1/auth/refresh {"refreshToken"}` çağır ve dönen yeni token'ı eskisinin yerine yaz. Her yenilemede token değişir. Eski token tekrar gelirse tüm oturum ailesi kapanır (`refresh_token_reused`); kullanıcı yeniden giriş yapar. Bu yüzden yenilemeyi istemcide tek seferde yap (aynı anda iki yenileme gönderme).
 - Çıkış: `POST /v1/auth/logout {"refreshToken"}` → 204. Aynı ailenin erişim token'ları da hemen geçersiz olur. Çıkışta uygulama önce `unregisterDevice` çağırır.
 
+## Widget'lar
+
+Ana ekran ve kilit ekranı widget'ları özeti uygulamayı açmadan sunucudan okur (karar: [`docs/decisions/data-on-server.md`](../docs/decisions/data-on-server.md) › Widget'lar). Aşağıdaki örnek `spec/mock-data.json`'un 26 Eylül 2026 15:00 (İstanbul) özetidir.
+
+- **Token:** uygulama girişte ve her açılışta erişim token'ıyla `POST /v1/auth/widget-token` çağırır → `{"widgetToken":"ybw_…","expiresIn":2592000,"scope":"widget:read"}`. Token 30 gün geçerlidir ve oturum ailesine (cihazdaki girişe) bağlıdır; aynı ailenin eski widget token'ı silinir. Veritabanında (`widgetTokens`) yalnızca SHA-256 özeti durur.
+- **Kapsam:** widget token'ı yalnızca `GET /v1/widget/summary`'yi açar. Erişim token'ı, dev token ya da yenileme token'ı yerine geçmez (GraphQL, sohbet, yenileme ve yeni widget token'ı almak 401); özet ucu da başka token kabul etmez. Yenileme token'ı değildir: döndürülmez, widget onu kullanarak oturumu düşüremez.
+- **İptal:** çıkış ve yenileme token'ının tekrar kullanımı aileyi kapatır, ailenin widget token'ı da silinir; `deleteMyAccount` hepsini siler. Her istekte ailenin hâlâ etkin olduğu ayrıca denetlenir. Dev token'ıyla (yalnızca dev) alınan token'ın ailesi yoktur; dev token kapalıyken geçmez.
+- **Özet:** rakamlar `financeView.dashboard` ile aynı `internal/calc` hesaplarından gelir; widget hiçbir şey hesaplamaz. Gizli modda (`amountsHidden`) tutar alanları `null` gelir.
+
+```json
+{
+  "serverTime": "2026-09-26T12:00:00Z", "today": "2026-09-26", "currency": "TRY", "amountsHidden": false,
+  "todayTotal": "-1732.40", "todayCount": 5,
+  "budget": {"month": "2026-09", "count": 9, "limit": "37500.00", "spent": "31860.40", "remaining": "5639.60",
+             "progress": 0.8496106666666667, "state": "warning", "daysLeft": 4,
+             "critical": [{"category": "entertainment", "spent": "1720.00", "limit": "1500.00", "progress": 1.1466666666666665, "state": "over"},
+                          {"category": "food", "spent": "2460.00", "limit": "3000.00", "progress": 0.82, "state": "warning"}]},
+  "netWorth": {"value": "23397.70", "changeThisMonth": "0.00"},
+  "nextPayment": {"accountId": "0A000000-0000-0000-0000-000000000007", "title": "İhtiyaç kredisi", "kind": "loan", "currency": "TRY",
+                  "date": "2026-10-01T09:00:00Z", "daysLeft": 5, "amount": "2130.00"}
+}
+```
+
+`critical`: aşılan ya da %80'i geçen bütçeler, doluluğa göre, en çok 2. `nextPayment`: 30 gün içindeki ilk kart ya da kredi ödemesi, yoksa `null`. 401'de widget "yabidi'yi aç" der; ağ hatasında ve 5xx'te son görüntüsünü "güncellenemedi" ile korur.
+
 ## Sohbet protokolü (`POST /v1/chat`)
 
 İstek JSON, cevap `application/x-ndjson`: her satır bir JSON olayıdır, her olayda `"v":1` vardır, sunucu her satırdan sonra gönderir. Akış `done` ya da `error` ile biter.
@@ -187,7 +217,8 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
   "toolResults": [{"toolUseId": "toolu_...", "content": {"...": "..."}, "isError": false}],
   "events": [{"type": "card_confirmed", "toolUseId": "toolu_...", "detail": {"savedCount": 2}}],
   "locale": "tr-TR",
-  "tools": ["propose_transactions", "show_summary", "..."]
+  "tools": ["propose_transactions", "show_summary", "..."],
+  "intro": false
 }
 ```
 
@@ -197,7 +228,23 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 - `toolResults` yalnızca eski sürümde başlamış, sonucu bekleyen bir `tool_request` turunu sürdürmek içindir; veri araçlarını artık sunucu hesaplar.
 - `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
 - `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` ve sunucunun hesapladığı veri araçları her zaman açıktır; veri aracının kartı (simülasyon) yalnızca listede varsa gider. Bilinmeyen `tool` olaylarını istemci yok saymalı.
-- `locale` `en` ile başlıyorsa İngilizce istem kullanılır; yoksa Türkçe.
+- `locale` cihazın BCP 47 dilidir (`tr-TR`, `en-US`, `en-CA`, `fr-CA`). `tr` ile başlıyorsa Türkçe istem; diğer her dilde İngilizce istem kullanılır ve kullanıcı turunun bağlamına `<reply_language>fr-CA</reply_language>` ile o dildeki uyarı cümlesi (`<disclaimer>`) girer, model kullanıcının dilinde cevap verir (sistem istemi önbellek için sabit kalır). `locale` yoksa ya da geçersizse `en-US`.
+- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, 403 onay, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
+- `intro`: kurulumdaki örnek mesaj (ilk çalıştırma çipi, "Kahve 85 TL ekle"). Kullanıcı başına bir kez kotadan düşmez (`assistantSettings.introUsedAt`); sonraki `intro` istekleri normal sayılır.
+
+### Yapay zeka onayı
+
+Asistan kullanıcının mesajını, sohbet geçmişini, hafızasını ve finans özetini (hesap, bütçe, hedef, borç, kategori ve işlem adları) Anthropic'e gönderir. Uygulama bunu onay sayfasında anlatır (App Store 5.1.2(i); `docs/decisions/launch-v1.md` §9); kabul edilince `POST /v1/me/ai-consent {"version"}` sunucuya yazılır (`assistantSettings`: sürüm ve an).
+
+- Onay yoksa, geri çekildiyse ya da sürümü `chat.AcceptedAIConsentVersions`'ta değilse `POST /v1/chat` ve hafıza çıkarımı akış başlamadan **403** döner; model çağrılmaz, hiçbir şey kaydedilmez, mesaj sayılmaz:
+
+```json
+{"error":{"code":"ai_consent_required","message":"Asistanı kullanmak için önce verilerini kullanmasına izin ver."}}
+```
+
+- İstemci onay sayfasını yeniden gösterir; kabul edilince onayı yazar ve mesajı yeniden gönderir.
+- Onay metni gönderilen veriyi değiştirecek biçimde güncellenirse `chat.AIConsentVersion` artar ve eski sürüm listeden çıkarılır: herkesten yeniden onay istenir.
+- Hafızayı ve sohbet geçmişini görmek ve silmek (GraphQL `memory`, `deleteMemoryItem`, `deleteAllMemory`, `deleteChatHistory`) onaysız da çalışır.
 
 ### Kota
 
@@ -211,6 +258,7 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 
 - 429 değil 402: sınır beklemeyle değil yeni ayla ya da ücretli planla açılır; istemci yeniden denemez, ödeme ekranını gösterir. `resetsAt` kullanıcının saat dilimindeki gelecek ayın başıdır.
 - Model hiç cevap veremezse (sağlayıcı hatası, zaman aşımı, kayıt hatası) ya da istek 404/409 ile dönerse sayım geri alınır; istemci bağlantıyı kendisi keserse alınmaz.
+- Kurulumdaki örnek mesaj (`intro`) bir kez sayılmaz (yukarıda).
 - Ücretli plan sınırdan muaftır (mesajları yine sayılır). Abonelik doğrulaması (RevenueCat) bağlanana kadar `chat.Quota.IsPremium` kancası boştur: herkes ücretsiz plandadır.
 
 ### Olaylar
@@ -228,7 +276,7 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 
 ### Tutar belirteci
 
-Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı gelse de) iOS'un `AsstText.money` belirtecine çevirir: `⟪değer|işaret|kuruş⟫`.
+Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı gelse de) iOS'un `AsstText.money` belirtecine çevirir: `⟪değer|işaret|kuruş⟫`, kullanıcının taban para birimi (`profile.baseCurrency`) TRY değilse dördüncü alanla `⟪değer|işaret|kuruş|USD⟫`. Dört alanı olmayan belirteç TRY'dir (eski istemciler üç alan bekler).
 
 | Model yazar | İstemciye gider | Görünüm (tr) |
 | --- | --- | --- |
@@ -237,9 +285,12 @@ Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı
 | `{{m:1500}}` | `⟪1500\|n\|0⟫` | 1.500 ₺ |
 | `{{m:-640.50}}` | `⟪-640.5\|a\|1⟫` | −640,50 ₺ |
 | `{{m+:42500}}` | `⟪42500\|s\|0⟫` | +42.500 ₺ |
-| `{{m:100.50\|USD}}` | `100,50 $` (düz metin) | 100,50 $ |
+| `{{m:1500}}` (taban USD) | `⟪1500\|n\|0\|USD⟫` | $1,500 |
+| `{{m:100.50\|USD}}` (taban TRY) | `100,50 $` (düz metin) | 100,50 $ |
 
-Değer Swift `Decimal` açıklamasıyla aynıdır (sondaki sıfırlar atılır). TRY dışı tutarlar belirteç taşımadığı için gizli modda gizlenmez (bkz. açık konular). Sunucu ayrıca 7 ve daha fazla haneli telefon numarası benzeri dizileri metinden kaldırır.
+Değer Swift `Decimal` açıklamasıyla aynıdır (sondaki sıfırlar atılır). Tabandan farklı para birimindeki tutar düz metin gider ve gizli modda yalnızca istemcinin gevşek tutar süzgeciyle gizlenir. Sunucu ayrıca 7 ve daha fazla haneli telefon numarası benzeri dizileri metinden kaldırır.
+
+**İşaretsiz tutar süzgeci.** Model işareti unutup tutarı çıplak yazarsa (`**31860.40**`, `**12500**`, `1.748,46`) sunucu onu taban para biriminin belirtecine çevirir; böylece istemcide biçimlenir ve gizli modda gizlenir. Temkinlidir: yalnızca kalın yazılmış sayılar (iki ondalıklı ya da en az üç basamaklı tam sayı; 1900–2100 arası yıl görünümlüler hariç) ve kalın olmasa da iki ondalıklı, tam kısmı en az 100 olan sayılar. Yüzde, tarih, saat, kesir, adet ve süre (`**120** hareket`, `12 ay`) ve para birimi yazılmış tutarlar dokunulmaz (`internal/textfmt/bare.go`). Bu süzgeç güvenlik ağıdır; istem kuralı (iki istemin en başında) ve eval kuralı modeli işarete yöneltir.
 
 ### Araçlar
 
@@ -257,7 +308,7 @@ Arayüz araçları (sunucu modele hemen `{"status":"shown"}` ya da öneri kartla
 | `show_debts`, `show_portfolio` | `{}` |
 | `show_goals` | `{"goalName?"}` |
 | `suggest_chips` | `{"chips":["Bütçem nasıl?"]}` (1-4, en çok 40 karakter, tutarlar düz metin) |
-| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|scan_receipt\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
+| `open_screen` | `{"screen":"home\|transactions\|add_transaction\|budget\|goals\|debts\|accounts\|report\|recurring\|notifications\|settings\|search\|debt_detail\|account_detail","name?"}` |
 | `limit` | `{"topic":"stock\|investment\|loan\|health\|legal\|tax\|politics\|other"}` |
 | `show_support_resources` | `{"kind":"debt\|gambling\|selfharm"}` — numaraları ve kurumları uygulama gösterir. |
 
@@ -317,17 +368,17 @@ Projeksiyon içeren turlarda model uyarı cümlesini yazmazsa sunucu ekler. Eski
 
 ### Bildir (`POST /v1/chat/report`)
 
-Kullanıcı bir asistan cevabına uzun basıp "Bildir" der (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilmeli).
+Kullanıcı bir asistan cevabının altındaki bayrak düğmesine (ya da uzun basma menüsündeki "Bildir"e) dokunur (App Store 1.2 ve 4.7.1: yapay zeka içeriği bildirilebilmeli).
 
 ```text
-→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi."}
+→ {"v":1,"conversationId":"6ab7…","messageId":"6ab8…","reason":"advice","note":"Hisse önerdi.","locale":"tr-TR","appVersion":"1.0 (42)"}
 ← 204
 ```
 
 - `reason`: `wrong` (yanlış ya da uydurma bilgi), `advice` (tavsiye verdi), `harmful` (uygunsuz ya da zararlı), `other`.
 - `messageId` `done` olayındaki kimliktir; `note` isteğe bağlı, en çok 500 karakter. Mesajın metni gönderilmez, sunucudaki kayıttan okunur. Sunucuya ulaşılamayınca cihazdaki asistanın verdiği cevapta kimlik olmayabilir; o zaman ikisi de boş gelir.
 - `conversationId` başka kullanıcınınsa ya da yoksa 404 `not_found`; bozuk alan 400 `invalid_request`. Dakikada 10 bildirim.
-- Bildirim şimdilik yapılandırılmış günlüğe `"msg":"sohbet bildirimi"` satırı olarak yazılır (kullanıcı, sohbet ve mesaj kimliği, neden, not). Yönetim paneli gelince koleksiyona taşınır (açık konular).
+- Bildirim `chatReports` koleksiyonuna inceleme kuyruğu olarak yazılır (`status: open`): kullanıcı, sohbet ve mesaj kimliği, neden, not, dil, uygulama sürümü ve bildirilen turun asistan metni (sunucudaki kayıttan kopyalanır). Ayrıca günlüğe `"msg":"sohbet bildirimi"` satırı düşer. İnceleme ekranı ve destek e-postası henüz yok (açık konular).
 
 ### FinanceSnapshot
 
@@ -446,9 +497,10 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 
 - Koleksiyonlar: `users`, `sessions`, `conversations`, `messages`, `memory_items`, `memory_tombstones`. JSON şema doğrulayıcıları ve benzersiz indeksler açılışta kurulur.
 - Profil fotoğrafı: `userPhotos` (`_id = userId`; sunucunun kodladığı kare JPEG, sürüm ve kaynak: `google` ya da `user`). Kullanıcı kaydı sık okunduğu için resim ayrı koleksiyondadır.
+- Asistan: `assistantSettings` (`_id = userId`; yapay zeka onayının sürümü ve anı, geri çekme anı, örnek mesajın kullanıldığı an) ve `chatReports` (bildirimler; `(status, createdAt)` ve `(userId, createdAt)` indeksleri).
 - Giriş ve bildirimler: `verificationCodes` (amaç + hedef tekil; yalnızca kodun HMAC özeti; `purgeAt` TTL), `devices` (`(userId, token)` tekil), `sentReminders` (`(userId, key)` tekil, 90 gün TTL; zamanlı işlerin `job:…` anahtarları da burada).
 - Sohbet kotası profildedir: `aiMessagesUsed` ve sayacın ayı `aiMessagesMonth` (`YYYY-MM`, kullanıcının saat dilimi). Yalnızca sunucu yazar; artırma, geri alma ve ay başı sıfırlaması tek belgede koşullu ve atomiktir (`store.Jobs`).
-- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
+- `deleteMyAccount` bunları da siler: cihazlar, profil fotoğrafı, asistan ayarları ve bildirimleri, kullanıcıya bağlı kodlar (e-posta değişikliği), e-posta kullanıcısının adresine giden giriş kodu ve hatırlatma kayıtları.
 - Finans: `accounts`, `transactions`, `budgets`, `goals`, `recurring`, `notifications`. Belge `{_id, userId, id, …alanlar, updatedAt}`; `(userId, id)` tekil, hareketlerde `(userId, date)` indeksi var. Profil `financeProfiles`'ta `_id = userId` ile durur.
 - Tutarlar ve oranlar Decimal128'dir (`internal/decimal`); doğrulayıcı double'ı reddeder. Zamanlar UTC tarihtir. Boş isteğe bağlı alan belgeye yazılmaz.
 - Mongo tek düğüm olduğu için çok belgeli işlem yoktur. Yarıda kalan parti, istemci aynı partiyi yeniden gönderince tamamlanır.
@@ -471,9 +523,10 @@ go test ./...
 - Giriş testleri yerel RSA anahtarları ve httptest JWKS sunucusu kullanır; ağ gerekmez.
 - Hatırlatma hesapları ortak `spec/` fikstürlerini geçer (para ve tarih biçimi, takvim, bütçe eşikleri, son ödeme günleri, Türkçe ekler; MockData bütçeleri ve ödemeleri).
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
-- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici.
+- `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici. `cmd/api/widget_test.go` widget token'ının kapsamını (başka hiçbir uçta geçmez), iptalini (çıkış, tekrar kullanım, döndürme, hesap silme) ve özet ucunun hız sınırını dener.
+- `internal/widget` özetin her rakamını aynı veride (`spec/mock-data.json`, 26 Eylül 2026) `financeView.dashboard` ile karşılaştırır; gizli modda tutarların gönderilmediğini de dener.
 
-**Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
+**Eval** (`spec/chat-scope.jsonl`, 70 vaka, TR + EN + fr-CA):
 
 ```bash
 cd api
@@ -481,7 +534,7 @@ ANTHROPIC_API_KEY=... go run ./cmd/eval              # hepsi
 go run ./cmd/eval -only offtopic -parallel 2 -v       # süzgeç, cevap metinleriyle
 ```
 
-Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullanıcısına `spec/mock-data.json` yazılır ve saat örnek verinin gününe sabitlenir (bağlamı sunucu bu veriden kurar). Önce kurallar (ünlem, emoji, tavsiye dili, telefon, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
+Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullanıcısına `spec/mock-data.json` yazılır ve saat örnek verinin gününe sabitlenir (bağlamı sunucu bu veriden kurar). Önce kurallar (ünlem, emoji, tavsiye dili, telefon, işaretsiz tutar, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. İşaretsiz tutar kuralı modelin sohbete kaydedilen ham metnine bakar: sunucu süzgeci çıplak tutarı belirtece çevirse de vaka kalır (`textfmt.BareAmounts`). Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
 
 ## Senin kurman gerekenler
 
@@ -495,13 +548,13 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 ## Açık konular
 
 - Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
-- Sohbet bildirimleri (`/v1/chat/report`) yalnızca günlüğe yazılıyor; inceleme için bir koleksiyon ve yönetim paneli ekranı gerekli.
-- iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
+- Sohbet bildirimleri `chatReports`'ta birikiyor; inceleme ekranı (yönetim paneli) ve destek adresine e-posta bildirimi yok; destek sayfasına yanıt süresi (ör. 2 iş günü) yazılmalı (docs/launch/app-review.md C1).
+- Kur tablosunda şimdilik yalnızca USD ve EUR var (telefondaki sabit kurlar); CAD tabanlı kullanıcının TRY ya da USD hesabı toplamlara giremez. Gerçek kur kaynağı gerekli.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
 - IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir. Caddy arkasında gerçek istemci IP'si `TRUSTED_PROXIES` ile okunur.
 - Android anlık bildirimi (FCM) yok.
-- Hatırlatma, görünüm ve bütçe tutarları kullanıcının taban para birimine çevrilerek toplanır (`calc.Rates.In(profile.baseCurrency)`); kur şimdilik sabittir: telefondaki USD 46,20 ve EUR 50,10, sunucuda ayrıca CAD 32,66 TRY (TCMB 25 Eylül 2026 çapraz kuru 1 USD = 1,4145 CAD). Tabloda olmayan birim toplama girmez; bakiye etkisi hesaplanamayan hareket `INVALID_INPUT` alır.
+- Hatırlatma, görünüm, widget, sohbet ve bütçe tutarları kullanıcının taban para birimine çevrilerek toplanır (`calc.Rates.In(profile.baseCurrency)`); kur şimdilik sabittir: telefondaki USD 46,20 ve EUR 50,10, sunucuda ayrıca yaklaşık CAD 33,48 TRY. Tabloda olmayan birim toplama girmez; bakiye etkisi hesaplanamayan hareket `INVALID_INPUT` alır.
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.

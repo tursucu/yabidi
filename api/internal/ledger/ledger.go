@@ -21,8 +21,9 @@ type Book struct {
 	UserID store.ID
 	Now    time.Time
 	Clock  calc.Clock
-	// Rates kurlar ve kullanıcının taban para birimi (profile.baseCurrency;
-	// Derive kurar, tablo verilmediyse calc.PhoneRates).
+	// Rates TRY dışı tutarların kurları; nil ise calc.PhoneRates. Toplamlar
+	// kullanıcının taban para biriminde olsun diye çağıran Rates.In(profile.baseCurrency)
+	// kurar (graph loadBook, widget, sohbet, ay sonu net değer işi).
 	Rates calc.Rates
 	// Locale kullanıcıya gösterilen metinlerin dili (boş başlıklı hareketin başlığı).
 	Locale i18n.Locale
@@ -44,13 +45,11 @@ type Book struct {
 // HasSchedule hesap türünün ödeme takvimi var mı (kart ve kredi).
 func HasSchedule(kind string) bool { return kind == calc.AccountCreditCard || kind == calc.AccountLoan }
 
-// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle, toplamlar
-// profildeki taban para birimiyle kurulur (rates.In(profile.baseCurrency);
-// rates nil ise calc.PhoneRates). Türetme yalnızca kayıtlara, saat dilimine ve
-// taban para birimine bağlıdır; now yalnızca bu ayki birikimi (hedefler)
-// belirler. Gösterilen başlıkların dili profilden gelir (i18n.UserLocale:
-// profildeki dil, yoksa ülke boşsa Türkçe, değilse İngilizce); cihaz dilini de
-// hesaba katan çağıran DeriveIn'i kullanır.
+// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle kurulur.
+// Türetme yalnızca kayıtlara ve saat dilimine bağlıdır; now yalnızca bu ayki
+// birikimi (hedefler) belirler. Gösterilen başlıkların dili profilden gelir
+// (i18n.UserLocale: profildeki dil, yoksa ülke boşsa Türkçe, değilse
+// İngilizce); cihaz dilini de hesaba katan çağıran DeriveIn'i kullanır.
 func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *Book {
 	return DeriveIn(userID, raw, now, rates, i18n.UserLocale(raw.Profile.Locale, "", raw.Profile.Country))
 }
@@ -58,7 +57,6 @@ func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Ra
 // DeriveIn Derive'dır; gösterilen metinlerin dili locale'dir (BCP 47).
 func DeriveIn(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates, locale string) *Book {
 	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	rates = rates.In(raw.Profile.BaseCurrency)
 	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Locale: i18n.Parse(locale), Raw: raw, State: raw.Finance(),
 		Bases: make([]decimal.Decimal, len(raw.Accounts)), Schedules: make([]*store.DebtSchedule, len(raw.Accounts)),
 		RecurringBases: make([]store.LedgerRecurring, len(raw.Recurring))}

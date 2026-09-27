@@ -27,7 +27,10 @@ Açılış animasyonu yalnızca oturum kapalıyken oynar. Tekrar görmek için A
 | `Yabidi/DesignSystem` | Bileşenler (kart, düğme, rozet, satır, bant, boş durum…) |
 | `Yabidi/Navigation` | `Router`: sekme, push rotaları, sheet'ler, bant ("Kaydedildi · Geri al") |
 | `Yabidi/Features` | Ekranlar: Launch, Onboarding, Lock, Home, Transactions, Assistant, Plans, Accounts |
-| `YabidiWidgets` | `YabidiWidgetsExtension` hedefi: ana ekran (Bugün, Bütçe, Net değer) ve kilit ekranı widget'ları, Kontrol Merkezi kontrolleri |
+| `Shared/Keychain` | `KeychainStore` ve widget token'ı (`WidgetCredential`). Uygulama ve widget ortak derler |
+| `YabidiWidgets` | `YabidiWidgetsExtension` hedefi: ana ekran (Bugün, Bütçe, Net değer) ve kilit ekranı widget'ları, Kontrol Merkezi kontrolleri. Özeti sunucudan kendisi okur (`GET /v1/widget/summary`) |
+
+Widget'lar uygulamanın ortak Keychain grubuna (`$(AppIdentifierPrefix)com.yabidi.shared`, iki hedefin entitlements'ında) yazdığı salt okunur token'la sunucudan okur; App Group yok, diske veri yazılmaz (docs/decisions/data-on-server.md › Widget'lar). Uygulamanın entitlements'ında kendi grubu (`…com.yabidi.app`) ilk sırada kalmalı: grup verilmeden yazılan oturum öğesi (yenileme token'ı) oraya gider ve widget'a görünmez. Widget'ın sunucusu `YB_API_BASE_URL` ve `YB_API_CLIENT_KEY` derleme ayarlarından gelir (Widgets-Info.plist); DEBUG'da uygulama `-ybAPIBaseURL` ile başka sunucuya bağlıysa widget da token'ı aldığı sunucuya gider.
 
 `Shared` klasörü iki hedefe de bağlı. Uygulama hedefi varsayılan olarak `MainActor` izolasyonunda derlenir, widget hedefi izolasyonsuz; bu yüzden `Shared` içindeki kod yalnızca Foundation ve SwiftUI kullanır, UIKit'e ya da uygulamaya özgü türlere bağlanmaz.
 

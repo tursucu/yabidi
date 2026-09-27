@@ -45,6 +45,9 @@ const (
 
 	// Profil fotoğrafları (_id = kullanıcı).
 	colPhotos = "userPhotos"
+
+	// Widget'ların salt okunur token'ları.
+	colWidgetTokens = "widgetTokens"
 )
 
 // Store MongoDB deposudur.
@@ -71,6 +74,14 @@ type Store struct {
 	sentReminders *mongo.Collection
 
 	photos *mongo.Collection
+
+	assistant    *mongo.Collection
+	reports      *mongo.Collection
+	reviewLogins *mongo.Collection
+
+	appleTokens      *mongo.Collection
+	appleRevocations *mongo.Collection
+	widgets          *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -114,6 +125,14 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		sentReminders: db.Collection(colSentReminders),
 
 		photos: db.Collection(colPhotos),
+
+		assistant:    db.Collection(colAssistant),
+		reports:      db.Collection(colReports),
+		reviewLogins: db.Collection(colReviewLogins),
+
+		appleTokens:      db.Collection(colAppleTokens),
+		appleRevocations: db.Collection(colAppleRevocations),
+		widgets:          db.Collection(colWidgetTokens),
 	}, nil
 }
 
@@ -134,6 +153,10 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, financeValidators())
 	maps.Copy(schemas, notifyValidators())
 	maps.Copy(schemas, photoValidators())
+	maps.Copy(schemas, assistantValidators())
+	maps.Copy(schemas, reviewValidators())
+	maps.Copy(schemas, appleValidators())
+	maps.Copy(schemas, widgetValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -170,6 +193,10 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		}
 	}
 	maps.Copy(indexes, s.notifyIndexes())
+	maps.Copy(indexes, s.assistantIndexes())
+	maps.Copy(indexes, s.reviewIndexes())
+	maps.Copy(indexes, s.appleIndexes())
+	maps.Copy(indexes, s.widgetIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {
@@ -220,6 +247,7 @@ func validators() map[string]bson.M {
 				"givenName":     bson.M{"bsonType": "string", "maxLength": 200},
 				"familyName":    bson.M{"bsonType": "string", "maxLength": 200},
 				"nameSetByUser": bson.M{"bsonType": "bool"},
+				"reviewAccount": bson.M{"bsonType": "bool"},
 				"createdAt":     date,
 			},
 		},
@@ -305,6 +333,9 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 	if u.Email != before.Email || u.EmailVerified != before.EmailVerified {
 		set = append(set, bson.E{Key: "email", Value: u.Email}, bson.E{Key: "emailVerified", Value: u.EmailVerified})
 		guard = append(guard, bson.E{Key: "emailSetByUser", Value: bson.D{{Key: "$ne", Value: true}}})
+	}
+	if u.ReviewAccount != before.ReviewAccount {
+		set = append(set, bson.E{Key: "reviewAccount", Value: u.ReviewAccount})
 	}
 	if u.GivenName != before.GivenName || u.FamilyName != before.FamilyName || u.DisplayName != before.DisplayName {
 		set = append(set, bson.E{Key: "givenName", Value: u.GivenName}, bson.E{Key: "familyName", Value: u.FamilyName},
@@ -411,7 +442,10 @@ func (s *Store) RevokeSessionFamily(ctx context.Context, userID, familyID store.
 			{Key: "revokedAt", Value: bson.D{{Key: "$exists", Value: false}}},
 		},
 		bson.D{{Key: "$set", Value: bson.D{{Key: "revokedAt", Value: now.UTC()}}}})
-	return err
+	if err != nil {
+		return err
+	}
+	return s.deleteWidgetTokens(ctx, userID, familyID)
 }
 
 func (s *Store) SessionActive(ctx context.Context, userID, sessionID store.ID, now time.Time) (bool, error) {

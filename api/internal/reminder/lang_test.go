@@ -275,25 +275,25 @@ func TestRemindersUseBaseCurrency(t *testing.T) {
 	sep := func(d int) time.Time { return time.Date(2026, 9, d, 12, 0, 0, 0, to) }
 	b := Input{Profile: p, Budgets: []store.Budget{{ID: "0D000000-0000-0000-0000-000000000005", Category: "food", Limit: dec("500.00")}},
 		Transactions: []store.Transaction{
-			usdExpense("food", "100.00", sep(5), "USD"), // 100 × 46,20 / 32,66 = 141,46 CA$
+			usdExpense("food", "100.00", sep(5), "USD"), // 100 × 46,20 / 33,48 = 137,99 CA$
 			usdExpense("food", "300.00", sep(6), "CAD"),
 			usdExpense("food", "1000", sep(7), "JPY"), // kur yok: sayılmaz
 		}}
 	check(t, byKey(Plan(b, time.Date(2026, 9, 26, 10, 0, 0, 0, to))), "budget:food:2026-09:80",
-		"You’ve used 88% of your Food & dining budget", "$58.54 left, with 4 days to go this month.")
-	// Aynı kullanıcı ABD doları seçtiyse: 300 CA$ = 212,08 $; 100 + 212,08 = 312,08 → %62, bildirim yok.
+		"You’ve used 88% of your Food & dining budget", "$62.01 left, with 4 days to go this month.")
+	// Aynı kullanıcı ABD doları seçtiyse: 300 CA$ = 217,40 $; 100 + 217,40 = 317,40 → %63, bildirim yok.
 	b.Profile.BaseCurrency = "USD"
 	if got := Plan(b, time.Date(2026, 9, 26, 10, 0, 0, 0, to)); len(got) != 0 {
 		t.Fatalf("USD tabanda eşik aşılmamalı: %+v", got)
 	}
 	b.Budgets[0].Limit = dec("350.00")
 	check(t, byKey(Plan(b, time.Date(2026, 9, 26, 10, 0, 0, 0, to))), "budget:food:2026-09:80",
-		"You’ve used 89% of your Food & dining budget", "US$37.92 left, with 4 days to go this month.")
+		"You’ve used 91% of your Food & dining budget", "US$32.60 left, with 4 days to go this month.")
 	// Haftalık özet tabanda (CAD, en-CA'da "$").
 	w := Input{Profile: p, Transactions: []store.Transaction{usdExpense("market", "10.00", sep(26), "USD"), usdExpense("market", "5.00", sep(25), "CAD")}}
 	w.Profile.NotifyWeekly = true
 	check(t, byKey(Plan(w, time.Date(2026, 9, 27, 19, 0, 0, 0, to))), "weekly:2026-09-27", "Weekly summary",
-		"You spent $19.15 this week, most of it on Groceries ($19.15).")
+		"You spent $18.80 this week, most of it on Groceries ($18.80).")
 }
 
 // Dil: profildeki locale; yoksa en son kaydolan cihazın dili; o da yoksa ülke

@@ -13,6 +13,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/store"
+	"github.com/tursucu/yabidi/api/internal/widget"
 )
 
 // server uçların bağımlılıklarıdır; routes onları bağlar. Testler bellek
@@ -26,6 +27,8 @@ type server struct {
 	memory    *memory.Service
 	graphql   http.Handler
 	reminders *reminder.Scheduler
+	// client GET /v1/config yanıtı (client_config.go).
+	client clientConfig
 }
 
 // routes uçları ve sınırlarını bağlar. Sınırlar bellek içidir (tek örnek).
@@ -34,6 +37,7 @@ func (s *server) routes() *http.ServeMux {
 	health := &healthHandler{store: s.store, ai: s.ai}
 	mux.HandleFunc("GET /healthz", health.live)
 	mux.HandleFunc("GET /readyz", health.ready)
+	s.clientConfigRoutes(mux)
 
 	authHandler := &auth.Handler{Service: s.auth}
 	authLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "auth")
@@ -70,13 +74,29 @@ func (s *server) routes() *http.ServeMux {
 	chatLimit := httpx.RateLimit(httpx.NewRateLimiter(20, 5), "chat")
 	mux.Handle("POST /v1/chat", requireAuth(chatLimit(s.chat)))
 	memoryLimit := httpx.RateLimit(httpx.NewRateLimiter(6, 3), "memory")
-	mux.Handle("POST /v1/chat/memory/extract", requireAuth(memoryLimit(&memory.Handler{Service: s.memory})))
+	mux.Handle("POST /v1/chat/memory/extract",
+		requireAuth(memoryLimit(chat.RequireConsent(s.store, &memory.Handler{Service: s.memory}))))
 	reportLimit := httpx.RateLimit(httpx.NewRateLimiter(10, 5), "chat-report")
 	mux.Handle("POST /v1/chat/report", requireAuth(reportLimit(&chat.ReportHandler{Store: s.store})))
+	// Yapay zeka veri paylaşımı onayı: sohbet ve hafıza çıkarımı onaysız 403 ai_consent_required.
+	consent := &chat.ConsentHandler{Store: s.store}
+	consentLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "ai-consent")
+	mux.Handle("GET /v1/me/ai-consent", requireAuth(consentLimit(consent)))
+	mux.Handle("POST /v1/me/ai-consent", requireAuth(consentLimit(consent)))
+	mux.Handle("DELETE /v1/me/ai-consent", requireAuth(consentLimit(consent)))
 
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
 	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.
 	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(1<<20, s.graphql))))
+
+	// Widget'lar (docs/decisions/data-on-server.md › Widget'lar): uygulama token'ı erişim token'ıyla alır;
+	// özet ucu yalnızca widget token'ını kabul eder, widget token'ı başka hiçbir uçta geçmez.
+	widgetTokenLimit := httpx.RateLimit(httpx.NewRateLimiter(10, 5), "widget-token")
+	mux.Handle("POST /v1/auth/widget-token", requireAuth(widgetTokenLimit(http.HandlerFunc(authHandler.WidgetToken))))
+	requireWidget := httpx.RequireAuth(auth.WidgetAuthenticator{Service: s.auth})
+	widgetLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 20), "widget")
+	// Rates graph.Resolver'daki gibi boş (calc.PhoneRates): rakamlar financeView'la aynı kalır.
+	mux.Handle("GET /v1/widget/summary", requireWidget(widgetLimit(&widget.Handler{Store: s.store})))
 	if s.dev {
 		mux.Handle("GET /playground", playground.Handler("yabidi GraphQL", "/graphql"))
 		mux.Handle("POST /v1/dev/notifications/run", requireAuth(&reminder.DevHandler{Scheduler: s.reminders}))

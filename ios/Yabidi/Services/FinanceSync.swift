@@ -214,6 +214,7 @@ final class FinanceSync: FinanceBackend {
                 let view = try await api.perform(operation)
                 guard generation == self.generation else { throw FinanceOperationError.unavailable }
                 connectivity.markReachable()
+                WidgetTokenService.shared.dataDidChange()
                 retryAttempt = 0
                 isRetrying = false
                 if status == .offline { status = .syncing }

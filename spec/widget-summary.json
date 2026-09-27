@@ -1,0 +1,97 @@
+{
+  "about": "GET /v1/widget/summary yanıtı (api/internal/widget): spec/mock-data.json, 26 Eylül 2026 15:00 İstanbul. shown: tutarlar açık; hidden: amountsHidden açık, tutarlar null. iOS WidgetSummary bu dosyayı çözer. Üretim: api klasöründe go test ./internal/widget -update",
+  "shown": {
+    "serverTime": "2026-09-26T12:00:00Z",
+    "today": "2026-09-26",
+    "currency": "TRY",
+    "amountsHidden": false,
+    "todayTotal": "-1732.40",
+    "todayCount": 5,
+    "budget": {
+      "month": "2026-09",
+      "count": 9,
+      "limit": "37500.00",
+      "spent": "31860.40",
+      "remaining": "5639.60",
+      "progress": 0.8496106666666667,
+      "state": "warning",
+      "daysLeft": 4,
+      "critical": [
+        {
+          "category": "entertainment",
+          "spent": "1720.00",
+          "limit": "1500.00",
+          "progress": 1.1466666666666665,
+          "state": "over"
+        },
+        {
+          "category": "food",
+          "spent": "2460.00",
+          "limit": "3000.00",
+          "progress": 0.82,
+          "state": "warning"
+        }
+      ]
+    },
+    "netWorth": {
+      "value": "23397.70",
+      "changeThisMonth": "0.00"
+    },
+    "nextPayment": {
+      "accountId": "0A000000-0000-0000-0000-000000000007",
+      "title": "İhtiyaç kredisi",
+      "kind": "loan",
+      "currency": "TRY",
+      "date": "2026-10-01T09:00:00Z",
+      "daysLeft": 5,
+      "amount": "2130.00"
+    }
+  },
+  "hidden": {
+    "serverTime": "2026-09-26T12:00:00Z",
+    "today": "2026-09-26",
+    "currency": "TRY",
+    "amountsHidden": true,
+    "todayTotal": null,
+    "todayCount": 5,
+    "budget": {
+      "month": "2026-09",
+      "count": 9,
+      "limit": null,
+      "spent": null,
+      "remaining": null,
+      "progress": 0.8496106666666667,
+      "state": "warning",
+      "daysLeft": 4,
+      "critical": [
+        {
+          "category": "entertainment",
+          "spent": null,
+          "limit": null,
+          "progress": 1.1466666666666665,
+          "state": "over"
+        },
+        {
+          "category": "food",
+          "spent": null,
+          "limit": null,
+          "progress": 0.82,
+          "state": "warning"
+        }
+      ]
+    },
+    "netWorth": {
+      "value": null,
+      "changeThisMonth": null
+    },
+    "nextPayment": {
+      "accountId": "0A000000-0000-0000-0000-000000000007",
+      "title": "İhtiyaç kredisi",
+      "kind": "loan",
+      "currency": "TRY",
+      "date": "2026-10-01T09:00:00Z",
+      "daysLeft": 5,
+      "amount": null
+    }
+  }
+}

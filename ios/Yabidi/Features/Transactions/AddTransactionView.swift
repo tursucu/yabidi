@@ -649,7 +649,7 @@ private struct AddTransactionSheet: View {
 private struct AddForm: Equatable {
     var kind: TransactionKind = .expense
     var amountText = ""
-    var currency = Fmt.baseCurrency
+    var currency = Fmt.defaultCurrency
     var title = ""
     var category: Category?
     var accountID: UUID?

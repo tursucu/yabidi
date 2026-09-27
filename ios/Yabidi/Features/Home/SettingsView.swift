@@ -338,6 +338,10 @@ struct SettingsView: View {
                           systemImage: "faceid", accessory: .toggle($faceIDEnabled))
             YBSettingsRow(.settingsSecurityHideAmounts, subtitle: .settingsSecurityHideAmountsSubtitle,
                           systemImage: "eye.slash", accessory: .toggle($store.amountsHidden))
+            NavigationLink { AssistantSettingsView() } label: {
+                YBSettingsRow(.settingsSecurityAssistant, subtitle: .settingsSecurityAssistantSubtitle, systemImage: "sparkles")
+            }
+            .buttonStyle(.ybRow)
         }
     }
 

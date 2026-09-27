@@ -123,9 +123,10 @@ func TestStripLegacyDefaults(t *testing.T) {
 	}
 }
 
-// Derive toplamları profildeki taban para biriminde kurar ve gösterilen
-// başlıkları State'e yazar; saklanan başlık Raw'da kalır.
-func TestDeriveBaseCurrencyAndTitles(t *testing.T) {
+// Derive gösterilen başlıkları kullanıcının dilinde State'e yazar; saklanan
+// başlık Raw'da kalır. Kurlar verildiği gibidir: toplamların tabanını çağıran
+// kurar (Rates.In(profile.baseCurrency): graph loadBook, widget, sohbet, işler).
+func TestDeriveLocaleAndTitles(t *testing.T) {
 	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)
 	usd, locale := "USD", "en-US"
 	raw := store.LedgerState{
@@ -136,8 +137,8 @@ func TestDeriveBaseCurrencyAndTitles(t *testing.T) {
 		},
 	}
 	b := Derive(store.NewID(), raw, now, nil)
-	if b.Rates.Base() != "USD" || b.Locale.Lang != i18n.EN {
-		t.Fatalf("taban ve dil: %s %v", b.Rates.Base(), b.Locale)
+	if b.Locale.Lang != i18n.EN {
+		t.Fatalf("dil: %v", b.Locale)
 	}
 	if b.State.Transactions[0].Title != "Groceries" || b.State.Transactions[1].Title != "Groceries" ||
 		b.Raw.Transactions[0].Title != "" || b.Raw.Transactions[1].Title != "Market" {
@@ -145,8 +146,8 @@ func TestDeriveBaseCurrencyAndTitles(t *testing.T) {
 	}
 	// Profilde dil ve ülke yoksa (eski kullanıcı) Türkçe; DeriveIn cihaz dilini alır.
 	raw.Profile = store.FinanceProfilePatch{}.Resolve("")
-	if b := Derive(store.NewID(), raw, now, nil); b.Rates.Base() != "TRY" || b.State.Transactions[0].Title != "Market" {
-		t.Fatalf("eski kullanıcı: %s %q", b.Rates.Base(), b.State.Transactions[0].Title)
+	if b := Derive(store.NewID(), raw, now, nil); b.State.Transactions[0].Title != "Market" {
+		t.Fatalf("eski kullanıcı: %q", b.State.Transactions[0].Title)
 	}
 	if b := DeriveIn(store.NewID(), raw, now, nil, "fr-CA"); b.State.Transactions[0].Title != "Épicerie" {
 		t.Fatalf("DeriveIn: %q", b.State.Transactions[0].Title)

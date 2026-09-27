@@ -291,7 +291,7 @@ struct AcctAccountForm: View {
     }
 
     /// Tutar alanlarının para birimi: borçlarda temel para birimi (sunucu öyle kaydeder), diğerlerinde seçilen.
-    private var currency: String { kind.isLiability ? (existing?.currency ?? Fmt.baseCurrency) : fields.currency }
+    private var currency: String { kind.isLiability ? (existing?.currency ?? Fmt.defaultCurrency) : fields.currency }
 
     private func amountField(_ label: LocalizedStringResource, help: LocalizedStringResource? = nil) -> some View {
         YBTextField(label: label, text: $fields.amount, placeholder: .addAccountFormAmountPlaceholder, help: help,
@@ -327,7 +327,7 @@ struct AcctAccountForm: View {
     /// Para birimi seçenekleri: önce temel para birimi, sonra pazarın yaygın iki dövizi (TRY: USD, EUR; diğerleri:
     /// USD, CAD, EUR). Düzenlenen hesabın para birimi listede yoksa sona eklenir.
     private var currencyOptions: [String] {
-        let base = Fmt.baseCurrency
+        let base = Fmt.defaultCurrency
         let common = base == "TRY" ? ["USD", "EUR"] : ["USD", "CAD", "EUR"]
         var codes = [base] + common.filter { $0 != base }.prefix(2)
         if !codes.contains(fields.currency) { codes.append(fields.currency) }
@@ -467,7 +467,7 @@ struct AcctFormFields: Equatable {
     var institution = ""
     var lastFour = ""
     var amount = ""
-    var currency = Fmt.baseCurrency
+    var currency = Fmt.defaultCurrency
     var limit = ""
     var statementDay = 1
     var dueDay = 11
