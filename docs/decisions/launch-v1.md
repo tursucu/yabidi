@@ -40,7 +40,10 @@
 9. **Yapay zeka verisi onayı:**
    - Onay sayfası hafızayı, sohbet geçmişini ve işlem adlarını da söyler ve gizlilik bağlantısı taşır.
    - Onay sunucuda kaydedilir ve sunucuda uygulanır; kullanıcı istediği an geri çekebilir.
-10. **Kota:** kurulumdaki ilk örnek mesaj ücretsiz kotadan düşmez. İnceleme hesapları Premium sayılır.
+10. **Kota:** kurulumdaki ilk örnek mesaj ücretsiz kotadan düşmez. İnceleme hesapları ücretsiz plandadır ama sohbet kotasından muaftır (kurucu adına koordinatör, 27 Eylül 2026; önceki "Premium sayılır" kararının yerine geçer).
+    - Neden: ücretsiz planın sınırları (1 açık hedef, tek borçlu borç planı; pricing-and-subscriptions.md) gelince Premium sayılan inceleme hesabı hiçbir satın alma ekranını görmüyordu; App Review "uygulama içi satın almayı bulamadık" diye reddedebilirdi.
+    - Şimdi: inceleme hesabı örnek setteki iki açık hedef ve birden çok borç yüzünden "Yeni hedef"te ve Planlar › Borçlar'da ödeme ekranına ulaşır, Ayarlar'da yabidi Premium satırını görür ve sandbox'ta satın alabilir; satın alınca herkes gibi Premium olur.
+    - Asistanda aylık 10 mesaj sınırına takılmaz (`me.aiQuota.limit` null, 402 yok); sunucu: `billing.Service.AIQuotaExempt`, `chat.Quota.IsExempt`.
 11. **Hesap silme:** Sign in with Apple jetonu Apple'da iptal edilir. Bunun için "Yabidi APNs SIWA" anahtarı (Sign in with Apple yetkili) kullanılır.
 12. **Diğer dillere düşüş:** uygulama ve sunucu, desteklemediği dillerde İngilizceye düşer, Türkçeye değil.
 

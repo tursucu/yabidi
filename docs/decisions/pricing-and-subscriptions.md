@@ -2,9 +2,9 @@
 
 **Karar (kurucu, 27 Eylül 2026):**
 - **İlk yayın:** ABD, Kanada ve Türkiye. Avrupa sonra gelir (markets-and-localization.md).
-- **Planlar:**
-  - Ücretsiz: takip özelliklerinin hepsi açık; yapay zeka asistanında ayda 10 mesaj (`FREE_AI_MESSAGES_PER_MONTH`).
-  - **yabidi Premium (Bireysel):** sınırsız asistan (yazılı ve sesli). Aile planı v2'de (family-plan.md).
+- **Planlar** (27 Eylül 2026 öğleden sonra güncellendi: "Ücretsiz planın sınırları", aşağıda):
+  - Ücretsiz: bütçeler, hesaplar, hareketler ve hatırlatmalar sınırsız; en çok 1 açık hedef; borç planı yalnızca tek açık borçta; yapay zeka asistanında ayda 10 mesaj (`FREE_AI_MESSAGES_PER_MONTH`).
+  - **yabidi Premium (Bireysel):** sınırsız asistan (yazılı ve sesli), sınırsız hedef, birden çok borcun birlikte planı. Aile planı v2'de (family-plan.md).
 - **Fiyatlar:**
 
   | Ülke | Aylık | Yıllık |
@@ -16,6 +16,27 @@
 - **Altyapı:** doğrudan Apple, StoreKit 2 ve kendi sunucumuz. RevenueCat kullanılmaz; bu, family-plan.md'deki eski "RevenueCat üzerinden" notunun yerine geçer.
   - Ek hesap ya da komisyon yok, satın alma verisi üçüncü tarafa gitmez.
   - Android gelince Google Play faturalandırması sunucuya ayrıca eklenir.
+
+## Ücretsiz planın sınırları (kurucu, 27 Eylül 2026)
+
+**Karar (kurucu, 27 Eylül 2026):** Premium yalnızca asistanın aylık mesaj sınırını kaldırıyordu; artık ücretsiz planın iki sınırı daha var.
+
+- **Ücretsiz:**
+  - Bütçeler, hesaplar, hareketler ve hatırlatmalar: sınırsız, bugünkü gibi.
+  - **Hedefler:** en çok **1 açık hedef**. Tamamlanan hedef sayılmaz (tamamlanma tarihi var ya da birikim ≥ hedef); hedeflerin arşivi yok.
+  - **Borç planı:** plana **en çok 1 açık borç** giriyorsa ücretsiz. Açık borç: arşivsiz, bakiyesi > 0 kart, kredi ya da kişi borcu (planın seçtiği borçlar, `calc.DebtPlanInputs`).
+    - **2 ve daha çok** açık borcu birlikte planlamak **Premium'dur**: yöntem (çığ, kartopu), ödeme sırası, zaman çizelgesi ve grafik, borçsuz olma tarihi, "ek ödersem" simülasyonları ve planın aylık bütçesi.
+    - Borç listesi ücretsiz kalır: bakiyeler, son ödeme tarihleri, asgari ödemeler, ödemeler, son ödeme hatırlatmaları.
+  - Asistan: ayda 10 mesaj, değişmedi.
+- **Premium:** sınırsız hedef, birden çok borcun birlikte planı, sınırsız asistan mesajı (yazılı ve sesli).
+- **Premium bitince (eski hakların korunması):** hedeflerin hepsi kalır: görünür, para eklenir, düzenlenir ve silinir; yalnızca sınırın üstünde yeni hedef açılamaz. İki ve daha çok borçta plan kilitlenir; borçlar yerinde kalır, kayıtlı yöntem ve aylık bütçe silinmez (Premium dönünce plan onlarla açılır).
+- **Her özellik açık kalanlar:** örnek veri modu (`-ybDemoData`, App Store ekran görüntüleri) her özelliği gösterir. App Review'un inceleme hesapları ise ücretsiz plandadır ve yalnızca sohbet kotasından muaftır: satın alma ekranlarını görsünler diye (launch-v1.md, karar 10).
+- **Nasıl uygulanır:**
+  - Karar sunucudadır (`api/internal/calc/limits.go`); uygulama yalnızca gösterir. Ayrıntı: `api/README.md` › "Ücretsiz planın sınırları".
+  - GraphQL görünümü kilidi söyler: `goalsOverview.canAddGoal`, `debts.planLocked` (kilitliyken plan gönderilmez).
+  - Premium'a ait işlem `PREMIUM_REQUIRED` hatası döner (`extensions.feature`: `goals` ya da `debtPlan`): `addGoal` ve `syncFinance` sınırın üstünde yeni hedefte, `setDebtStrategy` ve `debtPlan` kilitli planda. Hiçbir şey yazılmaz.
+  - Asistan: kilitli planda anlık görüntü planı taşımaz (`debtPlanLocked`); `simulate_debt_extra` `premium_required` döner, model bunu tek nazik cümleyle söyler, uygulama Premium kartını gösterip ödeme ekranını açar. Asistanın hedef açan aracı yok.
+  - Uygulama: sınır doluyken "Yeni hedef" ödeme ekranını "Birden fazla açık hedef Premium'da" nedeniyle açar; kilitli planın yerinde Premium kartı (başlık, üç kazanç, "Premium'a bak") ve altında borç listesi durur; sunucunun `PREMIUM_REQUIRED` hatası her yerde hata bandı yerine ödeme ekranını açar.
 
 ## Nasıl çalışır (uygulama planı)
 - **App Store Connect:**
@@ -35,8 +56,8 @@
 - **Sunucu:**
   - İşlemin imzasını Apple'ın kök sertifikalarıyla doğrular ve hakkı (entitlement) kullanıcıya yazar.
   - App Store Server Notifications V2'yi (yenileme, iptal, iade, fatura sorunu) imzasını doğrulayarak işler.
-  - Hakkı `me` üzerinden bildirir; sohbet kotası Premium'da sınırsızdır.
-  - Hak ve kota kararları yalnızca sunucuda verilir.
+  - Hakkı `me` üzerinden bildirir; Premium'da sohbet kotası, hedef sınırı ve borç planının kilidi yoktur.
+  - Hak, kota ve ücretsiz planın sınırları yalnızca sunucuda karara bağlanır.
 - **Bildirim uç noktası:** Apple'ın bildirimleri anahtarsız gelir. Caddy yalnızca bu yol için anahtar kapısını açar; sunucu da yalnızca Apple'ın imzasını taşıyan istekleri kabul eder.
 
 ## Uygulama notları (27 Eylül 2026)
@@ -60,10 +81,10 @@
   - Token'sız işlem (App Store'da kod kullanımı gibi) onu ilk gönderen kullanıcıya bağlanır; başka kullanıcı alamaz.
   - Aynı Apple hesabıyla başka bir yabidi hesabı yeniden abone olursa zincir yeni token'a geçer.
 - **Hak:**
-  - Premium: dönem sürüyorsa ya da Apple'ın ek süresi (billing grace period) içindeyse. Süre dolunca bildirim gelmese de biter. İnceleme hesabı (`reviewAccount`) aboneliksiz Premium'dur.
+  - Premium: dönem sürüyorsa ya da Apple'ın ek süresi (billing grace period) içindeyse. Süre dolunca bildirim gelmese de biter. İnceleme hesabı (`reviewAccount`) ücretsiz plandadır, yalnızca sohbet kotasından muaftır (`AIQuotaExempt`; `aiQuota.limit` null).
   - Durumlar: `ACTIVE`, `GRACE_PERIOD`, `BILLING_RETRY`, `EXPIRED`, `REVOKED`.
   - `me`: `plan`, `subscription { productId status expiresAt gracePeriodExpiresAt isTrial trialUsed willRenew autoRenewProductId environment }`, `aiQuota { used limit resetsAt }` (Premium'da `limit` null), `appAccountToken`.
-  - Sohbet kotası `chat.Quota.IsPremium = billing.Service.IsPremium`; karar yalnızca sunucuda.
+  - Sohbet kotası `chat.Quota.IsPremium = billing.Service.IsPremium`, `chat.Quota.IsExempt = billing.Service.AIQuotaExempt`; ücretsiz planın sınırları `calc/limits.go`. Karar yalnızca sunucuda.
 - **Bildirimler:**
   - `notificationUUID` ile tekildir (`appStoreNotifications`, 180 gün TTL).
   - `SUBSCRIBED`, `DID_RENEW`, `DID_CHANGE_RENEWAL_STATUS`, `DID_FAIL_TO_RENEW` (ek süre), `EXPIRED`, `REFUND`, `REVOKE` ve listede olmayan türler aynı yoldan işlenir: içindeki imzalı işlem ve yenileme bilgisi kayda uygulanır.
@@ -81,9 +102,9 @@
   - Sunucuya ulaşılamazsa işlem bitmemiş kalır; girişte ve öne gelişte yeniden gönderilir.
   - Girişte cihazdaki geçerli abonelik de gönderilir.
   - Geri yükleme `AppStore.sync()` ile yapılır.
-- **Plan gösterimi:** yalnızca sunucunun kararıdır (`me.plan` → `AppStore.isPremium`, `aiQuota.limit` → `AppStore.aiMessagesLimit`).
-- **Ödeme ekranı** (`PaywallView`, her yerden `router.present(.paywall)` ya da `yabidi://paywall`):
-  - Yalnızca sınırsız asistan (yazılı ve sesli) satılır.
+- **Plan gösterimi:** yalnızca sunucunun kararıdır (`me.plan` → `AppStore.isPremium`, `aiQuota.limit` → `AppStore.aiMessagesLimit`, sınır yoksa `AppStore.aiMessagesUnlimited`). Ücretsiz planın kilitleri finans görünümündedir (`goalsOverview.canAddGoal`, `debts.planLocked`); plan değişince görünüm yenilenir.
+- **Ödeme ekranı** (`PaywallView`, her yerden `router.present(.paywall())` ya da `yabidi://paywall`; Premium'a ait bir özellikten `.paywall(.goals)`, `.paywall(.debtPlan)`, üstte nedeniyle):
+  - Satılanlar: sınırsız asistan (yazılı ve sesli), sınırsız hedef, birden çok borcun birlikte planı (yöntem, simülasyon). Altta ücretsiz planın tam özeti.
   - Fiyat `displayPrice`'tan gelir. Dönem, otomatik yenileme, 24 saat kuralı ve iptal yazılır.
   - Deneme yalnızca yıllıkta ve `isEligibleForIntroOffer` ise gösterilir.
   - "Satın alımları geri yükle", Kullanım Koşulları (`https://yabidi.com/terms`) ve Gizlilik Politikası (`https://yabidi.com/privacy`) bağlantıları vardır.
@@ -105,7 +126,7 @@
   - Sandbox imzalı işlemi yalnızca bizim sandbox test hesaplarımız, TestFlight test kullanıcıları ve App Review üretebilir; App Store'dan indiren kişi üretemez.
   - İmza yine Apple'ın köküne zincirlenir. Sandbox'ı yalnızca belirli hesaplara açmak için bir izin listesi gerekirdi; App Review'un kendi sandbox hesaplarını önceden bilemeyiz.
 - **Sonuç:** TestFlight test kullanıcıları canlı hesaplarında ücretsiz Premium alabilir (sandbox yenilemeleri hızlanır ve birkaç yenilemeden sonra durur). Kabul edilebilir. Kapatmak için canlıda `APPSTORE_ENVIRONMENTS=Production`; o zaman App Review'da Premium açılmaz.
-- **İnceleme hesapları:** `reviewAccount: true` olan kullanıcı abonelik olmadan Premium'dur (launch-v1.md, karar 10). Satın alma akışı başka bir hesapla denenir (Apple ile giriş boş hesap açar).
+- **İnceleme hesapları:** `reviewAccount: true` olan kullanıcı ücretsiz plandadır, yalnızca sohbet kotasından muaftır (launch-v1.md, karar 10). Satın alma akışı aynı hesapla denenir: hedef sınırı, kilitli borç planı ya da Ayarlar › yabidi Premium ödeme ekranını açar; sandbox satın almayla Premium olur.
 
 ### App Store Connect'te açılacaklar
 Adlar ve açıklamalar docs/launch/app-review.md §9 ile aynıdır.
@@ -121,13 +142,13 @@ Adlar ve açıklamalar docs/launch/app-review.md §9 ile aynıdır.
 
   | Dil | Aylık | Yıllık | Açıklama (ikisinde de) |
   |---|---|---|---|
-  | en-US | Premium Monthly | Premium Yearly | No monthly limit on AI assistant messages |
-  | fr-CA | Premium mensuel | Premium annuel | Aucune limite mensuelle de messages IA |
-  | tr | Premium Aylık | Premium Yıllık | Yapay zekâ asistanında aylık sınır yok |
+  | en-US | Premium Monthly | Premium Yearly | Unlimited AI chat, goals and debt plans |
+  | fr-CA | Premium mensuel | Premium annuel | IA, objectifs et plans de dettes illimités |
+  | tr | Premium Aylık | Premium Yıllık | Sınırsız asistan, hedef ve borç planı |
 - **İnceleme ekran görüntüsü** (1206 × 2622, `ios/scripts/subscription-e2e.sh` üretir):
   - Aylık ürün: aylık seçili ödeme ekranı (`paywall-monthly-light.png`).
   - Yıllık ürün: yıllık seçili, deneme satırıyla (`paywall-yearly-light.png`).
-- **İnceleme notu:** "Premium removes the monthly limit on AI assistant messages (text and voice); the free plan has 10 per month and every tracking feature. The review account is already Premium. To test the purchase, sign in with Apple (new account), open the assistant or Profile › yabidi Premium, and buy with your sandbox account."
+- **İnceleme notu:** "Premium removes the free plan's limits: unlimited AI assistant messages (text and voice), unlimited savings goals and one payoff plan across several debts. The free plan has budgets, accounts, transactions and reminders without limits, 1 active goal, a payoff plan for 1 debt and 10 assistant messages a month. The review account is on the free plan (with no message limit), so you can reach the purchase screen from Plans > Goals > New goal, from Plans > Debts > See Premium, or from Summary > profile icon > yabidi Premium, and buy with your sandbox account."
 - **App Store Server Notifications (Version 2):**
   - Sandbox: `https://test.yabidi.com/v1/webhooks/appstore`.
   - Production: `https://api.yabidi.com/v1/webhooks/appstore` (canlı sunucu açılınca).
