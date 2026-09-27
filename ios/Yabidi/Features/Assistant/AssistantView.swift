@@ -26,8 +26,8 @@ struct AssistantView: View {
     @State private var afterSheet: (() -> Void)?
 
     private let bottomID = "asst-bottom"
-    /// Sesle yazma ve sesli sohbet açık mı (docs/decisions/launch-v1.md §7: kararlıysa v1'de). Kapatılırsa mikrofon
-    /// yazma alanına odaklanır (klavyedeki dikte) ve başlıkta sesli sohbet düğmesi olmaz.
+    /// Sesli sohbet açık mı (docs/decisions/launch-v1.md §7: kararlıysa v1'de). Kapatılırsa yazma alanında sesli
+    /// sohbet düğmesi olmaz; dikte klavyedeki mikrofonla yapılır.
     private static let voiceEnabled = true
 
     var body: some View {
@@ -70,9 +70,6 @@ struct AssistantView: View {
         .navigationSubtitle(String(localized: .assistantNavSubtitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if Self.voiceEnabled {
-                ToolbarItem(placement: .topBarTrailing) { voiceToggle }
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     composerFocused = false
@@ -172,23 +169,6 @@ struct AssistantView: View {
         action?()
     }
 
-    // MARK: - Başlık
-
-    /// Sesli sohbet düğmesi (dalga): açıkken dolu.
-    private var voiceToggle: some View {
-        Button {
-            composerFocused = false
-            dictation.cancel()
-            voice.toggle(model: model, store: store)
-        } label: {
-            Image(systemName: voice.isActive ? "waveform.circle.fill" : "waveform")
-        }
-        .accessibilityLabel(.assistantVoiceToggleLabel)
-        .accessibilityValue(voice.isActive ? Text(.assistantVoiceToggleOn) : Text(.assistantVoiceToggleOff))
-        .accessibilityHint(voice.isActive ? Text(.assistantVoiceToggleHintOn) : Text(.assistantVoiceToggleHintOff))
-        .disabled(!voice.isActive && !model.canSend(store))
-    }
-
     // MARK: - Giriş çubuğu
 
     /// Sekme çubuğunun üstünde yüzen bölge: kota bandı + giriş çubuğu (sesli sohbette panel).
@@ -261,9 +241,9 @@ struct AssistantView: View {
                     } else if canSubmit && enabled {
                         sendButton
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
-                    } else {
-                        micButton(enabled: enabled)
-                            .transition(.opacity)
+                    } else if Self.voiceEnabled {
+                        voiceChatButton(enabled: enabled)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
                     }
                 }
                 .padding(.leading, YBSpace.s4)
@@ -328,51 +308,26 @@ struct AssistantView: View {
         .accessibilityLabel(.assistantAttachA11yLabel)
     }
 
-    /// Mikrofon: dokununca konuşma telefonda yazıya dökülür (dokunma alanı 44 pt).
-    @ViewBuilder
-    private func micButton(enabled: Bool) -> some View {
-        if Self.voiceEnabled {
-            voiceMicButton(enabled: enabled)
-        } else {
-            micHint(enabled: enabled)
-        }
-    }
-
-    /// Mikrofon ipucu: alana odaklanır; dikte klavyedeki mikrofonla yapılır.
-    private func micHint(enabled: Bool) -> some View {
-        Button {
-            composerFocused = true
-        } label: {
-            Image(systemName: "mic")
-                .font(.body)
-                .foregroundStyle(enabled ? Color.ybTextSecondary : Color.ybTextDisabled)
-                .frame(width: 32, height: YBSize.controlMd)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(.assistantComposerDictateA11yLabel)
-        .accessibilityHint(.assistantComposerKeyboardDictationHint)
-    }
-
-    private func voiceMicButton(enabled: Bool) -> some View {
+    /// `yb-voice`: yazma alanı boşken gönder düğmesinin yerinde sesli sohbet (32 pt `primary` daire, dalga). Yazıya
+    /// dökme için ayrı mikrofon yok: klavyedeki dikte aynı işi görüyor (kurucu kararı, 27 Eylül 2026).
+    private func voiceChatButton(enabled: Bool) -> some View {
         Button {
             composerFocused = false
-            dictation.toggle(model: model)
+            dictation.cancel()
+            voice.start(model: model, store: store)
         } label: {
-            Image(systemName: "mic")
-                .font(.body)
-                .foregroundStyle(enabled ? Color.ybTextSecondary : Color.ybTextDisabled)
+            Image(systemName: "waveform")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(enabled ? Color.ybOnPrimary : Color.ybTextDisabled)
+                .frame(width: 32, height: 32)
+                .background(enabled ? Color.ybPrimary : Color.ybSurface2, in: Circle())
                 .frame(width: YBSize.touchMin, height: YBSize.controlMd)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(.assistantComposerDictateA11yLabel)
-        .accessibilityHint(.assistantComposerDictateA11yHint)
-        .accessibilityAction(named: Text(.assistantComposerStartVoiceChat)) {
-            voice.start(model: model, store: store)
-        }
+        .accessibilityLabel(.assistantVoiceToggleLabel)
+        .accessibilityHint(.assistantVoiceToggleHintOff)
     }
 
     /// Dinlerken: `primary` daire içinde durdur; etrafında ses düzeyi.
