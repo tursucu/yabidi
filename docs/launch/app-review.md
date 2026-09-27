@@ -258,7 +258,7 @@ AI ASSISTANT (center tab "Assistant")
 - Ask "Where did my money go this month?" for a summary of your own data.
 - Ask "What if I pay $200 more on my cards each month?": free accounts get the purchase screen; Premium gets a simulation marked "Simulation, not advice".
 - Ask "Which stock should I buy?": the assistant declines to advise and offers your own data.
-- Voice: tap the waveform button (top right), allow microphone and speech recognition, and speak. Speech is transcribed on the device; only text is sent.
+- Voice: with the message field empty, tap the blue waveform button at its right end, allow microphone and speech recognition, and speak. Speech is transcribed on the device; only text is sent.
 - Report: tap the flag under any assistant reply (or long-press it) and choose a reason.
 - Receipts: tap + and choose Take photo, Choose photo or Choose file (PDF or image). The iPhone reads the text and masks card numbers, IBANs, ID numbers, emails and the user's name; only that text is sent, never the image or file. The assistant proposes the transactions; nothing is saved until you confirm.
 The header always says "You're chatting with AI". This account has no message limit; free accounts get 10 a month.
@@ -278,7 +278,7 @@ Summary > profile icon > Data > "Delete my account and data" > confirm. This del
 AI DATA SHARING
 Before the first message, the app asks for explicit permission to send the user's message, masked document text, recent conversation, assistant memory and a summary of their yabidi data to Anthropic to write replies. Users can withdraw permission, view and delete memory and delete chat history in Profile > Assistant and AI. Anthropic does not train models on this data. Privacy Policy: https://yabidi.com/privacy
 
-Contact: [name], [email], [phone]
+Contact: Mehmet Tursucu, mehmet.tursucu@yabidi.com
 ```
 
 Subscription review notes (one per product, same text): "Premium adds unlimited AI assistant messages (free: 10 a month), unlimited savings goals (free: 1 active goal) and one payoff plan across several debts (free: 1 debt). Open Plans > Goals > New goal, Plans > Debts > See Premium, or Summary > profile icon > yabidi Premium. Review account: see the app's review notes."
