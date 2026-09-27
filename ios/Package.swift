@@ -12,8 +12,10 @@ let package = Package(
     ],
     targets: [
         // Testler örnek verilerle çalışır (26 Eylül 2026); uygulama varsayılan olarak kullanıcının verisiyle açılır.
-        // Örnek görünüm (DemoData/mock-view.json) uygulamada olduğu gibi paketten okunur.
-        .target(name: "YabidiModel", path: "Shared/Model", resources: [.copy("DemoData/mock-view.json")],
+        // Örnek görünümler (DemoData/mock-view*.json: TR, ABD, Kanada) uygulamada olduğu gibi paketten okunur.
+        .target(name: "YabidiModel", path: "Shared/Model",
+                resources: [.copy("DemoData/mock-view.json"), .copy("DemoData/mock-view.us.json"),
+                            .copy("DemoData/mock-view.ca.json")],
                 swiftSettings: [.define("YB_DEMO_DEFAULT")]),
         .testTarget(name: "YabidiModelTests", dependencies: ["YabidiModel"], path: "Tests/YabidiModelTests"),
     ],

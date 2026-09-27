@@ -4,8 +4,9 @@ import Foundation
 /// - `live`: kullanıcının kendi verisi. Telefonda tutulmaz: girişten sonra sunucudan yüklenir, bellekte durur,
 ///   değişiklikler sunucuya gönderilir (`FinanceSync`, docs/decisions/data-on-server.md). Tarih gerçek gündür.
 /// - `demo`: örnek veriler (26 Eylül 2026'ya sabit), yalnızca bellekte; sunucuya bağlanmaz. Tanıtım, tasarım
-///   incelemesi ve ekran görüntüsü testleri için.
-enum DataMode: String, Codable, Sendable {
+///   incelemesi ve ekran görüntüsü testleri için. Hangi örnek setin (TR, ABD, Kanada) açılacağını `DemoMarket` seçer.
+/// İzolasyonsuzdur: tarih biçimi (`WireFormat`) de örnek modun saat dilimini okur.
+nonisolated enum DataMode: String, Codable, Sendable {
     case live, demo
 
     /// Widget ile ortak ayarların App Group'u.
