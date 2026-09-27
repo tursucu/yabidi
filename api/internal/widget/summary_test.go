@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -22,6 +23,10 @@ import (
 
 // Örnek verinin günü: 26 Eylül 2026 Cumartesi, 15:00 İstanbul (graph testleriyle aynı an).
 var now = time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)
+
+var update = flag.Bool("update", false, "spec/widget-summary.json dosyasını yeniden yaz")
+
+func specPath(name string) string { return filepath.Join("..", "..", "..", "spec", name) }
 
 // fixture spec/mock-data.json'u syncFinance ile yazar; widget özeti ve GraphQL görünümü aynı depodan, aynı anda okunur.
 type fixture struct {
@@ -85,7 +90,7 @@ func (f *fixture) summary(t *testing.T) (Summary, map[string]any) {
 // loadMockData spec/mock-data.json'un tamamını tek partide yazar (graph testlerindeki mockChanges gibi).
 func (f *fixture) loadMockData(t *testing.T) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "spec", "mock-data.json"))
+	raw, err := os.ReadFile(specPath("mock-data.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,5 +271,46 @@ func TestSummaryEmpty(t *testing.T) {
 	}
 	if c, ok := raw["budget"].(map[string]any)["critical"].([]any); !ok || len(c) != 0 {
 		t.Errorf("critical boş liste olmalı: %v", raw["budget"])
+	}
+}
+
+// spec/widget-summary.json iOS'la ortak sözleşmedir: örnek verinin özeti, tutarlar açık ve gizli; iOS WidgetSummary
+// bu dosyayı çözer. Güncellemek için -update bayrağıyla çalıştır (go test ./internal/widget -update).
+func TestSummarySpecFixture(t *testing.T) {
+	f := newFixture(t)
+	f.loadMockData(t)
+	shown, _ := f.summary(t)
+	f.gql(t, `mutation { updateProfile(input: {amountsHidden: true}) { profile { amountsHidden } } }`, nil)
+	hidden, _ := f.summary(t)
+	file := struct {
+		About  string  `json:"about"`
+		Shown  Summary `json:"shown"`
+		Hidden Summary `json:"hidden"`
+	}{
+		About: "GET /v1/widget/summary yanıtı (api/internal/widget): spec/mock-data.json, 26 Eylül 2026 15:00 İstanbul. " +
+			"shown: tutarlar açık; hidden: amountsHidden açık, tutarlar null. iOS WidgetSummary bu dosyayı çözer. " +
+			"Üretim: api klasöründe go test ./internal/widget -update",
+		Shown: shown, Hidden: hidden,
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(file); err != nil {
+		t.Fatal(err)
+	}
+	path := specPath("widget-summary.json")
+	if *update {
+		if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("yazıldı: %s", path)
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%s yok: go test ./internal/widget -update", path)
+	}
+	if !bytes.Equal(buf.Bytes(), want) {
+		t.Fatalf("spec/widget-summary.json güncel değil: go test ./internal/widget -update")
 	}
 }

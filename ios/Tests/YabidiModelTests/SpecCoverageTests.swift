@@ -9,6 +9,7 @@ struct SpecCoverageTests {
     static let covered: Set<String> = [
         "format.json", "debt-plan.json", "budget-thresholds.json", "due-badges.json",
         "amount-parse.json", "turkish-suffix.json", "chart-axis.json", "mock-data.json", "mock-view.json",
+        "widget-summary.json",
     ]
 
     /// Kökteki JSON dosyaları. Alt klasörler (fixtures/) ve .jsonl dosyaları API tarafınındır.

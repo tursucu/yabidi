@@ -14,6 +14,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 | `turkish-suffix.json` | Türkçe ekler: iyelik, bulunma, ayrılma, yönelme, -ki, de/da | `TurkishSuffix` |
 | `chart-axis.json` | Grafik ekseni etiketi ve yuvarlak adım | `ChartAxis` |
 | `mock-data.json` | MockData'nın JSON dışa aktarımı; modellerin Codable biçimi | `MockData`, modeller |
+| `widget-summary.json` | Widget özeti (`GET /v1/widget/summary`): örnek verinin 26 Eylül özeti, tutarlar açık ve gizli. API üretir (`go test ./internal/widget -update`) | `WidgetSummary` |
 
 `chat-scope.jsonl` ve `fixtures/` API tarafınındır; biçimlerini API belgeler, iOS testleri bunlara bakmaz.
 
