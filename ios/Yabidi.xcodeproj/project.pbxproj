@@ -370,6 +370,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = yabidi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of receipts and documents so the assistant can add them for you.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "yabidi uses Face ID to lock the app so only you can open it.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "yabidi uses the microphone so you can talk to the assistant. Your recordings stay on your phone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "yabidi uses speech recognition to turn what you say into text on your phone. Your recordings stay on your phone.";
@@ -407,6 +408,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = yabidi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of receipts and documents so the assistant can add them for you.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "yabidi uses Face ID to lock the app so only you can open it.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "yabidi uses the microphone so you can talk to the assistant. Your recordings stay on your phone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "yabidi uses speech recognition to turn what you say into text on your phone. Your recordings stay on your phone.";

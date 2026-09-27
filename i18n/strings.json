@@ -38,6 +38,45 @@
   }
  },
  {
+  "id": "infoPlist.NSCameraUsageDescription",
+  "surface": "infoPlist",
+  "tr": "Fişlerinin ve belgelerinin fotoğrafını çek, asistan onları senin için eklesin.",
+  "en": "Take photos of receipts and documents so the assistant can add them for you.",
+  "enState": "reviewed",
+  "context": "iOS system permission alert shown the first time the user taps + › Take photo in the assistant. Must explain why the app needs the camera, as a full sentence. Only the text read from the photo leaves the phone; the photo itself never does.",
+  "locations": [
+   "ios/Yabidi.xcodeproj/project.pbxproj"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Re-added 27 Sep 2026 for document reading (founder's English copy). Set via INFOPLIST_KEY_NSCameraUsageDescription (Debug and Release); goes into InfoPlist.xcstrings.",
+  "de": {
+   "value": "Fotografiere Belege und Dokumente, damit der Assistent sie für dich hinzufügen kann.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Prenez en photo vos tickets de caisse et vos documents pour que l’assistant les ajoute pour vous.",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Prenez en photo vos reçus et vos documents pour que l’assistant les ajoute pour vous.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Scatta foto di scontrini e documenti così l’assistente può aggiungerli per te.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Haz fotos de tus tickets y documentos para que el asistente los añada por ti.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Maak foto’s van bonnetjes en documenten, dan voegt de assistent ze voor je toe.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "infoPlist.NSFaceIDUsageDescription",
   "surface": "infoPlist",
   "tr": "Uygulamayı Face ID ile kilitlemek için kullanırız.",
