@@ -4,17 +4,87 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/review"
 )
 
 func env(m map[string]string) func(string) string {
 	return func(k string) string { return m[k] }
 }
 
+// strongSecret yalnızca testte kullanılan, rastgele görünen bir JWT_SECRET
+// (WeakSecret'tan geçer). Gerçek sırlar ~/yabidi-secrets'ta durur.
+const strongSecret = "unit-fixture-k7Qp2vX9mZ4rT8wB1nL6yC3hF5jD0sGa"
+
+// testEncryptionKey yalnızca testte kullanılan TOKEN_ENCRYPTION_KEY: 0..31 baytlarının base64'ü.
+const testEncryptionKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+
+func TestSIWASettings(t *testing.T) {
+	load := func(appEnv string, extra map[string]string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		for k, v := range extra {
+			m[k] = v
+		}
+		return Load(env(m))
+	}
+	full := map[string]string{"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/run/secrets/AuthKey_7GR42Z63K6.p8",
+		"APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey}
+	c, err := load("production", full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.SIWAEnabled() || c.AppleSIWATeamID != "8FX2KQ33T6" || c.AppleAuthURL != "https://appleid.apple.com" ||
+		len(c.TokenEncryptionKey) != 32 || c.TokenEncryptionKey[31] != 31 {
+		t.Fatalf("ayarlar: %+v", c)
+	}
+	if s := c.String(); !strings.Contains(s, "siwa=true") || strings.Contains(s, testEncryptionKey) {
+		t.Fatalf("özet: %s", s)
+	}
+	// Ekip kimliği boşsa APNS_TEAM_ID kullanılır (aynı .p8 iki işi de görür).
+	noTeam := map[string]string{"APNS_KEY_ID": "7GR42Z63K6", "APNS_TEAM_ID": "8FX2KQ33T6", "APNS_KEY_FILE": "/run/secrets/AuthKey_7GR42Z63K6.p8"}
+	for k, v := range full {
+		if k != "APPLE_SIWA_TEAM_ID" {
+			noTeam[k] = v
+		}
+	}
+	if c, err := load("production", noTeam); err != nil || c.AppleSIWATeamID != "8FX2KQ33T6" {
+		t.Fatalf("APNS_TEAM_ID'ye düşmeli: %v %q", err, c.AppleSIWATeamID)
+	}
+	// dev: şifreleme anahtarı yoksa JWT_SECRET'tan türetilir (uyarıyla); canlıda zorunludur.
+	devNoKey := map[string]string{"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/tmp/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6"}
+	if c, err := load("dev", devNoKey); err != nil || len(c.TokenEncryptionKey) != 32 || !strings.Contains(strings.Join(c.Warnings, "\n"), "TOKEN_ENCRYPTION_KEY") {
+		t.Fatalf("dev'de türetilmeli: %v %v", err, c.Warnings)
+	}
+	bad := map[string]map[string]string{
+		"yalnızca anahtar kimliği": {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"yalnızca dosya":           {"APPLE_SIWA_KEY_FILE": "/run/secrets/k.p8", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"şifreleme anahtarı yok":   devNoKey,
+		"kısa anahtar kimliği":     {"APPLE_SIWA_KEY_ID": "7GR42", "APPLE_SIWA_KEY_FILE": "/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"ekip kimliği yok":         {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/k.p8", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"http kimlik sunucusu":     {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey, "APPLE_AUTH_URL": "http://appleid.apple.com"},
+		"kısa şifreleme anahtarı":  {"TOKEN_ENCRYPTION_KEY": "AAECAwQFBgc="},
+		"zayıf şifreleme anahtarı": {"TOKEN_ENCRYPTION_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},
+	}
+	for name, extra := range bad {
+		if _, err := load("production", extra); err == nil || !(strings.Contains(err.Error(), "APPLE_") || strings.Contains(err.Error(), "TOKEN_ENCRYPTION_KEY")) {
+			t.Errorf("%s: reddedilmeli: %v", name, err)
+		}
+	}
+	// Canlıda kapalıysa yüksek sesli uyarı; dev'de sessiz.
+	if c, err := load("production", nil); err != nil || !strings.Contains(strings.Join(c.Alerts, "\n"), "APPLE_SIWA_KEY_ID") {
+		t.Fatalf("canlı uyarısı bekleniyordu: %v %v", err, c.Alerts)
+	}
+	if c, err := load("dev", nil); err != nil || strings.Contains(strings.Join(c.Warnings, "\n"), "APPLE_SIWA") {
+		t.Fatalf("dev'de uyarı olmamalı: %v %v", err, c.Warnings)
+	}
+}
+
 func base() map[string]string {
 	return map[string]string{
 		"APP_ENV":    "dev",
 		"MONGO_URI":  "mongodb://mongo:27017/yabidi",
-		"JWT_SECRET": strings.Repeat("s", 40),
+		"JWT_SECRET": strongSecret,
 	}
 }
 
@@ -120,19 +190,103 @@ func TestNotificationDefaults(t *testing.T) {
 	}
 	m := base()
 	m["APP_ENV"] = "production"
-	m["JWT_SECRET"] = strings.Repeat("p", 40)
+	m["JWT_SECRET"] = strongSecret
 	c, err = Load(env(m))
 	if err != nil {
 		t.Fatal(err)
 	}
-	warned := strings.Join(c.Warnings, "\n")
+	// Canlıda eksik Resend ve APNs yüksek sesli uyarıdır (Alerts), sıradan uyarı değil.
+	alerted := strings.Join(c.Alerts, "\n")
 	for _, want := range []string{"RESEND_API_KEY", "APNS"} {
-		if !strings.Contains(warned, want) {
-			t.Fatalf("prod uyarısı %q yok: %s", want, warned)
+		if !strings.Contains(alerted, want) {
+			t.Fatalf("prod uyarısı %q yok: %s", want, alerted)
 		}
 	}
 	if s := c.String(); !strings.Contains(s, "mail=off") || !strings.Contains(s, "apns=off") {
 		t.Fatalf("prod özeti: %s", s)
+	}
+}
+
+// production'da hizmeti bozan her eksik ayar Alerts'e düşer; dolu ayarda uyarı yok.
+func TestProductionAlerts(t *testing.T) {
+	m := base()
+	m["APP_ENV"] = "production"
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	alerted := strings.Join(c.Alerts, "\n")
+	for _, want := range []string{"RESEND_API_KEY", "APNS", "ANTHROPIC_API_KEY", "GOOGLE_CLIENT_IDS", "TRUSTED_PROXIES", "APPLE_SIWA_KEY_ID"} {
+		if !strings.Contains(alerted, want) {
+			t.Errorf("canlı uyarısı %q yok: %s", want, alerted)
+		}
+	}
+	if warned := strings.Join(c.Warnings, "\n"); strings.Contains(warned, "RESEND_API_KEY") {
+		t.Errorf("canlıda aynı eksik iki kez yazılmamalı: %s", warned)
+	}
+
+	m["RESEND_API_KEY"] = "re_test_value"
+	m["ANTHROPIC_API_KEY"] = "anthropic-test-value"
+	m["GOOGLE_CLIENT_IDS"] = "a.apps.googleusercontent.com"
+	m["TRUSTED_PROXIES"] = "172.30.0.0/24"
+	m["APNS_KEY_ID"], m["APNS_TEAM_ID"], m["APNS_KEY_FILE"] = "KEY1234567", "TEAM123456", "/run/secrets/AuthKey.p8"
+	m["APPLE_SIWA_KEY_ID"], m["APPLE_SIWA_KEY_FILE"] = "KEY1234567", "/run/secrets/AuthKey.p8"
+	m["TOKEN_ENCRYPTION_KEY"] = testEncryptionKey
+	if c, err = Load(env(m)); err != nil || len(c.Alerts) != 0 {
+		t.Fatalf("tam ayarda canlı uyarısı olmamalı: %v %v", err, c.Alerts)
+	}
+
+	// staging ve dev yüksek sesli uyarı üretmez (staging'de sıradan uyarıdır).
+	for _, e := range []string{"dev", "staging"} {
+		m := base()
+		m["APP_ENV"] = e
+		if c, err := Load(env(m)); err != nil || len(c.Alerts) != 0 {
+			t.Fatalf("%s: Alerts boş olmalı: %v %v", e, err, c.Alerts)
+		}
+	}
+}
+
+func TestWeakJWTSecret(t *testing.T) {
+	weak := map[string]string{
+		"tek karakter":   strings.Repeat("s", 40),
+		"iki karakter":   strings.Repeat("ab", 20),
+		"kısa tekrar":    strings.Repeat("k7Qp2vX9", 5),
+		"artan dizi":     "abcdefghijklmnopqrstuvwxyz0123456789",
+		"azalan dizi":    "zyxwvutsrqponmlkjihgfedcba9876543210",
+		"örnek sözcük":   "my-super-long-jwt-secret-for-yabidi-api-2026",
+		"parola sözcüğü": "Password1234567890abcdefghijKLMNOP",
+		"marka adı":      "yabidi-9f8e7d6c5b4a39281706aa55bb66cc",
+		"değiştir":       "changeme-9f8e7d6c5b4a39281706aa55bb66cc",
+	}
+	for name, secret := range weak {
+		if WeakSecret(secret) == "" {
+			t.Errorf("%s: zayıf sayılmalı: %q", name, secret)
+		}
+		for _, e := range []string{"staging", "production"} {
+			m := base()
+			m["APP_ENV"] = e
+			m["JWT_SECRET"] = secret
+			if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "JWT_SECRET zayıf") {
+				t.Errorf("%s/%s: reddedilmeli: %v", name, e, err)
+			}
+		}
+		// dev'de yalnızca uyarı.
+		m := base()
+		m["JWT_SECRET"] = secret
+		c, err := Load(env(m))
+		if err != nil || !strings.Contains(strings.Join(c.Warnings, "\n"), "JWT_SECRET zayıf") {
+			t.Errorf("%s/dev: uyarıyla açılmalı: %v %v", name, err, c.Warnings)
+		}
+	}
+	// Rastgele üretilmiş sırlar (openssl rand -base64 48 ve -hex 32 biçimleri) geçer.
+	for _, secret := range []string{
+		strongSecret,
+		"q2Zt8kP1xV7nR4mW9cJ6hB3yF0sL5dGaT8uE2iO7pA1zX4vN6bM9",
+		"3f9c1a7e5b2d8046f1c3e9a7b5d2f8046a1c3e5b7d9f2048c6e1a3b5d7f9024",
+	} {
+		if why := WeakSecret(secret); why != "" {
+			t.Errorf("güçlü sır reddedilmemeli (%s): %q", why, secret)
+		}
 	}
 }
 
@@ -168,7 +322,7 @@ func TestEnvNames(t *testing.T) {
 	for _, e := range []string{"dev", "staging", "production"} {
 		m := base()
 		m["APP_ENV"] = e
-		m["JWT_SECRET"] = strings.Repeat("e", 40)
+		m["JWT_SECRET"] = strongSecret
 		c, err := Load(env(m))
 		if err != nil {
 			t.Fatalf("%s kabul edilmeli: %v", e, err)
@@ -199,7 +353,7 @@ func TestEnvNames(t *testing.T) {
 func TestStagingLikeProduction(t *testing.T) {
 	m := base()
 	m["APP_ENV"] = "staging"
-	m["JWT_SECRET"] = strings.Repeat("t", 40)
+	m["JWT_SECRET"] = strongSecret
 	c, err := Load(env(m))
 	if err != nil {
 		t.Fatal(err)
@@ -224,7 +378,7 @@ func TestOTPTestCode(t *testing.T) {
 	load := func(appEnv, otp string) (Config, error) {
 		m := base()
 		m["APP_ENV"] = appEnv
-		m["JWT_SECRET"] = strings.Repeat("o", 40)
+		m["JWT_SECRET"] = strongSecret
 		m["OTP_TEST_CODE"] = otp
 		return Load(env(m))
 	}
@@ -336,5 +490,132 @@ func TestFreeAIMessagesPerMonth(t *testing.T) {
 		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "FREE_AI_MESSAGES_PER_MONTH") {
 			t.Fatalf("%q reddedilmeli: %v", bad, err)
 		}
+	}
+}
+
+func TestClientSettings(t *testing.T) {
+	c, err := Load(env(base()))
+	if err != nil || c.MinAppVersion != DefaultMinAppVersion || c.SupportURL != DefaultSupportURL {
+		t.Fatalf("varsayılanlar: %v %q %q", err, c.MinAppVersion, c.SupportURL)
+	}
+	for _, v := range []string{"1", "1.0", "1.2.3", "10.20.30"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if c, err := Load(env(m)); err != nil || c.MinAppVersion != v {
+			t.Errorf("%q kabul edilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"1.0.0.0", "v1.0", "1.0-beta", "1..0", "1.0 (42)"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "MIN_APP_VERSION") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"http://yabidi.com/support", "yabidi.com/support", "https://", "https://user:pass@yabidi.com/support"} {
+		m := base()
+		m["SUPPORT_URL"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "SUPPORT_URL") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
+		}
+	}
+}
+
+// reviewJSON verilen kodla tek adreslik REVIEW_ACCOUNTS değeri (strongSecret'la).
+func reviewJSON(email, code string) string {
+	h := review.CodeHMAC(review.Key([]byte(strongSecret)), email, code)
+	return `[{"email":"` + email + `","codeHMAC":"` + h + `","dataset":"us"}]`
+}
+
+// production inceleme hesaplarını kabul eder ve OTP_TEST_CODE'u yine reddeder
+// (docs/launch/app-review.md §4 testleri).
+func TestReviewAccounts(t *testing.T) {
+	load := func(appEnv string, extra map[string]string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		m["RESEND_API_KEY"] = "re_test_value"
+		for k, v := range extra {
+			m[k] = v
+		}
+		return Load(env(m))
+	}
+	on := map[string]string{"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "482913")}
+
+	c, err := load("production", on)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.ReviewLogin() || len(c.ReviewAccounts) != 1 || c.ReviewAccounts[0].Email != "review-us@yabidi.com" || c.ReviewAccounts[0].Dataset != "us" {
+		t.Fatalf("production inceleme hesabını kabul etmeli: %+v", c.ReviewAccounts)
+	}
+	if s := c.String(); !strings.Contains(s, "reviewAccounts=1") || strings.Contains(s, "review-us") || strings.Contains(s, c.ReviewAccounts[0].CodeHMAC) {
+		t.Fatalf("özet yalnızca sayıyı yazmalı: %s", s)
+	}
+	if c, err := load("staging", on); err != nil || !c.ReviewLogin() {
+		t.Fatalf("staging de kabul etmeli: %v", err)
+	}
+	// production'da OTP_TEST_CODE inceleme hesabı olsa da reddedilir.
+	withOTP := map[string]string{"OTP_TEST_CODE": "246810"}
+	for k, v := range on {
+		withOTP[k] = v
+	}
+	if _, err := load("production", withOTP); err == nil || !strings.Contains(err.Error(), "OTP_TEST_CODE") {
+		t.Fatalf("production'da OTP_TEST_CODE reddedilmeli: %v", err)
+	}
+	// Test sunucusunun sabit kodu inceleme kodu olamaz.
+	sameAsOTP := map[string]string{"OTP_TEST_CODE": "246810", "REVIEW_LOGIN_ENABLED": "true",
+		"REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "246810")}
+	if _, err := load("staging", sameAsOTP); err == nil || !strings.Contains(err.Error(), "kod zayıf") {
+		t.Fatalf("OTP_TEST_CODE ile aynı kod reddedilmeli: %v", err)
+	}
+
+	// dev'de yok sayılır.
+	if c, err := load("dev", on); err != nil || c.ReviewLogin() || !strings.Contains(strings.Join(c.Warnings, "\n"), "REVIEW_LOGIN_ENABLED yalnızca") {
+		t.Fatalf("dev'de yok sayılmalı: %v %v", err, c.Warnings)
+	}
+	// Kapalıyken liste yok sayılır, açılış bozulmaz.
+	if c, err := load("production", map[string]string{"REVIEW_ACCOUNTS": "bozuk"}); err != nil || c.ReviewLogin() {
+		t.Fatalf("kapalıyken liste yok sayılmalı: %v", err)
+	}
+
+	bad := map[string]map[string]string{
+		"liste yok":          {"REVIEW_LOGIN_ENABLED": "true"},
+		"bozuk bayrak":       {"REVIEW_LOGIN_ENABLED": "evet"},
+		"bozuk JSON":         {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": "review-us@yabidi.com:482913"},
+		"başka alan adı":     {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review@gmail.com", "482913")},
+		"tekrar eden kod":    {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "000000")},
+		"ardışık kod":        {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "123456")},
+		"azalan ardışık":     {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "987654")},
+		"bilinmeyen alan":    {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": `[{"email":"review-us@yabidi.com","code":"482913","dataset":"us"}]`},
+		"veri seti geçersiz": {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": strings.Replace(reviewJSON("review-us@yabidi.com", "482913"), `"us"`, `"u"`, 1)},
+	}
+	for name, extra := range bad {
+		if _, err := load("production", extra); err == nil || !strings.Contains(err.Error(), "REVIEW_") {
+			t.Errorf("%s: reddedilmeli: %v", name, err)
+		}
+	}
+}
+
+// Canlıda Resend yokken inceleme hesabı açıksa uygulama e-posta girişini gizler: yüksek sesli uyarı.
+func TestReviewAccountsNeedEmailLogin(t *testing.T) {
+	m := base()
+	m["APP_ENV"] = "production"
+	m["REVIEW_LOGIN_ENABLED"] = "true"
+	m["REVIEW_ACCOUNTS"] = reviewJSON("review-us@yabidi.com", "482913")
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.EmailLoginAvailable() || !strings.Contains(strings.Join(c.Alerts, "\n"), "App Review inceleme hesabıyla giremez") {
+		t.Fatalf("uyarı bekleniyordu: %v", c.Alerts)
+	}
+	m["RESEND_API_KEY"] = "re_test_value"
+	if c, err = Load(env(m)); err != nil || !c.EmailLoginAvailable() || strings.Contains(strings.Join(c.Alerts, "\n"), "inceleme") {
+		t.Fatalf("Resend varken uyarı olmamalı: %v %v", err, c.Alerts)
+	}
+	// İnceleme hesabı kapalıysa canlıda hatırlatma yazılır (uyarı düzeyinde).
+	delete(m, "REVIEW_LOGIN_ENABLED")
+	if c, err = Load(env(m)); err != nil || !strings.Contains(strings.Join(c.Warnings, "\n"), "REVIEW_LOGIN_ENABLED kapalı") {
+		t.Fatalf("hatırlatma bekleniyordu: %v %v", err, c.Warnings)
 	}
 }

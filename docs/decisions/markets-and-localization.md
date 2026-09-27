@@ -80,10 +80,35 @@ Telefon yalnızca gösterir (server-calculations.md). Ülkeye özgü her şey su
 - **Türkçe ek kuralları** (`internal/calc/tr/suffix.go`, `spec/turkish-suffix.json`) yalnızca Türkçe metinde kullanılır.
 - **App Store sayfası** her dilde ayrı hazırlanır: ad, alt başlık, açıklama, anahtar kelimeler ve ekran görüntüleri.
 
-## 4. Örnek veri (öneri)
-- Örnek veri modu bugün Türk verisiyle çalışıyor (`spec/mock-data.json`: Garanti Bonus, Migros).
-- Her birincil ülke için ayrı bir set olur; ilki ABD (Chase, Amex, dolar).
-- Ekran görüntüsü testleri ve App Store görselleri o dilin setiyle çekilir.
+## 4. Örnek veri (kurucu, 27 Eylül 2026: ilk yayın ABD, Kanada, Türkiye)
+- İlk yayının üç pazarının her biri için bir örnek set var. Ekran görüntüleri ve testler bu setlerle çalışır.
+  - Sürüm derlemesinde örnek veri yalnızca açılış argümanıyla açılır (`-ybDemoData`; launch-v1.md §5). "Örnek verilerle dene" seçimini yalnızca geliştirme derlemesi okur.
+  - App Review, örnek verili bir inceleme hesabıyla gerçek modda çalışır. Hesabın verisi aynı setten `syncFinance` ile yazılabilir (demoexport'un yaptığı gibi).
+  - **Türkiye (varsayılan):** `spec/mock-data.json` → `spec/mock-view.json`; TRY, Europe/Istanbul.
+  - **ABD:** `spec/mock-data.us.json` → `spec/mock-view.us.json`; USD, America/New_York.
+    - Hesaplar: Chase, Amex Gold, Capital One Quicksilver, Ally taşıt kredisi, Nelnet öğrenim kredisi ve Fidelity 401(k).
+  - **Kanada:** `spec/mock-data.ca.json` → `spec/mock-view.ca.json`; CAD, America/Toronto.
+    - Hesaplar: RBC, TD, CIBC Dividend Visa, TD Auto Finance ve Wealthsimple TFSA.
+  - Üçü de aynı ana göredir: 26 Eylül 2026 12:00, setin saat diliminde. Setlerin hikâyesi `spec/README.md`'de.
+- **Rakamları sunucu hesaplar.** `api/internal/calc/demoexport` her seti bellek deposuna yazar ve toplamları setin para biriminde hesaplar (`calc.Rates.In`). Görünüm GraphQL `financeView` yanıtıdır; telefon yalnızca gösterir.
+- **Faiz:** model aylık oran tutar (`monthlyInterestPercent`). ABD ve Kanada setlerinde bu alan APR ÷ 12'dir, 4 ondalığa yuvarlanır (%27,24 → 2,27; %20,99 → 1,7492). Yıllık oran alanı gelince setler ona geçer.
+- **Uygulama seti örnek veri modunda açılışta bir kez seçer** (`DemoMarket`):
+  1. `-ybDemoMarket us|ca|tr` argümanı (ekran görüntüleri; `YB_DEMO_MARKET=us ios/scripts/snap.sh …`).
+  2. Cihazın ilk dili Türkçeyse Türkiye.
+     - Geçici kural: arayüz bugün yalnızca Türkçe ve TR ekran görüntüsü tabanı değişmemeli. İngilizce arayüz gelince kaldırılır.
+  3. Cihaz bölgesi: US → ABD, CA → Kanada, TR → Türkiye, diğerleri ABD. Bölge yoksa ABD.
+  - Gerçek modda (önizlemeler, uygulama içi testler, widget galerisi) örnek görünüm Türkiye setidir, bölgeden bağımsız.
+- **App Store ülkesi (StoreKit `Storefront.current`) kullanılmıyor.**
+  - Bu değer yalnızca async okunuyor, set ise ilk kareden önce gerekiyor.
+  - Senkron `SKPaymentQueue.storefront` iOS 18'den beri kullanımdan kalktı.
+  - Hesap ülkesi (bölüm 1) gelince örnek set de ona bağlanabilir.
+- **Örnek modun saati ve para birimi setinkidir** (`WireFormat.timeZone`, `Fmt.defaultCurrency`).
+  - Gerçek mod değişmedi: İstanbul ve TRY.
+  - Gerçek modda sunucu tabanı `profile.baseCurrency`'ye bağlanınca `Fmt.defaultCurrency` da ona bağlanmalı.
+- **Sayı biçimi henüz Türkçedir** (1.250,50 $). İngilizce arayüzle birlikte yerel biçime geçer ($1,250.50).
+- **Örnek sohbetler:** `spec/demo-chat.{us,ca,tr}.json`, ekran görüntüleri için 3 tur.
+  - İçerik: asistan bir hareket ekler, bu ayki yeme-içme harcamasını söyler ve borç planını simüle eder.
+  - Rakamlar setin görünümüyle testte karşılaştırılır.
 
 ## 5. Canlı sunucunun yeri (öneri; kurucu kararı)
 - Uygulama tamamen API'den çalıştığı için her ekran sunucuya gider; gecikme doğrudan hissedilir.

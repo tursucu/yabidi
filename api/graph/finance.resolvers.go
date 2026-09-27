@@ -42,8 +42,12 @@ func (r *mutationResolver) DeleteMyAccount(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	// Apple token'ı depoda iptal kuyruğuna taşınır; iptal silmeyi beklemez (siwa).
 	if err := r.Store.DeleteUserData(ctx, p.UserID); err != nil {
 		return false, internal(ctx, err)
+	}
+	if r.AccountDeleted != nil {
+		r.AccountDeleted(p.UserID)
 	}
 	return true, nil
 }

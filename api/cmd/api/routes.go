@@ -26,6 +26,8 @@ type server struct {
 	memory    *memory.Service
 	graphql   http.Handler
 	reminders *reminder.Scheduler
+	// client GET /v1/config yanıtı (client_config.go).
+	client clientConfig
 }
 
 // routes uçları ve sınırlarını bağlar. Sınırlar bellek içidir (tek örnek).
@@ -34,6 +36,7 @@ func (s *server) routes() *http.ServeMux {
 	health := &healthHandler{store: s.store, ai: s.ai}
 	mux.HandleFunc("GET /healthz", health.live)
 	mux.HandleFunc("GET /readyz", health.ready)
+	s.clientConfigRoutes(mux)
 
 	authHandler := &auth.Handler{Service: s.auth}
 	authLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 10), "auth")

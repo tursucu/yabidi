@@ -71,6 +71,11 @@ const (
 //
 // Telefon doğrulaması v1'den kaldırıldı (26 Eylül 2026): eski belgelerde kalan
 // phone, phoneVerified ve phoneVerifiedAt alanları okunmaz.
+//
+// ReviewAccount: App Review inceleme hesabı (docs/launch/app-review.md §4).
+// İzin listesindeki (REVIEW_ACCOUNTS) bir adresle sabit kodla girişte true
+// olur; aynı adresle normal kodlu girişte (adres listeden çıkarılınca) false
+// olur. İnceleme hesapları Premium sayılır (docs/decisions/launch-v1.md §10).
 type User struct {
 	ID             ID        `bson:"_id"`
 	Provider       string    `bson:"provider"`
@@ -82,6 +87,7 @@ type User struct {
 	GivenName      string    `bson:"givenName,omitempty"`
 	FamilyName     string    `bson:"familyName,omitempty"`
 	NameSetByUser  bool      `bson:"nameSetByUser,omitempty"`
+	ReviewAccount  bool      `bson:"reviewAccount,omitempty"`
 	CreatedAt      time.Time `bson:"createdAt"`
 	UpdatedAt      time.Time `bson:"updatedAt"`
 	LastLoginAt    time.Time `bson:"lastLoginAt"`
@@ -99,6 +105,9 @@ type Profile struct {
 	GivenName     string
 	FamilyName    string
 	DisplayName   string
+	// ReviewAccount nil ise dokunulmaz; değilse User.ReviewAccount'a yazılır
+	// (e-postayla girişte: izin listesindeki adres true, diğerleri false).
+	ReviewAccount *bool
 }
 
 // Session bir yenileme token'ıdır. Her yenilemede yeni kayıt açılır; aynı
@@ -307,6 +316,8 @@ type Store interface {
 	Devices
 	Reminders
 	Jobs
+	ReviewLogins
+	AppleTokens
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

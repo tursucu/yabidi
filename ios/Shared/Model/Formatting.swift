@@ -1,12 +1,13 @@
 import Foundation
 
 /// Uygulamanın "şimdi"si. Gerçek modda gerçek tarih ve saattir. Örnek veriler 26 Eylül 2026 Cumartesi'ye göre
-/// kurulu olduğundan örnek modda tarih bu güne sabitlenir, saat gerçek saatten gelir.
+/// kurulu olduğundan örnek modda tarih bu güne sabitlenir, saat gerçek saatten gelir. Saat dilimi `WireFormat`'ınkidir:
+/// gerçek modda İstanbul, örnek veride setin saat dilimi.
 enum AppClock {
     static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian)
         c.locale = Locale(identifier: "tr_TR")
-        c.timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+        c.timeZone = WireFormat.timeZone
         c.firstWeekday = 2
         return c
     }()
@@ -72,10 +73,16 @@ enum Fmt {
     static let minus = "\u{2212}"
     static let nbsp = "\u{00A0}"
 
+    /// Para birimi verilmeyen tutarların birimi: sunucunun toplamları hesapladığı taban. Gerçek modda TRY (sunucu
+    /// tabanı henüz profile.baseCurrency'ye bağlı değil); örnek veride setin birimi (USD, CAD, TRY; `DemoMarket`).
+    nonisolated static let defaultCurrency = DataMode.current == .demo ? DemoMarket.current.currency : "TRY"
+
+    /// Simge tr_TR'deki gibi (CLDR): Kanada doları "CA$"; en_CA biçimi i18n ile "$" olur.
     static func symbol(for currency: String) -> String {
         switch currency {
         case "TRY": "₺"
         case "USD": "$"
+        case "CAD": "CA$"
         case "EUR": "€"
         case "GBP": "£"
         default: currency
@@ -87,8 +94,9 @@ enum Fmt {
         value.formatted(.number.precision(.fractionLength(fraction)).locale(locale))
     }
 
-    /// "1.250,50 ₺". `decimals: false` → "42.500 ₺".
-    static func money(_ value: Decimal, currency: String = "TRY", sign: SignDisplay = .auto, decimals: Bool = true) -> String {
+    /// "1.250,50 ₺". `decimals: false` → "42.500 ₺". Birim verilmezse `defaultCurrency`.
+    static func money(_ value: Decimal, currency: String = Fmt.defaultCurrency, sign: SignDisplay = .auto,
+                      decimals: Bool = true) -> String {
         let magnitude = value < 0 ? -value : value
         let body = number(magnitude, fraction: decimals ? 2 : 0) + nbsp + symbol(for: currency)
         switch sign {

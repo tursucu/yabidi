@@ -4,25 +4,30 @@ import Foundation
 /// - `live`: kullanıcının kendi verisi. Telefonda tutulmaz: girişten sonra sunucudan yüklenir, bellekte durur,
 ///   değişiklikler sunucuya gönderilir (`FinanceSync`, docs/decisions/data-on-server.md). Tarih gerçek gündür.
 /// - `demo`: örnek veriler (26 Eylül 2026'ya sabit), yalnızca bellekte; sunucuya bağlanmaz. Tanıtım, tasarım
-///   incelemesi ve ekran görüntüsü testleri için.
-enum DataMode: String, Codable, Sendable {
+///   incelemesi ve ekran görüntüsü testleri için. Hangi örnek setin (TR, ABD, Kanada) açılacağını `DemoMarket` seçer.
+/// İzolasyonsuzdur: tarih biçimi (`WireFormat`) de örnek modun saat dilimini okur.
+nonisolated enum DataMode: String, Codable, Sendable {
     case live, demo
 
     /// Widget ile ortak ayarların App Group'u.
     static let appGroup = "group.com.yabidi.app"
-    /// "Örnek verilerle dene" seçimi (App Group ayarlarında).
+    /// "Örnek verilerle dene" seçimi (App Group ayarlarında; yalnızca geliştirme derlemesinde okunur).
     static let demoModeKey = "yb.demoMode"
 
     /// App Group ayarları (yoksa standart ayarlar).
     static var sharedDefaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
 
-    /// Açılışta bir kez belirlenir: `-ybDemoData YES` argümanı ya da kullanıcının "Örnek verilerle dene" seçimi.
+    /// Açılışta bir kez belirlenir: `-ybDemoData YES` argümanı (ekran görüntüleri ve testler; set `-ybDemoMarket` ile)
+    /// ya da geliştirme derlemesinde "Örnek verilerle dene" seçimi. Sürüm derlemesinde bu seçim yok sayılır ve örnek
+    /// veri yalnızca argümanla açılır (docs/decisions/launch-v1.md §5).
     static let current: DataMode = {
         #if YB_DEMO_DEFAULT
         return .demo   // Model testleri (ios/Package.swift) örnek verilerle çalışır.
         #else
         if UserDefaults.standard.bool(forKey: "ybDemoData") { return .demo }
+        #if DEBUG
         if sharedDefaults.bool(forKey: demoModeKey) { return .demo }
+        #endif
         return .live
         #endif
     }()

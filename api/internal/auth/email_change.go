@@ -34,6 +34,15 @@ type EmailChangeResponse struct {
 	EmailVerified bool   `json:"emailVerified"`
 }
 
+// reviewEmailChange inceleme hesabının adresi değişmez ve hiçbir hesap bir
+// inceleme adresini alamaz: adres ele geçirilemesin (ErrReviewAccount, 403).
+func (s *Service) reviewEmailChange(u store.User, addr string) error {
+	if _, listed := s.Review.Lookup(addr); u.ReviewAccount || listed {
+		return ErrReviewAccount
+	}
+	return nil
+}
+
 // StartEmailChange yeni adrese doğrulama kodu gönderir. Adresin başka hesapta
 // olup olmadığına burada bakılmaz. Bekleme süresi ya da saatlik sınır
 // *otp.LimitError döner. Test sunucusunda (otp test kipi) e-posta gitmez.
@@ -44,6 +53,9 @@ func (s *Service) StartEmailChange(ctx context.Context, userID store.ID, email s
 	}
 	u, err := s.Store.GetUser(ctx, userID)
 	if err != nil {
+		return err
+	}
+	if err := s.reviewEmailChange(u, addr); err != nil {
 		return err
 	}
 	if u.EmailVerified && u.Email == addr {
@@ -77,6 +89,13 @@ func (s *Service) VerifyEmailChange(ctx context.Context, userID store.ID, email,
 	}
 	if s.Codes == nil {
 		return store.User{}, ErrUnavailable
+	}
+	current, err := s.Store.GetUser(ctx, userID)
+	if err != nil {
+		return store.User{}, err
+	}
+	if err := s.reviewEmailChange(current, addr); err != nil {
+		return store.User{}, err
 	}
 	if err := s.Codes.Verify(ctx, store.CodeEmailChange, addr, &userID, code); err != nil {
 		return store.User{}, err

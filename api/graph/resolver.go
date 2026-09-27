@@ -24,6 +24,9 @@ type Resolver struct {
 	// tablo, taban In ile); nil ise TRY taban ve telefondaki sabit kurlar
 	// (calc.PhoneRates: USD 46.20, EUR 50.10).
 	Rates calc.Rates
+	// AccountDeleted deleteMyAccount başarıyla bitince çağrılır (nil olabilir):
+	// Apple token iptal kuyruğunu hemen işletir (siwa.Service.Kick).
+	AccountDeleted func(userID store.ID)
 }
 
 func (r *Resolver) now() time.Time {
