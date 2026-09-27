@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ayarlar › abonelik: planı ve yenileme tarihini gösterir. Plan sunucunun kararıdır (`me.plan`, `SubscriptionService`);
 /// telefon hesaplamaz. Premium'da "Aboneliği yönet" App Store'un abonelik sayfasını açar (`showManageSubscriptions`:
-/// iptal, aylık ↔ yıllık); ücretsizde bant ödeme ekranını açar (`router.present(.paywall)`).
+/// iptal, aylık ↔ yıllık); ücretsizde bant ödeme ekranını açar (`router.present(.paywall())`).
 struct SubscriptionRow: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
@@ -93,7 +93,7 @@ struct SubscriptionRow: View {
 
     private var free: some View {
         Button {
-            router.present(.paywall)
+            router.present(.paywall())
         } label: {
             HStack(spacing: YBSpace.s3) {
                 Image(systemName: "crown")
@@ -102,13 +102,20 @@ struct SubscriptionRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "yabidi Premium")
                         .font(.headline)
-                    Text(.subscriptionFreeSubtitle)
+                    Text(.subscriptionFreeBenefits)
                         .font(.footnote)
                         .opacity(0.85)
-                    Text(.subscriptionFreeQuota(used: quotaUsed, limit: quotaLimit))
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .opacity(0.85)
+                    // Kotadan muaf hesapta (App Review inceleme hesabı, ücretsiz plan) sayaç yerine "sınır yok".
+                    Group {
+                        if store.aiMessagesUnlimited {
+                            Text(.subscriptionFreeUnlimitedMessages)
+                        } else {
+                            Text(.subscriptionFreeQuota(used: quotaUsed, limit: quotaLimit))
+                        }
+                    }
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .opacity(0.85)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")

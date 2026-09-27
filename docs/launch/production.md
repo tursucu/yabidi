@@ -240,7 +240,7 @@ App Review sabit kodlu bir hesapla girer; hesap ABD örnek verisiyle (dolar, New
    - Notes: app-review.md §5.
 6. **Kilit:** bir günde 20 yanlış kodda adres kilitlenir, API günlüğüne ERROR "alert" yazar. Açmak için: `… exec -T api /review unlock -email review-us@yabidi.com`.
 
-İnceleme hesapları Premium sayılır (launch-v1 §10): kullanıcı kaydında `reviewAccount: true`.
+İnceleme hesapları ücretsiz plandadır, yalnızca sohbet kotasından muaftır (launch-v1 §10): kullanıcı kaydında `reviewAccount: true`. İnceleme ekibi hedef sınırını, kilitli borç planını ve ödeme ekranını görür; sandbox'ta satın alınca Premium olur.
 
 ## 11. Kurulum (lider)
 

@@ -30,6 +30,12 @@ func (r *mutationResolver) SyncFinance(ctx context.Context, changes model.Financ
 	if bad != nil {
 		return nil, invalidInput(ctx, bad.field, bad.msg)
 	}
+	// Ücretsiz planın hedef sınırı bu yolda da geçerli: sınırın üstünde yeni hedef açan parti yazılmaz.
+	if len(ch.UpsertGoals) > 0 {
+		if err := r.checkSyncGoals(ctx, p.UserID, ch); err != nil {
+			return nil, err
+		}
+	}
 	now := r.now()
 	upserted, deleted, err := r.Store.ApplyFinanceChanges(ctx, p.UserID, ch, now)
 	if err != nil {

@@ -40,6 +40,9 @@ type Book struct {
 	Rates Rates
 	// Fixed örnek veri modu; gerçek kullanıcıda nil.
 	Fixed *Fixed
+	// FreePlan kullanıcı ücretsiz planda: Premium'a ait hesaplar yapılmaz (limits.go; birden çok borcun planı).
+	// Sıfır değeri her özelliği açar (Premium, örnek görünüm, sunucunun kendi hesapları).
+	FreePlan bool
 }
 
 // NewBook kullanıcının verisi, takvimi ve kurlarıyla hesap defteri kurar.
@@ -189,8 +192,10 @@ type Overview struct {
 	TodayTotal               decimal.Decimal
 	Goals                    []GoalStatus
 	GoalTotals               GoalTotals
-	// DebtPlan profildeki yöntem ve bütçeyle; kapanacak borç yoksa nil.
-	DebtPlan              *DebtPlan
+	// DebtPlan profildeki yöntem ve bütçeyle; kapanacak borç yoksa ya da plan Premium kapısındaysa nil.
+	DebtPlan *DebtPlan
+	// DebtPlanLocked ücretsiz planda plana birden çok borç giriyor: plan hesaplanmadı (limits.go).
+	DebtPlanLocked        bool
 	DebtOriginalTotal     decimal.Decimal
 	DebtPaidRatio         float64
 	RecurringMonthlyTotal decimal.Decimal
@@ -238,7 +243,8 @@ func (b *Book) Overview() Overview {
 		MarketInsight:            b.Insight(CategoryMarket),
 	}
 	inputs, debtMissing := DebtPlanInputs(st.Accounts, rates)
-	if len(inputs) > 0 {
+	o.DebtPlanLocked = b.FreePlan && DebtPlanNeedsPremium(inputs)
+	if len(inputs) > 0 && !o.DebtPlanLocked {
 		plan := SimulateDebtPlan(inputs, st.Profile.DebtMonthlyBudget, PayoffStrategy(st.Profile.DebtStrategy))
 		o.DebtPlan = &plan
 	}

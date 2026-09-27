@@ -36,12 +36,17 @@ struct YBToolbarBusyIcon: View {
 
 extension Router {
     /// Sunucu işlemini çalıştırır; başarılıysa true döner. Sunucu reddi, bağlantı ve oturum hataları `FinanceSync`
-    /// tarafından bildirilir (bant, bağlantı ekranı, giriş); burada yalnızca örnek veri uyarısı gösterilir.
+    /// tarafından bildirilir (bant, bağlantı ekranı, giriş); burada örnek veri uyarısı gösterilir. Ücretsiz planda
+    /// Premium'a ait işlem (`PREMIUM_REQUIRED`: sınırın üstünde yeni hedef, birden çok borcun planı) hata değildir:
+    /// ödeme ekranı nedeniyle açılır.
     @discardableResult
     func perform(_ work: () async throws -> Void) async -> Bool {
         do {
             try await work()
             return true
+        } catch FinanceOperationError.premiumRequired(let feature) {
+            present(.paywall(feature))
+            return false
         } catch let error as FinanceOperationError {
             showToast(error.message, systemImage: "info.circle.fill")
             return false
@@ -56,6 +61,8 @@ extension Router {
         Task {
             do {
                 try await work()
+            } catch FinanceOperationError.premiumRequired(let feature) where announceDemo {
+                present(.paywall(feature))
             } catch let error as FinanceOperationError where announceDemo {
                 showToast(error.message, systemImage: "info.circle.fill")
             } catch {}

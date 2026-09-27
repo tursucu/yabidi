@@ -113,10 +113,11 @@ struct AssistantView: View {
                 .environment(router)
                 .environment(model)
         }
-        // 402: ücretsiz mesaj hakkı doldu. Kota bandı görünür; ödeme ekranı açılır (sesli sohbette açılmaz).
+        // 402: ücretsiz mesaj hakkı doldu (kota bandı görünür) ya da asistanın aracı Premium'a ait (birden çok borcun
+        // planı): ödeme ekranı nedeniyle açılır (sesli sohbette açılmaz).
         .onChange(of: model.paywallTick) {
             composerFocused = false
-            if !voice.isActive { router.present(.paywall) }
+            if !voice.isActive { router.present(.paywall(model.paywallFeature)) }
         }
         // Kart onaylanınca ya da vazgeçilince sesli sohbet dinlemeye döner.
         .onChange(of: model.revision) { voice.resumeIfCardsResolved() }
@@ -176,7 +177,7 @@ struct AssistantView: View {
         VStack(spacing: YBSpace.s2) {
             if !model.canSend(store) {
                 YBBanner(tone: .warning, text: model.quotaMessage(store), actionTitle: String(localized: .assistantQuotaUpgradeAction)) {
-                    router.present(.paywall)
+                    router.present(.paywall())
                 }
                 .transition(.opacity)
             }

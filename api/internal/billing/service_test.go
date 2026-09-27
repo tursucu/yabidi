@@ -450,10 +450,11 @@ func (usersDown) GetUser(context.Context, store.ID) (store.User, error) {
 	return store.User{}, errors.New("users okunamadı")
 }
 
-// İnceleme hesabı (users.reviewAccount; inceleme girişi yazar) aboneliği olmadan Premium'dur: hak, IsPremium
-// (sohbet kotası) ve AIQuota. İşaret kalkınca ücretsiz. Hesap okunamazsa hata döner (ücretsiz sayılıp sessizce
-// 402 verilmez); silinmiş kullanıcı ücretsizdir.
-func TestReviewAccountIsPremium(t *testing.T) {
+// İnceleme hesabı (users.reviewAccount; inceleme girişi yazar) ücretsiz plandadır: satın alma ekranlarını görür ve
+// sandbox'ta satın alınca herkes gibi Premium olur. Yalnızca sohbet kotasından muaftır (AIQuotaExempt). İşaret
+// kalkınca muafiyet biter. Hesap okunamazsa hata döner (ücretsiz sayılıp sessizce 402 verilmez); silinmiş kullanıcı
+// muaf değildir.
+func TestReviewAccountFreeButQuotaExempt(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
 	setReview := func(on bool) {
@@ -464,33 +465,42 @@ func TestReviewAccountIsPremium(t *testing.T) {
 	}
 	setReview(true)
 
-	e := f.expect(f.a, PlanPremium, "")
+	e := f.expect(f.a, PlanFree, "")
 	if e.Subscription != nil {
 		t.Fatalf("inceleme hesabının aboneliği yok: %+v", e.Subscription)
 	}
-	if premium, err := f.svc.IsPremium(ctx, f.a.ID); err != nil || !premium {
-		t.Fatalf("IsPremium: %v %v", premium, err)
+	if premium, err := f.svc.IsPremium(ctx, f.a.ID); err != nil || premium {
+		t.Fatalf("inceleme hesabı Premium sayılmamalı: %v %v", premium, err)
 	}
-	if q, err := f.svc.AIQuota(ctx, f.a.ID, e.Plan == PlanPremium); err != nil || q.Limit != nil {
-		t.Fatalf("inceleme hesabında sınır olmamalı: %+v %v", q, err)
+	if exempt, err := f.svc.AIQuotaExempt(ctx, f.a.ID); err != nil || !exempt {
+		t.Fatalf("inceleme hesabı kotadan muaf olmalı: %v %v", exempt, err)
+	}
+	if q, err := f.svc.AIQuota(ctx, f.a.ID, true); err != nil || q.Limit != nil {
+		t.Fatalf("muaf hesapta sınır olmamalı: %+v %v", q, err)
+	}
+	if exempt, err := f.svc.AIQuotaExempt(ctx, f.b.ID); err != nil || exempt {
+		t.Fatalf("başka hesap muaf değil: %v %v", exempt, err)
 	}
 	f.expect(f.b, PlanFree, "")
-	// Abonelik de varsa gösterilir; plan yine Premium.
+	// Sandbox satın alma herkes gibi Premium verir; süre bitince yine ücretsiz.
 	if _, err := f.svc.SubmitTransaction(ctx, f.a.ID, f.tx(&f.a, "9500", "9500", ProductMonthly, t0, t0.Add(30*day)), ""); err != nil {
 		t.Fatal(err)
 	}
+	f.expect(f.a, PlanPremium, "ACTIVE")
 	f.now = t0.Add(40 * day)
-	f.expect(f.a, PlanPremium, "EXPIRED")
-	// İşaret kalkınca (adres listeden çıktı, normal kodla girdi) ücretsiz.
-	setReview(false)
 	f.expect(f.a, PlanFree, "EXPIRED")
-	// Kullanıcı kaydı yok: ücretsiz, hata değil.
-	if premium, err := f.svc.IsPremium(ctx, store.NewID()); err != nil || premium {
-		t.Fatalf("kayıtsız kullanıcı: %v %v", premium, err)
+	// İşaret kalkınca (adres listeden çıktı, normal kodla girdi) muafiyet biter.
+	setReview(false)
+	if exempt, err := f.svc.AIQuotaExempt(ctx, f.a.ID); err != nil || exempt {
+		t.Fatalf("işaret kalkınca muaf olmamalı: %v %v", exempt, err)
+	}
+	// Kullanıcı kaydı yok: muaf değil, hata değil.
+	if exempt, err := f.svc.AIQuotaExempt(ctx, store.NewID()); err != nil || exempt {
+		t.Fatalf("kayıtsız kullanıcı: %v %v", exempt, err)
 	}
 	// Hesap okunamazsa hata.
 	f.svc.Store = usersDown{f.store}
-	if _, err := f.svc.IsPremium(ctx, f.b.ID); err == nil {
+	if _, err := f.svc.AIQuotaExempt(ctx, f.b.ID); err == nil {
 		t.Fatal("hata yutulmamalı")
 	}
 }

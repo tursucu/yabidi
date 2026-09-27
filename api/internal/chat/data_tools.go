@@ -21,6 +21,16 @@ import (
 
 const resultNoData = `{"status":"unavailable","reason":"no_finance_data"}`
 
+// statusPremiumRequired ücretsiz planda Premium'a ait araç: model tek bir nazik cümleyle bunun yabidi Premium'da
+// olduğunu söyler (istem kuralı), istemci kartı (aynı girdi) ödeme ekranını açar.
+const statusPremiumRequired = "premium_required"
+
+// premiumRequired modele ve istemcinin kartına giden sonuç: {"status":"premium_required","feature":"debtPlan"}.
+type premiumRequired struct {
+	Status  string `json:"status"`
+	Feature string `json:"feature"`
+}
+
 // runDataTool aracı hesaplar: modele gidecek sonuç (JSON) ve varsa istemciye
 // gidecek kartın girdisi. input normalize edilmiş araç girdisidir.
 func runDataTool(b *calc.Book, name string, input json.RawMessage) (string, any) {
@@ -39,6 +49,12 @@ func runDataTool(b *calc.Book, name string, input json.RawMessage) (string, any)
 		var in simulationInput
 		if err := json.Unmarshal(input, &in); err != nil {
 			return resultNoData, nil
+		}
+		// Birden çok borcun simülasyonu Premium'dadır (ücretsiz planda plana tek borç girerken açık).
+		if b.DebtPlanLocked() {
+			locked := premiumRequired{Status: statusPremiumRequired, Feature: "debtPlan"}
+			result, card = locked, locked
+			break
 		}
 		sim := simulateDebtExtra(b, in)
 		result = sim

@@ -311,9 +311,10 @@ struct HomeView: View {
         }
     }
 
-    /// Borç planındaki kart ödemesi "Planda · 16 gün", diğerleri "Akbank · 5 gün".
+    /// Borç planındaki kart ödemesi "Planda · 16 gün", diğerleri "Akbank · 5 gün". Plan Premium kapısındaysa (ücretsiz
+    /// plan, birden çok borç) kart da kurumuyla yazılır.
     private func upcomingSubtitle(_ payment: UpcomingPayment) -> Text {
-        let inPlan = payment.kind == .creditCard
+        let inPlan = payment.kind == .creditCard && !store.isDebtPlanLocked
         let days = payment.daysLeft
         switch (inPlan, days) {
         case (true, 0): return Text(.homeUpcomingInPlanToday)

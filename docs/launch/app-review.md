@@ -34,7 +34,7 @@ How each main flow demonstrates it (and what App Review should see):
 | Plans | `PlansView` | Budgets (80% and over states, assistant suggestions), goals (monthly amount needed), debt plan (avalanche/snowball, "what if" via the assistant). All figures from the server engine. |
 | Accounts | `AccountsView` | Manual tracking of bank, cash, cards, loans, investments; net worth. No bank connection. |
 | Reminders | server scheduler | Payment, recurring bill, budget and weekly summary pushes, even when the app is closed. |
-| Premium | `PaywallView` | Removes the monthly limit on assistant messages (free: 10 per month). Nothing else is sold. |
+| Premium | `PaywallView` | Unlimited assistant messages (free: 10 per month), unlimited savings goals (free: 1 active goal) and one payoff plan across several debts (free: the plan works with 1 debt). Budgets, accounts, transactions, reminders and the debt list stay free (founder, 27 Sep 2026; `docs/decisions/pricing-and-subscriptions.md`). |
 
 ## 2. Blockers and risks
 
@@ -73,7 +73,7 @@ Owners: teammates `assistant-voice`, `widgets`, `i18n`, `demo-data`, `web`; `lea
 
 | # | Guideline | What could trigger rejection | Evidence | Fix | Owner | Severity |
 |---|---|---|---|---|---|---|
-| S1 | 3.1.2(c), 2.3.1 | Paywall and Settings sell features that don't exist: unlimited document reading, multi-currency with live rates, advanced simulations and reports, iCloud backup. The pricing decision says Premium = unlimited assistant. | `ios/Yabidi/Features/Home/PaywallView.swift:22`, `:82-85`; `ios/Yabidi/Features/Home/SettingsView.swift:140`; `docs/decisions/pricing-and-subscriptions.md:5-7` | One benefit: "No monthly limit on AI assistant messages (text and voice)". State what Free keeps. Copy in §9. Update 27 Sep: document reading now exists for everyone; a message with a document counts as one assistant message (`api/README.md` › Ekler › Kota), so it is not a separate Premium feature. | i18n, lead→iOS | blocker |
+| S1 | 3.1.2(c), 2.3.1 | Paywall and Settings sell features that don't exist: unlimited document reading, multi-currency with live rates, advanced simulations and reports, iCloud backup. The pricing decision says Premium = unlimited assistant. | `ios/Yabidi/Features/Home/PaywallView.swift:22`, `:82-85`; `ios/Yabidi/Features/Home/SettingsView.swift:140`; `docs/decisions/pricing-and-subscriptions.md:5-7` | One benefit: "No monthly limit on AI assistant messages (text and voice)". State what Free keeps. Copy in §9. Update 27 Sep: document reading now exists for everyone; a message with a document counts as one assistant message (`api/README.md` › Ekler › Kota), so it is not a separate Premium feature. Update 27 Sep (later, founder): Premium also sells unlimited savings goals and one payoff plan across several debts, both real features gated by the server; the paywall lists the three benefits and the whole free plan (§9). | i18n, lead→iOS | blocker |
 | S2 | 3.1.2(c), Schedule 2 | Prices are hard-coded lira (99.99 / 799.99); the trial is shown to everyone; "Terms" and "Privacy" open in-app summaries, not the Terms of Use and Privacy Policy; the renewal sentence lacks the 24-hour cancellation rule. | `PaywallView.swift:268-270`, `:147-151`, `:158-162`, `:207-227`, `:290`; `ios/Yabidi/Features/Home/HomeShared.swift:27-44` | `Product.displayPrice`; show the trial only when `isEligibleForIntroOffer`; billed amount is the most prominent price; full renewal text; links to `https://yabidi.com/terms` and `/privacy`. Consider StoreKit's `SubscriptionStoreView`. | lead→iOS, web | blocker |
 | S3 | 3.1.1 | Restore Purchases exists but is a mock. | `PaywallView.swift:193-205`, `:251-260` | `AppStore.sync()` then `Transaction.currentEntitlements` → server; show the result. | lead→iOS | blocker (part of A1) |
 | S4 | 2.1(b) | Subscriptions not created in App Store Connect; the first subscription must be submitted with an app version; sandbox needs the Paid Apps Agreement. | App Store Connect | §9 and checklist §10. | founder | blocker |
@@ -164,8 +164,10 @@ There is **no separate review build.** The binary App Review approves is the one
 
 | Address | Purpose | Data | AI allowance |
 |---|---|---|---|
-| `review-us@yabidi.com` | Main account for App Review (all storefronts) | US dataset, en-US | 100 messages per month, counter reset on every re-seed |
-| `review-limit@yabidi.com` (optional) | Shows the free limit and the upgrade path | US dataset | 9 of 10 used after seeding, so the next message hits the 402 and opens the paywall |
+| `review-us@yabidi.com` | Main account for App Review (all storefronts) | US dataset, en-US | No monthly message limit (exempt from the AI quota); otherwise on the **free plan** |
+| ~~`review-limit@yabidi.com` (optional)~~ | ~~Shows the free limit and the upgrade path~~ | – | Not needed: every review account is quota-exempt, and the main account already reaches the purchase screen through the free plan's limits (below) |
+
+**Plan (founder decision relayed by the coordinator, 27 Sep 2026; `docs/decisions/launch-v1.md` §10):** review accounts are **not** Premium. They stay on the free plan so App Review can find the in-app purchase: the US dataset has two active goals and four open debts, so Plans › Goals › New goal and Plans › Debts (the Premium card instead of the payoff plan) open the purchase screen, and Summary › profile icon › yabidi Premium shows the plans. A sandbox purchase makes the account Premium like anyone else. Only the monthly AI message limit is waived, so reviewers never hit the 10-message wall.
 
 Both are aliases on the founder's Google Workspace, so a code would reach us if one were ever sent. Sign in with Apple and Google keep working for reviewers who prefer them (they get an empty account and the normal setup).
 
@@ -198,7 +200,7 @@ Both are aliases on the founder's Google Workspace, so a code would reach us if 
   - AI consent **not** granted (the reviewer must see the permission screen); chat history and memory empty.
 
 **Limits for review users:**
-- Chat quota uses `aiMonthlyLimit` from the entry (`api/internal/chat/quota.go`: per-user override, server-only).
+- Chat quota: review accounts are exempt, server-only (`billing.Service.AIQuotaExempt` → `chat.Quota.IsExempt`; `me.aiQuota.limit` is null). They stay on the free plan (`me.plan` FREE): the goal limit and the debt-plan lock apply. Built instead of the per-entry `aiMonthlyLimit` proposed above.
 - `POST /v1/me/email/start` returns 403 `forbidden_for_review_account`, so nobody can take the address over.
 - Account deletion stays allowed (5.1.1(v) test); the next sign-in re-creates and re-seeds the account.
 - Push works normally (production APNs).
@@ -221,9 +223,9 @@ Both are aliases on the founder's Google Workspace, so a code would reach us if 
 
 ### 4.3 AI within the free quota
 
-- The review account gets 100 messages per month, reset at every re-seed, and the notes say so. A normal free account has 10.
-- The optional `review-limit` account shows the 402 banner and the paywall after one message.
-- A sandbox purchase on either account grants Premium through the server (S5). Sandbox renewals are accelerated and eventually stop; the account then returns to its allowance.
+- The review account has no monthly message limit, and the notes say so. A normal free account has 10.
+- It is otherwise a free account: "New goal" (two active goals already) and the debt plan (four open debts) open the purchase screen, and so does the assistant's multi-debt simulation.
+- A sandbox purchase grants Premium through the server (S5) and unlocks goals and the debt plan. Sandbox renewals are accelerated and eventually stop; the account then returns to the free plan (still without a message limit).
 
 ## 5. App Review Notes (draft, English)
 
@@ -233,41 +235,42 @@ Both are aliases on the founder's Google Workspace, so a code would reach us if 
 - Remove "tap the flag" if F9 didn't ship (keep long-press).
 - Remove "revokes the Sign in with Apple token" if the §2.5 P3 fix isn't done.
 - Remove "Profile > Assistant and AI" if F10 didn't ship.
-- Remove the chip line if F4 didn't ship; remove the "higher allowance" sentence if §4.3 didn't ship.
+- Remove the chip line if F4 didn't ship; the "no message limit" sentence describes the quota-exempt review account (§4).
 - Remove the "Receipts" line if document reading is off in the submitted build; check its menu labels (Take photo, Choose photo, Choose file) against the English UI.
+- Purchase screens (27 Sep 2026, free-plan limits): the review account is on the free plan, so check that "New goal" (Plans > Goals) and "See Premium" (Plans > Debts) open the purchase screen with the review dataset, and that the "What if I pay $200 more" question does too.
 
-App Review Information → Sign-in required: **User name** `review-us@yabidi.com`, **Password** the 6-digit review code. The field limit is 4000 bytes; this draft is ASCII-only and about 3,920 bytes including the contact placeholder, so the real contact line has about 80 bytes of room.
+App Review Information → Sign-in required: **User name** `review-us@yabidi.com`, **Password** the 6-digit review code. The field limit is 4000 bytes; this draft is ASCII-only and about 3,910 bytes including the contact placeholder, so the real contact line has about 90 bytes of room.
 
 ```text
 WHAT YABIDI IS
-yabidi is an AI-powered personal finance manager. People track spending, income, budgets, savings goals and debt payoff, and can do it by talking to an AI assistant by text or voice. It is a tracking and planning tool only: not a bank, no bank connections, no payments or money movement, no lending, no trading and no financial advice. Figures come from our server's deterministic calculations; the AI (Claude by Anthropic, called only from our server) explains them and prepares changes that the user must confirm.
+yabidi is an AI-powered personal finance manager. People track spending, income, budgets, savings goals and debt payoff, also by talking to an AI assistant by text or voice. It is a tracking and planning tool only: not a bank, no bank connections, no payments or money movement, no lending, no trading and no financial advice. Figures come from our server's deterministic calculations; the AI (Claude by Anthropic, via our server) explains them and prepares changes the user must confirm.
 
 SIGN IN
-Data is stored in the user's yabidi account on our server, so sign-in is required. Sign in with Apple and Google also work. Review account:
+Data lives in the user's yabidi account on our server, so sign-in is required. Sign in with Apple and Google also work. Review account:
 1. Tap "Continue with Email".
 2. Enter review-us@yabidi.com and tap "Send code".
 3. Enter the 6-digit code from the Password field. No email is sent to this address; the code is fixed for App Review.
-The account is prefilled with US sample data. If you delete it, signing in again with the same email and code creates a fresh copy.
+The account is prefilled with US sample data. If you delete it, signing in again creates a fresh copy.
 
 AI ASSISTANT (center tab "Assistant")
 - Before the first message, a screen asks permission to share data with Anthropic. Tap "Allow and continue".
 - Tap the chip "Add coffee $4.50" or type "spent 45 dollars on groceries yesterday". A card appears; nothing is saved until you tap Confirm, and Undo is offered.
 - Ask "Where did my money go this month?" for a summary of your own data.
-- Ask "What if I pay $200 more on my cards each month?" for a payoff simulation marked "Simulation, not advice".
+- Ask "What if I pay $200 more on my cards each month?": free accounts get the purchase screen; Premium gets a simulation marked "Simulation, not advice".
 - Ask "Which stock should I buy?": the assistant declines to advise and offers your own data.
 - Voice: tap the waveform button (top right), allow microphone and speech recognition, and speak. Speech is transcribed on the device; only text is sent.
 - Report: tap the flag under any assistant reply (or long-press it) and choose a reason.
 - Receipts: tap + and choose Take photo, Choose photo or Choose file (PDF or image). The iPhone reads the text and masks card numbers, IBANs, ID numbers, emails and the user's name; only that text is sent, never the image or file. The assistant proposes the transactions; nothing is saved until you confirm.
-The header always says "You're chatting with AI". This review account has a higher monthly message allowance; regular free accounts get 10 messages a month.
+The header always says "You're chatting with AI". This account has no message limit; free accounts get 10 a month.
 
-BUDGETS, GOALS, DEBT PLAN
-Plans tab: Budget (category limits, 80% and over-budget states), Goals (tap "Add money" on "Emergency fund"), Debts (switch Avalanche/Snowball or change the monthly amount; dates and interest are simulations).
+PLANS
+This account is on the free plan (1 active goal, a payoff plan for 1 debt). Plans tab: Budget (80% and over-budget states), Goals ("Add money" works), Debts (the list is free; the plan shows a Premium card).
 
 REMINDERS AND NOTIFICATIONS
 Our server sends payment, recurring bill, budget and weekly summary reminders even when the app is closed. Allowing notifications is optional. A sample card is due in 2 days, so a reminder arrives at 9:00 local time; earlier reminders are under the bell icon on Summary. Settings: Summary > profile icon > Notifications.
 
 SUBSCRIPTION (sandbox)
-yabidi Premium (monthly, or yearly with a 7-day free trial) removes the monthly limit on assistant messages. Open Summary > profile icon > yabidi Premium. The purchase screen shows price, period, auto-renewal, trial terms, Restore Purchases, Terms of Use and Privacy Policy. Our server verifies the sandbox transaction and unlocks Premium.
+yabidi Premium (monthly, or yearly with a 7-day free trial) adds unlimited assistant messages and goals, and one payoff plan for several debts. Purchase screen: Plans > Goals > New goal, Plans > Debts > See Premium, or Summary > profile icon > yabidi Premium; it shows price, period, auto-renewal, trial terms, Restore Purchases, Terms and Privacy. Our server verifies the sandbox transaction and unlocks Premium.
 
 ACCOUNT DELETION
 Summary > profile icon > Data > "Delete my account and data" > confirm. This deletes the account and all its data on our server and revokes the Sign in with Apple token.
@@ -278,7 +281,7 @@ Before the first message, the app asks for explicit permission to send the user'
 Contact: [name], [email], [phone]
 ```
 
-Subscription review notes (one per product, same text): "Premium removes the 10-message monthly limit of the AI assistant. Open Summary > profile icon > yabidi Premium. Review account: see the app's review notes."
+Subscription review notes (one per product, same text): "Premium adds unlimited AI assistant messages (free: 10 a month), unlimited savings goals (free: 1 active goal) and one payoff plan across several debts (free: 1 debt). Open Plans > Goals > New goal, Plans > Debts > See Premium, or Summary > profile icon > yabidi Premium. Review account: see the app's review notes."
 
 ## 6. App Store metadata
 
@@ -307,7 +310,7 @@ Alternatives: en "yabidi: AI Budget & Debt Plan" (29) if debt should stay in the
 **Description rules for every locale:**
 - Keep only features in the build: no widgets or sample-data sentence unless shipped; "by text or voice" only if voice ships.
 - Receipts and statements from a photo or PDF are in v1 (27 Sep): say they're read on the iPhone, that card numbers and other sensitive details are masked before anything is sent, and that the assistant proposes transactions for the user to confirm. Don't say every number is masked (US and Canadian bank account numbers, addresses and phone numbers aren't). The i18n drafts (`i18n/appstore/en-US.json`, `en-CA.json`, `fr-CA.json`, `tr.json`) carry this wording.
-- Include the i18n Premium paragraph (free plan has 10 assistant messages a month; Premium removes the limit; charged to the Apple Account; auto-renews unless cancelled at least 24 hours before the period ends).
+- Include the i18n Premium paragraph (Premium adds unlimited assistant messages, unlimited savings goals and a payoff plan across several debts; the free plan has 10 assistant messages a month, 1 active goal and a payoff plan for 1 debt; charged to the Apple Account; auto-renews unless cancelled at least 24 hours before the period ends).
 - End with "Terms of Use: https://yabidi.com/terms · Privacy Policy: https://yabidi.com/privacy" (localized paths for tr).
 
 **Categories:** primary **Finance** (matches `LSApplicationCategoryType`); secondary **Productivity** (fits the assistant framing; Lifestyle is the fallback).
@@ -395,13 +398,15 @@ Decided (`docs/decisions/pricing-and-subscriptions.md:5-40`): one group, two pro
 
 | Locale | Monthly name | Yearly name | Description (both) |
 |---|---|---|---|
-| en-US (en-CA falls back) | Premium Monthly | Premium Yearly | No monthly limit on AI assistant messages |
-| fr-CA | Premium mensuel | Premium annuel | Aucune limite mensuelle de messages IA |
-| tr | Premium Aylık | Premium Yıllık | Yapay zekâ asistanında aylık sınır yok |
+| en-US (en-CA falls back) | Premium Monthly | Premium Yearly | Unlimited AI chat, goals and debt plans |
+| fr-CA | Premium mensuel | Premium annuel | IA, objectifs et plans de dettes illimités |
+| tr | Premium Aylık | Premium Yıllık | Sınırsız asistan, hedef ve borç planı |
 
 **Paywall content** (for i18n and whoever builds the StoreKit paywall):
 - Title "yabidi Premium".
-- Benefit "No monthly limit on AI assistant messages, by text or voice"; second line "Everything else stays free: budgets, goals, debt plan, reminders".
+- Intro "yabidi Premium lifts the limits of the free plan." Three benefits: "Unlimited assistant messages, typed or spoken"; "As many savings goals as you like"; "One plan for all your debts, with strategies and what-if simulations".
+- Free plan summary under the benefits (replaces "Everything else stays free…", which is no longer true): "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and 10 assistant messages a month." The message count comes from the server (`me.aiQuota.limit`).
+- Opened from a Premium feature, the paywall first says why in an info banner: "More than one active goal is part of Premium." (Plans › Goals › New goal) or "Planning several debts together is part of Premium." (Plans › Debts › See Premium, debt detail, the assistant's simulation).
 - Plan cards: yearly shows the billed amount "$79.99/year" most prominently, "about $6.67/month" smaller, "7-day free trial" only when eligible; monthly shows "$9.99/month". All prices come from `Product.displayPrice`.
 - Footer: "Payment is charged to your Apple Account when you confirm (or when the free trial ends). The subscription renews automatically at the same price unless you cancel at least 24 hours before the end of the current period. Manage or cancel in Settings › your name › Subscriptions."
 - Links: Restore Purchases, Terms of Use (`/terms` or Apple's standard EULA), Privacy Policy.
@@ -472,7 +477,7 @@ Ordered; the owner follows the dash. Items marked (ASC) happen in App Store Conn
 4. Voice mode and widgets in v1, or held for an update.
 5. Minimum age 18 with an 18+ rating override, or a lower age with rewritten legal texts.
 6. Claude Design approvals: welcome screen (#20), "Meet your assistant" step, first-run chip, Home "Ask yabidi" card, visible Report button, Settings › Assistant and AI, tab label, official sign-in buttons (#21).
-7. Whether the first-run demo message counts toward the 10 free messages; review account allowance (proposed 100 per month).
+7. Whether the first-run demo message counts toward the 10 free messages; review account allowance (decided 27 Sep: free plan, exempt from the message limit; §4).
 8. Legal identity and the public contact details for the policy, support page and App Store Connect (27 Sep: decided as an individual developer, no company; the name and legal contact go into the texts once the founder confirms them himself); Texas SB 2420 check with legal; Anthropic terms for the "no training" line.
 9. Confirm prices, the yearly-only trial and Family Sharing off; secondary category.
 

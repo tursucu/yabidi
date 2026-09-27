@@ -18,7 +18,7 @@ import (
 type AIQuota struct {
 	// Bu ay gönderilen mesaj (Premium'da da sayılır).
 	Used int `json:"used"`
-	// Aylık sınır; Premium'da null (sınırsız).
+	// Aylık sınır; Premium'da ve kotadan muaf inceleme hesabında null (sınırsız).
 	Limit *int `json:"limit,omitempty"`
 	// Sayacın sıfırlandığı an: gelecek ayın başı.
 	ResetsAt time.Time `json:"resetsAt"`
@@ -412,7 +412,7 @@ type DebtStatus struct {
 }
 
 type DebtsOverview struct {
-	// Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler.
+	// Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler. Plan kilitliyse açıklar hesap sırasıyladır.
 	Items []DebtStatus `json:"items"`
 	// Arşivsiz borçların toplamı.
 	LiabilitiesTotal decimal.Decimal `json:"liabilitiesTotal"`
@@ -428,13 +428,18 @@ type DebtsOverview struct {
 	BudgetStep decimal.Decimal `json:"budgetStep"`
 	// Arşivsiz, kapanmış borç sayısı.
 	ClosedCount int `json:"closedCount"`
-	// Kayıtlı yöntem ve aylık bütçeyle plan.
-	Plan *DebtPlan `json:"plan"`
-	// Aynı bütçeyle çığ (karşılaştırma kartı).
-	Avalanche *DebtPlan `json:"avalanche"`
-	// Aynı bütçeyle kartopu.
-	Snowball *DebtPlan `json:"snowball"`
-	// snowball.totalInterest − avalanche.totalInterest.
+	// Borç planı Premium kapısında: ücretsiz planda plana 2 ya da daha çok borç giriyor (arşivsiz, bakiyesi > 0). Kilitliyken
+	// plan hesaplanmaz: plan, avalanche ve snowball null, interestDifference 0, quickWinAccountID null; borçlarda plan
+	// alanları boştur (plannedThisMonth 0; payoffMonth, payoffDate ve order null). Borç listesi, bakiyeler, son ödeme
+	// tarihleri, asgari ödemeler, ödemeler ve hatırlatmalar açıktır. Uygulama planın yerinde Premium kartını gösterir.
+	PlanLocked bool `json:"planLocked"`
+	// Kayıtlı yöntem ve aylık bütçeyle plan; planLocked iken null.
+	Plan *DebtPlan `json:"plan,omitempty"`
+	// Aynı bütçeyle çığ (karşılaştırma kartı); planLocked iken null.
+	Avalanche *DebtPlan `json:"avalanche,omitempty"`
+	// Aynı bütçeyle kartopu; planLocked iken null.
+	Snowball *DebtPlan `json:"snowball,omitempty"`
+	// snowball.totalInterest − avalanche.totalInterest; planLocked iken 0.
 	InterestDifference decimal.Decimal `json:"interestDifference"`
 	// Kartopunda çığdan önce kapanan ilk borç ("hızlı kazanım"); yoksa null.
 	QuickWinAccountID *string `json:"quickWinAccountID,omitempty"`
@@ -593,6 +598,8 @@ type FinanceView struct {
 	TransactionTotals *TransactionTotals `json:"transactionTotals"`
 	// Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).
 	Fixed *calc.Fixed `json:"-"`
+	// Kullanıcı ücretsiz planda: Premium sınırları uygulanır (calc.Book.FreePlan).
+	FreePlan bool `json:"-"`
 	// Hesapların anı.
 	Now time.Time `json:"-"`
 	// Kurlar ve toplamların taban para birimi (profile.baseCurrency; kur tablosu nil ise calc.PhoneRates).
@@ -678,6 +685,10 @@ type GoalsOverview struct {
 	CompletedCount int             `json:"completedCount"`
 	// Tamamlanmamış hedeflerden ilerlemesi en yüksek olan (kutlama ekranındaki "sıradaki").
 	NextGoalID *string `json:"nextGoalID,omitempty"`
+	// Yeni hedef açılabilir mi: Premium'da her zaman; ücretsiz planda tamamlanmamış hedef sayısı sınırın (1) altındaysa.
+	// false iken addGoal PREMIUM_REQUIRED (feature "goals") döner; uygulama "Yeni hedef"te ödeme ekranını açar. Var olan
+	// hedefler düzenlenir, para eklenir ve silinir.
+	CanAddGoal bool `json:"canAddGoal"`
 }
 
 type Installment struct {
@@ -1773,9 +1784,11 @@ func (e PayoffStrategy) MarshalJSON() ([]byte, error) {
 type Plan string
 
 const (
-	// Takip özelliklerinin hepsi; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj.
+	// Bütçeler, hesaplar, hareketler ve hatırlatmalar sınırsız; en çok 1 tamamlanmamış hedef; borç planı plana tek borç
+	// girerken; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj. İnceleme hesabı da bu plandadır (yalnızca sohbet
+	// kotasından muaf).
 	PlanFree Plan = "FREE"
-	// yabidi Premium: sınırsız asistan (yazılı ve sesli).
+	// yabidi Premium: sınırsız asistan (yazılı ve sesli), sınırsız hedef, birden çok borcun birlikte planı.
 	PlanPremium Plan = "PREMIUM"
 )
 

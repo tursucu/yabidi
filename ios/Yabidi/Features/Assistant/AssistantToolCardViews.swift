@@ -287,12 +287,20 @@ struct AsstDebtsOverviewCard: View {
                     }
                 }
                 if store.debtPlan != nil { AsstNoteLine() }
+                // Ücretsiz planda birden çok borç: plan (borçsuz olma tarihi, sıra) Premium'da; düğme ödeme ekranını açar.
+                if store.isDebtPlanLocked {
+                    YBStatusLine(symbol: "lock", text: Text(.paywallReasonDebtPlan))
+                        .fixedSize(horizontal: false, vertical: true)
+                    AsstCardLink(title: String(localized: .debtsPremiumAction)) { router.present(.paywall(.debtPlan)) }
+                }
             } else {
                 Text(.assistantReplyNoDebts)
                     .font(.callout)
                     .foregroundStyle(.ybText)
             }
-            AsstCardLink(title: String(localized: .assistantActionOpenPayoffPlan)) { router.openPlans(.debts) }
+            AsstCardLink(title: String(localized: store.isDebtPlanLocked ? .debtsListTitle : .assistantActionOpenPayoffPlan)) {
+                router.openPlans(.debts)
+            }
         }
     }
 }

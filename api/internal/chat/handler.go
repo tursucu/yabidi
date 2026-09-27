@@ -180,6 +180,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.internal(w, r, "finans verisi okunamadı", err)
 			return
 		}
+		// Plan (App Store aboneliği): Premium kotadan muaftır; ücretsiz planda Premium'a ait hesaplar kapalıdır
+		// (birden çok borcun planı: anlık görüntü ve simulate_debt_extra; calc/limits.go). Kota yoksa (testler,
+		// eval) plan da yoktur. Hak okunamazsa 500; ücretsiz sayılıp sessizce kilitlenmez.
+		premium, err := h.Quota.premium(ctx, p.UserID)
+		if err != nil {
+			h.internal(w, r, "abonelik okunamadı", err)
+			return
+		}
+		book.FreePlan = h.Quota != nil && !premium
 		// Kurulumdaki örnek mesaj (ilk çalıştırma çipi, intro) kullanıcı başına bir kez kotadan düşmez.
 		free := false
 		if req.Message != nil && h.Quota != nil && req.Intro && settings.IntroUsedAt == nil {
@@ -189,7 +198,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if req.Message != nil && h.Quota != nil && !free {
-			if charge, ok = h.charge(w, r, p.UserID, book.Clock, locale); !ok {
+			if charge, ok = h.charge(w, r, p.UserID, book.Clock, locale, premium); !ok {
 				return
 			}
 			defer func() { charge.settle(ctx, h) }()
@@ -595,7 +604,8 @@ func (t *turnRun) handleTools(assistant *store.Message) []store.Block {
 				}
 			}
 			results = append(results, resultFor(*b))
-			if projectionTools[b.Name] {
+			// Premium kapısındaki araç projeksiyon göstermez: uyarı cümlesi eklenmez.
+			if _, locked := card.(premiumRequired); projectionTools[b.Name] && !locked {
 				t.projection = true
 			}
 			continue
@@ -606,7 +616,9 @@ func (t *turnRun) handleTools(assistant *store.Message) []store.Block {
 			b.AutoResult = resultAwaitingUser
 		}
 		results = append(results, resultFor(*b))
-		if projectionTools[b.Name] {
+		// Borç kartı plan kilitliyken (ücretsiz plan, birden çok borç) projeksiyon göstermez.
+		lockedPlan := b.Name == "show_debts" && t.book != nil && t.book.DebtPlanLocked()
+		if projectionTools[b.Name] && !lockedPlan {
 			t.projection = true
 		}
 	}

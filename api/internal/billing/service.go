@@ -7,7 +7,11 @@
 //   - Apple, App Store Server Notifications V2'yi POST /v1/webhooks/appstore'a
 //     yollar (HandleNotification); notificationUUID ile tekilleşir.
 //   - Hak yalnızca burada hesaplanır (Entitlement): me.plan, sohbet kotası
-//     (chat.Quota.IsPremium) ve ayarlardaki abonelik satırı bunu okur.
+//     (chat.Quota.IsPremium), ücretsiz planın sınırları (hedefler, birden çok
+//     borcun planı; calc/limits.go) ve ayarlardaki abonelik satırı bunu okur.
+//   - İnceleme hesabı (App Review) ücretsiz plandadır: satın alma ekranlarını
+//     görür, sandbox'ta satın alabilir. Yalnızca sohbet kotasından muaftır
+//     (AIQuotaExempt).
 package billing
 
 import (
@@ -103,33 +107,28 @@ type SubscriptionView struct {
 	Environment          string     `json:"environment"`
 }
 
-// IsPremium Premium mı (sohbet kotası kancası).
+// IsPremium Premium mı: sohbet kotası ve ücretsiz planın sınırları (hedefler, birden çok borcun planı) bunu sorar.
 func (s *Service) IsPremium(ctx context.Context, userID store.ID) (bool, error) {
 	e, err := s.Entitlement(ctx, userID)
 	return e.Plan == PlanPremium, err
 }
 
-// Entitlement kullanıcının şu anki hakkıdır. Birden çok kayıt varsa (ör.
-// Sandbox ve Production) Premium veren en uzun süreli kayıt, yoksa en son biten gösterilir.
-// İnceleme hesabı aboneliği olmasa da Premium'dur (reviewAccount).
+// Entitlement kullanıcının şu anki hakkıdır: App Store aboneliği. Birden çok kayıt varsa (ör. Sandbox ve
+// Production) Premium veren en uzun süreli kayıt, yoksa en son biten gösterilir. İnceleme hesabı da buna göredir:
+// aboneliği yoksa ücretsiz plandadır, sandbox'ta satın alınca Premium olur.
 func (s *Service) Entitlement(ctx context.Context, userID store.ID) (Entitlement, error) {
-	e, err := s.subscriptionEntitlement(ctx, userID)
-	if err != nil || e.Plan == PlanPremium {
-		return e, err
-	}
-	review, err := s.reviewAccount(ctx, userID)
-	if err != nil {
-		return Entitlement{Plan: PlanFree}, err
-	}
-	if review {
-		e.Plan = PlanPremium
-	}
-	return e, nil
+	return s.subscriptionEntitlement(ctx, userID)
+}
+
+// AIQuotaExempt ücretsiz planda olup sohbet kotasından muaf mı: App Review'un inceleme hesabı. İnceleme ekibi
+// aylık mesaj sınırına takılmaz ama satın alma ekranlarını görür (docs/decisions/launch-v1.md, karar 10). Premium
+// ayrıca sınırsızdır (IsPremium). Hesap okunamazsa hata döner; ücretsiz sayılıp sessizce 402 verilmez.
+func (s *Service) AIQuotaExempt(ctx context.Context, userID store.ID) (bool, error) {
+	return s.reviewAccount(ctx, userID)
 }
 
 // reviewAccount kullanıcı App Review'un inceleme hesabı mı (users.reviewAccount; inceleme girişi yazar,
-// docs/launch/app-review.md §4). İnceleme hesabı abonelik olmadan Premium sayılır: hak, me.plan ve sohbet
-// kotası buna göredir (docs/decisions/launch-v1.md, karar 10). Kullanıcı yoksa false.
+// docs/launch/app-review.md §4). Kullanıcı yoksa false.
 func (s *Service) reviewAccount(ctx context.Context, userID store.ID) (bool, error) {
 	u, err := s.Store.GetUser(ctx, userID)
 	if errors.Is(err, store.ErrNotFound) {
@@ -398,8 +397,8 @@ type AIQuota struct {
 }
 
 // AIQuota kullanıcının bu ayki mesaj sayısı ve sınırı. Sayaç başka aya aitse 0'dır
-// (ay başı işi gecikse de); sınır Premium'da yoktur.
-func (s *Service) AIQuota(ctx context.Context, userID store.ID, premium bool) (AIQuota, error) {
+// (ay başı işi gecikse de); unlimited ise (Premium ya da kotadan muaf inceleme hesabı) sınır yoktur.
+func (s *Service) AIQuota(ctx context.Context, userID store.ID, unlimited bool) (AIQuota, error) {
 	usage, err := s.Store.AIUsage(ctx, userID)
 	if err != nil {
 		return AIQuota{}, err
@@ -409,7 +408,7 @@ func (s *Service) AIQuota(ctx context.Context, userID store.ID, premium bool) (A
 	if usage.Month == clk.MonthKey(clk.Now()) {
 		q.Used = usage.Used
 	}
-	if !premium {
+	if !unlimited {
 		limit := s.FreeAIMessagesPerMonth
 		q.Limit = &limit
 	}

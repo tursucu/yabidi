@@ -389,6 +389,8 @@ enum AsstCardKind {
     case portfolio
     /// Kriz anında destek kaynakları (`show_support_resources`).
     case support(AsstSupportKind)
+    /// Ücretsiz planda Premium'a ait araç (`simulate_debt_extra` → `premium_required`): neden ve ödeme ekranı düğmesi.
+    case premium(PremiumFeature)
 }
 
 /// Kaydedilmeyi bekleyen hareket önerisi.
@@ -583,8 +585,10 @@ final class AssistantModel {
     private(set) var busyCards: Set<UUID> = []
     /// Sunucunun 402 cevabı: bu ayki ücretsiz mesaj hakkı doldu (bant sunucunun metnini gösterir).
     private(set) var quota: ChatQuotaExceeded?
-    /// 402 geldikçe artar: ödeme ekranı açılır (sesli sohbette açılmaz).
+    /// 402 geldikçe ya da Premium'a ait araç kartı gelince artar: ödeme ekranı açılır (sesli sohbette açılmaz).
     private(set) var paywallTick = 0
+    /// Son ödeme ekranının nedeni: Premium'a ait araç (`paywallFeature`), 402'de nil.
+    private(set) var paywallFeature: PremiumFeature?
     /// Her motor turu bitince artar.
     private(set) var turnTick = 0
     /// Açık alt sayfa (yapay zeka onayı, mikrofon izni, bildirim).
@@ -743,10 +747,11 @@ final class AssistantModel {
         scrollTick &+= 1
     }
 
-    /// Mesaj gönderilebilir mi: sunucu kotayı doldu demediyse ve (ücretsiz planda) aylık hak bitmediyse.
+    /// Mesaj gönderilebilir mi: sunucu kotayı doldu demediyse ve (ücretsiz planda) aylık hak bitmediyse. Premium ve
+    /// sınırı olmayan hesap (kotadan muaf inceleme hesabı) her zaman gönderir.
     func canSend(_ store: AppStore) -> Bool {
-        if let quota, !store.isPremium, quota.resetsAt.map({ Date() < $0 }) ?? true { return false }
-        return store.isPremium || store.aiMessagesUsed < store.aiMessagesLimit
+        if let quota, !store.isPremium, !store.aiMessagesUnlimited, quota.resetsAt.map({ Date() < $0 }) ?? true { return false }
+        return store.canSendAssistantMessage
     }
 
     /// Kota bandının metni: sunucunun 402 metni ("… Hakların 1 Eki’de yenilenir.") ya da yerel sayaç.
@@ -1025,6 +1030,11 @@ final class AssistantModel {
                 state.items.append(id)
                 if case .text(let text) = body { turnObserver?.assistantDidUpdate(text: text, in: id) }
                 state.notes.append(contentsOf: Self.spokenNotes(for: body))
+                // Premium'a ait araç (ücretsiz planda birden çok borcun simülasyonu): kart kalır, ödeme ekranı açılır.
+                if case .card(let card) = body, case .premium(let feature) = card.kind {
+                    paywallFeature = feature
+                    paywallTick &+= 1
+                }
             case .finished(let messageID, _):
                 endStreaming()
                 if state.remote { state.reference = AsstReference(conversationID: engine.conversationID, messageID: messageID) }
@@ -1047,6 +1057,7 @@ final class AssistantModel {
         // Mesaj gönderilmedi: balonu kalkar, metni ve eki yazma alanına döner. Sıradakiler de gönderilmez.
         restoreUnsent(state)
         state.notes.append(info.message.isEmpty ? String(localized: .assistantQuotaReached) : info.message)
+        paywallFeature = nil
         paywallTick &+= 1
         bump()
     }

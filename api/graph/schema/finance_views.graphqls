@@ -33,7 +33,14 @@
 # Hareketi düzenlemek, silmek, geri koymak ve bölmek bakiyeyi buna göre değiştirir.
 #
 # Hatalar: geçersiz alan INVALID_INPUT (extensions.field, ör. "input.amount"), olmayan kayıt NOT_FOUND,
-# silinmiş hesabın token'ı UNAUTHENTICATED.
+# silinmiş hesabın token'ı UNAUTHENTICATED. Ücretsiz planda Premium'a ait işlem PREMIUM_REQUIRED döner ve hiçbir şey
+# yazılmaz; extensions.feature hangi özellik olduğunu söyler: "goals" (sınırın üstünde yeni hedef; addGoal, syncFinance)
+# ya da "debtPlan" (birden çok borcun planı; setDebtStrategy, debtPlan). Uygulama ödeme ekranını açar.
+#
+# Ücretsiz planın sınırları (docs/decisions/pricing-and-subscriptions.md; internal/calc/limits.go): en çok 1
+# tamamlanmamış hedef (tamamlananlar sayılmaz; sınırı aşan eski hedefler kalır, düzenlenir, para eklenir) ve borç planı
+# ancak plana tek borç giriyorsa (arşivsiz, bakiyesi > 0). Premium'da sınır yok. Görünüm kilidi kendisi söyler:
+# goalsOverview.canAddGoal, debts.planLocked.
 
 directive @goExtraField(name: String, type: String!, overrideTags: String, description: String) repeatable on OBJECT | INPUT_OBJECT
 
@@ -53,7 +60,8 @@ type FinanceView
   @goExtraField(name: "State", type: "*github.com/tursucu/yabidi/api/internal/store.FinanceState", overrideTags: "json:\"-\"", description: "Görünümün kurulduğu hâl (bakiyeler hesaplanmış).")
   @goExtraField(name: "Now", type: "time.Time", overrideTags: "json:\"-\"", description: "Hesapların anı.")
   @goExtraField(name: "Fixed", type: "*github.com/tursucu/yabidi/api/internal/calc.Fixed", overrideTags: "json:\"-\"", description: "Örnek veri modunun sabit serileri (yalnızca örnek görünüm üretilirken).")
-  @goExtraField(name: "Rates", type: "github.com/tursucu/yabidi/api/internal/calc.Rates", overrideTags: "json:\"-\"", description: "Kurlar ve toplamların taban para birimi (profile.baseCurrency; kur tablosu nil ise calc.PhoneRates).") {
+  @goExtraField(name: "Rates", type: "github.com/tursucu/yabidi/api/internal/calc.Rates", overrideTags: "json:\"-\"", description: "Kurlar ve toplamların taban para birimi (profile.baseCurrency; kur tablosu nil ise calc.PhoneRates).")
+  @goExtraField(name: "FreePlan", type: "bool", overrideTags: "json:\"-\"", description: "Kullanıcı ücretsiz planda: Premium sınırları uygulanır (calc.Book.FreePlan).") {
   "Sunucu saati (UTC, milisaniye)."
   serverTime: Time!
   "Hesaplarda kullanılan IANA saat dilimi (profildeki; varsayılan Europe/Istanbul)."
@@ -258,6 +266,12 @@ type GoalsOverview {
   completedCount: Int!
   "Tamamlanmamış hedeflerden ilerlemesi en yüksek olan (kutlama ekranındaki \"sıradaki\")."
   nextGoalID: ID
+  """
+  Yeni hedef açılabilir mi: Premium'da her zaman; ücretsiz planda tamamlanmamış hedef sayısı sınırın (1) altındaysa.
+  false iken addGoal PREMIUM_REQUIRED (feature "goals") döner; uygulama "Yeni hedef"te ödeme ekranını açar. Var olan
+  hedefler düzenlenir, para eklenir ve silinir.
+  """
+  canAddGoal: Boolean!
 }
 
 type GoalStatus {
@@ -330,7 +344,7 @@ enum DueTone {
 }
 
 type DebtsOverview {
-  "Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler."
+  "Borç hesapları: önce plandaki ödeme sırasıyla açık ve arşivsiz olanlar, sonra kalan açıklar, sonra kapananlar, en sonda arşivdekiler. Plan kilitliyse açıklar hesap sırasıyladır."
   items: [DebtStatus!]!
   "Arşivsiz borçların toplamı."
   liabilitiesTotal: Decimal!
@@ -346,13 +360,20 @@ type DebtsOverview {
   budgetStep: Decimal!
   "Arşivsiz, kapanmış borç sayısı."
   closedCount: Int!
-  "Kayıtlı yöntem ve aylık bütçeyle plan."
-  plan: DebtPlan!
-  "Aynı bütçeyle çığ (karşılaştırma kartı)."
-  avalanche: DebtPlan!
-  "Aynı bütçeyle kartopu."
-  snowball: DebtPlan!
-  "snowball.totalInterest − avalanche.totalInterest."
+  """
+  Borç planı Premium kapısında: ücretsiz planda plana 2 ya da daha çok borç giriyor (arşivsiz, bakiyesi > 0). Kilitliyken
+  plan hesaplanmaz: plan, avalanche ve snowball null, interestDifference 0, quickWinAccountID null; borçlarda plan
+  alanları boştur (plannedThisMonth 0; payoffMonth, payoffDate ve order null). Borç listesi, bakiyeler, son ödeme
+  tarihleri, asgari ödemeler, ödemeler ve hatırlatmalar açıktır. Uygulama planın yerinde Premium kartını gösterir.
+  """
+  planLocked: Boolean!
+  "Kayıtlı yöntem ve aylık bütçeyle plan; planLocked iken null."
+  plan: DebtPlan
+  "Aynı bütçeyle çığ (karşılaştırma kartı); planLocked iken null."
+  avalanche: DebtPlan
+  "Aynı bütçeyle kartopu; planLocked iken null."
+  snowball: DebtPlan
+  "snowball.totalInterest − avalanche.totalInterest; planLocked iken 0."
   interestDifference: Decimal!
   "Kartopunda çığdan önce kapanan ilk borç (\"hızlı kazanım\"); yoksa null."
   quickWinAccountID: ID
@@ -658,7 +679,7 @@ extend type Query {
   financeView: FinanceView!
   """
   Borç planı simülasyonu (yazmaz): verilmeyen yöntem ve bütçe profildekidir; extraMonthly bütçeye eklenir
-  (asistanın "ayda 1.000 fazla ödersem" kartı).
+  (asistanın "ayda 1.000 fazla ödersem" kartı). Plan kilitliyse (debts.planLocked) PREMIUM_REQUIRED (feature "debtPlan").
   """
   debtPlan(strategy: PayoffStrategy, monthlyBudget: Decimal, extraMonthly: Decimal): DebtPlan!
   "Yeni hedef formu: kalan ay ve aylık birikim."
@@ -886,6 +907,7 @@ extend type Mutation {
   rescaleBudgets(total: Decimal!): FinanceView!
 
   # Hedefler
+  "Hedef açar. Ücretsiz planda sınır doluysa (goalsOverview.canAddGoal false) PREMIUM_REQUIRED (feature \"goals\"); aynı kimlik tekrar gelirse değişiklik yok."
   addGoal(input: GoalFormInput!): FinanceView!
   "Ad, sembol, hedef, tarih ve hesabı değiştirir; birikim korunur."
   updateGoal(input: GoalFormInput!): FinanceView!
@@ -898,7 +920,7 @@ extend type Mutation {
   # Borçlar
   "Borca ödeme: kaynaktan borca transfer (kategori other, başlık boş: görünümde \"<borç> payment\" kullanıcının dilinde; para birimi taban)."
   recordDebtPayment(input: DebtPaymentInput!): FinanceView!
-  "Borç planı ayarı; verilen alanlar yazılır. monthlyBudget ≥ 0, tam lira."
+  "Borç planı ayarı; verilen alanlar yazılır. monthlyBudget ≥ 0, tam lira. Plan kilitliyse (debts.planLocked) PREMIUM_REQUIRED (feature \"debtPlan\")."
   setDebtStrategy(strategy: PayoffStrategy, monthlyBudget: Decimal): FinanceView!
 
   # Tekrarlayan ödemeler

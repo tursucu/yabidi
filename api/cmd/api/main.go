@@ -146,7 +146,7 @@ func run() error {
 	}
 	memSvc := &memory.Service{Store: st, AI: ai, Model: cfg.MemoryModel, Logger: logger}
 	// App Store abonelikleri: imzalar gömülü Apple Root CA - G3'e zincirlenir (internal/billing).
-	// İnceleme hesabı (users.reviewAccount) abonelik olmadan Premium sayılır.
+	// İnceleme hesabı (users.reviewAccount) ücretsiz plandadır (satın alma ekranlarını görür), sohbet kotasından muaftır.
 	if _, err := billing.AppleRoots(); err != nil {
 		return err
 	}
@@ -160,8 +160,7 @@ func run() error {
 	chatHandler := &chat.Handler{
 		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,
 		Logger: logger,
-		// Premium sınırsızdır; karar yalnızca sunucuda (billing.Service.IsPremium).
-		Quota: &chat.Quota{FreePerMonth: cfg.FreeAIMessagesPerMonth, IsPremium: billingSvc.IsPremium},
+		Quota:  chatQuota(billingSvc, cfg.FreeAIMessagesPerMonth),
 	}
 	if ai != nil {
 		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6

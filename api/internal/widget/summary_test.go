@@ -44,8 +44,9 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	clock := func() time.Time { return now }
+	// Örnek verinin tamamı (iki açık hedef, dört borç) yazılır: ücretsiz planın sınırları kapalı (widget'ta yok).
 	return &fixture{st: st, user: u,
-		graphql: graph.NewHandler(&graph.Resolver{Store: st, Now: clock}, false),
+		graphql: graph.NewHandler(&graph.Resolver{Store: st, Now: clock, AllFeatures: true}, false),
 		widget:  &Handler{Store: st, Now: clock}}
 }
 

@@ -163,8 +163,13 @@ enum AsstToolCards {
                                                    action: .openScreen(screen))]))
     }
 
-    /// `simulate_debt_extra` kartı: iki plan da sunucunun hesabıdır (ay, tarih, faiz, ay ay kalan borç).
+    /// `simulate_debt_extra` kartı: iki plan da sunucunun hesabıdır (ay, tarih, faiz, ay ay kalan borç). Ücretsiz planda
+    /// birden çok borç varsa sunucu hesaplamaz (`{"status":"premium_required","feature":"debtPlan"}`): Premium kartı.
     private static func simulation(_ input: JSONValue, id: String, store: AppStore) -> AsstBody? {
+        if input["status"]?.stringValue == "premium_required" {
+            let feature = input["feature"]?.stringValue.flatMap(PremiumFeature.init(rawValue:)) ?? .debtPlan
+            return .card(AsstCard(kind: .premium(feature), toolUseID: id))
+        }
         guard let extra = input["extraMonthly"]?.decimalValue,
               let current = plan(input["current"], balances: input["balances"]?["current"], input: input, store: store),
               let proposed = plan(input["proposed"], balances: input["balances"]?["proposed"], input: input, store: store)

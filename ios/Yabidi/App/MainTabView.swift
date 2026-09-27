@@ -88,7 +88,8 @@ struct MainTabView: View {
 
     /// Widget, bildirim, kısayol ve web sitesi bağlantıları. Ekranlar (`<id>` UUID):
     /// `add`, `scan`, `assistant`, `budget`, `goals`, `debts`, `transactions`, `accounts`, `report`, `notifications`,
-    /// `settings`, `profile`, `search`, `recurring`, `filter`, `paywall`, `account/new`, `account/<id>`, `debt/<id>`,
+    /// `settings`, `profile`, `search`, `recurring`, `filter`, `paywall` (`paywall/goals`, `paywall/debtPlan`: nedeniyle),
+    /// `account/new`, `account/<id>`, `debt/<id>`,
     /// `debt/<id>/pay`, `goal/new`, `goal/<id>/add`, `tx/<id>`, `tx/<id>/split`.
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "yabidi" else { return }
@@ -116,7 +117,7 @@ struct MainTabView: View {
         case "filter":
             router.tab = .transactions
             router.present(.filter)
-        case "paywall": router.present(.paywall)
+        case "paywall": router.present(.paywall(parts.first.flatMap(PremiumFeature.init(rawValue:))))
         case "account":
             if parts.first == "new" { router.open(.addAccount, in: .accounts) }
             else if let idArg { router.open(.accountDetail(idArg), in: .accounts) }
@@ -126,7 +127,7 @@ struct MainTabView: View {
         case "goal":
             if parts.first == "new" {
                 router.openPlans(.goals)
-                router.present(.newGoal)
+                router.presentNewGoal(store)
             } else if let idArg, action == "add" {
                 router.present(.addMoney(idArg))
             }
@@ -145,7 +146,7 @@ struct MainTabView: View {
         case .split(let id): SplitView(transactionID: id)
         case .newGoal: NewGoalView()
         case .payment(let id): PaymentView(debtID: id)
-        case .paywall: PaywallView()
+        case .paywall(let feature): PaywallView(feature: feature)
         case .addMoney(let id): AddMoneyView(goalID: id)
         }
     }

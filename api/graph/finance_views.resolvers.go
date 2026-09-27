@@ -368,6 +368,10 @@ func (r *queryResolver) DebtPlan(ctx context.Context, strategy *model.PayoffStra
 	if err != nil {
 		return nil, err
 	}
+	// Birden çok borcun simülasyonu Premium'dadır (ücretsiz planda plana tek borç girerken açık).
+	if bk.DebtPlanLocked() {
+		return nil, premiumRequired(ctx, featureDebtPlan)
+	}
 	c := &checker{}
 	budget := bk.State.Profile.DebtMonthlyBudget
 	if monthlyBudget != nil {

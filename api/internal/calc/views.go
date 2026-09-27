@@ -626,6 +626,9 @@ type DebtsOverview struct {
 	BudgetStep decimal.Decimal
 	// ClosedCount arşivsiz, kapanmış borç sayısı.
 	ClosedCount int
+	// PlanLocked ücretsiz planda plana birden çok borç giriyor (limits.go): Plan, Avalanche ve Snowball
+	// hesaplanmaz (sıfır değer), borçlarda plan alanları boştur, açık borçlar hesap sırasıyladır.
+	PlanLocked bool
 	// Plan kayıtlı yöntem ve bütçeyle; Avalanche ve Snowball aynı bütçeyle.
 	Plan      DebtPlan
 	Avalanche DebtPlan
@@ -636,15 +639,18 @@ type DebtsOverview struct {
 	QuickWinAccountID string
 }
 
-// Debts borçlar görünümü (profildeki yöntem ve aylık bütçeyle).
+// Debts borçlar görünümü (profildeki yöntem ve aylık bütçeyle). Plan Premium kapısındaysa (DebtPlanLocked)
+// simülasyon çalışmaz; borç listesi ve toplamlar yine hesaplanır.
 func (b *Book) Debts() DebtsOverview {
 	clk, rates, st := b.Clock, b.Rates, b.State
 	inputs := b.DebtInputs()
 	budget := st.Profile.DebtMonthlyBudget
-	o := DebtsOverview{
-		Plan:      SimulateDebtPlan(inputs, budget, PayoffStrategy(st.Profile.DebtStrategy)),
-		Avalanche: SimulateDebtPlan(inputs, budget, Avalanche),
-		Snowball:  SimulateDebtPlan(inputs, budget, Snowball),
+	o := DebtsOverview{PlanLocked: b.FreePlan && DebtPlanNeedsPremium(inputs), InterestDifference: "0.00"}
+	if !o.PlanLocked {
+		o.Plan = SimulateDebtPlan(inputs, budget, PayoffStrategy(st.Profile.DebtStrategy))
+		o.Avalanche = SimulateDebtPlan(inputs, budget, Avalanche)
+		o.Snowball = SimulateDebtPlan(inputs, budget, Snowball)
+		o.InterestDifference = Sub(o.Snowball.TotalInterest, o.Avalanche.TotalInterest)
 	}
 	_, liabilities, _ := netWorthParts(st.Accounts, rates)
 	o.LiabilitiesTotal = wire(liabilities)
@@ -652,7 +658,6 @@ func (b *Book) Debts() DebtsOverview {
 	o.PaidRatio = DebtPaidRatio(st.Accounts, rates)
 	o.MinimumTotal = MinimumPaymentTotal(inputs)
 	o.BudgetMin, o.BudgetMax, o.BudgetStep = DebtBudgetRange(inputs, StepsFor(rates.Base(), rates))
-	o.InterestDifference = Sub(o.Snowball.TotalInterest, o.Avalanche.TotalInterest)
 	for _, id := range o.Snowball.Order {
 		s := o.Snowball.PayoffMonth[id]
 		if a, ok := o.Avalanche.PayoffMonth[id]; !ok || s < a {

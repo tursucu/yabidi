@@ -240,7 +240,7 @@ enum FinanceDocuments {
         items {
           goalID progress progressPercent remaining savedThisMonth isCompleted monthsLeft monthlyNeeded deadlinePassed
         }
-        totalSaved savedThisMonth activeCount completedCount nextGoalID
+        totalSaved savedThisMonth activeCount completedCount nextGoalID canAddGoal
       }
       debts {
         items {
@@ -250,7 +250,7 @@ enum FinanceDocuments {
           statement { cutDate isCut amount }
           lastPaymentAmount closedAmount
         }
-        liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount
+        liabilitiesTotal originalTotal paidRatio minimumTotal budgetMin budgetMax budgetStep closedCount planLocked
         plan { ...Plan }
         avalanche { ...Plan }
         snowball { ...Plan }

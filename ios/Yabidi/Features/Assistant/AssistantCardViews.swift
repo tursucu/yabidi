@@ -45,6 +45,36 @@ struct AsstCardView: View {
             AsstPortfolioCard()
         case .support(let kind):
             AsstSupportCard(kind: kind)
+        case .premium(let feature):
+            AsstPremiumCard(feature: feature)
+        }
+    }
+}
+
+/// Ücretsiz planda Premium'a ait araç (`premium_required`): nedeni ve ödeme ekranını açan düğme. Sohbette kalır; canlı
+/// turda ödeme ekranı da kendiliğinden açılır (`AssistantModel.paywallTick`).
+struct AsstPremiumCard: View {
+    let feature: PremiumFeature
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        AsstCardBox {
+            AsstCardHead(title: Text(feature.paywallReason)) {
+                YBBadge(text: "Premium", systemImage: "crown.fill", tone: .premium)
+            }
+            switch feature {
+            case .debtPlan:
+                YBBenefitRow(systemImage: "list.number", text: Text(.debtsPremiumBenefitOrder), primary: false)
+                YBBenefitRow(systemImage: "chart.line.downtrend.xyaxis", text: Text(.debtsPremiumBenefitSimulation), primary: false)
+            case .goals:
+                YBBenefitRow(systemImage: "target", text: Text(.paywallBenefitGoals), primary: false)
+            }
+            Button {
+                router.present(.paywall(feature))
+            } label: {
+                Text(.debtsPremiumAction)
+            }
+            .buttonStyle(.yb(.primary, size: .block))
         }
     }
 }

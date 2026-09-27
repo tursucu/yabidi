@@ -3585,6 +3585,51 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("debts.estimatesNote", defaultValue: "Estimates use today’s interest rates. Simulation, not advice.", locale: L10n.locale, bundle: .main)
     }
 
+    /// Your debts
+    static var debtsListTitle: LocalizedStringResource {
+        LocalizedStringResource("debts.list.title", defaultValue: "Your debts", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Plan all your debts together
+    static var debtsPremiumTitle: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.title", defaultValue: "Plan all your debts together", locale: L10n.locale, bundle: .main)
+    }
+
+    /// With more than one debt, the payoff plan is part of yabidi Premium.
+    static var debtsPremiumMessage: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.message", defaultValue: "With more than one debt, the payoff plan is part of yabidi Premium.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Avalanche or snowball, and which debt to pay off first
+    static var debtsPremiumBenefitOrder: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.benefit.order", defaultValue: "Avalanche or snowball, and which debt to pay off first", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your payoff timeline and debt-free date
+    static var debtsPremiumBenefitTimeline: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.benefit.timeline", defaultValue: "Your payoff timeline and debt-free date", locale: L10n.locale, bundle: .main)
+    }
+
+    /// What-if simulations for paying a little more
+    static var debtsPremiumBenefitSimulation: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.benefit.simulation", defaultValue: "What-if simulations for paying a little more", locale: L10n.locale, bundle: .main)
+    }
+
+    /// See Premium
+    static var debtsPremiumAction: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.action", defaultValue: "See Premium", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your debt list, payments and due-date reminders stay free.
+    static var debtsPremiumFreeNote: LocalizedStringResource {
+        LocalizedStringResource("debts.premium.freeNote", defaultValue: "Your debt list, payments and due-date reminders stay free.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Payoff estimates and the monthly plan for several debts are part of Premium.
+    static var debtsDetailPlanPremium: LocalizedStringResource {
+        LocalizedStringResource("debts.detail.planPremium", defaultValue: "Payoff estimates and the monthly plan for several debts are part of Premium.", locale: L10n.locale, bundle: .main)
+    }
+
     /// This budget doesn’t cover your minimum payments, so the estimates are incomplete.
     static var debtsMonthlyBudgetBelowMinimums: LocalizedStringResource {
         LocalizedStringResource("debts.monthlyBudget.belowMinimums", defaultValue: "This budget doesn’t cover your minimum payments, so the estimates are incomplete.", locale: L10n.locale, bundle: .main)
@@ -4040,6 +4085,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("finance.error.demoReadOnly", defaultValue: "Changes aren’t saved in sample data.", locale: L10n.locale, bundle: .main)
     }
 
+    /// This feature is part of yabidi Premium.
+    static var financeErrorPremiumRequired: LocalizedStringResource {
+        LocalizedStringResource("finance.error.premiumRequired", defaultValue: "This feature is part of yabidi Premium.", locale: L10n.locale, bundle: .main)
+    }
+
     /// Couldn’t save your change
     static var financeErrorUnavailable: LocalizedStringResource {
         LocalizedStringResource("finance.error.unavailable", defaultValue: "Couldn’t save your change", locale: L10n.locale, bundle: .main)
@@ -4298,6 +4348,11 @@ nonisolated extension LocalizedStringResource {
     /// New goal
     static var goalsNewGoalAction: LocalizedStringResource {
         LocalizedStringResource("goals.newGoal.action", defaultValue: "New goal", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The free plan includes 1 active goal. Add more with Premium.
+    static var goalsLimitNote: LocalizedStringResource {
+        LocalizedStringResource("goals.limitNote", defaultValue: "The free plan includes 1 active goal. Add more with Premium.", locale: L10n.locale, bundle: .main)
     }
 
     /// This goal may have been deleted.
@@ -5470,14 +5525,39 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("paywall.active.title", defaultValue: "Premium is active", locale: L10n.locale, bundle: .main)
     }
 
-    /// Message the assistant as much as you like
-    static var paywallBenefitUnlimitedChat: LocalizedStringResource {
-        LocalizedStringResource("paywall.benefit.unlimitedChat", defaultValue: "Message the assistant as much as you like", locale: L10n.locale, bundle: .main)
+    /// Unlimited assistant messages, typed or spoken
+    static var paywallBenefitAssistant: LocalizedStringResource {
+        LocalizedStringResource("paywall.benefit.assistant", defaultValue: "Unlimited assistant messages, typed or spoken", locale: L10n.locale, bundle: .main)
     }
 
-    /// Talk with the assistant as much as you like
-    static var paywallBenefitUnlimitedVoice: LocalizedStringResource {
-        LocalizedStringResource("paywall.benefit.unlimitedVoice", defaultValue: "Talk with the assistant as much as you like", locale: L10n.locale, bundle: .main)
+    /// As many savings goals as you like
+    static var paywallBenefitGoals: LocalizedStringResource {
+        LocalizedStringResource("paywall.benefit.goals", defaultValue: "As many savings goals as you like", locale: L10n.locale, bundle: .main)
+    }
+
+    /// One plan for all your debts, with strategies and what-if simulations
+    static var paywallBenefitDebtPlan: LocalizedStringResource {
+        LocalizedStringResource("paywall.benefit.debtPlan", defaultValue: "One plan for all your debts, with strategies and what-if simulations", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and %lld assistant messages a month.
+    static func paywallFreePlanSummary(freeLimit: Int) -> LocalizedStringResource {
+        LocalizedStringResource("paywall.freePlan.summary", defaultValue: "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and \(freeLimit) assistant messages a month.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// yabidi Premium lifts the limits of the free plan.
+    static var paywallIntroLimits: LocalizedStringResource {
+        LocalizedStringResource("paywall.intro.limits", defaultValue: "yabidi Premium lifts the limits of the free plan.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// More than one active goal is part of Premium.
+    static var paywallReasonGoals: LocalizedStringResource {
+        LocalizedStringResource("paywall.reason.goals", defaultValue: "More than one active goal is part of Premium.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Planning several debts together is part of Premium.
+    static var paywallReasonDebtPlan: LocalizedStringResource {
+        LocalizedStringResource("paywall.reason.debtPlan", defaultValue: "Planning several debts together is part of Premium.", locale: L10n.locale, bundle: .main)
     }
 
     /// Get Premium
@@ -5533,16 +5613,6 @@ nonisolated extension LocalizedStringResource {
     /// When you confirm, %@ a year is charged to your Apple Account.
     static func paywallDisclosureYearly(price: String) -> LocalizedStringResource {
         LocalizedStringResource("paywall.disclosure.yearly", defaultValue: "When you confirm, \(price) a year is charged to your Apple Account.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes %lld assistant messages a month.
-    static func paywallFreePlanNote(freeLimit: Int) -> LocalizedStringResource {
-        LocalizedStringResource("paywall.freePlanNote", defaultValue: "Everything else stays free: budgets, goals, your payoff plan, and reminders. The free plan includes \(freeLimit) assistant messages a month.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// No monthly message limit with the AI assistant, whether you type or talk.
-    static var paywallIntro: LocalizedStringResource {
-        LocalizedStringResource("paywall.intro", defaultValue: "No monthly message limit with the AI assistant, whether you type or talk.", locale: L10n.locale, bundle: .main)
     }
 
     /// Privacy Policy
@@ -6790,9 +6860,14 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("subscription.free.quota", defaultValue: "Free plan · \(used)/\(limit) messages this month", locale: L10n.locale, bundle: .main)
     }
 
-    /// Unlimited messages and voice chats with the assistant
-    static var subscriptionFreeSubtitle: LocalizedStringResource {
-        LocalizedStringResource("subscription.free.subtitle", defaultValue: "Unlimited messages and voice chats with the assistant", locale: L10n.locale, bundle: .main)
+    /// Unlimited assistant, goals and debt planning
+    static var subscriptionFreeBenefits: LocalizedStringResource {
+        LocalizedStringResource("subscription.free.benefits", defaultValue: "Unlimited assistant, goals and debt planning", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free plan · no message limit
+    static var subscriptionFreeUnlimitedMessages: LocalizedStringResource {
+        LocalizedStringResource("subscription.free.unlimitedMessages", defaultValue: "Free plan · no message limit", locale: L10n.locale, bundle: .main)
     }
 
     /// Change or cancel your subscription in the App Store
@@ -7667,7 +7742,7 @@ nonisolated enum L10nSamples {
             ("onboarding.accounts.continueCount", .onboardingAccountsContinueCount(checkedCount: 3)),
             ("onboarding.budget.messageAverage", .onboardingBudgetMessageAverage(months: 3, averageSpending: "B2")),
             ("onboarding.goals.continueCount", .onboardingGoalsContinueCount(selectedCount: 3)),
-            ("paywall.freePlanNote", .paywallFreePlanNote(freeLimit: 3)),
+            ("paywall.freePlan.summary", .paywallFreePlanSummary(freeLimit: 3)),
             ("profile.name.tooLong", .profileNameTooLong(maxLength: 3)),
             ("recurring.summary.paymentCount", .recurringSummaryPaymentCount(activeCount: 3)),
             ("recurring.toast.remindDaysBefore", .recurringToastRemindDaysBefore(days: 3)),

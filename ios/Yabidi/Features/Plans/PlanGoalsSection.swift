@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// `YbGoals` · Hedefler: toplam birikim, hedef kartları (halka, aylık gereken tutar, "Para ekle"), tamamlanan hedef ve "Yeni hedef".
+/// Ücretsiz planda en çok 1 açık hedef (sunucunun `goalsOverview.canAddGoal`): sınır doluyken "Yeni hedef" ödeme ekranını
+/// açar, altında kilit notu durur. Var olan hedefler (sınırı aşsa da) düzenlenir, para eklenir.
 struct PlanGoalsSection: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
@@ -12,7 +14,7 @@ struct PlanGoalsSection: View {
                              title: .goalsEmptyTitle,
                              message: .goalsEmptyMessage,
                              actionTitle: .goalsEmptyAction) {
-                    router.present(.newGoal)
+                    router.presentNewGoal(store)
                 }
                 .ybCard()
             } else {
@@ -24,11 +26,18 @@ struct PlanGoalsSection: View {
                     PlanGoalCard(goal: goal)
                 }
                 Button {
-                    router.present(.newGoal)
+                    router.presentNewGoal(store)
                 } label: {
                     Label(.goalsNewGoalAction, systemImage: "plus")
                 }
                 .buttonStyle(.yb(.secondary, size: .block))
+                // Ücretsiz planda hedef sınırı dolu (sunucu): dokununca ödeme ekranı açılır; önceden söylenir.
+                if !store.canAddGoal {
+                    YBStatusLine(symbol: "lock", text: Text(.goalsLimitNote))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                }
             }
         }
     }

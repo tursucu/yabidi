@@ -369,7 +369,9 @@ final class LocalAssistantEngine: AssistantEngine {
     }
 
     /// "Ayda X fazla ödesem?": kayıtlı plan görünümde, ek ödemeli planı sunucu hesaplar (`debtPlan(extraMonthly:)`).
+    /// Ücretsiz planda birden çok borcun planı kilitliyse (sunucunun görünümü) Premium kartı.
     private func simulation(_ extra: Decimal, store: AppStore) async -> [AsstBody] {
+        if store.isDebtPlanLocked { return [.card(AsstCard(kind: .premium(.debtPlan)))] }
         guard !store.openDebts.isEmpty, let current = store.debtPlan else {
             return [.text(String(localized: .assistantReplyNoDebtsAddOne))]
         }
@@ -413,6 +415,10 @@ final class LocalAssistantEngine: AssistantEngine {
     }
 
     private func debts(_ store: AppStore) -> [AsstBody] {
+        // Plan kilitli (ücretsiz plan, birden çok borç): borç kartı toplamı ve sıradaki ödemeyi gösterir, plan Premium'da.
+        if store.liabilitiesTotal > 0, store.isDebtPlanLocked {
+            return [.text(String(localized: .paywallReasonDebtPlan)), .card(AsstCard(kind: .debtsOverview))]
+        }
         guard store.liabilitiesTotal > 0, let plan = store.debtPlan else {
             return [.text(String(localized: .assistantReplyNoDebts))]
         }

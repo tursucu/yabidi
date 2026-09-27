@@ -17,6 +17,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/review"
+	"github.com/tursucu/yabidi/api/internal/seed"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
 )
@@ -40,6 +41,12 @@ func newBillingServer(t *testing.T) billingEnv {
 	authSvc := &auth.Service{Store: st, Secret: secret, AccessTTL: 15 * time.Minute, RefreshTTL: time.Hour,
 		Codes: otp.NewService(st, secret), Mailer: box, DevToken: devToken,
 		Review: review.NewAllowlist(secret, []review.Entry{entry})}
+	// İnceleme hesabı girişte ABD örnek setiyle dolar (iki açık hedef, dört borç).
+	dir, err := seed.FindDataDir("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	authSvc.ReviewSeeder = &seed.Seeder{Store: st, Library: &seed.Library{Dir: dir}}
 	signer := billingtest.New(t)
 	billingSvc := &billing.Service{Store: st, FreeAIMessagesPerMonth: 1,
 		Verifier: &billing.Verifier{Roots: signer.Roots(), BundleID: billingtest.BundleID,
@@ -48,7 +55,7 @@ func newBillingServer(t *testing.T) billingEnv {
 	s := &server{
 		dev: true, store: st, auth: authSvc,
 		chat: &chat.Handler{Store: st, AI: ai.Client(), Model: "claude-sonnet-5",
-			Quota: &chat.Quota{FreePerMonth: 1, IsPremium: billingSvc.IsPremium}},
+			Quota: chatQuota(billingSvc, 1)},
 		memory:    &memory.Service{Store: st},
 		graphql:   graph.NewHandler(&graph.Resolver{Store: st, Billing: billingSvc}, true),
 		reminders: &reminder.Scheduler{Store: st, Push: &pushLog{}},
@@ -57,8 +64,10 @@ func newBillingServer(t *testing.T) billingEnv {
 	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai}
 }
 
-// İnceleme hesabı sabit koduyla girer (users.reviewAccount işaretlenir) ve aboneliksiz Premium'dur: me.plan PREMIUM,
-// kota yok. Başka hesap ücretsiz kalır.
+// İnceleme hesabı sabit koduyla girer (users.reviewAccount işaretlenir) ve ücretsiz plandadır: me.plan FREE, satın
+// alma ekranlarına götüren kapıları görür (örnek sette iki açık hedef ve dört borç: yeni hedef ve borç planı
+// Premium'da). Yalnızca sohbet kotasından muaftır (aiQuota.limit null, 402 yok). Sandbox satın almayla herkes gibi
+// Premium olur. Başka hesap kotaya takılır.
 func TestReviewAccountRoutes(t *testing.T) {
 	e := newBillingServer(t)
 	r := call(t, e.h, "/v1/auth/email/verify", "", map[string]any{"email": reviewAddr, "code": reviewCode})
@@ -71,7 +80,7 @@ func TestReviewAccountRoutes(t *testing.T) {
 	e.consent(t, other)
 
 	me := e.me(t, reviewer)
-	if me["plan"] != "PREMIUM" || me["subscription"] != nil || me["aiQuota"].(map[string]any)["limit"] != nil {
+	if me["plan"] != "FREE" || me["subscription"] != nil || me["aiQuota"].(map[string]any)["limit"] != nil {
 		t.Fatalf("inceleme hesabı: %v", me)
 	}
 	for i := 0; i < 3; i++ {
@@ -79,6 +88,39 @@ func TestReviewAccountRoutes(t *testing.T) {
 			t.Fatalf("inceleme hesabında kota olmamalı (%d. mesaj): %d %s", i+1, r.status, r.body)
 		}
 	}
+	gates := func() map[string]any {
+		t.Helper()
+		res := gql(t, e.h, reviewer, `{ financeView { goalsOverview { activeCount canAddGoal } debts { planLocked plan { months } } } }`, nil)
+		if gqlCode(res) != nil {
+			t.Fatalf("financeView: %v", res)
+		}
+		return res["data"].(map[string]any)["financeView"].(map[string]any)
+	}
+	fv := gates()
+	goals, debts := fv["goalsOverview"].(map[string]any), fv["debts"].(map[string]any)
+	if goals["canAddGoal"] != false || goals["activeCount"].(float64) < 2 || debts["planLocked"] != true || debts["plan"] != nil {
+		t.Fatalf("inceleme hesabı kapıları görmeli: %v", fv)
+	}
+	res := gql(t, e.h, reviewer, `{ debtPlan(extraMonthly: "250") { months } }`, nil)
+	if code := gqlCode(res); code != "PREMIUM_REQUIRED" {
+		t.Fatalf("simülasyon Premium'da: %v", res)
+	}
+
+	// Sandbox satın alma: plan PREMIUM, kapılar açılır.
+	now := time.Now()
+	txPayload := billingtest.Tx("Sandbox", "3000000001", "3000000001", billing.ProductMonthly, now.Add(-time.Minute), now.Add(30*24*time.Hour))
+	txPayload["appAccountToken"] = me["appAccountToken"]
+	if r := call(t, e.h, "/v1/billing/transactions", reviewer, map[string]any{"signedTransaction": e.signer.Sign(t, txPayload)}); r.status != http.StatusOK {
+		t.Fatalf("sandbox satın alma: %d %s", r.status, r.body)
+	}
+	if e.me(t, reviewer)["plan"] != "PREMIUM" {
+		t.Fatal("satın almadan sonra Premium olmalı")
+	}
+	fv = gates()
+	if fv["goalsOverview"].(map[string]any)["canAddGoal"] != true || fv["debts"].(map[string]any)["planLocked"] != false {
+		t.Fatalf("Premium'da kapılar açık: %v", fv)
+	}
+
 	if e.me(t, other)["plan"] != "FREE" {
 		t.Fatal("başka hesap ücretsiz kalmalı")
 	}

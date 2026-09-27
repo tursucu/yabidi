@@ -61,10 +61,20 @@ nonisolated final class APIClient: Sendable {
         if let error = envelope.errors?.first {
             let code = error.extensions?.code ?? "GRAPHQL"
             Self.log.error("GraphQL hatası \(code, privacy: .public): \(error.message)")
-            throw APIError.server(code: code, status: 200)
+            throw Self.graphQLError(code: code, feature: error.extensions?.feature)
         }
         guard let result = envelope.data else { throw APIError.invalidResponse }
         return result
+    }
+
+    /// İlk GraphQL hatasının uygulamadaki karşılığı. `PREMIUM_REQUIRED` (ücretsiz planda Premium'a ait işlem; `feature`
+    /// goals ya da debtPlan) hata bandı değildir: ekran ödeme sayfasını nedeniyle açar (`FinanceOperationError`,
+    /// `Router.perform`). Diğerleri `APIError.server(code:status: 200)`.
+    static func graphQLError(code: String, feature: String?) -> any Error {
+        if code == "PREMIUM_REQUIRED" {
+            return FinanceOperationError.premiumRequired(feature.flatMap(PremiumFeature.init(rawValue:)))
+        }
+        return APIError.server(code: code, status: 200)
     }
 
     // MARK: - v0 GraphQL
@@ -238,7 +248,11 @@ nonisolated private struct GraphQLRequest: Encodable {
 
 nonisolated private struct GraphQLResponse<T: Decodable>: Decodable {
     struct ErrorItem: Decodable {
-        struct Extensions: Decodable { let code: String? }
+        /// `code` ve PREMIUM_REQUIRED'da hangi özellik olduğu (`feature`: goals, debtPlan).
+        struct Extensions: Decodable {
+            let code: String?
+            let feature: String?
+        }
         let message: String
         let extensions: Extensions?
     }

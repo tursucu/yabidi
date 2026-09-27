@@ -28,7 +28,8 @@ enum SheetRoute: Identifiable, Hashable {
     case split(UUID)
     case newGoal
     case payment(UUID)
-    case paywall
+    /// yabidi Premium. Premium'a ait bir özellikten açıldıysa (hedef sınırı, birden çok borcun planı) nedeni üstte yazar.
+    case paywall(PremiumFeature? = nil)
     case addMoney(UUID)
 
     var id: String {
@@ -38,7 +39,7 @@ enum SheetRoute: Identifiable, Hashable {
         case .split(let id): "split-\(id)"
         case .newGoal: "newGoal"
         case .payment(let id): "payment-\(id)"
-        case .paywall: "paywall"
+        case .paywall(let feature): "paywall-\(feature?.rawValue ?? "")"
         case .addMoney(let id): "addMoney-\(id)"
         }
     }
@@ -116,6 +117,12 @@ final class Router {
         Task { self.sheet = route }
     }
     func presentFullScreen(_ route: FullScreenRoute) { fullScreen = route }
+
+    /// "Yeni hedef": ücretsiz planda hedef sınırı doluysa (sunucunun görünümü, `AppStore.canAddGoal`) form yerine ödeme
+    /// ekranı nedeniyle açılır. Görünüm eskiyse sunucu yine `PREMIUM_REQUIRED` der; form da ödeme ekranını açar.
+    func presentNewGoal(_ store: AppStore) {
+        present(store.canAddGoal ? .newGoal : .paywall(.goals))
+    }
 
     func showToast(_ message: LocalizedStringResource, systemImage: String? = "checkmark.circle.fill", undo: (() -> Void)? = nil) {
         showToast(String(localized: message), systemImage: systemImage, undo: undo)

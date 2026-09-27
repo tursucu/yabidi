@@ -197,7 +197,7 @@ func TestFinanceRoundTripsMockDataMongo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	roundTripMockData(t, NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false), u.ID)
+	roundTripMockData(t, NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, AllFeatures: true}, false), u.ID)
 }
 
 func roundTripMockData(t *testing.T, h http.Handler, userID store.ID) {

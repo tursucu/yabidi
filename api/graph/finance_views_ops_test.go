@@ -36,7 +36,8 @@ func newOpsUserOn(t *testing.T, st store.Store) *opsUser {
 		t.Fatal(err)
 	}
 	o := &opsUser{t: t, st: st, id: u.ID, now: now}
-	o.h = NewHandler(&Resolver{Store: st, Now: func() time.Time { return o.now }}, false)
+	// İş kuralı testleri birden çok hedef ve borç açar: ücretsiz planın sınırları limits_test.go'da.
+	o.h = NewHandler(&Resolver{Store: st, Now: func() time.Time { return o.now }, AllFeatures: true}, false)
 	return o
 }
 
@@ -958,7 +959,7 @@ func TestOpsLegacySyncAnchor(t *testing.T) {
 
 func TestOpsAuth(t *testing.T) {
 	st := memstore.New()
-	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }}, false)
+	h := NewHandler(&Resolver{Store: st, Now: func() time.Time { return now }, AllFeatures: true}, false)
 	// Silinmiş hesabın token'ı (kullanıcı yok) ve oturumsuz istek UNAUTHENTICATED alır.
 	gone := store.NewID()
 	for _, doc := range []string{financeViewQuery, opDoc(`markAllNotificationsRead`, ""), `{ debtPlan { months } }`} {
@@ -1379,7 +1380,7 @@ func testOpsEffectPersisted(t *testing.T, o *opsUser) {
 	v := o.addTx(txIn(uid(11), "expense", "462.00", usd, nil)) // 462 TL = 10 USD (46,20)
 	expect(t, balanceOf(t, v, usd), "90.00")
 
-	moved := NewHandler(&Resolver{Store: o.st, Now: func() time.Time { return o.now }, Rates: calc.NewRates(map[string]decimal.Decimal{"USD": "50.00"})}, false)
+	moved := NewHandler(&Resolver{Store: o.st, Now: func() time.Time { return o.now }, Rates: calc.NewRates(map[string]decimal.Decimal{"USD": "50.00"}), AllFeatures: true}, false)
 	vv := view(t, moved, o.id)
 	expect(t, balanceOf(t, vv, usd), "90.00")
 	expect(t, vv, "4500.00", "netWorth", "value") // toplam yeni kurla: 90 × 50

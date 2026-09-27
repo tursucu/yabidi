@@ -79,6 +79,25 @@ func TestMockView(t *testing.T) {
 	}
 }
 
+// TestMockViewUnlocked örnek görünüm (ekran görüntüleri) her özelliği gösterir: örnek setlerde iki açık hedef ve
+// birden çok borç olsa da yeni hedef açılır ve borç planı kilitli değildir (graph.Resolver.AllFeatures).
+func TestMockViewUnlocked(t *testing.T) {
+	for _, set := range Sets() {
+		var v map[string]any
+		if err := json.Unmarshal(build(t, set), &v); err != nil {
+			t.Fatal(err)
+		}
+		fv := v["financeView"].(map[string]any)
+		goals, debts := fv["goalsOverview"].(map[string]any), fv["debts"].(map[string]any)
+		if goals["canAddGoal"] != true || goals["activeCount"].(float64) < 2 {
+			t.Errorf("%s: hedef kapısı açık olmalı: %v", set.Market, goals["canAddGoal"])
+		}
+		if debts["planLocked"] != false || debts["plan"] == nil || debts["avalanche"] == nil {
+			t.Errorf("%s: borç planı açık olmalı: %v", set.Market, debts["planLocked"])
+		}
+	}
+}
+
 // TestMockViewMatchesSwift dışa aktarılan görünüm, uygulamanın bugünkü Swift
 // hesaplarıyla üretilmiş görünümle (calc/testdata/ios-mock-view.json) aynı:
 // tutarlar ve metinler birebir, oranlar 1e-9 payla, tarihler İstanbul gününe
@@ -99,6 +118,9 @@ func TestMockViewMatchesSwift(t *testing.T) {
 	delete(want["financeView"].(map[string]any), "serverTime")
 	// Pazar kuralları yalnızca sunucudadır (Swift'te karşılığı yok); ayrıca denetlenir (TestMarketRules).
 	delete(got["financeView"].(map[string]any), "marketRules")
+	// Ücretsiz planın kapıları da yalnızca sunucudadır; örnek görünümde açıktır (TestMockViewUnlocked).
+	delete(got["financeView"].(map[string]any)["goalsOverview"].(map[string]any), "canAddGoal")
+	delete(got["financeView"].(map[string]any)["debts"].(map[string]any), "planLocked")
 	// Borç planı önizlemeleri Swift görünümünde yok; ayrıca denetlenir.
 	previews := got["previews"].(map[string]any)
 	plans, _ := previews["debtPlan"].([]any)
