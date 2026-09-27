@@ -18,12 +18,16 @@
 package config
 
 import (
+	"crypto/hkdf"
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/mail"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -45,7 +49,45 @@ const (
 	DefaultReminderInterval = 5 * time.Minute
 	// DefaultFreeAIMessagesPerMonth ücretsiz planın aylık sohbet mesajı sınırı.
 	DefaultFreeAIMessagesPerMonth = 10
+	// DefaultMinAppVersion desteklenen en eski uygulama sürümü (ilk sürüm).
+	DefaultMinAppVersion = "1.0"
+	// DefaultSupportURL destek sayfası (App Store Connect'teki Support URL ile aynı).
+	DefaultSupportURL = "https://yabidi.com/support"
 )
+
+// appVersionRE uygulama sürümü: 1 ile 3 parçalı sayılar ("1.0", "1.2.3").
+var appVersionRE = regexp.MustCompile(`^[0-9]{1,4}(\.[0-9]{1,4}){0,2}$`)
+
+// appleIDRE Apple'ın Key ID ve Team ID biçimi (10 büyük harf ya da rakam).
+var appleIDRE = regexp.MustCompile(`^[A-Z0-9]{10}$`)
+
+// decodeKey32 base64 (standart ya da URL, dolgulu ya da dolgusuz) 32 baytlık anahtarı çözer.
+func decodeKey32(raw string) ([]byte, error) {
+	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
+		if key, err := enc.DecodeString(raw); err == nil && len(key) == 32 {
+			return key, nil
+		}
+	}
+	return nil, errors.New("32 baytlık base64 değil")
+}
+
+// distinctBytes farklı bayt sayısı (rastgele 32 baytta ~30).
+func distinctBytes(b []byte) int {
+	seen := map[byte]bool{}
+	for _, x := range b {
+		seen[x] = true
+	}
+	return len(seen)
+}
+
+// deriveKey sırdan amaca bağlı 32 baytlık anahtar türetir (HKDF-SHA256).
+func deriveKey(secret []byte, info string) []byte {
+	k, err := hkdf.Key(sha256.New, secret, nil, info, 32)
+	if err != nil {
+		panic("config: hkdf: " + err.Error())
+	}
+	return k
+}
 
 // .env.example'daki yer tutucular. Geliştirme dışında bunlarla açılmaz.
 const (
@@ -107,6 +149,22 @@ type Config struct {
 	// ReviewDataDir REVIEW_DATA_DIR: örnek veri setlerinin klasörü (spec/). Boşsa
 	// çalışma klasöründen yukarı doğru aranır; sunucuda /spec (compose bağlar).
 	ReviewDataDir string
+	// GET /v1/config: uygulamanın desteklenen en eski sürümü (MIN_APP_VERSION,
+	// "1.0" gibi) ve destek sayfası (SUPPORT_URL, https).
+	MinAppVersion string
+	SupportURL    string
+	// Sign in with Apple sunucu işlemleri (internal/siwa): girişteki
+	// authorizationCode yenileme token'ına çevrilir, hesap silinince Apple'da
+	// iptal edilir. Anahtar Sign in with Apple yetkili .p8'dir (APNs ile aynı
+	// dosya olabilir). İkisi birlikte verilir; ekip kimliği boşsa APNS_TEAM_ID.
+	AppleSIWAKeyID   string
+	AppleSIWAKeyFile string
+	AppleSIWATeamID  string
+	// AppleAuthURL Apple'ın kimlik sunucusu (APPLE_AUTH_URL; testler için).
+	AppleAuthURL string
+	// TokenEncryptionKey saklanan Apple yenileme token'larını şifreler (AES-256-GCM,
+	// 32 bayt; TOKEN_ENCRYPTION_KEY base64). Değişirse eski token'lar açılmaz.
+	TokenEncryptionKey []byte
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 	// Alerts yalnızca production: canlıda bir özelliği kapatan eksik ayarlar
@@ -140,6 +198,11 @@ func (c Config) MailEnabled() bool { return c.ResendAPIKey != "" }
 // APNSEnabled APNs ayarları tamsa true.
 func (c Config) APNSEnabled() bool {
 	return c.APNSKeyID != "" && c.APNSTeamID != "" && c.APNSKeyFile != ""
+}
+
+// SIWAEnabled Sign in with Apple token değişimi ve iptali açıksa true.
+func (c Config) SIWAEnabled() bool {
+	return c.AppleSIWAKeyID != "" && c.AppleSIWAKeyFile != ""
 }
 
 // ReviewLogin inceleme hesaplarıyla giriş açıksa true (dev dışında, liste doluyken).
@@ -181,9 +244,9 @@ func (c Config) String() string {
 	if c.ReviewLogin() {
 		reviewAccounts = len(c.ReviewAccounts)
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d reviewAccounts=%d",
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s siwa=%t reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d reviewAccounts=%d",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
-		mail, mode("apns", c.APNSEnabled()), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth, reviewAccounts)
+		mail, mode("apns", c.APNSEnabled()), c.SIWAEnabled(), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth, reviewAccounts)
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -341,6 +404,46 @@ func Load(getenv func(string) string) (Config, error) {
 		warnOrAlert("APNS ayarları yok; anlık bildirim gönderilmez (uygulama içi bildirim yazılır)")
 	}
 
+	// Sign in with Apple: hesap silinince Apple jetonu iptal edilir (App Store 5.1.1(v)).
+	c.AppleSIWAKeyID = get("APPLE_SIWA_KEY_ID", "")
+	c.AppleSIWAKeyFile = get("APPLE_SIWA_KEY_FILE", "")
+	c.AppleSIWATeamID = get("APPLE_SIWA_TEAM_ID", c.APNSTeamID)
+	c.AppleAuthURL = get("APPLE_AUTH_URL", "https://appleid.apple.com")
+	switch {
+	case (c.AppleSIWAKeyID == "") != (c.AppleSIWAKeyFile == ""):
+		errs = append(errs, errors.New("APPLE_SIWA_KEY_ID ve APPLE_SIWA_KEY_FILE birlikte verilmeli"))
+	case c.SIWAEnabled():
+		if !appleIDRE.MatchString(c.AppleSIWAKeyID) {
+			errs = append(errs, errors.New("APPLE_SIWA_KEY_ID 10 karakter olmalı (büyük harf ve rakam; .p8'in Key ID'si)"))
+		}
+		if !appleIDRE.MatchString(c.AppleSIWATeamID) {
+			errs = append(errs, errors.New("APPLE_SIWA_TEAM_ID (boşsa APNS_TEAM_ID) 10 karakterlik Team ID olmalı"))
+		}
+		if u, err := url.Parse(c.AppleAuthURL); err != nil || u.Host == "" || (u.Scheme != "https" && !(c.IsDev() && u.Scheme == "http")) {
+			errs = append(errs, errors.New("APPLE_AUTH_URL https:// ile başlamalı (dev dışında)"))
+		}
+	case !c.IsDev():
+		warnOrAlert("APPLE_SIWA_KEY_ID ve APPLE_SIWA_KEY_FILE boş; hesap silinince Sign in with Apple jetonu Apple'da iptal edilmez (App Store 5.1.1(v))")
+	}
+	switch raw := get("TOKEN_ENCRYPTION_KEY", ""); {
+	case raw != "":
+		key, err := decodeKey32(raw)
+		switch {
+		case err != nil:
+			errs = append(errs, errors.New("TOKEN_ENCRYPTION_KEY 32 baytın base64'ü olmalı (openssl rand -base64 32)"))
+		case distinctBytes(key) < 16 && !c.IsDev():
+			errs = append(errs, errors.New("TOKEN_ENCRYPTION_KEY zayıf; rastgele üret: openssl rand -base64 32"))
+		default:
+			c.TokenEncryptionKey = key
+		}
+	case c.SIWAEnabled() && c.IsDev():
+		// Yalnızca dev: sırdan türetilir; JWT_SECRET değişirse saklanan token'lar açılmaz.
+		c.TokenEncryptionKey = deriveKey(c.JWTSecret, "yabidi/token-encryption/v1")
+		c.Warnings = append(c.Warnings, "TOKEN_ENCRYPTION_KEY boş; dev'de JWT_SECRET'tan türetildi")
+	case c.SIWAEnabled():
+		errs = append(errs, errors.New("APPLE_SIWA_KEY_ID verildiğinde TOKEN_ENCRYPTION_KEY gerekli (openssl rand -base64 32)"))
+	}
+
 	// Hatırlatma döngüsü: varsayılan 5 dakika; "0" kapatır.
 	switch d, err := time.ParseDuration(get("REMINDER_INTERVAL", DefaultReminderInterval.String())); {
 	case err != nil || d < 0:
@@ -413,6 +516,16 @@ func Load(getenv func(string) string) (Config, error) {
 		warnOrAlert("inceleme hesabı açık ama e-postayla giriş kapalı (RESEND_API_KEY boş): /v1/config email=false, uygulama e-posta girişini gizler ve App Review inceleme hesabıyla giremez")
 	case c.IsProduction() && !c.ReviewLogin():
 		c.Warnings = append(c.Warnings, "REVIEW_LOGIN_ENABLED kapalı: App Review için inceleme hesabı yok")
+	}
+
+	// Uygulamaya yayımlanan ayarlar (GET /v1/config).
+	c.MinAppVersion = get("MIN_APP_VERSION", DefaultMinAppVersion)
+	if !appVersionRE.MatchString(c.MinAppVersion) {
+		errs = append(errs, fmt.Errorf(`MIN_APP_VERSION "1.0" ya da "1.2.3" biçiminde olmalı (şu an %q)`, c.MinAppVersion))
+	}
+	c.SupportURL = get("SUPPORT_URL", DefaultSupportURL)
+	if u, err := url.Parse(c.SupportURL); err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
+		errs = append(errs, fmt.Errorf("SUPPORT_URL https:// ile başlayan tam adres olmalı (ör. %s)", DefaultSupportURL))
 	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {

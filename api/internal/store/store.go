@@ -316,6 +316,7 @@ type Store interface {
 	Reminders
 	Jobs
 	ReviewLogins
+	AppleTokens
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

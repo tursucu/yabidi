@@ -31,6 +31,9 @@ type Store struct {
 	photos     map[store.ID]store.Photo          // kullanıcı → profil fotoğrafı
 	// reviewLogins inceleme girişlerinin denetim satırları (eklenme sırasında).
 	reviewLogins []store.ReviewLogin
+	// Apple yenileme token'ları (kullanıcı → şifreli token) ve iptal kuyruğu.
+	appleTokens      map[store.ID]store.AppleToken
+	appleRevocations map[store.ID]store.AppleRevocation
 }
 
 var _ store.Store = (*Store)(nil)
@@ -49,6 +52,9 @@ func New() *Store {
 		devices:    map[store.ID][]store.Device{},
 		reminders:  map[store.ID]map[string]time.Time{},
 		photos:     map[store.ID]store.Photo{},
+
+		appleTokens:      map[store.ID]store.AppleToken{},
+		appleRevocations: map[store.ID]store.AppleRevocation{},
 	}
 }
 

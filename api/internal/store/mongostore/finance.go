@@ -206,6 +206,10 @@ func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	if _, err := s.photos.DeleteOne(ctx, byID); err != nil {
 		return fmt.Errorf("%s: %w", colPhotos, err)
 	}
+	// Apple token'ı silinmez, Apple'da iptal edilmek üzere kuyruğa taşınır (siwa işler).
+	if err := s.queueAppleRevocation(ctx, userID); err != nil {
+		return fmt.Errorf("%s: %w", colAppleRevocations, err)
+	}
 	// Kullanıcı kaydı en son: yarıda kalırsa kullanıcı yeniden girip tekrar silebilir.
 	if _, err := s.users.DeleteOne(ctx, byID); err != nil {
 		return fmt.Errorf("%s: %w", colUsers, err)

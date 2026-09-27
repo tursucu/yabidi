@@ -16,6 +16,70 @@ func env(m map[string]string) func(string) string {
 // (WeakSecret'tan geçer). Gerçek sırlar ~/yabidi-secrets'ta durur.
 const strongSecret = "unit-fixture-k7Qp2vX9mZ4rT8wB1nL6yC3hF5jD0sGa"
 
+// testEncryptionKey yalnızca testte kullanılan TOKEN_ENCRYPTION_KEY: 0..31 baytlarının base64'ü.
+const testEncryptionKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+
+func TestSIWASettings(t *testing.T) {
+	load := func(appEnv string, extra map[string]string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		for k, v := range extra {
+			m[k] = v
+		}
+		return Load(env(m))
+	}
+	full := map[string]string{"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/run/secrets/AuthKey_7GR42Z63K6.p8",
+		"APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey}
+	c, err := load("production", full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.SIWAEnabled() || c.AppleSIWATeamID != "8FX2KQ33T6" || c.AppleAuthURL != "https://appleid.apple.com" ||
+		len(c.TokenEncryptionKey) != 32 || c.TokenEncryptionKey[31] != 31 {
+		t.Fatalf("ayarlar: %+v", c)
+	}
+	if s := c.String(); !strings.Contains(s, "siwa=true") || strings.Contains(s, testEncryptionKey) {
+		t.Fatalf("özet: %s", s)
+	}
+	// Ekip kimliği boşsa APNS_TEAM_ID kullanılır (aynı .p8 iki işi de görür).
+	noTeam := map[string]string{"APNS_KEY_ID": "7GR42Z63K6", "APNS_TEAM_ID": "8FX2KQ33T6", "APNS_KEY_FILE": "/run/secrets/AuthKey_7GR42Z63K6.p8"}
+	for k, v := range full {
+		if k != "APPLE_SIWA_TEAM_ID" {
+			noTeam[k] = v
+		}
+	}
+	if c, err := load("production", noTeam); err != nil || c.AppleSIWATeamID != "8FX2KQ33T6" {
+		t.Fatalf("APNS_TEAM_ID'ye düşmeli: %v %q", err, c.AppleSIWATeamID)
+	}
+	// dev: şifreleme anahtarı yoksa JWT_SECRET'tan türetilir (uyarıyla); canlıda zorunludur.
+	devNoKey := map[string]string{"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/tmp/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6"}
+	if c, err := load("dev", devNoKey); err != nil || len(c.TokenEncryptionKey) != 32 || !strings.Contains(strings.Join(c.Warnings, "\n"), "TOKEN_ENCRYPTION_KEY") {
+		t.Fatalf("dev'de türetilmeli: %v %v", err, c.Warnings)
+	}
+	bad := map[string]map[string]string{
+		"yalnızca anahtar kimliği": {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"yalnızca dosya":           {"APPLE_SIWA_KEY_FILE": "/run/secrets/k.p8", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"şifreleme anahtarı yok":   devNoKey,
+		"kısa anahtar kimliği":     {"APPLE_SIWA_KEY_ID": "7GR42", "APPLE_SIWA_KEY_FILE": "/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"ekip kimliği yok":         {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/k.p8", "TOKEN_ENCRYPTION_KEY": testEncryptionKey},
+		"http kimlik sunucusu":     {"APPLE_SIWA_KEY_ID": "7GR42Z63K6", "APPLE_SIWA_KEY_FILE": "/k.p8", "APPLE_SIWA_TEAM_ID": "8FX2KQ33T6", "TOKEN_ENCRYPTION_KEY": testEncryptionKey, "APPLE_AUTH_URL": "http://appleid.apple.com"},
+		"kısa şifreleme anahtarı":  {"TOKEN_ENCRYPTION_KEY": "AAECAwQFBgc="},
+		"zayıf şifreleme anahtarı": {"TOKEN_ENCRYPTION_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},
+	}
+	for name, extra := range bad {
+		if _, err := load("production", extra); err == nil || !(strings.Contains(err.Error(), "APPLE_") || strings.Contains(err.Error(), "TOKEN_ENCRYPTION_KEY")) {
+			t.Errorf("%s: reddedilmeli: %v", name, err)
+		}
+	}
+	// Canlıda kapalıysa yüksek sesli uyarı; dev'de sessiz.
+	if c, err := load("production", nil); err != nil || !strings.Contains(strings.Join(c.Alerts, "\n"), "APPLE_SIWA_KEY_ID") {
+		t.Fatalf("canlı uyarısı bekleniyordu: %v %v", err, c.Alerts)
+	}
+	if c, err := load("dev", nil); err != nil || strings.Contains(strings.Join(c.Warnings, "\n"), "APPLE_SIWA") {
+		t.Fatalf("dev'de uyarı olmamalı: %v %v", err, c.Warnings)
+	}
+}
+
 func base() map[string]string {
 	return map[string]string{
 		"APP_ENV":    "dev",
@@ -152,7 +216,7 @@ func TestProductionAlerts(t *testing.T) {
 		t.Fatal(err)
 	}
 	alerted := strings.Join(c.Alerts, "\n")
-	for _, want := range []string{"RESEND_API_KEY", "APNS", "ANTHROPIC_API_KEY", "GOOGLE_CLIENT_IDS", "TRUSTED_PROXIES"} {
+	for _, want := range []string{"RESEND_API_KEY", "APNS", "ANTHROPIC_API_KEY", "GOOGLE_CLIENT_IDS", "TRUSTED_PROXIES", "APPLE_SIWA_KEY_ID"} {
 		if !strings.Contains(alerted, want) {
 			t.Errorf("canlı uyarısı %q yok: %s", want, alerted)
 		}
@@ -166,6 +230,8 @@ func TestProductionAlerts(t *testing.T) {
 	m["GOOGLE_CLIENT_IDS"] = "a.apps.googleusercontent.com"
 	m["TRUSTED_PROXIES"] = "172.30.0.0/24"
 	m["APNS_KEY_ID"], m["APNS_TEAM_ID"], m["APNS_KEY_FILE"] = "KEY1234567", "TEAM123456", "/run/secrets/AuthKey.p8"
+	m["APPLE_SIWA_KEY_ID"], m["APPLE_SIWA_KEY_FILE"] = "KEY1234567", "/run/secrets/AuthKey.p8"
+	m["TOKEN_ENCRYPTION_KEY"] = testEncryptionKey
 	if c, err = Load(env(m)); err != nil || len(c.Alerts) != 0 {
 		t.Fatalf("tam ayarda canlı uyarısı olmamalı: %v %v", err, c.Alerts)
 	}
@@ -423,6 +489,34 @@ func TestFreeAIMessagesPerMonth(t *testing.T) {
 		m["FREE_AI_MESSAGES_PER_MONTH"] = bad
 		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "FREE_AI_MESSAGES_PER_MONTH") {
 			t.Fatalf("%q reddedilmeli: %v", bad, err)
+		}
+	}
+}
+
+func TestClientSettings(t *testing.T) {
+	c, err := Load(env(base()))
+	if err != nil || c.MinAppVersion != DefaultMinAppVersion || c.SupportURL != DefaultSupportURL {
+		t.Fatalf("varsayılanlar: %v %q %q", err, c.MinAppVersion, c.SupportURL)
+	}
+	for _, v := range []string{"1", "1.0", "1.2.3", "10.20.30"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if c, err := Load(env(m)); err != nil || c.MinAppVersion != v {
+			t.Errorf("%q kabul edilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"1.0.0.0", "v1.0", "1.0-beta", "1..0", "1.0 (42)"} {
+		m := base()
+		m["MIN_APP_VERSION"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "MIN_APP_VERSION") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
+		}
+	}
+	for _, v := range []string{"http://yabidi.com/support", "yabidi.com/support", "https://", "https://user:pass@yabidi.com/support"} {
+		m := base()
+		m["SUPPORT_URL"] = v
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "SUPPORT_URL") {
+			t.Errorf("%q reddedilmeli: %v", v, err)
 		}
 	}
 }
