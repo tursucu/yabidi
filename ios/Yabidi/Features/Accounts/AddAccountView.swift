@@ -53,7 +53,7 @@ struct AddAccountView: View {
 
     private var chooser: some View {
         YBPage {
-            let showsDocument = onSave == nil && Capabilities.documentReading
+            let showsDocument = onSave == nil && Capabilities.accountsFromDocuments
             if showsDocument {
                 documentCard
             }

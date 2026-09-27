@@ -18,12 +18,12 @@ struct OnbAccountsStep: View {
     var body: some View {
         OnbStepPage {
             OnbTitleBlock(title: Text(.onboardingAccountsTitle),
-                          message: Capabilities.documentReading
+                          message: Capabilities.accountsFromDocuments
                             ? Text(.onboardingAccountsMessageWithDocuments)
                             : Text(.onboardingAccountsMessageManual))
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                // Belge okuma yalnızca örnek verilerde; gerçek veride hesaplar elle eklenir.
-                if Capabilities.documentReading {
+                // Belgeden hesap bulma yok (asistan belgeden yalnızca hareket önerir): hesaplar elle eklenir.
+                if Capabilities.accountsFromDocuments {
                     documentCard
                 }
                 manualCard

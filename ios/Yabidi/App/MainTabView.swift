@@ -98,7 +98,7 @@ struct MainTabView: View {
         switch url.host() {
         case "add": router.present(.addTransaction())
         case "scan":
-            if AssistantModel.documentReadingAvailable { router.presentFullScreen(.camera) } else { router.tab = .assistant }
+            if Capabilities.documentReading { router.requestAttachment(.camera) } else { router.tab = .assistant }
         case "assistant": router.tab = .assistant
         case "budget": router.openPlans(.budget)
         case "goals": router.openPlans(.goals)
