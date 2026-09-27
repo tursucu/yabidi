@@ -49,4 +49,8 @@ type ReviewLogins interface {
 	ReviewLoginsSince(ctx context.Context, account string, since time.Time) ([]ReviewLogin, error)
 	// LatestReviewLogin adresin verilen sonuçtaki en yeni satırı; yoksa ErrNotFound.
 	LatestReviewLogin(ctx context.Context, account, result string) (ReviewLogin, error)
+	// LastSessionAt kullanıcının en son açılan oturumunun zamanıdır (giriş ya da
+	// token yenileme; uygulama açıkken 15 dakikada bir); oturum yoksa sıfır zaman.
+	// İnceleme hesabının örnek verisi yenilenmeden önce hesabın boşta olduğu bununla anlaşılır.
+	LastSessionAt(ctx context.Context, userID ID) (time.Time, error)
 }
