@@ -9002,7 +9002,7 @@
       }
     },
     "assistant.item.installment": {
-      "comment": "Assistant chat › statement confirmation card › badge on a row paid in installments (e.g. 3rd of 6); also read by VoiceOver. Only the sample statement sets installments today (sample-data mode). (max ~18 chars)",
+      "comment": "Assistant chat › statement confirmation card › badge on a row paid in installments (e.g. 3rd of 6); also read by VoiceOver. Only the sample statement sets installments today (sample-data mode). (max ~22 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -12801,6 +12801,246 @@
         }
       }
     },
+    "assistant.speech.changeLanguage": {
+      "comment": "Assistant › speech language sheets: button that opens the assistant language menu (Automatic, Türkçe, English, Français).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change assistant language"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Changer la langue de l’assistant"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Changer la langue de l’assistant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan dilini değiştir"
+          }
+        }
+      }
+    },
+    "assistant.speech.download.action": {
+      "comment": "Assistant › speech model download sheet: primary button. (max ~18 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Télécharger"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Télécharger"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndir"
+          }
+        }
+      }
+    },
+    "assistant.speech.download.failed": {
+      "comment": "Assistant › speech model download sheet: error when the download fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download didn’t finish. Check your connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le téléchargement n’a pas abouti. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le téléchargement n’a pas abouti. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirme tamamlanamadı. Bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "assistant.speech.download.message": {
+      "comment": "Assistant › speech model download sheet: message under the title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your speech is transcribed on your iPhone. To listen in this language, iPhone downloads a speech model once."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre voix est transcrite sur votre iPhone. Pour écouter dans cette langue, l’iPhone télécharge une seule fois un modèle vocal."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre voix est transcrite sur votre iPhone. Pour écouter dans cette langue, l’iPhone télécharge une seule fois un modèle vocal."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşman telefonda yazıya dökülür. Bu dilde dinlemek için iPhone konuşma modelini bir kez indirir."
+          }
+        }
+      }
+    },
+    "assistant.speech.download.progress": {
+      "comment": "Assistant › speech model download sheet: progress under the buttons while downloading.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading… %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargement… %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargement… %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndiriliyor… %@"
+          }
+        }
+      }
+    },
+    "assistant.speech.download.title": {
+      "comment": "Assistant › sheet before dictation or voice chat when the speech model for the assistant language is not on the iPhone yet. %@ is the language name in the UI language (tr \"Fransızca\", en \"French\", fr \"français\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download %@ speech recognition?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Télécharger la reconnaissance vocale en %@ ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Télécharger la reconnaissance vocale en %@ ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konuşma tanıma indirilsin mi?"
+          }
+        }
+      }
+    },
+    "assistant.speech.unsupported.message": {
+      "comment": "Assistant › on-device speech recognition unavailable sheet: next steps (iOS Settings path, change language, keep typing).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your speech is only transcribed on your iPhone. To add this language, add its keyboard and turn on Dictation in Settings › General › Keyboard, or choose another assistant language. You can keep typing in the meantime."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre voix n’est transcrite que sur votre iPhone. Pour ajouter cette langue, ajoutez son clavier et activez la dictée dans Réglages › Général › Clavier, ou choisissez une autre langue pour l’assistant. En attendant, vous pouvez continuer à écrire."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre voix n’est transcrite que sur votre iPhone. Pour ajouter cette langue, ajoutez son clavier et activez la dictée dans Réglages › Général › Clavier, ou choisissez une autre langue pour l’assistant. En attendant, vous pouvez continuer à écrire."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşman yalnızca telefonda yazıya dökülür. Bu dili eklemek için Ayarlar › Genel › Klavye’de bu dilin klavyesini ekleyip Dikte’yi aç ya da başka bir asistan dili seç. Bu arada yazarak devam edebilirsin."
+          }
+        }
+      }
+    },
+    "assistant.speech.unsupported.title": {
+      "comment": "Assistant › sheet when on-device speech recognition is not available for the assistant language. %@ is the language name in the UI language (tr \"Fransızca\", en \"French\", fr \"français\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ speech recognition isn’t on this iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de reconnaissance vocale en %@ sur cet iPhone"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de reconnaissance vocale en %@ sur cet iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’da %@ konuşma tanıma yok"
+          }
+        }
+      }
+    },
     "assistant.statement.cardFallbackName": {
       "comment": "Assistant chat › fallback for the card name in 'I read the September statement for …' when no credit card account exists. Sample-data mode only. (max ~16 chars)",
       "extractionState": "manual",
@@ -14057,6 +14297,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sohbet geçmişi"
+          }
+        }
+      }
+    },
+    "assistantSettings.language.automatic": {
+      "comment": "Assistant language option and row value: follow the app’s language (English when the app is in another language). The other options are the language names in their own language (Türkçe, English, Français) and are not translated. (max ~14 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        }
+      }
+    },
+    "assistantSettings.language.footnote": {
+      "comment": "Settings › Assistant & AI › footnote under the assistant language row. %@ is the current assistant language, named in the UI language (tr \"İngilizce\", en \"English\", fr \"anglais\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant listens, speaks, and replies in %@. Automatic follows the app’s language."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant écoute, parle et répond en %@. Automatique suit la langue de l’app."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant écoute, parle et répond en %@. Automatique suit la langue de l’app."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan %@ dinler, konuşur ve cevap verir. Otomatik, uygulamanın dilini izler."
+          }
+        }
+      }
+    },
+    "assistantSettings.language.title": {
+      "comment": "Settings › Assistant & AI › row title: the language the assistant listens, speaks and replies in (menu: Automatic, Türkçe, English, Français). (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant language"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Langue de l’assistant"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Langue de l’assistant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan dili"
           }
         }
       }
@@ -34702,7 +35032,7 @@
       }
     },
     "paywall.link.privacy": {
-      "comment": "Paywall footer link to https://yabidi.com/privacy (App Review 3.1.2). (max ~14 chars)",
+      "comment": "Paywall footer link to https://yabidi.com/privacy (App Review 3.1.2). (max ~30 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -34732,7 +35062,7 @@
       }
     },
     "paywall.link.terms": {
-      "comment": "Paywall footer link to https://yabidi.com/terms (App Review 3.1.2). (max ~14 chars)",
+      "comment": "Paywall footer link to https://yabidi.com/terms (App Review 3.1.2). (max ~30 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -41312,31 +41642,31 @@
       }
     },
     "settings.security.assistantSubtitle": {
-      "comment": "Profile › Security and privacy: subtitle under the Assistant and AI row. (max ~44 chars)",
+      "comment": "Profile › Security and privacy: subtitle under the Assistant and AI row. (max ~56 chars)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data sharing, memory and chat history"
+            "value": "Language, data sharing, memory, and chat history"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Partage des données, mémoire et historique"
+            "value": "Langue, partage des données, mémoire et historique"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Partage des données, mémoire et historique"
+            "value": "Langue, partage des données, mémoire et historique"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veri paylaşımı, hafıza ve sohbet geçmişi"
+            "value": "Dil, veri paylaşımı, hafıza ve sohbet geçmişi"
           }
         }
       }
@@ -47047,6 +47377,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarları aç"
+          }
+        }
+      }
+    },
+    "voice.qualityHint.message": {
+      "comment": "Voice chat › one-time tip: where to download a better system voice (iOS Settings path). %@ is the assistant language named in the UI language (tr \"İngilizce\", en \"English\", fr \"anglais\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a basic voice is installed for this language. You can download a higher-quality %@ voice in Settings › Accessibility › Spoken Content › Voices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seule une voix de base est installée pour cette langue. Vous pouvez télécharger une voix de meilleure qualité en %@ dans Réglages › Accessibilité › Contenu énoncé › Voix."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seule une voix de base est installée pour cette langue. Vous pouvez télécharger une voix de meilleure qualité en %@ dans Réglages › Accessibilité › Contenu énoncé › Voix."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dil için yalnızca temel ses yüklü. Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler’den %@ için daha kaliteli bir ses indirebilirsin."
+          }
+        }
+      }
+    },
+    "voice.qualityHint.title": {
+      "comment": "Voice chat › one-time tip above the voice panel when only a basic system voice is installed for the assistant language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A more natural voice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une voix plus naturelle"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une voix plus naturelle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha doğal bir ses"
           }
         }
       }

@@ -46,6 +46,8 @@ final class VoiceConversation: AssistantTurnObserver {
     /// Başlama ve bitişte artar (haptik).
     private(set) var startTick = 0
     private(set) var stopTick = 0
+    /// Asistan dilinde yalnızca temel ses yüklü: daha iyi ses indirme ipucu (dil başına bir kez, kapatılabilir).
+    private(set) var showsVoiceQualityHint = false
 
     @ObservationIgnored let transcriber: any SpeechTranscribing
     @ObservationIgnored let speaker: any SpeechSpeaking
@@ -54,8 +56,10 @@ final class VoiceConversation: AssistantTurnObserver {
     /// Hiç konuşma gelmezse dinlemenin duraklayacağı süre (sn).
     @ObservationIgnored var idleTimeout: TimeInterval = 30
     @ObservationIgnored var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
-    /// Konuşma tanıma ve sesli okuma dili (cihazın dili; testlerde sabit).
+    /// Konuşma tanıma ve sesli okuma dili (asistan dili; testlerde sabit).
     @ObservationIgnored var locale: () -> Locale = { AsstLanguage.locale }
+    /// Ses ipucunun gösterildiği diller (testlerde bellekte).
+    @ObservationIgnored var hintDefaults: UserDefaults = .standard
 
     @ObservationIgnored private weak var model: AssistantModel?
     /// Uygulamanın tek mağazası (uygulama boyunca yaşar).
@@ -100,7 +104,7 @@ final class VoiceConversation: AssistantTurnObserver {
     private func checkPermission() {
         guard let model else { return }
         switch transcriber.permission {
-        case .granted: begin()
+        case .granted: Task { await checkLanguageAndBegin() }
         case .undetermined: model.sheet = .microphone(voiceMode: true)
         case .denied: model.sheet = .microphoneDenied
         }
@@ -111,6 +115,16 @@ final class VoiceConversation: AssistantTurnObserver {
         guard let model else { return }
         guard await transcriber.requestPermission() == .granted else {
             model.sheet = .microphoneDenied
+            return
+        }
+        await checkLanguageAndBegin()
+    }
+
+    /// Asistan dilinde telefondaki tanıma hazır değilse (model indirilecek ya da dil yok) sayfa açılır; hazırsa başlar.
+    private func checkLanguageAndBegin() async {
+        guard let model, !isActive else { return }
+        if let issue = AsstSpeechIssue(await transcriber.availability(for: locale()), voiceMode: true) {
+            model.sheet = .speechLanguage(issue)
             return
         }
         begin()
@@ -129,7 +143,22 @@ final class VoiceConversation: AssistantTurnObserver {
         model.suppressAnnouncements = true
         observeAudioSession()
         startTick &+= 1
+        showVoiceQualityHintIfNeeded()
         listen()
+    }
+
+    /// Asistan dilinde yalnızca temel ses varsa ipucu bir kez gösterilir (dil başına).
+    private func showVoiceQualityHintIfNeeded() {
+        let current = locale()
+        let key = "yb.voiceQualityHintShown." + (current.language.languageCode?.identifier ?? "")
+        guard !hintDefaults.bool(forKey: key), speaker.hasOnlyDefaultVoice(for: current) else { return }
+        hintDefaults.set(true, forKey: key)
+        showsVoiceQualityHint = true
+    }
+
+    /// İpucunun kapatma düğmesi.
+    func dismissVoiceQualityHint() {
+        showsVoiceQualityHint = false
     }
 
     /// Sesli sohbeti kapatır (çıkış düğmesi, sekme ya da uygulama değişince).
@@ -148,6 +177,7 @@ final class VoiceConversation: AssistantTurnObserver {
         speaker.stop()
         transcript = ""
         level = 0
+        showsVoiceQualityHint = false
         if let model, model.turnObserver === self {
             model.turnObserver = nil
             model.suppressAnnouncements = false
@@ -295,7 +325,7 @@ final class VoiceConversation: AssistantTurnObserver {
         flushChunk()
         for note in summary.notes { speak(note, raw: true) }
         if maskedAmounts > 0 {
-            speaker.enqueue(AsstSpeech.hiddenNotice)
+            speaker.enqueue(AsstSpeech.hiddenNotice(locale().language.languageCode?.identifier ?? AsstLanguage.code))
             if phase == .sending { phase = .speaking }
         }
         awaitedCards = summary.pendingProposals

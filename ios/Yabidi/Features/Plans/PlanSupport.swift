@@ -13,8 +13,8 @@ enum PlanText {
     }
 
     /// Tam tutarda kuruşsuz, kuruşluda kuruşlu; gizli modda "••••".
-    static func money(_ value: Decimal, in store: AppStore, sign: SignDisplay = .auto) -> String {
-        store.money(value, sign: sign, decimals: hasFraction(value))
+    static func money(_ value: Decimal, in store: AppStore, sign: SignDisplay = .auto, currency: String? = nil) -> String {
+        store.money(value, currency: currency, sign: sign, decimals: hasFraction(value))
     }
 
     /// "4.210 / 6.000 ₺" (Türkçe simgeyi bir kez yazar), "$4,210 / $6,000".

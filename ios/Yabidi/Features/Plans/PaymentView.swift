@@ -77,13 +77,13 @@ struct PaymentView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(spacing: 10) {
                     ForEach(options) { option in
-                        optionCard(option, isSelected: option.id == selected)
+                        optionCard(option, isSelected: option.id == selected, currency: debt.currency)
                         if option.id == .custom && selected == .custom {
                             PlanAmountField(text: $customText,
                                             error: !customText.isEmpty && (PlanText.parseAmount(customText) ?? 0) <= 0
                                                 ? String(localized: .plansAmountFieldInvalidAmount) : nil,
                                             accessibilityTitle: String(localized: .paymentCustomAmountAccessibilityLabel),
-                                            autoFocus: true)
+                                            autoFocus: true, currency: debt.currency)
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                         }
                     }
@@ -120,8 +120,10 @@ struct PaymentView: View {
         let balance = debt.balance
         var list: [Option] = []
         // Kayıtlı planın bu ayki ödemesi (sunucu); borcu aşıyorsa ya da asgariyle aynıysa ayrı seçenek olarak gösterilmez.
-        if let planned = store.debtStatus(debt.id)?.plannedThisMonth, planned > 0, planned < balance,
-           planned != debt.minimumPayment {
+        // Plan temel para birimindedir: borç başka para birimindeyse (ör. TRY kart, USD temel) tutar borcun para
+        // biriminde değildir, seçenek gösterilmez.
+        if debt.currency == store.baseCurrency, let planned = store.debtStatus(debt.id)?.plannedThisMonth, planned > 0,
+           planned < balance, planned != debt.minimumPayment {
             list.append(Option(id: .planned, title: String(localized: .paymentOptionPlannedTitle), subtitle: String(localized: .paymentOptionPlannedSubtitle), amount: planned))
         }
         if let minimum = debt.minimumPayment, minimum > 0, minimum < balance {
@@ -148,7 +150,8 @@ struct PaymentView: View {
         return options.first { $0.id == choice }?.amount
     }
 
-    private func optionCard(_ option: Option, isSelected: Bool) -> some View {
+    /// Seçenek tutarları borcun para biriminde.
+    private func optionCard(_ option: Option, isSelected: Bool, currency: String) -> some View {
         Button {
             choice = option.id
         } label: {
@@ -160,7 +163,7 @@ struct PaymentView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let amount = option.amount {
-                    Text(store.money(amount))
+                    Text(store.money(amount, currency: currency))
                         .ybAmountSmall()
                         .foregroundStyle(.ybText)
                 }
@@ -234,11 +237,11 @@ struct PaymentView: View {
     private func afterPaymentText(source: Account, amount: Decimal?, preview: PaymentPreview?) -> some View {
         if let amount, amount > 0, let preview {
             if preview.insufficientFunds {
-                Text(.paymentSourceInsufficientFunds(balance: store.money(source.balance)))
+                Text(.paymentSourceInsufficientFunds(balance: store.money(source.balance, currency: source.currency)))
                     .font(.footnote)
                     .foregroundStyle(.ybWarning)
             } else if let after = preview.sourceRemaining {
-                Text(.paymentSourceAfterPayment(remainingBalance: store.money(after)))
+                Text(.paymentSourceAfterPayment(remainingBalance: store.money(after, currency: source.currency)))
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             } else {
@@ -250,7 +253,7 @@ struct PaymentView: View {
     }
 
     private func balanceText(_ source: Account) -> some View {
-        Text(.paymentSourceBalance(balance: store.money(source.balance)))
+        Text(.paymentSourceBalance(balance: store.money(source.balance, currency: source.currency)))
             .font(.footnote)
             .foregroundStyle(.ybTextSecondary)
     }
@@ -278,7 +281,7 @@ struct PaymentView: View {
     /// metinde tutar yer almaz.
     private func noteText(_ debt: Account, choice: Choice, amount: Decimal?, preview: PaymentPreview?) -> String {
         let rate = PlanDebtInfo.rate(debt)
-        let remainingText = preview.map { store.money($0.debtRemaining) }
+        let remainingText = preview.map { store.money($0.debtRemaining, currency: debt.currency) }
 
         func fullText() -> String {
             switch debt.kind {
@@ -346,7 +349,7 @@ struct PaymentView: View {
     private func ctaTitle(_ amount: Decimal?) -> String {
         guard let amount, amount > 0 else { return String(localized: .paymentCtaEnterAmount) }
         if store.amountsHidden { return String(localized: .paymentCtaRecordHiddenAmount) }
-        return String(localized: .paymentCtaRecord(amount: store.money(amount)))
+        return String(localized: .paymentCtaRecord(amount: store.money(amount, currency: store.currency(ofAccount: debtID))))
     }
 
     /// Seçilen gün bugünse şimdiki saat, değilse o günün öğlesi.

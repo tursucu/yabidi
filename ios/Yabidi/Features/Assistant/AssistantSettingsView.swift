@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Profil › "Asistan ve yapay zeka" (docs/decisions/launch-v1.md §8–9; App Store 5.1.1(ii), 5.1.2(i)):
+/// - asistan dili: Otomatik (uygulamanın dili), Türkçe, English, Français; tanıma, sesli okuma ve sohbet bu dilde,
 /// - yapay zeka veri paylaşımı: onayı gösterir, verir (onay sayfasıyla) ya da geri çeker; onay sunucudadır,
 /// - hafıza: asistanın hatırladığı kısa bilgileri listeler, tek tek ya da hepsini siler,
 /// - sohbet geçmişi: sunucudaki bütün sohbetleri ve mesajları siler,
@@ -23,11 +24,13 @@ struct AssistantSettingsView: View {
     @State private var confirmMemory = false
     @State private var confirmHistory = false
     @State private var memoryToDelete: MemoryItem?
+    @AppStorage(AsstLanguage.choiceKey) private var languageRaw = AsstLanguage.Choice.automatic.rawValue
 
     private var isDemo: Bool { store.mode == .demo }
 
     var body: some View {
         YBPage {
+            languageSection
             if isDemo {
                 Text(.assistantSettingsDemoNote)
                     .font(.subheadline)
@@ -73,6 +76,37 @@ struct AssistantSettingsView: View {
     }
 
     // MARK: - Bölümler
+
+    private var language: AsstLanguage.Choice {
+        AsstLanguage.Choice(rawValue: languageRaw) ?? .automatic
+    }
+
+    /// Asistanın dinlediği, konuştuğu ve cevap verdiği dil.
+    private var languageSection: some View {
+        VStack(alignment: .leading, spacing: YBSpace.s2) {
+            YBList {
+                Menu {
+                    Picker(selection: $languageRaw) {
+                        ForEach(AsstLanguage.Choice.allCases) { choice in
+                            Text(verbatim: choice.title).tag(choice.rawValue)
+                        }
+                    } label: {
+                        Text(.assistantSettingsLanguageTitle)
+                    }
+                } label: {
+                    YBSettingsRow(.assistantSettingsLanguageTitle, systemImage: "character.bubble", value: language.title,
+                                  accessory: .menu)
+                }
+                .buttonStyle(.ybRow)
+            }
+            Text(.assistantSettingsLanguageFootnote(languageName: AsstLanguage.displayName(
+                AsstLanguage.resolve(language, appLanguage: L10n.language))))
+                .font(.footnote)
+                .foregroundStyle(.ybTextSecondary)
+                .padding(.horizontal, YBSpace.s1)
+        }
+        .sensoryFeedback(.selection, trigger: languageRaw)
+    }
 
     private var sharingSection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {

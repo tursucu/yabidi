@@ -2,7 +2,7 @@
 
 Prepared on 26 Sep 2026 for the decision in `docs/decisions/markets-and-localization.md`: the US is the primary market, English becomes the source language, and the app ships in parallel in the US, Canada, Europe and Turkey.
 
-This folder is the source of truth for every user-facing string. The code refactor (phase 1, 27 Sep 2026: English source strings, String Catalogs, locale-aware formatting, server texts per locale) generates the app catalogs and the server messages from `strings.json`; what it left for later is in `APPLY-TODO.md`.
+This folder is the source of truth for every user-facing string. The code refactor (27 Sep 2026; phase 1: English source strings, String Catalogs, locale-aware formatting, server texts per locale; phase 2: assistant and voice, widgets, paywall and subscriptions) generates the app catalogs and the server messages from `strings.json`; what is Turkish on purpose and what is left is in `APPLY-TODO.md`.
 
 **Launch set (founder, 27 Sep 2026): the US, Canada and Turkey launch first; Europe comes later.** The launch set is `en` (source), `tr`, `fr` with its `fr-CA` overlay, and the App Store files `en-US`, `en-CA`, `fr-CA` and `tr`. The European languages below are prepared for the later launch.
 
@@ -10,7 +10,7 @@ This folder is the source of truth for every user-facing string. The code refact
 
 - **İlk çıkış ABD, Kanada ve Türkiye** (kurucu kararı, 27 Eylül 2026). Bunun için hazır olanlar: İngilizce kaynak, Türkçe, Kanada için Fransızca (`fr` + `fr-CA` farkları) ve App Store metinleri (`en-US`, `en-CA`, `fr-CA`, `tr`). Avrupa dilleri sonraki çıkış için hazırlandı.
 
-- `strings.json`: uygulamanın, widget'ların, izin metinlerinin, bildirimlerin, giriş e-postasının ve kullanıcının gördüğü sunucu metinlerinin tamamı (1327 metin). Her metinde bugünkü Türkçe, yeni İngilizce (ABD) kaynak, çevirmen için bağlam, koddaki yerleri, yer tutucular, çoğul ve uzunluk bilgisi var. Çeviriler dil başına alan olarak ekli ve hepsi `"state": "machine"`, yani ana dili konuşan birinin kontrolünü bekliyor.
+- `strings.json`: uygulamanın, widget'ların, izin metinlerinin, bildirimlerin, giriş e-postasının ve kullanıcının gördüğü sunucu metinlerinin tamamı (1586 metin). Her metinde bugünkü Türkçe, yeni İngilizce (ABD) kaynak, çevirmen için bağlam, koddaki yerleri, yer tutucular, çoğul ve uzunluk bilgisi var. Çeviriler dil başına alan olarak ekli ve hepsi `"state": "machine"`, yani ana dili konuşan birinin kontrolünü bekliyor.
 - `glossary.json`: 143 terim, her hedef dilde karşılığıyla.
 - `style.md`: dil başına hitap önerisi (de "du", fr "vous", it "tu", es "tú", nl "je", tr "sen"…), yerel fintech örnekleriyle. Kararı kurucu verir.
 - `appstore/`: ABD için App Store metinleri ve ilk Avrupa dalgası.
@@ -31,58 +31,58 @@ This folder is the source of truth for every user-facing string. The code refact
 | `tools/check_appstore.py` | Checks the App Store drafts against Apple's limits. |
 | `tools/to_xcstrings.py` | `strings.json` → `ios/Shared/Localizable.xcstrings`, `ios/Yabidi/InfoPlist.xcstrings`, `ios/Yabidi/AppShortcuts.xcstrings` and the Swift accessors `ios/Shared/Model/Strings.generated.swift`. Run after every edit; `--check` fails when the outputs are stale. |
 | `tools/to_server.py` | `strings.json` (surfaces `push`, `email`, `api`) → `api/internal/i18n/messages.gen.json`. `--check` as above. |
-| `APPLY-TODO.md` | What phase 1 of the code refactor did not localize (other teams' files, TRY-sized server steps, parser rules) and how the pieces fit. |
+| `APPLY-TODO.md` | How the localized code fits together, what stays Turkish on purpose (local assistant parser, suffix helpers, Turkish demo data) and what is left (deferred languages, server rules per country). |
 | `tools/translation-brief.md`, `tools/languages.json` | Kit for the deferred languages: steps, hard rules, lessons from wave 1, and per-language address, plural categories, local apps and APR term hints. |
 | `tools/make_translation_input.py`, `tools/check_translation.py`, `tools/check_glossary.py`, `tools/merge_translation.py` | Make translator inputs, check a translation or glossary, merge a finished language. |
 
 ## Status
 
-**1327 strings** · 51 plural · 319 with placeholders · 19 locale examples · 143 glossary terms · 465 excluded items · 508 refactor hazards.
+**1586 strings** (after the code refactor, 27 Sep 2026) · 54 plural · 350 with placeholders · 19 locale examples · 143 glossary terms · 465 excluded items · 508 refactor hazards.
 
 | Surface | Strings | What |
 |---|---:|---|
-| `ios` | 1237 | App screens, including `ios/Shared` model titles, errors, toasts, VoiceOver labels |
-| `widget` | 21 | Widget extension (gallery names, widget labels, Control Center) |
-| `infoPlist` | 3 | Permission texts and display name (InfoPlist.xcstrings) |
-| `push` | 30 | Reminders sent as push and saved as in-app notifications (`api/internal/reminder`) |
-| `email` | 6 | Sign-in code email (`api/internal/sender`) |
+| `ios` | 1482 | App screens, including `ios/Shared` model titles, errors, toasts, VoiceOver labels |
+| `widget` | 26 | Widget extension (gallery names, widget labels, Control Center) |
+| `infoPlist` | 4 | Permission texts and display name (InfoPlist.xcstrings) |
+| `push` | 34 | Reminders sent as push and saved as in-app notifications (`api/internal/reminder`) |
+| `email` | 10 | Sign-in code email (`api/internal/sender`) |
 | `api` | 30 | Other server text users see: chat errors and quota, disclaimer, refusal, stored default titles and notes, category names |
 
 | Language | Wave | Strings translated | Glossary | App Store | State |
 |---|---|---:|---:|---|---|
-| English (`en`, source) | launch | 1327/1327 | 143/143 | en-US, en-CA | machine (needs US copy review) |
-| Turkish (`tr`, current) | launch | 1327/1327 | 143/143 | tr | current app text; 15 `trCatalog` rewrites |
-| French (`fr`) | launch (Canada) | 1327/1327 | 143/143 | fr-CA, fr-FR | machine (complete) |
-| French, Canada (`fr-CA`) | launch (Canada) | 226 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
-| German (`de`) | 1 | 1327/1327 | 143/143 | de-DE | machine (complete) |
-| Italian (`it`) | 1 | 1327/1327 | 143/143 | it | machine (complete) |
-| Spanish (Spain) (`es`) | 1 | 1327/1327 | 143/143 | es-ES | machine (complete) |
-| Dutch (`nl`) | 1 | 1327/1327 | 143/143 | nl-NL | machine (complete) |
-| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Polish (`pl`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Swedish (`sv`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Danish (`da`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Norwegian Bokmål (`nb`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Finnish (`fi`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Czech (`cs`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Slovak (`sk`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Hungarian (`hu`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Romanian (`ro`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Bulgarian (`bg`) | 2 | 0/1327 | 143/143 | – | glossary only; strings deferred |
-| Greek (`el`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Croatian (`hr`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Slovenian (`sl`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Estonian (`et`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Latvian (`lv`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Lithuanian (`lt`) | 2 | 0/1327 | 0/143 | – | deferred |
-| Icelandic (`is`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Irish (`ga`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Maltese (`mt`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Ukrainian (`uk`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Serbian (Cyrillic) (`sr`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Albanian (`sq`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Macedonian (`mk`) | 3 | 0/1327 | 0/143 | – | deferred |
-| Bosnian (`bs`) | 3 | 0/1327 | 0/143 | – | deferred |
+| English (`en`, source) | launch | 1586/1586 | 143/143 | en-US, en-CA | machine (needs US copy review) |
+| Turkish (`tr`, current) | launch | 1586/1586 | 143/143 | tr | current app text; 6 `trCatalog` rewrites |
+| French (`fr`) | launch (Canada) | 1586/1586 | 143/143 | fr-CA, fr-FR | machine (complete) |
+| French, Canada (`fr-CA`) | launch (Canada) | 238 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
+| German (`de`) | 1 | 1279/1586 | 143/143 | de-DE | machine (307 strings added or rewritten by the code refactor still to translate) |
+| Italian (`it`) | 1 | 1279/1586 | 143/143 | it | machine (307 strings added or rewritten by the code refactor still to translate) |
+| Spanish (Spain) (`es`) | 1 | 1279/1586 | 143/143 | es-ES | machine (307 strings added or rewritten by the code refactor still to translate) |
+| Dutch (`nl`) | 1 | 1279/1586 | 143/143 | nl-NL | machine (307 strings added or rewritten by the code refactor still to translate) |
+| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Polish (`pl`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Swedish (`sv`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Danish (`da`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Norwegian Bokmål (`nb`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Finnish (`fi`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Czech (`cs`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Slovak (`sk`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Hungarian (`hu`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Romanian (`ro`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Bulgarian (`bg`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
+| Greek (`el`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Croatian (`hr`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Slovenian (`sl`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Estonian (`et`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Latvian (`lv`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Lithuanian (`lt`) | 2 | 0/1586 | 0/143 | – | deferred |
+| Icelandic (`is`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Irish (`ga`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Maltese (`mt`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Ukrainian (`uk`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Serbian (Cyrillic) (`sr`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Albanian (`sq`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Macedonian (`mk`) | 3 | 0/1586 | 0/143 | – | deferred |
+| Bosnian (`bs`) | 3 | 0/1586 | 0/143 | – | deferred |
 
 **Deferred (waves 2–3).** Europe launches after the US, Canada and Turkey, so the remaining languages are deferred (lead, 27 Sep 2026).
 - Glossaries are done and merged for pt-PT, pl, sv, da, nb, cs, sk, ro and bg.

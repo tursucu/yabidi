@@ -133,7 +133,7 @@ struct DebtDetailView: View {
                 YBBadge(text: badge.text, systemImage: badge.symbol, tone: badge.tone)
                     .accessibilityLabel(badge.tone == .warning ? String(localized: .debtsDetailDueBadgeAccessibilityLabel(dueText: badge.text)) : badge.text)
             }
-            YBAmount(value: status?.owed ?? account.balance, style: .large)
+            YBAmount(value: status?.owed ?? account.balance, currency: account.currency, style: .large)
             headerProgress(account, status: status)
         }
         .ybCard(large: true)
@@ -152,7 +152,7 @@ struct DebtDetailView: View {
                 HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
                     Text(.debtsDetailCardUsed(utilization: Fmt.percent(used * 100)))
                     Spacer(minLength: 0)
-                    Text(.debtsDetailCardAvailable(availableCredit: store.money(available)))
+                    Text(.debtsDetailCardAvailable(availableCredit: store.money(available, currency: account.currency)))
                 }
                 .font(.footnote)
                 .monospacedDigit()
@@ -176,7 +176,8 @@ struct DebtDetailView: View {
             .accessibilityElement(children: .combine)
         } else if let original = account.originalBalance, original > 0, let paidRatio = status?.paidRatio {
             VStack(alignment: .leading, spacing: 6) {
-                Text(.debtsPaidOfOriginal(paidPercent: Fmt.percent(paidRatio * 100), originalBalance: PlanText.money(original, in: store)))
+                Text(.debtsPaidOfOriginal(paidPercent: Fmt.percent(paidRatio * 100),
+                                          originalBalance: PlanText.money(original, in: store, currency: account.currency)))
                     .font(.footnote)
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: paidRatio, state: .done)
@@ -222,7 +223,7 @@ struct DebtDetailView: View {
         case .loan:
             return [
                 InfoItem(label: .debtsDetailNextPayment, value: due),
-                InfoItem(label: .debtsDetailMonthlyPayment, value: moneyOrDash(account.nextPaymentAmount ?? account.minimumPayment)),
+                InfoItem(label: .debtsDetailMonthlyPayment, value: moneyOrDash(account.nextPaymentAmount ?? account.minimumPayment, account)),
                 InfoItem(label: .debtsDetailPlannedThisMonth, value: planned),
                 InfoItem(label: .debtsDetailPayoffEstimate, value: payoff),
             ]
@@ -237,16 +238,16 @@ struct DebtDetailView: View {
         default:
             return [
                 InfoItem(label: .debtsDetailDueDate, value: due),
-                InfoItem(label: .debtsDetailTileMinimum, value: moneyOrDash(account.minimumPayment)),
+                InfoItem(label: .debtsDetailTileMinimum, value: moneyOrDash(account.minimumPayment, account)),
                 InfoItem(label: .debtsDetailPlannedThisMonth, value: planned),
                 InfoItem(label: .debtsDetailPayoffEstimate, value: payoff),
             ]
         }
     }
 
-    private func moneyOrDash(_ value: Decimal?) -> String {
+    private func moneyOrDash(_ value: Decimal?, _ account: Account) -> String {
         guard let value else { return "—" }
-        return store.money(value)
+        return store.money(value, currency: account.currency)
     }
 
     // MARK: Eylemler
@@ -381,7 +382,7 @@ struct DebtDetailView: View {
                     } subtitle: {
                         Text(subtitle)
                     } trailing: {
-                        YBAmount(value: statement.amount)
+                        YBAmount(value: statement.amount, currency: account.currency)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -420,7 +421,7 @@ struct DebtDetailView: View {
                         } subtitle: {
                             Text(k == 0 ? dueText(installment.daysLeft) : Fmt.dayMonthYear(installment.date))
                         } trailing: {
-                            YBAmount(value: installment.amount)
+                            YBAmount(value: installment.amount, currency: account.currency)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -458,20 +459,22 @@ struct DebtDetailView: View {
             items.append(InfoItem(label: .debtsDetailInfoIssuer, value: account.institution))
             if let last = account.lastFour { items.append(InfoItem(label: .debtsDetailInfoCardNumber, value: "•••• " + last)) }
             if let limit = account.cardLimit {
-                items.append(InfoItem(label: .debtsDetailInfoCreditLimit, value: store.money(limit)))
+                items.append(InfoItem(label: .debtsDetailInfoCreditLimit, value: store.money(limit, currency: account.currency)))
                 if let available = status?.cardAvailable {
-                    items.append(InfoItem(label: .debtsDetailInfoAvailableCredit, value: store.money(available)))
+                    items.append(InfoItem(label: .debtsDetailInfoAvailableCredit, value: store.money(available, currency: account.currency)))
                 }
             }
             items.append(InfoItem(label: .debtsDetailInfoMonthlyInterestRate, value: rateText))
             if let day = account.statementDay { items.append(InfoItem(label: .debtsDetailInfoStatementDate, value: String(localized: .debtsDetailInfoStatementDayValue(dayOfMonth: PlanText.possessive(day))))) }
             if let due = account.nextPaymentDate { items.append(InfoItem(label: .debtsDetailDueDate, value: Fmt.dayMonthYear(due))) }
-            if let minimum = account.minimumPayment { items.append(InfoItem(label: .debtsDetailInfoMinimumPayment, value: store.money(minimum))) }
+            if let minimum = account.minimumPayment {
+                items.append(InfoItem(label: .debtsDetailInfoMinimumPayment, value: store.money(minimum, currency: account.currency)))
+            }
         case .loan:
             items.append(InfoItem(label: .debtsDetailInfoLender, value: account.institution))
             items.append(InfoItem(label: .debtsDetailInfoMonthlyInterestRate, value: rateText))
             if let amount = account.nextPaymentAmount ?? account.minimumPayment {
-                items.append(InfoItem(label: .debtsDetailMonthlyPayment, value: store.money(amount)))
+                items.append(InfoItem(label: .debtsDetailMonthlyPayment, value: store.money(amount, currency: account.currency)))
             }
             if let paid = account.installmentsPaid, let total = account.installmentsTotal {
                 items.append(InfoItem(label: .debtsDetailInfoPaymentsMade, value: "\(paid)/\(total)"))
@@ -485,7 +488,7 @@ struct DebtDetailView: View {
             if let note = account.note { items.append(InfoItem(label: .debtsDetailInfoNote, value: note)) }
         }
         if let original = account.originalBalance {
-            items.append(InfoItem(label: .debtsDetailInfoOriginalBalance, value: store.money(original)))
+            items.append(InfoItem(label: .debtsDetailInfoOriginalBalance, value: store.money(original, currency: account.currency)))
         }
         return items
     }
@@ -499,7 +502,8 @@ struct DebtDetailView: View {
         if closed {
             text = String(localized: .debtsDetailFootnotePaidOff)
         } else if rate > 0, let interest = status?.monthlyInterest {
-            text = String(localized: .debtsDetailFootnoteInterest(monthlyRate: PlanText.rate(rate), interestThisMonth: store.money(interest)))
+            text = String(localized: .debtsDetailFootnoteInterest(monthlyRate: PlanText.rate(rate),
+                                                                  interestThisMonth: store.money(interest, currency: account.currency)))
         } else {
             text = String(localized: .debtsDetailFootnoteNoInterest)
         }

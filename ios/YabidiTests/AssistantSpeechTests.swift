@@ -27,7 +27,7 @@ import Testing
         #expect(output.maskedAmounts == 3)
         let hasDigits = output.text.contains { $0.isNumber }
         #expect(!hasDigits)
-        #expect(AsstSpeech.hiddenNotice == "Tutarlar gizli olduğu için onları okumadım.")
+        #expect(AsstSpeech.hiddenNotice("tr") == "Tutarlar gizli olduğu için onları okumadım.")
     }
 
     @Test func markdownBulletsAndSymbolsBecomeSentences() {
@@ -97,15 +97,67 @@ import Testing
 
     // MARK: Dil
 
-    @Test func languageFollowsTheDevice() {
-        #expect(AsstLanguage.resolve(preferred: "tr-TR", region: "TR").identifier(.bcp47) == "tr-TR")
-        #expect(AsstLanguage.resolve(preferred: "en-US", region: "TR").identifier(.bcp47) == "en-US")
-        #expect(AsstLanguage.resolve(preferred: "fr-CA", region: "CA").identifier(.bcp47) == "fr-CA")
-        // Bölgesiz dile cihazın bölgesi eklenir; dil yoksa Türkçe.
-        #expect(AsstLanguage.resolve(preferred: "en", region: "CA").identifier(.bcp47) == "en-CA")
-        #expect(AsstLanguage.resolve(preferred: nil, region: "US").identifier(.bcp47) == "tr-TR")
-        // İstek varsayılanı cihazın dili (sabit "tr-TR" değil).
+    /// Otomatik uygulamanın dilidir (tr, en, fr, fr-CA); asistanın konuşmadığı bir dilde İngilizce. Seçim her şeyi geçer.
+    @Test func languageChoiceResolvesToTurkishEnglishOrFrench() {
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "tr") == .tr)
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "en") == .en)
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "fr") == .fr)
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "fr-CA") == .fr)
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "de") == .en)
+        #expect(AsstLanguage.resolve(.automatic, appLanguage: "") == .en)
+        #expect(AsstLanguage.resolve(.turkish, appLanguage: "en") == .tr)
+        #expect(AsstLanguage.resolve(.english, appLanguage: "tr") == .en)
+        #expect(AsstLanguage.resolve(.french, appLanguage: "tr") == .fr)
+    }
+
+    /// Bölge cihazdan: İngilizce ve Fransızcada Kanada'da kanadalı çeşit, diğer bölgelerde en-US ve fr-FR; Türkçe tr-TR.
+    @Test func languageVariantFollowsTheDeviceRegion() {
+        #expect(AsstLanguage.locale(for: .tr, region: "TR").identifier(.bcp47) == "tr-TR")
+        #expect(AsstLanguage.locale(for: .tr, region: "US").identifier(.bcp47) == "tr-TR")
+        #expect(AsstLanguage.locale(for: .en, region: "US").identifier(.bcp47) == "en-US")
+        #expect(AsstLanguage.locale(for: .en, region: "CA").identifier(.bcp47) == "en-CA")
+        #expect(AsstLanguage.locale(for: .en, region: "TR").identifier(.bcp47) == "en-US")
+        #expect(AsstLanguage.locale(for: .en, region: nil).identifier(.bcp47) == "en-US")
+        #expect(AsstLanguage.locale(for: .fr, region: "CA").identifier(.bcp47) == "fr-CA")
+        #expect(AsstLanguage.locale(for: .fr, region: "FR").identifier(.bcp47) == "fr-FR")
+        #expect(AsstLanguage.locale(for: .fr, region: "BE").identifier(.bcp47) == "fr-FR")
+    }
+
+    /// Saklanan seçim: yoksa ya da tanınmıyorsa Otomatik. Tek çözümlenen dil tanımayı, sohbet isteğinin dilini ve yerel
+    /// yedek asistanı birlikte belirler (paylaşılan ayar değiştirilmez: diğer testler aynı süreçte koşar).
+    @Test func storedChoiceAndTheResolvedLanguageDriveEverything() {
+        #expect(AsstLanguage.choice(stored: nil) == .automatic)
+        #expect(AsstLanguage.choice(stored: "klingon") == .automatic)
+        #expect(AsstLanguage.choice(stored: "fr") == .french)
+        #expect(AsstLanguage.choice(stored: "automatic") == .automatic)
+
+        let region = Locale.current.region?.identifier
+        #expect(AsstLanguage.current == AsstLanguage.resolve(AsstLanguage.choice, appLanguage: L10n.language))
+        #expect(AsstLanguage.locale.identifier(.bcp47) == AsstLanguage.locale(for: AsstLanguage.current, region: region).identifier(.bcp47))
+        #expect(AsstLanguage.chatLocale == AsstLanguage.locale.identifier(.bcp47))
         #expect(ChatRequest(message: "x").locale == AsstLanguage.chatLocale)
+        #expect(AsstLanguage.supportsLocalEngine == (AsstLanguage.current == .tr))
+        let model = AssistantModel(engine: LocalAssistantEngine.instant())
+        #expect(model.allowsLocalFallback == AsstLanguage.supportsLocalEngine)
+        model.allowsLocalFallback = !AsstLanguage.supportsLocalEngine
+        #expect(model.allowsLocalFallback != AsstLanguage.supportsLocalEngine)
+    }
+
+    /// Tanıma hazır değilse sayfa: indirilecek model ya da desteklenmeyen dil; hazırsa sayfa yok.
+    @Test func speechAvailabilityMapsToTheLanguageSheet() {
+        #expect(AsstSpeechIssue(.ready, voiceMode: false) == nil)
+        #expect(AsstSpeechIssue(.needsDownload, voiceMode: true)?.kind == .needsDownload)
+        #expect(AsstSpeechIssue(.unsupported, voiceMode: false)?.kind == .unsupported)
+        #expect(AsstSpeechIssue(.unsupported, voiceMode: true)?.voiceMode == true)
+    }
+
+    /// Ayardaki seçenek adları: diller kendi dillerinde.
+    @Test func languageOptionsUseEndonyms() {
+        #expect(AsstLanguage.endonym(.tr) == "Türkçe")
+        #expect(AsstLanguage.endonym(.en) == "English")
+        #expect(AsstLanguage.endonym(.fr) == "Français")
+        #expect(AsstLanguage.displayName(.fr, in: Locale(identifier: "tr_TR")) == "Fransızca")
+        #expect(AsstLanguage.displayName(.en, in: Locale(identifier: "fr_CA")) == "anglais")
     }
 
     // MARK: Para birimli belirteç

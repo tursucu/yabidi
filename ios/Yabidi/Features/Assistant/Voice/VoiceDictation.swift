@@ -64,11 +64,19 @@ final class VoiceDictation {
     private func start() async {
         guard state == .idle, let model else { return }
         state = .preparing
+        // Asistan dilinde tanıma hazır değilse (model indirilecek ya da dil yok) sayfa açılır; sessizce başlamaz.
+        let locale = AsstLanguage.locale
+        if let issue = AsstSpeechIssue(await transcriber.availability(for: locale), voiceMode: false) {
+            state = .idle
+            model.sheet = .speechLanguage(issue)
+            return
+        }
+        guard state == .preparing else { return }
         base = model.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             try VoiceAudioSession.activate()
             sessionActive = true
-            let stream = try await transcriber.start(locale: AsstLanguage.locale)
+            let stream = try await transcriber.start(locale: locale)
             guard state == .preparing else {
                 transcriber.cancel()
                 return
