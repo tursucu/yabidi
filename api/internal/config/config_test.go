@@ -10,11 +10,15 @@ func env(m map[string]string) func(string) string {
 	return func(k string) string { return m[k] }
 }
 
+// strongSecret yalnızca testte kullanılan, rastgele görünen bir JWT_SECRET
+// (WeakSecret'tan geçer). Gerçek sırlar ~/yabidi-secrets'ta durur.
+const strongSecret = "unit-fixture-k7Qp2vX9mZ4rT8wB1nL6yC3hF5jD0sGa"
+
 func base() map[string]string {
 	return map[string]string{
 		"APP_ENV":    "dev",
 		"MONGO_URI":  "mongodb://mongo:27017/yabidi",
-		"JWT_SECRET": strings.Repeat("s", 40),
+		"JWT_SECRET": strongSecret,
 	}
 }
 
@@ -120,19 +124,101 @@ func TestNotificationDefaults(t *testing.T) {
 	}
 	m := base()
 	m["APP_ENV"] = "production"
-	m["JWT_SECRET"] = strings.Repeat("p", 40)
+	m["JWT_SECRET"] = strongSecret
 	c, err = Load(env(m))
 	if err != nil {
 		t.Fatal(err)
 	}
-	warned := strings.Join(c.Warnings, "\n")
+	// Canlıda eksik Resend ve APNs yüksek sesli uyarıdır (Alerts), sıradan uyarı değil.
+	alerted := strings.Join(c.Alerts, "\n")
 	for _, want := range []string{"RESEND_API_KEY", "APNS"} {
-		if !strings.Contains(warned, want) {
-			t.Fatalf("prod uyarısı %q yok: %s", want, warned)
+		if !strings.Contains(alerted, want) {
+			t.Fatalf("prod uyarısı %q yok: %s", want, alerted)
 		}
 	}
 	if s := c.String(); !strings.Contains(s, "mail=off") || !strings.Contains(s, "apns=off") {
 		t.Fatalf("prod özeti: %s", s)
+	}
+}
+
+// production'da hizmeti bozan her eksik ayar Alerts'e düşer; dolu ayarda uyarı yok.
+func TestProductionAlerts(t *testing.T) {
+	m := base()
+	m["APP_ENV"] = "production"
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	alerted := strings.Join(c.Alerts, "\n")
+	for _, want := range []string{"RESEND_API_KEY", "APNS", "ANTHROPIC_API_KEY", "GOOGLE_CLIENT_IDS", "TRUSTED_PROXIES"} {
+		if !strings.Contains(alerted, want) {
+			t.Errorf("canlı uyarısı %q yok: %s", want, alerted)
+		}
+	}
+	if warned := strings.Join(c.Warnings, "\n"); strings.Contains(warned, "RESEND_API_KEY") {
+		t.Errorf("canlıda aynı eksik iki kez yazılmamalı: %s", warned)
+	}
+
+	m["RESEND_API_KEY"] = "re_test_value"
+	m["ANTHROPIC_API_KEY"] = "anthropic-test-value"
+	m["GOOGLE_CLIENT_IDS"] = "a.apps.googleusercontent.com"
+	m["TRUSTED_PROXIES"] = "172.30.0.0/24"
+	m["APNS_KEY_ID"], m["APNS_TEAM_ID"], m["APNS_KEY_FILE"] = "KEY1234567", "TEAM123456", "/run/secrets/AuthKey.p8"
+	if c, err = Load(env(m)); err != nil || len(c.Alerts) != 0 {
+		t.Fatalf("tam ayarda canlı uyarısı olmamalı: %v %v", err, c.Alerts)
+	}
+
+	// staging ve dev yüksek sesli uyarı üretmez (staging'de sıradan uyarıdır).
+	for _, e := range []string{"dev", "staging"} {
+		m := base()
+		m["APP_ENV"] = e
+		if c, err := Load(env(m)); err != nil || len(c.Alerts) != 0 {
+			t.Fatalf("%s: Alerts boş olmalı: %v %v", e, err, c.Alerts)
+		}
+	}
+}
+
+func TestWeakJWTSecret(t *testing.T) {
+	weak := map[string]string{
+		"tek karakter":   strings.Repeat("s", 40),
+		"iki karakter":   strings.Repeat("ab", 20),
+		"kısa tekrar":    strings.Repeat("k7Qp2vX9", 5),
+		"artan dizi":     "abcdefghijklmnopqrstuvwxyz0123456789",
+		"azalan dizi":    "zyxwvutsrqponmlkjihgfedcba9876543210",
+		"örnek sözcük":   "my-super-long-jwt-secret-for-yabidi-api-2026",
+		"parola sözcüğü": "Password1234567890abcdefghijKLMNOP",
+		"marka adı":      "yabidi-9f8e7d6c5b4a39281706aa55bb66cc",
+		"değiştir":       "changeme-9f8e7d6c5b4a39281706aa55bb66cc",
+	}
+	for name, secret := range weak {
+		if WeakSecret(secret) == "" {
+			t.Errorf("%s: zayıf sayılmalı: %q", name, secret)
+		}
+		for _, e := range []string{"staging", "production"} {
+			m := base()
+			m["APP_ENV"] = e
+			m["JWT_SECRET"] = secret
+			if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "JWT_SECRET zayıf") {
+				t.Errorf("%s/%s: reddedilmeli: %v", name, e, err)
+			}
+		}
+		// dev'de yalnızca uyarı.
+		m := base()
+		m["JWT_SECRET"] = secret
+		c, err := Load(env(m))
+		if err != nil || !strings.Contains(strings.Join(c.Warnings, "\n"), "JWT_SECRET zayıf") {
+			t.Errorf("%s/dev: uyarıyla açılmalı: %v %v", name, err, c.Warnings)
+		}
+	}
+	// Rastgele üretilmiş sırlar (openssl rand -base64 48 ve -hex 32 biçimleri) geçer.
+	for _, secret := range []string{
+		strongSecret,
+		"q2Zt8kP1xV7nR4mW9cJ6hB3yF0sL5dGaT8uE2iO7pA1zX4vN6bM9",
+		"3f9c1a7e5b2d8046f1c3e9a7b5d2f8046a1c3e5b7d9f2048c6e1a3b5d7f9024",
+	} {
+		if why := WeakSecret(secret); why != "" {
+			t.Errorf("güçlü sır reddedilmemeli (%s): %q", why, secret)
+		}
 	}
 }
 
@@ -168,7 +254,7 @@ func TestEnvNames(t *testing.T) {
 	for _, e := range []string{"dev", "staging", "production"} {
 		m := base()
 		m["APP_ENV"] = e
-		m["JWT_SECRET"] = strings.Repeat("e", 40)
+		m["JWT_SECRET"] = strongSecret
 		c, err := Load(env(m))
 		if err != nil {
 			t.Fatalf("%s kabul edilmeli: %v", e, err)
@@ -199,7 +285,7 @@ func TestEnvNames(t *testing.T) {
 func TestStagingLikeProduction(t *testing.T) {
 	m := base()
 	m["APP_ENV"] = "staging"
-	m["JWT_SECRET"] = strings.Repeat("t", 40)
+	m["JWT_SECRET"] = strongSecret
 	c, err := Load(env(m))
 	if err != nil {
 		t.Fatal(err)
@@ -224,7 +310,7 @@ func TestOTPTestCode(t *testing.T) {
 	load := func(appEnv, otp string) (Config, error) {
 		m := base()
 		m["APP_ENV"] = appEnv
-		m["JWT_SECRET"] = strings.Repeat("o", 40)
+		m["JWT_SECRET"] = strongSecret
 		m["OTP_TEST_CODE"] = otp
 		return Load(env(m))
 	}
