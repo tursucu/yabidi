@@ -268,12 +268,15 @@ Her başlıkta soru, nerede görüldüğü, seçenekler ve öneri var. Karar ver
 - **Seçenekler:** A) Claude Design'da `VoicePanel` bileşeni (durumlar: açılıyor, dinliyor, gönderildi, konuşuyor, kart bekliyor, duraklatıldı, hak doldu, ses tanınamadı) ve başlık düğmesi tasarlanır; kod ona uyar. B) Tam ekran sesli mod (büyük dalga, sohbet arkada). C) Bugünkü panel kalır, tasarım sistemine işlenir.
 - **Öneri:** A. Sohbet görünür kalmalı (kartlar sesli sohbette de onaylanıyor), panel giriş çubuğunun yerini alsın. Tasarımda: durum metinleri, ses düzeyi göstergesi, Hareketi Azalt hâli, VoiceOver sırası, karanlık mod.
 
-### 34. Yapay zeka onay ekranı ve geri alma
+### 34. Yapay zeka onay sayfası ve "Asistan ve yapay zeka" ekranı
 
-- **Soru:** App Store 5.1.2(i) için ilk mesajdan önce açılan onay sayfasının metni doğru mu; onay nereden geri alınır?
-- **Nerede:** `VoiceViews.swift` › `AsstSheetContent` (`.consent`): "Asistan yapay zekayla çalışır", üç madde (yalnızca metin gider, ses kaydı telefondan çıkmaz; finans özetini sunucu hazırlar, kart numarası ya da kimlik bilgisi gitmez; tavsiye yok, onaysız değişiklik yok), "Kabul et ve devam et" / "Şimdi değil". Onay cihazda kullanıcı kimliğiyle tutulur (`AIConsent`, `AssistantModel.swift`). Ayarlar'da geri alma satırı yok (Ayarlar başka ekipte).
-- **Seçenekler:** A) Metin hukukla gözden geçirilir; Ayarlar › Gizlilik'e "Yapay zeka asistanı" satırı eklenir (onayı geri al, sohbet geçmişini ve hafızayı sil). B) Bugünkü metin kalır, geri alma yok.
-- **Öneri:** A. Gizlilik politikası Anthropic'i alt işleyen olarak ve giden veri türlerini (mesaj metni, finans özeti) yazmalı.
+- **Soru:** Onay sayfasının metni ve "Asistan ve yapay zeka" ekranı nasıl görünecek; metin hukuken yeterli mi?
+- **Nerede:** Kod (27 Eylül; `docs/decisions/launch-v1.md` §8–9):
+  - Onay sayfası (`VoiceViews.swift` › `AsstConsentPrimer`, `YBPermissionPrimer` ile): "Asistan yapay zekayla çalışır"; mesaj, sohbet geçmişi, hatırlanan bilgiler ve finans özeti (toplamlar, bütçe, hedef, borç, hesap adları, harcama yapılan yerler) Anthropic'in Claude modeline gider; üç madde (yalnızca metin gider, ses kaydı çıkmaz, e-posta ve kart numarası gitmez; tavsiye yok, onaysız değişiklik yok; Profil › Asistan ve yapay zeka'dan yönetilir); "Kabul et ve devam et" / "Şimdi değil"; alt satırda gizlilik politikası bağlantısı. Kabul sunucuya sürümüyle yazılır (`/v1/me/ai-consent`); sunucu onaysız sohbeti geri çevirir.
+  - Profil › "Asistan ve yapay zeka" (`AssistantSettingsView.swift`): paylaşım anahtarı (kapatma onayı alttan sayfa), hafıza listesi (tek tek ya da hepsini sil), sohbet geçmişini sil, gizlilik politikası.
+  - Tasarım sisteminde bu ekran ve onay sayfasının bu hâli yok; mevcut bileşenlerle yapıldı.
+- **Seçenekler:** A) Metin hukukla gözden geçirilir, Claude Design'da iki ekran tasarlanır, kod ona uyar. B) Bugünkü hâl kalır.
+- **Öneri:** A. Gizlilik politikası Anthropic'i alt işleyen olarak ve giden veri türlerini aynı sözlerle yazmalı; "Anthropic modeli bununla eğitmez" cümlesi Anthropic'in ticari koşullarıyla doğrulanınca eklenebilir.
 
 ### 35. Destek kaynakları (kriz kartı)
 
