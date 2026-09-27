@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import type { IconName } from '../components/icons';
 import PhoneScreen from '../components/PhoneScreen.astro';
 import { SITE } from '../config';
-import { GALLERY, SCREENS } from '../data/screens';
+import { GALLERY, screenFor, type ScreenId } from '../data/screens';
 import { fill, useStrings } from '../i18n';
 import { LOCALES, type Locale } from '../i18n/locales';
 import { pagePath, type PageId } from '../i18n/routes';
@@ -37,8 +37,9 @@ const TRUST: { id: keyof typeof t.trust.items; icon: IconName }[] = [
   { id: 'noAds', icon: 'eye-slash' },
 ];
 
-// Görüntülerden biri sayfanın dilinde değilse (bugün Türkçe) galerinin altında not görünür.
-const foreignScreens = ['home', ...GALLERY, 'assistant'].some((id) => SCREENS[id as keyof typeof SCREENS].lang !== lang);
+// Görüntülerden biri sayfanın dilinde değilse galerinin altında not görünür (İngilizce ve Türkçe sayfada görünmez).
+const shownScreens: ScreenId[] = ['home', ...GALLERY, 'assistant'];
+const foreignScreens = shownScreens.some((id) => screenFor(lang, id).lang !== lang);
 const faqLink = (page: string) => pagePath(locale, page as PageId);
 ---
 
@@ -56,6 +57,7 @@ const faqLink = (page: string) => pagePath(locale, page as PageId);
       <div class="hero-visual">
         <PhoneScreen
           id="home"
+          lang={lang}
           alt={t.screens.items.home.alt}
           sizes="(min-width: 1024px) 320px, (min-width: 640px) 300px, 72vw"
           priority
@@ -78,7 +80,12 @@ const faqLink = (page: string) => pagePath(locale, page as PageId);
           GALLERY.map((id) => (
             <li class="gallery-item">
               <figure>
-                <PhoneScreen id={id} alt={t.screens.items[id].alt} sizes="(min-width: 1024px) 204px, 58vw" />
+                <PhoneScreen
+                  id={id}
+                  lang={lang}
+                  alt={t.screens.items[id].alt}
+                  sizes="(min-width: 1024px) 204px, 58vw"
+                />
                 <figcaption>{t.screens.items[id].caption}</figcaption>
               </figure>
             </li>
@@ -139,7 +146,12 @@ const faqLink = (page: string) => pagePath(locale, page as PageId);
           <p class="footnote">{t.assistant.note}</p>
         </div>
         <div class="assistant-visual">
-          <PhoneScreen id="assistant" alt={t.screens.items.assistant.alt} sizes="(min-width: 1024px) 280px, 64vw" />
+          <PhoneScreen
+            id="assistant"
+            lang={lang}
+            alt={t.screens.items.assistant.alt}
+            sizes="(min-width: 1024px) 280px, 64vw"
+          />
         </div>
       </div>
     </div>

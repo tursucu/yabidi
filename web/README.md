@@ -60,7 +60,7 @@ web/
     config.ts             site sabitleri
     i18n/                 locales.ts (dil listesi), <dil>.json (metinler), index.ts, routes.ts (adresler, hreflang)
     content/legal/en/     privacy.md, terms.md (hukuk taslakları, Markdown)
-    assets/screens/       uygulama ekran görüntüleri (GEÇİCİ, Türkçe; bkz. README)
+    assets/screens/       uygulama ekran görüntüleri: en/ (İngilizce, ABD verisi), tr/ (Türkçe); bkz. README
     data/screens.ts       hangi ekran nerede
     components/           Header, Footer, LanguagePicker, AppStoreCta, QrCode, PhoneScreen, Logo, Icon
     views/                HomePage, LegalPage, SupportPage, DeleteAccountPage, NotFoundPage
@@ -112,9 +112,9 @@ etkilenmez; `node design/scripts/tokens.mjs --check` öncesi ve sonrası aynı (
   sürüm 3, hata düzeltme M, 4 modül sessiz alan, beyaz zemin üzerinde koyu modül (koyu temada da), modül başına 4 px.
   `npm run qr` bu kodu sayfanın ekran görüntüsünden Apple Vision ile okur (iPhone kamerasının algılayıcı ailesi):
   İngilizce ve Türkçe, açık ve koyu temada ✓.
-- **Uygulama ekranları:** GEÇİCİ Türkçe örnek veri görüntüleri, `src/assets/screens/README.md`'de nasıl çekildiği ve
-  nasıl değiştirileceği yazıyor. Görüntüler kendi simülatörümüzde (`yabidi-web`) `ios/scripts/snap.sh` ile çekildi;
-  betiğe başka simülatör seçmek için `YB_SIM` eklendi (varsayılan yine `yabidi-snap`).
+- **Uygulama ekranları:** sayfa diline göre iki set: İngilizce sayfada İngilizce arayüz ve ABD örnek verisi, Türkçe
+  sayfada Türkçe arayüz ve Türkiye örnek verisi (`src/data/screens.ts`). Nasıl çekildikleri ve yeniden üretme
+  `src/assets/screens/README.md`'de; Türkçe set geçicidir (eski çekim).
 - **İkonlar:** `apple-touch-icon.png` (180), `icon-192/512.png` (manifest), `favicon.ico` (16/32/48) ve `favicon-32.png`
   uygulama ikonundan (`AppIcon.png`) üretilir; favicon köşeleri yuvarlatılmış, dokunma ikonu köşesiz (iOS yuvarlar).
 - **Paylaşım görseli:** `public/og.png` 1200 × 630, `primary` zemin üstünde beyaz logo; yazı yok (yazı tipi lisansı ve
@@ -284,8 +284,9 @@ Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle gör�
   `SITE.legalUpdated` tarihini güncelle, Türkçe çeviriyi ekle.
 
 **Görseller**
-- [ ] Ekran görüntüleri geçici ve Türkçe; İngilizce arayüz ve ABD örnek verisi gelince değiştir
-  (`src/assets/screens/README.md`). Örnek verideki gerçek banka ve marka adları için hukuk görüşü ya da kurgusal adlar.
+- [x] İngilizce sayfada İngilizce arayüz ve ABD örnek verisi (27 Eylül 2026, `src/assets/screens/en/`).
+- [ ] Türkçe görüntüleri Türkçe çoğul düzeltmesinden sonra yeniden çek (`src/assets/screens/README.md` › `tr/`).
+- [ ] Örnek verideki gerçek banka ve marka adları için hukuk görüşü ya da kurgusal adlar.
 - [ ] Uygulama yayına girince `APP_STORE_LIVE=true` (Cloudflare) ve yeniden dağıt.
 
 **Cloudflare ve DNS**

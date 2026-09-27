@@ -1,20 +1,11 @@
-// Uygulama ekran görüntüleri (örnek veri modu). GEÇİCİ: Türkçe görüntüler; İngilizce ekranlar gelince aynı adlarla
-// değiştirilir ve `lang` güncellenir. Ayrıntı: src/assets/screens/README.md
+// Uygulama ekran görüntüleri (örnek veri modu), sayfanın diline göre: Türkçe sayfa Türkçe arayüzü ve Türkiye örnek
+// verisini, diğer diller İngilizce arayüzü ve ABD örnek verisini gösterir. Görüntüler src/assets/screens/<dil>/
+// klasörlerinde; klasör adı görüntüdeki arayüzün dilidir. Ayrıntı ve yeniden üretme: src/assets/screens/README.md
 import type { ImageMetadata } from 'astro';
-import homeDark from '../assets/screens/home-dark.png';
-import homeLight from '../assets/screens/home-light.png';
-import transactionsDark from '../assets/screens/transactions-dark.png';
-import transactionsLight from '../assets/screens/transactions-light.png';
-import budgetDark from '../assets/screens/plans-budget-dark.png';
-import budgetLight from '../assets/screens/plans-budget-light.png';
-import goalsDark from '../assets/screens/plans-goals-dark.png';
-import goalsLight from '../assets/screens/plans-goals-light.png';
-import debtsDark from '../assets/screens/plans-debts-dark.png';
-import debtsLight from '../assets/screens/plans-debts-light.png';
-import reportDark from '../assets/screens/report-dark.png';
-import reportLight from '../assets/screens/report-light.png';
-import assistantDark from '../assets/screens/assistant-dark.png';
-import assistantLight from '../assets/screens/assistant-light.png';
+
+const FILES = import.meta.glob<ImageMetadata>('../assets/screens/*/*.png', { eager: true, import: 'default' });
+
+export type ScreenId = 'home' | 'transactions' | 'plans-budget' | 'plans-goals' | 'plans-debts' | 'report' | 'assistant';
 
 export interface Screen {
   light: ImageMetadata;
@@ -23,17 +14,20 @@ export interface Screen {
   lang: string;
 }
 
-export const SCREENS = {
-  home: { light: homeLight, dark: homeDark, lang: 'tr' },
-  transactions: { light: transactionsLight, dark: transactionsDark, lang: 'tr' },
-  'plans-budget': { light: budgetLight, dark: budgetDark, lang: 'tr' },
-  'plans-goals': { light: goalsLight, dark: goalsDark, lang: 'tr' },
-  'plans-debts': { light: debtsLight, dark: debtsDark, lang: 'tr' },
-  report: { light: reportLight, dark: reportDark, lang: 'tr' },
-  assistant: { light: assistantLight, dark: assistantDark, lang: 'tr' },
-} satisfies Record<string, Screen>;
+/** Görüntü setleri (klasör adları). Setten farklı dildeki sayfalar İngilizce seti gösterir. */
+const SETS = ['en', 'tr'];
 
-export type ScreenId = keyof typeof SCREENS;
+function image(set: string, id: ScreenId, theme: 'light' | 'dark'): ImageMetadata {
+  const file = FILES[`../assets/screens/${set}/${id}-${theme}.png`];
+  if (!file) throw new Error(`Ekran görüntüsü yok: src/assets/screens/${set}/${id}-${theme}.png`);
+  return file;
+}
+
+/** Sayfa dili (`LOCALES[locale].lang`) için ekran görüntüsü. */
+export function screenFor(lang: string, id: ScreenId): Screen {
+  const set = SETS.includes(lang) ? lang : 'en';
+  return { light: image(set, id, 'light'), dark: image(set, id, 'dark'), lang: set };
+}
 
 /** Ana sayfadaki galeri sırası. */
 export const GALLERY: ScreenId[] = ['transactions', 'plans-budget', 'plans-goals', 'plans-debts', 'report'];
