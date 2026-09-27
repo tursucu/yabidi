@@ -10385,6 +10385,28 @@
   }
  },
  {
+  "id": "assistant.confirm.collapsedShowA11yHint",
+  "surface": "ios",
+  "tr": "Hareketlerde gösterir",
+  "en": "Shows them in Transactions",
+  "enState": "machine",
+  "context": "Assistant chat: VoiceOver hint on a confirmed card that saved several transactions. Tapping opens the Transactions tab at their month.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift:571"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "fr": {
+   "value": "Les affiche dans Opérations",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Les affiche dans Transactions",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.consent.accept",
   "surface": "ios",
   "tr": "Kabul et ve devam et",
@@ -52238,6 +52260,77 @@
   },
   "nl": {
    "value": "Transacties",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.list.savedElsewhere",
+  "surface": "ios",
+  "tr": "%2$@ ayına %1$lld hareket eklendi",
+  "en": {
+   "one": "%1$lld transaction added to %2$@",
+   "other": "%1$lld transactions added to %2$@"
+  },
+  "enState": "machine",
+  "context": "Transactions list: info banner under the filter chips, also the toast after saving from the assistant. The transactions the user just saved went to another month than the one on screen (for example dates taken from a receipt or statement).",
+  "locations": [
+   "ios/Yabidi/Navigation/Router.swift:220",
+   "ios/Yabidi/Features/Transactions/TransactionsView.swift:227",
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift:1334"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$lld",
+    "name": "count",
+    "type": "count",
+    "source": "note.count",
+    "meaning": "transactions added to that month; drives the plural",
+    "example": "3"
+   },
+   {
+    "token": "%2$@",
+    "name": "month",
+    "type": "text",
+    "source": "TxFilterOptions.monthTitle(month)",
+    "meaning": "month name, with the year when it is not this year",
+    "example": "August"
+   }
+  ],
+  "plural": true,
+  "maxChars": 60,
+  "notes": "Turkish “Ağustos ayına” needs no suffix on the month name. French months are lowercase (“en août”).",
+  "fr": {
+   "plural": {
+    "one": "%1$lld opération ajoutée en %2$@",
+    "many": "%1$lld opérations ajoutées en %2$@",
+    "other": "%1$lld opérations ajoutées en %2$@"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "%1$lld transaction ajoutée en %2$@",
+    "many": "%1$lld transactions ajoutées en %2$@",
+    "other": "%1$lld transactions ajoutées en %2$@"
+   },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "tx.list.savedElsewhereShow",
+  "surface": "ios",
+  "tr": "Göster",
+  "en": "Show",
+  "enState": "machine",
+  "context": "Transactions list: button in the “added to another month” banner. Switches the list to that month and highlights the newest one.",
+  "locations": [
+   "ios/Yabidi/Features/Transactions/TransactionsView.swift:227"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "fr": {
+   "value": "Afficher",
    "state": "machine"
   }
  },

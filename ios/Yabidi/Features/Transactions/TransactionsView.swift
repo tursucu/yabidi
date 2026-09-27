@@ -222,7 +222,24 @@ struct TransactionsView: View {
             }
             .sensoryFeedback(.selection, trigger: filter.month)
             .sensoryFeedback(.selection, trigger: filter.accountIDs)
+
+            if let saved = router.savedInOtherMonth, saved.month != filter.month {
+                YBBanner(tone: .info, text: saved.message, actionTitle: String(localized: .txListSavedElsewhereShow)) {
+                    showSaved(saved)
+                }
+                .padding(.horizontal, YBSpace.s4)
+            }
         }
+        .onChange(of: filter.month) { _, month in
+            if router.savedInOtherMonth?.month == month { router.savedInOtherMonth = nil }
+        }
+    }
+
+    /// Bandın "Göster"i: o aya geçer, en yeni kaydı vurgular (liste o ayla yeniden kurulduktan sonra).
+    private func showSaved(_ saved: SavedInOtherMonth) {
+        router.showTransactions(month: saved.month)
+        let id = saved.transactionID
+        Task { @MainActor in store.highlightedTransactionID = id }
     }
 
     private func kindChip(_ kind: TransactionFilter.Kind, title: String) -> some View {

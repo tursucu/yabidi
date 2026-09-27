@@ -8281,6 +8281,36 @@
         }
       }
     },
+    "assistant.confirm.collapsedShowA11yHint": {
+      "comment": "Assistant chat: VoiceOver hint on a confirmed card that saved several transactions. Tapping opens the Transactions tab at their month.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows them in Transactions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les affiche dans Opérations"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les affiche dans Transactions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketlerde gösterir"
+          }
+        }
+      }
+    },
     "assistant.confirm.item.a11yHint": {
       "comment": "Assistant chat › multi-transaction confirmation card › VoiceOver hint on each checkbox row.",
       "extractionState": "manual",
@@ -46807,6 +46837,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tekrarlayan ödemeler"
+          }
+        }
+      }
+    },
+    "tx.list.savedElsewhere": {
+      "comment": "Transactions list: info banner under the filter chips, also the toast after saving from the assistant. The transactions the user just saved went to another month than the one on screen (for example dates taken from a receipt or statement). (max ~60 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg transaction added to %2$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg transactions added to %2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg opérations ajoutées en %2$@"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg opération ajoutée en %2$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg opérations ajoutées en %2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg transactions ajoutées en %2$@"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg transaction ajoutée en %2$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg transactions ajoutées en %2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%2$@ ayına %arg hareket eklendi"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%2$@ ayına %arg hareket eklendi"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tx.list.savedElsewhereShow": {
+      "comment": "Transactions list: button in the “added to another month” banner. Switches the list to that month and highlights the newest one. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Afficher"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Afficher"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Göster"
           }
         }
       }

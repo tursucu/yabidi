@@ -36,7 +36,8 @@ struct YBToast: View {
 // MARK: - Kalıcı bant (`yb-banner`)
 
 struct YBBanner: View {
-    enum Tone { case warning, negative }
+    /// `info`: bilgi (ör. kaydedilen hareket başka ayda), `warning` ve `negative`: sorun.
+    enum Tone { case info, warning, negative }
     let tone: Tone
     let text: Text
     var actionTitle: Text?
@@ -60,9 +61,10 @@ struct YBBanner: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: YBSpace.s2) {
-            Image(systemName: tone == .warning ? "exclamationmark.triangle.fill" : "exclamationmark.circle.fill")
-                .foregroundStyle(tone == .warning ? Color.ybWarning : Color.ybNegative)
+            Image(systemName: icon)
+                .foregroundStyle(iconColor)
                 .padding(.top, 1)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 text.font(.subheadline).foregroundStyle(.ybText)
                 if let actionTitle, let action {
@@ -73,8 +75,31 @@ struct YBBanner: View {
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
-        .background(tone == .warning ? Color.ybWarningSoft : Color.ybNegativeSoft,
-                    in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+        .background(background, in: RoundedRectangle(cornerRadius: YBRadius.md, style: .continuous))
+    }
+
+    private var icon: String {
+        switch tone {
+        case .info: "info.circle.fill"
+        case .warning: "exclamationmark.triangle.fill"
+        case .negative: "exclamationmark.circle.fill"
+        }
+    }
+
+    private var iconColor: Color {
+        switch tone {
+        case .info: .ybPrimary
+        case .warning: .ybWarning
+        case .negative: .ybNegative
+        }
+    }
+
+    private var background: Color {
+        switch tone {
+        case .info: .ybPrimarySoft
+        case .warning: .ybWarningSoft
+        case .negative: .ybNegativeSoft
+        }
     }
 }
 

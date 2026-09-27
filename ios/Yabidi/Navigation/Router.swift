@@ -93,6 +93,9 @@ final class Router {
     var transactionFilter = TransactionFilter()
     /// Asistan açılınca gösterilecek ek seçici (fotoğraf ya da dosya); asistan gösterip boşaltır.
     var attachRequest: AttachRequest?
+    /// Son kayıtta listenin açık ayı dışına düşen hareketler (belgedeki ya da seçilen geçmiş tarih). Hareketler
+    /// listesinde "Ağustos ayına 3 hareket eklendi · Göster" bandı olarak durur; o aya geçilince silinir.
+    var savedInOtherMonth: SavedInOtherMonth?
 
     /// Asistana geçer ve eki ister: asistan ekranı kamerayı (varsa) ya da fotoğraf veya dosya seçicisini açar. Belge
     /// telefonda okunur, gönderilmeden önce yazma alanında durur.
@@ -136,6 +139,36 @@ final class Router {
         }
     }
 
+    /// Kaydedilen hareketlerden listenin açık ayı dışında kalanları not eder: en yeni tarihli olanın ayı ve o aya
+    /// düşenlerin sayısı. Hepsi açık aydaysa önceki not kalır.
+    @discardableResult
+    func noteSaved(_ saved: [(id: UUID, date: Date)]) -> SavedInOtherMonth? {
+        let open = transactionFilter.month
+        let outside = saved.filter { AppClock.startOfMonth($0.date) != open }
+        guard let latest = outside.max(by: { $0.date < $1.date }) else { return nil }
+        let month = AppClock.startOfMonth(latest.date)
+        let note = SavedInOtherMonth(month: month,
+                                     count: outside.filter { AppClock.startOfMonth($0.date) == month }.count,
+                                     transactionID: latest.id, ids: Set(saved.map(\.id)))
+        savedInOtherMonth = note
+        return note
+    }
+
+    /// "Geri al" ya da silme: bu hareketlerin notu kalkar.
+    func forgetSaved(_ ids: [UUID]) {
+        if let note = savedInOtherMonth, !note.ids.isDisjoint(with: ids) { savedInOtherMonth = nil }
+    }
+
+    /// Hareketler sekmesinde o ayı süzgeçsiz açar (tür, hesap ve kategori süzgeçleri kaydedileni gizlemesin).
+    func showTransactions(month: Date) {
+        var filter = TransactionFilter()
+        filter.month = AppClock.startOfMonth(month)
+        transactionFilter = filter
+        transactionsPath = NavigationPath()
+        tab = .transactions
+        if savedInOtherMonth?.month == filter.month { savedInOtherMonth = nil }
+    }
+
     func openPlans(_ section: PlansSection) {
         plansSection = section
         tab = .plans
@@ -168,6 +201,23 @@ enum PlansSection: String, CaseIterable, Identifiable, Hashable {
         case .goals: .routerPlansSectionGoals
         case .debts: .routerPlansSectionDebts
         }
+    }
+}
+
+/// Listenin açık ayı dışına kaydedilen hareketler (`Router.noteSaved`).
+struct SavedInOtherMonth: Equatable {
+    /// Ayın ilk günü.
+    let month: Date
+    /// O aya düşen hareket sayısı.
+    let count: Int
+    /// "Göster"de vurgulanan hareket: o aydaki en yeni kayıt.
+    let transactionID: UUID
+    /// Kayıttaki bütün hareketler ("Geri al" notu siler).
+    let ids: Set<UUID>
+
+    /// "Ağustos ayına 3 hareket eklendi"; başka yıldaysa "Kasım 2025 ayına…".
+    var message: String {
+        String(localized: .txListSavedElsewhere(count: count, month: TxFilterOptions.monthTitle(month)))
     }
 }
 

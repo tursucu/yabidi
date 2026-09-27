@@ -658,8 +658,11 @@ private struct AddTransactionSheet: View {
             saving = false
             guard saved else { return }
             store.highlightedTransactionID = input.id
+            // Başka aya düştüyse Hareketler listesi "… ayına 1 hareket eklendi · Göster" der.
+            router.noteSaved([(id: input.id, date: input.date)])
             let title = store.transaction(input.id)?.title ?? input.title
             router.showToast(.txToastSaved(title: title), undo: router.undo {
+                router.forgetSaved([input.id])
                 if let original {
                     try await store.perform(.restoreTransaction(original))
                     if let closedSeries { try await store.perform(.restoreRecurring(closedSeries)) }

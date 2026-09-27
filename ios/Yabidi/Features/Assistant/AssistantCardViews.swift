@@ -488,6 +488,7 @@ private struct AsstConfirmResult: View {
     let confirm: AsstConfirm
     let status: AsstCardStatus
     @Environment(AppStore.self) private var store
+    @Environment(Router.self) private var router
     @State private var totals: (ids: [UUID], total: Decimal)?
 
     var body: some View {
@@ -504,7 +505,8 @@ private struct AsstConfirmResult: View {
                 AsstCollapsedLine(title: String(localized: .assistantConfirmCollapsedCount(count: max(saved.count, ids.count))),
                                   amount: saved.isEmpty ? nil : total.map { store.money($0, sign: .always) },
                                   amountColor: amountColor(total ?? 0),
-                                  badge: YBBadge(text: String(localized: .commonSaved), systemImage: "checkmark.circle.fill", tone: .positive))
+                                  badge: YBBadge(text: String(localized: .commonSaved), systemImage: "checkmark.circle.fill", tone: .positive),
+                                  action: saved.isEmpty ? nil : { show(saved) })
                     .task(id: ids) { await loadTotal(ids) }
             }
         case .matched(let id):
@@ -526,6 +528,15 @@ private struct AsstConfirmResult: View {
 
     private func amountColor(_ value: Decimal) -> Color { value > 0 ? .ybPositive : .ybText }
 
+    /// Kaydedilenleri Hareketler'de gösterir: en yeni kaydın ayı açılır (belgedeki tarih başka ayda olabilir) ve o
+    /// kayıt vurgulanır.
+    private func show(_ saved: [Transaction]) {
+        guard let latest = saved.max(by: { $0.date < $1.date }) else { return }
+        router.showTransactions(month: latest.date)
+        let id = latest.id
+        Task { @MainActor in store.highlightedTransactionID = id }
+    }
+
     private func loadTotal(_ ids: [UUID]) async {
         guard case .transactionTotals(let result)? = try? await store.preview(.transactionTotals(ids: ids)) else { return }
         totals = (ids, result.total)
@@ -540,6 +551,8 @@ struct AsstCollapsedLine: View {
     let badge: YBBadge
     var transactionID: UUID?
     var muted = false
+    /// Birden çok kayıt: dokununca Hareketler'de gösterir.
+    var action: (() -> Void)?
     @Environment(AppStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -550,6 +563,12 @@ struct AsstCollapsedLine: View {
             }
             .buttonStyle(AsstCollapsedStyle())
             .accessibilityHint(Text(.assistantConfirmCollapsedA11yHint))
+        } else if let action {
+            Button(action: action) {
+                row(chevron: true)
+            }
+            .buttonStyle(AsstCollapsedStyle())
+            .accessibilityHint(Text(.assistantConfirmCollapsedShowA11yHint))
         } else {
             row(chevron: false).background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.xl, style: .continuous))
         }

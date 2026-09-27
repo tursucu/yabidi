@@ -1410,6 +1410,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.titleSingle", defaultValue: "Want me to save this?", locale: L10n.locale, bundle: .main)
     }
 
+    /// Shows them in Transactions
+    static var assistantConfirmCollapsedShowA11yHint: LocalizedStringResource {
+        LocalizedStringResource("assistant.confirm.collapsedShowA11yHint", defaultValue: "Shows them in Transactions", locale: L10n.locale, bundle: .main)
+    }
+
     /// Accept and continue
     static var assistantConsentAccept: LocalizedStringResource {
         LocalizedStringResource("assistant.consent.accept", defaultValue: "Accept and continue", locale: L10n.locale, bundle: .main)
@@ -7260,6 +7265,16 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("tx.list.title", defaultValue: "Transactions", locale: L10n.locale, bundle: .main)
     }
 
+    /// %1$lld transactions added to %2$@
+    static func txListSavedElsewhere(count: Int, month: String) -> LocalizedStringResource {
+        LocalizedStringResource("tx.list.savedElsewhere", defaultValue: "\(count) transactions added to \(month)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Show
+    static var txListSavedElsewhereShow: LocalizedStringResource {
+        LocalizedStringResource("tx.list.savedElsewhereShow", defaultValue: "Show", locale: L10n.locale, bundle: .main)
+    }
+
     /// No results
     static var txNoResults: LocalizedStringResource {
         LocalizedStringResource("tx.noResults", defaultValue: "No results", locale: L10n.locale, bundle: .main)
@@ -7668,6 +7683,7 @@ nonisolated enum L10nSamples {
             ("tx.add.installmentNote.countTotal", .txAddInstallmentNoteCountTotal(installments: 3, total: "B2")),
             ("tx.filterChip.accountCount", .txFilterChipAccountCount(accountCount: 3)),
             ("tx.list.filterButtonActive", .txListFilterButtonActive(activeFilterCount: 3)),
+            ("tx.list.savedElsewhere", .txListSavedElsewhere(count: 3, month: "B2")),
             ("widget.budget.remaining", .widgetBudgetRemaining(remaining: "A1", daysLeft: 3)),
             ("widget.budget.remainingA11y", .widgetBudgetRemainingA11y(remaining: "A1", daysLeft: 3)),
             ("widget.today.transactionCount", .widgetTodayTransactionCount(count: 3)),

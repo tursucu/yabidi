@@ -1320,6 +1320,7 @@ final class AssistantModel {
                             currency: item.currency == "TRY" ? nil : item.currency)
         }
         let ids = forms.map(\.id)
+        let dated = forms.map { (id: $0.id, date: $0.date) }
         run(messageID, router: router, work: {
             try await store.perform(.addTransactions(forms))
         }, then: { [weak self] in
@@ -1327,8 +1328,17 @@ final class AssistantModel {
             self.setStatus(messageID, .saved(ids))
             self.successTick += 1
             self.record(.cardConfirmed, messageID, detail: ["savedCount": .number(Decimal(ids.count))])
-            let toast = ids.count == 1 ? String(localized: .commonSaved) : String(localized: .assistantToastTransactionsSaved(count: ids.count))
+            // Belgedeki tarih başka aya düştüyse bant ve Hareketler listesi o ayı söyler.
+            let elsewhere = router.noteSaved(dated)
+            let toast = if let elsewhere, elsewhere.count == ids.count {
+                elsewhere.message
+            } else if ids.count == 1 {
+                String(localized: .commonSaved)
+            } else {
+                String(localized: .assistantToastTransactionsSaved(count: ids.count))
+            }
             router.showToast(toast) { [weak self] in
+                router.forgetSaved(ids)
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.deleteTransactions(ids))
                     self?.setStatus(messageID, .pending)
