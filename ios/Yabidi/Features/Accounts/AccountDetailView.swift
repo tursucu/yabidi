@@ -25,8 +25,8 @@ struct AccountDetailView: View {
             if let account = store.account(accountID) ?? cached {
                 content(account)
             } else {
-                YBEmptyState(systemImage: "questionmark.folder", title: "Hesap bulunamadı",
-                             message: "Bu hesap arşivlenmiş ya da silinmiş olabilir.")
+                YBEmptyState(systemImage: "questionmark.folder", title: .accountNotFoundTitle,
+                             message: .accountNotFoundMessage)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.ybBg.ignoresSafeArea())
             }
@@ -52,25 +52,25 @@ struct AccountDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Düzenle", systemImage: "pencil") { showEdit = true }
-                    Button("Bakiyeyi düzelt") { ask(account.kind == .investment ? .updateValue : .fixBalance, account) }
+                    Button(.commonEdit, systemImage: "pencil") { showEdit = true }
+                    Button(.accountFixBalance) { ask(account.kind == .investment ? .updateValue : .fixBalance, account) }
                     Divider()
                     if account.isArchived {
-                        Button("Arşivden çıkar") { unarchive(account) }
+                        Button(.accountUnarchive) { unarchive(account) }
                     } else {
-                        Button("Arşivle", role: .destructive) { confirmArchive = true }
+                        Button(.accountArchive, role: .destructive) { confirmArchive = true }
                     }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel("Daha fazla")
+                .accessibilityLabel(.accountMenuMoreA11y)
             }
         }
         .alert(Text(prompt?.title ?? ""), isPresented: promptBinding, presenting: prompt) { prompt in
-            TextField("Tutar", text: $amountText)
+            TextField(.accountPromptAmountPlaceholder, text: $amountText)
                 .keyboardType(.decimalPad)
-            Button("Vazgeç", role: .cancel) {}
-            Button("Kaydet") { apply(prompt, to: account) }
+            Button(.commonCancel, role: .cancel) {}
+            Button(.commonSave) { apply(prompt, to: account) }
         } message: { prompt in
             Text(prompt.message)
         }
@@ -95,7 +95,7 @@ struct AccountDetailView: View {
                 HStack(spacing: 10) {
                     IconTile(systemImage: account.kind.symbol)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(account.institution).font(.headline).foregroundStyle(.ybText)
+                        Text(account.displayInstitution).font(.headline).foregroundStyle(.ybText)
                         Text(headerSubtitle(account)).font(.footnote).foregroundStyle(.ybTextSecondary)
                     }
                 }
@@ -105,7 +105,7 @@ struct AccountDetailView: View {
                         .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(.ybTextSecondary)
-                        .accessibilityLabel("Son güncelleme " + Fmt.time(time))
+                        .accessibilityLabel(.accountHeaderLastUpdatedA11y(time: Fmt.time(time)))
                 }
             }
             .accessibilityElement(children: .combine)
@@ -113,23 +113,24 @@ struct AccountDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
                 YBAmount(value: account.balance, currency: account.currency, style: .large)
                 if account.isLiability {
-                    Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
+                    Text(.accountLiabilityCaption).font(.footnote).foregroundStyle(.ybTextSecondary)
                 } else if account.kind == .investment, let pct = account.monthChangePercent {
                     changeLine(pct: pct, account: account)
                 }
             }
 
             if account.kind == .bank, let lastFour = account.lastFour {
+                let iban = acctShowsIBAN(account, store: store)
                 HStack(spacing: YBSpace.s3) {
-                    Text(acctMaskedIBAN(lastFour))
+                    Text(acctMaskedAccountNumber(lastFour, iban: iban))
                         .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(.ybTextSecondary)
-                        .accessibilityLabel("IBAN, son dört hane " + lastFour)
+                        .accessibilityLabel(iban ? .accountHeaderIbanA11y(lastFour: lastFour) : .accountHeaderLastFourA11y(lastFour: lastFour))
                     Spacer(minLength: YBSpace.s3)
-                    // Tam IBAN tutulmuyor: kopyalama yalnızca örnek veride (örnek IBAN).
-                    if store.mode == .demo {
-                        Button("IBAN’ı kopyala") { copyIBAN(account) }
+                    // Tam IBAN tutulmuyor: kopyalama yalnızca örnek veride (örnek Türk IBAN'ı).
+                    if store.mode == .demo && iban {
+                        Button(.accountHeaderCopyIban) { copyIBAN(account) }
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.ybPrimary)
                             // Dokunma alanı 44 pt; yerleşim yüksekliği değişmez.
@@ -149,8 +150,10 @@ struct AccountDetailView: View {
         let delta = store.accountStat(account.id)?.monthChange
         return HStack(spacing: YBSpace.s1) {
             Image(systemName: pct >= 0 ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.bold))
-            Text(sign + Fmt.percent(abs(pct), fraction: 1)
-                 + (delta.map { " · " + store.money($0, sign: .always) } ?? "") + " bu ay")
+            Text(delta.map {
+                String(localized: .accountChangeWithAmount(percentChange: sign + Fmt.percent(abs(pct), fraction: 1),
+                                                           amountChange: store.money($0, sign: .always)))
+            } ?? String(localized: .accountsChangeThisMonth(signedChange: sign + Fmt.percent(abs(pct), fraction: 1))))
                 .monospacedDigit()
         }
         .font(.footnote)
@@ -161,8 +164,8 @@ struct AccountDetailView: View {
     private func headerSubtitle(_ account: Account) -> String {
         switch account.kind {
         case .bank: acctBankType(account) + " · " + account.currency
-        case .cash: (account.note ?? "Elle güncelleniyor") + " · " + account.currency
-        case .investment: (account.note ?? "Yatırım") + " · " + account.currency
+        case .cash: (account.displayNote ?? String(localized: .accountManualNote)) + " · " + account.currency
+        case .investment: (account.displayNote ?? String(localized: .accountHeaderInvestmentFallback)) + " · " + account.currency
         default: account.kind.title + " · " + account.currency
         }
     }
@@ -179,18 +182,22 @@ struct AccountDetailView: View {
 
     private func valueHistoryCard(_ points: [AcctTrendPoint], currency: String) -> some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
-            Text("Değer geçmişi").font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
+            Text(.accountValueHistoryTitle).font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             AcctTrendChart(points: points, currency: currency, summary: valueSummary(points))
-            SimulationNote(text: "Yalnızca takip içindir, tavsiye değildir.")
+            SimulationNote(text: .accountTrackingOnlyNote)
         }
         .ybCard()
     }
 
     private func valueSummary(_ points: [AcctTrendPoint]) -> String {
-        guard let first = points.first, let last = points.last else { return "Değer geçmişi" }
-        let trend = last.value >= first.value ? "yükseliyor" : "düşüyor"
-        return "Yatırım değeri, \(Fmt.monthName(first.month)) \(Fmt.money(first.value)) ile "
-            + "\(Fmt.monthName(last.month)) \(Fmt.money(last.value)) arasında \(trend)."
+        guard let first = points.first, let last = points.last else { return String(localized: .accountValueHistoryTitle) }
+        let startValue = Fmt.money(first.value), endValue = Fmt.money(last.value)
+        let startMonth = Fmt.monthName(first.month), endMonth = Fmt.monthName(last.month)
+        return last.value >= first.value
+            ? String(localized: .accountValueHistorySummaryRising(startValue: startValue, startMonth: startMonth, endValue: endValue,
+                                                                  endMonth: endMonth))
+            : String(localized: .accountValueHistorySummaryFalling(startValue: startValue, startMonth: startMonth, endValue: endValue,
+                                                                   endMonth: endMonth))
     }
 
     // MARK: Bu ay
@@ -201,12 +208,12 @@ struct AccountDetailView: View {
         let incoming = stat?.monthIn ?? 0
         let outgoing = stat?.monthOut ?? 0
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
-            Text("Bu ay").font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
+            Text(.commonThisMonth).font(.ybTitle3).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                KVItem(label: "Giren", value: store.money(incoming, currency: account.currency, sign: .always),
+                KVItem(label: .accountMonthMoneyIn, value: store.money(incoming, currency: account.currency, sign: .always),
                        valueColor: incoming > 0 ? .ybPositive : .ybText)
                 // Çıkan tutar eksi işaretiyle gösterilir.
-                KVItem(label: "Çıkan", value: store.money(-outgoing, currency: account.currency))
+                KVItem(label: .accountMonthMoneyOut, value: store.money(-outgoing, currency: account.currency))
             }
         }
         .ybCard()
@@ -220,23 +227,24 @@ struct AccountDetailView: View {
         YBButtonRow {
             switch account.kind {
             case .cash:
-                actionButton("Bakiyeyi güncelle", systemImage: "square.and.pencil", kind: .primary) { ask(.updateBalance, account) }
-                actionButton("Hareket ekle", systemImage: "plus", kind: .secondary) { addTransaction() }
+                actionButton(.accountUpdateBalance, systemImage: "square.and.pencil", kind: .primary) { ask(.updateBalance, account) }
+                actionButton(.accountAddTransaction, systemImage: "plus", kind: .secondary) { addTransaction() }
             case .investment:
-                actionButton("Değeri güncelle", systemImage: "square.and.pencil", kind: .primary) { ask(.updateValue, account) }
+                actionButton(.accountUpdateValue, systemImage: "square.and.pencil", kind: .primary) { ask(.updateValue, account) }
                 if Capabilities.documentReading {
-                    actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                    actionButton(.accountUploadStatement, systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
                 }
             default:
-                actionButton("Hareket ekle", systemImage: "plus", kind: .secondary) { addTransaction() }
+                actionButton(.accountAddTransaction, systemImage: "plus", kind: .secondary) { addTransaction() }
                 if Capabilities.documentReading {
-                    actionButton("Döküm yükle", systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                    actionButton(.accountUploadStatement, systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
                 }
             }
         }
     }
 
-    private func actionButton(_ title: String, systemImage: String, kind: YBButtonKind, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ title: LocalizedStringResource, systemImage: String, kind: YBButtonKind,
+                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
                 .frame(maxWidth: .infinity)
@@ -255,10 +263,10 @@ struct AccountDetailView: View {
         let related = store.transactions
             .filter { $0.accountID == account.id || $0.toAccountID == account.id }
             .sorted { $0.date > $1.date }
-        YBSectionHeader(title: "Son hareketler", actionTitle: related.isEmpty ? nil : "Tümü") { showAll(account) }
+        YBSectionHeader(title: .accountRecentTitle, actionTitle: related.isEmpty ? nil : .accountRecentSeeAll) { showAll(account) }
         if related.isEmpty {
-            YBEmptyState(systemImage: "list.bullet.rectangle", title: "Henüz hareket yok",
-                         message: "Bu hesaba ilk hareketi ekle ya da dökümünü yükle.")
+            YBEmptyState(systemImage: "list.bullet.rectangle", title: .accountRecentEmptyTitle,
+                         message: .accountRecentEmptyMessage)
                 .ybCard(padding: 0)
         } else {
             YBList {
@@ -289,17 +297,17 @@ struct AccountDetailView: View {
 
         var title: String {
             switch self {
-            case .fixBalance: "Bakiyeyi düzelt"
-            case .updateBalance: "Bakiyeyi güncelle"
-            case .updateValue: "Değeri güncelle"
+            case .fixBalance: String(localized: .accountFixBalance)
+            case .updateBalance: String(localized: .accountUpdateBalance)
+            case .updateValue: String(localized: .accountUpdateValue)
             }
         }
 
         var message: String {
             switch self {
-            case .fixBalance: "Hesaptaki güncel bakiyeyi yaz. Aradaki fark hareket olarak eklenmez."
-            case .updateBalance: "Cüzdanındaki güncel tutarı yaz."
-            case .updateValue: "Yatırımının bugünkü toplam değerini yaz."
+            case .fixBalance: String(localized: .accountPromptFixBalanceMessage)
+            case .updateBalance: String(localized: .accountPromptUpdateBalanceMessage)
+            case .updateValue: String(localized: .accountPromptUpdateValueMessage)
             }
         }
     }
@@ -317,7 +325,7 @@ struct AccountDetailView: View {
     /// hesaplar). "Geri al" hesabın önceki kaydını geri koyar.
     private func apply(_ kind: AmountPrompt, to account: Account) {
         guard let value = acctParseAmount(amountText), value >= 0 else {
-            router.showToast("Tutar okunamadı, tekrar dene", systemImage: "exclamationmark.circle.fill")
+            router.showToast(.accountToastAmountUnreadable, systemImage: "exclamationmark.circle.fill")
             return
         }
         guard let original = store.account(account.id), original.balance != value else { return }
@@ -326,7 +334,7 @@ struct AccountDetailView: View {
         Task {
             guard await router.perform({ try await store.perform(.adjustBalance(id: original.id, balance: value)) }) else { return }
             savedTick += 1
-            router.showToast(kind == .updateValue ? "Değer güncellendi" : "Bakiye güncellendi", undo: router.undo {
+            router.showToast(kind == .updateValue ? String(localized: .accountToastValueUpdated) : String(localized: .accountToastBalanceUpdated), undo: router.undo {
                 try await store.perform(.restoreAccount(original))
             })
         }
@@ -337,7 +345,7 @@ struct AccountDetailView: View {
         let router = router
         Task {
             guard await router.perform({ try await store.perform(.setAccountArchived(id: account.id, archived: false)) }) else { return }
-            router.showToast("Arşivden çıkarıldı")
+            router.showToast(.accountToastUnarchived)
         }
     }
 
@@ -346,7 +354,7 @@ struct AccountDetailView: View {
     /// Yalnızca örnek veride: hesaba özgü örnek IBAN.
     private func copyIBAN(_ account: Account) {
         UIPasteboard.general.string = acctMockIBAN(for: account)
-        router.showToast("IBAN kopyalandı", systemImage: "doc.on.doc")
+        router.showToast(.accountToastIbanCopied, systemImage: "doc.on.doc")
     }
 
     /// Hesap listelerden kalkar (hareketleri durur); "Geri al" aynı yere geri koyar.

@@ -41,11 +41,11 @@ struct AcctTrendPoint: Identifiable, Hashable {
 }
 
 /// Alan + çizgi grafiği: ana seri `primary` (alan %12), son noktada nokta ve tutar etiketi,
-/// solda "15 bin ₺" biçiminde eksen. Gizli modda tutar etiketleri görünmez.
+/// solda "15 bin ₺" ("$15K") biçiminde eksen. Gizli modda tutar etiketleri görünmez.
 struct AcctTrendChart: View {
     @Environment(AppStore.self) private var store
     let points: [AcctTrendPoint]
-    var currency: String = "TRY"
+    var currency: String = Fmt.baseCurrency
     var height: CGFloat = 140
     /// Sesli özet ("Net değer, Nisan … ile Eylül … arasında yükseliyor.").
     let summary: String
@@ -54,17 +54,17 @@ struct AcctTrendChart: View {
         let ticks = Self.ticks(for: points.map { $0.value.doubleValue })
         Chart {
             ForEach(points) { p in
-                AreaMark(x: .value("Ay", p.index), y: .value("Değer", p.value.doubleValue))
+                AreaMark(x: .value(String(localized: .accountsChartAxisMonth), p.index), y: .value(String(localized: .accountsChartAxisValue), p.value.doubleValue))
                     .foregroundStyle(Color.ybPrimary.opacity(0.12))
-                LineMark(x: .value("Ay", p.index), y: .value("Değer", p.value.doubleValue))
+                LineMark(x: .value(String(localized: .accountsChartAxisMonth), p.index), y: .value(String(localized: .accountsChartAxisValue), p.value.doubleValue))
                     .foregroundStyle(Color.ybPrimary)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
-            RuleMark(y: .value("Sıfır", 0))
+            RuleMark(y: .value(String(localized: .accountsChartZeroLine), 0))
                 .foregroundStyle(Color.ybBorderStrong)
                 .lineStyle(StrokeStyle(lineWidth: 1))
             if let last = points.last {
-                PointMark(x: .value("Ay", last.index), y: .value("Değer", last.value.doubleValue))
+                PointMark(x: .value(String(localized: .accountsChartAxisMonth), last.index), y: .value(String(localized: .accountsChartAxisValue), last.value.doubleValue))
                     .symbol {
                         Circle()
                             .fill(Color.ybPrimary)
@@ -105,7 +105,7 @@ struct AcctTrendChart: View {
             }
         }
         .frame(height: height)
-        .accessibilityLabel(store.amountsHidden ? "Grafik, tutarlar gizli." : summary)
+        .accessibilityLabel(store.amountsHidden ? String(localized: .accountsChartHiddenA11y) : summary)
     }
 
     /// 0'ı içeren, iki aralıklı "yuvarlak" eksen değerleri (ör. 0 · 15 bin · 30 bin).
@@ -127,50 +127,32 @@ struct AcctTrendChart: View {
     }
 }
 
-/// Eksen etiketi: "0", "15 bin ₺", "7,5 bin ₺", "1,2 mn ₺".
-func acctAxisMoney(_ value: Double, currency: String = "TRY") -> String {
+/// Eksen etiketi: "0", "15 bin ₺", "7,5 bin ₺", "1,2 mn ₺" (tr); diğer dillerde yerel ayarın kısa para biçimi ("$15K").
+func acctAxisMoney(_ value: Double, currency: String? = nil) -> String {
     if value == 0 { return "0" }
+    let code = currency ?? Fmt.baseCurrency
+    guard L10n.isTurkish else { return ChartAxis.money(value, currency: code) }
     let sign = value < 0 ? Fmt.minus : ""
     let a = abs(value)
-    let symbol = Fmt.symbol(for: currency)
+    let symbol = Fmt.symbol(for: code)
     func scaled(_ unit: Double) -> String {
         let v = a / unit
         return Fmt.number(Decimal(v), fraction: v.rounded() == v ? 0 : 1)
     }
-    if a >= 1_000_000 { return sign + scaled(1_000_000) + " mn" + Fmt.nbsp + symbol }
-    if a >= 1_000 { return sign + scaled(1_000) + " bin" + Fmt.nbsp + symbol }
+    if a >= 1_000_000 { return sign + String(localized: .accountsChartAxisMillions(currencySymbol: symbol, scaledAmount: scaled(1_000_000))) }
+    if a >= 1_000 { return sign + String(localized: .accountsChartAxisThousands(currencySymbol: symbol, scaledAmount: scaled(1_000))) }
     return sign + Fmt.number(Decimal(a), fraction: 0) + Fmt.nbsp + symbol
 }
 
 // MARK: - Tutar girişi
 
-/// Türkçe tutar metnini çözer: "8.742,30", "8742,30", "8742.30", "40.000" → Decimal. Geçersizse nil.
+/// Tutar metnini yerel ayarın ayırıcılarıyla çözer (`AmountParser`): tr "8.742,30", "40.000"; en "8,742.30", "1,250" →
+/// Decimal (kuruşa yuvarlanır). Geçersizse nil.
 func acctParseAmount(_ raw: String) -> Decimal? {
-    var s = raw
-    for token in ["₺", "$", "€", "£", "TL", "TRY", " ", Fmt.nbsp, "\u{202F}"] {
-        s = s.replacingOccurrences(of: token, with: "")
-    }
-    s = s.replacingOccurrences(of: Fmt.minus, with: "-")
-    guard !s.isEmpty else { return nil }
-    if s.contains(",") {
-        // Türkçe: nokta binlik, virgül ondalık.
-        s = s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-    } else if s.filter({ $0 == "." }).count > 1 {
-        s = s.replacingOccurrences(of: ".", with: "")
-    } else if let dot = s.firstIndex(of: "."), s[s.index(after: dot)...].count == 3 {
-        // "40.000" → binlik ayırıcı
-        s = s.replacingOccurrences(of: ".", with: "")
-    }
-    var body = Substring(s)
-    if body.hasPrefix("-") { body = body.dropFirst() }
-    let parts = body.split(separator: ".", omittingEmptySubsequences: false)
-    guard parts.count <= 2, !(parts.first ?? "").isEmpty || parts.count == 2 else { return nil }
-    let isDigits: (Substring) -> Bool = { $0.allSatisfy { $0 >= "0" && $0 <= "9" } }
-    guard parts.allSatisfy(isDigits), parts.contains(where: { !$0.isEmpty }) else { return nil }
-    return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))?.rounded(2)
+    AmountParser.parse(raw)?.rounded(2)
 }
 
-/// Tutar alanının başlangıç metni: 17080 → "17.080,00"; değer yoksa boş.
+/// Tutar alanının başlangıç metni: 17080 → "17.080,00" (tr), "17,080.00" (en); değer yoksa boş.
 func acctAmountFieldText(_ value: Decimal?) -> String {
     guard let value else { return "" }
     return Fmt.number(value)
@@ -190,23 +172,32 @@ func acctPossessiveSuffix(_ number: Int) -> String {
     return ["", "’u", "’si", "’u", "’ı", "’si", "’ı", "’i", "’i", "’ı"][(n % 100) / 10]
 }
 
-/// "Ayın 12’si"
+/// "Ayın 12’si" (tr), "Day 12" (en). Türkçe iyelik eki yalnızca Türkçede.
 func acctDayOfMonthText(_ day: Int) -> String {
-    "Ayın \(day)" + acctPossessiveSuffix(day)
+    let number = Fmt.number(Decimal(day), fraction: 0) + (L10n.isTurkish ? acctPossessiveSuffix(day) : "")
+    return String(localized: .addAccountFormDayOfMonth(day: number))
 }
 
 // MARK: - Banka hesabı bilgileri
 
 /// "Vadesiz", "Birikim" ya da "Döviz" (modelde alt tür yok; ad ve para biriminden çıkarılır).
 func acctBankType(_ account: Account) -> String {
-    if account.currency != "TRY" { return "Döviz" }
-    if account.name.lowercased(with: Fmt.locale).contains("birikim") { return "Birikim" }
-    return "Vadesiz"
+    if account.currency != Fmt.baseCurrency { return String(localized: .accountBankTypeForeignCurrency) }
+    let name = account.name.lowercased(with: Fmt.locale)
+    if ["birikim", "saving", "épargne"].contains(where: { name.contains($0) }) { return String(localized: .accountBankTypeSavings) }
+    return String(localized: .accountBankTypeChecking)
 }
 
-/// "TR•• •••• •••• 5530"
-func acctMaskedIBAN(_ lastFour: String) -> String {
-    "TR•• •••• •••• " + lastFour
+/// Hesap numarası IBAN biçiminde mi gösterilir: yalnızca Türkiye'deki kullanıcının TL hesabı (Türk IBAN'ı). ABD ve
+/// Kanada'da IBAN kullanılmaz; orada "•••• 5530".
+func acctShowsIBAN(_ account: Account, store: AppStore) -> Bool {
+    let country = store.country.isEmpty ? (Locale.current.region?.identifier ?? "") : store.country
+    return account.currency == "TRY" && country == "TR"
+}
+
+/// "TR•• •••• •••• 5530" (Türk IBAN'ı) ya da "•••• 5530".
+func acctMaskedAccountNumber(_ lastFour: String, iban: Bool) -> String {
+    (iban ? "TR•• •••• •••• " : "•••• ") + lastFour
 }
 
 /// Hesaba özgü, sağlama basamakları doğru örnek IBAN (yalnızca örnek veri; gerçek modda IBAN tutulmaz, son 4 hane
@@ -235,20 +226,20 @@ func acctMockIBAN(for account: Account) -> String {
 /// Düzenleme sayfasının başlığı hesap türüne göre.
 func acctEditTitle(_ kind: AccountKind) -> String {
     switch kind {
-    case .creditCard: "Kartı düzenle"
-    case .loan: "Krediyi düzenle"
-    case .person: "Borcu düzenle"
-    default: "Hesabı düzenle"
+    case .creditCard: String(localized: .accountEditTitleCard)
+    case .loan: String(localized: .accountEditTitleLoan)
+    case .person: String(localized: .accountEditTitleDebt)
+    default: String(localized: .accountEditTitleAccount)
     }
 }
 
 /// Kayıttan sonraki bant metni.
 func acctUpdatedToast(_ kind: AccountKind) -> String {
     switch kind {
-    case .creditCard: "Kart güncellendi"
-    case .loan: "Kredi güncellendi"
-    case .person: "Borç güncellendi"
-    default: "Hesap güncellendi"
+    case .creditCard: String(localized: .accountToastCardUpdated)
+    case .loan: String(localized: .accountToastLoanUpdated)
+    case .person: String(localized: .accountToastDebtUpdated)
+    default: String(localized: .accountToastAccountUpdated)
     }
 }
 
@@ -258,16 +249,16 @@ extension View {
     func acctArchiveDialog(_ account: Account, isPresented: Binding<Bool>, store: AppStore, router: Router,
                            onArchived: @escaping () -> Void) -> some View {
         let isOpenDebt = account.isLiability && !(store.debtStatus(account.id)?.isClosed ?? true)
-        return ybConfirmDialog(Text("“\(account.name)” arşivlensin mi?"), isPresented: isPresented,
+        return ybConfirmDialog(Text(.accountArchiveDialogTitle(accountName: account.name)), isPresented: isPresented,
                                message: isOpenDebt
-                                   ? Text("Borç planından ve listelerden kalkar; net değer ve plan buna göre değişir. Geçmiş hareketlerin silinmez.")
-                                   : Text("Hesap listelerden kalkar; geçmiş hareketlerin silinmez."),
-                               confirmTitle: "Arşivle", systemImage: "archivebox") {
+                                   ? Text(.accountArchiveDialogMessageDebt)
+                                   : Text(.accountArchiveDialogMessage),
+                               confirmTitle: .accountArchive, systemImage: "archivebox") {
             let id = account.id
             Task {
                 guard await router.perform({ try await store.perform(.setAccountArchived(id: id, archived: true)) }) else { return }
                 onArchived()
-                router.showToast(account.isLiability ? "Borç arşivlendi" : "Hesap arşivlendi", undo: router.undo {
+                router.showToast(account.isLiability ? String(localized: .accountToastDebtArchived) : String(localized: .accountToastAccountArchived), undo: router.undo {
                     try await store.perform(.setAccountArchived(id: id, archived: false))
                 })
             }

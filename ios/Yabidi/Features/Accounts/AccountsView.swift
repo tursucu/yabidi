@@ -13,9 +13,9 @@ struct AccountsView: View {
     var body: some View {
         YBPage {
             if store.activeAccounts.isEmpty {
-                YBEmptyState(systemImage: "wallet.bifold", title: "Henüz hesap yok",
-                             message: "Banka hesabını, kartını ya da nakdini ekle; net değerin burada görünür.",
-                             actionTitle: "Hesap ekle") { addAccount() }
+                YBEmptyState(systemImage: "wallet.bifold", title: .accountsEmptyTitle,
+                             message: .accountsEmptyMessage,
+                             actionTitle: .accountsAddAccount) { addAccount() }
             } else {
                 netWorthCard
                 ForEach(store.activeAccounts.filter(\.connectionBroken)) { account in
@@ -33,7 +33,7 @@ struct AccountsView: View {
                 }
             }
         }
-        .navigationTitle("Hesaplar")
+        .navigationTitle(.accountsTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -41,7 +41,7 @@ struct AccountsView: View {
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                YBToolbarAddButton("Hesap ekle", action: addAccount)
+                YBToolbarAddButton(.accountsAddAccount, action: addAccount)
             }
         }
         .refreshable { await syncAccounts() }
@@ -53,7 +53,7 @@ struct AccountsView: View {
 
     private var netWorthCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Net değer").font(.subheadline).foregroundStyle(.ybTextSecondary)
+            Text(.accountsNetWorthTitle).font(.subheadline).foregroundStyle(.ybTextSecondary)
             VStack(alignment: .leading, spacing: 0) {
                 YBAmount(value: store.netWorth, style: .large)
                 changeLine
@@ -61,8 +61,8 @@ struct AccountsView: View {
             AcctTrendChart(points: netWorthPoints, summary: chartSummary)
                 .padding(.top, YBSpace.s1)
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                KVItem(label: "Varlıklar", value: store.money(store.assetsTotal))
-                KVItem(label: "Borçlar", value: store.money(store.liabilitiesTotal))
+                KVItem(label: .accountsNetWorthAssets, value: store.money(store.assetsTotal))
+                KVItem(label: .accountsNetWorthDebts, value: store.money(store.liabilitiesTotal))
             }
         }
         .ybCard(large: true)
@@ -73,7 +73,7 @@ struct AccountsView: View {
         return HStack(spacing: YBSpace.s1) {
             Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
                 .font(.caption.weight(.bold))
-            Text(store.money(change, sign: .always) + " bu ay")
+            Text(.accountsChangeThisMonth(signedChange: store.money(change, sign: .always)))
                 .monospacedDigit()
         }
         .font(.footnote)
@@ -93,11 +93,15 @@ struct AccountsView: View {
     private var chartSummary: String {
         let points = netWorthPoints
         guard let first = points.first, let last = points.last, points.count > 1 else {
-            return "Net değer " + Fmt.money(store.netWorth)
+            return String(localized: .accountsChartSummaryNoHistory(netWorth: Fmt.money(store.netWorth)))
         }
-        let trend = last.value >= first.value ? "yükseliyor" : "düşüyor"
-        return "Net değer, \(Fmt.monthName(first.month)) \(Fmt.money(first.value, decimals: false)) ile "
-            + "\(Fmt.monthName(last.month)) \(Fmt.money(last.value)) arasında \(trend)."
+        let startValue = Fmt.money(first.value, decimals: false), endValue = Fmt.money(last.value)
+        let startMonth = Fmt.monthName(first.month), endMonth = Fmt.monthName(last.month)
+        return last.value >= first.value
+            ? String(localized: .accountsChartSummaryRising(startValue: startValue, startMonth: startMonth, endValue: endValue,
+                                                            endMonth: endMonth))
+            : String(localized: .accountsChartSummaryFalling(startValue: startValue, startMonth: startMonth, endValue: endValue,
+                                                             endMonth: endMonth))
     }
 
     // MARK: Bağlantı uyarısı
@@ -105,15 +109,15 @@ struct AccountsView: View {
     private func banner(for account: Account) -> some View {
         let busy = reconnecting.contains(account.id)
         return YBBanner(tone: .negative,
-                        text: busy ? "\(account.institution) bağlantısı yenileniyor…" : "\(account.institution) bağlantısı koptu.",
-                        actionTitle: busy ? nil : "Yeniden bağlan",
+                        text: busy ? String(localized: .accountsBannerReconnecting(institution: account.institution)) : String(localized: .accountsBannerDisconnected(institution: account.institution)),
+                        actionTitle: busy ? nil : String(localized: .accountsBannerReconnect),
                         action: busy ? nil : { reconnect(account) })
             .overlay(alignment: .trailing) {
                 if busy {
                     ProgressView()
                         .controlSize(.small)
                         .padding(.trailing, YBSpace.s4)
-                        .accessibilityLabel("Bağlanıyor")
+                        .accessibilityLabel(.accountsBannerConnectingA11y)
                 }
             }
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
@@ -132,7 +136,7 @@ struct AccountsView: View {
             }
             guard done else { return }
             reconnectedCount += 1
-            router.showToast("\(account.institution) yeniden bağlandı")
+            router.showToast(.accountsToastReconnected(institution: account.institution))
         }
     }
 
@@ -149,7 +153,7 @@ struct AccountsView: View {
     }
 
     private func groupTotalText(_ group: AccountGroupModel) -> String {
-        group.isLiability ? store.money(group.total) + " borç" : store.money(group.total)
+        group.isLiability ? String(localized: .accountsGroupOwedTotal(groupTotal: store.money(group.total))) : store.money(group.total)
     }
 
     @ViewBuilder
@@ -214,7 +218,7 @@ private struct AccountListRow: View {
             VStack(alignment: .trailing, spacing: 2) {
                 YBAmount(value: account.balance, currency: account.currency)
                 if account.isLiability {
-                    Text("borç").font(.footnote).foregroundStyle(.ybTextSecondary)
+                    Text(.accountLiabilityCaption).font(.footnote).foregroundStyle(.ybTextSecondary)
                 } else if account.kind == .investment, let pct = account.monthChangePercent {
                     Text(changeText(pct))
                         .font(.footnote)
@@ -230,24 +234,29 @@ private struct AccountListRow: View {
     private var subtitle: some View {
         if account.connectionBroken {
             HStack(spacing: 6) {
-                Text(account.institution)
-                YBBadge(text: "Bağlantı koptu", systemImage: "xmark.circle", tone: .negative)
+                Text(account.displayInstitution)
+                YBBadge(text: .accountsRowDisconnectedBadge, systemImage: "xmark.circle", tone: .negative)
             }
         } else {
             switch account.kind {
             case .bank:
                 Text(account.subtitle)
             case .cash:
-                Text(account.note ?? "Elle güncelleniyor")
+                Text(account.displayNote ?? String(localized: .accountManualNote))
             case .investment:
                 // Değerleme saati yalnızca örnek veride (gerçek modda değer elle girilir, saat tutulmaz).
-                Text((account.note ?? account.institution) + (acctSyncTime(store).map { " · değer " + Fmt.time($0) } ?? ""))
+                let base = account.displayNote ?? account.displayInstitution
+                Text(acctSyncTime(store).map {
+                    String(localized: .accountsRowInvestmentValuedAt(noteOrInstitution: base, valuationTime: Fmt.time($0)))
+                } ?? base)
             case .creditCard:
-                dueLine(prefix: nil, label: "Son ödeme")
+                dueLine(prefix: nil, label: .accountsRowCardDueLabel) { .accountsRowCardDueDate(dueDate: $0) }
             case .loan:
-                dueLine(prefix: account.institution, label: "Taksit")
+                dueLine(prefix: account.displayInstitution, label: .accountsRowLoanPaymentLabel) {
+                    .accountsRowLoanPaymentDate(paymentDate: $0)
+                }
             case .person:
-                Text(account.note ?? account.institution)
+                Text(account.displayNote ?? account.displayInstitution)
             }
         }
     }
@@ -255,14 +264,15 @@ private struct AccountListRow: View {
     /// Son ödeme: sunucunun tonuna göre 30 gün içindeyse `warning` rozet, geçtiyse `negative`, daha uzaksa düz metin;
     /// borç kapandıysa (ton yok) hesabın alt yazısı.
     @ViewBuilder
-    private func dueLine(prefix: String?, label: String) -> some View {
+    private func dueLine(prefix: String?, label: LocalizedStringResource,
+                         dated: @escaping (String) -> LocalizedStringResource) -> some View {
         if let date = account.nextPaymentDate, let tone = store.accountStat(account.id)?.dueTone {
             switch tone {
             case .negative:
                 HStack(spacing: 6) {
                     if let prefix { Text(prefix) }
                     YBBadge(text: Fmt.dayMonth(date), systemImage: "exclamationmark.circle.fill", tone: .negative)
-                    Text("Gecikti")
+                    Text(.accountsRowPastDue)
                 }
             case .warning:
                 HStack(spacing: 6) {
@@ -271,7 +281,7 @@ private struct AccountListRow: View {
                     Text(label)
                 }
             case .neutral:
-                Text([prefix, label + " " + Fmt.dayMonth(date)].compactMap { $0 }.joined(separator: " · "))
+                Text([prefix, String(localized: dated(Fmt.dayMonth(date)))].compactMap { $0 }.joined(separator: " · "))
             }
         } else {
             Text(account.subtitle)
@@ -280,7 +290,7 @@ private struct AccountListRow: View {
 
     private func changeText(_ pct: Double) -> String {
         let sign = pct > 0 ? "+" : (pct < 0 ? Fmt.minus : "")
-        return sign + Fmt.percent(abs(pct), fraction: 1) + " bu ay"
+        return String(localized: .accountsChangeThisMonth(signedChange: sign + Fmt.percent(abs(pct), fraction: 1)))
     }
 }
 
