@@ -4,7 +4,8 @@
 // ve bunu her filtreye ekler. userID almadan kullanıcı verisi okuyan bir yol
 // yoktur. İstisnalar kimlik doğrulama ilkelleridir: UpsertUser (sağlayıcı +
 // sub ile kimliği bulur), SessionByTokenHash (yenileme token'ının özetiyle
-// oturumu bulur) ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
+// oturumu bulur), WidgetTokenByHash (widget token'ının özetiyle kaydı bulur)
+// ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
 // Ayrıca RegisterDevice aynı token'ı başka kullanıcıdan siler ve
 // ReminderUserIDs zamanlayıcı için yalnızca kimlikleri sayfalar.
 package store
@@ -263,10 +264,12 @@ type Identity interface {
 	// MarkSessionRotated oturumu yalnızca döndürülmemiş ve iptal edilmemişse
 	// işaretler; başka bir istek önce davrandıysa false döner.
 	MarkSessionRotated(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
+	// RevokeSessionFamily ailenin oturumlarını iptal eder ve widget token'larını siler.
 	RevokeSessionFamily(ctx context.Context, userID, familyID ID, now time.Time) error
 	// SessionActive erişim token'ındaki oturum iptal edilmemiş ve süresi
 	// dolmamışsa true.
 	SessionActive(ctx context.Context, userID, sessionID ID, now time.Time) (bool, error)
+	WidgetTokens
 }
 
 // Chats sohbet ve mesaj deposu.

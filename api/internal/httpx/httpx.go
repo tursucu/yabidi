@@ -40,6 +40,10 @@ type Authenticator interface {
 	Authenticate(ctx context.Context, token string) (Principal, error)
 }
 
+// ErrAuthUnavailable token doğrulanamadı çünkü depo yanıt vermedi (token
+// geçersiz değil). RequireAuth bunu 401 yerine 503 unavailable yapar.
+var ErrAuthUnavailable = errors.New("httpx: kimlik şu an doğrulanamıyor")
+
 // Chain ara katmanları dıştan içe sarar: Chain(h, a, b) = a(b(h)).
 func Chain(h http.Handler, mws ...func(http.Handler) http.Handler) http.Handler {
 	for i := len(mws) - 1; i >= 0; i-- {
@@ -176,6 +180,10 @@ func RequireAuth(a Authenticator) func(http.Handler) http.Handler {
 				return
 			}
 			p, err := a.Authenticate(r.Context(), token)
+			if errors.Is(err, ErrAuthUnavailable) {
+				WriteError(w, http.StatusServiceUnavailable, "unavailable", "Şu an doğrulanamıyor. Biraz sonra tekrar dene.")
+				return
+			}
 			if err != nil {
 				w.Header().Set("WWW-Authenticate", `Bearer realm="yabidi", error="invalid_token"`)
 				WriteError(w, http.StatusUnauthorized, "unauthorized", "Oturum geçersiz ya da süresi dolmuş.")

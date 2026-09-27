@@ -3,6 +3,7 @@ package storetest
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -14,6 +15,31 @@ import (
 func runReview(t *testing.T, newStore func(t *testing.T) store.Store) {
 	t.Run("IncelemeHesabiIsareti", func(t *testing.T) { testReviewAccountFlag(t, newStore(t)) })
 	t.Run("IncelemeDenetimKaydi", func(t *testing.T) { testReviewLogins(t, newStore(t)) })
+	t.Run("SonOturum", func(t *testing.T) { testLastSessionAt(t, newStore(t)) })
+}
+
+func testLastSessionAt(t *testing.T, s store.Store) {
+	ctx := context.Background()
+	u, other := mustUser(t, s, "last-session"), mustUser(t, s, "last-session-other")
+	if at, err := s.LastSessionAt(ctx, u.ID); err != nil || !at.IsZero() {
+		t.Fatalf("oturum yokken sıfır: %v %v", at, err)
+	}
+	family := store.NewID()
+	for i, at := range []time.Time{t0.Add(-2 * time.Hour), t0.Add(-30 * time.Minute), t0.Add(-time.Hour)} {
+		sess := store.Session{ID: store.NewID(), UserID: u.ID, FamilyID: family, TokenHash: fmt.Sprintf("%064d", i),
+			CreatedAt: at, ExpiresAt: at.Add(24 * time.Hour)}
+		if err := s.CreateSession(ctx, sess); err != nil {
+			t.Fatal(err)
+		}
+	}
+	later := store.Session{ID: store.NewID(), UserID: other.ID, FamilyID: store.NewID(), TokenHash: fmt.Sprintf("%064d", 9),
+		CreatedAt: t0, ExpiresAt: t0.Add(time.Hour)}
+	if err := s.CreateSession(ctx, later); err != nil {
+		t.Fatal(err)
+	}
+	if at, err := s.LastSessionAt(ctx, u.ID); err != nil || !at.Equal(t0.Add(-30*time.Minute)) {
+		t.Fatalf("en son oturum: %v %v", at, err)
+	}
 }
 
 func boolPtr(v bool) *bool { return &v }

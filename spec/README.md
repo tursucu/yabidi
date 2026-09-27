@@ -18,6 +18,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 | `mock-data.us.json`, `mock-data.ca.json` | ABD ve Kanada örnek verisi (aynı şema, elle yazılır) | `DemoMarket`, modeller |
 | `mock-view.us.json`, `mock-view.ca.json` | ABD ve Kanada örnek görünümü; sunucu hesaplar | `FinanceView.demoFile(for:)` |
 | `demo-chat.us.json`, `demo-chat.ca.json`, `demo-chat.tr.json` | Ekran görüntüleri için örnek sohbet; rakamlar setin görünümünden | `DemoChatTests` |
+| `widget-summary.json` | Widget özeti (`GET /v1/widget/summary`): örnek verinin 26 Eylül özeti, tutarlar açık ve gizli. API üretir (`go test ./internal/widget -update`) | `WidgetSummary` |
 
 `chat-scope.jsonl` ve `fixtures/` API tarafınındır; biçimlerini API belgeler, iOS testleri bunlara bakmaz.
 

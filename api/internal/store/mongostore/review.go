@@ -2,6 +2,7 @@ package mongostore
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -69,6 +70,18 @@ func (s *Store) ReviewLoginsSince(ctx context.Context, account string, since tim
 		return nil, err
 	}
 	return out, nil
+}
+
+func (s *Store) LastSessionAt(ctx context.Context, userID store.ID) (time.Time, error) {
+	var sess struct {
+		CreatedAt time.Time `bson:"createdAt"`
+	}
+	err := s.sessions.FindOne(ctx, bson.D{{Key: "userId", Value: userID}}, options.FindOne().
+		SetSort(bson.D{{Key: "createdAt", Value: -1}}).SetProjection(bson.D{{Key: "createdAt", Value: 1}})).Decode(&sess)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return time.Time{}, nil
+	}
+	return sess.CreatedAt, err
 }
 
 func (s *Store) LatestReviewLogin(ctx context.Context, account, result string) (store.ReviewLogin, error) {

@@ -13,6 +13,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/store"
+	"github.com/tursucu/yabidi/api/internal/widget"
 )
 
 // server uçların bağımlılıklarıdır; routes onları bağlar. Testler bellek
@@ -87,6 +88,15 @@ func (s *server) routes() *http.ServeMux {
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
 	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.
 	mux.Handle("POST /graphql", requireAuth(gqlLimit(maxBody(1<<20, s.graphql))))
+
+	// Widget'lar (docs/decisions/data-on-server.md › Widget'lar): uygulama token'ı erişim token'ıyla alır;
+	// özet ucu yalnızca widget token'ını kabul eder, widget token'ı başka hiçbir uçta geçmez.
+	widgetTokenLimit := httpx.RateLimit(httpx.NewRateLimiter(10, 5), "widget-token")
+	mux.Handle("POST /v1/auth/widget-token", requireAuth(widgetTokenLimit(http.HandlerFunc(authHandler.WidgetToken))))
+	requireWidget := httpx.RequireAuth(auth.WidgetAuthenticator{Service: s.auth})
+	widgetLimit := httpx.RateLimit(httpx.NewRateLimiter(30, 20), "widget")
+	// Rates graph.Resolver'daki gibi boş (calc.PhoneRates): rakamlar financeView'la aynı kalır.
+	mux.Handle("GET /v1/widget/summary", requireWidget(widgetLimit(&widget.Handler{Store: s.store})))
 	if s.dev {
 		mux.Handle("GET /playground", playground.Handler("yabidi GraphQL", "/graphql"))
 		mux.Handle("POST /v1/dev/notifications/run", requireAuth(&reminder.DevHandler{Scheduler: s.reminders}))

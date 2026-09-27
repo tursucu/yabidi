@@ -36,6 +36,8 @@ type Store struct {
 	// Apple yenileme token'ları (kullanıcı → şifreli token) ve iptal kuyruğu.
 	appleTokens      map[store.ID]store.AppleToken
 	appleRevocations map[store.ID]store.AppleRevocation
+	// widgets widget token kimliği → kayıt.
+	widgets map[store.ID]store.WidgetToken
 }
 
 var _ store.Store = (*Store)(nil)
@@ -58,6 +60,7 @@ func New() *Store {
 
 		appleTokens:      map[store.ID]store.AppleToken{},
 		appleRevocations: map[store.ID]store.AppleRevocation{},
+		widgets:          map[store.ID]store.WidgetToken{},
 	}
 }
 
@@ -200,6 +203,7 @@ func (s *Store) RevokeSessionFamily(_ context.Context, userID, familyID store.ID
 			s.sessions[id] = sess
 		}
 	}
+	s.deleteWidgetTokens(userID, familyID)
 	return nil
 }
 

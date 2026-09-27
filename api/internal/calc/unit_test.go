@@ -220,12 +220,20 @@ func TestBaseCurrency(t *testing.T) {
 		t.Errorf("TRY ay %+v", f)
 	}
 	// Tablo tabanı içermiyorsa yalnızca tabanla aynı birimdeki tutarlar toplanır.
-	cad := phone.In("CAD")
+	gbp := phone.In("GBP")
+	gbpTxs := []store.Transaction{
+		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "GBP", Date: day},
+		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
+	}
+	if f := MonthFlowsOf(gbpTxs, day, clk, gbp); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
+		t.Errorf("GBP ay %+v", f)
+	}
+	// CAD tabloda (yaklaşık 33,48): 8,40 CAD + 10 $ × 46,20 / 33,48 (13,80) = 22,20 CAD.
 	cadTxs := []store.Transaction{
 		{ID: "a", Kind: KindExpense, Category: CategoryFood, Amount: "8.40", Currency: "CAD", Date: day},
 		{ID: "b", Kind: KindExpense, Category: CategoryFood, Amount: "10.00", Currency: "USD", Date: day},
 	}
-	if f := MonthFlowsOf(cadTxs, day, clk, cad); f.Expense != "8.40" || !reflect.DeepEqual([]string(f.MissingRates), []string{"USD"}) {
+	if f := MonthFlowsOf(cadTxs, day, clk, phone.In("CAD")); f.Expense != "22.20" || len(f.MissingRates) != 0 {
 		t.Errorf("CAD ay %+v", f)
 	}
 	// Önizleme: taban birimi çevrilmez; diğerinde taban karşılığı ve 1 birimin taban karşılığı.

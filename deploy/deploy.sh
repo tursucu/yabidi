@@ -4,14 +4,18 @@
 #   deploy/deploy.sh deploy/.env.test
 #   DEPLOY_HOST=<IP> deploy/deploy.sh deploy/.env.test   # alan adı yerine IP'ye bağlan
 #
-# 1. Ortam dosyasını denetler (boş zorunlu değer, biçim, yasak ayar).
-# 2. api/ ve deploy/ klasörlerini rsync ile /opt/yabidi'ye gönderir; ortam dosyası
-#    sunucuda /opt/yabidi/deploy/.env olur (0600, yalnızca root).
+# 1. Ortam dosyasını denetler (boş zorunlu değer, biçim, yasak ayar, birlikte verilmesi
+#    gerekenler; canlıda eksik özellikler için uyarı). Alan adı Cloudflare vekilindeyse durur.
+# 2. api/, deploy/ ve örnek veri setlerini (spec/mock-data*.json) rsync ile /opt/yabidi'ye
+#    gönderir; ortam dosyası sunucuda /opt/yabidi/deploy/.env olur (0600, yalnızca root).
+#    .p8 anahtarı ortamda yazılıysa sunucuda /opt/yabidi/secrets altında olmalı.
 # 3. Sunucuda Mongo'yu açar, API'nin Mongo hesabını eşitler (mongo-init/10-app-user.js),
 #    sonra docker compose -f docker-compose.prod.yml up -d --build ile her şeyi kaldırır.
-# 4. https://DOMAIN/healthz yanıt verene kadar bekler (X-Yabidi-Key ile) ve sonucu yazar.
+# 4. https://DOMAIN/healthz yanıt verene kadar bekler (X-Yabidi-Key ile), /v1/config'i ve
+#    API'nin canlı uyarılarını ("alert") yazar.
 #
 # Ayarlar: SSH_KEY (varsayılan ~/.ssh/yabidi_hetzner), SSH_USER (root), DEPLOY_HOST (DOMAIN).
+# Ortam dosyası kabukta açılmaz (source edilmez); değerler tek tek okunur ve yazdırılmaz.
 set -euo pipefail
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -73,6 +77,71 @@ for key in MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD; do
 		die "$key en az 16 karakter; yalnızca harf, rakam ve . _ ~ - (openssl rand -hex 32)"
 done
 
+# Birlikte verilmesi gerekenler (API de denetler; burada kurulumdan önce yakalanır).
+set_count() {
+	local n=0 key
+	for key in "$@"; do [ -n "$(envval "$key")" ] && n=$((n + 1)); done
+	echo "$n"
+}
+case "$(set_count APNS_KEY_ID APNS_TEAM_ID APNS_KEY_FILE)" in
+0 | 3) ;;
+*) die "APNS_KEY_ID, APNS_TEAM_ID ve APNS_KEY_FILE birlikte verilmeli" ;;
+esac
+case "$(set_count APPLE_SIWA_KEY_ID APPLE_SIWA_KEY_FILE)" in
+0) ;;
+2)
+	[ -n "$(envval APPLE_SIWA_TEAM_ID)$(envval APNS_TEAM_ID)" ] || die "APPLE_SIWA_TEAM_ID (ya da APNS_TEAM_ID) gerekli"
+	matches "$(envval TOKEN_ENCRYPTION_KEY)" '^[A-Za-z0-9+/_-]{43}=?$' ||
+		die "APPLE_SIWA_* verildiğinde TOKEN_ENCRYPTION_KEY gerekli: 32 baytın base64'ü (openssl rand -base64 32)"
+	;;
+*) die "APPLE_SIWA_KEY_ID ve APPLE_SIWA_KEY_FILE birlikte verilmeli" ;;
+esac
+for key in APNS_KEY_FILE APPLE_SIWA_KEY_FILE; do
+	v=$(envval "$key")
+	[ -z "$v" ] || matches "$v" '^/run/secrets/[A-Za-z0-9._-]+\.p8$' ||
+		die "$key /run/secrets/<dosya>.p8 olmalı (sunucuda /opt/yabidi/secrets/<dosya>.p8)"
+done
+REVIEW_ON=$(envval REVIEW_LOGIN_ENABLED | tr '[:upper:]' '[:lower:]')
+case "$REVIEW_ON" in
+true | 1)
+	REVIEW_ON=true
+	matches "$(envval REVIEW_ACCOUNTS)" '^\[\{.*\}\]$' ||
+		die "REVIEW_LOGIN_ENABLED=true iken REVIEW_ACCOUNTS tek satır JSON dizisi olmalı (cd api && go run ./cmd/review hmac)"
+	;;
+"" | false | 0) REVIEW_ON=false ;;
+*) die "REVIEW_LOGIN_ENABLED true ya da false olmalı" ;;
+esac
+if [ "$APP_ENV" = production ]; then
+	[ "$DOMAIN" != test.yabidi.com ] || die "APP_ENV=production test.yabidi.com'a kurulmaz (canlı: api.yabidi.com)"
+	# Canlıda bir özelliği kapatan eksikler: kurulum sürer, uyarılır (API de ERROR "alert" yazar).
+	[ -n "$(envval RESEND_API_KEY)" ] || warn "RESEND_API_KEY boş: e-postayla giriş kapalı (/v1/config email=false), uygulama e-posta girişini gizler"
+	[ -n "$(envval APNS_KEY_ID)" ] || warn "APNS_* boş: anlık bildirim gönderilmez"
+	[ -n "$(envval ANTHROPIC_API_KEY)" ] || warn "ANTHROPIC_API_KEY boş: asistan çalışmaz"
+	[ -n "$(envval APPLE_SIWA_KEY_ID)" ] || warn "APPLE_SIWA_* boş: hesap silinince Apple jetonu iptal edilmez (App Store 5.1.1(v))"
+	[ -n "$(envval GOOGLE_CLIENT_IDS)" ] || warn "GOOGLE_CLIENT_IDS boş: Google ile giriş kapalı"
+	[ "$REVIEW_ON" = true ] || warn "REVIEW_LOGIN_ENABLED kapalı: App Review için inceleme hesabı yok"
+	if [ "$REVIEW_ON" = true ] && [ -z "$(envval RESEND_API_KEY)" ]; then
+		warn "inceleme hesabı açık ama RESEND_API_KEY boş: uygulama e-posta girişini gizler, App Review giremez"
+	fi
+fi
+
+# ip_in_cidr IP CIDR: IPv4 adresi bloğun içindeyse 0 döner.
+ip_to_int() {
+	local a b c d
+	IFS=. read -r a b c d <<<"$1"
+	echo $(((a << 24) + (b << 16) + (c << 8) + d))
+}
+ip_in_cidr() {
+	local ip=$1 net=${2%/*} bits=${2#*/} mask
+	mask=$(((0xFFFFFFFF << (32 - bits)) & 0xFFFFFFFF))
+	[ $(($(ip_to_int "$ip") & mask)) -eq $(($(ip_to_int "$net") & mask)) ]
+}
+# Cloudflare'in IPv4 blokları (https://www.cloudflare.com/ips-v4). API kaydı vekilsiz ("DNS only")
+# olmalı: vekil, Caddy'nin sertifikasını, IP'ye göre hız sınırlarını ve sohbet akışını bozar.
+CLOUDFLARE_V4="173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18
+190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14
+172.64.0.0/13 131.0.72.0/22"
+
 HOST=${DEPLOY_HOST:-$DOMAIN}
 RESOLVED=""
 if command -v dig >/dev/null 2>&1; then
@@ -82,6 +151,13 @@ if [ -z "$RESOLVED" ]; then
 	warn "$DOMAIN çözülemedi: DNS A kaydı yoksa Caddy sertifika alamaz"
 elif [ -n "${DEPLOY_HOST:-}" ] && [ "$RESOLVED" != "$DEPLOY_HOST" ]; then
 	warn "$DOMAIN → $RESOLVED, ama kurulum $DEPLOY_HOST'a gidiyor; DNS kaydını denetle"
+fi
+if [ -n "$RESOLVED" ] && matches "$RESOLVED" '^[0-9]+(\.[0-9]+){3}$'; then
+	for cidr in $CLOUDFLARE_V4; do
+		if ip_in_cidr "$RESOLVED" "$cidr"; then
+			die "$DOMAIN Cloudflare vekilinde ($RESOLVED, turuncu bulut). Cloudflare › DNS › $DOMAIN kaydında Proxy status: DNS only (gri bulut) yap"
+		fi
+	done
 fi
 REV=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "?")
 if [ -n "$(git -C "$ROOT" status --porcelain -- api deploy 2>/dev/null)" ]; then
@@ -102,11 +178,21 @@ step "Dosyalar gönderiliyor: $SSH_USER@$HOST:$REMOTE (sürüm $REV, $APP_ENV)"
 ssh_run true || die "sunucuya bağlanılamadı: $SSH_USER@$HOST (anahtar: $SSH_KEY)"
 ssh_run "command -v docker >/dev/null && command -v rsync >/dev/null" ||
 	die "sunucuda docker ya da rsync yok: önce deploy/server-setup.sh"
-ssh_run "install -d -m 0750 $REMOTE $REMOTE/api $REMOTE/deploy"
+ssh_run "install -d -m 0750 $REMOTE $REMOTE/api $REMOTE/deploy && install -d -m 0755 $REMOTE/spec"
+# .p8 anahtarı ortamda yazılıysa sunucuda olmalı; yoksa API açılmaz (docs/launch/production.md, APNs).
+for key in APNS_KEY_FILE APPLE_SIWA_KEY_FILE; do
+	v=$(envval "$key")
+	[ -n "$v" ] || continue
+	ssh_run "test -r $REMOTE/secrets/${v##*/}" ||
+		die "$key: sunucuda $REMOTE/secrets/${v##*/} yok. Yükle: scp ${v##*/} $SSH_USER@$HOST:/tmp/ && ssh ... 'install -m 0440 -o root -g 65532 /tmp/${v##*/} $REMOTE/secrets/ && rm /tmp/${v##*/}'"
+done
 rsync "${RSYNC_OPTS[@]}" --exclude tmp/ --exclude bin/ --exclude '*.log' --exclude coverage.out \
 	"$ROOT/api/" "$SSH_USER@$HOST:$REMOTE/api/"
 rsync "${RSYNC_OPTS[@]}" --exclude secrets/ --exclude '*.p8' \
 	"$ROOT/deploy/" "$SSH_USER@$HOST:$REMOTE/deploy/"
+# Örnek veri setleri: API konteynerinde /spec (inceleme hesabı ve /review aracı).
+rsync "${RSYNC_OPTS[@]}" --include 'mock-data*.json' --include 'demo/' --include 'demo/*.json' --exclude '*' \
+	"$ROOT/spec/" "$SSH_USER@$HOST:$REMOTE/spec/"
 ssh_run "umask 077 && cat > $REMOTE/deploy/.env.tmp && mv $REMOTE/deploy/.env.tmp $REMOTE/deploy/.env" <"$ENV_FILE"
 
 step "Sunucuda kuruluyor (imaj derlemesi birkaç dakika sürebilir)"
@@ -175,7 +261,15 @@ if [ -z "$body" ]; then
 	exit 1
 fi
 hidden=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 ${RESOLVE[@]+"${RESOLVE[@]}"} "https://$DOMAIN/healthz" || true)
+client_config=$(curl -fsS --max-time 5 ${RESOLVE[@]+"${RESOLVE[@]}"} -H "X-Yabidi-Key: $CLIENT_KEY" "https://$DOMAIN/v1/config" 2>/dev/null || echo "?")
 ssh_run "echo '$(date -u +%Y-%m-%dT%H:%M:%SZ) $REV $APP_ENV' >> $REMOTE/deploys.log"
 echo "healthz: $body"
+echo "config: $client_config"
 echo "anahtarsız istek: HTTP $hidden (404 beklenir)"
+# API'nin açılışta yazdığı canlı uyarıları (eksik Resend, APNs, Anthropic, Sign in with Apple…).
+alerts=$(ssh_run "cd $REMOTE/deploy && docker compose -f docker-compose.prod.yml logs --no-log-prefix --since 15m api 2>/dev/null | grep '\"alert\":true' | grep -o '\"msg\":\"[^\"]*\"' | sort -u" || true)
+if [ -n "$alerts" ]; then
+	echo "API uyarıları:"
+	printf '%s\n' "$alerts" | sed 's/^"msg":"/  - /; s/"$//'
+fi
 echo "Kurulum tamam: https://$DOMAIN (sürüm $REV)"
