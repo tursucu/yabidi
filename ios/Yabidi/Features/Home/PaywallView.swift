@@ -110,7 +110,7 @@ struct PaywallView: View {
                         .ybAmountSmall()
                         .foregroundStyle(.ybText)
                     if option == .yearly {
-                        Text("ayda \(Fmt.money(HomePaywallPlan.yearlyMonthlyEquivalent))")
+                        Text("ayda \(Fmt.money(HomePaywallPlan.yearlyMonthlyEquivalent, currency: HomePaywallPlan.currency))")
                             .font(.footnote)
                             .monospacedDigit()
                             .foregroundStyle(.ybTextSecondary)
@@ -156,9 +156,9 @@ struct PaywallView: View {
 
             Group {
                 if plan == .yearly {
-                    Text("Deneme bitince yıllık \(Fmt.money(HomePaywallPlan.yearlyPrice)) alınır. App Store’dan istediğin zaman iptal edebilirsin.")
+                    Text("Deneme bitince yıllık \(Fmt.money(HomePaywallPlan.yearlyPrice, currency: HomePaywallPlan.currency)) alınır. App Store’dan istediğin zaman iptal edebilirsin.")
                 } else {
-                    Text("Her ay \(Fmt.money(HomePaywallPlan.monthlyPrice)) alınır. App Store’dan istediğin zaman iptal edebilirsin.")
+                    Text("Her ay \(Fmt.money(HomePaywallPlan.monthlyPrice, currency: HomePaywallPlan.currency)) alınır. App Store’dan istediğin zaman iptal edebilirsin.")
                 }
             }
             .font(.footnote)
@@ -265,9 +265,11 @@ struct PaywallView: View {
 private enum HomePaywallPlan: Hashable {
     case yearly, monthly
 
-    /// Örnek fiyatlar (gerçekleri App Store Connect'ten gelecek).
+    /// Örnek fiyatlar (gerçekleri App Store Connect'ten gelecek). TL'dir; örnek verinin birimi (ABD'de USD) bunları
+    /// değiştirmez.
     static let yearlyPrice = Decimal(string: "799.99") ?? 0
     static let monthlyPrice = Decimal(string: "99.99") ?? 0
+    static let currency = "TRY"
 
     /// "ayda 66,67 ₺"
     static var yearlyMonthlyEquivalent: Decimal { (yearlyPrice / 12).rounded(2) }
@@ -295,8 +297,8 @@ private enum HomePaywallPlan: Hashable {
     /// "799,99 ₺ / yıl"
     var priceText: Text {
         switch self {
-        case .yearly: Text("\(Fmt.money(Self.yearlyPrice)) / yıl")
-        case .monthly: Text("\(Fmt.money(Self.monthlyPrice)) / ay")
+        case .yearly: Text("\(Fmt.money(Self.yearlyPrice, currency: Self.currency)) / yıl")
+        case .monthly: Text("\(Fmt.money(Self.monthlyPrice, currency: Self.currency)) / ay")
         }
     }
 }
