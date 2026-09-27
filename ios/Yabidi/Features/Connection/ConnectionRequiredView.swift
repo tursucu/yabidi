@@ -20,12 +20,12 @@ struct ConnectionRequiredView: View {
                     .frame(width: 64, height: 64)
                     .background(.ybSurface2, in: Circle())
                     .accessibilityHidden(true)
-                Text(noInternet ? "İnternet bağlantısı yok" : "Sunucuya ulaşılamıyor")
+                Text(noInternet ? String(localized: .connectionNoInternetTitle) : String(localized: .connectionServerUnreachableTitle))
                     .font(.ybTitle2)
                     .foregroundStyle(.ybText)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text("yabidi verilerini sunucuda tutar; devam etmek için bağlantı gerekiyor.")
+                Text(.connectionMessage)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .multilineTextAlignment(.center)
@@ -37,7 +37,7 @@ struct ConnectionRequiredView: View {
             VStack {
                 Spacer()
                 Button(action: sync.retry) {
-                    Text("Tekrar dene")
+                    Text(.commonRetry)
                         .opacity(sync.isRetrying ? 0 : 1)
                         .overlay {
                             if sync.isRetrying { ProgressView().tint(.ybOnPrimary) }
@@ -45,7 +45,7 @@ struct ConnectionRequiredView: View {
                 }
                 .buttonStyle(.yb(.primary, size: .block))
                 .allowsHitTesting(!sync.isRetrying)
-                .accessibilityLabel(sync.isRetrying ? Text("Deneniyor") : Text("Tekrar dene"))
+                .accessibilityLabel(sync.isRetrying ? Text(.connectionRetrying) : Text(.commonRetry))
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.bottom, YBSpace.s2)

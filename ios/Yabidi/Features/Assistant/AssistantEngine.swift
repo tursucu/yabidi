@@ -214,8 +214,8 @@ final class RemoteAssistantEngine: AssistantEngine {
         }
     }
 
-    static var genericFailure: String { String(localized: "Asistan şu an cevap veremiyor. Biraz sonra tekrar dene.") }
-    static var interrupted: String { String(localized: "Cevap yarıda kesildi.") }
+    static var genericFailure: String { String(localized: .errorAssistantFailed) }
+    static var interrupted: String { String(localized: .assistantErrorInterrupted) }
 
     // MARK: Kart olayları
 
@@ -311,33 +311,33 @@ final class LocalAssistantEngine: AssistantEngine {
         case .receiptHelp where !Self.documentReadingAvailable, .statementHelp where !Self.documentReadingAvailable:
             return [
                 .text(AssistantModel.documentReadingUnavailable),
-                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction)])),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipOpenForm), systemImage: "plus", action: .addTransaction)])),
             ]
         case .receiptHelp:
             return [
-                .text(String(localized: "Fişin fotoğrafını çek ya da galeriden seç; tutarı, yeri ve tarihi okuyup onayına sunarım.")),
-                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Fotoğraf çek"), systemImage: "camera", action: .camera)])),
+                .text(String(localized: .assistantReplyReceiptHelp)),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantActionTakePhoto), systemImage: "camera", action: .camera)])),
             ]
         case .statementHelp:
             return [
-                .text(String(localized: "Ekstre PDF’ini “+” > Dosya seç ile gönderebilirsin. Kayıtlı hareketleri ayırır, yenileri onayına sunarım.")),
-                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo)])),
+                .text(String(localized: .assistantReplyStatementHelp)),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipUploadStatement), systemImage: "doc.text", action: .statementDemo)])),
             ]
         case .addHelp:
             return [
-                .text(String(localized: "Ne harcadığını tutarıyla yaz, örneğin “kahve 85 lira ekle” ya da “dün markete 450 TL, taksiye 180 TL verdim”. İstersen formu da açabilirim.")),
-                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction)])),
+                .text(String(localized: .assistantReplyAddHelp)),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipOpenForm), systemImage: "plus", action: .addTransaction)])),
             ]
         case .greeting:
             return [
-                .text(String(localized: "Merhaba! Harcama ekleyebilir, bütçeni ve bu ayın özetini gösterebilirim. Nereden başlayalım?")),
+                .text(String(localized: .assistantReplyGreeting)),
                 .chips(AsstChipSet(chips: Self.questionChips(currency: store.assistantCurrency))),
             ]
         case .thanks:
-            return [.text(String(localized: "Rica ederim. Başka bir şey olursa buradayım."))]
+            return [.text(String(localized: .assistantReplyThanks))]
         case .unknown:
             return [
-                .text(String(localized: "Bunu tam anlayamadım. Harcama eklemek için tutarıyla yazabilirsin, örneğin “kahve 85 lira ekle”. Şunları da sorabilirsin:")),
+                .text(String(localized: .assistantReplyUnknown)),
                 .chips(AsstChipSet(chips: Self.questionChips(currency: store.assistantCurrency))),
             ]
         }
@@ -355,8 +355,8 @@ final class LocalAssistantEngine: AssistantEngine {
         var out: [AsstBody] = []
         if items.count > 1 {
             out.append(items.allSatisfy { $0.kind == .expense }
-                       ? .text(String(localized: "**\(items.count)** harcama buldum."))
-                       : .text(String(localized: "**\(items.count)** hareket buldum.")))
+                       ? .text(String(localized: .assistantReplyFoundExpenses(count: items.count)))
+                       : .text(String(localized: .assistantReplyFoundTransactions(count: items.count))))
         }
         out.append(.card(AsstCard(kind: .confirm(AsstConfirm(origin: .typed, items: items, selected: Set(items.map(\.id)),
                                                             isMulti: items.count > 1)))))
@@ -366,12 +366,12 @@ final class LocalAssistantEngine: AssistantEngine {
     /// "Ayda X fazla ödesem?": kayıtlı plan görünümde, ek ödemeli planı sunucu hesaplar (`debtPlan(extraMonthly:)`).
     private func simulation(_ extra: Decimal, store: AppStore) async -> [AsstBody] {
         guard !store.openDebts.isEmpty, let current = store.debtPlan else {
-            return [.text(String(localized: "Kayıtlı bir borcun görünmüyor. Borç eklersen ödeme planını birlikte hesaplayabiliriz."))]
+            return [.text(String(localized: .assistantReplyNoDebtsAddOne))]
         }
         if let proposed = try? await store.simulateDebtPlan(DebtPlanRequest(extraMonthly: extra)) {
             return [.card(AsstCard(kind: .simulation(AsstSimulation(extra: extra, current: current, proposed: proposed))))]
         }
-        return [.text(String(localized: "Planı şu an hesaplayamadım. Biraz sonra tekrar dener misin?"))]
+        return [.text(String(localized: .assistantReplySimulationFailed))]
     }
 
     private func debtPayment(_ hint: AsstAccountHint?, store: AppStore) -> [AsstBody] {
@@ -385,57 +385,58 @@ final class LocalAssistantEngine: AssistantEngine {
         if target == nil {
             target = store.upcomingPayments.first.flatMap { store.account($0.accountID) } ?? debts.first
         }
-        guard let target else { return [.text(String(localized: "Kayıtlı bir borcun görünmüyor."))] }
+        guard let target else { return [.text(String(localized: .assistantReplyNoDebts))] }
         return [
-            .text(String(localized: "Borç ödemesini kaydetmek için **\(target.name)** ödeme ekranını açabilirim; tutarı ve hesabı orada onaylarsın.")),
+            .text(String(localized: .assistantReplyDebtPaymentOpen(accountName: target.name))),
             .chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Ödeme kaydet"), systemImage: "creditcard", action: .openPayment(target.id)),
+                AsstChip(title: String(localized: .assistantChipRecordPayment), systemImage: "creditcard", action: .openPayment(target.id)),
             ])),
         ]
     }
 
     private func summary(_ store: AppStore) -> [AsstBody] {
         let month = store.currentMonth
-        let monthName = Fmt.monthName(month) + "’" + AsstTurkish.locativeSuffix(month: month)
+        // Türkçede bulunma ekiyle ("Eylül’de"); diğer dillerde ayın adı.
+        let monthName = Fmt.monthName(month) + (L10n.isTurkish ? "’" + AsstTurkish.locativeSuffix(month: month) : "")
         let top = Category.expenseCases.map { ($0, store.spent($0)) }.filter { $0.1 > 0 }.max { $0.1 < $1.1 }
         let text: String = if let top {
-            String(localized: "\(monthName) **\(AsstText.money(store.monthExpense))** harcadın; en büyük kalem **\(top.0.title)**.")
+            String(localized: .assistantReplyMonthSpending(monthExpense: AsstText.money(store.monthExpense), monthName: monthName, topCategory: top.0.title))
         } else {
-            String(localized: "\(monthName) henüz harcama kaydın yok.")
+            String(localized: .assistantReplyMonthSpendingEmpty(monthName: monthName))
         }
         return [.text(text), .card(AsstCard(kind: .spendingSummary))]
     }
 
     private func debts(_ store: AppStore) -> [AsstBody] {
         guard store.liabilitiesTotal > 0, let plan = store.debtPlan else {
-            return [.text(String(localized: "Kayıtlı bir borcun görünmüyor."))]
+            return [.text(String(localized: .assistantReplyNoDebts))]
         }
-        var lines = [String(localized: "Toplam borcun **\(AsstText.money(store.liabilitiesTotal))**. Ayda **\(AsstText.money(store.debtMonthlyBudget, decimals: false))** ödemeyle borçsuz olma tarihi **\(Fmt.monthYear(plan.debtFreeDate))**.")]
+        var lines = [String(localized: .assistantReplyDebtsSummary(totalDebt: AsstText.money(store.liabilitiesTotal), monthlyPayment: AsstText.money(store.debtMonthlyBudget, decimals: false), debtFreeDate: Fmt.monthYear(plan.debtFreeDate)))]
         if let next = store.upcomingPayments.first {
-            lines.append("- " + String(localized: "Sıradaki ödeme: \(next.title), \(Fmt.dayMonth(next.date)), **\(AsstText.money(next.amount))**"))
+            lines.append("- " + String(localized: .assistantReplyDebtsNextPayment(accountName: next.title, amount: AsstText.money(next.amount), dueDate: Fmt.dayMonth(next.date))))
         }
-        lines.append("- " + String(localized: "Tahmini toplam faiz: **≈ \(AsstText.money(plan.totalInterest.rounded(0), decimals: false))**"))
+        lines.append("- " + String(localized: .assistantReplyDebtsTotalInterest(totalInterest: AsstText.money(plan.totalInterest.rounded(0), decimals: false))))
         return [
             .text(lines.joined(separator: "\n")),
             .simulationNote,
             .chips(AsstChipSet(chips: [
                 AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: store.assistantCurrency),
                                            currency: store.assistantCurrency).chip(),
-                AsstChip(title: String(localized: "Borç planını aç"), systemImage: "list.bullet", action: .openDebts),
+                AsstChip(title: String(localized: .assistantActionOpenPayoffPlan), systemImage: "list.bullet", action: .openDebts),
             ])),
         ]
     }
 
     private func budget(_ store: AppStore) -> [AsstBody] {
         let month = Fmt.monthName(store.currentMonth)
-        var lines = [String(localized: "\(month) bütçen **\(AsstText.money(store.budgetLimitTotal, decimals: false))**; **\(AsstText.money(store.budgetSpentTotal))** harcandı, **\(AsstText.money(store.budgetRemaining))** kaldı.")]
+        var lines = [String(localized: .assistantReplyBudgetSummary(monthName: month, budgetTotal: AsstText.money(store.budgetLimitTotal, decimals: false), spent: AsstText.money(store.budgetSpentTotal), remaining: AsstText.money(store.budgetRemaining)))]
         let statuses = store.budgetStatuses
         for s in statuses.filter({ $0.state == .over }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
             // Aşım: sunucunun kalan tutarı (eksi) işaretsiz gösterilir.
-            lines.append("- " + String(localized: "\(s.category.title) **\(AsstText.money(s.remaining, decimals: false))** aştı"))
+            lines.append("- " + String(localized: .assistantReplyBudgetOverLine(categoryName: s.category.title, overAmount: AsstText.money(s.remaining, decimals: false))))
         }
         for s in statuses.filter({ $0.state == .warning }).sorted(by: { $0.progress > $1.progress }).prefix(2) {
-            lines.append("- " + String(localized: "\(s.category.title) \(Fmt.percent(s.progress * 100)) doldu, **\(AsstText.money(s.remaining, decimals: false))** kaldı"))
+            lines.append("- " + String(localized: .assistantReplyBudgetWarningLine(categoryName: s.category.title, percentUsed: Fmt.percent(s.progress * 100), remaining: AsstText.money(s.remaining, decimals: false))))
         }
         var out: [AsstBody] = [.text(lines.joined(separator: "\n"))]
         if let over = store.topBudgetAlert.over, let suggested = over.suggestedLimit {
@@ -450,9 +451,9 @@ final class LocalAssistantEngine: AssistantEngine {
         let spent = store.spent(category)
         let current = store.budgets.first { $0.category == category }?.limit
         let text: String = if let current {
-            String(localized: "\(category.title) bütçen **\(AsstText.money(current, decimals: false))**; bu ay **\(AsstText.money(spent))** harcandı.")
+            String(localized: .assistantReplyCategoryBudget(categoryName: category.title, currentLimit: AsstText.money(current, decimals: false), spent: AsstText.money(spent)))
         } else {
-            String(localized: "\(category.title) için bütçe yok; bu ay **\(AsstText.money(spent))** harcandı.")
+            String(localized: .assistantReplyCategoryNoBudget(categoryName: category.title, spent: AsstText.money(spent)))
         }
         return [.text(text), .card(AsstCard(kind: .suggestion(AsstSuggestion.requested(category, newLimit: amount, store: store))))]
     }
@@ -464,21 +465,21 @@ final class LocalAssistantEngine: AssistantEngine {
                 .split(separator: " ")
                 .contains { $0.count >= 4 && text.contains($0.prefix(5)) }
         }
-        guard let goal = named ?? goals.first else { return [.text(String(localized: "Aktif bir hedefin yok."))] }
+        guard let goal = named ?? goals.first else { return [.text(String(localized: .assistantReplyNoActiveGoals))] }
         return [
-            .text(String(localized: "**\(goal.name)** hedefinde **\(AsstText.money(goal.saved, decimals: false)) / \(AsstText.money(goal.target, decimals: false))** birikmiş. **\(AsstText.money(amount, decimals: amount.rounded(0) != amount))** eklemek için para ekleme ekranını açabilirim; orada onaylarsın.")),
-            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Para ekle"), systemImage: "plus", action: .openAddMoney(goal.id))])),
+            .text(String(localized: .assistantReplyGoalDeposit(saved: AsstText.money(goal.saved, decimals: false), target: AsstText.money(goal.target, decimals: false), goalName: goal.name, amount: AsstText.money(amount, decimals: amount.rounded(0) != amount)))),
+            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipAddMoney), systemImage: "plus", action: .openAddMoney(goal.id))])),
         ]
     }
 
     private func goals(_ store: AppStore) -> [AsstBody] {
         let goals = store.activeGoals
-        let chips = AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target", action: .openGoals)])
-        guard !goals.isEmpty else { return [.text(String(localized: "Aktif bir hedefin yok.")), .chips(chips)] }
-        var lines = [String(localized: "Aktif **\(goals.count)** hedefin var; bu ay **\(AsstText.money(store.savedThisMonth, decimals: false))** ayırdın.")]
+        let chips = AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipGoToGoals), systemImage: "target", action: .openGoals)])
+        guard !goals.isEmpty else { return [.text(String(localized: .assistantReplyNoActiveGoals)), .chips(chips)] }
+        var lines = [String(localized: .assistantReplyGoalsSummary(goalCount: goals.count, savedThisMonth: AsstText.money(store.savedThisMonth, decimals: false)))]
         for g in goals {
             let progress = store.goalStatus(g.id)?.progress ?? 0
-            lines.append("- " + String(localized: "\(g.name): **\(AsstText.money(g.saved, decimals: false)) / \(AsstText.money(g.target, decimals: false))** (\(Fmt.percent(progress * 100)))"))
+            lines.append("- " + String(localized: .assistantReplyGoalLine(goalName: g.name, saved: AsstText.money(g.saved, decimals: false), target: AsstText.money(g.target, decimals: false), progress: Fmt.percent(progress * 100))))
         }
         return [.text(lines.joined(separator: "\n")), .chips(chips)]
     }
@@ -486,22 +487,22 @@ final class LocalAssistantEngine: AssistantEngine {
     private func portfolio(_ store: AppStore) -> [AsstBody] {
         let assets = store.assetAccounts.filter { $0.balance > 0 }.sorted { $0.balance > $1.balance }
         let total = store.assetsTotal
-        guard total > 0 else { return [.text(String(localized: "Kayıtlı bir varlık hesabın görünmüyor."))] }
-        var lines = [String(localized: "Varlıklarının toplamı **\(AsstText.money(total))**.")]
+        guard total > 0 else { return [.text(String(localized: .assistantReplyNoAssets))] }
+        var lines = [String(localized: .assistantReplyAssetsTotal(assetsTotal: AsstText.money(total)))]
         for a in assets {
             // Varlıklar toplamındaki pay sunucudan.
             let share = (store.accountStat(a.id)?.assetShare ?? 0) * 100
-            lines.append("- " + String(localized: "\(a.name): **\(AsstText.money(a.balance, decimals: false))** (\(Fmt.percent(share)))"))
+            lines.append("- " + String(localized: .assistantReplyAssetLine(accountName: a.name, balance: AsstText.money(a.balance, decimals: false), share: Fmt.percent(share))))
         }
         if let investment = assets.first(where: { $0.kind == .investment }), let change = investment.monthChangePercent {
             let percent = Fmt.percent(abs(change), fraction: 1)
             lines.append(change >= 0
-                ? String(localized: "\(investment.name) bu ay **\(percent)** arttı.")
-                : String(localized: "\(investment.name) bu ay **\(percent)** azaldı."))
+                ? String(localized: .assistantReplyInvestmentUp(accountName: investment.name, change: percent))
+                : String(localized: .assistantReplyInvestmentDown(accountName: investment.name, change: percent)))
         }
         return [
             .text(lines.joined(separator: "\n")),
-            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hesaplarım"), systemImage: "wallet.bifold", action: .openAccounts)])),
+            .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipMyAccounts), systemImage: "wallet.bifold", action: .openAccounts)])),
         ]
     }
 
@@ -540,7 +541,7 @@ enum AsstAccounts {
         case nil: break
         }
         if category == .home || category == .bills { return (banks.first ?? cash)?.id }
-        if amount <= 500 { return (cash ?? banks.first)?.id }
+        if amount <= 50 * Fmt.amountUnit { return (cash ?? banks.first)?.id }   // küçük tutar: TRY 500, USD 50
         return (card ?? banks.first ?? cash)?.id
     }
 }

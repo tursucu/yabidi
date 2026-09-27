@@ -7,8 +7,8 @@ struct OnbGoalsStep: View {
 
     var body: some View {
         OnbStepPage {
-            OnbTitleBlock(title: Text("Neyi başarmak istiyorsun?"),
-                          message: Text("Birden fazlasını seçebilirsin. Özet ekranın buna göre düzenlenir."))
+            OnbTitleBlock(title: Text(.onboardingGoalsTitle),
+                          message: Text(.onboardingGoalsMessage))
             VStack(spacing: 10) {
                 ForEach(Self.goals.indices, id: \.self) { i in
                     card(i)
@@ -17,9 +17,9 @@ struct OnbGoalsStep: View {
         } dock: {
             Button(action: onContinue) {
                 if selection.isEmpty {
-                    Text("Seçmeden devam et")
+                    Text(.onboardingGoalsContinueNone)
                 } else {
-                    Text("\(selection.count) hedefle devam et")
+                    Text(.onboardingGoalsContinueCount(selectedCount: selection.count))
                 }
             }
             .buttonStyle(.yb(.primary, size: .block))
@@ -59,16 +59,16 @@ struct OnbGoalsStep: View {
 
     private struct Goal {
         let symbol: String
-        let title: LocalizedStringKey
-        let subtitle: LocalizedStringKey
+        let title: LocalizedStringResource
+        let subtitle: LocalizedStringResource
     }
 
     private static let goals: [Goal] = [
-        Goal(symbol: "list.bullet.rectangle", title: "Harcamalarımı takip etmek", subtitle: "Nereye gittiğini gör"),
-        Goal(symbol: "chart.pie", title: "Bütçe yapmak", subtitle: "Aylık sınır ve kategori bütçeleri"),
-        Goal(symbol: "banknote", title: "Birikim yapmak", subtitle: "Hedef koy, ilerlemeyi izle"),
-        Goal(symbol: "creditcard", title: "Borçlarımı kapatmak", subtitle: "Kart ve kredi için ödeme planı"),
-        Goal(symbol: "chart.line.uptrend.xyaxis", title: "Yatırımlarımı izlemek", subtitle: "Hesap ve portföy değerleri"),
+        Goal(symbol: "list.bullet.rectangle", title: .onboardingGoalsTrackSpendingTitle, subtitle: .onboardingGoalsTrackSpendingSubtitle),
+        Goal(symbol: "chart.pie", title: .onboardingGoalsBudgetTitle, subtitle: .onboardingGoalsBudgetSubtitle),
+        Goal(symbol: "banknote", title: .onboardingGoalsSaveTitle, subtitle: .onboardingGoalsSaveSubtitle),
+        Goal(symbol: "creditcard", title: .onboardingGoalsPayOffDebtTitle, subtitle: .onboardingGoalsPayOffDebtSubtitle),
+        Goal(symbol: "chart.line.uptrend.xyaxis", title: .onboardingGoalsInvestmentsTitle, subtitle: .onboardingGoalsInvestmentsSubtitle),
     ]
 }
 

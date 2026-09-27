@@ -15,22 +15,28 @@ extension AppStore {
     }
 }
 
-/// Borca ek ödeme önerileri (çipler): para birimine göre yuvarlak tutarlar; örnek veride dosyadaki hazır planların
-/// tutarları (telefonda plan hesaplanmaz, yalnızca hazır sonuç gösterilir).
+/// Borca ek ödeme önerileri (çipler): sunucunun tutar adımının katı (50 · 100 · 200 birim; TRY 500 · 1.000 · 2.000, USD
+/// 50 · 100 · 200); örnek veride dosyadaki hazır planların tutarları (telefonda plan hesaplanmaz, yalnızca hazır sonuç
+/// gösterilir).
 enum AsstDebtExtras {
+    /// Para biriminin adım birimi: kullanıcının temel para birimiyse sunucunun birimi (`Fmt.amountUnit`).
+    static func unit(_ currency: String) -> Decimal {
+        currency.uppercased() == Fmt.defaultCurrency.uppercased() ? Fmt.amountUnit : Fmt.fallbackAmountUnit(currency)
+    }
+
     static func options(currency: String) -> [Decimal] {
         if DataMode.current == .demo, let extras = FinanceView.demoFile?.previews?.debtPlan?.compactMap(\.extraMonthly),
            !extras.isEmpty {
             return Array(Set(extras)).sorted()
         }
-        return currency.uppercased() == "TRY" ? [500, 1_000, 2_000] : [50, 100, 200]
+        return [50, 100, 200].map { $0 * unit(currency) }
     }
 
-    /// Çipteki tutar: TRY'de 1.000 ₺, diğerlerinde en küçük seçenek (ör. 50 $).
+    /// Çipteki tutar: 100 birim (TRY 1.000 ₺, USD 100 $); listede yoksa en küçük seçenek.
     static func suggested(currency: String) -> Decimal {
         let all = options(currency: currency)
-        if currency.uppercased() == "TRY", all.contains(1_000) { return 1_000 }
-        return all.first ?? 1_000
+        let hundred = 100 * unit(currency)
+        return all.contains(hundred) ? hundred : (all.first ?? hundred)
     }
 }
 
@@ -275,7 +281,7 @@ enum AsstAttachments {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         var parts: [String] = []
         if let pages = PDFDocument(url: url)?.pageCount, pages > 0 {
-            parts.append(String(localized: "\(pages) sayfa"))
+            parts.append(String(localized: .assistantAttachmentPageCount(pageCount: pages)))
         }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
             parts.append(Int64(size).formatted(.byteCount(style: .file).locale(Fmt.locale)))

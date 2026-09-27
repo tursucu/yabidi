@@ -30,8 +30,8 @@ struct EmailChangeView: View {
     var body: some View {
         NavigationStack {
             OnbStepPage(spacing: YBSpace.s5, topPadding: YBSpace.s2) {
-                OnbTitleBlock(title: Text("Yeni e-posta adresin"), message: message)
-                YBTextField(label: String(localized: "Yeni e-posta"), text: $email, placeholder: "ad@ornek.com",
+                OnbTitleBlock(title: Text(.emailChangeTitle), message: message)
+                YBTextField(label: String(localized: .emailChangeFieldLabel), text: $email, placeholder: String(localized: .authEmailPlaceholder),
                             error: fieldError, keyboard: .emailAddress)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -43,7 +43,7 @@ struct EmailChangeView: View {
                 }
             } dock: {
                 Button(action: sendCode) {
-                    Text("Kod gönder")
+                    Text(.authEmailSendCode)
                         .opacity(sending ? 0 : 1)
                         .overlay {
                             if sending { ProgressView().tint(.ybOnPrimary) }
@@ -52,19 +52,19 @@ struct EmailChangeView: View {
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .allowsHitTesting(!sending)
-                .accessibilityLabel(sending ? Text("Kod gönderiliyor") : Text("Kod gönder"))
+                .accessibilityLabel(sending ? Text(.authSendingCode) : Text(.authEmailSendCode))
             }
             .background(Color.ybSurface.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
             }
             .navigationDestination(item: $codeStep) { step in
                 CodeEntryView(email: step.email, resendAt: step.resendAt) { code in
                     try await profile.verifyEmailChange(email: step.email, code: code)
-                    router.showToast(String(localized: "E-posta adresin güncellendi"))
+                    router.showToast(.emailChangeUpdatedToast)
                     dismiss()
                 } resend: {
                     try await profile.startEmailChange(step.email)
@@ -86,13 +86,13 @@ struct EmailChangeView: View {
     private var message: Text {
         switch profile.user?.provider {
         case .email:
-            Text("Adresine 6 haneli bir kod göndereceğiz. Kodu yazınca bu adres giriş adresin olur.")
+            Text(.emailChangeMessageEmail)
         case .apple:
-            Text("Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Apple ile girişin değişmez.")
+            Text(.emailChangeMessageApple)
         case .google:
-            Text("Adresine 6 haneli bir kod göndereceğiz. Bildirimler ve e-postalar bu adrese gider; Google ile girişin değişmez.")
+            Text(.emailChangeMessageGoogle)
         case .dev, nil:
-            Text("Adresine 6 haneli bir kod göndereceğiz.")
+            Text(.emailChangeMessage)
         }
     }
 
@@ -123,7 +123,7 @@ struct EmailChangeView: View {
                 // Vazgeçildi.
             } catch {
                 fail(general: (error as? LocalizedError)?.errorDescription
-                    ?? String(localized: "Kod gönderilemedi. Tekrar dene."))
+                    ?? String(localized: .authEmailSendFailed))
             }
             sending = false
         }

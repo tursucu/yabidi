@@ -226,7 +226,7 @@ func TestEmailChange(t *testing.T) {
 	e := login("eski@ornek.com")
 	other := login("dolu@ornek.com")
 
-	if err := f.svc.StartEmailChange(ctx, e.ID, " Yeni@Ornek.com "); err != nil {
+	if err := f.svc.StartEmailChange(ctx, e.ID, " Yeni@Ornek.com ", ""); err != nil {
 		t.Fatal(err)
 	}
 	code := m.changeCode("yeni@ornek.com")
@@ -250,7 +250,7 @@ func TestEmailChange(t *testing.T) {
 		t.Fatalf("kullanılmış kod: %v", err)
 	}
 	*now = now.Add(2 * time.Minute)
-	if err := f.svc.StartEmail(ctx, "yeni@ornek.com"); err != nil {
+	if err := f.svc.StartEmail(ctx, "yeni@ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	resp, err := f.svc.VerifyEmail(ctx, "yeni@ornek.com", m.code("yeni@ornek.com"), Meta{})
@@ -258,11 +258,11 @@ func TestEmailChange(t *testing.T) {
 		t.Fatalf("yeni adresle giriş aynı hesap olmalı: %+v %v", resp.User, err)
 	}
 	// Aynı adres: kod gönderilmez.
-	if err := f.svc.StartEmailChange(ctx, e.ID, "yeni@ornek.com"); !errors.Is(err, ErrEmailUnchanged) {
+	if err := f.svc.StartEmailChange(ctx, e.ID, "yeni@ornek.com", ""); !errors.Is(err, ErrEmailUnchanged) {
 		t.Fatalf("aynı adres: %v", err)
 	}
 	// Başka e-posta hesabının adresi: kod gider (varlık sızmaz), doğrulamada 409.
-	if err := f.svc.StartEmailChange(ctx, e.ID, "dolu@ornek.com"); err != nil {
+	if err := f.svc.StartEmailChange(ctx, e.ID, "dolu@ornek.com", ""); err != nil {
 		t.Fatalf("başvuruda hesap varlığı söylenmemeli: %v", err)
 	}
 	if _, err := f.svc.VerifyEmailChange(ctx, e.ID, "dolu@ornek.com", m.changeCode("dolu@ornek.com")); !errors.Is(err, ErrEmailTaken) {
@@ -277,7 +277,7 @@ func TestEmailChange(t *testing.T) {
 		t.Fatal(err)
 	}
 	aid, _ := store.ParseID(resp.User.ID)
-	if err := f.svc.StartEmailChange(ctx, aid, "dolu@ornek.com"); err != nil {
+	if err := f.svc.StartEmailChange(ctx, aid, "dolu@ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	*now = now.Add(2 * time.Minute) // aynı adrese yeni kod için bekleme süresi
@@ -292,16 +292,16 @@ func TestEmailChange(t *testing.T) {
 		t.Fatalf("Apple girişi seçilen adresi ezmemeli: %+v", a)
 	}
 	// Geçersiz adres, sağlayıcı yok.
-	if err := f.svc.StartEmailChange(ctx, e.ID, "bozuk"); !errors.Is(err, ErrInvalidEmail) {
+	if err := f.svc.StartEmailChange(ctx, e.ID, "bozuk", ""); !errors.Is(err, ErrInvalidEmail) {
 		t.Fatalf("geçersiz adres: %v", err)
 	}
 	f.svc.Mailer = nil
-	if err := f.svc.StartEmailChange(ctx, e.ID, "baska@ornek.com"); !errors.Is(err, ErrUnavailable) {
+	if err := f.svc.StartEmailChange(ctx, e.ID, "baska@ornek.com", ""); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("sağlayıcı yok: %v", err)
 	}
 	// Test sunucusu (OTP_TEST_CODE): e-posta gitmez, sabit kod geçer.
 	f.svc.Codes.TestCode = "246810"
-	if err := f.svc.StartEmailChange(ctx, e.ID, "test@ornek.com"); err != nil {
+	if err := f.svc.StartEmailChange(ctx, e.ID, "test@ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	if u, err := f.svc.VerifyEmailChange(ctx, e.ID, "test@ornek.com", "246810"); err != nil || u.Email != "test@ornek.com" {

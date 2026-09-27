@@ -15,7 +15,7 @@ struct YBToast: View {
             }
             Text(toast.message).font(.subheadline).foregroundStyle(.ybOnInverse).frame(maxWidth: .infinity, alignment: .leading)
             if toast.undo != nil {
-                Button("Geri al", action: onUndo)
+                Button(.commonUndo, action: onUndo)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.ybOnInverseAccent)
                     .padding(.horizontal, 10)
@@ -38,9 +38,25 @@ struct YBToast: View {
 struct YBBanner: View {
     enum Tone { case warning, negative }
     let tone: Tone
-    let text: String
-    var actionTitle: String?
+    let text: Text
+    var actionTitle: Text?
     var action: (() -> Void)?
+
+    init(tone: Tone, text: LocalizedStringResource, actionTitle: LocalizedStringResource? = nil, action: (() -> Void)? = nil) {
+        self.tone = tone
+        self.text = Text(text)
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
+
+    /// Olduğu gibi gösterilen metinlerle (sunucunun ya da ağ katmanının hata metni).
+    @_disfavoredOverload
+    init(tone: Tone, text: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+        self.tone = tone
+        self.text = Text(text)
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: YBSpace.s2) {
@@ -48,9 +64,9 @@ struct YBBanner: View {
                 .foregroundStyle(tone == .warning ? Color.ybWarning : Color.ybNegative)
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(text).font(.subheadline).foregroundStyle(.ybText)
+                text.font(.subheadline).foregroundStyle(.ybText)
                 if let actionTitle, let action {
-                    Button(actionTitle, action: action).font(.subheadline.weight(.semibold)).foregroundStyle(.ybPrimary)
+                    Button(action: action) { actionTitle }.font(.subheadline.weight(.semibold)).foregroundStyle(.ybPrimary)
                 }
             }
             Spacer(minLength: 0)
@@ -66,10 +82,29 @@ struct YBBanner: View {
 
 struct YBEmptyState: View {
     let systemImage: String
-    let title: String
-    let message: String
-    var actionTitle: String?
+    let title: Text
+    let message: Text
+    var actionTitle: Text?
     var action: (() -> Void)?
+
+    init(systemImage: String, title: LocalizedStringResource, message: LocalizedStringResource,
+         actionTitle: LocalizedStringResource? = nil, action: (() -> Void)? = nil) {
+        self.systemImage = systemImage
+        self.title = Text(title)
+        self.message = Text(message)
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
+
+    /// Olduğu gibi gösterilen metinlerle.
+    @_disfavoredOverload
+    init(systemImage: String, title: String, message: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+        self.systemImage = systemImage
+        self.title = Text(title)
+        self.message = Text(message)
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
 
     var body: some View {
         VStack(spacing: YBSpace.s3) {
@@ -78,10 +113,10 @@ struct YBEmptyState: View {
                 .foregroundStyle(.ybTextSecondary)
                 .frame(width: 64, height: 64)
                 .background(.ybSurface2, in: Circle())
-            Text(title).font(.title3.weight(.semibold)).foregroundStyle(.ybText).padding(.top, 4)
-            Text(message).font(.subheadline).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.center).frame(maxWidth: 280)
+            title.font(.title3.weight(.semibold)).foregroundStyle(.ybText).padding(.top, 4)
+            message.font(.subheadline).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.center).frame(maxWidth: 280)
             if let actionTitle, let action {
-                Button(actionTitle, action: action).buttonStyle(.yb(.primary)).padding(.top, 4)
+                Button(action: action) { actionTitle }.buttonStyle(.yb(.primary)).padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity)
@@ -171,6 +206,6 @@ struct TypingIndicator: View {
             }
             .frame(height: 22)
         }
-        .accessibilityLabel("Asistan yazıyor")
+        .accessibilityLabel(.dsTypingIndicatorAccessibilityLabel)
     }
 }

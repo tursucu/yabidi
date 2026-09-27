@@ -213,11 +213,13 @@
 				};
 			};
 			buildConfigurationList = D1A0000000000000000000B1 /* Build configuration list for PBXProject "Yabidi" */;
-			developmentRegion = tr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				tr,
 				en,
+				tr,
+				fr,
+				"fr-CA",
 				Base,
 			);
 			mainGroup = D1A0000000000000000000A4;
@@ -368,10 +370,9 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = yabidi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Fişlerini taramak için kamerayı kullanırız.";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Uygulamayı Face ID ile kilitlemek için kullanırız.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Asistana sesle yazmak ve sesli sohbet için mikrofonu kullanırız. Ses kaydın telefondan çıkmaz.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediklerini telefonunda yazıya dökmek için konuşma tanımayı kullanırız. Ses kaydın telefondan çıkmaz.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "yabidi uses Face ID to lock the app so only you can open it.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "yabidi uses the microphone so you can talk to the assistant. Your recordings stay on your phone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "yabidi uses speech recognition to turn what you say into text on your phone. Your recordings stay on your phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -387,7 +388,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -406,10 +407,9 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = yabidi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Fişlerini taramak için kamerayı kullanırız.";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Uygulamayı Face ID ile kilitlemek için kullanırız.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Asistana sesle yazmak ve sesli sohbet için mikrofonu kullanırız. Ses kaydın telefondan çıkmaz.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediklerini telefonunda yazıya dökmek için konuşma tanımayı kullanırız. Ses kaydın telefondan çıkmaz.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "yabidi uses Face ID to lock the app so only you can open it.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "yabidi uses the microphone so you can talk to the assistant. Your recordings stay on your phone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "yabidi uses speech recognition to turn what you say into text on your phone. Your recordings stay on your phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -425,7 +425,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -454,7 +454,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -483,7 +483,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

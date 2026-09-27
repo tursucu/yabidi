@@ -335,6 +335,33 @@ func testFinanceProfile(t *testing.T, s store.Store) {
 	if p := state(t, s, other.ID).Profile; !p.NotifyPayments || p.PaymentReminderDays != 3 || p.TimeZone != "Europe/Istanbul" {
 		t.Fatalf("başka kullanıcının tercihleri varsayılan kalmalı: %+v", p)
 	}
+
+	// Ülke ve dil: yazılmamışsa boş; taban para birimi yazılmadıysa ülkeden gelir
+	// (ülke de yoksa TRY), yazıldıysa kullanıcının seçimidir.
+	if p := state(t, s, u.ID).Profile; p.Country != "" || p.Locale != "" || p.BaseCurrency != "TRY" {
+		t.Fatalf("ülkesiz profil: %+v", p)
+	}
+	apply(t, s, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{Country: ptr("CA"), Locale: ptr("fr-CA")}})
+	p = state(t, s, u.ID).Profile
+	if p.Country != "CA" || p.Locale != "fr-CA" || p.BaseCurrency != "CAD" || p.TimeZone != "America/New_York" {
+		t.Fatalf("ülke ve dil: %+v", p)
+	}
+	apply(t, s, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{BaseCurrency: ptr("USD")}})
+	apply(t, s, u.ID, store.FinanceChanges{Profile: &store.FinanceProfilePatch{Country: ptr("TR"), Locale: ptr("tr-TR")}})
+	p = state(t, s, u.ID).Profile
+	if p.Country != "TR" || p.Locale != "tr-TR" || p.BaseCurrency != "USD" {
+		t.Fatalf("seçilen taban para birimi ülke değişince kalmalı: %+v", p)
+	}
+	if p := state(t, s, other.ID).Profile; p.Country != "" || p.Locale != "" || p.BaseCurrency != "TRY" {
+		t.Fatalf("başka kullanıcının ülkesi boş kalmalı: %+v", p)
+	}
+	// Yalnızca profil: FinanceState'teki profille aynı (ad dahil); profili olmayan kullanıcıda varsayılanlar.
+	for _, id := range []store.ID{u.ID, other.ID, store.NewID()} {
+		got, err := s.FinanceProfile(ctx, id)
+		if err != nil || !reflect.DeepEqual(got, state(t, s, id).Profile) {
+			t.Fatalf("FinanceProfile: %+v %v", got, err)
+		}
+	}
 }
 
 // withNotifyDefaults profile bildirim tercihlerinin varsayılanlarını yazar.

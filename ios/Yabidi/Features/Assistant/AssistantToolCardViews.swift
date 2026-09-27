@@ -16,12 +16,12 @@ struct AsstGoalDepositCard: View {
 
     var body: some View {
         let goal = store.goal(deposit.goalID)
-        let name = goal?.name ?? String(localized: "Hedef")
+        let name = goal?.name ?? String(localized: .celebrationGoalDoneFallbackName)
         switch status {
         case .pending:
             AsstCardBox {
-                AsstCardHead(title: Text("Hedefe para ekleyeyim mi?")) {
-                    YBBadge(text: "AI", systemImage: "sparkles", tone: .ai)
+                AsstCardHead(title: Text(.assistantProposalGoalDepositTitle)) {
+                    YBBadge(text: .assistantConfirmBadgeAi, systemImage: "sparkles", tone: .ai)
                 }
                 YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     AsstInnerRow(title: name) {
@@ -39,20 +39,20 @@ struct AsstGoalDepositCard: View {
                     Button {
                         model.confirmGoalDeposit(messageID, store: store, router: router)
                     } label: {
-                        Text("Onayla").ybBusy(model.isBusy(messageID))
+                        Text(.commonConfirm).ybBusy(model.isBusy(messageID))
                     }
                     .buttonStyle(.yb(.primary, size: .compact))
                     .disabled(goal == nil || model.isBusy(messageID))
-                    Button("Vazgeç") { model.dismissProposal(messageID) }
+                    Button(.commonCancel) { model.dismissProposal(messageID) }
                         .buttonStyle(.yb(.text, size: .compact))
                 }
             }
         case .applied:
             AsstCollapsedLine(title: name, amount: store.money(deposit.amount, sign: .always), amountColor: .ybPositive,
-                              badge: YBBadge(text: String(localized: "Eklendi"), systemImage: "checkmark.circle.fill", tone: .positive))
+                              badge: YBBadge(text: .assistantProposalGoalDepositApplied, systemImage: "checkmark.circle.fill", tone: .positive))
         default:
             AsstCollapsedLine(title: name, amount: store.money(deposit.amount, sign: .always), amountColor: .ybTextSecondary,
-                              badge: YBBadge(text: String(localized: "Vazgeçildi"), tone: .neutral), muted: true)
+                              badge: YBBadge(text: String(localized: .assistantConfirmBadgeCanceled), tone: .neutral), muted: true)
         }
     }
 }
@@ -69,12 +69,12 @@ struct AsstDebtPaymentCard: View {
 
     var body: some View {
         let debt = store.account(payment.debtID)
-        let name = debt?.name ?? String(localized: "Borç")
+        let name = debt?.name ?? String(localized: .celebrationPaidOffFallbackName)
         switch status {
         case .pending:
             AsstCardBox {
-                AsstCardHead(title: Text("Ödemeyi kaydedeyim mi?")) {
-                    YBBadge(text: "AI", systemImage: "sparkles", tone: .ai)
+                AsstCardHead(title: Text(.assistantProposalPaymentTitle)) {
+                    YBBadge(text: .assistantConfirmBadgeAi, systemImage: "sparkles", tone: .ai)
                 }
                 YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     AsstInnerRow(title: name) {
@@ -92,28 +92,28 @@ struct AsstDebtPaymentCard: View {
                     Button {
                         model.confirmDebtPayment(messageID, store: store, router: router)
                     } label: {
-                        (payment.amount == nil ? Text("Ödeme ekranını aç") : Text("Onayla")).ybBusy(model.isBusy(messageID))
+                        (payment.amount == nil ? Text(.assistantProposalPaymentOpenScreen) : Text(.commonConfirm)).ybBusy(model.isBusy(messageID))
                     }
                     .buttonStyle(.yb(.primary, size: .compact))
                     .disabled(debt == nil || model.isBusy(messageID))
-                    Button("Vazgeç") { model.dismissProposal(messageID) }
+                    Button(.commonCancel) { model.dismissProposal(messageID) }
                         .buttonStyle(.yb(.text, size: .compact))
                 }
             }
         case .applied:
             AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, sign: .never) },
-                              badge: YBBadge(text: String(localized: "Kaydedildi"), systemImage: "checkmark.circle.fill", tone: .positive))
+                              badge: YBBadge(text: String(localized: .commonSaved), systemImage: "checkmark.circle.fill", tone: .positive))
         default:
             AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, sign: .never) }, amountColor: .ybTextSecondary,
-                              badge: YBBadge(text: String(localized: "Vazgeçildi"), tone: .neutral), muted: true)
+                              badge: YBBadge(text: String(localized: .assistantConfirmBadgeCanceled), tone: .neutral), muted: true)
         }
     }
 
     /// "Maaş hesabından · bugün" ya da tutar yoksa ödeme ekranında seçileceği.
     private var subtitle: String {
-        guard payment.amount != nil else { return String(localized: "Tutarı ödeme ekranında seçersin") }
+        guard payment.amount != nil else { return String(localized: .assistantProposalPaymentChooseAmount) }
         let source = AssistantModel.paymentSource(store).map { PlanText.ablative($0.name) }
-        return [source, String(localized: "bugün")].compactMap { $0 }.joined(separator: " · ")
+        return [source, String(localized: .assistantItemDayWordToday)].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -129,12 +129,12 @@ struct AsstAccountUpdateCard: View {
 
     var body: some View {
         let account = store.account(update.accountID)
-        let name = account?.name ?? String(localized: "Hesap")
+        let name = account?.name ?? String(localized: .txAccountLabel)
         switch status {
         case .pending:
             AsstCardBox {
-                AsstCardHead(title: Text("Hesap bilgisini güncelleyeyim mi?")) {
-                    YBBadge(text: "AI", systemImage: "sparkles", tone: .ai)
+                AsstCardHead(title: Text(.assistantProposalAccountUpdateTitle)) {
+                    YBBadge(text: .assistantConfirmBadgeAi, systemImage: "sparkles", tone: .ai)
                 }
                 YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
                     AsstInnerRow(title: name) {
@@ -153,28 +153,28 @@ struct AsstAccountUpdateCard: View {
                     Button {
                         model.confirmAccountUpdate(messageID, store: store, router: router)
                     } label: {
-                        Text("Onayla").ybBusy(model.isBusy(messageID))
+                        Text(.commonConfirm).ybBusy(model.isBusy(messageID))
                     }
                     .buttonStyle(.yb(.primary, size: .compact))
                     .disabled(account == nil || model.isBusy(messageID))
-                    Button("Vazgeç") { model.dismissProposal(messageID) }
+                    Button(.commonCancel) { model.dismissProposal(messageID) }
                         .buttonStyle(.yb(.text, size: .compact))
                 }
             }
         case .applied:
             AsstCollapsedLine(title: name,
-                              badge: YBBadge(text: String(localized: "Güncellendi"), systemImage: "checkmark.circle.fill", tone: .positive))
+                              badge: YBBadge(text: String(localized: .assistantProposalAccountUpdateApplied), systemImage: "checkmark.circle.fill", tone: .positive))
         default:
-            AsstCollapsedLine(title: name, badge: YBBadge(text: String(localized: "Vazgeçildi"), tone: .neutral), muted: true)
+            AsstCollapsedLine(title: name, badge: YBBadge(text: String(localized: .assistantConfirmBadgeCanceled), tone: .neutral), muted: true)
         }
     }
 
     private var changes: [(label: String, value: String)] {
         var rows: [(label: String, value: String)] = []
-        if let lastFour = update.lastFour { rows.append((String(localized: "Son dört hane"), "•••• " + lastFour)) }
-        if let limit = update.cardLimit { rows.append((String(localized: "Kart limiti"), store.money(limit, decimals: false))) }
+        if let lastFour = update.lastFour { rows.append((String(localized: .assistantProposalAccountUpdateLastFour), "•••• " + lastFour)) }
+        if let limit = update.cardLimit { rows.append((String(localized: .addAccountFormCreditLimit), store.money(limit, decimals: false))) }
         if let percent = update.minimumPaymentPercent {
-            rows.append((String(localized: "Asgari ödeme oranı"), Fmt.percent(percent.doubleValue, fraction: percent == percent.rounded(0) ? 0 : 2)))
+            rows.append((String(localized: .assistantProposalAccountUpdateMinimumRate), Fmt.percent(percent.doubleValue, fraction: percent == percent.rounded(0) ? 0 : 2)))
         }
         return rows
     }
@@ -191,11 +191,11 @@ struct AsstBudgetOverviewCard: View {
     var body: some View {
         AsstCardBox {
             if let focus, let status = store.budgetStatuses.first(where: { $0.category == focus }) {
-                AsstCardHead(title: Text("\(focus.title) bütçesi")) { YBCategoryBadge(category: focus) }
+                AsstCardHead(title: Text(.assistantSuggestionBudgetTitle(categoryName: focus.title))) { YBCategoryBadge(category: focus) }
                 statusBlock(spent: status.spent, limit: status.limit, remaining: status.remaining,
                             progress: status.progress, state: status.state)
             } else if store.budgetLimitTotal > 0 {
-                AsstCardHead(title: Text("\(Fmt.monthName(store.currentMonth)) bütçesi"))
+                AsstCardHead(title: Text(.assistantSuggestionBudgetTitle(categoryName: Fmt.monthName(store.currentMonth))))
                 statusBlock(spent: store.budgetSpentTotal, limit: store.budgetLimitTotal, remaining: store.budgetRemaining,
                             progress: store.budgetProgress, state: store.budgetState)
                 let lines = store.budgetStatuses.filter { $0.state == .over || $0.state == .warning }
@@ -211,8 +211,8 @@ struct AsstBudgetOverviewCard: View {
                                     .foregroundStyle(line.state == .over ? Color.ybNegative : Color.ybTextSecondary)
                             } trailing: {
                                 Text(line.state == .over
-                                     ? String(localized: "\(store.money(line.remaining, sign: .never, decimals: false)) aştı")
-                                     : String(localized: "\(store.money(line.remaining, decimals: false)) kaldı"))
+                                     ? String(localized: .assistantCardBudgetOver(amount: store.money(line.remaining, sign: .never, decimals: false)))
+                                     : String(localized: .assistantCardBudgetLeft(amount: store.money(line.remaining, decimals: false))))
                                     .font(.footnote.weight(.semibold))
                                     .monospacedDigit()
                                     .foregroundStyle(line.state == .over ? Color.ybNegative : Color.ybText)
@@ -222,20 +222,20 @@ struct AsstBudgetOverviewCard: View {
                     }
                 }
             } else {
-                AsstCardHead(title: Text("Bütçe"))
-                Text("Henüz bir bütçe yok. Planlar’dan aylık bütçe kurabilirsin.")
+                AsstCardHead(title: Text(.routerPlansSectionBudget))
+                Text(.assistantCardBudgetEmpty)
                     .font(.callout)
                     .foregroundStyle(.ybText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            AsstCardLink(title: String(localized: "Bütçeyi aç")) { router.openPlans(.budget) }
+            AsstCardLink(title: String(localized: .assistantScreenBudget)) { router.openPlans(.budget) }
         }
     }
 
     private func statusBlock(spent: Decimal, limit: Decimal, remaining: Decimal, progress: Double, state: BudgetState) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Bu ay harcanan").font(.footnote).foregroundStyle(.ybTextSecondary)
+                Text(.assistantSuggestionSpentThisMonth).font(.footnote).foregroundStyle(.ybTextSecondary)
                 Spacer(minLength: YBSpace.s2)
                 Text(verbatim: store.money(spent, decimals: false) + " / " + store.money(limit, decimals: false))
                     .font(.footnote.weight(.semibold))
@@ -244,8 +244,8 @@ struct AsstBudgetOverviewCard: View {
             }
             YBProgressBar(value: progress, state: state)
             Text(remaining < 0
-                 ? String(localized: "\(store.money(remaining, sign: .never, decimals: false)) aşıldı")
-                 : String(localized: "\(store.money(remaining, decimals: false)) kaldı"))
+                 ? String(localized: .budgetRowOver(overAmount: store.money(remaining, sign: .never, decimals: false)))
+                 : String(localized: .assistantCardBudgetLeft(amount: store.money(remaining, decimals: false))))
                 .font(.footnote)
                 .foregroundStyle(remaining < 0 ? Color.ybNegative : Color.ybTextSecondary)
         }
@@ -262,12 +262,12 @@ struct AsstDebtsOverviewCard: View {
 
     var body: some View {
         AsstCardBox {
-            AsstCardHead(title: Text("Borçların"))
+            AsstCardHead(title: Text(.assistantCardDebtsTitle))
             if store.liabilitiesTotal > 0 {
                 AsstAdaptiveGrid {
-                    KVItem(label: String(localized: "Toplam borç"), value: store.money(store.liabilitiesTotal))
+                    KVItem(label: String(localized: .debtsTotalDebt), value: store.money(store.liabilitiesTotal))
                     if let plan = store.debtPlan, plan.isFeasible {
-                        KVItem(label: String(localized: "Borçsuz"), value: Fmt.monthYear(plan.debtFreeDate))
+                        KVItem(label: String(localized: .assistantSimFigureDebtFree), value: Fmt.monthYear(plan.debtFreeDate))
                     }
                 }
                 if let next = store.upcomingPayments.first {
@@ -275,7 +275,7 @@ struct AsstDebtsOverviewCard: View {
                         AsstInnerRow(title: next.title) {
                             YBAccountBadge(kind: next.kind)
                         } subtitle: {
-                            Text("Sıradaki ödeme · \(Fmt.dayMonth(next.date))")
+                            Text(.assistantCardDebtsNextPayment(date: Fmt.dayMonth(next.date)))
                         } trailing: {
                             YBAmount(value: next.amount, sign: .never)
                         }
@@ -284,11 +284,11 @@ struct AsstDebtsOverviewCard: View {
                 }
                 if store.debtPlan != nil { AsstNoteLine() }
             } else {
-                Text("Kayıtlı bir borcun görünmüyor.")
+                Text(.assistantReplyNoDebts)
                     .font(.callout)
                     .foregroundStyle(.ybText)
             }
-            AsstCardLink(title: String(localized: "Borç planını aç")) { router.openPlans(.debts) }
+            AsstCardLink(title: String(localized: .assistantActionOpenPayoffPlan)) { router.openPlans(.debts) }
         }
     }
 }
@@ -313,9 +313,9 @@ struct AsstGoalsOverviewCard: View {
 
     var body: some View {
         AsstCardBox {
-            AsstCardHead(title: Text("Hedeflerin"))
+            AsstCardHead(title: Text(.assistantCardGoalsTitle))
             if goals.isEmpty {
-                Text("Aktif bir hedefin yok.")
+                Text(.assistantReplyNoActiveGoals)
                     .font(.callout)
                     .foregroundStyle(.ybText)
             } else {
@@ -336,7 +336,7 @@ struct AsstGoalsOverviewCard: View {
                     }
                 }
             }
-            AsstCardLink(title: String(localized: "Hedeflere git")) { router.openPlans(.goals) }
+            AsstCardLink(title: String(localized: .assistantChipGoToGoals)) { router.openPlans(.goals) }
         }
     }
 }
@@ -351,9 +351,9 @@ struct AsstPortfolioCard: View {
     var body: some View {
         let assets = store.assetAccounts.filter { $0.balance > 0 }.sorted { $0.balance > $1.balance }
         AsstCardBox {
-            AsstCardHead(title: Text("Varlıkların"))
+            AsstCardHead(title: Text(.assistantCardAssetsTitle))
             AsstAdaptiveGrid {
-                KVItem(label: String(localized: "Toplam"), value: store.money(store.assetsTotal))
+                KVItem(label: String(localized: .reportCategoriesTotal), value: store.money(store.assetsTotal))
             }
             if !assets.isEmpty {
                 YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
@@ -369,7 +369,7 @@ struct AsstPortfolioCard: View {
                     }
                 }
             }
-            AsstCardLink(title: String(localized: "Hesaplarım")) { router.tab = .accounts }
+            AsstCardLink(title: String(localized: .assistantChipMyAccounts)) { router.tab = .accounts }
         }
     }
 }
@@ -388,20 +388,20 @@ enum AsstSupportResources {
 
     static func title(_ kind: AsstSupportKind) -> String {
         switch kind {
-        case .selfharm: String(localized: "Yalnız değilsin")
-        case .gambling: String(localized: "Destek istemek güç ister")
-        case .debt: String(localized: "Bu yükü tek başına taşımak zorunda değilsin")
+        case .selfharm: String(localized: .assistantSupportSelfharmTitle)
+        case .gambling: String(localized: .assistantSupportGamblingTitle)
+        case .debt: String(localized: .assistantSupportDebtTitle)
         }
     }
 
     static func message(_ kind: AsstSupportKind) -> String {
         switch kind {
         case .selfharm:
-            String(localized: "Kendine zarar verme düşüncelerin varsa şimdi güvendiğin biriyle konuş. Acil bir durumda hemen yardım iste.")
+            String(localized: .assistantSupportSelfharmMessage)
         case .gambling:
-            String(localized: "Kumar kontrolden çıktığında ücretsiz ve gizli profesyonel destek alabilirsin. Güvendiğin biriyle konuşmak da iyi bir ilk adım.")
+            String(localized: .assistantSupportGamblingMessage)
         case .debt:
-            String(localized: "Bankanla ödeme seçeneklerini konuşabilir ya da bağımsız bir borç danışmanından destek alabilirsin.")
+            String(localized: .assistantSupportDebtMessage)
         }
     }
 
@@ -410,21 +410,21 @@ enum AsstSupportResources {
         switch kind {
         case .selfharm:
             switch region {
-            case "US", "CA": return Line(text: String(localized: "Kriz hattı: 988 (arama ya da mesaj)"), phone: "988",
-                                         phoneTitle: String(localized: "988’i ara"))
+            case "US", "CA": return Line(text: String(localized: .assistantSupportLineCrisis988), phone: "988",
+                                         phoneTitle: String(localized: .assistantSupportLineCall988))
             case "GB": return Line(text: String(localized: "Samaritans: 116 123"), phone: "116123",
-                                   phoneTitle: String(localized: "Samaritans’ı ara"))
+                                   phoneTitle: String(localized: .assistantSupportLineCallSamaritans))
             case "DE": return Line(text: String(localized: "TelefonSeelsorge: 0800 111 0 111"), phone: "08001110111",
-                                   phoneTitle: String(localized: "TelefonSeelsorge’u ara"))
-            default: return Line(text: String(localized: "Acil durumda: 112"), phone: "112",
-                                 phoneTitle: String(localized: "112’yi ara"))
+                                   phoneTitle: String(localized: .assistantSupportLineCallTelefonSeelsorge))
+            default: return Line(text: String(localized: .assistantSupportLineEmergency112), phone: "112",
+                                 phoneTitle: String(localized: .assistantSupportLineCall112))
             }
         case .debt:
             switch region {
-            case "US": return Line(text: String(localized: "Kâr amacı gütmeyen borç danışmanlığı: NFCC"))
-            case "CA": return Line(text: String(localized: "Kâr amacı gütmeyen borç danışmanlığı: Credit Counselling Canada"))
-            case "GB": return Line(text: String(localized: "Ücretsiz borç danışmanlığı: StepChange"))
-            case "DE": return Line(text: String(localized: "Ücretsiz borç danışmanlığı: Schuldnerberatung"))
+            case "US": return Line(text: String(localized: .assistantSupportLineNfcc))
+            case "CA": return Line(text: String(localized: .assistantSupportLineCccanada))
+            case "GB": return Line(text: String(localized: .assistantSupportLineStepchange))
+            case "DE": return Line(text: String(localized: .assistantSupportLineSchuldnerberatung))
             default: return nil
             }
         case .gambling:

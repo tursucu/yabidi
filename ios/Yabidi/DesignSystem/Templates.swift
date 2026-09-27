@@ -10,6 +10,18 @@ struct YBPermissionPrimer: View {
     struct Benefit: Hashable {
         let systemImage: String
         let text: String
+
+        init(systemImage: String, text: LocalizedStringResource) {
+            self.systemImage = systemImage
+            self.text = String(localized: text)
+        }
+
+        /// Olduğu gibi gösterilen metinle.
+        @_disfavoredOverload
+        init(systemImage: String, text: String) {
+            self.systemImage = systemImage
+            self.text = text
+        }
     }
 
     let systemImage: String
@@ -17,7 +29,7 @@ struct YBPermissionPrimer: View {
     let message: Text
     var benefits: [Benefit] = []
     let primaryTitle: Text
-    var secondaryTitle: Text? = Text("Şimdi değil")
+    var secondaryTitle: Text? = Text(.commonNotNow)
     var footnote: Text?
     var busy = false
     let onPrimary: () -> Void

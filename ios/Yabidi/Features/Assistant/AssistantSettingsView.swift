@@ -29,14 +29,14 @@ struct AssistantSettingsView: View {
     var body: some View {
         YBPage {
             if isDemo {
-                Text("Örnek verilerde asistan telefonda çalışır; yapay zekaya veri gönderilmez, hafıza ve sohbet geçmişi tutulmaz.")
+                Text(.assistantSettingsDemoNote)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 if loadFailed {
-                    YBBanner(tone: .warning, text: String(localized: "Bilgiler yüklenemedi."),
-                             actionTitle: String(localized: "Tekrar dene")) { Task { await load() } }
+                    YBBanner(tone: .warning, text: String(localized: .assistantSettingsLoadFailed),
+                             actionTitle: String(localized: .commonRetry)) { Task { await load() } }
                 }
                 if let message {
                     YBBanner(tone: .negative, text: message)
@@ -47,7 +47,7 @@ struct AssistantSettingsView: View {
             }
             privacySection
         }
-        .navigationTitle("Asistan ve yapay zeka")
+        .navigationTitle(.settingsSecurityAssistant)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .sheet(isPresented: $showConsent) {
@@ -56,18 +56,18 @@ struct AssistantSettingsView: View {
                                   onAccept: { Task { await grant() } }, onDecline: { showConsent = false })
             }
         }
-        .ybConfirmDialog(Text("Yapay zeka paylaşımı kapatılsın mı?"), isPresented: $confirmWithdraw,
-                         message: Text("Asistan artık mesajlarını ve finans özetini Anthropic’e göndermez ve cevap veremez. İstediğin zaman yeniden açabilirsin. Hafızan ve sohbet geçmişin silinmez; aşağıdan ayrıca silebilirsin."),
-                         confirmTitle: "Kapat", systemImage: "hand.raised") { Task { await withdraw() } }
-        .ybConfirmDialog(Text("Hafıza silinsin mi?"), isPresented: $confirmMemory,
-                         message: Text("Asistanın senin hakkında hatırladığı bütün bilgiler silinir ve yeniden çıkarılmaz."),
-                         confirmTitle: "Hafızayı sil", systemImage: "trash") { Task { await deleteAllMemory() } }
-        .ybConfirmDialog(Text("Sohbet geçmişi silinsin mi?"), isPresented: $confirmHistory,
-                         message: Text("Asistanla bütün sohbetlerin ve mesajların sunucudan kalıcı olarak silinir."),
-                         confirmTitle: "Geçmişi sil", systemImage: "trash") { Task { await deleteHistory() } }
-        .ybConfirmDialog(Text("Bu bilgi silinsin mi?"), isPresented: memoryConfirmBinding,
+        .ybConfirmDialog(Text(.assistantSettingsWithdrawTitle), isPresented: $confirmWithdraw,
+                         message: Text(.assistantSettingsWithdrawMessage),
+                         confirmTitle: .assistantSettingsWithdrawConfirm, systemImage: "hand.raised") { Task { await withdraw() } }
+        .ybConfirmDialog(Text(.assistantSettingsMemoryDeleteAllTitle), isPresented: $confirmMemory,
+                         message: Text(.assistantSettingsMemoryDeleteAllMessage),
+                         confirmTitle: .assistantSettingsMemoryDeleteAllConfirm, systemImage: "trash") { Task { await deleteAllMemory() } }
+        .ybConfirmDialog(Text(.assistantSettingsHistoryDeleteTitle), isPresented: $confirmHistory,
+                         message: Text(.assistantSettingsHistoryDeleteMessage),
+                         confirmTitle: .assistantSettingsHistoryDeleteConfirm, systemImage: "trash") { Task { await deleteHistory() } }
+        .ybConfirmDialog(Text(.assistantSettingsMemoryDeleteItemTitle), isPresented: memoryConfirmBinding,
                          message: Text(memoryToDelete?.text ?? ""),
-                         confirmTitle: "Sil", systemImage: "trash") {
+                         confirmTitle: .commonDelete, systemImage: "trash") {
             if let item = memoryToDelete { Task { await deleteMemory(item) } }
         }
     }
@@ -76,13 +76,13 @@ struct AssistantSettingsView: View {
 
     private var sharingSection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            YBSectionHeader(title: String(localized: "Veri paylaşımı"))
+            YBSectionHeader(title: String(localized: .assistantSettingsSharingHeader))
             YBList {
-                YBSettingsRow("Yapay zeka asistanı", subtitle: "Mesajların ve finans özetin Anthropic’in Claude modeline gider",
+                YBSettingsRow(.assistantSettingsSharingToggle, subtitle: .assistantSettingsSharingToggleSubtitle,
                               systemImage: "sparkles", accessory: .toggle(sharingBinding))
                     .disabled(loading || working)
             }
-            Text("Kapalıyken asistan cevap veremez. Açarken ne paylaşıldığı bir kez daha gösterilir.")
+            Text(.assistantSettingsSharingFootnote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .padding(.horizontal, YBSpace.s1)
@@ -91,15 +91,15 @@ struct AssistantSettingsView: View {
 
     private var memorySection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            YBSectionHeader(title: String(localized: "Hafıza"),
-                            actionTitle: memory.isEmpty ? nil : String(localized: "Tümünü sil"),
+            YBSectionHeader(title: String(localized: .assistantSettingsMemoryHeader),
+                            actionTitle: memory.isEmpty ? nil : String(localized: .assistantSettingsMemoryDeleteAll),
                             action: memory.isEmpty ? nil : { confirmMemory = true })
             if loading {
                 ProgressView()
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, YBSpace.s4)
             } else if memory.isEmpty {
-                Text("Asistan henüz senin hakkında bir şey hatırlamıyor.")
+                Text(.assistantSettingsMemoryEmpty)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .padding(.horizontal, YBSpace.s1)
@@ -110,7 +110,7 @@ struct AssistantSettingsView: View {
                     }
                 }
             }
-            Text("Sohbetten çıkardığı kısa bilgiler (en çok 15). Sildiğin bilgi yeniden çıkarılmaz.")
+            Text(.assistantSettingsMemoryFootnote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .padding(.horizontal, YBSpace.s1)
@@ -141,7 +141,7 @@ struct AssistantSettingsView: View {
             }
             .buttonStyle(.plain)
             .disabled(working)
-            .accessibilityLabel("Sil")
+            .accessibilityLabel(.commonDelete)
         }
         .padding(.leading, YBSpace.s4)
         .padding(.trailing, YBSpace.s1)
@@ -152,12 +152,12 @@ struct AssistantSettingsView: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            YBSectionHeader(title: String(localized: "Sohbet geçmişi"))
+            YBSectionHeader(title: String(localized: .assistantSettingsHistoryHeader))
             YBList {
                 Button {
                     confirmHistory = true
                 } label: {
-                    YBSettingsRow("Sohbet geçmişini sil", systemImage: "trash", titleColor: .ybNegative, accessory: .none)
+                    YBSettingsRow(.assistantSettingsHistoryDelete, systemImage: "trash", titleColor: .ybNegative, accessory: .none)
                 }
                 .buttonStyle(.ybRow)
                 .disabled(working)
@@ -168,7 +168,7 @@ struct AssistantSettingsView: View {
     private var privacySection: some View {
         YBList {
             Link(destination: AsstConsentPrimer.privacyURL) {
-                YBSettingsRow("Gizlilik politikası", systemImage: "hand.raised", accessory: .chevron)
+                YBSettingsRow(.settingsSupportPrivacy, systemImage: "hand.raised", accessory: .chevron)
             }
             .buttonStyle(.ybRow)
         }
@@ -221,7 +221,7 @@ struct AssistantSettingsView: View {
             AIConsent.markGranted()
             showConsent = false
         } catch {
-            consentError = String(localized: "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.")
+            consentError = String(localized: .assistantConsentSaveFailed)
         }
         consentBusy = false
     }
@@ -262,7 +262,7 @@ struct AssistantSettingsView: View {
         do {
             try await work()
         } catch {
-            message = String(localized: "İşlem tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.")
+            message = String(localized: .assistantSettingsActionFailed)
         }
         working = false
     }

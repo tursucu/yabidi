@@ -20,26 +20,26 @@ nonisolated enum APIError: LocalizedError, Sendable, Equatable {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            String(localized: "Bu giriş yöntemi henüz hazır değil.")
+            String(localized: .errorAuthMethodNotConfigured)
         case .cancelled:
-            String(localized: "İşlem iptal edildi.")
+            String(localized: .errorRequestCancelled)
         case .network(let code):
             switch code {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
-                String(localized: "İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.")
+                String(localized: .errorNetworkOffline)
             case .timedOut:
-                String(localized: "Sunucu zamanında yanıt vermedi. Tekrar dene.")
+                String(localized: .errorNetworkTimedOut)
             default:
-                String(localized: "Sunucuya ulaşılamadı. Biraz sonra tekrar dene.")
+                String(localized: .errorNetworkUnreachable)
             }
         case .server(let code, let status):
             Self.message(forServerCode: code, status: status)
         case .signedOut:
-            String(localized: "Oturumun sona erdi. Devam etmek için tekrar giriş yap.")
+            String(localized: .errorAuthSessionExpired)
         case .invalidResponse:
-            String(localized: "Sunucudan beklenmeyen bir yanıt geldi. Biraz sonra tekrar dene.")
+            String(localized: .errorServerInvalidResponse)
         case .signInFailed:
-            String(localized: "Giriş tamamlanamadı. Tekrar dene.")
+            String(localized: .errorAuthSignInFailed)
         }
     }
 
@@ -52,27 +52,27 @@ nonisolated enum APIError: LocalizedError, Sendable, Equatable {
     private static func message(forServerCode code: String, status: Int) -> String {
         switch code {
         case "rate_limited":
-            String(localized: "Çok fazla istek gönderildi. Biraz sonra tekrar dene.")
+            String(localized: .errorServerRateLimited)
         case "unauthorized", "invalid_refresh_token", "UNAUTHENTICATED":
-            String(localized: "Oturumun sona erdi. Devam etmek için tekrar giriş yap.")
+            String(localized: .errorAuthSessionExpired)
         case "refresh_token_reused":
-            String(localized: "Oturum güvenlik nedeniyle kapatıldı. Tekrar giriş yap.")
+            String(localized: .errorAuthSignedOutForSecurity)
         case "invalid_token":
-            String(localized: "Kimliğin doğrulanamadı. Tekrar giriş yapmayı dene.")
+            String(localized: .errorAuthIdentityNotVerified)
         case "conversation_busy":
-            String(localized: "Bu sohbette bir cevap sürüyor. Bitince tekrar dene.")
+            String(localized: .errorAssistantConversationBusy)
         case "message_too_long":
-            String(localized: "Mesajın çok uzun. En çok 4.000 karakter yazabilirsin.")
+            String(localized: .errorAssistantMessageTooLong)
         case "not_found", "NOT_FOUND":
-            String(localized: "Aradığın kayıt bulunamadı.")
+            String(localized: .errorServerNotFound)
         case "ai_unavailable":
-            String(localized: "Asistan şu an kullanılamıyor.")
+            String(localized: .errorAssistantUnavailable)
         case "unsupported_image", "invalid_image":
-            String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf seç.")
+            String(localized: .errorPhotoUnreadable)
         default:
             status >= 400 && status < 500
-                ? String(localized: "İstek işlenemedi. Uygulamayı güncelleyip tekrar dene.")
-                : String(localized: "Sunucu şu an yanıt veremiyor. Biraz sonra tekrar dene.")
+                ? String(localized: .errorServerRequestRejected)
+                : String(localized: .errorServerUnavailable)
         }
     }
 }

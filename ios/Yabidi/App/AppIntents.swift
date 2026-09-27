@@ -8,22 +8,26 @@ final class IntentBridge {
     var pendingDraft: TransactionDraft?
 }
 
-/// "yabidi’ye harcama ekle": tutar ve açıklamayı alır, kaydetmeden önce onay için uygulamada Hareket ekle ekranını açar.
+/// "Add an expense in yabidi" ("yabidi’ye harcama ekle"): tutar ve açıklamayı alır, kaydetmeden önce onay için
+/// uygulamada Hareket ekle ekranını açar. App Intents metinleri derlemede okunduğu için anahtar ve İngilizce varsayılan
+/// burada yazılıdır (Localizable.xcstrings'teki intent.addExpense.* kayıtları); Siri ifadeleri AppShortcuts.xcstrings'te.
 struct AddExpenseIntent: AppIntent {
-    static let title: LocalizedStringResource = "Harcama ekle"
-    static let description = IntentDescription("yabidi’ye harcama ekler. Kaydetmeden önce onayını ister.")
+    static let title = LocalizedStringResource("intent.addExpense.title", defaultValue: "Add expense")
+    static let description = IntentDescription(LocalizedStringResource(
+        "intent.addExpense.description", defaultValue: "Adds an expense to yabidi and asks you to confirm before saving."))
     static let openAppWhenRun = true
 
-    @Parameter(title: "Tutar")
+    @Parameter(title: LocalizedStringResource("intent.addExpense.amountParam", defaultValue: "Amount"))
     var amount: Double
 
-    @Parameter(title: "Açıklama", default: "Harcama")
-    var title: String
+    /// Boşsa harcamanın başlığı arayüzün dilinde "Expense" ("Harcama") olur.
+    @Parameter(title: LocalizedStringResource("intent.addExpense.descriptionParam", defaultValue: "Description"))
+    var title: String?
 
     @MainActor
     func perform() async throws -> some IntentResult {
         IntentBridge.shared.pendingDraft = TransactionDraft(
-            title: title,
+            title: title ?? String(localized: .intentAddExpenseDescriptionDefault),
             amount: Decimal(amount).rounded(2),
             kind: .expense,
             date: AppClock.now
@@ -37,10 +41,10 @@ struct YabidiShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: AddExpenseIntent(),
             phrases: [
-                "\(.applicationName)’ye harcama ekle",
-                "\(.applicationName) ile harcama kaydet",
+                "Add an expense in \(.applicationName)",
+                "Log an expense with \(.applicationName)",
             ],
-            shortTitle: "Harcama ekle",
+            shortTitle: LocalizedStringResource("intent.addExpense.title", defaultValue: "Add expense"),
             systemImageName: "plus.circle"
         )
     }

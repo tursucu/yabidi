@@ -29,7 +29,7 @@ struct AddAccountView: View {
             }
         }
         .background(Color.ybBg.ignoresSafeArea())
-        .navigationTitle(kind.map { Self.option(for: $0).title } ?? "Hesap ekle")
+        .navigationTitle(kind.map { Self.option(for: $0).title } ?? .addAccountTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(kind != nil)
         .toolbar {
@@ -38,13 +38,13 @@ struct AddAccountView: View {
                     Button { select(nil) } label: {
                         Image(systemName: "chevron.left")
                     }
-                    .accessibilityLabel("Geri")
-                    .accessibilityHint("Hesap türlerine döner")
+                    .accessibilityLabel(.addAccountBackA11y)
+                    .accessibilityHint(.addAccountBackHint)
                 }
             }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Bitti", action: acctHideKeyboard)
+                Button(.commonDone, action: acctHideKeyboard)
             }
         }
     }
@@ -57,7 +57,7 @@ struct AddAccountView: View {
             if showsDocument {
                 documentCard
             }
-            YBSectionHeader(title: showsDocument ? "Ya da türünü seç" : "Türünü seç")
+            YBSectionHeader(title: showsDocument ? String(localized: .addAccountChooserOrChooseType) : String(localized: .addAccountChooserChooseType))
             YBList {
                 ForEach(Self.options) { option in
                     Button { select(option.kind) } label: {
@@ -73,7 +73,7 @@ struct AddAccountView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            Text("Banka şifreni hiçbir zaman sormayız. Açık bankacılık bağlantısı yakında.")
+            Text(.addAccountChooserPrivacyNote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .padding(.horizontal, YBSpace.s1)
@@ -88,8 +88,8 @@ struct AddAccountView: View {
             HStack(spacing: YBSpace.s3) {
                 InsightIcon(systemImage: "sparkles")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Belgeden ekle").font(.headline).foregroundStyle(.ybText)
-                    Text("Ekstre ya da döküm gönder; hesabı ve hareketleri ben çıkarayım.")
+                    Text(.addAccountDocumentTitle).font(.headline).foregroundStyle(.ybText)
+                    Text(.addAccountDocumentMessage)
                         .font(.footnote)
                         .foregroundStyle(.ybTextSecondary)
                         .multilineTextAlignment(.leading)
@@ -128,7 +128,7 @@ struct AddAccountView: View {
             let saved = await router.perform { try await store.perform(.addAccount(form)) }
             saving = false
             guard saved else { return }
-            router.showToast("Hesap eklendi", undo: router.undo {
+            router.showToast(.addAccountToastAdded, undo: router.undo {
                 try await store.perform(.deleteAccount(form.id))
             })
             dismiss()
@@ -139,20 +139,20 @@ struct AddAccountView: View {
 
     fileprivate struct TypeOption: Identifiable {
         let kind: AccountKind
-        let title: String
-        let subtitle: String
+        let title: LocalizedStringResource
+        let subtitle: LocalizedStringResource
         let symbol: String
         var id: AccountKind { kind }
     }
 
     fileprivate static let options: [TypeOption] = [
-        TypeOption(kind: .bank, title: "Banka hesabı", subtitle: "Vadesiz, birikim, döviz", symbol: "building.columns"),
-        TypeOption(kind: .creditCard, title: "Kredi kartı", subtitle: "Limit, kesim ve son ödeme günü", symbol: "creditcard"),
-        TypeOption(kind: .cash, title: "Nakit", subtitle: "Cüzdan, kasa", symbol: "banknote"),
-        TypeOption(kind: .investment, title: "Yatırım hesabı", subtitle: "Fon, hisse, altın · değeri elle ya da dökümle",
+        TypeOption(kind: .bank, title: .addAccountTypeBankTitle, subtitle: .addAccountTypeBankSubtitle, symbol: "building.columns"),
+        TypeOption(kind: .creditCard, title: .addAccountTypeCreditCardTitle, subtitle: .addAccountTypeCreditCardSubtitle, symbol: "creditcard"),
+        TypeOption(kind: .cash, title: .addAccountTypeCashTitle, subtitle: .addAccountTypeCashSubtitle, symbol: "banknote"),
+        TypeOption(kind: .investment, title: .addAccountTypeInvestmentTitle, subtitle: .addAccountTypeInvestmentSubtitle,
                    symbol: "chart.line.uptrend.xyaxis"),
-        TypeOption(kind: .loan, title: "Kredi", subtitle: "Taksit sayısı ve tutarı", symbol: "doc.text"),
-        TypeOption(kind: .person, title: "Kişiye borç", subtitle: "Arkadaş, aile · faizsiz olabilir", symbol: "person"),
+        TypeOption(kind: .loan, title: .addAccountTypeLoanTitle, subtitle: .addAccountTypeLoanSubtitle, symbol: "doc.text"),
+        TypeOption(kind: .person, title: .addAccountTypePersonTitle, subtitle: .addAccountTypePersonSubtitle, symbol: "person"),
     ]
 
     fileprivate static func option(for kind: AccountKind) -> TypeOption {
@@ -171,7 +171,7 @@ struct AcctAccountForm: View {
     var existing: Account?
     /// Faizin sorulduğu taban (sunucunun `marketRules`'ı): ABD ve Kanada yıllık (APR), Türkiye aylık.
     var interestBasis: InterestBasis
-    var submitTitle: LocalizedStringKey
+    var submitTitle: LocalizedStringResource
     @Binding var isDirty: Bool
     /// Kayıt sürüyor: düğmede bekleme göstergesi.
     var busy: Bool
@@ -188,7 +188,7 @@ struct AcctAccountForm: View {
 
     /// `installmentsLeft`: düzenlenen kredinin kalan taksit sayısı (sunucu).
     init(kind: AccountKind, existing: Account? = nil, installmentsLeft: Int? = nil, interestBasis: InterestBasis = .monthly,
-         submitTitle: LocalizedStringKey = "Hesabı ekle", isDirty: Binding<Bool> = .constant(false), busy: Bool = false,
+         submitTitle: LocalizedStringResource = .addAccountFormSubmit, isDirty: Binding<Bool> = .constant(false), busy: Bool = false,
          onSubmit: @escaping (AccountForm) -> Void) {
         self.kind = kind
         self.existing = existing
@@ -205,9 +205,6 @@ struct AcctAccountForm: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: YBSpace.s4) {
-                if kind == .bank && existing == nil {
-                    bankConnectRow
-                }
                 formFields
             }
             .padding(.horizontal, YBSpace.s4)
@@ -236,58 +233,58 @@ struct AcctAccountForm: View {
     private var formFields: some View {
         switch kind {
         case .bank:
-            YBTextField(label: "Hesap adı", text: $fields.name, placeholder: "Maaş hesabı", error: error(.name))
-            pair(YBTextField(label: "Banka", text: $fields.institution, placeholder: "Ziraat", error: error(.institution)),
-                 YBTextField(label: "Son 4 hane", text: $fields.lastFour, placeholder: "5530", help: "İsteğe bağlı",
+            YBTextField(label: .addAccountFormAccountName, text: $fields.name, placeholder: .addAccountFormAccountNamePlaceholder, error: error(.name))
+            pair(YBTextField(label: .addAccountFormBank, text: $fields.institution, placeholder: .addAccountFormBankPlaceholder, error: error(.institution)),
+                 YBTextField(label: .addAccountFormLastFour, text: $fields.lastFour, placeholder: "5530", help: .addAccountFormOptional,
                              error: error(.lastFour), keyboard: .numberPad))
-            amountField("Bakiye")
+            amountField(.addAccountFormBalance)
             currencyPicker
-            Text("Banka şifreni hiçbir zaman sormayız.")
+            Text(.addAccountFormBankPasswordNote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
         case .creditCard:
-            YBTextField(label: "Kart adı", text: $fields.name, placeholder: "Garanti Bonus", error: error(.name))
-            pair(YBTextField(label: "Banka", text: $fields.institution, placeholder: "Garanti BBVA", error: error(.institution)),
-                 YBTextField(label: "Son 4 hane", text: $fields.lastFour, placeholder: "4821",
-                             help: existing == nil ? "İsteğe bağlı" : "Kart yenilenince güncelle",
+            YBTextField(label: .addAccountFormCardName, text: $fields.name, placeholder: .addAccountFormCardNamePlaceholder, error: error(.name))
+            pair(YBTextField(label: .addAccountFormBank, text: $fields.institution, placeholder: .addAccountFormCardBankPlaceholder, error: error(.institution)),
+                 YBTextField(label: .addAccountFormLastFour, text: $fields.lastFour, placeholder: "4821",
+                             help: existing == nil ? LocalizedStringResource.addAccountFormOptional : .addAccountFormLastFourHelpRenewed,
                              error: error(.lastFour), keyboard: .numberPad))
-            pair(YBTextField(label: "Kart limiti", text: $fields.limit, placeholder: "40.000,00", error: error(.limit),
-                             keyboard: .decimalPad, trailing: Fmt.symbol(for: Fmt.defaultCurrency)),
-                 amountField("Güncel borç"))
-            pair(dayPicker("Hesap kesim", selection: $fields.statementDay),
-                 dayPicker("Son ödeme", selection: $fields.dueDay))
+            pair(YBTextField(label: .addAccountFormCreditLimit, text: $fields.limit, placeholder: .addAccountFormCreditLimitPlaceholder, error: error(.limit),
+                             keyboard: .decimalPad, trailing: Fmt.symbol(for: currency), leadingUnit: Fmt.symbolLeads(currency)),
+                 amountField(.addAccountFormCardBalance))
+            pair(dayPicker(.addAccountFormStatementDay, selection: $fields.statementDay),
+                 dayPicker(.addAccountFormDueDay, selection: $fields.dueDay))
             pair(rateField, minimumPercentField)
-            Text("Kart numarasının tamamını, CVV'yi ve son kullanma tarihini hiçbir zaman sormayız.")
+            Text(.addAccountFormCardDataNote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
         case .cash:
-            YBTextField(label: "Ad", text: $fields.name, placeholder: "Cüzdan", error: error(.name))
-            amountField("Bakiye")
+            YBTextField(label: .addAccountFormName, text: $fields.name, placeholder: .addAccountFormCashNamePlaceholder, error: error(.name))
+            amountField(.addAccountFormBalance)
             currencyPicker
         case .investment:
-            YBTextField(label: "Hesap adı", text: $fields.name, placeholder: "Yatırım hesabı", error: error(.name))
-            YBTextField(label: "Aracı kurum", text: $fields.institution, placeholder: "Kurum adı", help: "İsteğe bağlı")
-            amountField("Güncel değer")
-            YBTextField(label: "İçerik", text: $fields.note, placeholder: "Fon, hisse, altın", help: "İsteğe bağlı")
+            YBTextField(label: .addAccountFormAccountName, text: $fields.name, placeholder: .addAccountFormInvestmentNamePlaceholder, error: error(.name))
+            YBTextField(label: .addAccountFormBrokerage, text: $fields.institution, placeholder: .addAccountFormBrokeragePlaceholder, help: .addAccountFormOptional)
+            amountField(.addAccountFormCurrentValue)
+            YBTextField(label: .addAccountFormHoldings, text: $fields.note, placeholder: .addAccountFormHoldingsPlaceholder, help: .addAccountFormOptional)
             currencyPicker
-            SimulationNote(text: "Yalnızca takip içindir, tavsiye değildir.")
+            SimulationNote(text: .accountTrackingOnlyNote)
         case .loan:
-            YBTextField(label: "Kredi adı", text: $fields.name, placeholder: "İhtiyaç kredisi", error: error(.name))
-            YBTextField(label: "Banka", text: $fields.institution, placeholder: "Akbank", error: error(.institution))
-            amountField("Kalan borç")
-            pair(YBTextField(label: "Kalan taksit", text: $fields.installments, placeholder: "18", error: error(.installments),
+            YBTextField(label: .addAccountFormLoanName, text: $fields.name, placeholder: .addAccountFormLoanNamePlaceholder, error: error(.name))
+            YBTextField(label: .addAccountFormBank, text: $fields.institution, placeholder: .addAccountFormLoanBankPlaceholder, error: error(.institution))
+            amountField(.addAccountFormRemainingBalance)
+            pair(YBTextField(label: .addAccountFormPaymentsLeft, text: $fields.installments, placeholder: "18", error: error(.installments),
                              keyboard: .numberPad),
-                 YBTextField(label: "Taksit tutarı", text: $fields.installmentAmount, placeholder: "2.130,00",
-                             error: error(.installmentAmount), keyboard: .decimalPad,
-                             trailing: Fmt.symbol(for: Fmt.defaultCurrency)))
-            pair(rateField, dayPicker("Taksit günü", selection: $fields.paymentDay))
+                 YBTextField(label: .addAccountFormMonthlyPayment, text: $fields.installmentAmount, placeholder: .addAccountFormMonthlyPaymentPlaceholder,
+                             error: error(.installmentAmount), keyboard: .decimalPad, trailing: Fmt.symbol(for: currency),
+                             leadingUnit: Fmt.symbolLeads(currency)))
+            pair(rateField, dayPicker(.addAccountFormLoanDueDay, selection: $fields.paymentDay))
         case .person:
-            YBTextField(label: "Kişi", text: $fields.name, placeholder: "Ablam", error: error(.name))
-            amountField("Borç tutarı", help: "Bu kişiye olan borcun.")
-            YBTextField(label: "Not", text: $fields.note, placeholder: "Ör. yaz sonuna kadar", help: "İsteğe bağlı")
+            YBTextField(label: .addAccountFormPersonName, text: $fields.name, placeholder: .addAccountFormPersonNamePlaceholder, error: error(.name))
+            amountField(.addAccountFormAmountOwed, help: .addAccountFormAmountOwedHelp)
+            YBTextField(label: .addAccountFormNote, text: $fields.note, placeholder: .addAccountFormNotePlaceholder, help: .addAccountFormOptional)
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 IconTile(systemImage: "percent", primary: true)
-                Text("Kişisel borçlar faizsiz izlenir; borç planında faiz eklenmez.")
+                Text(.addAccountFormPersonInterestNote)
                     .font(.subheadline)
                     .foregroundStyle(.ybText)
                     .padding(.top, 5)
@@ -296,34 +293,41 @@ struct AcctAccountForm: View {
         }
     }
 
-    private func amountField(_ label: String, help: String? = nil) -> some View {
-        YBTextField(label: label, text: $fields.amount, placeholder: "0,00", help: help, error: error(.amount),
-                    keyboard: .decimalPad, trailing: Fmt.symbol(for: kind.isLiability ? Fmt.defaultCurrency : fields.currency))
+    /// Tutar alanlarının para birimi: borçlarda temel para birimi (sunucu öyle kaydeder), diğerlerinde seçilen.
+    private var currency: String { kind.isLiability ? (existing?.currency ?? Fmt.defaultCurrency) : fields.currency }
+
+    private func amountField(_ label: LocalizedStringResource, help: LocalizedStringResource? = nil) -> some View {
+        YBTextField(label: label, text: $fields.amount, placeholder: .addAccountFormAmountPlaceholder, help: help,
+                    error: error(.amount), keyboard: .decimalPad, trailing: Fmt.symbol(for: currency),
+                    leadingUnit: Fmt.symbolLeads(currency))
     }
 
     /// ABD ve Kanada'da yıllık oran (APR), Türkiye'de aylık oran sorulur; aylığa çevirmeyi sunucu yapar.
     private var annualRate: Bool { interestBasis == .annual }
 
     private var rateField: some View {
-        YBTextField(label: annualRate ? "Yıllık faiz (APR)" : "Aylık faiz (%)", text: $fields.rate,
-                    placeholder: annualRate ? "22,15" : "4,25",
-                    help: kind == .creditCard ? "Borç planı bu oranla hesaplanır." : nil,
+        YBTextField(label: annualRate ? LocalizedStringResource.addAccountFormAnnualInterest : .addAccountFormMonthlyInterest,
+                    text: $fields.rate,
+                    placeholder: annualRate ? LocalizedStringResource.addAccountFormAnnualInterestPlaceholder
+                                            : .addAccountFormMonthlyInterestPlaceholder,
+                    help: kind == .creditCard ? LocalizedStringResource.addAccountFormMonthlyInterestHelp : nil,
                     error: error(.rate), keyboard: .decimalPad)
     }
 
     /// Asgari ödeme oranı ülkeye ve limite göre değişir; kullanıcı ekstresindeki oranı yazar. Boşsa sunucu ülkenin
     /// kuralını uygular (ABD en az 35 $ ya da %1 + faiz, Kanada en az 10 $ ya da %3, Türkiye limite göre %20 ya da %40).
     private var minimumPercentField: some View {
-        YBTextField(label: "Asgari ödeme (%)", text: $fields.minimumPercent, placeholder: "Otomatik",
-                    help: "Ekstrende yazan oran; boşsa ülkenin kuralı", error: error(.minimumPercent), keyboard: .decimalPad)
+        YBTextField(label: .addAccountFormMinimumPayment, text: $fields.minimumPercent,
+                    placeholder: .addAccountFormMinimumPaymentAuto, help: .addAccountFormMinimumPaymentHelpAuto,
+                    error: error(.minimumPercent), keyboard: .decimalPad)
     }
 
     private var currencyPicker: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text("Para birimi").font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
-            Picker("Para birimi", selection: $fields.currency) {
-                ForEach(["TRY", "USD", "EUR"], id: \.self) { code in
-                    Text(code).tag(code)
+            Text(.addAccountFormCurrency).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+            Picker(.addAccountFormCurrency, selection: $fields.currency) {
+                ForEach(currencyOptions, id: \.self) { code in
+                    Text(verbatim: code).tag(code)
                 }
             }
             .pickerStyle(.segmented)
@@ -331,8 +335,18 @@ struct AcctAccountForm: View {
         }
     }
 
-    /// Ayın günü seçici ("Ayın 12’si").
-    private func dayPicker(_ label: String, selection: Binding<Int>) -> some View {
+    /// Para birimi seçenekleri: önce temel para birimi, sonra pazarın yaygın iki dövizi (TRY: USD, EUR; diğerleri:
+    /// USD, CAD, EUR). Düzenlenen hesabın para birimi listede yoksa sona eklenir.
+    private var currencyOptions: [String] {
+        let base = Fmt.defaultCurrency
+        let common = base == "TRY" ? ["USD", "EUR"] : ["USD", "CAD", "EUR"]
+        var codes = [base] + common.filter { $0 != base }.prefix(2)
+        if !codes.contains(fields.currency) { codes.append(fields.currency) }
+        return codes
+    }
+
+    /// Ayın günü seçici ("Ayın 12’si", "Day 12").
+    private func dayPicker(_ label: LocalizedStringResource, selection: Binding<Int>) -> some View {
         YBFieldBox(label: label, value: acctDayOfMonthText(selection.wrappedValue)) {
             Picker(label, selection: selection) {
                 ForEach(1...31, id: \.self) { day in
@@ -352,28 +366,6 @@ struct AcctAccountForm: View {
         }
     }
 
-    /// Açık bankacılık bağlantısı: ilk sürümde yok ("Yakında").
-    private var bankConnectRow: some View {
-        HStack(spacing: YBSpace.s3) {
-            IconTile(systemImage: "link")
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Bankayla bağlan").font(.body).foregroundStyle(.ybTextDisabled)
-                Text("Bakiye ve hareketler otomatik gelsin").font(.footnote).foregroundStyle(.ybTextSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            YBBadge(text: "Yakında", tone: .neutral)
-        }
-        .padding(.horizontal, YBSpace.s4)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
-        .background(.ybSurface, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous).strokeBorder(.ybBorder, lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Açık bankacılık bağlantısı yakında. Şimdilik bakiyeyi elle gir.")
-    }
-
     // MARK: Doğrulama
 
     private enum FieldKey: Hashable {
@@ -387,43 +379,44 @@ struct AcctAccountForm: View {
     private var errors: [FieldKey: String] {
         var e: [FieldKey: String] = [:]
         if fields.name.acctTrimmed.isEmpty {
-            e[.name] = kind == .person ? "Kişinin adını yaz." : "Hesaba bir ad ver."
+            e[.name] = kind == .person ? String(localized: .addAccountErrorPersonName) : String(localized: .addAccountErrorAccountName)
         }
         if [.bank, .creditCard, .loan].contains(kind), fields.institution.acctTrimmed.isEmpty {
-            e[.institution] = "Banka adını yaz."
+            e[.institution] = String(localized: .addAccountErrorBankName)
         }
         let four = fields.lastFour.acctTrimmed
         if !four.isEmpty, four.count != 4 || !four.allSatisfy({ $0 >= "0" && $0 <= "9" }) {
-            e[.lastFour] = "4 rakam olmalı."
+            e[.lastFour] = String(localized: .addAccountErrorLastFour)
         }
         let amount = acctParseAmount(fields.amount)
         switch kind {
         case .bank:
-            if amount == nil { e[.amount] = "Geçerli bir tutar yaz." }
+            if amount == nil { e[.amount] = String(localized: .addAccountErrorInvalidAmount) }
         case .cash, .investment:
-            if amount == nil { e[.amount] = "Geçerli bir tutar yaz." } else if let amount, amount < 0 { e[.amount] = "Tutar eksi olamaz." }
+            if amount == nil { e[.amount] = String(localized: .addAccountErrorInvalidAmount) } else if let amount, amount < 0 { e[.amount] = String(localized: .addAccountErrorNegativeAmount) }
         case .creditCard:
             let limit = acctParseAmount(fields.limit)
-            if limit == nil || (limit ?? 0) <= 0 { e[.limit] = "Kart limitini yaz." }
-            if amount == nil { e[.amount] = "Güncel borcu yaz; yoksa 0." }
-            else if let amount, amount < 0 { e[.amount] = "Borç eksi olamaz." }
-            else if let amount, let limit, limit > 0, amount > limit { e[.amount] = "Borç, limitten büyük olamaz." }
+            if limit == nil || (limit ?? 0) <= 0 { e[.limit] = String(localized: .addAccountErrorCreditLimit) }
+            if amount == nil { e[.amount] = String(localized: .addAccountErrorCardBalance) }
+            else if let amount, amount < 0 { e[.amount] = String(localized: .addAccountErrorNegativeBalance) }
+            else if let amount, let limit, limit > 0, amount > limit { e[.amount] = String(localized: .addAccountErrorOverLimit) }
             if !fields.minimumPercent.acctTrimmed.isEmpty {
                 if let p = acctParseAmount(fields.minimumPercent), p >= 1, p <= 100 {} else {
-                    e[.minimumPercent] = "1 ile 100 arasında bir oran yaz."
+                    e[.minimumPercent] = String(localized: .addAccountErrorMinimumPaymentRange)
                 }
             }
         case .loan:
-            if (amount ?? 0) <= 0 { e[.amount] = "Kalan borcu yaz." }
-            if let n = Int(fields.installments.acctTrimmed), (1...480).contains(n) {} else { e[.installments] = "Kalan taksit sayısını yaz." }
-            if (acctParseAmount(fields.installmentAmount) ?? 0) <= 0 { e[.installmentAmount] = "Taksit tutarını yaz." }
+            if (amount ?? 0) <= 0 { e[.amount] = String(localized: .addAccountErrorRemainingBalance) }
+            if let n = Int(fields.installments.acctTrimmed), (1...480).contains(n) {} else { e[.installments] = String(localized: .addAccountErrorPaymentsLeft) }
+            if (acctParseAmount(fields.installmentAmount) ?? 0) <= 0 { e[.installmentAmount] = String(localized: .addAccountErrorMonthlyPayment) }
         case .person:
-            if (amount ?? 0) <= 0 { e[.amount] = "Borç tutarını yaz." }
+            if (amount ?? 0) <= 0 { e[.amount] = String(localized: .addAccountErrorAmountOwed) }
         }
         if kind == .creditCard || kind == .loan, !fields.rate.acctTrimmed.isEmpty {
             let maxRate: Decimal = annualRate ? 240 : 20
             if let r = acctParseAmount(fields.rate), r >= 0, r <= maxRate {} else {
-                e[.rate] = annualRate ? "0 ile 240 arasında bir oran yaz." : "0 ile 20 arasında bir oran yaz."
+                e[.rate] = annualRate ? String(localized: .addAccountErrorAnnualInterestRange)
+                                      : String(localized: .addAccountErrorInterestRange)
             }
         }
         return e
@@ -443,8 +436,9 @@ struct AcctAccountForm: View {
 
     // MARK: Hesap
 
-    /// Sunucuya gidecek form: yalnızca kullanıcının yazdıkları. Nakitte kurum "Nakit", kişide "Faizsiz · not" ve
-    /// düzenlemede değişmeyen tarih ve asgari tutarın korunması sunucudadır.
+    /// Sunucuya gidecek form: yalnızca kullanıcının yazdıkları. Türün varsayılan metinleri (nakitte "Nakit", kişide
+    /// "Faizsiz · not") kayda yazılmaz, uygulama kendi dilinde gösterir; düzenlemede değişmeyen tarih ve asgari tutarın
+    /// korunması sunucudadır.
     private func buildForm() -> AccountForm {
         let institution = fields.institution.acctTrimmed
         let lastFour = fields.lastFour.acctTrimmed
@@ -533,8 +527,8 @@ struct AcctFormFields: Equatable {
         installmentAmount = acctAmountFieldText(a.nextPaymentAmount ?? a.minimumPayment)
         switch kind {
         case .person:
-            let raw = (a.note ?? "").replacingOccurrences(of: "Faizsiz · ", with: "")
-            note = raw == "tarih yok" ? "" : raw
+            // Eski kayıtlarda sunucu notu "Faizsiz · …" ya da "tarih yok" diye yazıyordu; kullanıcının notu ayıklanır.
+            note = a.personNote ?? ""
         case .investment:
             note = a.note ?? ""
         default:
@@ -561,7 +555,7 @@ struct AcctEditAccountSheet: View {
             AcctAccountForm(kind: account.kind, existing: account,
                             installmentsLeft: store.debtStatus(account.id)?.installmentsLeft,
                             interestBasis: store.marketRules.interestBasis,
-                            submitTitle: "Kaydet", isDirty: $isDirty,
+                            submitTitle: .commonSave, isDirty: $isDirty,
                             busy: saving) { form in
                 save(form)
             }
@@ -569,14 +563,14 @@ struct AcctEditAccountSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") {
+                    Button(.commonCancel) {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
                     .disabled(saving)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Bitti", action: acctHideKeyboard)
+                    Button(.commonDone, action: acctHideKeyboard)
                 }
             }
             .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard) { dismiss() }
@@ -629,7 +623,7 @@ func acctHideKeyboard() {
 #Preview("Kredi kartı formu") {
     NavigationStack {
         AcctAccountForm(kind: .creditCard) { _ in }
-            .navigationTitle("Kredi kartı")
+            .navigationTitle(.addAccountTypeCreditCardTitle)
             .navigationBarTitleDisplayMode(.inline)
     }
     .environment(AppStore(mode: .demo))

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/ledger"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/mongostore"
 )
@@ -143,6 +145,27 @@ func sameRecord(t *testing.T, kind string, want, got map[string]any) {
 	}
 }
 
+// shown fikstür kaydının API'deki hâli: hesapların eski Türkçe varsayılanları
+// temizlenir (ledger.StripLegacyDefaults); diğer kayıtlar aynen.
+func shown(list string, m map[string]any) map[string]any {
+	if list != "accounts" {
+		return m
+	}
+	a := store.Account{Kind: m["kind"].(string)}
+	a.Institution, _ = m["institution"].(string)
+	if n, ok := m["note"].(string); ok {
+		a.Note = &n
+	}
+	a = ledger.StripLegacyDefaults(a)
+	out := maps.Clone(m)
+	out["institution"] = a.Institution
+	delete(out, "note")
+	if a.Note != nil {
+		out["note"] = *a.Note
+	}
+	return out
+}
+
 func TestFinanceRoundTripsMockData(t *testing.T) {
 	h, _, u, _ := setup(t, false)
 	roundTripMockData(t, h, u.ID)
@@ -201,7 +224,7 @@ func roundTripMockData(t *testing.T, h http.Handler, userID store.ID) {
 		}
 		// Tek partide gönderilenler aynı sırayla döner (eklenme sırası).
 		for i := range want {
-			sameRecord(t, l[0], want[i].(map[string]any), got[i].(map[string]any))
+			sameRecord(t, l[0], shown(l[0], want[i].(map[string]any)), got[i].(map[string]any))
 		}
 	}
 	profile := fin["profile"].(map[string]any)

@@ -1,5 +1,5 @@
 {
-  "about": "Grafik ekseni. money: ChartAxis.money(value, currency) etiketi. 0 → \"0\"; 1.000'in altı tam sayı (\"500 ₺\"); bin ve milyon en çok 1 ondalık, yarım yukarı yuvarlanır, \",0\" yazılmaz; yuvarlama üst birime taşarsa o birim kullanılır; eksi U+2212; sayı, birim ve simge arasında U+00A0. niceStep: ChartAxis.niceStep(raw) — raw'a eşit ya da büyük en küçük yuvarlak adım; çarpanlar 1, 1,5, 2, 2,5, 3, 5, 7,5, 10 (×10ⁿ); raw ≤ 0 ise 1. Karşılaştırmada 1e-9 göreli pay kullanılır.",
+  "about": "Grafik ekseni. money: ChartAxis.money(value, currency, locale) etiketi; locale yoksa \"tr\". Türkçe: 0 → \"0\"; 1.000'in altı tam sayı (\"500 ₺\"); bin ve milyon en çok 1 ondalık, yarım yukarı yuvarlanır, \",0\" yazılmaz; yuvarlama üst birime taşarsa o birim kullanılır; eksi U+2212; sayı, birim ve simge arasında U+00A0. niceStep: ChartAxis.niceStep(raw) — raw'a eşit ya da büyük en küçük yuvarlak adım; çarpanlar 1, 1,5, 2, 2,5, 3, 5, 7,5, 10 (×10ⁿ); raw ≤ 0 ise 1. Karşılaştırmada 1e-9 göreli pay kullanılır. Türkçe dışında etiket yerel ayarın kısa para biçimidir (CLDR compact: \"$15K\", \"15 k $\"), eksi U+2212.",
   "money": [
     { "value": 0, "expected": "0" },
     { "value": 500, "expected": "500\u00a0₺" },
@@ -21,7 +21,17 @@
     { "value": -500, "expected": "\u2212500\u00a0₺" },
     { "value": -15000, "expected": "\u221215\u00a0bin\u00a0₺" },
     { "value": 15000, "currency": "USD", "expected": "15\u00a0bin\u00a0$" },
-    { "value": 7500, "currency": "EUR", "expected": "7,5\u00a0bin\u00a0€" }
+    { "value": 7500, "currency": "EUR", "expected": "7,5\u00a0bin\u00a0€" },
+    { "locale": "en_US", "value": 0, "currency": "USD", "expected": "0" },
+    { "locale": "en_US", "value": 500, "currency": "USD", "expected": "$500" },
+    { "locale": "en_US", "value": 1150, "currency": "USD", "expected": "$1.2K" },
+    { "locale": "en_US", "value": 15000, "currency": "USD", "expected": "$15K" },
+    { "locale": "en_US", "value": 999960, "currency": "USD", "expected": "$1M" },
+    { "locale": "en_US", "value": 1200000, "currency": "USD", "expected": "$1.2M" },
+    { "locale": "en_US", "value": -15000, "currency": "USD", "expected": "\u2212$15K" },
+    { "locale": "en_US", "value": 15000, "currency": "TRY", "expected": "₺15K" },
+    { "locale": "en_CA", "value": 15000, "currency": "CAD", "expected": "$15K" },
+    { "locale": "fr_CA", "value": 15000, "currency": "CAD", "expected": "15\u00a0k\u00a0$" }
   ],
   "niceStep": [
     { "raw": 1, "expected": 1 },

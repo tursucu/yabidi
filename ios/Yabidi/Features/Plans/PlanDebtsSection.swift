@@ -30,16 +30,16 @@ struct PlanDebtsSection: View {
 
                 VStack(alignment: .leading, spacing: YBSpace.s2) {
                     HStack(spacing: YBSpace.s2) {
-                        Text("Yöntem")
+                        Text(.debtsStrategyLabel)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.ybText)
                         if isRecalculating {
                             ProgressView()
                                 .controlSize(.small)
-                                .accessibilityLabel("Plan yeniden hesaplanıyor")
+                                .accessibilityLabel(.debtsRecalculatingAccessibilityLabel)
                         }
                     }
-                    Picker("Yöntem", selection: strategyBinding) {
+                    Picker(.debtsStrategyLabel, selection: strategyBinding) {
                         ForEach(PayoffStrategy.allCases) { strategy in
                             Text(strategy.title).tag(strategy)
                         }
@@ -62,7 +62,7 @@ struct PlanDebtsSection: View {
                     comparisonCard(avalanche: avalanche, snowball: snowball)
                 }
 
-                YBSectionHeader(title: "Ödeme sırası")
+                YBSectionHeader(title: .debtsPayoffOrder)
                 YBList {
                     ForEach(Array(entries.enumerated()), id: \.element.id) { index, account in
                         NavigationLink(value: Route.debtDetail(account.id)) {
@@ -72,7 +72,7 @@ struct PlanDebtsSection: View {
                     }
                 }
 
-                SimulationNote(text: "Tahminler bugünkü faiz oranlarıyla hesaplandı. Simülasyondur, tavsiye değildir.")
+                SimulationNote(text: .debtsEstimatesNote)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: store.debtStrategy)
@@ -117,17 +117,17 @@ struct PlanDebtsSection: View {
     private var emptyState: some View {
         if store.debtAccounts.isEmpty {
             YBEmptyState(systemImage: "creditcard",
-                         title: "Borç eklenmedi",
-                         message: "Kart, kredi ya da birine olan borcunu ekle; en hızlı ve en az faizli kapanış planını çıkarayım.",
-                         actionTitle: "Borç ekle") {
+                         title: .debtsEmptyNoDebtsTitle,
+                         message: .debtsEmptyNoDebtsMessage,
+                         actionTitle: .debtsAddDebt) {
                 router.plansPath.append(Route.addAccount)
             }
             .ybCard()
         } else {
             YBEmptyState(systemImage: "checkmark.circle",
-                         title: "Tüm borçların kapandı",
-                         message: "Yeni bir borç eklersen kapanış planını yeniden hesaplarım.",
-                         actionTitle: "Borç ekle") {
+                         title: .debtsAllPaidOff,
+                         message: .debtsEmptyAllPaidOffMessage,
+                         actionTitle: .debtsAddDebt) {
                 router.plansPath.append(Route.addAccount)
             }
             .ybCard()
@@ -138,21 +138,21 @@ struct PlanDebtsSection: View {
 
     private func totalCard(_ plan: DebtPlan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Toplam borç")
+            Text(.debtsTotalDebt)
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             YBAmount(value: store.liabilitiesTotal, style: .large)
             VStack(alignment: .leading, spacing: 6) {
-                Text("Ödenen \(Fmt.percent(store.debtPaidRatio * 100)) · başlangıç \(PlanText.money(store.debtOriginalTotal, in: store))")
+                Text(.debtsPaidOfOriginal(paidPercent: Fmt.percent(store.debtPaidRatio * 100), originalBalance: PlanText.money(store.debtOriginalTotal, in: store)))
                     .font(.footnote)
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: store.debtPaidRatio, state: .done)
             }
             YBDivider()
             HStack(alignment: .top, spacing: YBSpace.s3) {
-                KVItem(label: "Borçsuz tahmini",
-                       value: plan.isFeasible ? Fmt.monthYear(plan.debtFreeDate) : "Hesaplanamadı")
-                KVItem(label: "Toplam faiz",
+                KVItem(label: .debtsDebtFreeEstimate,
+                       value: plan.isFeasible ? Fmt.monthYear(plan.debtFreeDate) : String(localized: .debtsCannotEstimate))
+                KVItem(label: .debtsTotalInterest,
                        value: "≈ " + store.money(plan.totalInterest, decimals: false),
                        alignment: .trailing)
             }
@@ -173,25 +173,25 @@ struct PlanDebtsSection: View {
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(spacing: YBSpace.s3) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Aylık ödeme bütçesi")
+                    Text(.debtsMonthlyBudgetLabel)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.ybText)
-                    Text("Ayda \(PlanText.money(monthlyBudget, in: store))")
+                    Text(.debtsMonthlyBudgetValue(monthlyBudget: PlanText.money(monthlyBudget, in: store)))
                         .ybAmountSmall()
                         .foregroundStyle(.ybText)
-                    Text("Asgari ödemeler toplamı \(store.money(debts.minimumTotal))")
+                    Text(.debtsMonthlyBudgetMinimumsTotal(minimumsTotal: store.money(debts.minimumTotal)))
                         .font(.footnote)
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Stepper("Aylık ödeme bütçesi", value: binding,
+                Stepper(String(localized: .debtsMonthlyBudgetLabel), value: binding,
                         in: lower.doubleValue...upper.doubleValue,
                         step: debts.budgetStep.doubleValue)
                     .labelsHidden()
                     .accessibilityValue(store.money(monthlyBudget))
             }
             if !plan.isFeasible {
-                YBBanner(tone: .warning, text: "Bu bütçe asgari ödemeleri karşılamıyor; tahminler eksik kalır.")
+                YBBanner(tone: .warning, text: .debtsMonthlyBudgetBelowMinimums)
             }
         }
         .ybCard()
@@ -203,11 +203,11 @@ struct PlanDebtsSection: View {
     private func timelineCard(_ plan: DebtPlan, entries: [Account]) -> some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
-                Text("Kapanış planı")
+                Text(.debtsPayoffPlanTitle)
                     .font(.ybTitle3)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: 0)
-                Text("\(plan.strategy.title) · ayda \(PlanText.money(plan.monthlyBudget, in: store))")
+                Text(.debtsPayoffPlanSubtitle(strategyName: plan.strategy.title, monthlyBudget: PlanText.money(plan.monthlyBudget, in: store)))
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -224,11 +224,11 @@ struct PlanDebtsSection: View {
     private func comparisonCard(avalanche: DebtPlan, snowball: DebtPlan) -> some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(alignment: .firstTextBaseline, spacing: YBSpace.s3) {
-                Text("Çığ ve Kartopu")
+                Text(.debtsComparisonTitle)
                     .font(.ybTitle3)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: 0)
-                Text("Birikimli faiz")
+                Text(.debtsComparisonCaption)
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -251,12 +251,12 @@ struct PlanDebtsSection: View {
     }
 
     private func chartSummary(avalanche: DebtPlan, snowball: DebtPlan) -> String {
-        let av = store.amountsHidden ? "gizli tutar" : Fmt.money(avalanche.totalInterest, decimals: false)
-        let sb = store.amountsHidden ? "gizli tutar" : Fmt.money(snowball.totalInterest, decimals: false)
+        let av = store.amountsHidden ? String(localized: .commonHiddenAmount) : Fmt.money(avalanche.totalInterest, decimals: false)
+        let sb = store.amountsHidden ? String(localized: .commonHiddenAmount) : Fmt.money(snowball.totalInterest, decimals: false)
         let end = avalanche.months == snowball.months
-            ? "İkisi de \(avalanche.months). ayda bitiyor."
-            : "Çığ \(avalanche.months). ayda, Kartopu \(snowball.months). ayda bitiyor."
-        return "Birikimli faiz: Çığ \(av), Kartopu \(sb). " + end
+            ? String(localized: .debtsComparisonAccessibilitySameEndMonth(months: avalanche.months))
+            : String(localized: .debtsComparisonAccessibilityEndMonths(avalancheMonths: avalanche.months, snowballMonths: snowball.months))
+        return String(localized: .debtsComparisonAccessibilitySummary(avalancheInterest: av, snowballInterest: sb, endSentence: end))
     }
 
     /// Seçili yönteme göre karşılaştırma cümlesi (faiz farkı ve hızlı kazanım sunucudan).
@@ -266,28 +266,28 @@ struct PlanDebtsSection: View {
         let first: String
         switch strategy {
         case .avalanche:
-            if diff > 0 { first = "Kartopu ≈ \(amount) daha fazla faiz çıkarıyor." }
-            else if diff < 0 { first = "Kartopu ≈ \(amount) daha az faiz çıkarıyor." }
-            else { first = "İki yöntem de aynı faizi çıkarıyor." }
+            if diff > 0 { first = String(localized: .debtsComparisonSnowballMoreInterest(interestDifference: amount)) }
+            else if diff < 0 { first = String(localized: .debtsComparisonSnowballLessInterest(interestDifference: amount)) }
+            else { first = String(localized: .debtsComparisonSameInterest) }
         case .snowball:
-            if diff > 0 { first = "Çığ ≈ \(amount) daha az faiz çıkarıyor." }
-            else if diff < 0 { first = "Çığ ≈ \(amount) daha fazla faiz çıkarıyor." }
-            else { first = "İki yöntem de aynı faizi çıkarıyor." }
+            if diff > 0 { first = String(localized: .debtsComparisonAvalancheLessInterest(interestDifference: amount)) }
+            else if diff < 0 { first = String(localized: .debtsComparisonAvalancheMoreInterest(interestDifference: amount)) }
+            else { first = String(localized: .debtsComparisonSameInterest) }
         }
 
         let avEnd = Fmt.monthYear(avalanche.debtFreeDate)
         let sbEnd = Fmt.monthYear(snowball.debtFreeDate)
         var second = avEnd == sbEnd
-            ? "İkisi de \(PlanText.locative(avEnd)) bitiyor."
-            : "Çığ \(PlanText.locative(avEnd)), Kartopu \(PlanText.locative(sbEnd)) bitiyor."
+            ? String(localized: .debtsComparisonBothFinish(debtFreeMonth: PlanText.locative(avEnd)))
+            : String(localized: .debtsComparisonFinishDates(avalancheEnd: PlanText.locative(avEnd), snowballEnd: PlanText.locative(sbEnd)))
 
         // Kartopu seçiliyken: Çığ'a göre en erken kapanan "hızlı kazanım".
         if strategy == .snowball, let id = store.debts.quickWinAccountID, let account = store.account(id),
            let date = snowball.payoffDate(id) {
             let month = PlanText.locative(Fmt.monthName(date))
             second = account.kind == .person
-                ? "Kartopu’nda \(PlanText.dative(account.name)) borcun \(month) kapanıyor."
-                : "Kartopu’nda \(account.name) \(month) kapanıyor."
+                ? String(localized: .debtsComparisonQuickWinPerson(personName: PlanText.dative(account.name), payoffMonth: month))
+                : String(localized: .debtsComparisonQuickWinAccount(debtName: account.name, payoffMonth: month))
         }
         return first + " " + second
     }
@@ -327,9 +327,9 @@ struct PlanDebtsSection: View {
         var due: Date?
 
         switch account.kind {
-        case .creditCard: parts.append("Kredi kartı")
+        case .creditCard: parts.append(String(localized: .debtsOrderCreditCard))
         case .loan: parts.append(account.institution)
-        case .person: parts.append(rate > 0 ? "Kişi" : "Faizsiz")
+        case .person: parts.append(rate > 0 ? String(localized: .debtsOrderPerson) : String(localized: .debtsNoInterest))
         default: parts.append(account.kind.title)
         }
         if strategy == .avalanche && rate > 0 {
@@ -338,18 +338,18 @@ struct PlanDebtsSection: View {
 
         let month = plan.payoffMonth(account.id)
         if account.kind == .loan, let next = status?.nextInstallments.first, let total = account.installmentsTotal {
-            parts.append("taksit \(next.number)/\(total)")
+            parts.append(String(localized: .debtsOrderLoanPayment(nextPaymentNumber: next.number, totalPayments: total)))
         } else if rate == 0 && strategy == .avalanche {
-            parts.append("sona koydum")
+            parts.append(String(localized: .debtsOrderPaidLast))
         } else if let month, month <= 2, let date = plan.payoffDate(account.id) {
-            parts.append(PlanText.locative(Fmt.monthShort(date)) + " kapanır")
+            parts.append(String(localized: .debtsOrderPaidOffIn(payoffMonth: PlanText.locative(Fmt.monthShort(date)))))
         } else if account.kind == .creditCard, let next = account.nextPaymentDate {
             due = next
         } else if let date = plan.payoffDate(account.id) {
             let label = (month ?? 0) <= 12 ? Fmt.monthShort(date) : Fmt.monthYearShort(date)
-            parts.append(PlanText.locative(label) + " kapanır")
+            parts.append(String(localized: .debtsOrderPaidOffIn(payoffMonth: PlanText.locative(label))))
         } else if month == nil {
-            parts.append("planda kapanmıyor")
+            parts.append(String(localized: .debtsOrderNotPaidOffInPlan))
         }
         return (parts.joined(separator: " · "), due)
     }

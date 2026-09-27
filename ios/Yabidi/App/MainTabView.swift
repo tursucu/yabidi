@@ -18,27 +18,27 @@ struct MainTabView: View {
         @Bindable var router = router
 
         return TabView(selection: $router.tab) {
-            Tab("Özet", systemImage: "chart.pie", value: AppTab.home) {
+            Tab(.tabSummary, systemImage: "chart.pie", value: AppTab.home) {
                 NavigationStack(path: $router.homePath) {
                     HomeView().ybRouteDestinations()
                 }
             }
-            Tab("Hareketler", systemImage: "list.bullet.rectangle", value: AppTab.transactions) {
+            Tab(.tabTransactions, systemImage: "list.bullet.rectangle", value: AppTab.transactions) {
                 NavigationStack(path: $router.transactionsPath) {
                     TransactionsView().ybRouteDestinations()
                 }
             }
-            Tab("Asistan", systemImage: "sparkles", value: AppTab.assistant) {
+            Tab(.tabAssistant, systemImage: "sparkles", value: AppTab.assistant) {
                 NavigationStack(path: $router.assistantPath) {
                     AssistantView().ybRouteDestinations()
                 }
             }
-            Tab("Planlar", systemImage: "target", value: AppTab.plans) {
+            Tab(.tabPlans, systemImage: "target", value: AppTab.plans) {
                 NavigationStack(path: $router.plansPath) {
                     PlansView().ybRouteDestinations()
                 }
             }
-            Tab("Hesaplar", systemImage: "wallet.bifold", value: AppTab.accounts) {
+            Tab(.tabAccounts, systemImage: "wallet.bifold", value: AppTab.accounts) {
                 NavigationStack(path: $router.accountsPath) {
                     AccountsView().ybRouteDestinations()
                 }

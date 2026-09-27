@@ -250,6 +250,16 @@ func expense(category, amount string, at time.Time) store.Transaction {
 	return store.Transaction{Kind: "expense", Category: category, Amount: dec(amount), Date: at, Currency: "TRY"}
 }
 
+// withCurrency hareketlerin verilen birimdeki kopyasıdır.
+func withCurrency(txs []store.Transaction, currency string) []store.Transaction {
+	out := make([]store.Transaction, len(txs))
+	for i, tx := range txs {
+		tx.Currency = currency
+		out[i] = tx
+	}
+	return out
+}
+
 func TestBudgetThresholds(t *testing.T) {
 	ist := loc(t, "Europe/Istanbul")
 	sep := func(d int) time.Time { return time.Date(2026, 9, d, 12, 0, 0, 0, ist) }
@@ -383,7 +393,8 @@ func TestWeeklySummaryWeekStart(t *testing.T) {
 		expense("market", "999.00", at(27, 9)), // sonraki Pazar: sonraki hafta
 	}
 	for _, currency := range []string{"USD", "CAD"} {
-		in := Input{Profile: profile("America/New_York"), Transactions: txs}
+		// Hareketler kullanıcının biriminde (toplamlar taban para birimine çevrilir).
+		in := Input{Profile: profile("America/New_York"), Transactions: withCurrency(txs, currency)}
 		in.Profile.NotifyWeekly, in.Profile.BaseCurrency = true, currency
 		if got := Plan(in, at(26, 18).Add(59*time.Minute)); len(got) != 0 {
 			t.Fatalf("%s: Cumartesi 19:00'dan önce: %s", currency, keys(got))

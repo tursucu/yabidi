@@ -7,7 +7,7 @@ struct YBToolbarAddButton: View {
     let label: Text
     let action: () -> Void
 
-    init(_ label: LocalizedStringKey, action: @escaping () -> Void) {
+    init(_ label: LocalizedStringResource, action: @escaping () -> Void) {
         self.label = Text(label)
         self.action = action
     }
@@ -40,6 +40,6 @@ struct YBHideAmountsButton: View {
         } label: {
             Image(systemName: store.amountsHidden ? "eye" : "eye.slash")
         }
-        .accessibilityLabel(store.amountsHidden ? Text("Tutarları göster") : Text("Tutarları gizle"))
+        .accessibilityLabel(store.amountsHidden ? Text(.dsHideAmountsShow) : Text(.dsHideAmountsHide))
     }
 }

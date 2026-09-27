@@ -18,7 +18,7 @@ struct PaywallView: View {
     @State private var isShowingNotice = false
     @State private var purchaseFeedback = 0
     /// Ekran açıkken Premium açılırsa (satın alma, geri yükleme, onaylanan "Satın Almayı Sor") gösterilecek bant.
-    @State private var successMessage = String(localized: "Premium açıldı")
+    @State private var successMessage = String(localized: .paywallToastActivated)
 
     static let termsURL = URL(string: "https://yabidi.com/terms")!
     static let privacyURL = URL(string: "https://yabidi.com/privacy")!
@@ -42,7 +42,7 @@ struct PaywallView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    Text("Yapay zekâ asistanında aylık mesaj sınırı yok: yazarak ya da sesle.")
+                    Text(.paywallIntro)
                         .font(.body)
                         .foregroundStyle(.ybTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +77,7 @@ struct PaywallView: View {
             router.showToast(successMessage)
         }
         .alert(notice?.title ?? Text(verbatim: ""), isPresented: $isShowingNotice, presenting: notice) { _ in
-            Button("Tamam", role: .cancel) {}
+            Button(.commonOk, role: .cancel) {}
         } message: { notice in
             notice.message
         }
@@ -106,7 +106,7 @@ struct PaywallView: View {
             }
             .buttonStyle(.plain)
             .disabled(busy)
-            .accessibilityLabel("Kapat")
+            .accessibilityLabel(.commonClose)
         }
     }
 
@@ -114,9 +114,9 @@ struct PaywallView: View {
     /// sesli. Ücretsizde kalanlar da söylenir (docs/launch/app-review.md §9).
     private var benefits: some View {
         VStack(alignment: .leading, spacing: YBSpace.s3) {
-            YBBenefitRow(systemImage: "text.bubble", text: Text("Asistana istediğin kadar yaz"))
-            YBBenefitRow(systemImage: "waveform", text: Text("Asistanla istediğin kadar sesli konuş"))
-            Text("Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda \(freeLimit) mesaj.")
+            YBBenefitRow(systemImage: "text.bubble", text: Text(.paywallBenefitUnlimitedChat))
+            YBBenefitRow(systemImage: "waveform", text: Text(.paywallBenefitUnlimitedVoice))
+            Text(.paywallFreePlanNote(freeLimit: freeLimit))
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -141,14 +141,14 @@ struct PaywallView: View {
             .padding(.top, YBSpace.s2 + 11) // yıllık plan rozeti kartın üst kenarına taşar
         case .failed, .loaded:
             VStack(alignment: .leading, spacing: YBSpace.s3) {
-                Text("Planlar yüklenemedi")
+                Text(.paywallPlansLoadFailedTitle)
                     .font(.headline)
                     .foregroundStyle(.ybText)
-                Text("App Store'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.")
+                Text(.paywallPlansLoadFailedMessage)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Tekrar dene") { Task { await subscriptions.loadProducts() } }
+                Button(.commonRetry) { Task { await subscriptions.loadProducts() } }
                     .buttonStyle(.yb(.secondary, size: .block))
             }
             .padding(YBSpace.s4)
@@ -157,7 +157,7 @@ struct PaywallView: View {
             HStack {
                 Spacer()
                 ProgressView()
-                    .accessibilityLabel("Planlar yükleniyor")
+                    .accessibilityLabel(.paywallPlansLoading)
                 Spacer()
             }
             .frame(minHeight: 150)
@@ -173,7 +173,7 @@ struct PaywallView: View {
             HStack(spacing: YBSpace.s3) {
                 YBRadio(isOn: isSelected)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isYearly ? "Yıllık" : "Aylık")
+                    Text(isYearly ? LocalizedStringResource.paywallPlanYearlyTitle : .paywallPlanMonthlyTitle)
                         .font(.headline)
                         .foregroundStyle(.ybText)
                     planSubtitle(product)
@@ -196,7 +196,7 @@ struct PaywallView: View {
             .ybSelectable(isSelected: isSelected)
             .overlay(alignment: .topTrailing) {
                 if isYearly {
-                    YBBadge(text: String(localized: "En avantajlı"), tone: .premium)
+                    YBBadge(text: .paywallPlanBestValueBadge, tone: .premium)
                         .offset(x: -14, y: -11)
                 }
             }
@@ -210,11 +210,10 @@ struct PaywallView: View {
 
     /// "7 gün ücretsiz, sonra her yıl yenilenir" / "Her ay yenilenir".
     private func planSubtitle(_ product: Product) -> Text {
-        let renews = product.id == SubscriptionService.yearlyID ? Text("Her yıl yenilenir") : Text("Her ay yenilenir")
         if subscriptions.showsTrial(for: product), let trial = SubscriptionService.freeTrial(of: product) {
-            return Text("\(Self.durationText(trial)) ücretsiz, sonra her yıl yenilenir")
+            return Text(.paywallPlanTrialThenYearly(duration: Self.durationText(trial)))
         }
-        return renews
+        return product.id == SubscriptionService.yearlyID ? Text(.paywallPlanRenewsYearly) : Text(.paywallPlanRenewsMonthly)
     }
 
     /// Premium açıkken planların yerine: durum ve App Store'daki abonelik yönetimi (iptal, plan değişikliği).
@@ -222,10 +221,10 @@ struct PaywallView: View {
         HStack(spacing: YBSpace.s3) {
             IconTile(systemImage: "crown.fill", primary: true, size: 32)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Premium açık")
+                Text(.paywallActiveTitle)
                     .font(.headline)
                     .foregroundStyle(.ybText)
-                Text("Aboneliğini App Store'dan yönetebilir ya da planını değiştirebilirsin.")
+                Text(.paywallActiveMessage)
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -247,7 +246,7 @@ struct PaywallView: View {
                     if subscriptions.isPurchasing {
                         ProgressView()
                             .tint(.ybOnPrimary)
-                        Text("Başlatılıyor…")
+                        Text(.paywallCtaStarting)
                     } else {
                         primaryTitle
                     }
@@ -290,36 +289,38 @@ struct PaywallView: View {
     }
 
     private var primaryTitle: Text {
-        if isPremium { return Text("Aboneliği yönet") }
-        guard let product = selected else { return Text("Premium'a geç") }
+        if isPremium { return Text(.paywallCtaManage) }
+        guard let product = selected else { return Text(.paywallCtaGoPremium) }
         if subscriptions.showsTrial(for: product), let trial = SubscriptionService.freeTrial(of: product) {
-            return Text("\(Self.durationText(trial)) ücretsiz dene")
+            return Text(.paywallCtaTryFree(duration: Self.durationText(trial)))
         }
-        return product.id == SubscriptionService.yearlyID ? Text("Yıllık aboneliği başlat") : Text("Aylık aboneliği başlat")
+        return product.id == SubscriptionService.yearlyID ? Text(.paywallCtaSubscribeYearly) : Text(.paywallCtaSubscribeMonthly)
     }
 
     /// Fiyat, dönem, otomatik yenileme ve iptal (App Review 3.1.2, docs/launch/app-review.md §9). Fiyat yalnızca
     /// App Store'dan (`displayPrice`).
+    /// Ücret cümlesi ve yenileme cümlesi ayrı metinlerdir (her dilde tam cümle); aralarında bir boşluk.
     private func disclosure(_ product: Product) -> Text {
         let price = product.displayPrice
-        let charge: Text
+        let yearly = product.id == SubscriptionService.yearlyID
+        let charge: String
         if subscriptions.showsTrial(for: product), let trial = SubscriptionService.freeTrial(of: product) {
-            charge = Text("\(Self.durationText(trial)) ücretsiz deneme bitince yıllık \(price) Apple hesabından alınır. Denemenin bitmesinden en az 24 saat önce iptal edersen ücret alınmaz.")
-        } else if product.id == SubscriptionService.yearlyID {
-            charge = Text("Onayladığında yıllık \(price) Apple hesabından alınır.")
+            charge = String(localized: .paywallDisclosureTrial(duration: Self.durationText(trial), price: price))
+        } else if yearly {
+            charge = String(localized: .paywallDisclosureYearly(price: price))
         } else {
-            charge = Text("Onayladığında aylık \(price) Apple hesabından alınır.")
+            charge = String(localized: .paywallDisclosureMonthly(price: price))
         }
-        let cycle = product.id == SubscriptionService.yearlyID ? Text("her yıl") : Text("her ay")
-        return Text("\(charge) Dönem bitmeden en az 24 saat önce iptal etmezsen abonelik \(cycle) aynı fiyatla otomatik yenilenir. Ayarlar › adın › Abonelikler bölümünden yönetebilir ya da iptal edebilirsin.")
+        let renew = yearly ? String(localized: .paywallDisclosureRenewYearly) : String(localized: .paywallDisclosureRenewMonthly)
+        return Text(verbatim: charge + " " + renew)
     }
 
     private var restoreLink: some View {
         Button(action: restore) {
             if subscriptions.isRestoring {
-                Text("Geri yükleniyor…")
+                Text(.paywallRestoreInProgress)
             } else {
-                Text("Satın alımları geri yükle")
+                Text(.paywallRestoreButton)
             }
         }
         .buttonStyle(.plain)
@@ -330,7 +331,7 @@ struct PaywallView: View {
 
     private var termsLink: some View {
         Link(destination: Self.termsURL) {
-            Text("Kullanım Koşulları")
+            Text(.paywallLinkTerms)
         }
         .foregroundStyle(.ybPrimary)
         .frame(minHeight: YBSize.touchMin)
@@ -338,7 +339,7 @@ struct PaywallView: View {
 
     private var privacyLink: some View {
         Link(destination: Self.privacyURL) {
-            Text("Gizlilik Politikası")
+            Text(.paywallLinkPrivacy)
         }
         .foregroundStyle(.ybPrimary)
         .frame(minHeight: YBSize.touchMin)
@@ -359,7 +360,7 @@ struct PaywallView: View {
             return
         }
         guard let product = selected else { return }
-        successMessage = String(localized: "Premium açıldı")
+        successMessage = String(localized: .paywallToastActivated)
         Task {
             switch await subscriptions.purchase(product) {
             case .purchased, .cancelled:
@@ -380,7 +381,7 @@ struct PaywallView: View {
 
     private func restore() {
         guard !busy else { return }
-        successMessage = String(localized: "Premium geri yüklendi")
+        successMessage = String(localized: .paywallToastRestored)
         Task {
             switch await subscriptions.restore() {
             case .restored, .cancelled:
@@ -404,28 +405,37 @@ struct PaywallView: View {
 
     // MARK: - Dönem metinleri
 
-    /// Dönem birimi: "yıl", "ay"; birden çoksa "3 ay".
+    /// Dönem birimi: "yıl", "ay" ("year", "month"); birden çoksa süre ("3 ay", "3 months").
     static func unitName(_ product: Product) -> String {
         guard let period = product.subscription?.subscriptionPeriod else { return "" }
-        let unit = switch period.unit {
-        case .day: String(localized: "gün")
-        case .week: String(localized: "hafta")
-        case .month: String(localized: "ay")
-        case .year: String(localized: "yıl")
+        guard period.value == 1 else { return durationText(period) }
+        return switch period.unit {
+        case .day: String(localized: .paywallUnitDay)
+        case .week: String(localized: .paywallUnitWeek)
+        case .month: String(localized: .paywallUnitMonth)
+        case .year: String(localized: .paywallUnitYear)
         @unknown default: ""
         }
-        return period.value == 1 ? unit : "\(period.value) \(unit)"
     }
 
-    /// Deneme süresi: haftalar gün olarak ("7 gün"), diğerleri birimiyle ("1 ay").
+    /// Deneme süresi yerel ayarın süre biçimiyle: haftalar gün olarak ("7 gün", "7 days"), diğerleri birimiyle ("1 ay",
+    /// "1 month").
     static func durationText(_ period: Product.SubscriptionPeriod) -> String {
+        var components = DateComponents()
         switch period.unit {
-        case .day: String(localized: "\(period.value) gün")
-        case .week: String(localized: "\(period.value * 7) gün")
-        case .month: String(localized: "\(period.value) ay")
-        case .year: String(localized: "\(period.value) yıl")
-        @unknown default: String(localized: "\(period.value) gün")
+        case .day: components.day = period.value
+        case .week: components.day = period.value * 7
+        case .month: components.month = period.value
+        case .year: components.year = period.value
+        @unknown default: components.day = period.value
         }
+        let formatter = DateComponentsFormatter()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = L10n.locale
+        formatter.calendar = calendar
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = [.day, .month, .year]
+        return formatter.string(from: components) ?? ""
     }
 }
 
@@ -437,27 +447,27 @@ private enum PaywallNotice {
 
     var title: Text {
         switch self {
-        case .pending: Text("Onay bekleniyor")
-        case .signInRequired: Text("Önce giriş yap")
-        case .otherAccount: Text("Abonelik başka bir hesapta")
-        case .notVerifiedYet: Text("Satın alma doğrulanıyor")
-        case .nothingFound: Text("Geri yüklenecek satın alım yok")
-        case .failed: Text("İşlem tamamlanamadı")
+        case .pending: Text(.paywallNoticePendingTitle)
+        case .signInRequired: Text(.paywallNoticeSignInTitle)
+        case .otherAccount: Text(.paywallNoticeOtherAccountTitle)
+        case .notVerifiedYet: Text(.paywallNoticeVerifyingTitle)
+        case .nothingFound: Text(.paywallRestoreNothingFoundTitle)
+        case .failed: Text(.paywallNoticeFailedTitle)
         }
     }
 
     var message: Text {
         switch self {
         case .pending:
-            Text("Satın alma onaylanınca Premium kendiliğinden açılır.")
+            Text(.paywallNoticePendingMessage)
         case .signInRequired:
-            Text("Premium hesabına bağlanır. Satın almak için yabidi hesabınla giriş yap.")
+            Text(.paywallNoticeSignInMessage)
         case .otherAccount:
-            Text("Bu Apple hesabındaki yabidi Premium başka bir yabidi hesabına bağlı. O hesapla giriş yaparak kullanabilirsin.")
+            Text(.paywallNoticeOtherAccountMessage)
         case .notVerifiedYet:
-            Text("App Store satın almayı tamamladı. Sunucuya ulaşınca Premium açılır; tekrar ödeme yapma.")
+            Text(.paywallNoticeVerifyingMessage)
         case .nothingFound:
-            Text("Bu Apple hesabıyla yapılmış etkin bir yabidi Premium aboneliği bulunamadı.")
+            Text(.paywallRestoreNothingFoundMessage)
         case .failed(let message):
             Text(verbatim: message)
         }

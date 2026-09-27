@@ -29,6 +29,29 @@ type Device struct {
 	UpdatedAt   time.Time `bson:"updatedAt"`
 }
 
+// NewestLocale en son kaydolan (güncellenen) cihazın dilidir; eşitse ilk
+// kaydı yeni olan, o da eşitse listede sonra gelen. Dili boş cihaz sayılmaz;
+// hiçbiri yoksa boş.
+func NewestLocale(devices []Device) string {
+	// newer a b'den yeni mi: güncelleme anı, eşitse ilk kayıt anı; o da eşitse a (listede sonra gelen).
+	newer := func(a, b *Device) bool {
+		if !a.UpdatedAt.Equal(b.UpdatedAt) {
+			return a.UpdatedAt.After(b.UpdatedAt)
+		}
+		return !a.CreatedAt.Before(b.CreatedAt)
+	}
+	var best *Device
+	for i := range devices {
+		if d := &devices[i]; d.Locale != "" && (best == nil || newer(d, best)) {
+			best = d
+		}
+	}
+	if best == nil {
+		return ""
+	}
+	return best.Locale
+}
+
 // Devices cihaz deposu.
 type Devices interface {
 	// RegisterDevice cihazı (userId, token) ile ekler ya da günceller. Token

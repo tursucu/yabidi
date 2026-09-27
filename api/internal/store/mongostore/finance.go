@@ -49,6 +49,10 @@ func (s *Store) FinanceState(ctx context.Context, userID store.ID) (store.Financ
 	return st, nil
 }
 
+func (s *Store) FinanceProfile(ctx context.Context, userID store.ID) (store.FinanceProfile, error) {
+	return s.resolvedProfile(ctx, userID)
+}
+
 // profilePatch saklanan profil belgesidir; yoksa boş (her alan varsayılan).
 func (s *Store) profilePatch(ctx context.Context, userID store.ID) (store.FinanceProfilePatch, error) {
 	var p store.FinanceProfilePatch
@@ -298,6 +302,8 @@ func financeValidators() map[string]bson.M {
 				"notifyWeekly": boolean,
 				"timeZone":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 64},
 				"baseCurrency": currency,
+				"country":      bson.M{"bsonType": "string", "minLength": 2, "maxLength": 2},
+				"locale":       bson.M{"bsonType": "string", "minLength": 2, "maxLength": 35},
 				"netWorthSnapshots": bson.M{
 					"bsonType": "array",
 					"maxItems": 120,

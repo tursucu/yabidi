@@ -5,10 +5,12 @@ import Testing
 /// spec/chart-axis.json
 struct ChartAxisFixture: Decodable, Sendable {
     struct Money: Decodable, Sendable, CustomTestStringConvertible {
+        /// Yerel ayar; yoksa "tr".
+        let locale: String?
         let value: Double
         let currency: String?
         let expected: String
-        var testDescription: String { "\(value) \(currency ?? "TRY")" }
+        var testDescription: String { "\(locale ?? "tr") \(value) \(currency ?? "TRY")" }
     }
 
     struct Step: Decodable, Sendable, CustomTestStringConvertible {
@@ -25,7 +27,8 @@ struct ChartAxisFixture: Decodable, Sendable {
 struct ChartAxisTests {
     @Test("ChartAxis.money", arguments: try Spec.chartAxis().money)
     func money(_ c: ChartAxisFixture.Money) {
-        #expect(ChartAxis.money(c.value, currency: c.currency ?? "TRY") == c.expected)
+        #expect(ChartAxis.money(c.value, currency: c.currency ?? "TRY", locale: Locale(identifier: c.locale ?? "tr"))
+            == c.expected)
     }
 
     @Test("ChartAxis.niceStep", arguments: try Spec.chartAxis().niceStep)

@@ -137,6 +137,11 @@ type NetWorthSnapshot struct {
 // PaymentReminderDays kaç gün önce (0–7); NotifyBudget bütçe %80 ve aşım;
 // NotifyWeekly haftalık özet; TimeZone IANA saat dilimi (hatırlatmalar bu
 // saatle hesaplanır, uygulama her açılışta yazar).
+//
+// Ülke ve dil ayrıdır (docs/decisions/markets-and-localization.md §1):
+// Country bankaları, para birimini ve kuralları belirler (kurulumda
+// onaylanır); Locale sunucu metinlerinin (hatırlatma, e-posta, varsayılan
+// başlık) dilidir, uygulama her açılışta yazar. İkisi de yazılmamışsa boştur.
 type FinanceProfile struct {
 	UserName            string
 	Onboarded           bool
@@ -150,7 +155,9 @@ type FinanceProfile struct {
 	NotifyBudget        bool
 	NotifyWeekly        bool
 	TimeZone            string
-	BaseCurrency        string // toplamların para birimi (ISO 4217)
+	BaseCurrency        string // toplamların para birimi (ISO 4217); yazılmamışsa ülkeden (BaseCurrencyFor)
+	Country             string // ISO 3166-1 alfa-2 ("US"); boş: bilinmiyor
+	Locale              string // BCP 47 ("en-US", "fr-CA", "tr-TR"); boş: bilinmiyor
 }
 
 // Profil varsayılanları.
@@ -162,10 +169,30 @@ const (
 	DefaultNotifyBudget        = true
 	DefaultNotifyWeekly        = false
 	DefaultTimeZone            = "Europe/Istanbul"
-	DefaultBaseCurrency        = "TRY"
+	// DefaultBaseCurrency ülkesi de yazılmamış (eski) profilin taban para birimi (BaseCurrencyFor).
+	DefaultBaseCurrency = "TRY"
 	// MaxPaymentReminderDays paymentReminderDays üst sınırı (alt sınır 0: yalnızca son gün).
 	MaxPaymentReminderDays = 7
 )
+
+// countryCurrencies ilk pazarların para birimleri (docs/decisions/markets-and-localization.md §2).
+// Tabloda olmayan ülke USD alır: uygulama ABD önce çıkar, ülke profili
+// (spec/countries) geldikçe tablo büyür.
+var countryCurrencies = map[string]string{"US": "USD", "CA": "CAD", "TR": "TRY"}
+
+// BaseCurrencyFor kullanıcının kendisi seçmediği taban para birimidir: ülkenin
+// para birimi (US USD, CA CAD, TR TRY; başka ülke USD). Ülke boşsa (yeni
+// uygulama henüz yazmamış eski Türk kullanıcı) DefaultBaseCurrency (TRY):
+// bugünkü kullanıcıların para birimi ülkeleri yazılana kadar değişmez.
+func BaseCurrencyFor(country string) string {
+	if country == "" {
+		return DefaultBaseCurrency
+	}
+	if c, ok := countryCurrencies[strings.ToUpper(country)]; ok {
+		return c
+	}
+	return "USD"
+}
 
 // FinanceProfilePatch profilin yazılacak alanlarıdır; nil alana dokunulmaz.
 // NetWorthSnapshots nil değilse listenin tamamının yerine geçer (boş liste
@@ -186,6 +213,8 @@ type FinanceProfilePatch struct {
 	NotifyWeekly        *bool               `bson:"notifyWeekly,omitempty"`
 	TimeZone            *string             `bson:"timeZone,omitempty"`
 	BaseCurrency        *string             `bson:"baseCurrency,omitempty"`
+	Country             *string             `bson:"country,omitempty"`
+	Locale              *string             `bson:"locale,omitempty"`
 }
 
 // Empty hiçbir alan dolu değilse true.
@@ -193,7 +222,7 @@ func (p FinanceProfilePatch) Empty() bool {
 	return p.UserName == nil && p.Onboarded == nil && p.DebtStrategy == nil && p.DebtMonthlyBudget == nil &&
 		p.AIMessagesUsed == nil && p.AIMessagesMonth == nil && p.AmountsHidden == nil && p.NetWorthSnapshots == nil &&
 		p.NotifyPayments == nil && p.PaymentReminderDays == nil && p.NotifyBudget == nil &&
-		p.NotifyWeekly == nil && p.TimeZone == nil && p.BaseCurrency == nil
+		p.NotifyWeekly == nil && p.TimeZone == nil && p.BaseCurrency == nil && p.Country == nil && p.Locale == nil
 }
 
 // Apply patch'in dolu alanlarını p'ye yazar.
@@ -240,6 +269,12 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 	if patch.BaseCurrency != nil {
 		p.BaseCurrency = patch.BaseCurrency
 	}
+	if patch.Country != nil {
+		p.Country = patch.Country
+	}
+	if patch.Locale != nil {
+		p.Locale = patch.Locale
+	}
 }
 
 // Resolve eksik alanları varsayılanla doldurur. Selamlama adı (userName) ayrıca
@@ -247,6 +282,8 @@ func (p *FinanceProfilePatch) Apply(patch FinanceProfilePatch) {
 // kayıtta tam adın son kelimesi dışındaki kısmı), o da yoksa boş kalır. Kişi
 // adını uygulamada değiştirince (SetUserName) yazılmış selamlama adı silinir;
 // böylece selamlama her zaman tek kaynaktan, kullanıcı kaydındaki addan gelir.
+// Taban para birimi kullanıcı yazdıysa odur, yazmadıysa ülkeden gelir
+// (BaseCurrencyFor; ülke de yoksa TRY).
 func (p FinanceProfilePatch) Resolve(firstName string) FinanceProfile {
 	out := FinanceProfile{
 		DebtStrategy:        DefaultDebtStrategy,
@@ -257,7 +294,6 @@ func (p FinanceProfilePatch) Resolve(firstName string) FinanceProfile {
 		NotifyBudget:        DefaultNotifyBudget,
 		NotifyWeekly:        DefaultNotifyWeekly,
 		TimeZone:            DefaultTimeZone,
-		BaseCurrency:        DefaultBaseCurrency,
 	}
 	if p.UserName != nil {
 		out.UserName = *p.UserName
@@ -297,6 +333,13 @@ func (p FinanceProfilePatch) Resolve(firstName string) FinanceProfile {
 	if p.TimeZone != nil {
 		out.TimeZone = *p.TimeZone
 	}
+	if p.Country != nil {
+		out.Country = *p.Country
+	}
+	if p.Locale != nil {
+		out.Locale = *p.Locale
+	}
+	out.BaseCurrency = BaseCurrencyFor(out.Country)
 	if p.BaseCurrency != nil {
 		out.BaseCurrency = *p.BaseCurrency
 	}
@@ -424,6 +467,8 @@ func upperAll(ids []string) []string {
 type Finance interface {
 	// FinanceState kullanıcının tüm finans verisini döndürür; profil yoksa varsayılanlar.
 	FinanceState(ctx context.Context, userID ID) (FinanceState, error)
+	// FinanceProfile yalnızca profildir (FinanceState.Profile ile aynı; kayıtlar okunmaz).
+	FinanceProfile(ctx context.Context, userID ID) (FinanceProfile, error)
 	// ApplyFinanceChanges partiyi uygular. Aynı parti tekrar gelirse sonuç
 	// değişmez (idempotent). Çok belgeli işlem yoktur; yarıda kalan parti
 	// yeniden gönderilerek tamamlanır. upserted profil hariç upsert sayısı,

@@ -37,11 +37,11 @@ struct AsstMessageView: View {
         case .greeting:
             AsstAssistantBubble {
                 Text(store.userName.isEmpty
-                     ? "Merhaba. Bugün ne yapmak istersin?"
-                     : "Merhaba \(store.userName). Bugün ne yapmak istersin?")
+                     ? String(localized: .assistantGreetingGeneric)
+                     : String(localized: .assistantGreetingNamed(userName: store.userName)))
             }
         case .legal:
-            Text("Finansal tavsiye vermem; rakamları gösterir, seçenek sunarım. Hiçbir şeyi onayın olmadan kaydetmem.")
+            Text(.assistantLegalNote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -62,7 +62,7 @@ struct AsstMessageView: View {
         case .failure(let failure):
             let canRetry = failure.retryText != nil && !failure.retried && model.canSend(store)
             YBBanner(tone: .warning, text: failure.message,
-                     actionTitle: canRetry ? String(localized: "Tekrar dene") : nil) {
+                     actionTitle: canRetry ? String(localized: .commonRetry) : nil) {
                 model.retry(message.id, store: store)
             }
             .padding(.leading, AsstMetrics.indent)
@@ -84,15 +84,15 @@ struct AsstMessageView: View {
                         Button {
                             UIPasteboard.general.string = AsstText.plain(AsstText.resolve(source, hidden: store.amountsHidden))
                         } label: {
-                            Label("Kopyala", systemImage: "doc.on.doc")
+                            Label(.assistantMessageCopy, systemImage: "doc.on.doc")
                         }
                         Button {
                             model.sheet = .report(message.id)
                         } label: {
-                            Label("Bildir", systemImage: "flag")
+                            Label(.assistantReportAction, systemImage: "flag")
                         }
                     }
-                    .accessibilityAction(named: Text("Bildir")) { model.sheet = .report(message.id) }
+                    .accessibilityAction(named: Text(.assistantReportAction)) { model.sheet = .report(message.id) }
                 // Görünür "Bildir": yapay zekanın her cevabının (turun son balonu) altında.
                 if model.showsReportButton(for: message) {
                     AsstReportButton { model.sheet = .report(message.id) }
@@ -118,7 +118,7 @@ struct AsstReportButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label("Bildir", systemImage: "flag")
+            Label(.assistantReportAction, systemImage: "flag")
                 .labelStyle(.titleAndIcon)
                 .font(.caption)
                 .foregroundStyle(.ybTextSecondary)
@@ -127,8 +127,8 @@ struct AsstReportButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Bu cevabı bildir")
-        .accessibilityHint("Yanlış, tavsiye içeren ya da uygunsuz cevabı bize iletir")
+        .accessibilityLabel(.assistantReportA11yLabel)
+        .accessibilityHint(.assistantReportA11yHint)
     }
 }
 
@@ -207,9 +207,9 @@ struct AsstPhotoAttachment: View {
                     Image(systemName: photo.kind == .receipt ? "photo" : "doc.text.image")
                         .font(.system(size: 30, weight: .regular))
                     if photo.kind == .receipt {
-                        Text("Fiş fotoğrafı").font(.footnote)
+                        Text(.assistantAttachmentReceiptPhoto).font(.footnote)
                     } else {
-                        Text("Belge fotoğrafı").font(.footnote)
+                        Text(.assistantAttachmentDocumentPhoto).font(.footnote)
                     }
                 }
                 .foregroundStyle(.ybTextSecondary)
@@ -226,10 +226,10 @@ struct AsstPhotoAttachment: View {
 
     private var accessibilityText: Text {
         switch (photo.kind, photo.isBlurry) {
-        case (.receipt, false): Text("Fiş fotoğrafı")
-        case (.receipt, true): Text("Bulanık fiş fotoğrafı")
-        case (.document, false): Text("Belge fotoğrafı")
-        case (.document, true): Text("Bulanık belge fotoğrafı")
+        case (.receipt, false): Text(.assistantAttachmentReceiptPhoto)
+        case (.receipt, true): Text(.assistantAttachmentReceiptPhotoBlurry)
+        case (.document, false): Text(.assistantAttachmentDocumentPhoto)
+        case (.document, true): Text(.assistantAttachmentDocumentPhotoBlurry)
         }
     }
 }
@@ -307,7 +307,7 @@ struct AsstChipRow: View {
                     // Mesaj hakkı dolunca pasif çip (`yb-chip-ai.is-disabled`).
                     YBAIChip(title: chip.title, systemImage: chip.systemImage)
                         .disabled(true)
-                        .accessibilityValue(Text("Mesaj hakkın doldu"))
+                        .accessibilityValue(Text(.assistantChipQuotaReachedA11yValue))
                 } else {
                     YBAIChip(title: chip.title, systemImage: chip.systemImage) {
                         model.tap(chip, in: messageID, store: store, router: router)

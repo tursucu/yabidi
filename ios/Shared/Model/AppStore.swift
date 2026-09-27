@@ -64,14 +64,21 @@ final class AppStore {
     /// Gerçek mod boş başlar; veri girişten sonra sunucudan gelir (`apply`).
     init(mode: DataMode = .current) {
         self.mode = mode
-        if mode == .demo { view = FinanceView.demo ?? FinanceView() }
+        if mode == .demo {
+            view = FinanceView.demo ?? FinanceView()
+            Fmt.defaultCurrency = view.profile.baseCurrency
+            Fmt.amountUnit = view.marketRules.amountUnit ?? Fmt.fallbackAmountUnit(view.profile.baseCurrency)
+        }
     }
 
     // MARK: - Sunucu görünümü
 
-    /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı.
+    /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı. Para birimi verilmeyen tutarlar
+    /// profilin temel para birimiyle yazılır (`Fmt.defaultCurrency`).
     func apply(_ view: FinanceView) {
         if view.profile.aiMessagesUsed != self.view.profile.aiMessagesUsed { aiMessagesSentLocally = 0 }
+        Fmt.defaultCurrency = view.profile.baseCurrency
+        Fmt.amountUnit = view.marketRules.amountUnit ?? Fmt.fallbackAmountUnit(view.profile.baseCurrency)
         self.view = view
     }
 
@@ -87,6 +94,10 @@ final class AppStore {
 
     var profile: FinanceProfile { view.profile }
     var userName: String { view.profile.userName }
+    /// Toplamların para birimi (profil; kullanıcı seçmediyse ülkesinin para birimi).
+    var baseCurrency: String { view.profile.baseCurrency }
+    /// Kullanıcının ülkesi (ISO alfa-2); bilinmiyorsa boş.
+    var country: String { view.profile.country }
     var onboarded: Bool { view.profile.onboarded }
     /// Arşivdekiler dahil (eski hareketlerdeki hesap adları için).
     var accounts: [Account] { view.accounts }
@@ -295,9 +306,9 @@ final class AppStore {
 
     // MARK: - Tutar gösterimi
 
-    /// Gizli moda saygılı tutar metni (birim verilmezse `Fmt.defaultCurrency`).
-    func money(_ value: Decimal, currency: String = Fmt.defaultCurrency, sign: SignDisplay = .auto,
-               decimals: Bool = true) -> String {
+    /// Gizli moda saygılı tutar metni. Para birimi verilmezse kullanıcının temel para birimi (`Fmt.defaultCurrency`:
+    /// profil gelince onun `baseCurrency`'si, o zamana kadar cihazın bölgesininki).
+    func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true) -> String {
         amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency, sign: sign, decimals: decimals)
     }
 

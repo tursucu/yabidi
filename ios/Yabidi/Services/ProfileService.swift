@@ -8,7 +8,8 @@ import os
 /// sürümü (`me.photoVersion`) değişince yeniden indirilir; Google'dan resim yüklenmez.
 /// - Gerçek mod: `FinanceSync.load` finans görünümüyle birlikte yükler, öne gelişte ve aşağı çekmede yenilenir; çıkışta
 ///   boşalır.
-/// - Örnek mod: sabit örnek profil (Ayşe Yılmaz, fotoğrafsız); değişiklik kaydedilmez.
+/// - Örnek mod: setin kişisi (Türkiye Ayşe Yılmaz, ABD Emily Carter, Kanada Sophie Tremblay; fotoğrafsız); değişiklik
+///   kaydedilmez.
 @Observable
 final class ProfileService {
     enum State: Equatable {
@@ -35,9 +36,16 @@ final class ProfileService {
 
     private static let log = Logger(subsystem: "com.yabidi.app", category: "profile")
 
-    /// Örnek verideki kişi (ekran görüntüleri ve tanıtım).
-    static let demoUser = UserProfile(id: "demo", displayName: MockData.userName + " Yılmaz", givenName: MockData.userName,
-                                      familyName: "Yılmaz", email: "ad@ornek.com", emailVerified: true, provider: .email)
+    /// Örnek verideki kişi (ekran görüntüleri ve tanıtım): ad, setin görünümündeki addır (spec/mock-data*.json userName).
+    static var demoUser: UserProfile {
+        let (given, family, email): (String, String, String) = switch DemoMarket.current {
+        case .tr: (MockData.userName, "Yılmaz", "ad@ornek.com")
+        case .us: ("Emily", "Carter", "emily@example.com")
+        case .ca: ("Sophie", "Tremblay", "sophie@example.com")
+        }
+        return UserProfile(id: "demo", displayName: given + " " + family, givenName: given, familyName: family, email: email,
+                           emailVerified: true, provider: .email)
+    }
 
     /// Önizlemeler için örnek profil.
     static let preview = ProfileService(mode: .demo)
@@ -173,6 +181,6 @@ enum ProfilePhotoError: LocalizedError {
     case unreadable
 
     var errorDescription: String? {
-        String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf seç.")
+        String(localized: .errorPhotoUnreadable)
     }
 }

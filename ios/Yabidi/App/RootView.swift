@@ -11,9 +11,9 @@ enum AppearancePreference: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "Sistem"
-        case .light: "Açık"
-        case .dark: "Koyu"
+        case .system: String(localized: .appAppearanceSystem)
+        case .light: String(localized: .appAppearanceLight)
+        case .dark: String(localized: .appAppearanceDark)
         }
     }
 
@@ -147,7 +147,7 @@ struct RootView: View {
             openURL(link)
         }
         .onChange(of: sync.rejectionCount) {
-            router.showToast(String(localized: "Değişiklik kaydedilemedi"), systemImage: "exclamationmark.circle.fill")
+            router.showToast(String(localized: .syncToastChangeNotSaved), systemImage: "exclamationmark.circle.fill")
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

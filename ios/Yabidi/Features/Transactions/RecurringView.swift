@@ -38,12 +38,12 @@ struct RecurringView: View {
                     .transition(.opacity)
             }
             if expenses.isEmpty {
-                YBEmptyState(systemImage: "repeat", title: "Tekrarlayan ödeme yok",
-                             message: "Kira, fatura ya da abonelik ekle; ödeme günü yaklaşınca hatırlatayım.",
-                             actionTitle: "Tekrarlayan ekle") { addRequest = AddRequest(draft: TransactionDraft()) }
+                YBEmptyState(systemImage: "repeat", title: .recurringEmptyTitle,
+                             message: .recurringEmptyMessage,
+                             actionTitle: .recurringAdd) { addRequest = AddRequest(draft: TransactionDraft()) }
             }
             if !upcoming.isEmpty {
-                YBSectionHeader(title: "Yaklaşan")
+                YBSectionHeader(title: .recurringSectionUpcoming)
                 YBList {
                     ForEach(upcoming) { payment in
                         Button {
@@ -53,12 +53,12 @@ struct RecurringView: View {
                             row(payment, paidTx: nil)
                         }
                         .buttonStyle(.ybRow)
-                        .accessibilityHint("Ödemeyi kaydet")
+                        .accessibilityHint(.recurringUpcomingRecordHint)
                     }
                 }
             }
             if !paid.isEmpty {
-                YBSectionHeader(title: "Bu ay ödendi", trailing: store.money(store.recurringOverview.paidTotal))
+                YBSectionHeader(title: .recurringSectionPaidThisMonth, trailing: store.money(store.recurringOverview.paidTotal))
                 YBList {
                     ForEach(paid, id: \.payment.id) { item in
                         NavigationLink(value: Route.transactionDetail(item.tx.id)) {
@@ -70,7 +70,7 @@ struct RecurringView: View {
             }
             let paused = expenses.filter(\.isPaused)
             if !paused.isEmpty {
-                YBSectionHeader(title: "Duraklatıldı")
+                YBSectionHeader(title: .recurringSectionPaused)
                 YBList {
                     ForEach(paused) { payment in
                         row(payment, paidTx: nil)
@@ -78,7 +78,7 @@ struct RecurringView: View {
                 }
             }
         }
-        .navigationTitle("Tekrarlayanlar")
+        .navigationTitle(.recurringTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -87,7 +87,7 @@ struct RecurringView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("Tekrarlayan ekle")
+                .accessibilityLabel(.recurringAdd)
             }
         }
         .sheet(item: $addRequest) { request in
@@ -101,7 +101,7 @@ struct RecurringView: View {
 
     private var summaryCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Aylık sabit ödemeler")
+            Text(.recurringSummaryLabel)
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Text(store.money(store.recurringMonthlyTotal))
@@ -118,9 +118,11 @@ struct RecurringView: View {
     /// "Gelirinin %35’i · 7 ödeme"
     private var summaryLine: String {
         let overview = store.recurringOverview
-        let count = "\(overview.activeCount) ödeme"
+        let count = String(localized: .recurringSummaryPaymentCount(activeCount: overview.activeCount))
         guard let percent = overview.incomeSharePercent else { return count }
-        return "Gelirinin " + Fmt.percent(Double(percent)) + TxTurkish.accusative(percent) + " · " + count
+        // Türkçede yüzde iyelik ekiyle: "Gelirinin %35’i".
+        let share = Fmt.percent(Double(percent)) + (L10n.isTurkish ? TxTurkish.accusative(percent) : "")
+        return String(localized: .recurringSummaryIncomeShare(incomeShare: share)) + " · " + count
     }
 
     // MARK: Zam içgörüsü
@@ -138,12 +140,14 @@ struct RecurringView: View {
         return nil
     }
 
-    /// "Video aboneliğin zamlandı": iyelikli tamlamada (abonelik-i) ikinci tekil kişi, diğerlerinde ad olduğu gibi.
+    /// "Netflix went up"; Türkçede "Video aboneliğin zamlandı": iyelikli tamlamada (abonelik-i) ikinci tekil kişi, diğerlerinde
+    /// ad olduğu gibi.
     private func headline(_ title: String) -> String {
+        guard L10n.isTurkish else { return String(localized: .recurringPriceIncreaseTitle(paymentTitle: title)) }
         let words = title.split(separator: " ")
         let last = words.last.map(String.init) ?? title
-        if words.count > 1, let vowel = last.last, "ıiuü".contains(vowel) { return title + "n zamlandı" }
-        return title + " zamlandı"
+        let subject = words.count > 1 && last.last.map { "ıiuü".contains($0) } == true ? title + "n" : title
+        return String(localized: .recurringPriceIncreaseTitle(paymentTitle: subject))
     }
 
     private func insightCard(_ insight: PriceInsight) -> some View {
@@ -155,16 +159,16 @@ struct RecurringView: View {
                     .font(.headline)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: YBSpace.s2)
-                YBBadge(text: "Fark ettim", tone: .ai)
+                YBBadge(text: .recurringPriceIncreaseBadge, tone: .ai)
             }
-            Text("Bu ay \(store.money(change.previousAmount)) yerine \(store.money(change.newAmount)) çekildi. Yıllık farkı \(store.money(change.yearlyDifference, decimals: false)) ediyor. Bir sonraki çekimden önce hatırlatayım mı?")
+            Text(.recurringPriceIncreaseMessage(newAmount: store.money(change.newAmount), previousAmount: store.money(change.previousAmount), yearlyDifference: store.money(change.yearlyDifference, decimals: false)))
                 .font(.callout)
                 .foregroundStyle(.ybText)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: YBSpace.s2) {
-                Button("Hatırlat") { remind() }
+                Button(.recurringPriceIncreaseRemind) { remind() }
                     .buttonStyle(.yb(.primary, size: .compact))
-                Button("Tamam") { hideInsight() }
+                Button(.commonOk) { hideInsight() }
                     .buttonStyle(.yb(.text, size: .compact))
             }
         }
@@ -186,7 +190,7 @@ struct RecurringView: View {
             }
             hideInsight()
             let days = store.profile.paymentReminderDays
-            router.showToast(days > 0 ? "Ödemeden \(days) gün önce hatırlatırım" : "Ödeme günü hatırlatırım", systemImage: "bell.fill")
+            router.showToast(days > 0 ? String(localized: .recurringToastRemindDaysBefore(days: days)) : String(localized: .recurringToastRemindOnDueDate), systemImage: "bell.fill")
         }
     }
 
@@ -235,34 +239,39 @@ struct RecurringView: View {
     /// "Her ayın 5’i · Ziraat", "Değişken · 26 Eyl".
     private func scheduleText(_ payment: RecurringPayment, paidTx: Transaction?, showsAccount: Bool) -> String {
         if isVariable(payment), let paidTx {
-            return "Değişken · " + Fmt.dayMonth(paidTx.date)
+            return String(localized: .recurringRowVariable(paidDate: Fmt.dayMonth(paidTx.date)))
         }
         let schedule: String
         switch payment.frequency {
         case .monthly:
             let day = AppClock.calendar.component(.day, from: payment.nextDate)
-            schedule = "Her ayın " + Fmt.day(payment.nextDate) + TxTurkish.accusative(day)
+            // Türkçede gün iyelik ekiyle: "Her ayın 5’i".
+            let dayText = Fmt.day(payment.nextDate) + (L10n.isTurkish ? TxTurkish.accusative(day) : "")
+            schedule = String(localized: .recurringRowMonthly(dayOfMonth: dayText))
         case .weekly:
-            schedule = "Her hafta · " + Fmt.weekday(payment.nextDate)
+            schedule = String(localized: .recurringRowWeekly(weekday: Fmt.weekday(payment.nextDate)))
         case .biweekly:
-            schedule = "2 haftada bir · " + Fmt.weekday(payment.nextDate)
+            schedule = String(localized: .recurringRowBiweekly(weekday: Fmt.weekday(payment.nextDate)))
         case .semimonthly:
-            schedule = "Ayda iki kez · " + Fmt.dayMonth(payment.nextDate)
+            schedule = String(localized: .recurringRowSemimonthly(date: Fmt.dayMonth(payment.nextDate)))
         case .yearly:
-            schedule = "Her yıl · " + Fmt.dayMonth(payment.nextDate)
+            schedule = String(localized: .recurringRowYearly(date: Fmt.dayMonth(payment.nextDate)))
         }
-        if payment.isPaused { return schedule + " · Duraklatıldı" }
+        if payment.isPaused { return String(localized: .recurringRowPaused(schedule: schedule)) }
         if showsAccount, let label = YBTransactionRow.accountLabel(store.account(payment.accountID)) {
             return schedule + " · " + label
         }
         return schedule
     }
 
-    /// Tutarı her ay değişen faturalar (elektrik, doğalgaz, su).
+    /// Tutarı her ay değişen faturalar (elektrik, doğalgaz, su). Başlıktan tahmin edilir; ABD ve Kanada adları da tanınır.
+    /// Kalıcı çözüm sunucunun ülke profili (i18n/APPLY-TODO.md).
     private func isVariable(_ payment: RecurringPayment) -> Bool {
         guard payment.category == .bills else { return false }
         let key = TxText.key(payment.title)
-        return key.hasPrefix("elektrik") || key.hasPrefix("doğalgaz") || key == "su" || key.hasPrefix("su ")
+        let prefixes = ["elektrik", "doğalgaz", "electric", "gas ", "water", "hydro", "électricité", "gaz ", "eau "]
+        return key == "su" || key.hasPrefix("su ") || key == "gas" || key == "gaz" || key == "eau"
+            || prefixes.contains { key.hasPrefix($0) }
     }
 }
 

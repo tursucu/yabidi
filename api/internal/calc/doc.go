@@ -57,8 +57,10 @@
 // kuruşa yuvarlanır). Kuru bilinmeyen tutar toplama girmez ve MissingRates'te
 // listelenir; bakiye etkisinde kur yoksa işlem MissingRateError ile reddedilir.
 // nil Rates TRY taban ve telefondaki sabit kurlardır (PhoneRates). Gerçek
-// sunucu bugün nil verir (TRY); ABD ve Kanada örnek görünümleri setin para
-// birimini taban verir (calc/demoexport). iOS bugün para birimini yok sayıyor
+// sunucu kullanıcının tabanını verir: ledger.Derive kurları profile.baseCurrency
+// ile kurar (Rates.In; kullanıcı seçmediyse ülkeden, ülke de yoksa TRY); ABD
+// ve Kanada örnek görünümlerinde taban örnek profilin para birimidir
+// (calc/demoexport). iOS bugün para birimini yok sayıyor
 // (her tutarı olduğu gibi topluyor); örnek veri tek para birimli olduğu için
 // sonuçlar aynıdır.
 //

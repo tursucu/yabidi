@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/store"
@@ -53,6 +54,8 @@ type Scheduler struct {
 	Now      func() time.Time
 	// Jobs her kullanıcıda hatırlatmalardan önce çalışır; nil ise yalnızca hatırlatmalar.
 	Jobs Jobs
+	// Rates kur tablosu; nil ise calc.PhoneRates (taban her kullanıcının profile.baseCurrency'si).
+	Rates calc.Rates
 }
 
 // Result gönderilmiş bir hatırlatmadır.
@@ -167,13 +170,18 @@ func (s *Scheduler) runUser(ctx context.Context, userID store.ID, now time.Time)
 	return results, done, err
 }
 
-// remind hatırlatmaları planlar ve gönderir.
+// remind hatırlatmaları planlar ve gönderir. Profilde dil yoksa metinler en
+// son kaydolan cihazın dilindedir: cihazlar ilk gidecek (tutulan)
+// hatırlatmada okunur ve metinler o dille yeniden yazılır (hangi
+// hatırlatmanın gideceği dile bağlı değildir).
 func (s *Scheduler) remind(ctx context.Context, userID store.ID, now time.Time, data store.ReminderData) ([]Result, error) {
-	planned := Plan(Input{Profile: data.Profile, Accounts: data.Accounts, Budgets: data.Budgets,
-		Recurring: data.Recurring, Transactions: data.Transactions}, now)
+	in := Input{Profile: data.Profile, Accounts: data.Accounts, Budgets: data.Budgets,
+		Recurring: data.Recurring, Transactions: data.Transactions, Rates: s.Rates}
+	planned := Plan(in, now)
 	var results []Result
 	var devices []store.Device
-	loaded := false
+	loaded, localized := false, data.Profile.Locale != ""
+	var deviceTexts map[string]Reminder // anahtar → cihazın dilindeki metin
 	for _, r := range planned {
 		ok, err := s.Store.ClaimReminder(ctx, userID, r.Key, now)
 		if err != nil {
@@ -181,6 +189,21 @@ func (s *Scheduler) remind(ctx context.Context, userID store.ID, now time.Time, 
 		}
 		if !ok {
 			continue
+		}
+		if !localized {
+			localized, loaded = true, true
+			if devices, err = s.Store.ListDevices(ctx, userID); err != nil {
+				s.log().Error("cihazlar okunamadı", "userId", userID.Hex(), "err", err)
+			}
+			if in.DeviceLocale = store.NewestLocale(devices); in.DeviceLocale != "" {
+				deviceTexts = map[string]Reminder{}
+				for _, x := range Plan(in, now) {
+					deviceTexts[x.Key] = x
+				}
+			}
+		}
+		if x, ok := deviceTexts[r.Key]; ok {
+			r.Title, r.Body = x.Title, x.Body
 		}
 		n := store.Notification{ID: newUUID(), Title: r.Title, Body: r.Body, Date: now, Kind: r.Kind, IsRead: false, Tone: r.Tone}
 		if r.Link != "" {

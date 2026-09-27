@@ -63,8 +63,8 @@ struct AssistantView: View {
                 if focused && dictation.isActive { Task { await dictation.stop() } }
             }
         }
-        .navigationTitle("Asistan")
-        .navigationSubtitle("Yapay zekayla konuşuyorsun")
+        .navigationTitle(.assistantNavTitle)
+        .navigationSubtitle(String(localized: .assistantNavSubtitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if Self.voiceEnabled {
@@ -79,7 +79,7 @@ struct AssistantView: View {
                 } label: {
                     Image(systemName: "square.and.pencil")
                 }
-                .accessibilityLabel("Yeni sohbet")
+                .accessibilityLabel(.assistantNewChatA11yLabel)
             }
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
@@ -173,9 +173,9 @@ struct AssistantView: View {
         } label: {
             Image(systemName: voice.isActive ? "waveform.circle.fill" : "waveform")
         }
-        .accessibilityLabel("Sesli sohbet")
-        .accessibilityValue(voice.isActive ? Text("Açık") : Text("Kapalı"))
-        .accessibilityHint(voice.isActive ? Text("Sesli sohbeti kapatır") : Text("Konuşarak sorarsın, cevapları sesli dinlersin"))
+        .accessibilityLabel(.assistantVoiceToggleLabel)
+        .accessibilityValue(voice.isActive ? Text(.assistantVoiceToggleOn) : Text(.assistantVoiceToggleOff))
+        .accessibilityHint(voice.isActive ? Text(.assistantVoiceToggleHintOn) : Text(.assistantVoiceToggleHintOff))
         .disabled(!voice.isActive && !model.canSend(store))
     }
 
@@ -185,7 +185,7 @@ struct AssistantView: View {
     private var dock: some View {
         VStack(spacing: YBSpace.s2) {
             if !model.canSend(store) {
-                YBBanner(tone: .warning, text: model.quotaMessage(store), actionTitle: String(localized: "Premium’a geç")) {
+                YBBanner(tone: .warning, text: model.quotaMessage(store), actionTitle: String(localized: .assistantQuotaUpgradeAction)) {
                     router.present(.paywall)
                 }
                 .transition(.opacity)
@@ -217,8 +217,8 @@ struct AssistantView: View {
                     attachMenu(enabled: enabled && !listening)
                 }
                 HStack(alignment: .bottom, spacing: YBSpace.s1) {
-                    TextField("Asistana yaz", text: $model.draft,
-                              prompt: (listening ? Text("Dinliyorum…") : Text("Asistana yaz")).foregroundStyle(.ybTextTertiary),
+                    TextField(.assistantComposerPlaceholder, text: $model.draft,
+                              prompt: (listening ? Text(.assistantComposerListeningPlaceholder) : Text(.assistantComposerPlaceholder)).foregroundStyle(.ybTextTertiary),
                               axis: .vertical)
                         .lineLimit(1...4)
                         .font(.body)
@@ -254,19 +254,19 @@ struct AssistantView: View {
             Button {
                 router.presentFullScreen(.camera)
             } label: {
-                Label("Fotoğraf çek", systemImage: "camera")
+                Label(.assistantActionTakePhoto, systemImage: "camera")
             }
             Button {
                 showPhotoPicker = true
             } label: {
-                Label("Fotoğraf seç", systemImage: "photo")
+                Label(.assistantAttachChoosePhoto, systemImage: "photo")
             }
             Button {
                 showFileImporter = true
             } label: {
                 Label {
-                    Text("Dosya seç")
-                    Text("PDF fatura, ekstre")
+                    Text(.assistantAttachChooseFile)
+                    Text(.assistantAttachChooseFileSubtitle)
                 } icon: {
                     Image(systemName: "doc")
                 }
@@ -281,7 +281,7 @@ struct AssistantView: View {
         .menuOrder(.fixed)
         .disabled(!enabled)
         .glassEffect(.regular.interactive(), in: .circle)
-        .accessibilityLabel("Ek ekle")
+        .accessibilityLabel(.assistantAttachA11yLabel)
     }
 
     /// Mikrofon: dokununca konuşma telefonda yazıya dökülür (dokunma alanı 44 pt).
@@ -307,8 +307,8 @@ struct AssistantView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel("Sesle yaz")
-        .accessibilityHint("Klavyedeki mikrofonla dikte edebilirsin")
+        .accessibilityLabel(.assistantComposerDictateA11yLabel)
+        .accessibilityHint(.assistantComposerKeyboardDictationHint)
     }
 
     private func voiceMicButton(enabled: Bool) -> some View {
@@ -324,9 +324,9 @@ struct AssistantView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel("Sesle yaz")
-        .accessibilityHint("Konuşman telefonda yazıya dökülür; göndermeden önce düzeltebilirsin")
-        .accessibilityAction(named: Text("Sesli sohbeti başlat")) {
+        .accessibilityLabel(.assistantComposerDictateA11yLabel)
+        .accessibilityHint(.assistantComposerDictateA11yHint)
+        .accessibilityAction(named: Text(.assistantComposerStartVoiceChat)) {
             voice.start(model: model, store: store)
         }
     }
@@ -351,8 +351,8 @@ struct AssistantView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Dinlemeyi bitir")
-        .accessibilityHint("Söylediğin yazma alanında kalır")
+        .accessibilityLabel(.assistantComposerStopDictation)
+        .accessibilityHint(.assistantComposerStopDictationHint)
     }
 
     /// `yb-send`: 32 pt `primary` daire.
@@ -369,7 +369,7 @@ struct AssistantView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Gönder")
+        .accessibilityLabel(.assistantComposerSendA11yLabel)
     }
 
     // MARK: - DEBUG

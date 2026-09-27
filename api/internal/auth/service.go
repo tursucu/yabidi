@@ -48,12 +48,14 @@ var (
 )
 
 // Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı
-// (Google girişinde resim bizim veritabanımıza alınır) ve inceleme
-// girişlerinin denetim kaydı.
+// (Google girişinde resim bizim veritabanımıza alınır), inceleme girişlerinin
+// denetim kaydı ve e-posta değişikliği e-postasının dili için finans profili
+// (FinanceProfile.Locale).
 type Store interface {
 	store.Identity
 	store.Photos
 	store.ReviewLogins
+	FinanceProfile(ctx context.Context, userID store.ID) (store.FinanceProfile, error)
 }
 
 // Service giriş ve token işlemleri.

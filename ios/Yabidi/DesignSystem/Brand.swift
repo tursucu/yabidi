@@ -35,7 +35,7 @@ struct YBLogo: View {
         }
         .frame(width: width, height: 64 * s, alignment: .topLeading)
         .accessibilityElement()
-        .accessibilityLabel("yabidi")
+        .accessibilityLabel(.appBrandName)
     }
 }
 

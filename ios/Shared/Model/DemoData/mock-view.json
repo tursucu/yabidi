@@ -1234,7 +1234,9 @@
       }
     ],
     "marketRules": {
-      "interestBasis": "monthly"
+      "amountUnit": "10.00",
+      "interestBasis": "monthly",
+      "weekStart": "monday"
     },
     "notifications": [
       {

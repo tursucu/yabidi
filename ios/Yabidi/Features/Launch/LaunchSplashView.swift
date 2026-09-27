@@ -38,8 +38,8 @@ struct LaunchSplashView: View {
             .onTapGesture(perform: finish)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("yabidi")
-        .accessibilityValue(Text("Verilerin yükleniyor"))
+        .accessibilityLabel(.appBrandName)
+        .accessibilityValue(Text(.launchLoadingAccessibilityLabel))
         .onAppear(perform: play)
         .onDisappear { timers.forEach { $0.cancel() } }
     }

@@ -142,7 +142,7 @@ enum FinanceDocuments {
         }
         let name = operation.name.prefix(1).uppercased() + operation.name.dropFirst()
         let header = signature.isEmpty ? "mutation \(name)" : "mutation \(name)(\(signature))"
-        let document = header + " {\n  result: " + call + " { ...View }\n}\n\n" + viewFragments
+        let document = header + " {\n  result: " + call + " { " + viewSelection + " }\n}\n\n" + viewFragments
         return Request(document: document, variables: try values.data())
     }
 
@@ -207,7 +207,7 @@ enum FinanceDocuments {
     static let viewFragments = """
     fragment View on FinanceView {
       today currentMonth daysLeftInMonth timeZone serverTime
-      marketRules { interestBasis }
+      marketRules { interestBasis weekStart amountUnit }
       profile {
         userName onboarded debtStrategy debtMonthlyBudget aiMessagesUsed amountsHidden
         netWorthSnapshots { month value }
@@ -302,7 +302,11 @@ enum FinanceDocuments {
     }
     """
 
-    static let financeViewQuery = "query FinanceView {\n  financeView { ...View }\n}\n\n" + viewFragments
+    /// Görünümün seçimi: `View` parçası ve profilin ülke ve dil alanları. Ülke ve dil parçanın dışında seçilir; parça
+    /// örnek verinin dışa aktarımıyla (api/internal/calc/demoexport) birebir aynı kalır.
+    static let viewSelection = "...View profile { country locale }"
+
+    static let financeViewQuery = "query FinanceView {\n  financeView { " + viewSelection + " }\n}\n\n" + viewFragments
 
     static let debtPlanQuery = """
     query DebtPlan($strategy: PayoffStrategy, $monthlyBudget: Decimal, $extraMonthly: Decimal) {

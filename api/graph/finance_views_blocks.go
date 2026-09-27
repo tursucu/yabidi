@@ -24,8 +24,6 @@ func decPtr(d decimal.Decimal) *decimal.Decimal { return &d }
 
 func intPtr(n int) *int { return &n }
 
-func strPtr(s string) *string { return &s }
-
 func optStr(s string) *string {
 	if s == "" {
 		return nil
@@ -459,7 +457,7 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 		}
 	}
 	c.timestamp("input.date", in.Date)
-	currency := calc.BaseCurrency
+	currency := b.Rates.Base()
 	if in.Currency != nil {
 		c.currency("input.currency", *in.Currency)
 		currency = *in.Currency
@@ -476,6 +474,9 @@ func transactionPreview(ctx context.Context, b *book, in model.TransactionPrevie
 	}
 	p := calc.PreviewTransaction(calc.TransactionPreviewInput{Kind: string(in.Kind), Amount: amount, Account: account, Date: in.Date,
 		Installments: n, Currency: currency}, b.Clock, b.Rates)
+	if b.Rates.Base() != approxCurrency {
+		p.ApproxTRY = nil // TL karşılığı yalnızca TRY tabanında anlamlı; kur (fxRate) tabana göredir
+	}
 	return &model.TransactionPreview{Installments: p.Installments, InstallmentAmount: p.InstallmentAmount, ApproxTry: p.ApproxTRY,
 		FxRate: p.FXRate, StatementMonth: optStr(p.StatementMonth)}, nil
 }

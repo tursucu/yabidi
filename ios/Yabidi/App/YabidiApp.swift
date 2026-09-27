@@ -36,12 +36,25 @@ struct YabidiApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if WidgetGalleryView.isRequested {
+                WidgetGalleryView()
+            } else {
+                RootView()
+                    .environment(store)
+                    .environment(router)
+                    .environment(sync)
+                    .environment(connectivity)
+                    .environment(profile)
+            }
+            #else
             RootView()
                 .environment(store)
                 .environment(router)
                 .environment(sync)
                 .environment(connectivity)
                 .environment(profile)
+            #endif
         }
     }
 }

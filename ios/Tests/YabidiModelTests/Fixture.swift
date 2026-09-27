@@ -39,13 +39,16 @@ func isoDate(_ text: String) throws -> Date {
     try #require(WireFormat.date(from: text), "Geçersiz ISO 8601 tarih: \(text)")
 }
 
-/// Bir yerel ayar örneği: Türkçe olanlar denetlenir, diğerleri "pending".
+/// Bir yerel ayar örneği ("tr", "en", "en_US", "fr_CA"…); `pending` olanlar atlanır.
 protocol LocaleCase {
     var locale: String { get }
     var pending: Bool? { get }
 }
 
 extension LocaleCase {
-    /// Bugün denetlenen durum: Türkçe ve bekleyen değil.
-    var isEnforced: Bool { locale == "tr" && pending != true }
+    /// Denetlenen durum: bekleyen değil.
+    var isEnforced: Bool { pending != true }
+
+    /// Biçimin yerel ayarı (`Fmt` fonksiyonlarına verilir).
+    var formatLocale: Locale { Locale(identifier: locale) }
 }
