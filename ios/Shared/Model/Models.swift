@@ -117,7 +117,8 @@ struct Account: Identifiable, Hashable, Sendable, Codable {
     var kind: AccountKind
     /// Varlıklarda bakiye; borçlarda kalan borç (pozitif).
     var balance: Decimal
-    var currency: String = "TRY"
+    /// Hesabın para birimi; verilmezse kullanıcının temel para birimi (Türk örnek veride TRY).
+    var currency: String = Fmt.defaultCurrency
     /// Satır alt metni için ek bilgi ("Elle güncelleniyor", "Fon ve hisse").
     var note: String? = nil
     /// Yatırım: bu ayki değişim yüzdesi.
@@ -232,7 +233,8 @@ struct Transaction: Identifiable, Hashable, Sendable, Codable {
     var installmentTotal: Int? = nil
     var needsReview: Bool = false
     var receiptMatched: Bool = false
-    var currency: String = "TRY"
+    /// Hareketin para birimi; verilmezse kullanıcının temel para birimi (Türk örnek veride TRY).
+    var currency: String = Fmt.defaultCurrency
     /// Döviz hareketlerinde TL karşılığı.
     var approxTRY: Decimal? = nil
 

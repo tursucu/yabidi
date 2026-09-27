@@ -24697,36 +24697,6 @@
         }
       }
     },
-    "launch.intro.budget.sampleAmounts": {
-      "comment": "Launch carousel slide 2 illustration: example amount spent / monthly budget limit (spent is 85% of the limit, matching the ring). Use realistic local amounts and local number and currency formatting. (max ~18 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "$3,400 / $4,000"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "2 550 € / 3 000 €"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "2 550 $ / 3 000 $"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "31.860 / 37.500 ₺"
-          }
-        }
-      }
-    },
     "launch.intro.budget.sampleGoal": {
       "comment": "Launch carousel slide 2 illustration: name of an example savings goal shown with a progress bar. (max ~20 chars)",
       "extractionState": "manual",

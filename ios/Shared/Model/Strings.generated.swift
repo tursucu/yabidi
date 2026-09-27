@@ -3855,11 +3855,6 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("launch.intro.budget.body", defaultValue: "Category budgets, savings goals, and your monthly cash flow, all at a glance.", locale: L10n.locale, bundle: .main)
     }
 
-    /// $3,400 / $4,000
-    static var launchIntroBudgetSampleAmounts: LocalizedStringResource {
-        LocalizedStringResource("launch.intro.budget.sampleAmounts", defaultValue: "$3,400 / $4,000", locale: L10n.locale, bundle: .main)
-    }
-
     /// Emergency fund
     static var launchIntroBudgetSampleGoal: LocalizedStringResource {
         LocalizedStringResource("launch.intro.budget.sampleGoal", defaultValue: "Emergency fund", locale: L10n.locale, bundle: .main)

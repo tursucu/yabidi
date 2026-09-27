@@ -30596,45 +30596,6 @@
   }
  },
  {
-  "id": "launch.intro.budget.sampleAmounts",
-  "surface": "ios",
-  "tr": "31.860 / 37.500 ₺",
-  "en": "$3,400 / $4,000",
-  "enState": "machine",
-  "context": "Launch carousel slide 2 illustration: example amount spent / monthly budget limit (spent is 85% of the limit, matching the ring). Use realistic local amounts and local number and currency formatting.",
-  "locations": [
-   "ios/Yabidi/Features/Launch/LaunchView.swift:356"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 18,
-  "localeExample": true,
-  "de": {
-   "value": "2.550 € / 3.000 €",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "2 550 € / 3 000 €",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "2 550 $ / 3 000 $",
-   "state": "machine"
-  },
-  "it": {
-   "value": "1.700 / 2.000 €",
-   "state": "machine"
-  },
-  "es": {
-   "value": "1700 € / 2000 €",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "€ 2.550 / € 3.000",
-   "state": "machine"
-  }
- },
- {
   "id": "launch.intro.budget.sampleGoal",
   "surface": "ios",
   "tr": "Acil durum fonu",

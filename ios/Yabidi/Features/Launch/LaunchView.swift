@@ -366,7 +366,7 @@ private struct IntroSlideView: View {
                     YBRing(value: 0.85, state: .warning)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(.launchIntroBudgetSampleName).font(.headline).foregroundStyle(.ybText)
-                        Text(.launchIntroBudgetSampleAmounts).ybAmountSmall().foregroundStyle(.ybText)
+                        Text(verbatim: budgetSampleAmounts).ybAmountSmall().foregroundStyle(.ybText)
                     }
                     Spacer()
                 }
@@ -387,6 +387,14 @@ private struct IntroSlideView: View {
                 Text(.launchIntroDebtSampleDebtFree).font(.footnote).foregroundStyle(.ybTextSecondary)
             }
         }
+    }
+
+    /// Örnek bütçe "harcanan / sınır", cihazın para biriminde (halkayla aynı %85): "31.860 / 37.500 ₺" (TRY; Türkçede
+    /// simge bir kez), "$3,400 / $4,000" (en-US), "3 400 $ / 4 000 $" (fr-CA).
+    private var budgetSampleAmounts: String {
+        let (spent, limit): (Decimal, Decimal) = Fmt.defaultCurrency == "TRY" ? (31_860, 37_500) : (3_400, 4_000)
+        let first = L10n.isTurkish ? Fmt.number(spent, fraction: 0) : Fmt.money(spent, decimals: false)
+        return first + " / " + Fmt.money(limit, decimals: false)
     }
 
     private func payoffBar(_ label: LocalizedStringResource, _ fraction: CGFloat) -> some View {
