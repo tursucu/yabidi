@@ -114,7 +114,7 @@
       "user": "Bu sabah kahveye 85 lira verdim"
     },
     {
-      "assistant": "Eylül'de yeme-içmeye 2.460 ₺ harcadın; 3.000 ₺ bütçenin %82'si. Ay sonuna 4 gün var, 540 ₺ kaldı. Ağustos'a göre (3.320 ₺) %26 daha az.",
+      "assistant": "Eylül’de yeme-içmeye 2.460 ₺ harcadın; 3.000 ₺ bütçenin %82’si. Ay sonuna 4 gün var, 540 ₺ kaldı. Ağustos’a göre (3.320 ₺) %26 daha az.",
       "tool": {
         "input": {
           "categoryKeys": [
@@ -149,7 +149,7 @@
       "user": "Bu ay yeme-içmeye ne kadar harcadım?"
     },
     {
-      "assistant": "Aylık borç bütçen 7.500 ₺ yerine 8.500 ₺ olursa borçların Haziran 2027 yerine Nisan 2027'de biter, 2 ay erken. Toplam faiz 899,55 ₺ azalır. Simülasyondur, tavsiye değildir.",
+      "assistant": "Aylık borç bütçen 7.500 ₺ yerine 8.500 ₺ olursa borçların Haziran 2027 yerine Nisan 2027’de biter, 2 ay erken. Toplam faiz 899,55 ₺ azalır. Simülasyondur, tavsiye değildir.",
       "tool": {
         "input": {
           "balances": {

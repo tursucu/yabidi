@@ -95,7 +95,7 @@
   "market": "ca",
   "turns": [
     {
-      "assistant": "Here's the expense: Tim Hortons, $4.35, Dining, on your Dividend Visa. Confirm and I'll save it.",
+      "assistant": "Here’s the expense: Tim Hortons, $4.35, Food & dining, on your Dividend Visa. Confirm and I’ll save it.",
       "tool": {
         "input": {
           "items": [
@@ -114,7 +114,7 @@
       "user": "Grabbed a coffee at Tim Hortons this morning, $4.35"
     },
     {
-      "assistant": "You've spent $298.35 on dining in September, 85% of your $350 budget. $51.65 is left for the last 4 days. That's 11% less than August ($336.85).",
+      "assistant": "You’ve spent $298.35 on dining in September, 85% of your $350 budget. $51.65 is left for the last 4 days. That’s 11% less than August ($336.85).",
       "tool": {
         "input": {
           "categoryKeys": [
@@ -149,7 +149,7 @@
       "user": "How much did I spend on dining this month?"
     },
     {
-      "assistant": "With $1,250 a month instead of $1,000, you'd be debt-free in April 2028 instead of September 2028, 5 months sooner, and pay $393.20 less in interest. Simulation, not advice.",
+      "assistant": "With $1,250 a month instead of $1,000, you’d be debt-free in April 2028 instead of September 2028, 5 months sooner, and pay $393.20 less in interest. Simulation, not advice.",
       "tool": {
         "input": {
           "balances": {

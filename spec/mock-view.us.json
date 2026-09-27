@@ -1331,29 +1331,39 @@
     ],
     "notifications": [
       {
-        "body": "4 days left, $68.60 remaining.",
+        "body": "$68.60 left, with 4 days to go this month.",
         "date": "2026-09-26T14:12:00Z",
         "id": "0F000000-0000-0000-0000-000000000001",
         "isRead": false,
         "kind": "budget",
         "link": null,
-        "title": "Dining budget is 86% used",
+        "title": "You’ve used 86% of your Food & dining budget",
         "tone": "warning"
       },
       {
-        "body": "14 transactions categorized.",
-        "date": "2026-09-26T13:30:00Z",
+        "body": "Ally · $483.28",
+        "date": "2026-09-26T12:00:00Z",
         "id": "0F000000-0000-0000-0000-000000000002",
+        "isRead": false,
+        "kind": "payment",
+        "link": null,
+        "title": "Car loan payment is due in 5 days",
+        "tone": "warning"
+      },
+      {
+        "body": "It was $15.49; that’s $30.00 more a year.",
+        "date": "2026-09-25T22:05:00Z",
+        "id": "0F000000-0000-0000-0000-000000000003",
         "isRead": false,
         "kind": "assistant",
         "link": null,
-        "title": "Amex Gold statement read",
+        "title": "Netflix went up to $17.99 a month",
         "tone": "normal"
       },
       {
         "body": "+$3,146.20 · Checking",
         "date": "2026-09-25T13:00:00Z",
-        "id": "0F000000-0000-0000-0000-000000000003",
+        "id": "0F000000-0000-0000-0000-000000000004",
         "isRead": true,
         "kind": "income",
         "link": null,
@@ -1361,29 +1371,9 @@
         "tone": "normal"
       },
       {
-        "body": "Ally · $483.28",
-        "date": "2026-09-25T12:00:00Z",
-        "id": "0F000000-0000-0000-0000-000000000004",
-        "isRead": false,
-        "kind": "payment",
-        "link": null,
-        "title": "Car payment due Oct 1",
-        "tone": "warning"
-      },
-      {
-        "body": "$15.49 → $17.99 a month.",
-        "date": "2026-09-12T11:05:00Z",
-        "id": "0F000000-0000-0000-0000-000000000005",
-        "isRead": true,
-        "kind": "assistant",
-        "link": null,
-        "title": "Netflix price went up",
-        "tone": "normal"
-      },
-      {
         "body": "You added $300 this month.",
         "date": "2026-09-11T13:00:00Z",
-        "id": "0F000000-0000-0000-0000-000000000006",
+        "id": "0F000000-0000-0000-0000-000000000005",
         "isRead": true,
         "kind": "goal",
         "link": null,
@@ -2407,8 +2397,8 @@
         "kind": "expense",
         "needsReview": false,
         "note": "Weekly groceries",
-        "receiptMatched": true,
-        "source": "receipt",
+        "receiptMatched": false,
+        "source": "manual",
         "title": "Whole Foods Market",
         "toAccountID": null
       },
@@ -2579,7 +2569,7 @@
         "needsReview": false,
         "note": null,
         "receiptMatched": false,
-        "source": "statement",
+        "source": "manual",
         "title": "Uber",
         "toAccountID": null
       },

@@ -5,7 +5,7 @@
 # Başka bir simülatör için adını YB_SIM ile ver (ör. web sitesi görselleri: YB_SIM=yabidi-web).
 # Örnek veri seti cihazın dilinden ve bölgesinden seçilir (DemoMarket; yabidi-snap'te bölge TR → Türkiye seti).
 # Başka bir set için YB_DEMO_MARKET=us|ca|tr ver (uygulamaya -ybDemoMarket geçer). Kimlikler (0A…05 kart,
-# 0A…01 banka, 0B…01 fişli alışveriş, 0C…01 acil durum fonu) üç sette de aynı görevdedir.
+# 0A…01 banka, 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu) üç sette de aynı görevdedir.
 # Makine yüklüyken ekran açılış animasyonunda yakalanabilir; bekleme süresini YB_SNAP_WAIT ile uzat (saniye, varsayılan 3.5).
 set -euo pipefail
 APP=$1; OUT=$2; shift 2

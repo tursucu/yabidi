@@ -1,5 +1,5 @@
 {
-  "about": "ABD örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar USD ondalık metin, tarihler New York (America/New_York) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün fişli alışverişi, 0C…01 acil durum fonu. Faiz alanı aylık orandır: ABD'de kart ve kredi faizi yıllık (APR) verilir, monthlyInterestPercent = APR ÷ 12, 4 ondalığa yuvarlanır (Quicksilver %27,24 → 2.27, öğrenim kredisi %4,53 → 0.3775). Asgari ödeme %1 + aylık faizin sabit karşılığıyla verilir (minimumPaymentPercent). Maaş iki haftada bir yatar (11 ve 25 Eylül); uygulamada iki haftalık tekrar olmadığı için tekrarlayan listesinde yoktur. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir. Sunucu örnek görünümü (spec/mock-view.us.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
+  "about": "ABD örnek veri seti: spec/mock-data.json ile aynı şema (uygulama modellerinin Codable biçimi), tutarlar USD ondalık metin, tarihler New York (America/New_York) saatiyle ISO 8601, referans gün 26 Eylül 2026 Cumartesi. Kimlikler TR setinin düzenindedir: 0A… hesap, 0B… hareket, 0C… hedef, 0D… bütçe, 0E… tekrarlayan, 0F… bildirim; 0A…01 ana banka hesabı, 0A…05 ekran görüntüsü betiğinin borç kartı (ios/scripts/snap.sh), 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu. Faiz alanı aylık orandır: ABD'de kart ve kredi faizi yıllık (APR) verilir, monthlyInterestPercent = APR ÷ 12, 4 ondalığa yuvarlanır (Quicksilver %27,24 → 2.27, öğrenim kredisi %4,53 → 0.3775). Asgari ödeme %1 + aylık faizin sabit karşılığıyla verilir (minimumPaymentPercent). Maaş iki haftada bir yatar (11 ve 25 Eylül); uygulamada iki haftalık tekrar olmadığı için tekrarlayan listesinde yoktur. v1'de olmayan fiş ve ekstre okuma gösterilmez (launch-v1.md §6): hareketler elle ya da asistanla (ai) girilmiştir. Metinler (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir; bildirimler sunucunun İngilizce hatırlatma kalıplarındadır (i18n/strings.json). Sunucu örnek görünümü (spec/mock-view.us.json) bu veriden hesaplar; setin tanımı spec/README.md'de.",
   "accounts": [
     {
       "balance": "4826.19",
@@ -236,54 +236,45 @@
   ],
   "notifications": [
     {
-      "body": "4 days left, $68.60 remaining.",
+      "body": "$68.60 left, with 4 days to go this month.",
       "date": "2026-09-26T10:12:00-04:00",
       "id": "0F000000-0000-0000-0000-000000000001",
       "isRead": false,
       "kind": "budget",
-      "title": "Dining budget is 86% used",
+      "title": "You’ve used 86% of your Food & dining budget",
       "tone": "warning"
     },
     {
-      "body": "14 transactions categorized.",
-      "date": "2026-09-26T09:30:00-04:00",
+      "body": "Ally · $483.28",
+      "date": "2026-09-26T08:00:00-04:00",
       "id": "0F000000-0000-0000-0000-000000000002",
       "isRead": false,
+      "kind": "payment",
+      "title": "Car loan payment is due in 5 days",
+      "tone": "warning"
+    },
+    {
+      "body": "It was $15.49; that’s $30.00 more a year.",
+      "date": "2026-09-25T18:05:00-04:00",
+      "id": "0F000000-0000-0000-0000-000000000003",
+      "isRead": false,
       "kind": "assistant",
-      "title": "Amex Gold statement read",
+      "title": "Netflix went up to $17.99 a month",
       "tone": "normal"
     },
     {
       "body": "+$3,146.20 · Checking",
       "date": "2026-09-25T09:00:00-04:00",
-      "id": "0F000000-0000-0000-0000-000000000003",
+      "id": "0F000000-0000-0000-0000-000000000004",
       "isRead": true,
       "kind": "income",
       "title": "Paycheck deposited",
       "tone": "normal"
     },
     {
-      "body": "Ally · $483.28",
-      "date": "2026-09-25T08:00:00-04:00",
-      "id": "0F000000-0000-0000-0000-000000000004",
-      "isRead": false,
-      "kind": "payment",
-      "title": "Car payment due Oct 1",
-      "tone": "warning"
-    },
-    {
-      "body": "$15.49 → $17.99 a month.",
-      "date": "2026-09-12T07:05:00-04:00",
-      "id": "0F000000-0000-0000-0000-000000000005",
-      "isRead": true,
-      "kind": "assistant",
-      "title": "Netflix price went up",
-      "tone": "normal"
-    },
-    {
       "body": "You added $300 this month.",
       "date": "2026-09-11T09:00:00-04:00",
-      "id": "0F000000-0000-0000-0000-000000000006",
+      "id": "0F000000-0000-0000-0000-000000000005",
       "isRead": true,
       "kind": "goal",
       "title": "Emergency fund is 49% there",
@@ -429,8 +420,8 @@
       "kind": "expense",
       "needsReview": false,
       "note": "Weekly groceries",
-      "receiptMatched": true,
-      "source": "receipt",
+      "receiptMatched": false,
+      "source": "manual",
       "title": "Whole Foods Market"
     },
     {
@@ -556,7 +547,7 @@
       "kind": "expense",
       "needsReview": false,
       "receiptMatched": false,
-      "source": "statement",
+      "source": "manual",
       "title": "Uber"
     },
     {

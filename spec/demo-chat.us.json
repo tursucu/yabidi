@@ -95,7 +95,7 @@
   "market": "us",
   "turns": [
     {
-      "assistant": "Here's the expense: Starbucks, $6.45, Dining, on your Amex Gold. Confirm and I'll save it.",
+      "assistant": "Here’s the expense: Starbucks, $6.45, Food & dining, on your Amex Gold. Confirm and I’ll save it.",
       "tool": {
         "input": {
           "items": [
@@ -114,7 +114,7 @@
       "user": "Grabbed a coffee at Starbucks this morning, $6.45"
     },
     {
-      "assistant": "You've spent $431.40 on dining in September, 86% of your $500 budget. $68.60 is left for the last 4 days. That's 16% less than August ($512.35).",
+      "assistant": "You’ve spent $431.40 on dining in September, 86% of your $500 budget. $68.60 is left for the last 4 days. That’s 16% less than August ($512.35).",
       "tool": {
         "input": {
           "categoryKeys": [
@@ -149,7 +149,7 @@
       "user": "How much did I spend on dining this month?"
     },
     {
-      "assistant": "With $1,750 a month instead of $1,500, you'd be debt-free in October 2028 instead of February 2029, 4 months sooner, and pay $462.03 less in interest. Simulation, not advice.",
+      "assistant": "With $1,750 a month instead of $1,500, you’d be debt-free in October 2028 instead of February 2029, 4 months sooner, and pay $462.03 less in interest. Simulation, not advice.",
       "tool": {
         "input": {
           "balances": {

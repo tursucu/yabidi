@@ -58,7 +58,7 @@ struct DemoMarketTests {
         #expect(view.daysLeftInMonth == 4)
         #expect(view.accounts.allSatisfy { $0.currency == market.currency })
         #expect(view.transactions.allSatisfy { $0.currency == market.currency })
-        #expect(view.transactions.first?.id == MockData.ID.mahalleMarketToday, "0B…01 bugünün fişli alışverişi")
+        #expect(view.transactions.first?.id == MockData.ID.mahalleMarketToday, "0B…01 bugünün market alışverişi")
         #expect(view.accounts.contains { $0.id == MockData.ID.maas && $0.kind == .bank }, "0A…01 ana banka hesabı")
         #expect(view.accounts.contains { $0.id == MockData.ID.garanti && $0.kind == .creditCard }, "0A…05 ödeme sayfasının kartı")
         #expect(view.goals.first?.id == MockData.ID.acilFon, "0C…01 acil durum fonu")

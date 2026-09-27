@@ -34,7 +34,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 - **Ortak düzen:** üç set de 26 Eylül 2026 Cumartesi 12:00'dedir, setin saat diliminde. Kimlikler aynı görevdedir, bu yüzden `ios/scripts/snap.sh` her sette aynı ekranları açar:
   - `0A…01` ana banka hesabı;
   - `0A…05` ödeme sayfasının kartı (ABD ve Kanada'da kapatılan kart);
-  - `0B…01` bugünün fişli alışverişi;
+  - `0B…01` bugünün market alışverişi (TR setinde fişli);
   - `0C…01` acil durum fonu.
 - **Hikâye:** sağlıklı, orta gelirli bir hane ve iki gerçekçi sorun.
   - Yeme-içme bütçesi sınırda (%86 ABD, %85 Kanada); başka aşım yok, toplam bütçe normalde.

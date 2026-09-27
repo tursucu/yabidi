@@ -1064,44 +1064,44 @@
     ],
     "notifications": [
       {
-        "body": "4 days left, $51.65 remaining.",
+        "body": "$51.65 left, with 4 days to go this month.",
         "date": "2026-09-26T14:12:00Z",
         "id": "0F000000-0000-0000-0000-000000000001",
         "isRead": false,
         "kind": "budget",
         "link": null,
-        "title": "Dining budget is 85% used",
+        "title": "You’ve used 85% of your Food & dining budget",
         "tone": "warning"
       },
       {
-        "body": "18 transactions categorized.",
-        "date": "2026-09-26T13:30:00Z",
+        "body": "TD Auto Finance · $468.72",
+        "date": "2026-09-26T12:00:00Z",
         "id": "0F000000-0000-0000-0000-000000000002",
+        "isRead": false,
+        "kind": "payment",
+        "link": null,
+        "title": "Car loan payment is due in 5 days",
+        "tone": "warning"
+      },
+      {
+        "body": "It was $16.49; that’s $30.00 more a year.",
+        "date": "2026-09-25T22:05:00Z",
+        "id": "0F000000-0000-0000-0000-000000000003",
         "isRead": false,
         "kind": "assistant",
         "link": null,
-        "title": "CIBC statement read",
+        "title": "Netflix went up to $18.99 a month",
         "tone": "normal"
       },
       {
         "body": "+$2,546.30 · Chequing",
         "date": "2026-09-25T13:00:00Z",
-        "id": "0F000000-0000-0000-0000-000000000003",
+        "id": "0F000000-0000-0000-0000-000000000004",
         "isRead": true,
         "kind": "income",
         "link": null,
         "title": "Paycheque deposited",
         "tone": "normal"
-      },
-      {
-        "body": "TD Auto Finance · $468.72",
-        "date": "2026-09-25T12:00:00Z",
-        "id": "0F000000-0000-0000-0000-000000000004",
-        "isRead": false,
-        "kind": "payment",
-        "link": null,
-        "title": "Car payment due Oct 1",
-        "tone": "warning"
       },
       {
         "body": "You added $250 this month.",
@@ -1112,16 +1112,6 @@
         "link": null,
         "title": "Emergency fund is 57% there",
         "tone": "done"
-      },
-      {
-        "body": "$16.49 → $18.99 a month.",
-        "date": "2026-09-07T11:05:00Z",
-        "id": "0F000000-0000-0000-0000-000000000006",
-        "isRead": true,
-        "kind": "assistant",
-        "link": null,
-        "title": "Netflix price went up",
-        "tone": "normal"
       }
     ],
     "profile": {
@@ -2120,8 +2110,8 @@
         "kind": "expense",
         "needsReview": false,
         "note": "Weekly groceries",
-        "receiptMatched": true,
-        "source": "receipt",
+        "receiptMatched": false,
+        "source": "manual",
         "title": "Loblaws",
         "toAccountID": null
       },
@@ -2292,7 +2282,7 @@
         "needsReview": false,
         "note": null,
         "receiptMatched": false,
-        "source": "statement",
+        "source": "manual",
         "title": "Uber",
         "toAccountID": null
       },
