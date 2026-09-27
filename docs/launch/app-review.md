@@ -283,6 +283,44 @@ Contact: Mehmet Tursucu, mehmet.tursucu@yabidi.com
 
 Subscription review notes (one per product, same text): "Premium adds unlimited AI assistant messages (free: 10 a month), unlimited savings goals (free: 1 active goal) and one payoff plan across several debts (free: 1 debt). Open Plans > Goals > New goal, Plans > Debts > See Premium, or Summary > profile icon > yabidi Premium. Review account: see the app's review notes."
 
+### 5.1 Reply to "Guideline 2.1 - Information Needed" (27 Sep 2026)
+
+The first submission (1.0 build 346 with both subscriptions) came back as "Information Needed", as is usual for developer accounts with little review history. App Review asked for a screen recording on a physical device with the latest iOS, starting from launch: sign-up, login and account deletion, reporting of generated content, and the subscription flow showing each plan's title, length, price and the Terms of Use and Privacy Policy links. It also asked for answers 2–7 below, both in the reply and in the Notes field. The text below replaced the draft above in the Notes field (3,944 bytes, ASCII) and is the reply; the founder attaches the recording.
+
+```text
+1. SCREEN RECORDING
+Attached. Recorded on a physical iPhone with the latest iOS, starting from launch: sign-up with a new email, the main features, the AI assistant and reporting a reply, buying Premium (sandbox) with each plan's title, length and price and the Terms of Use and Privacy Policy links, and account deletion.
+
+2. PURPOSE AND AUDIENCE
+yabidi is an AI-powered personal finance manager for adults (18+) in the US, Canada and Turkey. Many people give up on budgeting because entering and understanding their numbers takes too long. In yabidi they record spending and income by typing, speaking or adding a receipt, and see budgets, savings goals and a debt payoff plan in one place. It is a tracking and planning tool only: not a bank, no bank connections, no payments or money movement, no lending, trading or financial advice.
+
+3. SETUP AND ACCESS
+Sign-in has no password. Tap "Continue with email", enter review-us@yabidi.com, tap "Send code" and type the 6-digit code from the Password field. No email is sent; the code is fixed for review. The account has US sample data; if you delete it, signing in again creates a fresh copy. Sign in with Apple and Google also work.
+Tabs: Summary, Transactions, Assistant (center), Plans (Budget, Goals, Debts), Accounts. The + button on Summary adds a transaction.
+Assistant: tap "Allow and continue" on the AI consent screen, then type "spent 45 dollars on groceries yesterday". Nothing is saved until you tap Confirm. Report: tap the flag under any reply and choose a reason. Voice: with the message field empty, tap the waveform button. Receipts: tap + in the Assistant, then Take photo, Choose photo or Choose file; any receipt works, no sample file is needed.
+Delete account: Summary > profile icon > Data > "Delete my account and data".
+
+4. EXTERNAL SERVICES
+- Our own server (Go and MongoDB on Hetzner Cloud, Finland) stores accounts and data and does all calculations.
+- Anthropic Claude API, called by our server: assistant replies and memory. The app asks for permission before the first message; Anthropic does not train on this data.
+- Sign in with Apple, Google Sign-In, and Resend (sends email sign-in codes).
+- Apple In-App Purchase and App Store Server Notifications; Apple Push Notification service for reminders.
+- On-device Apple frameworks: Vision (receipt text), Speech (voice to text) and PDFKit.
+No bank data aggregators, no analytics or advertising SDKs, and no other payment processors.
+
+5. REGIONAL DIFFERENCES
+Features work the same in the US, Canada and Turkey. Only these differ: language (English, Canadian French, Turkish), currency and number formats, local bank names for labeling accounts, debt conventions (APR in the US and Canada, monthly rate in Turkey) and subscription prices.
+
+6. REGULATION
+yabidi is not a financial institution and needs no financial license: it does not hold, move or lend money, connect to bank accounts, or give investment, tax or legal advice. Users enter their own records, and projections are labeled "Simulation, not advice". Bank names appear only as text; there are no third-party logos or other protected material.
+
+7. IN-APP PURCHASES
+yabidi Premium, an auto-renewable subscription: monthly (USD 12.99 / CAD 14.99 / TRY 149.99) or yearly (USD 99.99 / CAD 109.99 / TRY 1,199.99, with a 7-day free trial for new subscribers). It adds unlimited assistant messages (free: 10 a month), unlimited savings goals (free: 1 active) and one payoff plan across several debts (free: 1 debt). Budgets, accounts, transactions and reminders are free.
+Purchase screen: Summary > profile icon > yabidi Premium; Plans > Goals > New goal (this account already has one goal); or Plans > Debts > See Premium. It shows each plan's title, length and price, auto-renewal terms, Restore purchases, Terms of Use and Privacy Policy. Our server verifies the sandbox transaction and unlocks Premium.
+
+Contact: Mehmet Tursucu, mehmet.tursucu@yabidi.com
+```
+
 ## 6. App Store metadata
 
 Checked on 27 Sep 2026: names and subtitles ≤ 30 characters; keywords ≤ 100 **bytes** (UTF-8; Turkish and French letters count 2 bytes) with no word from the name or subtitle; promotional text ≤ 170 characters.
