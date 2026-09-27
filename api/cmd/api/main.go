@@ -167,6 +167,15 @@ func run() error {
 		authSvc.Mailer = sender.DevMailer{Logger: logger}
 	}
 
+	// Sign in with Apple: girişte yenileme token'ı alınır, hesap silinince Apple'da iptal edilir (apple.go).
+	appleTokens, err := startAppleTokens(ctx, cfg, st, logger)
+	if err != nil {
+		return err
+	}
+	if appleTokens != nil {
+		authSvc.AppleTokens = appleTokens
+	}
+
 	pusher, err := newPusher(cfg, logger)
 	if err != nil {
 		return err
@@ -177,7 +186,7 @@ func run() error {
 
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,
-		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, AccountDeleted: accountDeletedHook(appleTokens)}, cfg.IsDev()), reminders: scheduler,
 		client: newClientConfig(cfg),
 	}).routes()
 

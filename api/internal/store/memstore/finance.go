@@ -133,6 +133,8 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 	delete(s.reminders, userID)
 	delete(s.photos, userID)
 	s.deleteUserCodes(s.users[userID], userID)
+	// Apple token'ı silinmez, Apple'da iptal edilmek üzere kuyruğa taşınır.
+	s.queueAppleRevocationLocked(userID)
 	delete(s.users, userID)
 	return nil
 }
