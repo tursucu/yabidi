@@ -32,6 +32,36 @@
       },
       "shouldTranslate": false
     },
+    "NSCameraUsageDescription": {
+      "comment": "iOS system permission alert shown the first time the user taps + › Take photo in the assistant. Must explain why the app needs the camera, as a full sentence. Only the text read from the photo leaves the phone; the photo itself never does.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photos of receipts and documents so the assistant can add them for you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prenez en photo vos tickets de caisse et vos documents pour que l’assistant les ajoute pour vous."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prenez en photo vos reçus et vos documents pour que l’assistant les ajoute pour vous."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fişlerinin ve belgelerinin fotoğrafını çek, asistan onları senin için eklesin."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription": {
       "comment": "iOS system permission alert shown the first time yabidi uses Face ID (when the user turns on app lock). Must explain why, as a full sentence.",
       "extractionState": "manual",

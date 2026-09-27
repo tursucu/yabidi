@@ -129,4 +129,27 @@ func TestReportCopiesTheReportedTurn(t *testing.T) {
 	if len(reports) != 1 || reports[0].Text != "Bakıyorum.\n\nX hissesini al." || *reports[0].MessageID != saved[5].ID {
 		t.Fatalf("bildirilen metin: %+v", reports)
 	}
+
+	// Metinsiz ekli mesaj (yalnızca belge) da yeni bir tur başlatır.
+	more, err := st.AppendMessages(ctx, u.ID, conv.ID, []store.Message{
+		text(store.RoleUser, originDocument, "<document index=\"1\" source=\"photo\" pages=\"1\" note=\"…\">\nMIGROS\n</document>"),
+		text(store.RoleAssistant, "", "Fişte bir harcama var."),
+	}, fixedNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ = json.Marshal(map[string]any{"v": 1, "conversationId": conv.ID.Hex(), "messageId": more[1].ID.Hex(), "reason": "wrong"})
+	req = httptest.NewRequest(http.MethodPost, "/v1/chat/report", bytes.NewReader(raw))
+	req = req.WithContext(httpx.WithPrincipal(req.Context(), httpx.Principal{UserID: u.ID}))
+	h.ServeHTTP(httptest.NewRecorder(), req)
+	reports, _ = st.ChatReports(ctx, u.ID)
+	var docReport string
+	for _, r := range reports {
+		if *r.MessageID == more[1].ID {
+			docReport = r.Text
+		}
+	}
+	if docReport != "Fişte bir harcama var." {
+		t.Fatalf("ekli turun metni: %q", docReport)
+	}
 }

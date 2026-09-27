@@ -19,6 +19,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 | `mock-view.us.json`, `mock-view.ca.json` | ABD ve Kanada örnek görünümü; sunucu hesaplar | `FinanceView.demoFile(for:)` |
 | `demo-chat.us.json`, `demo-chat.ca.json`, `demo-chat.tr.json` | Ekran görüntüleri için örnek sohbet; rakamlar setin görünümünden | `DemoChatTests` |
 | `widget-summary.json` | Widget özeti (`GET /v1/widget/summary`): örnek verinin 26 Eylül özeti, tutarlar açık ve gizli. API üretir (`go test ./internal/widget -update`) | `WidgetSummary` |
+| `document-masking.json` | Fiş ve ekstre metninin telefondan çıkmadan önce maskelenmesi: kart numarası (Luhn, `•••• 1234`), IBAN, TCKN, SSN, SIN, e-posta, profildeki ad soyad; tutar, tarih ve işyeri adı kalır. Yalnızca istemciler (iOS, Android) uygular; sunucu maskelenmiş metni alır | `DocumentMasker` (testi uygulama hedefinde: `YabidiTests/DocumentMaskerTests`) |
 
 `chat-scope.jsonl` ve `fixtures/` API tarafınındır; biçimlerini API belgeler, iOS testleri bunlara bakmaz.
 

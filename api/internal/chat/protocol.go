@@ -31,9 +31,20 @@ type Request struct {
 	Intro bool `json:"intro,omitempty"`
 }
 
-// MessageIn kullanıcının yazdığı mesaj.
+// MessageIn kullanıcının yazdığı mesaj. Ek (fiş, ekstre) varsa metin boş
+// olabilir; mesaj yine bir mesaj sayılır (kota).
 type MessageIn struct {
-	Text string `json:"text"`
+	Text        string       `json:"text"`
+	Attachments []Attachment `json:"attachments,omitempty"`
+}
+
+// Attachment kullanıcının eklediği belgenin telefonda okunmuş ve maskelenmiş
+// metnidir (attachments.go). Görsel ya da dosya sunucuya hiç gelmez.
+type Attachment struct {
+	Kind   string `json:"kind"`   // document
+	Source string `json:"source"` // camera | photo | file
+	Pages  int    `json:"pages"`  // 1…10
+	Text   string `json:"text"`   // en çok 30.000 karakter (rune)
 }
 
 // ToolResult bekleyen bir veri aracının sonucu (tool_request cevabı). Veri

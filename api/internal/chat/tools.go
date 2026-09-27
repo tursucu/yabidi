@@ -49,6 +49,38 @@ type toolSpec struct {
 type vctx struct {
 	Currency string
 	Locale   string
+	// Accounts anlık görüntüdeki hesap adları (propose_transactions.accountName yalnızca bunlardan biri olabilir).
+	Accounts []string
+}
+
+// maxProposedTransactions tek onay kartındaki en çok hareket (ekstrede 30'luk parçalar).
+const maxProposedTransactions = 30
+
+// snapshotAccountNames anlık görüntüdeki hesap ve borç adları.
+func snapshotAccountNames(s *Snapshot) []string {
+	names := make([]string, 0, len(s.Accounts)+len(s.Debts))
+	for _, a := range s.Accounts {
+		names = append(names, a.Name)
+	}
+	for _, d := range s.Debts {
+		names = append(names, d.Name)
+	}
+	return names
+}
+
+// matchAccountName modelin yazdığı hesap adını anlık görüntüdeki adla eşler
+// (büyük/küçük harf farkı gözetilmez); eşleşme yoksa boş.
+func matchAccountName(name string, accounts []string) string {
+	name = cleanName(name)
+	if name == "" {
+		return ""
+	}
+	for _, a := range accounts {
+		if strings.EqualFold(a, name) {
+			return a
+		}
+	}
+	return ""
 }
 
 // Projeksiyon gösteren araçlar: cevapta "Simülasyondur, tavsiye değildir." olmalı.
@@ -57,8 +89,8 @@ var projectionTools = map[string]bool{"simulate_debt_extra": true, "show_debts":
 // Mandatory istemci listesinde olmasa da her zaman sunulan araçlar (güvenlik).
 var mandatoryTools = map[string]bool{"show_support_resources": true}
 
-// screens open_screen'in açabildiği ekranlar. Fiş ve ekstre okuma v1'de yok:
-// scan_receipt yok (docs/decisions/launch-v1.md §6).
+// screens open_screen'in açabildiği ekranlar. Fiş ve ekstre sohbetin
+// ekleriyle okunur (attachments.go); ayrı bir tarama ekranı (scan_receipt) yok.
 var screens = []string{
 	"home", "transactions", "add_transaction", "budget", "goals", "debts",
 	"accounts", "report", "recurring", "notifications", "settings", "search", "debt_detail", "account_detail",
@@ -79,25 +111,29 @@ var toolSpecs = []toolSpec{
 		Name: "propose_transactions",
 		Kind: KindProposal,
 		Description: "Show a confirmation card proposing one or more transactions the user just described with an amount " +
-			"(e.g. \"kahve 85 lira ekle\", \"dün markete 450 TL, taksiye 180 TL verdim\", \"maaşım yattı 42.500\"). " +
-			"Nothing is saved until the user taps Confirm on the card. Use the amounts exactly as the user stated them; never invent or compute amounts. " +
+			"(e.g. \"kahve 85 lira ekle\", \"dün markete 450 TL, taksiye 180 TL verdim\", \"maaşım yattı 42.500\") " +
+			"or that you found in an attached <document> (receipt or statement). " +
+			"Nothing is saved until the user taps Confirm on the card. Use the amounts exactly as the user stated them or as printed in the document; " +
+			"never invent or compute amounts. " +
 			"Resolve relative dates (bugün, dün, önceki gün) against snapshot.today. Use categoryKey \"income\" for income (salary, refund); " +
 			"otherwise choose the closest expense category, or \"other\" when unsure. For purchases on installments, keep amount as the total " +
-			"and set installments; the app computes per-installment amounts.",
+			"and set installments; the app computes per-installment amounts. Set needsReview on document lines you are unsure about.",
 		Properties: map[string]any{
 			"items": map[string]any{
 				"type":        "array",
-				"description": "1 to 10 transactions.",
+				"description": "1 to 30 transactions, in the order the user said them or the document lists them.",
 				"items": map[string]any{
 					"type": "object",
 					"properties": map[string]any{
-						"title":        str("Short title, e.g. \"Kahve\", \"Market\", \"Maaş\"."),
-						"amount":       amountProp("Positive amount the user stated."),
+						"title":        str("Short title, e.g. \"Kahve\", \"Market\", \"Maaş\"; for a document line the merchant's name."),
+						"amount":       amountProp("Positive amount the user stated or the document shows."),
 						"currency":     str("ISO 4217 code, normally snapshot.currency."),
 						"categoryKey":  enumOf("Category.", CategoryKeys...),
 						"date":         str("Transaction date, YYYY-MM-DD."),
 						"accountHint":  enumOf("Only if the user said how they paid.", "card", "cash", "bank", "loan"),
+						"accountName":  str("Only for a document: the name of the account or card in snapshot.accounts that the document belongs to, matched by last four digits or bank name."),
 						"installments": map[string]any{"type": "integer", "description": "Number of installments (2-48), only if the user bought on installments."},
+						"needsReview":  map[string]any{"type": "boolean", "description": "True when a document line is uncertain (unclear amount, date, kind or category)."},
 					},
 					"required": []string{"title", "amount", "currency", "categoryKey", "date"},
 				},
@@ -412,7 +448,9 @@ func normalizeTransactions(raw json.RawMessage, c vctx) (any, []string) {
 		CategoryKey  string        `json:"categoryKey"`
 		Date         string        `json:"date"`
 		AccountHint  string        `json:"accountHint,omitempty"`
+		AccountName  string        `json:"accountName,omitempty"`
 		Installments int           `json:"installments,omitempty"`
+		NeedsReview  bool          `json:"needsReview,omitempty"`
 	}
 	var in struct {
 		Items []item `json:"items"`
@@ -421,8 +459,8 @@ func normalizeTransactions(raw json.RawMessage, c vctx) (any, []string) {
 		return nil, errs
 	}
 	var errs []string
-	if len(in.Items) == 0 || len(in.Items) > 10 {
-		errs = append(errs, "items: 1 to 10 items required")
+	if len(in.Items) == 0 || len(in.Items) > maxProposedTransactions {
+		errs = append(errs, fmt.Sprintf("items: 1 to %d items required; propose the rest in a later card", maxProposedTransactions))
 	}
 	out := make([]item, 0, len(in.Items))
 	for i, it := range in.Items {
@@ -452,6 +490,8 @@ func normalizeTransactions(raw json.RawMessage, c vctx) (any, []string) {
 		if it.Installments != 0 && (it.Installments < 2 || it.Installments > 48) {
 			errs = append(errs, p+".installments: 2 to 48")
 		}
+		// Anlık görüntüde olmayan hesap adı yok sayılır (uygulama varsayılan hesabı seçer).
+		it.AccountName = matchAccountName(it.AccountName, c.Accounts)
 		out = append(out, it)
 	}
 	if errs != nil {

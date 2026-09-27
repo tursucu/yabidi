@@ -12,8 +12,13 @@
 // ve saat diliminden kurulur (snapshot.go); istemcinin gönderdiği snapshot yok
 // sayılır. Veri araçları da sunucuda hesaplanır (data_tools.go).
 //
+// Ekler (attachments.go): mesaj fiş ya da ekstrenin telefonda okunup
+// maskelenmiş metnini taşıyabilir; metin kullanıcı turunda <document> bloğu
+// olarak, güvenilmeyen veri diye işaretli gider.
+//
 // Kota: kullanıcının yazdığı her mesaj sayılır, ücretsiz planda aylık sınır
-// vardır (quota.go); kapsam dışı mesajlar da kotadan düşer.
+// vardır (quota.go); kapsam dışı mesajlar da kotadan düşer. Ekli mesaj da tek
+// mesajdır.
 package chat
 
 import (
@@ -80,7 +85,8 @@ type Handler struct {
 }
 
 const (
-	maxChatBody     = 512 << 10
+	// maxChatBody üç ekin (her biri en çok 30.000 karakter) kaçışlı JSON'una yeter.
+	maxChatBody     = 1 << 20
 	maxMessageRunes = 4000
 	maxToolResults  = 8
 	maxEvents       = 16
@@ -235,7 +241,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.internal(w, r, "geçmiş okunamadı", err)
 		return
 	}
-	turn, err := buildUserTurn(history, &req)
+	turn, err := buildUserTurn(history, &req, tx.DocumentNote)
 	var te *turnError
 	if errors.As(err, &te) {
 		httpx.WriteError(w, http.StatusBadRequest, te.code, te.message)
@@ -273,7 +279,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		allowed:  map[string]bool{},
 		cards:    cardTools(req.Tools),
 		book:     book,
-		vc:       vctx{Currency: snap.Currency, Locale: locale},
+		vc:       vctx{Currency: snap.Currency, Locale: locale, Accounts: snapshotAccountNames(&snap)},
 		system:   []anthropic.TextBlockParam{{Text: tx.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}},
 		tools:    toolParams(specs),
 	}
@@ -289,8 +295,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	runCtx, cancel := context.WithTimeout(ctx, h.TurnTimeout)
 	defer cancel()
+	attachments := 0
+	if req.Message != nil {
+		attachments = len(req.Message.Attachments)
+	}
 	h.log().Info("sohbet turu", "userId", p.UserID.Hex(), "conversationId", conv.ID.Hex(),
-		"appVersion", req.AppVersion, "toolResults", len(req.ToolResults), "events", len(req.Events))
+		"appVersion", req.AppVersion, "toolResults", len(req.ToolResults), "events", len(req.Events),
+		"attachments", attachments)
 	run.execute(runCtx, history, turn, &snap, memory)
 	// Model hiç cevap veremediyse (hiçbir şey kaydedilmedi) sayım geri alınır.
 	if !run.failed || !run.lastID.IsZero() {
@@ -328,7 +339,11 @@ func validateRequest(req *Request) (string, string) {
 	if req.Message != nil {
 		req.Message.Text = strings.TrimSpace(strings.ToValidUTF8(req.Message.Text, ""))
 		n := utf8.RuneCountInString(req.Message.Text)
-		if n == 0 {
+		if code, msg := validateAttachments(req.Message.Attachments); code != "" {
+			return code, msg
+		}
+		// Ekli mesajda metin isteğe bağlıdır.
+		if n == 0 && len(req.Message.Attachments) == 0 {
 			return "invalid_request", "message.text boş olamaz."
 		}
 		if n > maxMessageRunes {
