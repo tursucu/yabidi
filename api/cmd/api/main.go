@@ -9,6 +9,8 @@
 //	GET|PUT|DELETE /v1/me/photo        profil fotoğrafı
 //	POST /v1/chat                      sohbet (application/x-ndjson akışı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
+//	POST /v1/billing/transactions      App Store işlemi (StoreKit 2 JWS) → hak
+//	POST /v1/webhooks/appstore         App Store Server Notifications V2 (kimliksiz, Apple imzalı)
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
 //	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
@@ -35,6 +37,7 @@ import (
 
 	"github.com/tursucu/yabidi/api/graph"
 	"github.com/tursucu/yabidi/api/internal/auth"
+	"github.com/tursucu/yabidi/api/internal/billing"
 	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/config"
 	"github.com/tursucu/yabidi/api/internal/httpx"
@@ -133,11 +136,22 @@ func run() error {
 		authSvc.DevToken = cfg.DevToken
 	}
 	memSvc := &memory.Service{Store: st, AI: ai, Model: cfg.MemoryModel, Logger: logger}
+	// App Store abonelikleri: imzalar gömülü Apple Root CA - G3'e zincirlenir (internal/billing).
+	if _, err := billing.AppleRoots(); err != nil {
+		return err
+	}
+	billingSvc := &billing.Service{
+		Store: st,
+		Verifier: &billing.Verifier{BundleID: cfg.AppStoreBundleID, AppAppleID: cfg.AppStoreAppAppleID,
+			Environments: cfg.AppStoreEnvironments},
+		FreeAIMessagesPerMonth: cfg.FreeAIMessagesPerMonth,
+		Logger:                 logger,
+	}
 	chatHandler := &chat.Handler{
 		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,
 		Logger: logger,
-		// Ücretli plan (IsPremium) RevenueCat bağlanınca verilecek; şimdilik herkes ücretsiz planda.
-		Quota: &chat.Quota{FreePerMonth: cfg.FreeAIMessagesPerMonth},
+		// Premium sınırsızdır; karar yalnızca sunucuda (billing.Service.IsPremium).
+		Quota: &chat.Quota{FreePerMonth: cfg.FreeAIMessagesPerMonth, IsPremium: billingSvc.IsPremium},
 	}
 	if ai != nil {
 		chatHandler.Memory, chatHandler.MemoryEvery = memSvc, 6
@@ -168,7 +182,8 @@ func run() error {
 
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,
-		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st}, cfg.IsDev()), reminders: scheduler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, Billing: billingSvc}, cfg.IsDev()), reminders: scheduler,
+		billing: billingSvc,
 	}).routes()
 
 	srv := &http.Server{

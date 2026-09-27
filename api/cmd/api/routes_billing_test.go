@@ -1,0 +1,199 @@
+package main
+
+import (
+	"context"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/tursucu/yabidi/api/graph"
+	"github.com/tursucu/yabidi/api/internal/aitest"
+	"github.com/tursucu/yabidi/api/internal/auth"
+	"github.com/tursucu/yabidi/api/internal/billing"
+	"github.com/tursucu/yabidi/api/internal/billing/billingtest"
+	"github.com/tursucu/yabidi/api/internal/chat"
+	"github.com/tursucu/yabidi/api/internal/memory"
+	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/store"
+	"github.com/tursucu/yabidi/api/internal/store/memstore"
+)
+
+type billingEnv struct {
+	h      http.Handler
+	box    *inbox
+	store  *memstore.Store
+	signer *billingtest.Signer
+	ai     *aitest.Server
+}
+
+// newBillingServer gerçek yönlendirici: abonelik servisi test zinciriyle, sohbet sahte modelle ve ayda 1 ücretsiz mesajla.
+func newBillingServer(t *testing.T) billingEnv {
+	t.Helper()
+	st := memstore.New()
+	secret := []byte(strings.Repeat("s", 40))
+	box := &inbox{}
+	authSvc := &auth.Service{Store: st, Secret: secret, AccessTTL: 15 * time.Minute, RefreshTTL: time.Hour,
+		Codes: otp.NewService(st, secret), Mailer: box, DevToken: devToken}
+	signer := billingtest.New(t)
+	billingSvc := &billing.Service{Store: st, FreeAIMessagesPerMonth: 1,
+		Verifier: &billing.Verifier{Roots: signer.Roots(), BundleID: billingtest.BundleID,
+			Environments: []string{store.StoreEnvProduction, store.StoreEnvSandbox}}}
+	ai := aitest.New(t)
+	s := &server{
+		dev: true, store: st, auth: authSvc,
+		chat: &chat.Handler{Store: st, AI: ai.Client(), Model: "claude-sonnet-5",
+			Quota: &chat.Quota{FreePerMonth: 1, IsPremium: billingSvc.IsPremium}},
+		memory:    &memory.Service{Store: st},
+		graphql:   graph.NewHandler(&graph.Resolver{Store: st, Billing: billingSvc}, true),
+		reminders: &reminder.Scheduler{Store: st, Push: &pushLog{}},
+		billing:   billingSvc,
+	}
+	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai}
+}
+
+const billingMe = `{ me { id plan appAccountToken aiQuota { used limit resetsAt }
+	subscription { productId status expiresAt isTrial trialUsed willRenew autoRenewProductId environment } } }`
+
+func (e billingEnv) me(t *testing.T, token string) map[string]any {
+	t.Helper()
+	res := gql(t, e.h, token, billingMe, nil)
+	if gqlCode(res) != nil {
+		t.Fatalf("me: %v", res)
+	}
+	return res["data"].(map[string]any)["me"].(map[string]any)
+}
+
+// chat bir mesaj gönderir; model çağrılacaksa cevabı senaryoya ekler. HTTP durumunu döndürür.
+func (e billingEnv) chat(t *testing.T, token string, answered bool) reply {
+	t.Helper()
+	if answered {
+		e.ai.Push(aitest.Message("end_turn", aitest.Text("Selam.")))
+	}
+	return call(t, e.h, "/v1/chat", token, map[string]any{"v": 1, "message": map[string]any{"text": "selam"}, "locale": "tr-TR"})
+}
+
+func (e billingEnv) webhook(t *testing.T, n map[string]any) reply {
+	t.Helper()
+	return call(t, e.h, "/v1/webhooks/appstore", "", map[string]any{"signedPayload": e.signer.Sign(t, n)})
+}
+
+// Uçtan uca: ücretsiz kota dolar, uygulama yıllık denemeyi gönderir, me.plan PREMIUM olur ve kota kalkar;
+// bildirimle yenileme kapanır, iadeyle Premium biter; başka hesap aynı işlemi kullanamaz; hesap silme kayıtları siler.
+func TestBillingFlow(t *testing.T) {
+	e := newBillingServer(t)
+	me := e.me(t, devToken)
+	quota := me["aiQuota"].(map[string]any)
+	if me["plan"] != "FREE" || me["subscription"] != nil || quota["limit"] != float64(1) || quota["used"] != float64(0) {
+		t.Fatalf("başlangıç: %v", me)
+	}
+	token := me["appAccountToken"].(string)
+	userID, _ := store.ParseID(me["id"].(string))
+	if token != store.AppAccountToken(userID) {
+		t.Fatalf("appAccountToken: %s", token)
+	}
+
+	// Ücretsiz planda ayda 1 mesaj: ikincisi 402.
+	if r := e.chat(t, devToken, true); r.status != http.StatusOK || !strings.Contains(string(r.body), `"stopReason":"end_turn"`) {
+		t.Fatalf("ilk mesaj: %d %s", r.status, r.body)
+	}
+	if r := e.chat(t, devToken, false); r.status != http.StatusPaymentRequired || r.errCode(t) != "ai_quota_exceeded" {
+		t.Fatalf("kota: %d %s", r.status, r.body)
+	}
+
+	// Uygulama işlemi oturumla gönderir; oturumsuz 401.
+	now := time.Now().UTC()
+	txPayload := billingtest.Tx("Sandbox", "2000000001", "2000000001", billing.ProductYearly, now.Add(-time.Minute), now.Add(7*24*time.Hour))
+	txPayload["appAccountToken"], txPayload["offerType"], txPayload["offerDiscountType"] = token, 1, "FREE_TRIAL"
+	signedTx := e.signer.Sign(t, txPayload)
+	signedRenewal := e.signer.Sign(t, billingtest.Renewal("Sandbox", "2000000001", billing.ProductYearly, true, now))
+	body := map[string]any{"signedTransaction": signedTx, "signedRenewalInfo": signedRenewal}
+	if r := call(t, e.h, "/v1/billing/transactions", "", body); r.status != http.StatusUnauthorized {
+		t.Fatalf("oturumsuz işlem: %d", r.status)
+	}
+	r := call(t, e.h, "/v1/billing/transactions", devToken, body)
+	if r.status != http.StatusOK {
+		t.Fatalf("işlem: %d %s", r.status, r.body)
+	}
+	ent := r.json(t)
+	sub := ent["subscription"].(map[string]any)
+	if ent["plan"] != "PREMIUM" || sub["status"] != "ACTIVE" || sub["isTrial"] != true || sub["environment"] != "SANDBOX" ||
+		sub["productId"] != billing.ProductYearly || sub["willRenew"] != true {
+		t.Fatalf("işlem yanıtı: %s", r.body)
+	}
+	me = e.me(t, devToken)
+	sub, quota = me["subscription"].(map[string]any), me["aiQuota"].(map[string]any)
+	if me["plan"] != "PREMIUM" || sub["isTrial"] != true || sub["trialUsed"] != true || quota["limit"] != nil || quota["used"] != float64(1) {
+		t.Fatalf("Premium me: %v", me)
+	}
+	// Kota kalktı: ikinci mesaj geçer.
+	if r := e.chat(t, devToken, true); r.status != http.StatusOK {
+		t.Fatalf("Premium'da kota olmamalı: %d %s", r.status, r.body)
+	}
+
+	// Başka hesap aynı işlemi gönderemez.
+	other := emailLogin(t, e.h, e.box, "baska@ornek.com")
+	if r := call(t, e.h, "/v1/billing/transactions", other, body); r.status != http.StatusForbidden || r.errCode(t) != "account_mismatch" {
+		t.Fatalf("başka hesap: %d %s", r.status, r.body)
+	}
+	if e.me(t, other)["plan"] != "FREE" {
+		t.Fatal("başka hesap Premium olmamalı")
+	}
+	if r := call(t, e.h, "/v1/billing/transactions", devToken, map[string]any{"signedTransaction": "a.b.c"}); r.status != http.StatusBadRequest || r.errCode(t) != "invalid_transaction" {
+		t.Fatalf("bozuk işlem: %d %s", r.status, r.body)
+	}
+
+	// Bildirimler kimliksiz gelir (Caddy'de de anahtarsız): TEST, yenileme kapatma, sonra iade.
+	if r := e.webhook(t, billingtest.Notification("w-0", "TEST", "", "Sandbox", "", "", now)); r.status != http.StatusOK {
+		t.Fatalf("TEST: %d %s", r.status, r.body)
+	}
+	off := e.signer.Sign(t, billingtest.Renewal("Sandbox", "2000000001", billing.ProductYearly, false, now.Add(time.Second)))
+	if r := e.webhook(t, billingtest.Notification("w-1", "DID_CHANGE_RENEWAL_STATUS", "AUTO_RENEW_DISABLED", "Sandbox", signedTx, off, now)); r.status != http.StatusOK {
+		t.Fatalf("yenileme kapatma: %d %s", r.status, r.body)
+	}
+	// Aynı bildirim ikinci kez: 200, değişiklik yok.
+	if r := e.webhook(t, billingtest.Notification("w-1", "DID_CHANGE_RENEWAL_STATUS", "AUTO_RENEW_DISABLED", "Sandbox", signedTx, off, now)); r.status != http.StatusOK {
+		t.Fatalf("tekrar: %d", r.status)
+	}
+	if sub := e.me(t, devToken)["subscription"].(map[string]any); sub["willRenew"] != false {
+		t.Fatalf("yenileme kapalı olmalı: %v", sub)
+	}
+	refund := billingtest.Tx("Sandbox", "2000000001", "2000000001", billing.ProductYearly, now.Add(-time.Minute), now.Add(7*24*time.Hour))
+	refund["appAccountToken"], refund["signedDate"], refund["revocationDate"], refund["revocationReason"] =
+		token, now.Add(time.Minute).UnixMilli(), now.UnixMilli(), 0
+	if r := e.webhook(t, billingtest.Notification("w-2", "REFUND", "", "Sandbox", e.signer.Sign(t, refund), "", now)); r.status != http.StatusOK {
+		t.Fatalf("iade: %d %s", r.status, r.body)
+	}
+	me = e.me(t, devToken)
+	if me["plan"] != "FREE" || me["subscription"].(map[string]any)["status"] != "REVOKED" {
+		t.Fatalf("iade sonrası: %v", me)
+	}
+	if r := e.chat(t, devToken, false); r.status != http.StatusPaymentRequired {
+		t.Fatalf("iade sonrası kota geri gelmeli: %d %s", r.status, r.body)
+	}
+
+	// Sahte imza ve bozuk gövde 400.
+	forged := billingtest.New(t).Sign(t, billingtest.Notification("w-3", "SUBSCRIBED", "INITIAL_BUY", "Sandbox", signedTx, "", now))
+	if r := call(t, e.h, "/v1/webhooks/appstore", "", map[string]any{"signedPayload": forged}); r.status != http.StatusBadRequest || r.errCode(t) != "invalid_notification" {
+		t.Fatalf("sahte imza: %d %s", r.status, r.body)
+	}
+	if r := call(t, e.h, "/v1/webhooks/appstore", "", map[string]any{"signedPayload": 1}); r.status != http.StatusBadRequest {
+		t.Fatalf("bozuk gövde: %d", r.status)
+	}
+	// GET yok.
+	if r := send(t, e.h, http.MethodGet, "/v1/webhooks/appstore", "", "", nil); r.status != http.StatusMethodNotAllowed {
+		t.Fatalf("GET: %d", r.status)
+	}
+
+	// Hesap silme abonelik ve bildirim kayıtlarını siler.
+	if res := gql(t, e.h, devToken, `mutation { deleteMyAccount }`, nil); gqlCode(res) != nil {
+		t.Fatalf("hesap silme: %v", res)
+	}
+	if subs, _ := e.store.UserSubscriptions(context.Background(), userID, token); len(subs) != 0 {
+		t.Fatalf("abonelik kaydı silinmeli: %d", len(subs))
+	}
+	if seen, _ := e.store.AppStoreNotificationSeen(context.Background(), "w-2"); seen {
+		t.Fatal("aboneliğin bildirim kaydı silinmeli")
+	}
+}

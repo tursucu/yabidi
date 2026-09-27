@@ -306,6 +306,7 @@ type Store interface {
 	Devices
 	Reminders
 	Jobs
+	Billing
 	Ping(ctx context.Context) error
 	Close(ctx context.Context) error
 }

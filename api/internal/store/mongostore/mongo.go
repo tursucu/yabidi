@@ -45,6 +45,10 @@ const (
 
 	// Profil fotoğrafları (_id = kullanıcı).
 	colPhotos = "userPhotos"
+
+	// App Store abonelikleri ve işlenmiş sunucu bildirimleri (billing.go).
+	colAppStoreSubs          = "appStoreSubscriptions"
+	colAppStoreNotifications = "appStoreNotifications"
 )
 
 // Store MongoDB deposudur.
@@ -71,6 +75,9 @@ type Store struct {
 	sentReminders *mongo.Collection
 
 	photos *mongo.Collection
+
+	appStoreSubs          *mongo.Collection
+	appStoreNotifications *mongo.Collection
 }
 
 var _ store.Store = (*Store)(nil)
@@ -114,6 +121,9 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		sentReminders: db.Collection(colSentReminders),
 
 		photos: db.Collection(colPhotos),
+
+		appStoreSubs:          db.Collection(colAppStoreSubs),
+		appStoreNotifications: db.Collection(colAppStoreNotifications),
 	}, nil
 }
 
@@ -134,6 +144,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	maps.Copy(schemas, financeValidators())
 	maps.Copy(schemas, notifyValidators())
 	maps.Copy(schemas, photoValidators())
+	maps.Copy(schemas, billingValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
 			return err
@@ -170,6 +181,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		}
 	}
 	maps.Copy(indexes, s.notifyIndexes())
+	maps.Copy(indexes, s.billingIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
 	for coll, models := range indexes {

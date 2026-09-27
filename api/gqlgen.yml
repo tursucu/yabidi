@@ -33,3 +33,14 @@ models:
   Decimal:
     model:
       - github.com/tursucu/yabidi/api/internal/decimal.Decimal
+  # Abonelik alanları çözücüyle gelir (graph/billing.go): yalnızca istenince okunur.
+  User:
+    fields:
+      plan:
+        resolver: true
+      subscription:
+        resolver: true
+      aiQuota:
+        resolver: true
+      appAccountToken:
+        resolver: true

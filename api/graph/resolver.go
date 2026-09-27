@@ -9,6 +9,7 @@ package graph
 import (
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/billing"
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -23,6 +24,9 @@ type Resolver struct {
 	// Rates TRY dışı tutarların kurları (para birimi → 1 birimin TRY karşılığı);
 	// nil ise telefondaki sabit kurlar (calc.PhoneRates: USD 46.20, EUR 50.10).
 	Rates calc.Rates
+	// Billing abonelik hakkı ve sohbet kotası (me.plan, me.subscription, me.aiQuota);
+	// nil ise yalnızca depodan okuyan bir servis kurulur (graph/billing.go).
+	Billing *billing.Service
 }
 
 func (r *Resolver) now() time.Time {

@@ -432,7 +432,8 @@ type Finance interface {
 	// mesajlarını, hafızasını (mezar taşları dahil), oturumlarını, cihazlarını,
 	// profil fotoğrafını, doğrulama kodlarını (kullanıcıya bağlı kodlar ve
 	// e-posta kullanıcısının adresine giden giriş kodu), gönderilmiş hatırlatma
-	// kayıtlarını ve en son kullanıcı kaydını siler. Başka kullanıcıya
-	// dokunmaz; tekrar çağrılabilir.
+	// kayıtlarını, App Store abonelik kayıtlarını (kullanıcının token'ıyla ya da
+	// kendisine bağlı) ve bunların işlenmiş bildirim kayıtlarını, en son da
+	// kullanıcı kaydını siler. Başka kullanıcıya dokunmaz; tekrar çağrılabilir.
 	DeleteUserData(ctx context.Context, userID ID) error
 }

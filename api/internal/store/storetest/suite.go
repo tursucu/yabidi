@@ -35,6 +35,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	runIdentity(t, newStore)   // identity.go: ad, e-posta değişikliği ve profil fotoğrafı
 	runFinanceOps(t, newStore) // finance_ops.go: işlem katmanı
 	runJobs(t, newStore)       // finance_jobs.go: zamanlı işler ve sohbet kotası
+	runBilling(t, newStore)    // billing.go: App Store abonelikleri
 }
 
 var t0 = time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

@@ -132,6 +132,7 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 	delete(s.devices, userID)
 	delete(s.reminders, userID)
 	delete(s.photos, userID)
+	s.deleteUserBillingLocked(userID)
 	s.deleteUserCodes(s.users[userID], userID)
 	delete(s.users, userID)
 	return nil

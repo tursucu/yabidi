@@ -1,0 +1,73 @@
+# Abonelik ve sohbet kotası (docs/decisions/pricing-and-subscriptions.md).
+# Hak kararı yalnızca sunucudadır: App Store işlemleri POST /v1/billing/transactions ve
+# App Store Server Notifications (POST /v1/webhooks/appstore) ile gelir; uygulama yalnızca gösterir.
+
+"Kullanıcının planı."
+enum Plan {
+  "Takip özelliklerinin hepsi; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj."
+  FREE
+  "yabidi Premium: sınırsız asistan (yazılı ve sesli)."
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  "Ödenmiş ya da deneme dönemi sürüyor."
+  ACTIVE
+  "Yenileme ödemesi alınamadı; Apple'ın ek süresinde (grace period) Premium sürer."
+  GRACE_PERIOD
+  "Yenileme ödemesi alınamadı, ek süre yok ya da bitti; Apple yeniden deniyor. Premium yok."
+  BILLING_RETRY
+  EXPIRED
+  "İade edildi ya da Apple geri aldı."
+  REVOKED
+}
+
+"İşlemin App Store ortamı. XCODE yalnızca dev sunucusunda (yerel StoreKit testi)."
+enum StoreEnvironment {
+  PRODUCTION
+  SANDBOX
+  XCODE
+}
+
+"App Store aboneliği (en yeni dönem)."
+type AppStoreSubscription {
+  "com.yabidi.app.premium.monthly ya da com.yabidi.app.premium.yearly"
+  productId: String!
+  status: SubscriptionStatus!
+  "Geçerli dönemin sonu: yenilenecekse yenileme anı, yenilenmeyecekse Premium'un bittiği an."
+  expiresAt: Time!
+  "Ödeme sorununda Apple'ın ek süresinin sonu; yoksa null."
+  gracePeriodExpiresAt: Time
+  "Geçerli dönem ücretsiz deneme (yalnızca yıllıkta, 7 gün)."
+  isTrial: Boolean!
+  "Bu abonelikte deneme kullanıldı. Yeni denemeye uygunluğu App Store belirler (isEligibleForIntroOffer)."
+  trialUsed: Boolean!
+  "Otomatik yenileme açık ve abonelik bitmedi."
+  willRenew: Boolean!
+  "Yenilemede geçilecek ürün (aylık ↔ yıllık değişikliği); bilinmiyorsa null."
+  autoRenewProductId: String
+  environment: StoreEnvironment!
+}
+
+"Bu ayki asistan mesaj kotası (kullanıcının saat dilimindeki ay)."
+type AIQuota {
+  "Bu ay gönderilen mesaj (Premium'da da sayılır)."
+  used: Int!
+  "Aylık sınır; Premium'da null (sınırsız)."
+  limit: Int
+  "Sayacın sıfırlandığı an: gelecek ayın başı."
+  resetsAt: Time!
+}
+
+extend type User {
+  "Plan: sunucunun kararı. Premium, aboneliğin dönemi ya da ek süresi sürerken verilir."
+  plan: Plan!
+  "En yeni App Store aboneliği (bitmiş olsa da); hiç abone olunmadıysa null."
+  subscription: AppStoreSubscription
+  aiQuota: AIQuota!
+  """
+  Satın almada verilecek appAccountToken (UUID, kullanıcı kimliğinden türer). Sunucu gelen işlemdeki token'ın
+  oturumdaki kullanıcınınkiyle aynı olduğunu denetler.
+  """
+  appAccountToken: ID!
+}
