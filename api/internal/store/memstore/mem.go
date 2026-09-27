@@ -29,6 +29,8 @@ type Store struct {
 	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
 	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
 	photos     map[store.ID]store.Photo          // kullanıcı → profil fotoğrafı
+	// reviewLogins inceleme girişlerinin denetim satırları (eklenme sırasında).
+	reviewLogins []store.ReviewLogin
 }
 
 var _ store.Store = (*Store)(nil)
