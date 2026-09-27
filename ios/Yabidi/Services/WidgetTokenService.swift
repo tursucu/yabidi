@@ -134,9 +134,10 @@ final class WidgetTokenService {
             self.issueTask = nil
             switch result {
             case .success(let response):
-                var server: URL?
                 #if DEBUG
-                server = APIClient.shared.transport.config.baseURL
+                let server: URL? = APIClient.shared.transport.config.baseURL
+                #else
+                let server: URL? = nil
                 #endif
                 let expiresAt = Date().addingTimeInterval(TimeInterval(response.expiresIn))
                 do {

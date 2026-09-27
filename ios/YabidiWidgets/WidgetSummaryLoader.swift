@@ -18,14 +18,13 @@ nonisolated struct WidgetServer: Sendable {
     static func resolve(tokenServer: URL?, bundle: Bundle = .main) -> WidgetServer {
         let key = (bundle.object(forInfoDictionaryKey: "YBAPIClientKey") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        var url = validURL(bundle.object(forInfoDictionaryKey: "YBAPIBaseURL") as? String)
+        let configured = validURL(bundle.object(forInfoDictionaryKey: "YBAPIBaseURL") as? String)
         #if DEBUG
-        if let tokenServer { url = tokenServer }
-        let fallback = URL(string: "http://127.0.0.1:8080")!
+        let url = tokenServer ?? configured ?? URL(string: "http://127.0.0.1:8080")!
         #else
-        let fallback = URL(string: "https://api.yabidi.com")!
+        let url = configured ?? URL(string: "https://api.yabidi.com")!
         #endif
-        return WidgetServer(baseURL: url ?? fallback, clientKey: key?.isEmpty == false ? key : nil)
+        return WidgetServer(baseURL: url, clientKey: key?.isEmpty == false ? key : nil)
     }
 
     private static func validURL(_ raw: String?) -> URL? {
