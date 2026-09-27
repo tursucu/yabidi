@@ -1,0 +1,416 @@
+{
+  "$schema": "./schema.json",
+  "country": "LT",
+  "name": {"en": "Lithuania", "local": "Lietuva", "tr": "Litvanya"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["lt-LT"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Vilnius",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "lt.swedbank",
+      "name": "Swedbank",
+      "legalName": "Swedbank, AB",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["SWEDBANK"],
+      "domain": "swedbank.lt",
+      "sources": ["https://www.swedbank.lt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Lithuania"]
+    },
+    {
+      "id": "lt.seb",
+      "name": "SEB",
+      "legalName": "AB SEB bankas",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["SEB", "SEB BANKAS"],
+      "domain": "seb.lt",
+      "sources": ["https://www.seb.lt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Lithuania"]
+    },
+    {
+      "id": "lt.luminor",
+      "name": "Luminor",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["LUMINOR"],
+      "domain": "luminor.lt",
+      "sources": ["https://www.luminor.lt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Lithuania"]
+    },
+    {
+      "id": "lt.artea",
+      "name": "Artea",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["ARTEA", "SIAULIU BANKAS"],
+      "domain": "artea.lt",
+      "note": "Formerly Šiaulių bankas; the old sb.lt address now redirects to artea.lt.",
+      "sources": ["https://www.artea.lt/", "https://en.wikipedia.org/wiki/Artea_Bank"]
+    },
+    {
+      "id": "lt.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "note": "Revolut's EU bank is licensed and headquartered in Lithuania.",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "lt.citadele",
+      "name": "Citadele",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["CITADELE"],
+      "domain": "citadele.lt",
+      "sources": ["https://www.citadele.lt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Lithuania"]
+    },
+    {
+      "id": "lt.urbo",
+      "name": "Urbo bankas",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 7,
+      "aliases": ["URBO", "MEDICINOS BANKAS"],
+      "domain": "urbo.lt",
+      "note": "Named Medicinos bankas until 31 January 2024.",
+      "sources": ["https://urbo.lt/", "https://lt.wikipedia.org/wiki/Urbo_bankas"]
+    },
+    {
+      "id": "lt.lccu",
+      "name": "Credit unions (LCCU group)",
+      "type": "creditUnion",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["KREDITO UNIJA", "LCCU"],
+      "domain": "lku.lt",
+      "note": "Lithuanian Central Credit Union and its member credit unions; users may type their local credit union's name.",
+      "sources": ["https://lku.lt/"]
+    },
+    {
+      "id": "lt.paysera",
+      "name": "Paysera",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 9,
+      "aliases": ["PAYSERA"],
+      "domain": "paysera.lt",
+      "note": "Lithuanian e-money account and payment app.",
+      "sources": ["https://www.paysera.lt/"]
+    },
+    {
+      "id": "lt.inbank",
+      "name": "Inbank",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 10,
+      "aliases": ["INBANK", "MOKILIZINGAS"],
+      "domain": "inbank.lt",
+      "note": "The Mokilizingas address now redirects to Inbank.",
+      "sources": ["https://inbank.lt/"]
+    },
+    {
+      "id": "lt.gf-bankas",
+      "name": "GF bankas",
+      "type": "bank",
+      "kinds": ["loan", "bank"],
+      "rank": 11,
+      "aliases": ["GF BANKAS", "GENERAL FINANCING"],
+      "domain": "gfbankas.lt",
+      "note": "Formerly General Financing (consumer credit).",
+      "sources": ["https://www.gfbankas.lt/"]
+    },
+    {
+      "id": "lt.bigbank",
+      "name": "Bigbank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 12,
+      "aliases": ["BIGBANK"],
+      "domain": "bigbank.lt",
+      "sources": ["https://www.bigbank.lt/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "lt.einamoji-saskaita",
+      "name": {"en": "Current account", "local": "Einamoji sąskaita"}
+    },
+    {
+      "kind": "bank",
+      "id": "lt.indelis",
+      "name": {"en": "Savings or term deposit", "local": "Taupomasis / terminuotasis indėlis"}
+    },
+    {
+      "kind": "investment",
+      "id": "lt.ii-pakopa",
+      "name": {"en": "Second-pillar pension", "local": "II pakopos pensijų kaupimas"},
+      "note": "Funded pension with employee and state contributions."
+    },
+    {
+      "kind": "investment",
+      "id": "lt.iii-pakopa",
+      "name": {"en": "Third-pillar pension", "local": "III pakopos pensijų kaupimas"},
+      "note": "Voluntary pension saving with a tax deduction.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "loan",
+      "id": "lt.busto-paskola",
+      "name": {"en": "Home loan", "local": "Būsto paskola"},
+      "note": "Usually Euribor-linked."
+    },
+    {
+      "kind": "loan",
+      "id": "lt.vartojimo-kreditas",
+      "name": {"en": "Consumer credit", "local": "Vartojimo kreditas"}
+    },
+    {"kind": "loan", "id": "lt.lizingas", "name": {"en": "Leasing", "local": "Lizingas"}}
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "typicalRate": "Card and consumer-credit costs vary; the APRC (BVKKMN) is the quoted comparison figure and is capped by law. Issuer rates and the cap level were not verified here.",
+    "installments": "Buying on instalments (išsimokėtinai) through Inbank, GF bankas and banks is common for electronics and furniture.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Lithuania"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "leasing", "bnpl", "personal", "auto"],
+    "notes": "Home loans are Euribor-linked. Leasing and instalment purchases are common. Euro since 1 January 2015 (3.45280 LTL = 1 EUR)."
+  },
+  "merchants": [
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "GO3", "name": "Go3", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "HESBURGER", "name": "Hesburger", "category": "food"},
+    {"pattern": "CAFFEINE", "name": "Caffeine", "category": "food"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "NESTE", "name": "Neste", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "RIMI", "name": "Rimi", "category": "market"},
+    {"pattern": "MAXIMA", "name": "Maxima", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "BENU", "name": "BENU", "category": "health"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBALTIC", "name": "airBaltic", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "ERGO", "name": "ERGO", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {"pattern": "IKI", "name": "Iki", "category": "market"},
+    {"pattern": "NORFA", "name": "Norfa", "category": "market"},
+    {"pattern": "NARVESEN", "name": "Narvesen", "category": "market"},
+    {"pattern": "DROGAS", "name": "Drogas", "category": "market"},
+    {"pattern": "CAMELIA", "name": "Camelia", "category": "health"},
+    {"pattern": "EUROVAISTINE", "name": "Eurovaistinė", "category": "health"},
+    {"pattern": "GINTARINE VAISTINE", "name": "Gintarinė vaistinė", "category": "health"},
+    {"pattern": "VIADA", "name": "Viada", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "ORLEN LIETUVA",
+      "aliases": ["ORLEN"],
+      "name": "Orlen Lietuva",
+      "category": "other",
+      "proposedCategory": "fuel"
+    },
+    {"pattern": "LTG LINK", "name": "LTG Link (rail)", "category": "transport"},
+    {
+      "pattern": "VILNIAUS VIESASIS TRANSPORTAS",
+      "name": "Vilniaus viešasis transportas",
+      "category": "transport"
+    },
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "UNIPARK", "name": "Unipark", "category": "transport"},
+    {"pattern": "CILI PICA", "name": "Čili Pica", "category": "food"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "TELE2", "name": "Tele2", "category": "bills"},
+    {"pattern": "BITE LIETUVA", "name": "Bitė", "category": "bills"},
+    {"pattern": "CGATES", "name": "Cgates", "category": "bills"},
+    {"pattern": "IGNITIS", "name": "Ignitis", "category": "bills"},
+    {"pattern": "ELEKTRUM LIETUVA", "aliases": ["ELEKTRUM"], "name": "Elektrum Lietuva", "category": "bills"},
+    {"pattern": "ENEFIT", "name": "Enefit", "category": "bills"},
+    {"pattern": "VILNIAUS VANDENYS", "name": "Vilniaus vandenys", "category": "bills"},
+    {"pattern": "VILNIAUS SILUMOS TINKLAI", "name": "Vilniaus šilumos tinklai", "category": "bills"},
+    {"pattern": "TELIA PLAY", "name": "Telia Play", "category": "entertainment"},
+    {"pattern": "FORUM CINEMAS", "name": "Forum Cinemas", "category": "entertainment"},
+    {"pattern": "PEGASAS", "name": "Pegasas", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "TOP SPORT", "name": "TOPsport", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "BETSAFE", "name": "Betsafe", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "OLYMPIC CASINO", "name": "Olympic Casino", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "PIGU", "name": "Pigu.lt", "category": "shopping"},
+    {"pattern": "VARLE", "name": "Varle.lt", "category": "shopping"},
+    {"pattern": "TOPO CENTRAS", "name": "Topo Centras", "category": "shopping"},
+    {"pattern": "TECHNORAMA", "name": "Technorama", "category": "shopping"},
+    {"pattern": "VINTED", "name": "Vinted", "category": "shopping"},
+    {"pattern": "SENUKAI", "name": "Senukai", "category": "home"},
+    {
+      "pattern": "LIETUVOS DRAUDIMAS",
+      "name": "Lietuvos draudimas",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "BTA", "name": "BTA", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GJENSIDIGE", "name": "Gjensidige", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "IF DRAUDIMAS", "name": "If draudimas", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "VMI", "name": "VMI (tax inspectorate)", "category": "other", "proposedCategory": "taxes"},
+    {"pattern": "SODRA", "name": "Sodra", "category": "income", "transactionKind": "income"},
+    {"pattern": "LIETUVOS PASTAS", "name": "Lietuvos paštas", "category": "other"},
+    {"pattern": "OMNIVA", "name": "Omniva", "category": "other"},
+    {"pattern": "PAYSERA", "name": "Paysera", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "INBANK", "name": "Inbank", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "MONTONIO", "name": "Montonio", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity and gas (Ignitis, Elektrum, Enefit)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Vilniaus vandenys and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (Vilniaus šilumos tinklai and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Building administration fee (daugiabučio administravimas)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (nuoma)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "Tele2", "kind": "telecom", "category": "bills", "pattern": "TELE2", "frequency": "monthly"},
+    {
+      "name": "Bitė",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "BITE LIETUVA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Go3",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "GO3",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Motor third-party insurance (TPVCA)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Real estate tax (nekilnojamojo turto mokestis)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Kindergarten (darželis)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Third-pillar pension contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Instalment purchase payment (išsimokėtinai)",
+      "kind": "other",
+      "category": "other",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Vilties linija",
+        "contact": "116123",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.viltieslinija.lt/",
+        "verified": "2026-09-26",
+        "source": "https://www.viltieslinija.lt/"
+      },
+      {
+        "name": "Jaunimo linija (ages 16-35)",
+        "contact": "0 800 28888",
+        "channels": ["phone", "chat"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.jaunimolinija.lt/",
+        "verified": "2026-09-26",
+        "source": "https://www.jaunimolinija.lt/"
+      },
+      {
+        "name": "Vaikų linija (children)",
+        "contact": "116 111",
+        "channels": ["phone", "chat"],
+        "url": "https://www.vaikulinija.lt/",
+        "verified": "2026-09-26",
+        "source": "https://www.vaikulinija.lt/"
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2015 (3.45280 LTL = 1 EUR). Rank blends assets and clients: Swedbank, SEB and Luminor lead, then Artea (formerly Šiaulių bankas) and Revolut, whose EU bank is licensed in Lithuania. Brand changes seen on statements: Šiaulių bankas -> Artea, Medicinos bankas -> Urbo bankas (31 Jan 2024), General Financing -> GF bankas, Mokilizingas -> Inbank. There is no broadcast licence fee. Vinted is a Lithuanian company. Unverified and left out: issuer card terms and the statutory APRC cap level, national debt-advice and gambling helplines. Merchant and recurring sources: chain and operator websites; Vilties linija; Jaunimo linija; Vaikų linija; Wikipedia (Artea Bank, Urbo bankas)."
+}

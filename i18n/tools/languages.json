@@ -1,0 +1,480 @@
+{
+ "_about": "Per-language brief for translators. address = proposed form of address (style.md §2, founder decides); plural = CLDR categories the language needs; aprTermHint = likely legal name of the annual percentage rate (verify locally); status as of 27 Sep 2026.",
+ "de": {
+  "name": "German",
+  "native": "Deutsch",
+  "wave": 1,
+  "address": "du (lowercase)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Germany, Austria, Switzerland",
+  "localApps": "N26, Trade Republic, Finanzguru, comdirect, DKB, Sparkasse",
+  "exampleCurrency": "€",
+  "status": "done (machine)",
+  "aprTermHint": "effektiver Jahreszins"
+ },
+ "fr": {
+  "name": "French",
+  "native": "Français",
+  "wave": 1,
+  "address": "vous",
+  "plural": [
+   "one",
+   "many",
+   "other"
+  ],
+  "market": "France, Belgium, Switzerland, Canada (Québec)",
+  "localApps": "N26 France, Boursorama, Bankin', Linxo, Desjardins",
+  "exampleCurrency": "€",
+  "status": "done (machine)",
+  "aprTermHint": "TAEG"
+ },
+ "it": {
+  "name": "Italian",
+  "native": "Italiano",
+  "wave": 1,
+  "address": "tu",
+  "plural": [
+   "one",
+   "many",
+   "other"
+  ],
+  "market": "Italy",
+  "localApps": "Satispay, Hype, N26 Italia, Fineco, Intesa Sanpaolo",
+  "exampleCurrency": "€",
+  "status": "done (machine)",
+  "aprTermHint": "TAEG"
+ },
+ "es": {
+  "name": "Spanish (Spain)",
+  "native": "Español",
+  "wave": 1,
+  "address": "tú",
+  "plural": [
+   "one",
+   "many",
+   "other"
+  ],
+  "market": "Spain",
+  "localApps": "BBVA, CaixaBank, N26 España, Bizum, Fintonic",
+  "exampleCurrency": "€",
+  "status": "done (machine)",
+  "aprTermHint": "TAE"
+ },
+ "nl": {
+  "name": "Dutch",
+  "native": "Nederlands",
+  "wave": 1,
+  "address": "je/jouw (lowercase)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Netherlands, Belgium (Flanders)",
+  "localApps": "ING, Rabobank, ABN AMRO, bunq, Knab",
+  "exampleCurrency": "€",
+  "status": "done (machine)",
+  "aprTermHint": "JKP"
+ },
+ "pt-PT": {
+  "name": "Portuguese (Portugal)",
+  "native": "Português (Portugal)",
+  "wave": 2,
+  "address": "tu (as Moey!), never Brazilian forms",
+  "plural": [
+   "one",
+   "many",
+   "other"
+  ],
+  "market": "Portugal",
+  "localApps": "Moey!, ActivoBank, Millennium bcp, MB WAY",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "TAEG"
+ },
+ "pl": {
+  "name": "Polish",
+  "native": "Polski",
+  "wave": 2,
+  "address": "ty, with capitalised Twój/Twoje in full sentences (as mBank); avoid gendered past tense",
+  "plural": [
+   "one",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Poland",
+  "localApps": "mBank, PKO BP (IKO), ING Bank Śląski, Revolut PL",
+  "exampleCurrency": "zł",
+  "status": "deferred",
+  "aprTermHint": "RRSO"
+ },
+ "sv": {
+  "name": "Swedish",
+  "native": "Svenska",
+  "wave": 2,
+  "address": "du",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Sweden",
+  "localApps": "Klarna, Swish, SEB, Swedbank, Handelsbanken",
+  "exampleCurrency": "kr",
+  "status": "deferred",
+  "aprTermHint": "effektiv ränta"
+ },
+ "da": {
+  "name": "Danish",
+  "native": "Dansk",
+  "wave": 2,
+  "address": "du",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Denmark",
+  "localApps": "MobilePay, Danske Bank, Lunar, Nordea",
+  "exampleCurrency": "kr.",
+  "status": "deferred",
+  "aprTermHint": "ÅOP"
+ },
+ "nb": {
+  "name": "Norwegian Bokmål",
+  "native": "Norsk bokmål",
+  "wave": 2,
+  "address": "du",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Norway",
+  "localApps": "Vipps, DNB, SpareBank 1, Sbanken",
+  "exampleCurrency": "kr",
+  "status": "deferred",
+  "aprTermHint": "effektiv rente"
+ },
+ "fi": {
+  "name": "Finnish",
+  "native": "Suomi",
+  "wave": 2,
+  "address": "sinä, mostly implicit (imperatives, passive)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Finland",
+  "localApps": "OP, Nordea, S-Pankki, MobilePay",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "todellinen vuosikorko"
+ },
+ "cs": {
+  "name": "Czech",
+  "native": "Čeština",
+  "wave": 2,
+  "address": "vy (lowercase); avoid gendered past participles",
+  "plural": [
+   "one",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Czech Republic",
+  "localApps": "Air Bank, Česká spořitelna (George), Revolut CZ, Raiffeisenbank",
+  "exampleCurrency": "Kč",
+  "status": "deferred",
+  "aprTermHint": "RPSN"
+ },
+ "sk": {
+  "name": "Slovak",
+  "native": "Slovenčina",
+  "wave": 2,
+  "address": "vy (lowercase); avoid gendered past participles",
+  "plural": [
+   "one",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Slovakia",
+  "localApps": "Slovenská sporiteľňa (George), Tatra banka, VÚB",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "RPMN"
+ },
+ "hu": {
+  "name": "Hungarian",
+  "native": "Magyar",
+  "wave": 2,
+  "address": "te (tegezés)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Hungary",
+  "localApps": "Granit Bank, OTP, Revolut HU, K&H",
+  "exampleCurrency": "Ft",
+  "status": "deferred",
+  "aprTermHint": "THM"
+ },
+ "ro": {
+  "name": "Romanian",
+  "native": "Română",
+  "wave": 2,
+  "address": "tu",
+  "plural": [
+   "one",
+   "few",
+   "other"
+  ],
+  "market": "Romania, Moldova",
+  "localApps": "Salt Bank, Banca Transilvania, ING Romania, Revolut RO",
+  "exampleCurrency": "lei",
+  "status": "deferred",
+  "aprTermHint": "DAE"
+ },
+ "bg": {
+  "name": "Bulgarian",
+  "native": "Български",
+  "wave": 2,
+  "address": "ти",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Bulgaria (euro since 1 Jan 2026)",
+  "localApps": "DSK Bank, UniCredit Bulbank, Fibank, iCard",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "ГПР"
+ },
+ "el": {
+  "name": "Greek",
+  "native": "Ελληνικά",
+  "wave": 2,
+  "address": "εσείς (formal plural)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Greece, Cyprus",
+  "localApps": "National Bank of Greece, Piraeus (winbank), Eurobank, Viva Wallet",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "ΣΕΠΕ"
+ },
+ "hr": {
+  "name": "Croatian",
+  "native": "Hrvatski",
+  "wave": 2,
+  "address": "vi (formal; capitalised Vi/Vaš in running text)",
+  "plural": [
+   "one",
+   "few",
+   "other"
+  ],
+  "market": "Croatia (euro)",
+  "localApps": "Zagrebačka banka (m-zaba), PBZ, Erste, Revolut HR",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "EKS"
+ },
+ "sl": {
+  "name": "Slovenian",
+  "native": "Slovenščina",
+  "wave": 2,
+  "address": "vi (formal)",
+  "plural": [
+   "one",
+   "two",
+   "few",
+   "other"
+  ],
+  "market": "Slovenia",
+  "localApps": "NLB, NKBM, Revolut SI",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "EOM"
+ },
+ "et": {
+  "name": "Estonian",
+  "native": "Eesti",
+  "wave": 2,
+  "address": "sina (informal)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Estonia",
+  "localApps": "LHV, Swedbank, SEB, Coop Pank",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "KKM (krediidi kulukuse määr)"
+ },
+ "lv": {
+  "name": "Latvian",
+  "native": "Latviešu",
+  "wave": 2,
+  "address": "tu (informal); avoid gendered participles",
+  "plural": [
+   "zero",
+   "one",
+   "other"
+  ],
+  "market": "Latvia",
+  "localApps": "Citadele, Swedbank, SEB, Luminor",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "GPL"
+ },
+ "lt": {
+  "name": "Lithuanian",
+  "native": "Lietuvių",
+  "wave": 2,
+  "address": "jūs (formal); avoid gendered participles",
+  "plural": [
+   "one",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Lithuania",
+  "localApps": "Swedbank, SEB, Luminor, Revolut LT, Paysera",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "BVKKMN"
+ },
+ "is": {
+  "name": "Icelandic",
+  "native": "Íslenska",
+  "wave": 3,
+  "address": "þú",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Iceland",
+  "localApps": "Landsbankinn, Arion banki, Íslandsbanki, Aur",
+  "exampleCurrency": "kr.",
+  "status": "deferred",
+  "aprTermHint": "árleg hlutfallstala kostnaðar (ÁHK)"
+ },
+ "ga": {
+  "name": "Irish",
+  "native": "Gaeilge",
+  "wave": 3,
+  "address": "tú (singular)",
+  "plural": [
+   "one",
+   "two",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Ireland",
+  "localApps": "AIB, Bank of Ireland, Revolut IE",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "CRB (APR)"
+ },
+ "mt": {
+  "name": "Maltese",
+  "native": "Malti",
+  "wave": 3,
+  "address": "int (informal)",
+  "plural": [
+   "one",
+   "two",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Malta",
+  "localApps": "Bank of Valletta, HSBC Malta, APS",
+  "exampleCurrency": "€",
+  "status": "deferred",
+  "aprTermHint": "APR (RPA)"
+ },
+ "uk": {
+  "name": "Ukrainian",
+  "native": "Українська",
+  "wave": 3,
+  "address": "ви (formal, lowercase in UI)",
+  "plural": [
+   "one",
+   "few",
+   "many",
+   "other"
+  ],
+  "market": "Ukraine and the diaspora in Europe",
+  "localApps": "monobank, PrivatBank, Oschadbank, A-Bank",
+  "exampleCurrency": "грн",
+  "status": "deferred",
+  "aprTermHint": "реальна річна процентна ставка"
+ },
+ "sr": {
+  "name": "Serbian (Cyrillic)",
+  "native": "Српски",
+  "wave": 3,
+  "address": "ви (formal)",
+  "plural": [
+   "one",
+   "few",
+   "other"
+  ],
+  "market": "Serbia",
+  "localApps": "Banca Intesa, Raiffeisen, OTP Srbija",
+  "exampleCurrency": "дин.",
+  "status": "deferred",
+  "aprTermHint": "ЕКС"
+ },
+ "sq": {
+  "name": "Albanian",
+  "native": "Shqip",
+  "wave": 3,
+  "address": "ju (formal)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "Albania, Kosovo, North Macedonia",
+  "localApps": "BKT, Raiffeisen Albania, Credins",
+  "exampleCurrency": "lekë",
+  "status": "deferred",
+  "aprTermHint": "NEK (APR)"
+ },
+ "mk": {
+  "name": "Macedonian",
+  "native": "Македонски",
+  "wave": 3,
+  "address": "вие (formal)",
+  "plural": [
+   "one",
+   "other"
+  ],
+  "market": "North Macedonia",
+  "localApps": "Komercijalna banka, NLB Banka, Stopanska",
+  "exampleCurrency": "ден.",
+  "status": "deferred",
+  "aprTermHint": "ЕКС"
+ },
+ "bs": {
+  "name": "Bosnian (Latin)",
+  "native": "Bosanski",
+  "wave": 3,
+  "address": "vi (formal)",
+  "plural": [
+   "one",
+   "few",
+   "other"
+  ],
+  "market": "Bosnia and Herzegovina",
+  "localApps": "UniCredit, Raiffeisen BiH, ASA Banka",
+  "exampleCurrency": "KM",
+  "status": "deferred",
+  "aprTermHint": "EKS"
+ }
+}

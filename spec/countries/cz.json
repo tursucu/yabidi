@@ -1,0 +1,665 @@
+{
+  "$schema": "./schema.json",
+  "country": "CZ",
+  "name": {"en": "Czechia", "local": "Česko", "tr": "Çekya"},
+  "asOf": "2026-09-26",
+  "currency": "CZK",
+  "languages": ["cs-CZ"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Prague",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "cz.ceska-sporitelna",
+      "name": "Česká spořitelna",
+      "legalName": "Česká spořitelna, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["CESKA SPORITELNA"],
+      "domain": "csas.cz",
+      "group": "Erste Group",
+      "sources": [
+        "https://www.csas.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.csob",
+      "name": "ČSOB",
+      "legalName": "Československá obchodní banka, a. s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["CSOB", "CESKOSLOVENSKA OBCHODNI BANKA"],
+      "domain": "csob.cz",
+      "group": "KBC Group",
+      "sources": [
+        "https://www.csob.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.komercni-banka",
+      "name": "Komerční banka",
+      "legalName": "Komerční banka, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["KOMERCNI BANKA", "KB"],
+      "domain": "kb.cz",
+      "group": "Société Générale",
+      "sources": [
+        "https://www.kb.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.moneta",
+      "name": "MONETA Money Bank",
+      "legalName": "MONETA Money Bank, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["MONETA", "MONETA MONEY BANK"],
+      "domain": "moneta.cz",
+      "sources": [
+        "https://www.moneta.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.raiffeisenbank",
+      "name": "Raiffeisenbank",
+      "legalName": "Raiffeisenbank a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["RAIFFEISENBANK", "EQUA BANK"],
+      "domain": "rb.cz",
+      "group": "Raiffeisen Bank International",
+      "note": "Absorbed Equa bank in 2022.",
+      "sources": [
+        "https://www.rb.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.air-bank",
+      "name": "Air Bank",
+      "legalName": "Air Bank a.s.",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["AIR BANK"],
+      "domain": "airbank.cz",
+      "note": "Digital-first bank with about 1.9 million clients (2025).",
+      "sources": ["https://www.airbank.cz/", "https://cs.wikipedia.org/wiki/Air_Bank"]
+    },
+    {
+      "id": "cz.unicredit",
+      "name": "UniCredit Bank",
+      "legalName": "UniCredit Bank Czech Republic and Slovakia, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["UNICREDIT"],
+      "domain": "unicreditbank.cz",
+      "sources": [
+        "https://www.unicreditbank.cz/",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic",
+        "https://www.cnb.cz/cs/dohled-financni-trh/seznamy/"
+      ]
+    },
+    {
+      "id": "cz.fio",
+      "name": "Fio banka",
+      "legalName": "Fio banka, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "investment", "loan"],
+      "rank": 8,
+      "aliases": ["FIO BANKA", "FIO"],
+      "domain": "fio.cz",
+      "sources": ["https://www.fio.cz/", "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic"]
+    },
+    {
+      "id": "cz.mbank",
+      "name": "mBank",
+      "legalName": "mBank S.A., organizační složka",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 9,
+      "aliases": ["MBANK"],
+      "domain": "mbank.cz",
+      "sources": ["https://www.mbank.cz/"]
+    },
+    {
+      "id": "cz.creditas",
+      "name": "Banka Creditas",
+      "legalName": "Banka CREDITAS a.s.",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 10,
+      "aliases": ["CREDITAS"],
+      "domain": "creditas.cz",
+      "sources": ["https://www.creditas.cz/", "https://en.wikipedia.org/wiki/List_of_banks_in_the_Czech_Republic"]
+    },
+    {
+      "id": "cz.partners-banka",
+      "name": "Partners Banka",
+      "legalName": "Partners Banka, a.s.",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 11,
+      "aliases": ["PARTNERS BANKA"],
+      "domain": "partnersbanka.cz",
+      "sources": ["https://www.partnersbanka.cz/"]
+    },
+    {
+      "id": "cz.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 12,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "cz.burinka",
+      "name": "Stavební spořitelna České spořitelny (Buřinka)",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 13,
+      "aliases": ["BURINKA", "STAVEBNI SPORITELNA CESKE SPORITELNY"],
+      "domain": "burinka.cz",
+      "group": "Erste Group",
+      "note": "Building savings (stavební spoření); other building-savings banks: Modrá pyramida (KB), ČSOB Stavební spořitelna, Raiffeisen stavební spořitelna.",
+      "sources": ["https://www.burinka.cz/"]
+    },
+    {
+      "id": "cz.home-credit",
+      "name": "Home Credit",
+      "legalName": "Home Credit a.s.",
+      "type": "bnpl",
+      "kinds": ["loan", "creditCard"],
+      "rank": 14,
+      "aliases": ["HOME CREDIT"],
+      "domain": "homecredit.cz",
+      "note": "Point-of-sale instalment loans and consumer credit.",
+      "sources": ["https://www.homecredit.cz/"]
+    },
+    {
+      "id": "cz.twisto",
+      "name": "Twisto",
+      "type": "bnpl",
+      "kinds": ["loan", "creditCard"],
+      "rank": 15,
+      "aliases": ["TWISTO"],
+      "domain": "twisto.cz",
+      "sources": ["https://www.twisto.cz/"]
+    },
+    {
+      "id": "cz.skip-pay",
+      "name": "Skip Pay",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 16,
+      "aliases": ["SKIP PAY", "MALLPAY"],
+      "domain": "skippay.cz",
+      "sources": ["https://skippay.cz/"]
+    },
+    {
+      "id": "cz.portu",
+      "name": "Portu",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 17,
+      "aliases": ["PORTU"],
+      "domain": "portu.cz",
+      "sources": ["https://www.portu.cz/"]
+    },
+    {
+      "id": "cz.xtb",
+      "name": "XTB",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 18,
+      "aliases": ["XTB"],
+      "domain": "xtb.com",
+      "sources": ["https://www.xtb.com/cz"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "cz.bezny-ucet", "name": {"en": "Current account", "local": "Běžný účet"}},
+    {"kind": "bank", "id": "cz.sporici-ucet", "name": {"en": "Savings account", "local": "Spořicí účet"}},
+    {
+      "kind": "bank",
+      "id": "cz.terminovany-vklad",
+      "name": {"en": "Term deposit", "local": "Termínovaný vklad"}
+    },
+    {
+      "kind": "bank",
+      "id": "cz.stavebni-sporeni",
+      "name": {"en": "Building savings", "local": "Stavební spoření"},
+      "note": "Six-year savings contract with a state bonus on yearly deposits, leading to a cheap housing loan (úvěr ze stavebního spoření).",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "cz.dps",
+      "name": {"en": "Supplementary pension savings", "local": "Doplňkové penzijní spoření (III. pilíř)"},
+      "note": "Voluntary pension fund with a monthly state contribution and employer tax benefits.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "cz.dip",
+      "name": {"en": "Long-term investment product", "local": "Dlouhodobý investiční produkt (DIP)"},
+      "note": "Since 2024: tax-deductible long-term investing (funds, shares, bonds) until age 60, sharing the yearly deduction limit with pension products.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "loan",
+      "id": "cz.hypoteka",
+      "name": {"en": "Mortgage", "local": "Hypotéka"},
+      "note": "Usually fixed for 3-10 years, then re-priced."
+    },
+    {
+      "kind": "loan",
+      "id": "cz.uver-ze-stavebniho-sporeni",
+      "name": {"en": "Building-savings loan", "local": "Úvěr ze stavebního spoření"},
+      "note": "Housing loan linked to a building-savings contract."
+    },
+    {
+      "kind": "loan",
+      "id": "cz.kontokorent",
+      "name": {"en": "Overdraft", "local": "Kontokorent"},
+      "note": "Revolving overdraft on the current account."
+    },
+    {
+      "kind": "creditCard",
+      "id": "cz.kreditni-karta",
+      "name": {"en": "Credit card", "local": "Kreditní karta"},
+      "note": "Interest-free for up to about 50 days if paid in full.",
+      "sources": ["https://www.moneta.cz/ucty-a-karty/kreditni-karta"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Revolving card credit costs roughly 20-25% a year: MONETA Smart credit card 22.99% p.a., RPSN 28.91% (Sept 2026). RPSN (APRC) is the quoted comparison figure; up to about 50 interest-free days.",
+    "defaultRatePercent": "23",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum instalment, a percentage of the balance with a CZK floor (exact percentages per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "CZK",
+      "sources": ["https://www.moneta.cz/ucty-a-karty/kreditni-karta"]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Point-of-sale instalment loans (Home Credit, Cofidis, Essox) and BNPL (Twisto, Skip Pay, Klarna) are common; some cards let you convert purchases into instalments.",
+    "sources": ["https://www.moneta.cz/ucty-a-karty/kreditni-karta"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "housingSavings", "auto", "leasing", "overdraft", "bnpl"],
+    "notes": "Mortgages are usually fixed for 3-10 years and re-priced at the end of the fixation. Building-savings loans (úvěr ze stavebního spoření) finance renovations. Car leasing and point-of-sale instalment loans are common.",
+    "details": [
+      {
+        "type": "housingSavings",
+        "name": {"en": "Building-savings loan", "local": "Úvěr ze stavebního spoření"},
+        "note": "Bridging loan first, then a building-savings loan once the savings contract matures.",
+        "appFit": "partial"
+      }
+    ]
+  },
+  "merchants": [
+    {"pattern": "ALBERT", "name": "Albert", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "KAUFLAND", "name": "Kaufland", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "BILLA", "name": "Billa", "category": "market"},
+    {"pattern": "PENNY", "name": "Penny", "category": "market"},
+    {"pattern": "TESCO", "name": "Tesco", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "GLOBUS", "name": "Globus", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "COOP", "name": "COOP (Jednota)", "category": "market"},
+    {"pattern": "ZABKA", "name": "Žabka", "category": "market"},
+    {"pattern": "ROHLIK", "name": "Rohlík.cz", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm drogerie", "category": "market"},
+    {"pattern": "ROSSMANN", "name": "Rossmann", "category": "market"},
+    {"pattern": "TETA", "name": "Teta drogerie", "category": "market"},
+    {"pattern": "DR MAX", "name": "Dr.Max", "category": "health"},
+    {"pattern": "BENU", "name": "BENU Lékárna", "category": "health"},
+    {"pattern": "NOTINO", "name": "Notino", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "MOL", "name": "MOL", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "ORLEN BENZINA",
+      "aliases": ["BENZINA"],
+      "name": "Orlen Benzina",
+      "category": "other",
+      "proposedCategory": "fuel"
+    },
+    {"pattern": "CESKE DRAHY", "name": "České dráhy", "category": "transport"},
+    {"pattern": "REGIOJET", "name": "RegioJet", "category": "transport"},
+    {"pattern": "DPP", "name": "Dopravní podnik Praha", "category": "transport"},
+    {"pattern": "LITACKA", "name": "Lítačka", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "EDALNICE", "name": "e-dálnice (vignette)", "category": "transport"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "FOODORA", "aliases": ["DAME JIDLO"], "name": "Foodora", "category": "food"},
+    {"pattern": "O2", "name": "O2", "category": "bills"},
+    {"pattern": "T MOBILE", "name": "T-Mobile", "category": "bills"},
+    {"pattern": "VODAFONE", "name": "Vodafone", "category": "bills"},
+    {"pattern": "CEZ", "name": "ČEZ", "category": "bills"},
+    {"pattern": "E ON", "name": "E.ON", "category": "bills"},
+    {"pattern": "PRE", "name": "Pražská energetika (PRE)", "category": "bills"},
+    {"pattern": "PRAZSKA PLYNARENSKA", "name": "Pražská plynárenská", "category": "bills"},
+    {"pattern": "PVK", "name": "Pražské vodovody a kanalizace", "category": "bills"},
+    {
+      "pattern": "SIPO",
+      "name": "SIPO (Česká pošta bill collection)",
+      "category": "bills",
+      "note": "Several household bills (fees, energy, rent) are paid together through SIPO."
+    },
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINESTAR", "name": "CineStar", "category": "entertainment"},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {"pattern": "SAZKA", "name": "Sazka", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "TIPSPORT", "name": "Tipsport", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "FORTUNA", "name": "Fortuna", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "ALZA", "name": "Alza.cz", "category": "shopping"},
+    {"pattern": "DATART", "name": "Datart", "category": "shopping"},
+    {"pattern": "ELECTRO WORLD", "name": "Electro World", "category": "shopping"},
+    {"pattern": "ALLEGRO", "name": "Allegro", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "VINTED", "name": "Vinted", "category": "shopping"},
+    {"pattern": "BAZOS", "name": "Bazoš", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "HORNBACH", "name": "Hornbach", "category": "home"},
+    {"pattern": "OBI", "name": "OBI", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {
+      "pattern": "KNIHY DOBROVSKY",
+      "name": "Knihy Dobrovský",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "SUPER ZOO", "name": "Super zoo", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "SMARTWINGS", "name": "Smartwings", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "KOOPERATIVA", "name": "Kooperativa", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "CESKA POJISTOVNA",
+      "aliases": ["GENERALI CESKA POJISTOVNA"],
+      "name": "Generali Česká pojišťovna",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "ALLIANZ", "name": "Allianz", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "CLOVEK V TISNI",
+      "name": "Člověk v tísni",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "FINANCNI URAD",
+      "name": "Finanční úřad",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Tax office; incoming lines are usually refunds."
+    },
+    {
+      "pattern": "CSSZ",
+      "name": "ČSSZ",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Pensions and sickness benefits."
+    },
+    {
+      "pattern": "URAD PRACE",
+      "name": "Úřad práce",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Unemployment and family benefits."
+    },
+    {"pattern": "CESKA POSTA", "name": "Česká pošta", "category": "other"},
+    {"pattern": "ZASILKOVNA", "name": "Zásilkovna (Packeta)", "category": "other"},
+    {"pattern": "TWISTO", "name": "Twisto", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "SKIP PAY", "name": "Skip Pay", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "GOPAY", "name": "GoPay", "category": "other", "tags": ["processor"]},
+    {"pattern": "COMGATE", "name": "ComGate", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (ČEZ, E.ON, PRE)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Monthly advances with a yearly settlement (vyúčtování)."
+    },
+    {
+      "name": "Gas (Pražská plynárenská, E.ON, ČEZ and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (PVK and regional water companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly"
+    },
+    {"name": "District heating", "kind": "utility", "category": "bills", "frequency": "monthly"},
+    {
+      "name": "Municipal waste fee (poplatek za komunální odpad)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "yearly"
+    },
+    {
+      "name": "SIPO payment (Česká pošta)",
+      "kind": "other",
+      "category": "bills",
+      "pattern": "SIPO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Radio fee (rozhlasový poplatek)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "55 CZK a month per household since 1 May 2025."
+    },
+    {
+      "name": "TV fee (televizní poplatek)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "150 CZK a month per household since 1 May 2025; applies to any device that can receive TV, including smartphones."
+    },
+    {"name": "O2", "kind": "telecom", "category": "bills", "pattern": "O2", "frequency": "monthly"},
+    {
+      "name": "T-Mobile",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "T MOBILE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Vodafone",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VODAFONE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (nájem)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Owners' association fees (SVJ, fond oprav)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mandatory car insurance (povinné ručení)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Home insurance (pojištění domácnosti)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Property tax (daň z nemovitých věcí)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly",
+      "note": "Due by 31 May."
+    },
+    {
+      "name": "Motorway vignette (dálniční známka)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "EDALNICE",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Lítačka public transport pass",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "LITACKA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Kindergarten fee (školkovné)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Building-savings deposit (stavební spoření)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Supplementary pension contribution (penzijní spoření)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://hzscr.gov.cz/",
+        "verified": "2026-09-26",
+        "source": "https://hzscr.gov.cz/",
+        "note": "Also 155 ambulance, 158 police, 150 fire."
+      },
+      {
+        "name": "Linka první psychické pomoci",
+        "contact": "116 123",
+        "channels": ["phone", "chat"],
+        "hours": "Nonstop (night hours on standby); chat on set hours",
+        "free": true,
+        "url": "https://www.linkapsychickepomoci.cz/",
+        "verified": "2026-09-26",
+        "source": "https://www.linkapsychickepomoci.cz/"
+      },
+      {
+        "name": "Linka bezpečí (children and young people)",
+        "contact": "116 111",
+        "channels": ["phone", "chat"],
+        "hours": "Nonstop",
+        "free": true,
+        "url": "https://www.linkabezpeci.cz/",
+        "verified": "2026-09-26",
+        "source": "https://www.linkabezpeci.cz/"
+      }
+    ],
+    "debt": [
+      {
+        "name": "Poradna při finanční tísni",
+        "contact": "800 722 722",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://www.financnitisen.cz/",
+        "verified": "2026-09-26",
+        "source": "https://www.financnitisen.cz/"
+      }
+    ],
+    "gambling": []
+  },
+  "notes": "Rank blends assets and clients (Česká spořitelna, ČSOB, Komerční banka, MONETA, Raiffeisenbank, Air Bank lead). Czechs pay many household bills through SIPO at Česká pošta. The TV fee (150 CZK) and radio fee (55 CZK) are monthly since 1 May 2025 and cover any capable device. Energy bills are monthly advances with a yearly settlement. Unverified and left out: a national gambling helpline (the national quitline site had an expired certificate) and issuer-specific card minimum repayments. Merchant and recurring sources: chain and operator websites; Česká televize and Český rozhlas fee pages (https://poplatky.ceskatelevize.cz/, https://poplatek.rozhlas.cz/); MONETA card page."
+}

@@ -1,0 +1,519 @@
+{
+  "$schema": "./schema.json",
+  "country": "SK",
+  "name": {"en": "Slovakia", "local": "Slovensko", "tr": "Slovakya"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["sk-SK"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Bratislava",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "sk.slovenska-sporitelna",
+      "name": "Slovenská sporiteľňa",
+      "legalName": "Slovenská sporiteľňa, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["SLOVENSKA SPORITELNA", "SLSP"],
+      "domain": "slsp.sk",
+      "group": "Erste Group",
+      "sources": ["https://www.slsp.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.vub",
+      "name": "VÚB banka",
+      "legalName": "Všeobecná úverová banka, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["VUB", "VUB BANKA", "VSEOBECNA UVEROVA BANKA"],
+      "domain": "vub.sk",
+      "group": "Intesa Sanpaolo",
+      "sources": ["https://www.vub.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.tatra-banka",
+      "name": "Tatra banka",
+      "legalName": "Tatra banka, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["TATRA BANKA"],
+      "domain": "tatrabanka.sk",
+      "group": "Raiffeisen Bank International",
+      "sources": ["https://www.tatrabanka.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.csob",
+      "name": "ČSOB",
+      "legalName": "Československá obchodná banka, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["CSOB", "CESKOSLOVENSKA OBCHODNA BANKA"],
+      "domain": "csob.sk",
+      "group": "KBC Group",
+      "sources": ["https://www.csob.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.prima-banka",
+      "name": "Prima banka",
+      "legalName": "Prima banka Slovensko, a.s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["PRIMA BANKA"],
+      "domain": "primabanka.sk",
+      "sources": ["https://www.primabanka.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.365-bank",
+      "name": "365.bank",
+      "legalName": "365.bank, a. s.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["365 BANK", "POSTOVA BANKA"],
+      "domain": "365.bank",
+      "note": "Took over the former Poštová banka network; services also sold at Slovenská pošta.",
+      "sources": ["https://365.bank/", "https://en.wikipedia.org/wiki/365.bank"]
+    },
+    {
+      "id": "sk.unicredit",
+      "name": "UniCredit Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 7,
+      "aliases": ["UNICREDIT"],
+      "domain": "unicreditbank.sk",
+      "sources": ["https://www.unicreditbank.sk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+    },
+    {
+      "id": "sk.mbank",
+      "name": "mBank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 8,
+      "aliases": ["MBANK"],
+      "domain": "mbank.sk",
+      "sources": ["https://www.mbank.sk/"]
+    },
+    {
+      "id": "sk.fio",
+      "name": "Fio banka",
+      "type": "bank",
+      "kinds": ["bank", "investment"],
+      "rank": 9,
+      "aliases": ["FIO BANKA", "FIO"],
+      "domain": "fio.sk",
+      "sources": ["https://www.fio.sk/"]
+    },
+    {
+      "id": "sk.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "sk.pss",
+      "name": "Prvá stavebná sporiteľňa",
+      "legalName": "Prvá stavebná sporiteľňa, a.s.",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 11,
+      "aliases": ["PRVA STAVEBNA SPORITELNA", "PSS"],
+      "domain": "pss.sk",
+      "sources": ["https://www.pss.sk/"]
+    },
+    {
+      "id": "sk.wustenrot",
+      "name": "Wüstenrot stavebná sporiteľňa",
+      "type": "buildingSociety",
+      "kinds": ["bank", "loan"],
+      "rank": 12,
+      "aliases": ["WUSTENROT", "WUESTENROT"],
+      "domain": "wuestenrot.sk",
+      "sources": ["https://www.wuestenrot.sk/"]
+    },
+    {
+      "id": "sk.home-credit",
+      "name": "Home Credit",
+      "type": "bnpl",
+      "kinds": ["loan", "creditCard"],
+      "rank": 13,
+      "aliases": ["HOME CREDIT"],
+      "domain": "homecredit.sk",
+      "sources": ["https://www.homecredit.sk/"]
+    },
+    {
+      "id": "sk.finax",
+      "name": "Finax",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 14,
+      "aliases": ["FINAX"],
+      "domain": "finax.eu",
+      "sources": ["https://www.finax.eu/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "sk.bezny-ucet", "name": {"en": "Current account", "local": "Bežný účet"}},
+    {"kind": "bank", "id": "sk.sporiaci-ucet", "name": {"en": "Savings account", "local": "Sporiaci účet"}},
+    {
+      "kind": "bank",
+      "id": "sk.terminovany-vklad",
+      "name": {"en": "Term deposit", "local": "Termínovaný vklad"}
+    },
+    {
+      "kind": "bank",
+      "id": "sk.stavebne-sporenie",
+      "name": {"en": "Building savings", "local": "Stavebné sporenie"},
+      "note": "Savings with a state premium, leading to a housing loan.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "sk.dss",
+      "name": {"en": "Second-pillar pension", "local": "II. pilier (starobné dôchodkové sporenie)"},
+      "note": "Part of social contributions invested in a private pension fund."
+    },
+    {
+      "kind": "investment",
+      "id": "sk.dds",
+      "name": {"en": "Supplementary pension savings", "local": "III. pilier (doplnkové dôchodkové sporenie)"},
+      "note": "Voluntary pension saving with tax deduction and employer contributions.",
+      "taxAdvantaged": true
+    },
+    {"kind": "loan", "id": "sk.hypoteka", "name": {"en": "Mortgage", "local": "Hypotéka"}},
+    {"kind": "loan", "id": "sk.spotrebny-uver", "name": {"en": "Consumer loan", "local": "Spotrebný úver"}},
+    {
+      "kind": "loan",
+      "id": "sk.kontokorent",
+      "name": {"en": "Overdraft", "local": "Povolené prečerpanie (kontokorent)"}
+    },
+    {
+      "kind": "creditCard",
+      "id": "sk.kreditna-karta",
+      "name": {"en": "Credit card", "local": "Kreditná karta"}
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Revolving card credit typically costs about 15-25% a year; RPMN (APRC) is the quoted comparison figure. Issuer-specific rates and any statutory RPMN cap were not verified here.",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum instalment, a percentage of the balance with a EUR floor (exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Point-of-sale instalment loans (Home Credit, Cofidis) and BNPL are common for electronics and furniture; some banks convert card purchases into instalments.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Slovakia"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "housingSavings", "auto", "leasing", "overdraft", "bnpl"],
+    "notes": "Mortgages are usually fixed for 1-10 years. Building-savings loans finance renovations. Personal bankruptcy (oddlženie) is handled through the state legal aid centre."
+  },
+  "merchants": [
+    {"pattern": "TESCO", "name": "Tesco", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "KAUFLAND", "name": "Kaufland", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "BILLA", "name": "Billa", "category": "market"},
+    {"pattern": "COOP JEDNOTA", "name": "COOP Jednota", "category": "market"},
+    {"pattern": "TERNO", "name": "Terno", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm drogerie", "category": "market"},
+    {"pattern": "TETA", "name": "Teta drogérie", "category": "market"},
+    {"pattern": "DR MAX", "name": "Dr.Max", "category": "health"},
+    {"pattern": "BENU", "name": "BENU lekáreň", "category": "health"},
+    {"pattern": "SLOVNAFT", "name": "Slovnaft", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "MOL", "name": "MOL", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ZSSK", "name": "ZSSK (Slovak rail)", "category": "transport"},
+    {"pattern": "REGIOJET", "name": "RegioJet", "category": "transport"},
+    {"pattern": "DPB", "name": "Dopravný podnik Bratislava", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "HOPIN", "name": "Hopin", "category": "transport"},
+    {"pattern": "EZNAMKA", "name": "eznamka (motorway vignette)", "category": "transport"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "FOODORA", "name": "Foodora", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "BISTRO SK", "name": "Bistro.sk", "category": "food"},
+    {"pattern": "SLOVAK TELEKOM", "aliases": ["TELEKOM"], "name": "Slovak Telekom", "category": "bills"},
+    {"pattern": "ORANGE", "name": "Orange", "category": "bills"},
+    {"pattern": "O2", "name": "O2", "category": "bills"},
+    {"pattern": "4KA", "name": "4ka", "category": "bills"},
+    {"pattern": "ZSE", "name": "ZSE", "category": "bills"},
+    {"pattern": "SSE", "name": "SSE", "category": "bills"},
+    {"pattern": "VSE", "name": "VSE", "category": "bills"},
+    {"pattern": "SPP", "name": "SPP", "category": "bills"},
+    {"pattern": "BVS", "name": "Bratislavská vodárenská spoločnosť", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEMAX", "name": "Cinemax", "category": "entertainment"},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {"pattern": "TIPOS", "name": "Tipos", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "TIPSPORT", "name": "Tipsport", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "FORTUNA", "name": "Fortuna", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "ALZA", "name": "Alza.sk", "category": "shopping"},
+    {"pattern": "NAY", "name": "Nay", "category": "shopping"},
+    {"pattern": "DATART", "name": "Datart", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "SPORTISIMO", "name": "Sportisimo", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "BAZOS", "name": "Bazoš", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "HORNBACH", "name": "Hornbach", "category": "home"},
+    {"pattern": "OBI", "name": "OBI", "category": "home"},
+    {"pattern": "MERKURY MARKET", "name": "Merkury Market", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "MARTINUS", "name": "Martinus", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "PANTA RHEI", "name": "Panta Rhei", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "SUPER ZOO", "name": "Super zoo", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "ALLIANZ",
+      "name": "Allianz - Slovenská poisťovňa",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "GENERALI", "name": "Generali", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "KOOPERATIVA", "name": "Kooperativa", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "UNION POISTOVNA",
+      "name": "Union poisťovňa",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "LIGA PROTI RAKOVINE",
+      "name": "Liga proti rakovine",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "FINANCNA SPRAVA",
+      "aliases": ["DANOVY URAD"],
+      "name": "Finančná správa",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually refunds."
+    },
+    {
+      "pattern": "SOCIALNA POISTOVNA",
+      "name": "Sociálna poisťovňa",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Pensions and sickness benefits."
+    },
+    {
+      "pattern": "UPSVAR",
+      "name": "ÚPSVaR",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Labour office benefits."
+    },
+    {"pattern": "SLOVENSKA POSTA", "name": "Slovenská pošta", "category": "other"},
+    {"pattern": "PACKETA", "name": "Packeta", "category": "other"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (ZSE, SSE, VSE)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Monthly advances with a yearly settlement."
+    },
+    {"name": "Gas (SPP)", "kind": "utility", "category": "bills", "pattern": "SPP", "frequency": "monthly"},
+    {
+      "name": "Water (BVS and regional water companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly"
+    },
+    {"name": "District heating", "kind": "utility", "category": "bills", "frequency": "monthly"},
+    {
+      "name": "Municipal waste fee (poplatok za komunálny odpad)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Slovak Telekom",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "SLOVAK TELEKOM",
+      "frequency": "monthly"
+    },
+    {"name": "Orange", "kind": "telecom", "category": "bills", "pattern": "ORANGE", "frequency": "monthly"},
+    {"name": "O2", "kind": "telecom", "category": "bills", "pattern": "O2", "frequency": "monthly"},
+    {"name": "4ka", "kind": "telecom", "category": "bills", "pattern": "4KA", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (nájom)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Building management and repair fund (správa, fond opráv)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mandatory car insurance (PZP)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Home insurance (poistenie domácnosti)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Property tax (daň z nehnuteľností)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Motorway vignette (diaľničná známka)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "EZNAMKA",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Public transport pass (MHD)",
+      "kind": "subscription",
+      "category": "transport",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Kindergarten fee (škôlkovné)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Building-savings deposit (stavebné sporenie)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Supplementary pension contribution (III. pilier)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "IPčko crisis line (Krízová linka pomoci)",
+        "contact": "0800 500 333",
+        "channels": ["phone", "chat", "email"],
+        "hours": "Nonstop",
+        "free": true,
+        "url": "https://ipcko.sk/",
+        "verified": "2026-09-26",
+        "source": "https://ipcko.sk/",
+        "note": "Anonymous; psychologists; chat and email counselling as well."
+      },
+      {
+        "name": "Linka detskej istoty (children)",
+        "contact": "116 111",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.ldi.sk/",
+        "verified": "2026-09-26",
+        "source": "https://www.ldi.sk/"
+      }
+    ],
+    "debt": [
+      {
+        "name": "Centrum právnej pomoci (personal bankruptcy help)",
+        "contact": "0650 105 100",
+        "channels": ["phone"],
+        "hours": "Mon-Fri 08-16",
+        "url": "https://www.centrumpravnejpomoci.sk/",
+        "verified": "2026-09-26",
+        "source": "https://www.centrumpravnejpomoci.sk/",
+        "note": "State legal aid centre; the only body that can represent debtors in debt relief (oddlženie). A 6 EUR preliminary consultation fee applies since 1 July 2025."
+      }
+    ],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2009 (30.1260 SKK = 1 EUR). Rank blends assets and clients (Slovenská sporiteľňa, VÚB, Tatra banka, ČSOB lead). 365.bank absorbed Poštová banka's network. Unverified and left out: issuer card terms, any statutory RPMN cap, a national gambling helpline, and the Linka dôvery Nezábudka number (site did not load). The public broadcaster's household fee (úhrada za služby verejnosti) is understood to have been abolished in 2023 in favour of state funding; not re-verified here. Merchant and recurring sources: chain and operator websites; IPčko; Centrum právnej pomoci; European Commission 112 page."
+}

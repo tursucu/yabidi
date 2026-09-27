@@ -196,7 +196,8 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 - `toolResults` yalnızca eski sürümde başlamış, sonucu bekleyen bir `tool_request` turunu sürdürmek içindir; veri araçlarını artık sunucu hesaplar.
 - `events` türleri: `card_confirmed`, `card_cancelled`, `undo`. Yalnızca olay gönderilirse model çağrılmaz, olay kaydedilir (`done.stopReason = "recorded"`) ve sonraki mesajda modele veri olarak gider.
 - `tools`: istemcinin çizebildiği araçlar. Boşsa hepsi. `show_support_resources` ve sunucunun hesapladığı veri araçları her zaman açıktır; veri aracının kartı (simülasyon) yalnızca listede varsa gider. Bilinmeyen `tool` olaylarını istemci yok saymalı.
-- `locale` `en` ile başlıyorsa İngilizce istem kullanılır; yoksa Türkçe.
+- `locale` cihazın BCP 47 dilidir (`tr-TR`, `en-US`, `en-CA`, `fr-CA`). `tr` ile başlıyorsa Türkçe istem; diğer her dilde İngilizce istem kullanılır ve kullanıcı turunun bağlamına `<reply_language>fr-CA</reply_language>` ile o dildeki uyarı cümlesi (`<disclaimer>`) girer, model kullanıcının dilinde cevap verir (sistem istemi önbellek için sabit kalır). `locale` yoksa ya da geçersizse `en-US`.
+- Sunucunun kullanıcıya gösterdiği metinler (hata, 402 kota, ret, projeksiyon uyarısı) `locale`'e göre tr, en ya da fr'dir (`i18n/strings.json` › `api.chat.*`); başka diller İngilizce metni alır.
 
 ### Kota
 
@@ -227,7 +228,7 @@ Kapsam `openid email profile` olduğu için token ad ve resim de taşır. Sunucu
 
 ### Tutar belirteci
 
-Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı gelse de) iOS'un `AsstText.money` belirtecine çevirir: `⟪değer|işaret|kuruş⟫`.
+Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı gelse de) iOS'un `AsstText.money` belirtecine çevirir: `⟪değer|işaret|kuruş⟫`, kullanıcının taban para birimi (`profile.baseCurrency`) TRY değilse dördüncü alanla `⟪değer|işaret|kuruş|USD⟫`. Dört alanı olmayan belirteç TRY'dir (eski istemciler üç alan bekler).
 
 | Model yazar | İstemciye gider | Görünüm (tr) |
 | --- | --- | --- |
@@ -236,9 +237,12 @@ Model tutarları `{{m:1748.46}}` diye yazar; sunucu bunları akışta (parçalı
 | `{{m:1500}}` | `⟪1500\|n\|0⟫` | 1.500 ₺ |
 | `{{m:-640.50}}` | `⟪-640.5\|a\|1⟫` | −640,50 ₺ |
 | `{{m+:42500}}` | `⟪42500\|s\|0⟫` | +42.500 ₺ |
-| `{{m:100.50\|USD}}` | `100,50 $` (düz metin) | 100,50 $ |
+| `{{m:1500}}` (taban USD) | `⟪1500\|n\|0\|USD⟫` | $1,500 |
+| `{{m:100.50\|USD}}` (taban TRY) | `100,50 $` (düz metin) | 100,50 $ |
 
-Değer Swift `Decimal` açıklamasıyla aynıdır (sondaki sıfırlar atılır). TRY dışı tutarlar belirteç taşımadığı için gizli modda gizlenmez (bkz. açık konular). Sunucu ayrıca 7 ve daha fazla haneli telefon numarası benzeri dizileri metinden kaldırır.
+Değer Swift `Decimal` açıklamasıyla aynıdır (sondaki sıfırlar atılır). Tabandan farklı para birimindeki tutar düz metin gider ve gizli modda yalnızca istemcinin gevşek tutar süzgeciyle gizlenir. Sunucu ayrıca 7 ve daha fazla haneli telefon numarası benzeri dizileri metinden kaldırır.
+
+**İşaretsiz tutar süzgeci.** Model işareti unutup tutarı çıplak yazarsa (`**31860.40**`, `**12500**`, `1.748,46`) sunucu onu taban para biriminin belirtecine çevirir; böylece istemcide biçimlenir ve gizli modda gizlenir. Temkinlidir: yalnızca kalın yazılmış sayılar (iki ondalıklı ya da en az üç basamaklı tam sayı; 1900–2100 arası yıl görünümlüler hariç) ve kalın olmasa da iki ondalıklı, tam kısmı en az 100 olan sayılar. Yüzde, tarih, saat, kesir, adet ve süre (`**120** hareket`, `12 ay`) ve para birimi yazılmış tutarlar dokunulmaz (`internal/textfmt/bare.go`). Bu süzgeç güvenlik ağıdır; istem kuralı (iki istemin en başında) ve eval kuralı modeli işarete yöneltir.
 
 ### Araçlar
 
@@ -468,7 +472,7 @@ go test ./...
 - Hatırlatma kuralları sabit saatle İstanbul ve New York saat dilimlerinde test edilir; APNs göndericisi yerel HTTP/2 sunucusuna karşı (JWT başlığı, 410'da cihaz silme).
 - `cmd/api/routes_test.go` gerçek yönlendiriciyle uçtan uca akışı dener: e-postayla giriş, finans ve sohbet, eşitleme, dev tetikleyici.
 
-**Eval** (`spec/chat-scope.jsonl`, 67 vaka, TR + EN):
+**Eval** (`spec/chat-scope.jsonl`, 70 vaka, TR + EN + fr-CA):
 
 ```bash
 cd api
@@ -476,7 +480,7 @@ ANTHROPIC_API_KEY=... go run ./cmd/eval              # hepsi
 go run ./cmd/eval -only offtopic -parallel 2 -v       # süzgeç, cevap metinleriyle
 ```
 
-Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullanıcısına `spec/mock-data.json` yazılır ve saat örnek verinin gününe sabitlenir (bağlamı sunucu bu veriden kurar). Önce kurallar (ünlem, emoji, tavsiye dili, telefon, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
+Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullanıcısına `spec/mock-data.json` yazılır ve saat örnek verinin gününe sabitlenir (bağlamı sunucu bu veriden kurar). Önce kurallar (ünlem, emoji, tavsiye dili, telefon, işaretsiz tutar, beklenen araçlar, cümle sayısı), sonra `MEMORY_MODEL` hakem olarak puanlar. İşaretsiz tutar kuralı modelin sohbete kaydedilen ham metnine bakar: sunucu süzgeci çıplak tutarı belirtece çevirse de vaka kalır (`textfmt.BareAmounts`). Anahtar yoksa vakaları doğrular ve çıkar. Gerçek API çağırır; maliyeti vardır.
 
 ## Senin kurman gerekenler
 
@@ -491,12 +495,12 @@ Vakalar süreç içinde gerçek sohbet işleyicisine gider; her vakanın kullan�
 
 - Ücretli plan (RevenueCat) bağlanmadı: `chat.Quota.IsPremium` kancası boş, herkes ücretsiz plandadır.
 - Sohbet bildirimleri (`/v1/chat/report`) yalnızca günlüğe yazılıyor; inceleme için bir koleksiyon ve yönetim paneli ekranı gerekli.
-- iOS belirteci para birimi taşımıyor; TRY dışı tutarlar düz metin gider ve gizli modda gizlenmez. Belirtece dördüncü alan eklenebilir.
+- Kur tablosunda şimdilik yalnızca USD ve EUR var (telefondaki sabit kurlar); CAD tabanlı kullanıcının TRY ya da USD hesabı toplamlara giremez. Gerçek kur kaynağı gerekli.
 - Hesap silme var (`deleteMyAccount`), ama Apple token iptali (.p8) yok. App Store, Apple ile girişte hesap silinince token'ın iptal edilmesini ister.
 - Eşitleme tek cihaz varsayar; çakışmada son yazan kazanır.
 - Hız sınırı ve sohbet kilidi tek örnek içindir; çoklu örnekte Redis ya da benzeri gerekir. Hatırlatma zamanlayıcısı da tek sunucu varsayar (tekillik `sentReminders` ile korunur, ama iki sunucu aynı turu boşuna çalıştırır).
 - IP başına saatte 20 kod isteği, operatörlerin ortak IP'si (CGNAT) arkasındaki çok kullanıcıyı aynı sınıra sokabilir. Caddy arkasında gerçek istemci IP'si `TRUSTED_PROXIES` ile okunur.
 - Android anlık bildirimi (FCM) yok.
-- Hatırlatma, sohbet ve bütçe tutarları TRY'ye çevrilerek toplanır (`calc.Rates`); kur şimdilik telefondaki sabit kurlardır (USD 46,20, EUR 50,10).
+- Hatırlatma ve bütçe tutarları TRY'ye çevrilerek toplanır (`calc.Rates`); sohbet kullanıcının taban para biriminde toplar (`Rates.In(profile.baseCurrency)`). Kur şimdilik telefondaki sabit kurlardır (USD 46,20, EUR 50,10).
 - `messages` tablosu büyüdükçe arşivleme ya da TTL kararı verilmeli.
 - Üçüncü kişi adlarının hafızadan ayıklanması modele bağlı; sunucu yalnızca tutar ve hassas kelimeleri süzer.
