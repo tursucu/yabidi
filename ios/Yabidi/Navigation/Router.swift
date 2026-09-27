@@ -94,15 +94,11 @@ final class Router {
     /// Asistan açılınca gösterilecek ek seçici (fotoğraf ya da dosya); asistan gösterip boşaltır.
     var attachRequest: AttachRequest?
 
-    /// Asistana geçer ve eki ister: kamera tam ekran açılır; fotoğraf ve dosya seçicisini asistan ekranı açar. Belge
+    /// Asistana geçer ve eki ister: asistan ekranı kamerayı (varsa) ya da fotoğraf veya dosya seçicisini açar. Belge
     /// telefonda okunur, gönderilmeden önce yazma alanında durur.
     func requestAttachment(_ request: AttachRequest) {
         tab = .assistant
-        if request == .camera {
-            presentFullScreen(.camera)
-        } else {
-            attachRequest = request
-        }
+        attachRequest = request
     }
 
     /// Bir onay penceresi kapanırken istenen sunum ekrana gelmeyebilir; `sheet` o zaman dolu kalır ve aynı rota

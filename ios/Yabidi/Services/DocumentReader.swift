@@ -204,6 +204,12 @@ nonisolated struct DocumentReader: Sendable {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
     }
 
+    /// `thumbnail(from:)` ana iş parçacığının dışında.
+    @concurrent
+    static func makeThumbnail(from data: Data) async -> UIImage? {
+        thumbnail(from: data)
+    }
+
     /// Kameranın çektiği sayfanın önizlemesi.
     static func thumbnail(from image: CGImage, maxPixelSize: CGFloat = 440) -> UIImage? {
         let scale = min(1, maxPixelSize / CGFloat(max(image.width, image.height, 1)))

@@ -3,7 +3,8 @@ import Charts
 
 // MARK: - Kart yönlendirici
 
-/// AI kartları (`yb-ai`): onay (tekli/çoklu), öneri, simülasyon, özet, okunuyor, okunamadı.
+/// AI kartları (`yb-ai`): onay (tekli/çoklu), öneri, simülasyon, özet. Belge okunurken ve okunamazsa kart yok: ek yazma
+/// alanında "Okunuyor…" der, sorun alttan açılan sayfada söylenir.
 struct AsstCardView: View {
     let card: AsstCard
     let messageID: UUID
@@ -14,10 +15,6 @@ struct AsstCardView: View {
             AsstMonthOverviewCard()
         case .spendingSummary:
             AsstSpendingSummaryCard()
-        case .reading(let reading):
-            AsstReadingCard(reading: reading)
-        case .receiptError:
-            AsstReceiptErrorCard()
         case .confirm(let confirm):
             if card.status == .pending {
                 AsstConfirmCard(confirm: confirm, messageID: messageID)
@@ -297,77 +294,6 @@ private struct AsstSpendingSummaryCard: View {
         let text = L10n.isTurkish ? Fmt.percent(percent) + "’" + AsstTurkish.possessiveSuffix(Int(percent.rounded()))
                                   : Fmt.percent(percent)
         return String(localized: .assistantCardSpendingSummaryCategoryShare(share: text))
-    }
-}
-
-// MARK: - Belge okuma
-
-/// İskeletli "Fiş okunuyor" / "Ekstre okunuyor".
-private struct AsstReadingCard: View {
-    let reading: AsstReading
-
-    var body: some View {
-        AsstCardBox {
-            AsstCardHead(title: reading == .receipt ? Text(.assistantCardReadingReceipt) : Text(.assistantCardReadingStatement)) {
-                ProgressView().controlSize(.small)
-            }
-            YBList(style: .inset, radius: YBRadius.md, verticalPadding: YBSpace.s1) {
-                ForEach(0..<(reading == .receipt ? 1 : 3), id: \.self) { index in
-                    HStack(spacing: YBSpace.s3) {
-                        AsstSkeleton(width: 32, height: 32, radius: YBRadius.sm)
-                        VStack(alignment: .leading, spacing: 6) {
-                            AsstSkeleton(width: index == 1 ? 96 : 128, height: 12)
-                            AsstSkeleton(width: 84, height: 10)
-                        }
-                        Spacer(minLength: YBSpace.s2)
-                        AsstSkeleton(width: 64, height: 14)
-                    }
-                    .padding(.horizontal, YBSpace.s4)
-                    .padding(.vertical, YBSpace.s2)
-                    .frame(minHeight: 48)
-                }
-            }
-            HStack(spacing: YBSpace.s2) {
-                AsstSkeleton(width: 84, height: 32, radius: YBRadius.md, fill: .ybSurface2)
-                AsstSkeleton(width: 76, height: 32, radius: YBRadius.md, fill: .ybSurface2)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(reading == .receipt ? Text(.assistantCardReadingReceipt) : Text(.assistantCardReadingStatement))
-        .accessibilityAddTraits(.updatesFrequently)
-    }
-}
-
-/// `YbReceiptError`: neden + üç ipucu + "Tekrar çek" / "Elle gir".
-private struct AsstReceiptErrorCard: View {
-    @Environment(AppStore.self) private var store
-    @Environment(Router.self) private var router
-    @Environment(AssistantModel.self) private var model
-
-    var body: some View {
-        AsstCardBox {
-            AsstCardHead(title: Text(.assistantCardReceiptErrorTitle))
-            Text(.assistantCardReceiptErrorMessage)
-                .font(.callout)
-                .foregroundStyle(.ybText)
-                .fixedSize(horizontal: false, vertical: true)
-            AsstBulletList(items: [
-                AsstBullet(symbol: "checkmark", text: String(localized: .assistantCardReceiptErrorTipFlat)),
-                AsstBullet(symbol: "bolt", text: String(localized: .assistantCardReceiptErrorTipLight)),
-                AsstBullet(symbol: "doc", text: String(localized: .assistantCardReceiptErrorTipFrame)),
-            ])
-            YBFlowLayout {
-                Button {
-                    router.presentFullScreen(.camera)
-                } label: {
-                    Label(.assistantCardReceiptErrorRetake, systemImage: "camera")
-                }
-                .buttonStyle(.yb(.primary, size: .compact))
-                .disabled(!model.canSend(store))
-                Button(.assistantActionEnterManually) { router.present(.addTransaction()) }
-                    .buttonStyle(.yb(.text, size: .compact))
-            }
-        }
     }
 }
 

@@ -1,6 +1,4 @@
 import SwiftUI
-import PhotosUI
-import PDFKit
 import UIKit
 
 // MARK: - Para birimi
@@ -245,47 +243,5 @@ enum AsstTurkish {
         let month = AppClock.calendar.component(.month, from: date)
         let suffixes = ["", "ta", "ta", "ta", "da", "ta", "da", "da", "ta", "de", "de", "da", "ta"]
         return suffixes[max(0, min(12, month))]
-    }
-}
-
-// MARK: - İskelet
-
-/// AI kartındaki iskelet blok: `YBSkeleton`, `surface-2` kutunun içinde `border` rengiyle (`.yb-ai-inner .yb-skel`).
-struct AsstSkeleton: View {
-    var width: CGFloat?
-    var height: CGFloat = 12
-    var radius: CGFloat = 6
-    var fill: Color = .ybBorder
-
-    var body: some View {
-        YBSkeleton(width: width, height: height, radius: radius, fill: fill)
-    }
-}
-
-// MARK: - Ek yükleme
-
-enum AsstAttachments {
-    /// Galeriden seçilen görselin küçük önizlemesi (balon 180 × 220 pt).
-    static func thumbnail(from item: PhotosPickerItem) async -> UIImage? {
-        guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return nil }
-        let target = CGSize(width: 360, height: 440)
-        let scale = max(target.width / max(image.size.width, 1), target.height / max(image.size.height, 1))
-        guard scale < 1 else { return image }
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        return await image.byPreparingThumbnail(ofSize: size) ?? image
-    }
-
-    /// Seçilen PDF'in adı ve "3 sayfa · 412 KB" bilgisi.
-    static func file(from url: URL) -> AsstFile {
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        var parts: [String] = []
-        if let pages = PDFDocument(url: url)?.pageCount, pages > 0 {
-            parts.append(String(localized: .assistantAttachmentPageCount(pageCount: pages)))
-        }
-        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-            parts.append(Int64(size).formatted(.byteCount(style: .file).locale(Fmt.locale)))
-        }
-        return AsstFile(name: url.lastPathComponent, detail: parts.joined(separator: " · "))
     }
 }

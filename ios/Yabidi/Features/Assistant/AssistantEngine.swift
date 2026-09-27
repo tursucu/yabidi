@@ -59,6 +59,8 @@ struct AssistantPrompt {
     var intent: AsstIntent? = nil
     /// Kurulumdaki örnek mesaj (ilk çalıştırma çipi): sunucu kullanıcı başına bir kez kotadan düşürmez.
     var intro = false
+    /// Fiş ya da ekstrenin telefonda okunmuş, maskelenmiş metni (`DocumentReader`); yalnızca sunucudaki asistan okur.
+    var attachments: [ChatAttachment] = []
 }
 
 // MARK: - Uzak motor (Claude)
@@ -138,7 +140,7 @@ final class RemoteAssistantEngine: AssistantEngine {
         while true {
             let events = pendingEvents
             pendingEvents = []
-            var request = ChatRequest(conversationId: conversationID, message: prompt.text,
+            var request = ChatRequest(conversationId: conversationID, message: prompt.text, attachments: prompt.attachments,
                                       events: events.isEmpty ? nil : events, locale: locale())
             request.intro = prompt.intro ? true : nil
             var started = false
@@ -152,7 +154,8 @@ final class RemoteAssistantEngine: AssistantEngine {
                         started = true
                         continuation.yield(.text(delta))
                     case .tool(let call):
-                        guard let body = AsstToolCards.body(for: call, store: store) else { continue }
+                        guard let body = AsstToolCards.body(for: call, store: store,
+                                                            fromDocument: !prompt.attachments.isEmpty) else { continue }
                         started = true
                         continuation.yield(.item(body))
                     case .usage(let usage):
@@ -206,7 +209,9 @@ final class RemoteAssistantEngine: AssistantEngine {
             if code == "ai_consent_required" { return .consentRequired }
             if !started && (code == "ai_unavailable" || [502, 503, 504].contains(status)) { return .unavailable }
             let message = APIError.server(code: code, status: status).errorDescription ?? genericFailure
-            return .failed(message: message, retryable: code != "message_too_long", partial: started)
+            // Uzun mesaj ve büyük ek aynen gönderilince yine reddedilir: "Tekrar dene" yok.
+            let retryable = code != "message_too_long" && code != "attachment_too_large"
+            return .failed(message: message, retryable: retryable, partial: started)
         case APIError.signedOut:
             return .failed(message: APIError.signedOut.errorDescription ?? genericFailure, retryable: false, partial: started)
         default:
@@ -321,7 +326,7 @@ final class LocalAssistantEngine: AssistantEngine {
         case .statementHelp:
             return [
                 .text(String(localized: .assistantReplyStatementHelp)),
-                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipUploadStatement), systemImage: "doc.text", action: .statementDemo)])),
+                .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipUploadStatement), systemImage: "doc.text", action: .chooseFile)])),
             ]
         case .addHelp:
             return [

@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import PhotosUI
 import UIKit
 
 // MARK: - Sohbet öğeleri
@@ -53,11 +54,81 @@ struct AsstFile {
     var detail: String
 }
 
+/// Yazma alanındaki ek: fiş fotoğrafı ya da dosya. Telefonda okunur ve maskelenir (`DocumentReader`); gönderilene kadar
+/// hiçbir şey telefondan çıkmaz, gönderilince yalnızca maskelenmiş metni gider (görsel ve dosya hiç gitmez).
+struct AsstAttachment: Identifiable {
+    enum Phase {
+        /// Telefonda okunuyor ("Okunuyor…").
+        case reading
+        /// Okundu, gönderilmeyi bekliyor.
+        case ready(ReadDocument)
+    }
+
+    let id = UUID()
+    var source: ChatAttachment.Source
+    /// Dosyalar'dan seçilen dosyanın adı; fotoğrafta nil.
+    var fileName: String?
+    /// Önizleme (yalnızca bellekte, üst verisiz).
+    var thumbnail: UIImage?
+    var phase: Phase = .reading
+
+    var document: ReadDocument? {
+        if case .ready(let document) = phase { document } else { nil }
+    }
+
+    var title: String { fileName ?? String(localized: .assistantAttachmentDocumentPhoto) }
+
+    /// "2 sayfa · 3 bilgi gizlendi".
+    static func detail(for document: ReadDocument) -> String {
+        var parts = [String(localized: .assistantAttachmentPageCount(pageCount: document.pages))]
+        let hidden = document.masked.values.reduce(0, +)
+        if hidden > 0 { parts.append(String(localized: .assistantAttachmentHiddenCount(count: hidden))) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Belge okunamadı ya da kamera açılamadı: alttan açılan sayfa neden ve sonraki adımı söyler. Hiçbir şey gönderilmedi.
+struct AsstAttachmentIssue: Equatable {
+    enum Kind: String {
+        /// 10 sayfadan ya da 30.000 karakterden uzun.
+        case tooBig
+        /// Okunacak yazı yok (bulanık, karanlık, boş).
+        case noText
+        /// Açılamayan, desteklenmeyen ya da parolalı dosya.
+        case cantOpen
+        /// Kamera yok ya da açılamadı.
+        case camera
+    }
+
+    var kind: Kind
+    var message: String
+    /// Sorun hangi yoldan gelen ekteydi (sonraki adım aynı yol: yeniden çek, başka fotoğraf ya da dosya).
+    var source: ChatAttachment.Source
+
+    /// Okuyucunun hatasından kullanıcının göreceği sorun.
+    static func reading(_ error: any Error, source: ChatAttachment.Source) -> AsstAttachmentIssue {
+        switch error as? DocumentReadError {
+        case .tooManyPages: AsstAttachmentIssue(kind: .tooBig, message: String(localized: .assistantAttachmentErrorTooManyPages), source: source)
+        case .tooLong: AsstAttachmentIssue(kind: .tooBig, message: String(localized: .assistantAttachmentErrorTooLong), source: source)
+        case .noText: AsstAttachmentIssue(kind: .noText, message: String(localized: .assistantAttachmentErrorNoText), source: source)
+        case .locked: AsstAttachmentIssue(kind: .cantOpen, message: String(localized: .assistantAttachmentErrorLocked), source: source)
+        case .unreadable, nil:
+            AsstAttachmentIssue(kind: .cantOpen, message: String(localized: .assistantAttachmentErrorUnreadable), source: source)
+        }
+    }
+
+    static var cameraUnavailable: AsstAttachmentIssue {
+        AsstAttachmentIssue(kind: .camera, message: String(localized: .assistantAttachmentErrorCameraUnavailable), source: .camera)
+    }
+}
+
 struct AsstFailure {
     var message: String
     /// Yeniden gönderilecek kullanıcı mesajı; nil ise tekrar denenemez.
     var retryText: String?
     var retried = false
+    /// Mesajla giden ekler (maskelenmiş metin); "Tekrar dene" onları da yeniden gönderir.
+    var retryAttachments: [ChatAttachment] = []
 }
 
 struct AsstChipSet {
@@ -80,8 +151,10 @@ enum AsstChipAction: Hashable {
     /// Hazır soru: metni kullanıcı mesajı olarak gider, cihazdaki asistan niyetinden cevaplar (dilden bağımsız).
     case ask(AsstQuestion)
     case addTransaction
+    /// Fiş ya da belge çekimi (kamera); belge telefonda okunur, yazma alanına ek olarak düşer.
     case camera
-    case statementDemo
+    /// Dosya seçici (ekstre PDF'i ya da fotoğraf).
+    case chooseFile
     case updateBalance(account: UUID, amount: Decimal)
     case keepBalance
     case openPayment(UUID)
@@ -96,7 +169,7 @@ enum AsstChipAction: Hashable {
     /// Asistana iş gönderen (kotadan düşen) eylemler.
     var needsQuota: Bool {
         switch self {
-        case .send, .ask, .camera, .statementDemo: true
+        case .send, .ask, .camera, .chooseFile: true
         default: false
         }
     }
@@ -297,9 +370,6 @@ enum AsstCardKind {
     case monthOverview
     /// "Bu ay nereye harcadım?" özeti (dört rakam, en büyük kategoriler, en fazla üç madde).
     case spendingSummary
-    /// İskeletli "Fiş okunuyor" / "Ekstre okunuyor".
-    case reading(AsstReading)
-    case receiptError
     case confirm(AsstConfirm)
     case simulation(AsstSimulation)
     case suggestion(AsstSuggestion)
@@ -320,8 +390,6 @@ enum AsstCardKind {
     /// Kriz anında destek kaynakları (`show_support_resources`).
     case support(AsstSupportKind)
 }
-
-enum AsstReading { case receipt, statement }
 
 /// Kaydedilmeyi bekleyen hareket önerisi.
 struct AsstItem: Identifiable, Hashable {
@@ -428,6 +496,8 @@ enum AsstSheet: Identifiable, Equatable {
     case microphoneDenied
     /// Asistan dilinde telefondaki konuşma tanıma hazır değil: model indirme ya da dil değiştirme.
     case speechLanguage(AsstSpeechIssue)
+    /// Belge okunamadı ya da kamera açılamadı.
+    case attachmentIssue(AsstAttachmentIssue)
     /// Asistan cevabını bildirme.
     case report(UUID)
 
@@ -437,6 +507,7 @@ enum AsstSheet: Identifiable, Equatable {
         case .microphone(let voiceMode): "microphone-\(voiceMode)"
         case .microphoneDenied: "microphoneDenied"
         case .speechLanguage(let issue): "speechLanguage-\(issue.kind.rawValue)-\(issue.voiceMode)"
+        case .attachmentIssue(let issue): "attachmentIssue-\(issue.kind.rawValue)"
         case .report(let id): "report-\(id)"
         }
     }
@@ -494,6 +565,8 @@ final class AssistantModel {
     private(set) var messages: [AsstMessage]
     /// Giriş çubuğundaki taslak (sekme değişince korunur).
     var draft = ""
+    /// Yazma alanındaki ek: okunuyor ya da gönderilmeye hazır (yalnızca bellekte).
+    private(set) var attachment: AsstAttachment?
     /// Bekleyen yerel senaryolu cevap sayısı (çip ve kart eylemleri).
     private(set) var pendingReplies = 0
     /// Sırada ya da sürmekte olan motor turu var.
@@ -554,7 +627,9 @@ final class AssistantModel {
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
-    @ObservationIgnored private var receiptReads = 0
+    /// Belgede maskelenecek ad soyad (profil; ekran açılınca yazılır, yalnızca bellekte).
+    @ObservationIgnored var ownerNames: [String] = []
+    @ObservationIgnored private var attachTask: Task<Void, Never>?
     @ObservationIgnored private var editing: Editing?
     /// Duyurularda gizli modu bilmek için son kullanılan mağaza.
     @ObservationIgnored private weak var lastStore: AppStore?
@@ -578,10 +653,16 @@ final class AssistantModel {
         var intent: AsstIntent? = nil
         /// Kurulumdaki örnek mesaj (sunucu bir kez kotadan düşürmez).
         var intro = false
-        /// Kullanıcı balonu (402'de kaldırılır); "Tekrar dene"de nil.
+        /// Kullanıcı balonu (402'de kaldırılır); "Tekrar dene"de ve metinsiz ekli mesajda nil.
         let userMessageID: UUID?
+        /// Ekin balonu (402'de kaldırılır) ve eki (402'de ve onay istenince yazma alanına döner).
+        var attachmentMessageID: UUID? = nil
+        var attachment: AsstAttachment? = nil
+        /// "Tekrar dene": ek balonu yeniden eklenmez, yalnızca ekin metni yeniden gider.
+        var retryAttachments: [ChatAttachment] = []
 
-        var prompt: AssistantPrompt { AssistantPrompt(text: text, intent: intent, intro: intro) }
+        var attachments: [ChatAttachment] { attachment?.document.map { [$0.attachment] } ?? retryAttachments }
+        var prompt: AssistantPrompt { AssistantPrompt(text: text, intent: intent, intro: intro, attachments: attachments) }
     }
 
     /// Bir motor turunun durumu.
@@ -598,6 +679,9 @@ final class AssistantModel {
         var failed = false
         /// Kurulumdaki örnek mesaj: yerel sayaç artmaz.
         var intro = false
+        /// Ekli mesaj: ekin balonu ve eki (gönderilemezse yazma alanına döner).
+        var attachmentMessageID: UUID?
+        var attachment: AsstAttachment?
 
         init(text: String, userMessageID: UUID?, remote: Bool) {
             self.text = text
@@ -649,6 +733,9 @@ final class AssistantModel {
         isResponding = false
         editing = nil
         draft = ""
+        attachTask?.cancel()
+        attachTask = nil
+        attachment = nil
         engine.reset()
         fallback.reset()
         messages = Self.openingMessages(currency: openingCurrency)
@@ -671,24 +758,42 @@ final class AssistantModel {
     }
 
     /// Kullanıcı mesajı gönderir (`text` nil ise taslak). `intent` hazır sorudan gelir (çip); `intro` kurulumdaki örnek
-    /// mesajdır (kotadan bir kez düşmez). Gönderildiyse true.
+    /// mesajdır (kotadan bir kez düşmez). Yazma alanından gönderilen mesaj okunmuş eki de taşır (metin o zaman
+    /// isteğe bağlıdır); çipler ve sesli sohbet eki taşımaz. Gönderildiyse true.
     @discardableResult
     func send(_ text: String? = nil, intent: AsstIntent? = nil, intro: Bool = false, store: AppStore) -> Bool {
         let raw = text ?? draft
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pending = text == nil ? attachment : nil
+        let document = pending?.document
         if quota != nil, canSend(store) { quota = nil }   // yeni ay ya da ücretli plan
-        guard !message.isEmpty, intro || canSend(store) else { return false }
+        guard !message.isEmpty || document != nil, intro || canSend(store) else { return false }
         if needsConsent {
             withConsent { [weak self] in self?.send(text, intent: intent, intro: intro, store: store) }
             return false
         }
         if text == nil { draft = "" }
         lastStore = store
-        let userID = append(.userText(message))
+        var attachmentID: UUID?
+        if let pending, let document {
+            attachTask = nil
+            attachment = nil
+            attachmentID = append(Self.bubble(for: pending, document: document))
+        }
+        let userID = message.isEmpty ? nil : append(.userText(message))
         // Örnek veride sayaç yereldir; gerçek veride sunucu sayar (cevap başlayınca bant da güncellenir).
         if !engine.isRemote && !intro { store.countAssistantMessage() }
-        enqueue(Queued(text: message, intent: intent, intro: intro, userMessageID: userID), store: store)
+        enqueue(Queued(text: message, intent: intent, intro: intro, userMessageID: userID, attachmentMessageID: attachmentID,
+                       attachment: document == nil ? nil : pending), store: store)
         return true
+    }
+
+    /// Gönderilen ekin sohbetteki balonu: fotoğrafın önizlemesi ya da dosyanın adı ve "2 sayfa · 3 bilgi gizlendi".
+    static func bubble(for attachment: AsstAttachment, document: ReadDocument) -> AsstBody {
+        if attachment.source != .file, let image = attachment.thumbnail {
+            return .userPhoto(AsstPhoto(image: image, kind: .document))
+        }
+        return .userFile(AsstFile(name: attachment.title, detail: AsstAttachment.detail(for: document)))
     }
 
     /// Hata satırındaki "Tekrar dene": aynı mesaj yeniden gönderilir (sunucu kesilen turu kaydetmemiştir).
@@ -697,7 +802,7 @@ final class AssistantModel {
               let text = failure.retryText, !failure.retried, canSend(store) else { return }
         failure.retried = true
         messages[index].body = .failure(failure)
-        enqueue(Queued(text: text, userMessageID: nil), store: store)
+        enqueue(Queued(text: text, userMessageID: nil, retryAttachments: failure.retryAttachments), store: store)
     }
 
     /// Çip dokunuşu.
@@ -714,9 +819,9 @@ final class AssistantModel {
         case .addTransaction:
             router.present(.addTransaction())
         case .camera:
-            router.presentFullScreen(.camera)
-        case .statementDemo:
-            receiveStatement(AsstFile(name: "Ekstre_Eylul.pdf", detail: String(localized: .assistantAttachmentDemoFileDetail)), store: store)
+            router.requestAttachment(.camera)
+        case .chooseFile:
+            router.requestAttachment(.file)
         case .updateBalance(let accountID, let amount):
             append(.userText(chip.title))
             updateBalance(accountID, to: amount, store: store, router: router)
@@ -746,7 +851,7 @@ final class AssistantModel {
         case .transactions: router.tab = .transactions
         case .addTransaction: router.present(.addTransaction())
         case .scanReceipt:
-            if Self.documentReadingAvailable { router.presentFullScreen(.camera) }
+            if Self.documentReadingAvailable { router.requestAttachment(.camera) }
         case .budget: router.openPlans(.budget)
         case .goals: router.openPlans(.goals)
         case .debts: router.openPlans(.debts)
@@ -866,15 +971,17 @@ final class AssistantModel {
     private func runTurn(_ item: Queued, store: AppStore, generation: Int) async {
         let state = TurnState(text: item.text, userMessageID: item.userMessageID, remote: engine.isRemote)
         state.intro = item.intro
+        state.attachmentMessageID = item.attachmentMessageID
+        state.attachment = item.attachment
         turn = state
         do {
             try await consume(engine.respond(to: item.prompt, store: store), state: state, store: store, generation: generation)
         } catch let error as AssistantEngineError {
             guard generation == self.generation else { return }
             switch error {
-            case .unavailable where !allowsLocalFallback:
-                // Cihazdaki asistan yalnızca Türkçe anlar; başka dilde "Tekrar dene".
-                fail(Self.unavailableMessage, retryText: item.text, state: state)
+            case .unavailable where !allowsLocalFallback || !item.attachments.isEmpty:
+                // Cihazdaki asistan yalnızca Türkçe anlar ve belge okuyamaz: "Tekrar dene".
+                fail(Self.unavailableMessage, retry: item, state: state)
             case .unavailable:
                 // Asistan kapalı ya da sunucuya ulaşılamadı: cihazdaki asistan cevaplar (kotadan düşmez).
                 endStreaming()
@@ -889,11 +996,11 @@ final class AssistantModel {
             case .consentRequired:
                 handleConsentRequired(state: state, store: store)
             case .failed(let message, let retryable, _):
-                fail(message, retryText: retryable ? item.text : nil, state: state)
+                fail(message, retry: retryable ? item : nil, state: state)
             }
         } catch {
             guard generation == self.generation else { return }
-            fail(RemoteAssistantEngine.genericFailure, retryText: item.text, state: state)
+            fail(RemoteAssistantEngine.genericFailure, retry: item, state: state)
         }
         guard generation == self.generation else { return }
         finishTurn(state)
@@ -925,9 +1032,10 @@ final class AssistantModel {
         }
     }
 
-    private func fail(_ message: String, retryText: String?, state: TurnState) {
+    private func fail(_ message: String, retry item: Queued?, state: TurnState) {
         endStreaming()
-        state.items.append(append(.failure(AsstFailure(message: message, retryText: retryText))))
+        let failure = AsstFailure(message: message, retryText: item?.text, retryAttachments: item?.attachments ?? [])
+        state.items.append(append(.failure(failure)))
         state.notes.append(message)
         state.failed = true
     }
@@ -936,12 +1044,8 @@ final class AssistantModel {
         endStreaming()
         quota = info
         state.quotaExceeded = true
-        // Mesaj gönderilmedi: balonu kalkar, metni yazma alanına döner. Sıradakiler de gönderilmez.
-        let unsent = [state.text] + queue.map(\.text)
-        let bubbles = Set([state.userMessageID].compactMap { $0 } + queue.compactMap(\.userMessageID))
-        messages.removeAll { bubbles.contains($0.id) }
-        queue.removeAll()
-        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
+        // Mesaj gönderilmedi: balonu kalkar, metni ve eki yazma alanına döner. Sıradakiler de gönderilmez.
+        restoreUnsent(state)
         state.notes.append(info.message.isEmpty ? String(localized: .assistantQuotaReached) : info.message)
         paywallTick &+= 1
         bump()
@@ -953,14 +1057,22 @@ final class AssistantModel {
         endStreaming()
         consent.clear()
         state.consentRequired = true
-        let unsent = [state.text] + queue.map(\.text)
-        let bubbles = Set([state.userMessageID].compactMap { $0 } + queue.compactMap(\.userMessageID))
-        messages.removeAll { bubbles.contains($0.id) }
-        queue.removeAll()
-        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
+        restoreUnsent(state)
         state.notes.append(String(localized: .assistantConsentRequired))
         withConsent { [weak self] in self?.send(store: store) }
         bump()
+    }
+
+    /// Gönderilemeyen mesajlar (bu tur ve sıradakiler): balonları kalkar, metin ve ilk ek yazma alanına döner.
+    private func restoreUnsent(_ state: TurnState) {
+        let texts = ([state.text] + queue.map(\.text)).filter { !$0.isEmpty }
+        var bubbles = Set([state.userMessageID, state.attachmentMessageID].compactMap { $0 })
+        for item in queue { bubbles.formUnion([item.userMessageID, item.attachmentMessageID].compactMap { $0 }) }
+        let unsentAttachment = state.attachment ?? queue.lazy.compactMap(\.attachment).first
+        messages.removeAll { bubbles.contains($0.id) }
+        queue.removeAll()
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = texts.joined(separator: "\n") }
+        if attachment == nil, let unsentAttachment { attachment = unsentAttachment }
     }
 
     private func finishTurn(_ state: TurnState) {
@@ -1071,71 +1183,99 @@ final class AssistantModel {
 
     // MARK: Belge okuma
 
-    /// Fiş, ekstre ve belge okuma bugün yalnızca örnek verilerde (sahte sonuçlarla) çalışır. Gerçek veride
-    /// sahte hareket eklenmesin diye kapalıdır; gerçek okuma API'deki yapay zekayla gelecek.
+    /// Belge okuma (fiş, ekstre): gerçek veride açık, belge telefonda okunur ve maskelenmiş metni sunucudaki asistana gider;
+    /// örnek veride kapalı (sahte okuma gösterilmez).
     static var documentReadingAvailable: Bool { Capabilities.documentReading }
 
-    /// Fiş ve ekstre okunamadığında söylenen (v1'de gelecek vaadi yok: docs/decisions/launch-v1.md §6).
+    /// Belge okunamadığında cihazdaki asistanın cevabı (örnek veri; "yakında" vaadi yok: docs/decisions/launch-v1.md §6).
     static var documentReadingUnavailable: String {
         String(localized: .assistantReplyDocumentReadingUnavailable)
     }
 
-    /// Gerçek modda belge istenince: kotadan düşmez, ne yapılabileceğini söyler.
-    private func explainDocumentReadingLater() {
-        reply { [weak self] in
-            self?.append(.text(Self.documentReadingUnavailable))
-            self?.append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: .assistantChipOpenForm), systemImage: "plus", action: .addTransaction),
-            ])))
+    /// Okuyucu: profildeki ad soyad maskelenir, tanıma dilleri asistan diliyle başlar.
+    private var documentReader: DocumentReader {
+        DocumentReader(masker: DocumentMasker(fullNames: ownerNames), preferred: AsstLanguage.chatLocale)
+    }
+
+    /// Galeriden seçilen fotoğraf: üst verisi okunmadan açılır, telefonda okunur.
+    func attachPhoto(_ item: PhotosPickerItem) {
+        let reader = documentReader
+        attach(source: .photo) { [weak self] id in
+            guard let data = try await item.loadTransferable(type: Data.self) else { throw DocumentReadError.unreadable }
+            let preview = await DocumentReader.makeThumbnail(from: data)
+            self?.setThumbnail(preview, for: id)
+            return try await reader.read(imageData: data, source: .photo)
         }
     }
 
-    /// Fiş fotoğrafı (kamera ya da galeri). Her üçüncü okuma "okunamadı" kartıyla biter.
-    func receiveReceipt(image: UIImage? = nil, store: AppStore) {
-        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
-        countMessage(store)
-        receiptReads += 1
-        let fails = receiptReads % 3 == 0
-        let photoID = append(.userPhoto(AsstPhoto(image: image, kind: .receipt)))
-        let readingID = append(.card(AsstCard(kind: .reading(.receipt))))
-        afterReading(1.8) { [weak self] in
-            guard let self else { return }
-            if fails {
-                self.mutate(photoID) { message in
-                    if case .userPhoto(var photo) = message.body {
-                        photo.isBlurry = true
-                        message.body = .userPhoto(photo)
-                    }
+    /// Dosyalar'dan seçilen PDF ya da görsel.
+    func attachFile(at url: URL) {
+        let reader = documentReader
+        attach(source: .file, fileName: url.lastPathComponent) { _ in try await reader.read(fileAt: url) }
+    }
+
+    /// Kameranın taradığı sayfalar.
+    func attachScan(_ pages: [CGImage]) {
+        let reader = documentReader
+        attach(source: .camera, thumbnail: pages.first.flatMap { DocumentReader.thumbnail(from: $0) }) { _ in
+            try await reader.read(images: pages, source: .camera)
+        }
+    }
+
+    /// Eki yazma alanına koyar ve okur: önce "Okunuyor…", bitince gönderilmeye hazır. Okunamazsa ek kalkar ve neden alttan
+    /// açılan sayfada söylenir. Yeni ek öncekinin yerine geçer; hiçbir şey sayılmaz ya da gönderilmez.
+    func attach(source: ChatAttachment.Source, fileName: String? = nil, thumbnail: UIImage? = nil,
+                        read: @escaping (UUID) async throws -> ReadDocument) {
+        guard Self.documentReadingAvailable else { return }
+        attachTask?.cancel()
+        let item = AsstAttachment(source: source, fileName: fileName, thumbnail: thumbnail)
+        attachment = item
+        bump()
+        attachTask = Task { [weak self] in
+            do {
+                let document = try await read(item.id)
+                guard let self, !Task.isCancelled, self.attachment?.id == item.id else { return }
+                self.attachment?.phase = .ready(document)
+                self.bump()
+                if UIAccessibility.isVoiceOverRunning {
+                    UIAccessibility.post(notification: .announcement, argument: AsstAttachment.detail(for: document))
                 }
-                self.replace(readingID, with: [.card(AsstCard(kind: .receiptError))])
-            } else {
-                self.replace(readingID, with: self.receiptResult(store: store))
+            } catch {
+                guard let self, !Task.isCancelled, !(error is CancellationError), self.attachment?.id == item.id else { return }
+                self.attachment = nil
+                self.bump()
+                self.showAttachmentIssue(.reading(error, source: source))
             }
         }
     }
 
-    /// PDF ekstre / fatura (Dosya seç ya da "Ekstre yükle").
-    func receiveStatement(_ file: AsstFile, store: AppStore) {
-        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
-        countMessage(store)
-        append(.userFile(file))
-        readStatement(store: store)
-    }
-
-    /// Kamerada "Belge" modunda çekilen ya da seçilen belge fotoğrafı.
-    func receiveDocumentPhoto(image: UIImage? = nil, store: AppStore) {
-        guard Self.documentReadingAvailable else { return explainDocumentReadingLater() }
-        countMessage(store)
-        append(.userPhoto(AsstPhoto(image: image, kind: .document)))
-        readStatement(store: store)
-    }
-
-    private func readStatement(store: AppStore) {
-        let readingID = append(.card(AsstCard(kind: .reading(.statement))))
-        afterReading(2.2) { [weak self] in
-            guard let self else { return }
-            self.replace(readingID, with: self.statementResult(store: store))
+    #if DEBUG
+    /// DEBUG otomasyonu: galeriden seçilmiş gibi bir görsel (`-ybAsstAttach … -ybAsstAttachSource photo`).
+    func debugAttachPhoto(_ data: Data) {
+        let reader = documentReader
+        attach(source: .photo, thumbnail: DocumentReader.thumbnail(from: data)) { _ in
+            try await reader.read(imageData: data, source: .photo)
         }
+    }
+    #endif
+
+    private func setThumbnail(_ image: UIImage?, for id: UUID) {
+        guard let image, attachment?.id == id else { return }
+        attachment?.thumbnail = image
+    }
+
+    /// Yazma alanındaki eki kaldırır (okunuyorsa okuma durur).
+    func removeAttachment() {
+        attachTask?.cancel()
+        attachTask = nil
+        guard attachment != nil else { return }
+        attachment = nil
+        bump()
+    }
+
+    /// Belge sorunu: alttan açılan sayfa.
+    func showAttachmentIssue(_ issue: AsstAttachmentIssue) {
+        sheet = .attachmentIssue(issue)
     }
 
     // MARK: Kart eylemleri
@@ -1522,64 +1662,6 @@ final class AssistantModel {
         }
     }
 
-    // MARK: - Belge sonuçları (örnek belge içeriği)
-
-    private func receiptResult(store: AppStore) -> [AsstBody] {
-        let cal = AppClock.calendar
-        let amount = MockData.dec("642.50")
-        let printed = cal.date(bySettingHour: 14, minute: 32, second: 0, of: AppClock.today) ?? AppClock.now
-        func matches(_ tx: Transaction) -> Bool {
-            tx.kind == .expense && tx.amount == amount && cal.isDate(tx.date, inSameDayAs: printed)
-        }
-        let match = store.transaction(MockData.ID.mahalleMarketToday).flatMap { matches($0) ? $0 : nil }
-            ?? store.transactions.first(where: matches)
-        let card = store.activeAccounts.first { $0.kind == .creditCard }
-        let item = AsstItem(title: match?.title ?? "Mahalle Market", amount: amount, category: match?.category ?? .market,
-                            accountID: match?.accountID ?? card?.id, date: match?.date ?? printed)
-        let summary = String(localized: .assistantReplyReceiptRead(total: AsstText.money(amount)))
-        let confirm = AsstConfirm(origin: .receipt, items: [item], selected: [item.id], isMulti: false,
-                                  matchedTransactionID: match?.id)
-        return [.text(summary), .card(AsstCard(kind: .confirm(confirm)))]
-    }
-
-    private func statementResult(store: AppStore) -> [AsstBody] {
-        let card = store.account(MockData.ID.garanti) ?? store.activeAccounts.first { $0.kind == .creditCard }
-        let month = store.currentMonth
-        func day(_ d: Int) -> Date {
-            let cal = AppClock.calendar
-            let base = cal.date(byAdding: .day, value: d - 1, to: month) ?? month
-            return cal.date(bySettingHour: 12, minute: 0, second: 0, of: base) ?? base
-        }
-        let items = [
-            AsstItem(title: "Akaryakıt", amount: 1_200, category: .transport, accountID: card?.id, date: day(22)),
-            AsstItem(title: "Online mağaza", amount: MockData.dec("416.63"), category: .shopping, accountID: card?.id, date: day(20),
-                     installmentCurrent: 3, installmentTotal: 6),
-            AsstItem(title: "Nakit avans", amount: 2_000, category: .other, accountID: card?.id, date: day(18), needsReview: true),
-        ]
-        // Örnek ekstrenin içeriği: 14 hareketin 11'i kayıtlı, 3'ü yeni.
-        let total = 14
-        let known = 11
-        let cardName = card?.name ?? String(localized: .assistantStatementCardFallbackName)
-        var lines = [
-            String(localized: .assistantReplyStatementRead(monthName: Fmt.monthName(month), cardName: cardName)),
-            "- " + String(localized: .assistantReplyStatementKnown(
-                knownCount: L10n.isTurkish ? AsstTurkish.possessive(known) : Fmt.number(Decimal(known), fraction: 0), totalCount: total)),
-            "- " + String(localized: .assistantReplyStatementNewFound(count: items.count)),
-        ]
-        if let card {
-            if let due = card.nextPaymentDate {
-                lines.append("- " + String(localized: .assistantReplyStatementBalanceDue(statementBalance: AsstText.money(card.balance), dueDate: Fmt.dayMonth(due))))
-            } else {
-                lines.append("- " + String(localized: .assistantReplyStatementBalance(statementBalance: AsstText.money(card.balance))))
-            }
-        }
-        let confirm = AsstConfirm(origin: .statement, items: items, selected: Set(items.filter { !$0.needsReview }.map(\.id)),
-                                  isMulti: true,
-                                  reviewNote: String(localized: .assistantConfirmReviewNoteCashAdvance),
-                                  statementDebt: card?.balance, statementAccountID: card?.id)
-        return [.text(lines.joined(separator: "\n")), .card(AsstCard(kind: .confirm(confirm)))]
-    }
-
     /// Ekstreye göre kart bakiyesi sunucuda düzeltilir (fark hareket olarak eklenmez); "Geri al" önceki kaydı koyar.
     private func updateBalance(_ accountID: UUID, to amount: Decimal, store: AppStore, router: Router) {
         guard let original = store.account(accountID) else { return }
@@ -1648,18 +1730,6 @@ final class AssistantModel {
         }
     }
 
-    /// Belge okuma: iskelet kart, süre sonunda sonuçla yer değiştirir.
-    private func afterReading(_ delay: Double, _ work: @escaping () -> Void) {
-        let gen = generation
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
-            guard let self, gen == self.generation else { return }
-            work()
-            self.bump()
-            self.announceLatest()
-        }
-    }
-
     /// VoiceOver açıksa son kullanıcı mesajından sonra gelen asistan içeriğini duyurur.
     private func announceLatest() {
         guard UIAccessibility.isVoiceOverRunning else { return }
@@ -1679,7 +1749,6 @@ final class AssistantModel {
                 parts.append(failure.message)
             case .card(let card):
                 switch card.kind {
-                case .receiptError: parts.append(String(localized: .assistantCardReceiptErrorTitle))
                 case .confirm, .goalDeposit, .debtPayment, .accountUpdate: parts.append(String(localized: .assistantAnnounceConfirmCard))
                 case .simulation: parts.append(String(localized: .assistantAnnounceSimulationCard))
                 case .suggestion: parts.append(String(localized: .assistantAnnounceSuggestionCard))
@@ -1703,17 +1772,6 @@ final class AssistantModel {
         bump()
         scrollTick &+= 1
         return message.id
-    }
-
-    private func replace(_ id: UUID, with bodies: [AsstBody]) {
-        let new = bodies.map { AsstMessage(body: $0) }
-        if let index = messages.firstIndex(where: { $0.id == id }) {
-            messages.replaceSubrange(index...index, with: new)
-        } else {
-            messages.append(contentsOf: new)
-        }
-        bump()
-        scrollTick &+= 1
     }
 
     private func mutate(_ id: UUID, _ change: (inout AsstMessage) -> Void) {
