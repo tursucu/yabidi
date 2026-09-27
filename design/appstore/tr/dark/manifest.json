@@ -1,0 +1,23 @@
+{
+  "locale": "tr",
+  "market": "tr",
+  "uiLanguage": "tr",
+  "draft": false,
+  "theme": "dark",
+  "generated": "2026-09-27",
+  "commit": "51c751c",
+  "files": [
+    "design/appstore/tr/dark/01-assistant-add.png",
+    "design/appstore/tr/dark/iphone-6.5/01-assistant-add.png",
+    "design/appstore/tr/dark/02-summary.png",
+    "design/appstore/tr/dark/iphone-6.5/02-summary.png",
+    "design/appstore/tr/dark/03-budget.png",
+    "design/appstore/tr/dark/iphone-6.5/03-budget.png",
+    "design/appstore/tr/dark/04-debt-plan.png",
+    "design/appstore/tr/dark/iphone-6.5/04-debt-plan.png",
+    "design/appstore/tr/dark/05-goals.png",
+    "design/appstore/tr/dark/iphone-6.5/05-goals.png",
+    "design/appstore/tr/dark/06-assistant-ask.png",
+    "design/appstore/tr/dark/iphone-6.5/06-assistant-ask.png"
+  ]
+}

@@ -3,9 +3,9 @@
   "market": "us",
   "uiLanguage": "en",
   "draft": false,
-  "theme": "dark",
+  "theme": "light",
   "generated": "2026-09-27",
-  "commit": "ee7da54",
+  "commit": "51c751c",
   "files": [
     "design/appstore/en-US/01-assistant-add.png",
     "design/appstore/en-US/iphone-6.5/01-assistant-add.png",
