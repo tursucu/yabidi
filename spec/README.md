@@ -23,12 +23,13 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 
 ## Pazara göre örnek setler
 
-İlk yayın ABD, Kanada ve Türkiye'de. Ekran görüntüleri ve "Örnek verilerle dene" hangi pazarın setiyse onu gösterir.
+İlk yayın ABD, Kanada ve Türkiye'de. Ekran görüntüleri ve testler hangi pazarın setiyse onu gösterir. Sürüm derlemesinde örnek veri yalnızca `-ybDemoData` argümanıyla açılır (`docs/decisions/launch-v1.md` §5).
 
-- **Seçim (uygulama, `DemoMarket`):**
+- **Seçim (uygulama, `DemoMarket`; yalnızca örnek veri modunda açılışta):**
   1. `-ybDemoMarket us|ca|tr` argümanı.
   2. Cihazın ilk dili Türkçeyse Türkiye.
   3. Cihaz bölgesi: US, CA, TR; diğer bölgeler ve bölge yoksa ABD.
+  - Gerçek modda (SwiftUI önizlemeleri, uygulama içi testler, widget galerisi) örnek görünüm Türkiye setidir.
   - Ayrıntı: `docs/decisions/markets-and-localization.md` §4.
 - **Ortak düzen:** üç set de 26 Eylül 2026 Cumartesi 12:00'dedir, setin saat diliminde. Kimlikler aynı görevdedir, bu yüzden `ios/scripts/snap.sh` her sette aynı ekranları açar:
   - `0A…01` ana banka hesabı;
