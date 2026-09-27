@@ -61,7 +61,7 @@
       },
       "plans-debts": {
         "caption": "A debt payoff plan you can compare",
-        "alt": "The Debts screen: total debt, an estimated debt-free month, a choice between avalanche and snowball, and a monthly payment amount."
+        "alt": "The Debts screen: total debt with a curve of the remaining balance, an estimated debt-free month, a choice between avalanche and snowball, and a monthly payment amount."
       },
       "report": {
         "caption": "Where the month went",

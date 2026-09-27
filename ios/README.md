@@ -50,7 +50,7 @@ Widget'lar uygulamanın ortak Keychain grubuna (`$(AppIdentifierPrefix)com.yabid
 - Yapay zekanın her cevabının altında görünür "Bildir" (uzun basma menüsünde de; `POST /v1/chat/report`).
 - İlk açılışta "Kahve 85 ₺ ekle" çipi asistanla hareket eklemeyi gösterir; bu örnek mesaj kotadan bir kez düşmez (`intro`).
 - Ses (`Features/Assistant/Voice`): mikrofon düğmesi sesle yazar (konuşma telefonda yazıya dökülür, düzeltip sen gönderirsin); başlıktaki dalga düğmesi sesli sohbeti açar (susunca gönderir, cevabı `AVSpeechSynthesizer` ile okur, dokununca susar). Tanıma cihazda yapılır: dil destekliyse `SpeechAnalyzer`/`SpeechTranscriber`, değilse cihazda çalışan `SFSpeechRecognizer`; ses kaydı telefondan çıkmaz. İzin metinleri `project.pbxproj`'da (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`). Simülatörde Türkçe cihaz içi tanıma yoktur; gerçek telefonda denenmeli. Ses tek anahtarla kapatılabilir: `AssistantView.voiceEnabled` (kapalıyken mikrofon klavyedeki dikteye yönlendirir).
-- DEBUG açılış argümanları: `-ybAsstSend "kahve 85 lira ekle|bütçem nasıl"` mesaj gönderir; `-ybVoiceScript "bütçem nasıl"` mikrofon yerine yazılı konuşma kullanır; `-ybVoiceAuto dictation|voice` sesle yazmayı ya da sesli sohbeti açar.
+- DEBUG açılış argümanları: `-ybAsstSend "kahve 85 lira ekle|bütçem nasıl"` mesaj gönderir; `-ybVoiceScript "bütçem nasıl"` mikrofon yerine yazılı konuşma kullanır; `-ybVoiceAuto dictation|voice` sesle yazmayı ya da sesli sohbeti açar; `-ybDemoChat <spec/demo-chat.us.json yolu> -ybDemoChatPlay 1,2` örnek sohbeti gerçek sohbet motorundan oynatır (`App/DemoChat.swift`; mağaza görüntüleri, `scripts/appstore-shots.sh`).
 
 ## Testler
 
