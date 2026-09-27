@@ -41,11 +41,13 @@ ios/scripts/appstore-shots.sh tr tr --theme both --web      # tr/: Türkçe aray
 ios/scripts/appstore-shots.sh tr tr --web --only plans-debts   # yalnızca değişen bir ekran
 ```
 
-- Son çekim: 27 Eylül 2026, Debug derlemesi, `main` 51c751c (yeni borç ekranı: kalan borç eğrisi, kapanış çubuğu).
+- Son çekim: 27 Eylül 2026, Debug derlemesi, 708ff8f (asistanın yeni yazma alanı: solda "+", alan boşken sağda sesli
+  sohbet dalgası; başlıkta yalnızca yeni sohbet). Değişmeyen ekranlar bayt bayt aynı kaldı.
 - Simülatör: `yabidi-shots` (iPhone 17 Pro Max, iOS 26.4, 1320 × 2868), cihaz dili en-US ve 12 saat (durum çubuğunda
   9:41), pil göstergesi şimşeksiz; uygulamanın dili ve bölgesi açılış argümanıyla.
 - Asistan ekranı `spec/demo-chat.<pazar>.json`'un 2. turudur: uygulama DEBUG'da `-ybDemoChat` ile sohbeti gerçek
-  sohbet motorundan oynatır (`ios/Yabidi/App/DemoChat.swift`), sunucuya gitmez.
+  sohbet motorundan oynatır (`ios/Yabidi/App/DemoChat.swift`), sunucuya gitmez. Yazma alanındaki "+" örnek veride
+  `-ybShowAttachButton YES` ile görünür (yalnızca düğme; örnek veride belge okunmaz).
 
 ## Dikkat
 

@@ -7,6 +7,8 @@ Dil yoldan anlaşılır: .../tr/... Türkçe; .../en-US/, .../en-CA/, .../en/...
 HATA (çıkış kodu 1):
 - tr görselinde "$", "USD" ya da "CA$"
 - en görselinde "₺", "TL", "TRY", "CA$" ya da "US$" (Kanada'da da tutar "$" yazılır: -AppleLocale en_CA)
+- Premium'a ait özellik gösteren mağaza görüntüsünde (appstore-captions.json › shots[].premium) "Premium" rozeti yok
+  (kural 2.3.2)
 UYARI (başarısız saymaz; --strict ile sayar):
 - en görselinde Türkçe arayüz kelimesi ya da Türkçe harf (ç ğ ı ö ş ü İ)
 - tr görselinde İngilizce arayüz kelimesi
@@ -22,6 +24,7 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OCR = os.path.join(HERE, "appstore-ocr.swift")
+CAPTIONS = os.path.join(HERE, "appstore-captions.json")
 DEFAULT_PATHS = [os.path.join(ROOT, "design", "appstore"), os.path.join(ROOT, "web", "src", "assets", "screens")]
 
 # Arayüz kelimeleri (katlanmış: küçük harf, Türkçe harfler Latin karşılığıyla; OCR "Ö"yü "O" okuyabiliyor).
@@ -59,6 +62,22 @@ def language_of(path):
     if any(p in ("en", "en-US", "en-CA") for p in parts):
         return "en"
     return None
+
+
+def premium_shots():
+    """Premium rozeti taşıması gereken mağaza görüntülerinin adları (appstore-captions.json › shots[].premium)."""
+    with open(CAPTIONS, encoding="utf-8") as f:
+        return {shot["file"] for shot in json.load(f)["shots"] if shot.get("premium")}
+
+
+PREMIUM = premium_shots()
+
+
+def needs_premium_badge(path):
+    """Mağaza görüntüsü (design/appstore/…) ve Premium'a ait bir özellik gösteriyor mu."""
+    parts = os.path.normpath(os.path.abspath(path)).split(os.sep)
+    in_store = any(a == "design" and b == "appstore" for a, b in zip(parts, parts[1:]))
+    return in_store and os.path.splitext(parts[-1])[0] in PREMIUM
 
 
 def collect(paths):
@@ -108,6 +127,8 @@ def check(page):
                 warnings.append(f"Türkçe harf {''.join(letters)} in \"{text}\" ({where})")
             for word in words_in(text, TURKISH_UI):
                 warnings.append(f"Türkçe '{word}' in \"{text}\" ({where})")
+    if needs_premium_badge(page["file"]) and not any(re.search(r"\bPremium\b", l["text"]) for l in page["lines"]):
+        errors.append("Premium rozeti yok (appstore-captions.json › shots[].premium, kural 2.3.2)")
     return errors, warnings
 
 

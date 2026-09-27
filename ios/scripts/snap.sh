@@ -72,12 +72,14 @@ SCREENS=(
   "sheet-split|yabidi://tx/$MARKET/split"
 )
 # Yalnızca YB_SCREENS ile: "ad|bağlantı|ek argümanlar". Örnek sohbetin 1. turu hareket ekler, 2. turu yeme-içme
-# harcamasını cevaplar, 3. turu borç planını simüle eder. *-free ekranları ücretsiz planın kilitlerini gösterir
-# (-ybDemoPlan free: hedef sınırı dolu, birden çok borcun planı Premium'da; varsayılan örnek görünüm her şeyi açık gösterir).
+# harcamasını cevaplar, 3. turu borç planını simüle eder. Bu pazarlama ekranlarında yazma alanı gerçek veridekiyle aynı
+# görünür: "+" (ek menüsü) -ybShowAttachButton YES ile (yalnızca düğme; örnek veride belge okuma açılmaz), boş alanın
+# sağında sesli sohbet. *-free ekranları ücretsiz planın kilitlerini gösterir (-ybDemoPlan free: hedef sınırı dolu,
+# birden çok borcun planı Premium'da; varsayılan örnek görünüm her şeyi açık gösterir).
 EXTRA_SCREENS=(
-  "assistant-chat-add|yabidi://assistant|-ybDemoChatPlay 1"
-  "assistant-chat-dining|yabidi://assistant|-ybDemoChatPlay 2"
-  "assistant-chat-debt|yabidi://assistant|-ybDemoChatPlay 3"
+  "assistant-chat-add|yabidi://assistant|-ybDemoChatPlay 1 -ybShowAttachButton YES"
+  "assistant-chat-dining|yabidi://assistant|-ybDemoChatPlay 2 -ybShowAttachButton YES"
+  "assistant-chat-debt|yabidi://assistant|-ybDemoChatPlay 3 -ybShowAttachButton YES"
   "plans-debts-free|yabidi://debts|-ybDemoPlan free"
   "plans-goals-free|yabidi://goals|-ybDemoPlan free"
   "debt-detail-free|yabidi://debt/$GARANTI|-ybDemoPlan free"
