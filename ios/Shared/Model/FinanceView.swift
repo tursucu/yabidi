@@ -14,6 +14,8 @@ struct FinanceView: Codable, Equatable, Sendable {
     /// Bu ayın bugünden sonra kalan günü.
     var daysLeftInMonth = 0
     var timeZone = "Europe/Istanbul"
+    /// Kullanıcının pazarının kuralları (faiz tabanı); sunucu seçer.
+    var marketRules = MarketRules()
 
     var profile = FinanceProfile()
     /// Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar.
@@ -63,6 +65,7 @@ struct FinanceView: Codable, Equatable, Sendable {
         currentMonth = try c.decodeIfPresent(Date.self, forKey: .currentMonth)
         daysLeftInMonth = try value(.daysLeftInMonth, empty.daysLeftInMonth)
         timeZone = try value(.timeZone, empty.timeZone)
+        marketRules = try value(.marketRules, empty.marketRules)
         profile = try value(.profile, empty.profile)
         accounts = try value(.accounts, empty.accounts)
         transactions = try value(.transactions, empty.transactions)
@@ -85,6 +88,23 @@ struct FinanceView: Codable, Equatable, Sendable {
         dayTotals = try value(.dayTotals, empty.dayTotals)
         budgetStart = try value(.budgetStart, empty.budgetStart)
         serverTime = try c.decodeIfPresent(Date.self, forKey: .serverTime)
+    }
+}
+
+/// Pazarın kuralları (sunucu, `MarketRules`): ülke profilinden gelen varsayılanlar.
+struct MarketRules: Codable, Equatable, Sendable {
+    /// Kart ve kredi faizinin sorulduğu ve gösterildiği taban. Yoksa aylık (eski sunucu, Türkiye).
+    var interestBasis: InterestBasis = .monthly
+}
+
+/// Faiz tabanı: Türkiye aylık oran, ABD ve Kanada yıllık oran (APR). Hesapları sunucu aylık oranla yapar.
+enum InterestBasis: String, Codable, Equatable, Sendable {
+    case monthly, annual
+
+    /// Bilinmeyen değer (sonradan eklenen bir taban, ör. efektif yıllık) yıllık okunur: yıllık bir orandır.
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = InterestBasis(rawValue: raw) ?? .annual
     }
 }
 

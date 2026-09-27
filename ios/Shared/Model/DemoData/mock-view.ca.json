@@ -93,6 +93,7 @@
     ],
     "accounts": [
       {
+        "annualInterestPercent": null,
         "balance": "4215.80",
         "cardLimit": null,
         "connectionBroken": false,
@@ -117,6 +118,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "6850.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -141,6 +143,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "21480.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -165,6 +168,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": "20.99",
         "balance": "3677.17",
         "cardLimit": "7500.00",
         "connectionBroken": false,
@@ -189,6 +193,7 @@
         "statementDay": 14
       },
       {
+        "annualInterestPercent": "6.99",
         "balance": "18146.16",
         "cardLimit": null,
         "connectionBroken": false,
@@ -1062,6 +1067,9 @@
         "savingsRate": 0.28284569767898515
       }
     ],
+    "marketRules": {
+      "interestBasis": "annual"
+    },
     "notifications": [
       {
         "body": "$51.65 left, with 4 days to go this month.",

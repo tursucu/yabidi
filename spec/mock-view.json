@@ -146,6 +146,7 @@
     ],
     "accounts": [
       {
+        "annualInterestPercent": null,
         "balance": "17080.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -170,6 +171,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "25400.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -194,6 +196,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "1240.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -218,6 +221,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "32600.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -242,6 +246,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "8742.30",
         "cardLimit": "40000.00",
         "connectionBroken": false,
@@ -266,6 +271,7 @@
         "statementDay": 30
       },
       {
+        "annualInterestPercent": null,
         "balance": "3180.00",
         "cardLimit": "25000.00",
         "connectionBroken": false,
@@ -290,6 +296,7 @@
         "statementDay": 25
       },
       {
+        "annualInterestPercent": null,
         "balance": "38200.00",
         "cardLimit": null,
         "connectionBroken": true,
@@ -314,6 +321,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "2800.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -1225,6 +1233,9 @@
         "savingsRate": 0.19529411764705878
       }
     ],
+    "marketRules": {
+      "interestBasis": "monthly"
+    },
     "notifications": [
       {
         "body": "Ay sonuna 4 gün var, 540 ₺ kaldı.",

@@ -244,7 +244,7 @@ func financeValidators() map[string]bson.M {
 				"lastFour": bson.M{"bsonType": "string", "minLength": 4, "maxLength": 4}, "note": str,
 				"monthChangePercent": bson.M{"bsonType": "double"},
 				"connectionBroken":   boolean, "isManual": boolean, "isArchived": boolean,
-				"cardLimit": dec, "statementDay": integer, "monthlyInterestPercent": dec, "minimumPayment": dec,
+				"cardLimit": dec, "statementDay": integer, "monthlyInterestPercent": dec, "annualInterestPercent": dec, "minimumPayment": dec,
 				"minimumPaymentPercent": dec, "nextPaymentAmount": dec, "nextPaymentDate": date,
 				"originalBalance": dec, "installmentsPaid": integer, "installmentsTotal": integer,
 			}),

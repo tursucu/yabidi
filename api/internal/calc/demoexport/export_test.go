@@ -97,6 +97,8 @@ func TestMockViewMatchesSwift(t *testing.T) {
 	}
 	delete(got["financeView"].(map[string]any), "serverTime")
 	delete(want["financeView"].(map[string]any), "serverTime")
+	// Pazar kuralları yalnızca sunucudadır (Swift'te karşılığı yok); ayrıca denetlenir (TestMarketRules).
+	delete(got["financeView"].(map[string]any), "marketRules")
 	// Borç planı önizlemeleri Swift görünümünde yok; ayrıca denetlenir.
 	previews := got["previews"].(map[string]any)
 	plans, _ := previews["debtPlan"].([]any)

@@ -42,7 +42,7 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
   - Bir kart kapatılıyor: başlangıç borcu bugünkünden büyük, bu ay ödeme yapıldı.
   - Maaş iki haftada birdir (11 ve 25 Eylül; Temmuz'da üç maaş). Tekrarlayan listesinde iki haftalık (`biweekly`) seridir, sonraki 9 Ekim.
 - **Tarihler** setin saat dilimiyle yazılır: New York ve Toronto'da `-04:00`, Türkiye'de `+03:00`.
-- **Faiz:** `monthlyInterestPercent` ABD ve Kanada'da APR ÷ 12'dir, 4 ondalığa yuvarlanır (ör. %27,24 → `2.27`, %20,99 → `1.7492`).
+- **Faiz:** ABD ve Kanada setlerinde yıllık oran (APR) yazılır (`annualInterestPercent`); aylık oranı (`monthlyInterestPercent`) sunucu hesaplar: APR ÷ 12, 4 ondalığa yuvarlanır (ör. %27,24 → `2.27`, %20,99 → `1.7492`). Formun hangi oranı soracağını görünümdeki `marketRules.interestBasis` söyler.
 - **Asgari ödeme:** ABD'de %1 + aylık faizin sabit karşılığı; Kanada'da bakiyenin %3'ü.
 - **Metinler** (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir: ABD ve Kanada'da İngilizce.
 - **Sabit seriler** (geçmiş aylar, Ağustos'un kategori harcamaları ve birikimli harcaması, abonelik zammı) `calc.DemoFixedFor`'dadır.

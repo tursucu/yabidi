@@ -167,6 +167,8 @@ struct AccountForm: Codable, Sendable, Equatable {
     /// Kart son ödeme günü ya da kredi taksit günü (ayın günü).
     var dueDay: Int?
     var monthlyInterestPercent: Decimal?
+    /// Yıllık faiz (APR); verilirse aylık oranı sunucu hesaplar (÷ 12). `monthlyInterestPercent` ile birlikte gönderilmez.
+    var annualInterestPercent: Decimal?
     var minimumPaymentPercent: Decimal?
     var remainingInstallments: Int?
     var installmentAmount: Decimal?

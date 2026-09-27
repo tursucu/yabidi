@@ -573,8 +573,21 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 	if in.Note != nil {
 		note = c.trimmedText(f+".note", *in.Note, maxNoteLen, false)
 	}
-	var rate *decimal.Decimal
-	if in.MonthlyInterestPercent != nil && (kind == calc.AccountCreditCard || kind == calc.AccountLoan) {
+	// Faiz aylık ya da yıllık (APR) girilir; hesaplar aylık orandır (yıllık ÷ 12).
+	var rate, annual *decimal.Decimal
+	debt := kind == calc.AccountCreditCard || kind == calc.AccountLoan
+	switch {
+	case !debt:
+	case in.AnnualInterestPercent != nil && in.MonthlyInterestPercent != nil:
+		c.fail(f+".annualInterestPercent", "monthlyInterestPercent ile birlikte verilmez")
+	case in.AnnualInterestPercent != nil:
+		y := calc.Canonical(*in.AnnualInterestPercent)
+		if calc.Sign(y) < 0 || calc.Cmp(y, decimal.Decimal(fmt.Sprint(calc.MaxAnnualInterestPercent))) > 0 {
+			c.fail(f+".annualInterestPercent", fmt.Sprintf("0 ile %d arasında olmalı", calc.MaxAnnualInterestPercent))
+		}
+		r := calc.MonthlyFromAnnual(y)
+		rate, annual = &r, &y
+	case in.MonthlyInterestPercent != nil:
 		r := calc.Canonical(*in.MonthlyInterestPercent)
 		if calc.Sign(r) < 0 || calc.Cmp(r, decimal.Decimal(fmt.Sprint(maxInterestPercent))) > 0 {
 			c.fail(f+".monthlyInterestPercent", fmt.Sprintf("0 ile %d arasında olmalı", maxInterestPercent))
@@ -694,6 +707,10 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 		a.Institution, a.Balance, a.MonthlyInterestPercent = "Kişisel", balance, nil
 		a.Note = strPtr("Faizsiz · " + note)
 		a.OriginalBalance = original()
+	}
+	// Yıllık girilen oran saklanır (aylık girildiyse ya da faiz yoksa boş).
+	if debt || kind == calc.AccountPerson {
+		a.AnnualInterestPercent = annual
 	}
 	return a, dueDay
 }

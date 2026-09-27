@@ -120,8 +120,14 @@ type Account {
   cardLimit: Decimal
   "Hesap kesim günü (1-31)."
   statementDay: Int
-  "Aylık faiz yüzdesi (\"4.25\")."
+  "Aylık faiz yüzdesi (\"4.25\"). Hesaplar her pazarda bu oranla yapılır."
   monthlyInterestPercent: Decimal
+  """
+  Yıllık faiz yüzdesi ("27.24"). financeView'da pazarın faiz tabanı yıllıksa (marketRules.interestBasis annual: ABD,
+  Kanada) gösterilecek oran: kullanıcının yıllık girdiği oran (aylık oranla tutarlıysa), yoksa aylık × 12 (2 ondalık);
+  aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
+  """
+  annualInterestPercent: Decimal
   "Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit."
   minimumPayment: Decimal
   "Kredi kartının asgari ödeme oranı (\"20\")."
@@ -273,6 +279,8 @@ input AccountInput {
   cardLimit: Decimal
   statementDay: Int
   monthlyInterestPercent: Decimal
+  "Yıllık girilen faiz; saklanır. monthlyInterestPercent verilmezse ondan türetilir (yıllık ÷ 12, 4 ondalık)."
+  annualInterestPercent: Decimal
   minimumPayment: Decimal
   minimumPaymentPercent: Decimal
   nextPaymentAmount: Decimal

@@ -229,15 +229,29 @@ func TestDemoFixedSets(t *testing.T) {
 	}
 }
 
-// monthlyAPR aylık faiz yüzdesi ile yıllık oran (APR) ÷ 12 aynı mı (4 ondalık).
+// TestMarketRatesAreMonthlyAPR ABD ve Kanada setlerinde faiz yıllık oranla (APR)
+// yazılır; görünümde aylık oran APR ÷ 12'dir (4 ondalık), yıllık oran aynen döner
+// ve form yıllık sorar (marketRules.interestBasis annual). TR aylıktır.
 func TestMarketRatesAreMonthlyAPR(t *testing.T) {
 	aprs := map[string]map[string]string{
 		"us": {"Amex Gold": "25.44", "Quicksilver": "27.24", "Car loan": "6.84", "Student loan": "4.53"},
 		"ca": {"Dividend Visa": "20.99", "Car loan": "6.99"},
 	}
 	for market, want := range aprs {
-		var data map[string]any
-		readJSON(t, specPath(setFor(t, market).Data), &data)
+		set := setFor(t, market)
+		var data, out map[string]any
+		readJSON(t, specPath(set.Data), &data)
+		if err := json.Unmarshal(build(t, set), &out); err != nil {
+			t.Fatal(err)
+		}
+		fv := at(out, "financeView")
+		if at(fv, "marketRules", "interestBasis") != "annual" {
+			t.Errorf("%s: faiz tabanı %v", market, at(fv, "marketRules"))
+		}
+		viewAccounts := map[string]any{}
+		for _, a := range at(fv, "accounts").([]any) {
+			viewAccounts[str(at(a, "id"))] = a
+		}
 		for _, a := range at(data, "accounts").([]any) {
 			apr, ok := want[str(at(a, "name"))]
 			if !ok {
@@ -245,13 +259,31 @@ func TestMarketRatesAreMonthlyAPR(t *testing.T) {
 			}
 			v, _ := strconv.ParseFloat(apr, 64)
 			monthly := calc.Round(decimal.Decimal(fmt.Sprintf("%.10f", v/12)), 4)
-			if calc.Cmp(monthly, dec(at(a, "monthlyInterestPercent"))) != 0 {
-				t.Errorf("%s %s: aylık %v, APR %s ÷ 12 = %s", market, at(a, "name"), at(a, "monthlyInterestPercent"), apr, monthly)
+			shown := viewAccounts[str(at(a, "id"))]
+			if str(at(a, "annualInterestPercent")) != apr || at(a, "monthlyInterestPercent") != nil {
+				t.Errorf("%s %s: veride yalnızca APR %s olmalı: %v %v", market, at(a, "name"), apr,
+					at(a, "annualInterestPercent"), at(a, "monthlyInterestPercent"))
+			}
+			if calc.Cmp(monthly, dec(at(shown, "monthlyInterestPercent"))) != 0 || str(at(shown, "annualInterestPercent")) != apr {
+				t.Errorf("%s %s: görünümde aylık %v yıllık %v, APR %s ÷ 12 = %s", market, at(a, "name"),
+					at(shown, "monthlyInterestPercent"), at(shown, "annualInterestPercent"), apr, monthly)
 			}
 			delete(want, str(at(a, "name")))
 		}
 		if len(want) > 0 {
 			t.Errorf("%s: hesap yok %v", market, want)
+		}
+	}
+	var out map[string]any
+	if err := json.Unmarshal(build(t, setFor(t, "tr")), &out); err != nil {
+		t.Fatal(err)
+	}
+	if at(out, "financeView", "marketRules", "interestBasis") != "monthly" {
+		t.Errorf("TR faiz tabanı %v", at(out, "financeView", "marketRules"))
+	}
+	for _, a := range at(out, "financeView", "accounts").([]any) {
+		if at(a, "annualInterestPercent") != nil {
+			t.Errorf("TR %s: yıllık oran gösterilmez: %v", at(a, "name"), at(a, "annualInterestPercent"))
 		}
 	}
 }

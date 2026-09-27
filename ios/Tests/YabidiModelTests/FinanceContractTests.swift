@@ -244,7 +244,7 @@ struct FinanceContractTests {
     static let date = AppClock.date(2026, 10, 12)
     static let full = Account(id: UUID(), name: "Kart", institution: "Banka", lastFour: "4821", kind: .creditCard, balance: 1,
                               note: "Not", monthChangePercent: 2.4, cardLimit: 40_000, statementDay: 30,
-                              monthlyInterestPercent: 4.25, minimumPayment: 1, minimumPaymentPercent: 20,
+                              monthlyInterestPercent: 4.25, annualInterestPercent: 51, minimumPayment: 1, minimumPaymentPercent: 20,
                               nextPaymentAmount: 1, nextPaymentDate: date, originalBalance: 1, installmentsPaid: 1,
                               installmentsTotal: 2)
     static let transaction = Transaction(id: UUID(), title: "Kahve", amount: 85, kind: .transfer, category: .food,
@@ -289,7 +289,7 @@ struct FinanceContractTests {
                                  currency: "TRY")
         let account = AccountForm(id: id, kind: .creditCard, name: "Kart", institution: "Banka", lastFour: "4821", balance: 1,
                                   currency: "TRY", note: "Not", cardLimit: 1, statementDay: 1, dueDay: 1, monthlyInterestPercent: 1,
-                                  minimumPaymentPercent: 20, remainingInstallments: 1, installmentAmount: 1)
+                                  annualInterestPercent: 12, minimumPaymentPercent: 20, remainingInstallments: 1, installmentAmount: 1)
         let goal = GoalForm(id: id, name: "Tatil", symbol: "sun.max", target: 1, deadline: Self.date, accountID: id)
         let payment = DebtPaymentForm(id: id, debtID: id, amount: 1, fromAccountID: id, date: Self.date)
         let profile = ProfileChange(userName: "Ayşe", onboarded: true, amountsHidden: true, baseCurrency: "TRY", notifyPayments: true,

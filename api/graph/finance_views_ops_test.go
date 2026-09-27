@@ -62,6 +62,7 @@ var opsCases = []struct {
 	{"KartTakvimiIlerler", testOpsCardSchedule},
 	{"TekrarlayanTarihiIlerler", testOpsRecurringAdvance},
 	{"IkiHaftalikVeAydaIkiKez", testOpsRecurringNewFrequencies},
+	{"FaizTabani", testOpsInterestBasis},
 	{"KurDegisseDeBakiyeKaymaz", testOpsEffectPersisted},
 }
 
@@ -1204,6 +1205,76 @@ func testOpsRecurringNewFrequencies(t *testing.T, o *opsUser) {
 		t.Fatalf("eşleşen seri varken yenisi açılmamalı: %v", v["recurring"])
 	}
 	expect(t, find(v["recurring"], "id", uid(31)), "biweekly", "frequency")
+}
+
+// Faiz tabanı pazara göre: Türkiye aylık, ABD ve Kanada yıllık (APR). Form yıllık oranı
+// alır, aylığa çevirir (÷ 12, 4 ondalık) ve yıllık oranı aynen döndürür.
+func testOpsInterestBasis(t *testing.T, o *opsUser) {
+	v := o.view()
+	expect(t, v, "TR", "marketRules", "country")
+	expect(t, v, "monthly", "marketRules", "interestBasis")
+	card := uid(1)
+	o.card(card, "Bonus", "1000.00") // aylık 4.25
+	v = o.view()
+	if a := find(v["annualRates"], "id", card); a["annualInterestPercent"] != nil {
+		t.Fatalf("aylık tabanda yıllık oran gösterilmez: %v", a)
+	}
+
+	// ABD: taban para birimi USD → yıllık taban; aylık girilmiş kartın yıllığı aylık × 12.
+	v = o.do(`updateProfile(input: {baseCurrency: "USD"})`)
+	expect(t, v, "US", "marketRules", "country")
+	expect(t, v, "annual", "marketRules", "interestBasis")
+	expect(t, find(v["annualRates"], "id", card), "51.00", "annualInterestPercent")
+
+	quick := uid(2)
+	in := map[string]any{"id": quick, "kind": "creditCard", "name": "Quicksilver", "institution": "Capital One", "balance": "2860.00",
+		"cardLimit": "6000.00", "dueDay": 19, "annualInterestPercent": "20.99", "currency": "USD"}
+	v = o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", in)
+	expect(t, find(v["accounts"], "id", quick), "1.7492", "monthlyInterestPercent")
+	expect(t, find(v["annualRates"], "id", quick), "20.99", "annualInterestPercent")
+	expect(t, find(get(v, "debts", "items"), "accountID", quick), "50.03", "monthlyInterest") // 2860 × 1,7492 / 100
+
+	// Düzenlemede aylık girilirse saklanan yıllık oran silinir.
+	delete(in, "annualInterestPercent")
+	in["monthlyInterestPercent"] = "2.27"
+	v = o.do(`updateAccount(input: $in)`, "$in: AccountFormInput!", in)
+	expect(t, find(v["annualRates"], "id", quick), "27.24", "annualInterestPercent")
+	ls, err := o.st.LedgerState(context.Background(), o.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range ls.Accounts {
+		if a.ID == quick && a.AnnualInterestPercent != nil {
+			t.Fatalf("aylık girilince yıllık saklanmaz: %v", *a.AnnualInterestPercent)
+		}
+	}
+
+	// Kredi de yıllık alır; 3 ondalıklı oran aynen döner.
+	loan := uid(3)
+	v = o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": loan, "kind": "loan", "name": "Mortgage",
+		"institution": "Chase", "balance": "300000.00", "remainingInstallments": 300, "installmentAmount": "1950.00", "dueDay": 1,
+		"annualInterestPercent": "6.125", "currency": "USD"})
+	expect(t, find(v["accounts"], "id", loan), "0.5104", "monthlyInterestPercent")
+	expect(t, find(v["annualRates"], "id", loan), "6.125", "annualInterestPercent")
+
+	// Geri alma (restoreAccount) yıllık oranı taşır; yalnızca yıllık verilirse aylık türetilir.
+	restore := map[string]any{"id": uid(4), "name": "Amex", "institution": "American Express", "kind": "creditCard", "balance": "100.00",
+		"currency": "USD", "connectionBroken": false, "isManual": false, "isArchived": false, "annualInterestPercent": "25.44"}
+	v = o.do(`restoreAccount(account: $a)`, "$a: AccountInput!", restore)
+	expect(t, find(v["accounts"], "id", uid(4)), "2.12", "monthlyInterestPercent")
+	expect(t, find(v["annualRates"], "id", uid(4)), "25.44", "annualInterestPercent")
+
+	// Doğrulama: ikisi birden verilmez; yıllık 0–240.
+	bad := map[string]any{"id": uid(5), "kind": "creditCard", "name": "K", "institution": "B", "balance": "1.00", "cardLimit": "10.00",
+		"annualInterestPercent": "20", "monthlyInterestPercent": "1.5"}
+	if code, field := o.fails(`addAccount(input: $in)`, "$in: AccountFormInput!", bad); code != "INVALID_INPUT" || field != "input.annualInterestPercent" {
+		t.Fatalf("ikisi birden: %s %s", code, field)
+	}
+	delete(bad, "monthlyInterestPercent")
+	bad["annualInterestPercent"] = "241"
+	if code, field := o.fails(`addAccount(input: $in)`, "$in: AccountFormInput!", bad); code != "INVALID_INPUT" || field != "input.annualInterestPercent" {
+		t.Fatalf("üst sınır: %s %s", code, field)
+	}
 }
 
 // Hesabınkinden farklı para birimindeki hareketin etkisi yazıldığı anda saklanır:

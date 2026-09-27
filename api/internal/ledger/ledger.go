@@ -22,6 +22,8 @@ type Book struct {
 	Clock  calc.Clock
 	// Rates TRY dışı tutarların kurları; nil ise calc.PhoneRates.
 	Rates calc.Rates
+	// Market kullanıcının pazarının kuralları (calc.MarketOf(profil)).
+	Market calc.Market
 	// Raw depodan okunan kayıtlar (işlem katmanı alanlarıyla).
 	Raw store.LedgerState
 	// Bases hesap tabanları (Raw.Accounts sırasıyla): bakiye = taban + hareketlerin etkisi.
@@ -42,7 +44,7 @@ func HasSchedule(kind string) bool { return kind == calc.AccountCreditCard || ki
 // birikimi (hedefler) belirler.
 func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *Book {
 	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Raw: raw, State: raw.Finance(),
+	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Market: calc.MarketOf(raw.Profile), Raw: raw, State: raw.Finance(),
 		Bases: make([]decimal.Decimal, len(raw.Accounts)), Schedules: make([]*store.DebtSchedule, len(raw.Accounts)),
 		RecurringBases: make([]store.LedgerRecurring, len(raw.Recurring))}
 

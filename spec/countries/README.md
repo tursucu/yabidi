@@ -210,7 +210,7 @@ Okuma:
 ## Ürünü etkileyen bulgular
 
 ### Kartlar
-1. **Faiz tabanı:** ABD, Kanada, İngiltere ve İrlanda APR ile, Türkiye aylık oranla konuşur. Uygulama yalnızca aylık oran saklar (`monthlyInterestPercent`); APR girişi ve dönüşüm gerekir. Dönüşüm ülkeye göre değişir:
+1. **Faiz tabanı:** ABD, Kanada, İngiltere ve İrlanda APR ile, Türkiye aylık oranla konuşur. Hesap motoru aylık oranla çalışır (`monthlyInterestPercent`); 27 Eylül 2026'dan beri form ABD ve Kanada'da APR alır (`annualInterestPercent`, aylık = APR ÷ 12, 4 ondalık; `api/internal/calc/market.go`), İngiltere ve İrlanda'nın efektif APR'si henüz ayrı çevrilmiyor. Dönüşüm ülkeye göre değişir:
    - ABD ve Kanada'da kart APR'si nominaldir: aylık = APR/12 (ABD'de faiz günlük APR/365 işler). ABD ortalaması 2026 ikinci çeyrekte faiz ödenen hesaplarda %22,15 (Fed G.19).
    - İngiltere ve İrlanda'da APR ücretleri de içeren efektif yıllık orandır: aylık = (1+APR)^(1/12) − 1. İrlanda'da APR yıllık 30 € kart damga vergisini de içerir: Bank of Ireland Classic'te faiz %16,12, APR %22,1.
 2. **Asgari ödeme:** bugünkü motor "bakiye × tek yüzde, varsayılan %20" (Türkiye kuralı). Diğer ülkelerde %20 çok yüksektir:

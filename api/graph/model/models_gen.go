@@ -33,8 +33,12 @@ type Account struct {
 	CardLimit  *decimal.Decimal `json:"cardLimit,omitempty"`
 	// Hesap kesim günü (1-31).
 	StatementDay *int `json:"statementDay,omitempty"`
-	// Aylık faiz yüzdesi ("4.25").
+	// Aylık faiz yüzdesi ("4.25"). Hesaplar her pazarda bu oranla yapılır.
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
+	// Yıllık faiz yüzdesi ("27.24"). financeView'da pazarın faiz tabanı yıllıksa (marketRules.interestBasis annual: ABD,
+	// Kanada) gösterilecek oran: kullanıcının yıllık girdiği oran (aylık oranla tutarlıysa), yoksa aylık × 12 (2 ondalık);
+	// aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
 	// Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit.
 	MinimumPayment *decimal.Decimal `json:"minimumPayment,omitempty"`
 	// Kredi kartının asgari ödeme oranı ("20").
@@ -72,6 +76,10 @@ type AccountFormInput struct {
 	DueDay *int `json:"dueDay,omitempty"`
 	// Kart ve kredi: aylık faiz yüzdesi (0–20).
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
+	// Kart ve kredi: yıllık faiz yüzdesi (0–240; ABD ve Kanada'da APR). Verilirse aylık oran yıllık ÷ 12'dir (4 ondalığa yarım
+	// yukarı: %20,99 → 1.7492) ve yıllık oran saklanır (Account.annualInterestPercent aynen döner). monthlyInterestPercent ile
+	// birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
 	// Kart: asgari ödeme oranı (1–100, varsayılan 20).
 	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
 	// Kredi: kalan taksit sayısı (1–480).
@@ -106,13 +114,15 @@ type AccountInput struct {
 	CardLimit              *decimal.Decimal `json:"cardLimit,omitempty"`
 	StatementDay           *int             `json:"statementDay,omitempty"`
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
-	MinimumPayment         *decimal.Decimal `json:"minimumPayment,omitempty"`
-	MinimumPaymentPercent  *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
-	NextPaymentAmount      *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
-	NextPaymentDate        *time.Time       `json:"nextPaymentDate,omitempty"`
-	OriginalBalance        *decimal.Decimal `json:"originalBalance,omitempty"`
-	InstallmentsPaid       *int             `json:"installmentsPaid,omitempty"`
-	InstallmentsTotal      *int             `json:"installmentsTotal,omitempty"`
+	// Yıllık girilen faiz; saklanır. monthlyInterestPercent verilmezse ondan türetilir (yıllık ÷ 12, 4 ondalık).
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
+	MinimumPayment        *decimal.Decimal `json:"minimumPayment,omitempty"`
+	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
+	NextPaymentAmount     *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
+	NextPaymentDate       *time.Time       `json:"nextPaymentDate,omitempty"`
+	OriginalBalance       *decimal.Decimal `json:"originalBalance,omitempty"`
+	InstallmentsPaid      *int             `json:"installmentsPaid,omitempty"`
+	InstallmentsTotal     *int             `json:"installmentsTotal,omitempty"`
 }
 
 type AccountStat struct {
@@ -488,8 +498,10 @@ type FinanceView struct {
 	// İçinde bulunulan ay (YYYY-MM).
 	CurrentMonth string `json:"currentMonth"`
 	// Bu ayın bugünden sonra kalan günü: 26 Eylül → 4.
-	DaysLeftInMonth int             `json:"daysLeftInMonth"`
-	Profile         *FinanceProfile `json:"profile"`
+	DaysLeftInMonth int `json:"daysLeftInMonth"`
+	// Kullanıcının pazarının kuralları (faiz tabanı).
+	MarketRules *MarketRules    `json:"marketRules"`
+	Profile     *FinanceProfile `json:"profile"`
 	// Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar.
 	Accounts []Account `json:"accounts"`
 	// Eklenme sırasıyla.
@@ -624,6 +636,15 @@ type Installment struct {
 	Date     time.Time       `json:"date"`
 	Amount   decimal.Decimal `json:"amount"`
 	DaysLeft int             `json:"daysLeft"`
+}
+
+// Kullanıcının pazarının kuralları (sunucu seçer). Ülke profilin ülkesidir; yazılmamışsa taban para biriminden (USD → US,
+// CAD → CA), o da yoksa TR. Kurallar ülke profillerinden gelir (spec/countries/<ülke>.json).
+type MarketRules struct {
+	// Kuralların ülkesi (ISO 3166-1 alfa-2): US, CA, TR…
+	Country string `json:"country"`
+	// Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda "Yıllık faiz (APR)"), Türkiye monthly; profili bağlanmamış ülke annual.
+	InterestBasis InterestBasis `json:"interestBasis"`
 }
 
 type MemoryItem struct {
@@ -1432,6 +1453,64 @@ func (e *DueTone) UnmarshalJSON(b []byte) error {
 }
 
 func (e DueTone) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Faiz oranının sorulduğu ve gösterildiği taban. Hesaplar her pazarda aylık oranla yapılır.
+type InterestBasis string
+
+const (
+	// Aylık oran (Türkiye: aylık akdi faiz).
+	InterestBasisMonthly InterestBasis = "monthly"
+	// Yıllık nominal oran (ABD ve Kanada APR'si): aylık = yıllık ÷ 12, 4 ondalık.
+	InterestBasisAnnual InterestBasis = "annual"
+)
+
+var AllInterestBasis = []InterestBasis{
+	InterestBasisMonthly,
+	InterestBasisAnnual,
+}
+
+func (e InterestBasis) IsValid() bool {
+	switch e {
+	case InterestBasisMonthly, InterestBasisAnnual:
+		return true
+	}
+	return false
+}
+
+func (e InterestBasis) String() string {
+	return string(e)
+}
+
+func (e *InterestBasis) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = InterestBasis(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid InterestBasis", str)
+	}
+	return nil
+}
+
+func (e InterestBasis) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *InterestBasis) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e InterestBasis) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

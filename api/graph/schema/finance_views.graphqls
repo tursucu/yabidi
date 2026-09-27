@@ -58,6 +58,8 @@ type FinanceView
   currentMonth: String!
   "Bu ayın bugünden sonra kalan günü: 26 Eylül → 4."
   daysLeftInMonth: Int!
+  "Kullanıcının pazarının kuralları (faiz tabanı)."
+  marketRules: MarketRules!
 
   profile: FinanceProfile!
   "Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar."
@@ -269,6 +271,25 @@ type GoalStatus {
   monthlyNeeded: Decimal
   "Tarih geçti ve tamamlanmadı."
   deadlinePassed: Boolean!
+}
+
+"Faiz oranının sorulduğu ve gösterildiği taban. Hesaplar her pazarda aylık oranla yapılır."
+enum InterestBasis {
+  "Aylık oran (Türkiye: aylık akdi faiz)."
+  monthly
+  "Yıllık nominal oran (ABD ve Kanada APR'si): aylık = yıllık ÷ 12, 4 ondalık."
+  annual
+}
+
+"""
+Kullanıcının pazarının kuralları (sunucu seçer). Ülke profilin ülkesidir; yazılmamışsa taban para biriminden (USD → US,
+CAD → CA), o da yoksa TR. Kurallar ülke profillerinden gelir (spec/countries/<ülke>.json).
+"""
+type MarketRules {
+  "Kuralların ülkesi (ISO 3166-1 alfa-2): US, CA, TR…"
+  country: String!
+  "Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda \"Yıllık faiz (APR)\"), Türkiye monthly; profili bağlanmamış ülke annual."
+  interestBasis: InterestBasis!
 }
 
 "Son ödeme rozetinin tonu (spec/due-badges.json)."
@@ -697,6 +718,12 @@ input AccountFormInput {
   dueDay: Int
   "Kart ve kredi: aylık faiz yüzdesi (0–20)."
   monthlyInterestPercent: Decimal
+  """
+  Kart ve kredi: yıllık faiz yüzdesi (0–240; ABD ve Kanada'da APR). Verilirse aylık oran yıllık ÷ 12'dir (4 ondalığa yarım
+  yukarı: %20,99 → 1.7492) ve yıllık oran saklanır (Account.annualInterestPercent aynen döner). monthlyInterestPercent ile
+  birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
+  """
+  annualInterestPercent: Decimal
   "Kart: asgari ödeme oranı (1–100, varsayılan 20)."
   minimumPaymentPercent: Decimal
   "Kredi: kalan taksit sayısı (1–480)."

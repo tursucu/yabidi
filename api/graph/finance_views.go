@@ -290,6 +290,10 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 			fs.Transactions[i].InstallmentTotalAmount = &v
 		}
 	}
+	// Yıllık faiz pazarın tabanında gösterilir (aylık tabanda null).
+	for i, a := range b.State.Accounts {
+		fs.Accounts[i].AnnualInterestPercent = b.Market.AnnualInterest(a.MonthlyInterestPercent, a.AnnualInterestPercent)
+	}
 	state := b.State
 	return &model.FinanceView{
 		ServerTime:      fs.ServerTime,
@@ -297,6 +301,7 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		Today:           dayKey(b.Clock, b.Clock.Today()),
 		CurrentMonth:    b.Clock.MonthKey(b.Now),
 		DaysLeftInMonth: calc.DaysLeftInMonth(b.Clock),
+		MarketRules:     marketRulesBlock(b.Market),
 		Profile:         fs.Profile,
 		Accounts:        fs.Accounts,
 		Transactions:    fs.Transactions,
@@ -309,6 +314,11 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 		Fixed:           r.DemoFixed,
 		Rates:           b.Rates,
 	}
+}
+
+// marketRulesBlock pazarın kuralları (MarketRules).
+func marketRulesBlock(m calc.Market) *model.MarketRules {
+	return &model.MarketRules{Country: m.Country, InterestBasis: model.InterestBasis(m.InterestBasis)}
 }
 
 // viewBook görünümün hesap defteri (alan çözücüleri için).
