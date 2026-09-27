@@ -1,0 +1,568 @@
+{
+  "$schema": "./schema.json",
+  "country": "BG",
+  "name": {"en": "Bulgaria", "local": "България", "tr": "Bulgaristan"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["bg-BG"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Sofia",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "bg.dsk",
+      "name": "DSK Bank",
+      "legalName": "Банка ДСК АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["DSK BANK", "BANKA DSK", "БАНКА ДСК"],
+      "domain": "dskbank.bg",
+      "group": "OTP Group",
+      "sources": ["https://dskbank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.unicredit-bulbank",
+      "name": "UniCredit Bulbank",
+      "legalName": "УниКредит Булбанк АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["UNICREDIT BULBANK", "УНИКРЕДИТ БУЛБАНК"],
+      "domain": "unicreditbulbank.bg",
+      "group": "UniCredit",
+      "sources": ["https://www.unicreditbulbank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.ubb",
+      "name": "UBB",
+      "legalName": "Обединена българска банка АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["UBB", "ОББ", "OBEDINENA BALGARSKA BANKA"],
+      "domain": "ubb.bg",
+      "group": "KBC Group",
+      "sources": ["https://ubb.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.postbank",
+      "name": "Postbank",
+      "legalName": "Юробанк България АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["POSTBANK", "ПОЩЕНСКА БАНКА", "EUROBANK BULGARIA"],
+      "domain": "postbank.bg",
+      "group": "Eurobank",
+      "note": "Brand of Eurobank Bulgaria; an ordinary commercial bank despite the name.",
+      "sources": ["https://www.postbank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.fibank",
+      "name": "Fibank",
+      "legalName": "Първа инвестиционна банка АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["FIBANK", "ПЪРВА ИНВЕСТИЦИОННА БАНКА", "FIRST INVESTMENT BANK"],
+      "domain": "fibank.bg",
+      "sources": ["https://www.fibank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.ccb",
+      "name": "Central Cooperative Bank",
+      "legalName": "Централна кооперативна банка АД",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["CCB", "ЦКБ", "TSENTRALNA KOOPERATIVNA BANKA"],
+      "domain": "ccbank.bg",
+      "sources": ["https://www.ccbank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.bacb",
+      "name": "BACB",
+      "legalName": "Българо-американска кредитна банка АД",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 7,
+      "aliases": ["BACB", "БАКБ"],
+      "domain": "bacb.bg",
+      "sources": ["https://www.bacb.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.procredit",
+      "name": "ProCredit Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["PROCREDIT"],
+      "domain": "procreditbank.bg",
+      "sources": ["https://www.procreditbank.bg/", "https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+    },
+    {
+      "id": "bg.tbi-bank",
+      "name": "TBI Bank",
+      "type": "bnpl",
+      "kinds": ["loan", "bank"],
+      "rank": 9,
+      "aliases": ["TBI BANK", "ТИ БИ АИ БАНК"],
+      "domain": "tbibank.bg",
+      "note": "Instalment purchases (покупки на изплащане) and consumer loans.",
+      "sources": ["https://tbibank.bg/"]
+    },
+    {
+      "id": "bg.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "bg.icard",
+      "name": "iCard",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 11,
+      "aliases": ["ICARD"],
+      "domain": "icard.com",
+      "note": "E-money accounts and cards.",
+      "sources": ["https://icard.com/"]
+    },
+    {
+      "id": "bg.easypay",
+      "name": "Easypay",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 12,
+      "aliases": ["EASYPAY", "ИЗИПЕИ"],
+      "domain": "easypay.bg",
+      "note": "Nationwide bill-payment offices widely used for utility bills; listed for statement matching.",
+      "sources": ["https://www.easypay.bg/"]
+    },
+    {
+      "id": "bg.epay",
+      "name": "ePay.bg",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 13,
+      "aliases": ["EPAY"],
+      "domain": "epay.bg",
+      "note": "Online bill-payment service; listed for statement matching.",
+      "sources": ["https://www.epay.bg/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "bg.razplashtatelna-smetka",
+      "name": {"en": "Current account", "local": "Разплащателна сметка"}
+    },
+    {
+      "kind": "bank",
+      "id": "bg.spestovna-smetka",
+      "name": {"en": "Savings account", "local": "Спестовна сметка"}
+    },
+    {"kind": "bank", "id": "bg.srochen-depozit", "name": {"en": "Term deposit", "local": "Срочен депозит"}},
+    {
+      "kind": "investment",
+      "id": "bg.upf",
+      "name": {"en": "Universal pension fund (second pillar)", "local": "Универсален пенсионен фонд"},
+      "note": "Mandatory funded pension paid from social contributions."
+    },
+    {
+      "kind": "investment",
+      "id": "bg.dpf",
+      "name": {"en": "Voluntary pension fund", "local": "Доброволен пенсионен фонд"},
+      "note": "Voluntary pension saving with a tax deduction.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "loan",
+      "id": "bg.zhilishten-kredit",
+      "name": {"en": "Mortgage", "local": "Жилищен (ипотечен) кредит"}
+    },
+    {
+      "kind": "loan",
+      "id": "bg.potrebitelski-kredit",
+      "name": {"en": "Consumer loan", "local": "Потребителски кредит"}
+    },
+    {"kind": "loan", "id": "bg.overdraft", "name": {"en": "Overdraft", "local": "Овърдрафт"}},
+    {
+      "kind": "creditCard",
+      "id": "bg.kreditna-karta",
+      "name": {"en": "Credit card", "local": "Кредитна карта"}
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Revolving card credit typically costs about 15-30% a year; ГПР (GPR, the APRC) is the quoted comparison figure and is capped by the Consumer Credit Act (cap level not re-verified here after the euro changeover).",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the grace period or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Buying on instalments (покупки на изплащане) at electronics and furniture shops is common through TBI Bank and banks' consumer-finance arms; some cards offer interest-free instalments at partner shops.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Bulgaria"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "overdraft", "leasing", "bnpl"],
+    "notes": "All lev loans and deposits were converted to euro on 1 January 2026 at 1.95583 BGN per EUR. Instalment buying in shops is widespread.",
+    "sources": ["https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html"]
+  },
+  "merchants": [
+    {"pattern": "LIDL", "aliases": ["ЛИДЛ"], "name": "Lidl", "category": "market"},
+    {
+      "pattern": "KAUFLAND",
+      "aliases": ["КАУФЛАНД"],
+      "name": "Kaufland",
+      "category": "market",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "BILLA", "aliases": ["БИЛА"], "name": "Billa", "category": "market"},
+    {"pattern": "FANTASTICO", "aliases": ["ФАНТАСТИКО"], "name": "Fantastico", "category": "market"},
+    {"pattern": "T MARKET", "aliases": ["Т МАРКЕТ"], "name": "T Market", "category": "market"},
+    {"pattern": "CBA", "name": "CBA", "category": "market"},
+    {"pattern": "EBAG", "name": "eBag", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm drogerie", "category": "market"},
+    {
+      "pattern": "LILLY DROGERIE",
+      "aliases": ["ЛИЛИ ДРОГЕРИЕ"],
+      "name": "Lilly Drogerie",
+      "category": "market"
+    },
+    {"pattern": "SOPHARMACY", "aliases": ["СОФАРМАСИ"], "name": "Sopharmacy", "category": "health"},
+    {"pattern": "SUBRA", "aliases": ["СУБРА"], "name": "Subra", "category": "health"},
+    {"pattern": "SHELL", "aliases": ["ШЕЛ"], "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "aliases": ["ОМВ"], "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "LUKOIL",
+      "aliases": ["ЛУКОИЛ"],
+      "name": "Lukoil",
+      "category": "other",
+      "proposedCategory": "fuel"
+    },
+    {"pattern": "EKO", "aliases": ["ЕКО"], "name": "EKO", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "PETROL",
+      "aliases": ["ПЕТРОЛ"],
+      "name": "Petrol",
+      "category": "other",
+      "proposedCategory": "fuel"
+    },
+    {"pattern": "ROMPETROL", "name": "Rompetrol", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "BDZ", "aliases": ["БДЖ"], "name": "BDZ (Bulgarian State Railways)", "category": "transport"},
+    {
+      "pattern": "CENTAR ZA GRADSKA MOBILNOST",
+      "aliases": ["ЦЕНТЪР ЗА ГРАДСКА МОБИЛНОСТ"],
+      "name": "Sofia Urban Mobility Centre",
+      "category": "transport"
+    },
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "BGTOLL", "name": "BG TOLL (e-vignette)", "category": "transport"},
+    {"pattern": "MCDONALDS", "aliases": ["МАКДОНАЛДС"], "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "HAPPY BAR GRILL", "aliases": ["ХАПИ"], "name": "Happy Bar & Grill", "category": "food"},
+    {"pattern": "GLOVO", "name": "Glovo", "category": "food"},
+    {"pattern": "FOODPANDA", "name": "Foodpanda", "category": "food"},
+    {"pattern": "A1", "aliases": ["А1"], "name": "A1", "category": "bills"},
+    {"pattern": "YETTEL", "aliases": ["ИЕТЕЛ"], "name": "Yettel", "category": "bills"},
+    {"pattern": "VIVACOM", "aliases": ["ВИВАКОМ"], "name": "Vivacom", "category": "bills"},
+    {"pattern": "EVN", "aliases": ["ЕВН"], "name": "EVN", "category": "bills"},
+    {"pattern": "ELECTROHOLD", "aliases": ["ЕЛЕКТРОХОЛД"], "name": "Electrohold", "category": "bills"},
+    {"pattern": "ENERGO PRO", "aliases": ["ЕНЕРГО ПРО"], "name": "Energo-Pro", "category": "bills"},
+    {"pattern": "SOFIYSKA VODA", "aliases": ["СОФИИСКА ВОДА"], "name": "Sofiyska voda", "category": "bills"},
+    {
+      "pattern": "TOPLOFIKATSIA",
+      "aliases": ["TOPLOFIKACIA", "ТОПЛОФИКАЦИЯ"],
+      "name": "Toplofikatsia Sofia",
+      "category": "bills"
+    },
+    {"pattern": "OVERGAS", "aliases": ["ОВЕРГАЗ"], "name": "Overgas", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {
+      "pattern": "EUROFOOTBALL",
+      "aliases": ["ЕВРОФУТБОЛ"],
+      "name": "Eurofootball",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "EFBET", "name": "Efbet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "WINBET", "name": "Winbet", "category": "entertainment", "tags": ["gambling"]},
+    {
+      "pattern": "SPORT TOTO",
+      "aliases": ["БЪЛГАРСКИ СПОРТЕН ТОТАЛИЗАТОР"],
+      "name": "Bulgarian Sports Totalizator",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {
+      "pattern": "NATSIONALNA LOTARIYA",
+      "aliases": ["НАЦИОНАЛНА ЛОТАРИЯ"],
+      "name": "National Lottery",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "EMAG", "name": "eMAG", "category": "shopping"},
+    {"pattern": "TECHNOPOLIS", "aliases": ["ТЕХНОПОЛИС"], "name": "Technopolis", "category": "shopping"},
+    {"pattern": "TECHNOMARKET", "aliases": ["ТЕХНОМАРКЕТ"], "name": "Technomarket", "category": "shopping"},
+    {"pattern": "ZORA", "aliases": ["ЗОРА"], "name": "Zora", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "OLX", "name": "OLX", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "PRAKTIKER", "aliases": ["ПРАКТИКЕР"], "name": "Praktiker", "category": "home"},
+    {"pattern": "MR BRICOLAGE", "aliases": ["МР БРИКОЛАЖ"], "name": "Mr. Bricolage", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {
+      "pattern": "HELIKON",
+      "aliases": ["ХЕЛИКОН"],
+      "name": "Helikon",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {
+      "pattern": "CIELA",
+      "aliases": ["СИЕЛА"],
+      "name": "Ciela",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "BULGARIA AIR",
+      "aliases": ["БЪЛГАРИЯ ЕР"],
+      "name": "Bulgaria Air",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "BULSTRAD",
+      "aliases": ["БУЛСТРАД"],
+      "name": "Bulstrad",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "DZI",
+      "aliases": ["ДЗИ"],
+      "name": "DZI",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "LEV INS",
+      "aliases": ["ЛЕВ ИНС"],
+      "name": "Lev Ins",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "ARMEEC",
+      "aliases": ["АРМЕЕЦ"],
+      "name": "Armeec",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "NAP",
+      "aliases": ["НАП", "NATSIONALNA AGENTSIYA ZA PRIHODITE"],
+      "name": "National Revenue Agency (NAP)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "NOI",
+      "aliases": ["НОИ"],
+      "name": "National Social Security Institute (NOI)",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {"pattern": "ECONT", "aliases": ["ЕКОНТ"], "name": "Econt", "category": "other"},
+    {"pattern": "SPEEDY", "aliases": ["СПИДИ"], "name": "Speedy", "category": "other"},
+    {
+      "pattern": "EASYPAY",
+      "aliases": ["ИЗИПЕИ"],
+      "name": "Easypay",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "Bill-payment offices; the category depends on the bill paid."
+    },
+    {"pattern": "EPAY", "name": "ePay.bg", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (EVN, Electrohold, Energo-Pro)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Sofiyska voda and regional water companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (Toplofikatsia Sofia)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "TOPLOFIKATSIA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gas (Overgas)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "OVERGAS",
+      "frequency": "monthly"
+    },
+    {"name": "A1", "kind": "telecom", "category": "bills", "pattern": "A1", "frequency": "monthly"},
+    {"name": "Yettel", "kind": "telecom", "category": "bills", "pattern": "YETTEL", "frequency": "monthly"},
+    {"name": "Vivacom", "kind": "telecom", "category": "bills", "pattern": "VIVACOM", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (наем)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Building management fee (такса управление / входна такса)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mandatory car insurance (Гражданска отговорност)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Property tax and waste fee (данък сгради и такса смет)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly",
+      "note": "Municipal; a discount usually applies for early payment in full."
+    },
+    {
+      "name": "Vehicle tax (данък МПС)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Electronic vignette (е-винетка)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "BGTOLL",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Public transport card (Sofia)",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "CENTAR ZA GRADSKA MOBILNOST",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voluntary pension fund contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Animus National Hotline (violence and emotional support)",
+        "contact": "02/981 76 86",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "languages": ["bg"],
+        "url": "https://animusassociation.org/",
+        "verified": "2026-09-26",
+        "source": "https://animusassociation.org/goreshta-linia/",
+        "note": "For people affected by violence and their families; anonymous and confidential."
+      },
+      {
+        "name": "National Children's Helpline",
+        "contact": "116 111",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://sacp.government.bg/",
+        "verified": "2026-09-26",
+        "source": "https://sacp.government.bg/",
+        "note": "Run by the State Agency for Child Protection."
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Bulgaria adopted the euro on 1 January 2026 at 1.95583 BGN = 1 EUR (ECB); both currencies circulated during January 2026. Statements before 2026 are in BGN and should be converted at the fixed rate. Bank apps and statements may show Cyrillic text: Cyrillic forms are included as merchant and institution aliases (upper case, breve dropped, e.g. Й -> И). Rank blends assets and clients: DSK, UniCredit Bulbank, UBB, Postbank and Fibank lead. Many households pay utility bills in cash or online through Easypay and ePay. Unverified and left out: issuer card terms and the GPR cap level, a national adult suicide-prevention line, national debt-advice and gambling helplines. Merchant and recurring sources: chain and operator websites; SACP; Animus Association; ECB press release on the euro changeover."
+}

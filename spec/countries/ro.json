@@ -1,0 +1,562 @@
+{
+  "$schema": "./schema.json",
+  "country": "RO",
+  "name": {"en": "Romania", "local": "România", "tr": "Romanya"},
+  "asOf": "2026-09-26",
+  "currency": "RON",
+  "languages": ["ro-RO"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Bucharest",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "ro.banca-transilvania",
+      "name": "Banca Transilvania",
+      "legalName": "Banca Transilvania S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["BANCA TRANSILVANIA", "OTP BANK"],
+      "domain": "bancatransilvania.ro",
+      "note": "Largest Romanian bank (about 23% market share); absorbed OTP Bank România after the 2024 acquisition, so older statements show OTP BANK.",
+      "sources": ["https://www.bancatransilvania.ro/", "https://en.wikipedia.org/wiki/Banca_Transilvania"]
+    },
+    {
+      "id": "ro.bcr",
+      "name": "BCR",
+      "legalName": "Banca Comercială Română S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["BCR", "BANCA COMERCIALA ROMANA"],
+      "domain": "bcr.ro",
+      "group": "Erste Group",
+      "sources": ["https://www.bcr.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.brd",
+      "name": "BRD",
+      "legalName": "BRD - Groupe Société Générale S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["BRD", "BRD GROUPE SOCIETE GENERALE"],
+      "domain": "brd.ro",
+      "sources": ["https://www.brd.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.ing",
+      "name": "ING Bank",
+      "legalName": "ING Bank N.V. Amsterdam - Sucursala București",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["ING BANK", "ING"],
+      "domain": "ing.ro",
+      "sources": ["https://ing.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.raiffeisen",
+      "name": "Raiffeisen Bank",
+      "legalName": "Raiffeisen Bank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["RAIFFEISEN"],
+      "domain": "raiffeisen.ro",
+      "sources": ["https://www.raiffeisen.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.cec",
+      "name": "CEC Bank",
+      "legalName": "CEC Bank S.A.",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["CEC BANK", "CEC"],
+      "domain": "cec.ro",
+      "note": "State-owned former savings bank (Casa de Economii și Consemnațiuni).",
+      "sources": ["https://www.cec.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.unicredit",
+      "name": "UniCredit Bank",
+      "legalName": "UniCredit Bank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["UNICREDIT", "ALPHA BANK"],
+      "domain": "unicredit.ro",
+      "note": "Absorbed Alpha Bank România in 2025; older statements show ALPHA BANK.",
+      "sources": ["https://www.unicredit.ro/", "https://ro.wikipedia.org/wiki/Alpha_Bank_Rom%C3%A2nia"]
+    },
+    {
+      "id": "ro.libra",
+      "name": "Libra Internet Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["LIBRA INTERNET BANK", "LIBRA BANK"],
+      "domain": "librabank.ro",
+      "sources": ["https://www.librabank.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.garanti-bbva",
+      "name": "Garanti BBVA",
+      "legalName": "Garanti Bank S.A.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 9,
+      "aliases": ["GARANTI BBVA", "GARANTI BANK"],
+      "domain": "garantibbva.ro",
+      "group": "Türkiye Garanti Bankası (BBVA)",
+      "note": "Romanian arm of Türkiye's Garanti BBVA; also consumer finance (Garanti Credite de Consum).",
+      "sources": ["https://www.garantibbva.ro/", "https://ro.wikipedia.org/wiki/Garanti_Bank_Rom%C3%A2nia"]
+    },
+    {
+      "id": "ro.exim",
+      "name": "Exim Banca Românească",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 10,
+      "aliases": ["EXIM BANCA ROMANEASCA", "BANCA ROMANEASCA"],
+      "domain": "eximbank.ro",
+      "sources": ["https://www.eximbank.ro/", "https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+    },
+    {
+      "id": "ro.salt-bank",
+      "name": "Salt Bank",
+      "type": "neobank",
+      "kinds": ["bank", "loan"],
+      "rank": 11,
+      "aliases": ["SALT BANK"],
+      "domain": "salt.bank",
+      "group": "Banca Transilvania",
+      "sources": ["https://salt.bank/"]
+    },
+    {
+      "id": "ro.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB (Romanian branch)",
+      "type": "neobank",
+      "kinds": ["bank", "investment", "creditCard", "loan"],
+      "rank": 12,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "note": "Very widely used in Romania.",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "ro.creditcoop",
+      "name": "CREDITCOOP",
+      "type": "cooperativeBank",
+      "kinds": ["bank", "loan"],
+      "rank": 13,
+      "aliases": ["CREDITCOOP"],
+      "domain": "creditcoop.ro",
+      "sources": ["https://www.creditcoop.ro/"]
+    },
+    {
+      "id": "ro.tbi-bank",
+      "name": "TBI Bank",
+      "type": "bnpl",
+      "kinds": ["loan", "bank"],
+      "rank": 14,
+      "aliases": ["TBI BANK", "TBI"],
+      "domain": "tbibank.ro",
+      "note": "Point-of-sale and online instalment financing.",
+      "sources": ["https://tbibank.ro/"]
+    },
+    {
+      "id": "ro.mokka",
+      "name": "Mokka",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 15,
+      "aliases": ["MOKKA"],
+      "domain": "mokka.ro",
+      "sources": ["https://mokka.ro/"]
+    },
+    {
+      "id": "ro.tradeville",
+      "name": "Tradeville",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 16,
+      "aliases": ["TRADEVILLE"],
+      "domain": "tradeville.ro",
+      "sources": ["https://www.tradeville.ro/"]
+    },
+    {
+      "id": "ro.xtb",
+      "name": "XTB",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 17,
+      "aliases": ["XTB"],
+      "domain": "xtb.com",
+      "sources": ["https://www.xtb.com/ro"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "ro.cont-curent", "name": {"en": "Current account", "local": "Cont curent"}},
+    {"kind": "bank", "id": "ro.cont-economii", "name": {"en": "Savings account", "local": "Cont de economii"}},
+    {"kind": "bank", "id": "ro.depozit", "name": {"en": "Term deposit", "local": "Depozit la termen"}},
+    {
+      "kind": "investment",
+      "id": "ro.titluri-de-stat",
+      "name": {"en": "Retail government bonds", "local": "Titluri de stat (Tezaur, Fidelis)"},
+      "note": "Government bonds sold to individuals through the Treasury, the post office and banks (Tezaur) or on the stock exchange (Fidelis)."
+    },
+    {
+      "kind": "investment",
+      "id": "ro.pilon-2",
+      "name": {"en": "Second-pillar pension", "local": "Pilon II (pensie administrată privat)"},
+      "note": "Part of social contributions paid into a private pension fund."
+    },
+    {
+      "kind": "investment",
+      "id": "ro.pilon-3",
+      "name": {"en": "Voluntary pension", "local": "Pilon III (pensie facultativă)"},
+      "note": "Voluntary pension fund with a yearly tax deduction.",
+      "taxAdvantaged": true
+    },
+    {"kind": "loan", "id": "ro.credit-ipotecar", "name": {"en": "Mortgage", "local": "Credit ipotecar"}},
+    {
+      "kind": "loan",
+      "id": "ro.noua-casa",
+      "name": {"en": "State-guaranteed home loan", "local": "Noua Casă"},
+      "note": "State guarantee programme for first homes with a low down payment."
+    },
+    {
+      "kind": "loan",
+      "id": "ro.credit-nevoi-personale",
+      "name": {"en": "Personal loan", "local": "Credit de nevoi personale"}
+    },
+    {
+      "kind": "creditCard",
+      "id": "ro.card-cumparaturi",
+      "name": {"en": "Shopping credit card", "local": "Card de credit / card de cumpărături"},
+      "note": "Credit cards that offer interest-free instalments (rate fără dobândă) at partner shops."
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Revolving card credit typically costs about 20-30% a year; DAE (APRC) is the quoted comparison figure. Issuer-specific rates and the statutory DAE cap for consumer credit were not verified here.",
+    "defaultRatePercent": "25",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the grace period or at least the issuer's minimum (a percentage of the balance with a RON floor; exact figures per issuer not verified here). Instalments bought interest-free at partner shops are billed monthly.",
+      "defaultPercent": "5",
+      "floorCurrency": "RON"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Interest-free instalments at partner merchants (rate fără dobândă) are a core feature of Romanian shopping credit cards, much like Turkish card taksit (general practice; issuer terms not re-verified here). BNPL and point-of-sale loans (TBI Bank, Mokka) are also common online.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Romania"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "auto", "leasing", "bnpl", "overdraft"],
+    "notes": "Mortgages are mostly variable (IRCC index) or fixed for a few years; Noua Casă state guarantees help first-time buyers. Shopping cards with interest-free instalments are widespread.",
+    "details": [
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Interest-free card instalments", "local": "Rate fără dobândă"},
+        "note": "A purchase split into equal monthly instalments on a credit card at a partner shop; fits the app's instalment fields.",
+        "appFit": "fits"
+      }
+    ]
+  },
+  "merchants": [
+    {"pattern": "KAUFLAND", "name": "Kaufland", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "CARREFOUR", "name": "Carrefour", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "MEGA IMAGE", "name": "Mega Image", "category": "market"},
+    {"pattern": "PROFI", "name": "Profi", "category": "market"},
+    {"pattern": "PENNY", "name": "Penny", "category": "market"},
+    {"pattern": "AUCHAN", "name": "Auchan", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm drogerie", "category": "market"},
+    {"pattern": "CATENA", "name": "Catena", "category": "health"},
+    {"pattern": "HELP NET", "name": "Help Net", "category": "health"},
+    {"pattern": "DR MAX", "name": "Dr.Max", "category": "health"},
+    {"pattern": "FARMACIA TEI", "name": "Farmacia Tei", "category": "health"},
+    {"pattern": "REGINA MARIA", "name": "Regina Maria", "category": "health"},
+    {"pattern": "MEDLIFE", "name": "MedLife", "category": "health"},
+    {"pattern": "WORLD CLASS", "name": "World Class", "category": "health"},
+    {"pattern": "PETROM", "name": "Petrom", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ROMPETROL", "name": "Rompetrol", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "MOL", "name": "MOL", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "LUKOIL", "name": "Lukoil", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "CFR CALATORI", "name": "CFR Călători", "category": "transport"},
+    {"pattern": "METROREX", "name": "Metrorex", "category": "transport"},
+    {"pattern": "STB", "name": "STB (Bucharest buses)", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "ROVINIETA", "name": "Rovinieta (road vignette)", "category": "transport"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "GLOVO", "name": "Glovo", "category": "food"},
+    {"pattern": "TAZZ", "name": "Tazz", "category": "food"},
+    {"pattern": "DIGI", "aliases": ["RCS RDS"], "name": "Digi (RCS & RDS)", "category": "bills"},
+    {"pattern": "ORANGE", "name": "Orange", "category": "bills"},
+    {"pattern": "VODAFONE", "name": "Vodafone", "category": "bills"},
+    {"pattern": "TELEKOM", "name": "Telekom", "category": "bills"},
+    {
+      "pattern": "PPC",
+      "aliases": ["ENEL"],
+      "name": "PPC Energie",
+      "category": "bills",
+      "note": "Former Enel Romania supply business."
+    },
+    {"pattern": "E ON", "name": "E.ON", "category": "bills"},
+    {"pattern": "ELECTRICA", "name": "Electrica Furnizare", "category": "bills"},
+    {"pattern": "ENGIE", "name": "Engie", "category": "bills"},
+    {"pattern": "HIDROELECTRICA", "name": "Hidroelectrica", "category": "bills"},
+    {"pattern": "APA NOVA", "name": "Apa Nova", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEMA CITY", "name": "Cinema City", "category": "entertainment"},
+    {"pattern": "LOTERIA ROMANA", "name": "Loteria Română", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "SUPERBET", "name": "Superbet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "BETANO", "name": "Betano", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "EMAG", "name": "eMAG", "category": "shopping", "altCategories": ["home"]},
+    {"pattern": "ALTEX", "name": "Altex", "category": "shopping"},
+    {"pattern": "FLANCO", "name": "Flanco", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "OLX", "name": "OLX", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "DEDEMAN", "name": "Dedeman", "category": "home"},
+    {"pattern": "HORNBACH", "name": "Hornbach", "category": "home"},
+    {"pattern": "LEROY MERLIN", "name": "Leroy Merlin", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "CARTURESTI", "name": "Cărturești", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "LIBRIS", "name": "Libris", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "NORIEL", "name": "Noriel", "category": "other", "proposedCategory": "kids"},
+    {"pattern": "ANIMAX", "name": "Animax", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "NOTINO", "name": "Notino", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "TAROM", "name": "Tarom", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "ALLIANZ TIRIAC",
+      "name": "Allianz-Țiriac",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "GROUPAMA", "name": "Groupama", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "OMNIASIG", "name": "Omniasig", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "CRUCEA ROSIE",
+      "name": "Crucea Roșie",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {"pattern": "ANAF", "name": "ANAF", "category": "other", "proposedCategory": "taxes"},
+    {
+      "pattern": "GHISEUL RO",
+      "name": "Ghișeul.ro",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "State portal for paying local taxes and fines."
+    },
+    {
+      "pattern": "CASA DE PENSII",
+      "aliases": ["CNPP"],
+      "name": "Casa de Pensii",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {"pattern": "POSTA ROMANA", "name": "Poșta Română", "category": "other"},
+    {"pattern": "FAN COURIER", "name": "Fan Courier", "category": "other"},
+    {"pattern": "TBI BANK", "name": "TBI Bank", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "MOKKA", "name": "Mokka", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "NETOPIA", "name": "Netopia Payments", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYU", "name": "PayU", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "EURONET",
+      "name": "Euronet ATM",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (PPC Energie, E.ON, Electrica, Hidroelectrica)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {"name": "Gas (Engie, E.ON)", "kind": "utility", "category": "bills", "frequency": "monthly"},
+    {
+      "name": "Water (Apa Nova and local companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (Termoenergetica and local companies)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Building maintenance fee (întreținere, asociația de proprietari)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (chirie)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Digi", "kind": "telecom", "category": "bills", "pattern": "DIGI", "frequency": "monthly"},
+    {"name": "Orange", "kind": "telecom", "category": "bills", "pattern": "ORANGE", "frequency": "monthly"},
+    {
+      "name": "Vodafone",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "VODAFONE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mandatory car insurance (RCA)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Mandatory home insurance (PAD)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Local taxes on buildings, land and cars (impozite locale)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "GHISEUL RO",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Road vignette (rovinietă)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "ROVINIETA",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Public transport pass (STB, Metrorex)",
+      "kind": "subscription",
+      "category": "transport",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Kindergarten (grădiniță)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voluntary pension contribution (Pilon III)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gym (World Class)",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "WORLD CLASS",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Alianța Română de Prevenție a Suicidului (ARPS)",
+        "contact": "0800 801 200",
+        "channels": ["phone"],
+        "hours": "Fri-Sun 19:00-07:00",
+        "free": true,
+        "url": "https://www.antisuicid.ro/",
+        "verified": "2026-09-26",
+        "source": "https://www.antisuicid.ro/",
+        "note": "Free, confidential suicide-prevention line; limited hours, so point to 112 outside them."
+      },
+      {
+        "name": "Telefonul Copilului (children)",
+        "contact": "116 111",
+        "channels": ["phone"],
+        "hours": "Mon-Fri 10:00-20:00",
+        "free": true,
+        "url": "https://telefonulcopilului.ro/",
+        "verified": "2026-09-26",
+        "source": "https://telefonulcopilului.ro/"
+      }
+    ],
+    "debt": [],
+    "gambling": [
+      {
+        "name": "Asociația Joc Responsabil helpline",
+        "contact": "0800 800 099",
+        "channels": ["phone", "chat"],
+        "hours": "Phone Mon-Fri 09-17; chat 24/7",
+        "free": true,
+        "url": "https://jocresponsabil.ro/",
+        "verified": "2026-09-26",
+        "source": "https://jocresponsabil.ro/"
+      }
+    ]
+  },
+  "notes": "Rank blends assets and clients: Banca Transilvania (incl. former OTP Bank România) leads, then BCR, BRD, ING, Raiffeisen, CEC and UniCredit (incl. former Alpha Bank România). Garanti BBVA România belongs to Türkiye Garanti Bankası; shopping cards with interest-free instalments are common, similar to Türkiye. The radio/TV licence fee was abolished in 2017 (not re-verified here), so there is no separate licence bill. Unverified and left out: issuer card terms, the statutory DAE cap, a national debt-advice line, and Telefonul Sufletului (its domain did not resolve). Merchant and recurring sources: chain and operator websites; ARPS; Joc Responsabil; Telefonul Copilului; Wikipedia (Banca Transilvania, Alpha Bank România, Garanti Bank România)."
+}
