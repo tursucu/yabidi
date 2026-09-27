@@ -124,7 +124,7 @@ struct AsstVoicePanel: View {
     private var title: String {
         switch voice.phase {
         case .off, .starting: String(localized: .voiceStatusStarting)
-        case .listening: String(localized: "Dinliyorum")
+        case .listening: String(localized: .voiceStatusListening)
         case .sending: String(localized: .voiceStatusSent)
         case .speaking: String(localized: .voiceStatusSpeaking)
         case .waitingForCard: String(localized: .voiceStatusWaitingForCard)
@@ -171,7 +171,7 @@ struct AsstVoicePanel: View {
         switch voice.phase {
         case .listening: Text(.voiceActionSendNow)
         case .speaking: Text(.voiceActionStopSpeaking)
-        case .starting, .sending: Text("Bekleniyor")
+        case .starting, .sending: Text(.voiceActionWaiting)
         default: Text(.voiceActionStartListening)
         }
     }

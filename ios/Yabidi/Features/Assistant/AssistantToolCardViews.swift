@@ -49,7 +49,7 @@ struct AsstGoalDepositCard: View {
             }
         case .applied:
             AsstCollapsedLine(title: name, amount: store.money(deposit.amount, sign: .always), amountColor: .ybPositive,
-                              badge: YBBadge(text: String(localized: "Eklendi"), systemImage: "checkmark.circle.fill", tone: .positive))
+                              badge: YBBadge(text: .assistantProposalGoalDepositApplied, systemImage: "checkmark.circle.fill", tone: .positive))
         default:
             AsstCollapsedLine(title: name, amount: store.money(deposit.amount, sign: .always), amountColor: .ybTextSecondary,
                               badge: YBBadge(text: String(localized: .assistantConfirmBadgeCanceled), tone: .neutral), muted: true)
@@ -313,7 +313,7 @@ struct AsstGoalsOverviewCard: View {
 
     var body: some View {
         AsstCardBox {
-            AsstCardHead(title: Text("Hedeflerin"))
+            AsstCardHead(title: Text(.assistantCardGoalsTitle))
             if goals.isEmpty {
                 Text(.assistantReplyNoActiveGoals)
                     .font(.callout)

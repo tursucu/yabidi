@@ -1030,6 +1030,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.card.debts.title", defaultValue: "Your debts", locale: L10n.locale, bundle: .main)
     }
 
+    /// Your goals
+    static var assistantCardGoalsTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.card.goals.title", defaultValue: "Your goals", locale: L10n.locale, bundle: .main)
+    }
+
     /// %@ summary
     static func assistantCardMonthOverviewTitle(monthName: String) -> LocalizedStringResource {
         LocalizedStringResource("assistant.card.monthOverview.title", defaultValue: "\(monthName) summary", locale: L10n.locale, bundle: .main)
@@ -1213,6 +1218,11 @@ nonisolated extension LocalizedStringResource {
     /// Opens the keyboard so you can dictate with its microphone.
     static var assistantComposerKeyboardDictationHint: LocalizedStringResource {
         LocalizedStringResource("assistant.composer.keyboardDictationHint", defaultValue: "Opens the keyboard so you can dictate with its microphone.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Listening…
+    static var assistantComposerListeningPlaceholder: LocalizedStringResource {
+        LocalizedStringResource("assistant.composer.listeningPlaceholder", defaultValue: "Listening…", locale: L10n.locale, bundle: .main)
     }
 
     /// Message the assistant
@@ -1410,6 +1420,16 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.insight.budgetWarningAndOver", defaultValue: "\(warningCategory) is at \(percentUsed), \(overCategory) is \(overAmount) over budget", locale: L10n.locale, bundle: .main)
     }
 
+    /// %1$@ is %2$@ used
+    static func assistantInsightBudgetWarningOnly(categoryName: String, percentUsed: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.insight.budgetWarningOnly", defaultValue: "\(categoryName) is \(percentUsed) used", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %1$@ %2$@ used
+    static func assistantInsightBudgetWarningPart(categoryName: String, percentUsed: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.insight.budgetWarningPart", defaultValue: "\(categoryName) \(percentUsed) used", locale: L10n.locale, bundle: .main)
+    }
+
     /// You spent %@ less than last month
     static func assistantInsightTrendDown(percentChange: String) -> LocalizedStringResource {
         LocalizedStringResource("assistant.insight.trendDown", defaultValue: "You spent \(percentChange) less than last month", locale: L10n.locale, bundle: .main)
@@ -1568,6 +1588,11 @@ nonisolated extension LocalizedStringResource {
     /// Update this account’s details?
     static var assistantProposalAccountUpdateTitle: LocalizedStringResource {
         LocalizedStringResource("assistant.proposal.accountUpdate.title", defaultValue: "Update this account’s details?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Added
+    static var assistantProposalGoalDepositApplied: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.goalDeposit.applied", defaultValue: "Added", locale: L10n.locale, bundle: .main)
     }
 
     /// Add money to this goal?
@@ -7185,6 +7210,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("voice.action.stopSpeaking", defaultValue: "Stop reading and listen", locale: L10n.locale, bundle: .main)
     }
 
+    /// Waiting
+    static var voiceActionWaiting: LocalizedStringResource {
+        LocalizedStringResource("voice.action.waiting", defaultValue: "Waiting", locale: L10n.locale, bundle: .main)
+    }
+
     /// When you stop talking, I send what you said and read the answer out loud.
     static var voiceBenefitAutoSend: LocalizedStringResource {
         LocalizedStringResource("voice.benefit.autoSend", defaultValue: "When you stop talking, I send what you said and read the answer out loud.", locale: L10n.locale, bundle: .main)
@@ -7283,6 +7313,11 @@ nonisolated extension LocalizedStringResource {
     /// I stopped listening
     static var voiceStatusIdle: LocalizedStringResource {
         LocalizedStringResource("voice.status.idle", defaultValue: "I stopped listening", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Listening
+    static var voiceStatusListening: LocalizedStringResource {
+        LocalizedStringResource("voice.status.listening", defaultValue: "Listening", locale: L10n.locale, bundle: .main)
     }
 
     /// Sent

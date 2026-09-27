@@ -168,17 +168,18 @@ enum AsstInsights {
     /// "Yeme-içme %82, Eğlence 220 ₺ aşıldı"
     static func budgetAlert(_ store: AppStore) -> String? {
         let alert = store.topBudgetAlert
-        var parts: [String] = []
-        if let warning = alert.warning {
-            parts.append(String(localized: .assistantItemDayTime(dayWord: warning.category.title, time: Fmt.percent(warning.progress * 100))))
-        }
-        if let over = alert.over {
+        let over = alert.over.map {
             // Aşım: sunucunun kalan tutarı (eksi) işaretsiz.
-            parts.append(String(localized: .assistantInsightBudgetOver(categoryName: over.category.title, overAmount: store.money(over.remaining, sign: .never, decimals: false))))
+            String(localized: .assistantInsightBudgetOver(categoryName: $0.category.title,
+                                                          overAmount: store.money($0.remaining, sign: .never, decimals: false)))
         }
-        guard !parts.isEmpty else { return nil }
-        if alert.over == nil { return String(localized: "\(parts[0]) doldu") }
-        return parts.joined(separator: ", ")
+        guard let warning = alert.warning else { return over }
+        let percent = Fmt.percent(warning.progress * 100)
+        guard let over else {
+            return String(localized: .assistantInsightBudgetWarningOnly(categoryName: warning.category.title, percentUsed: percent))
+        }
+        return String(localized: .assistantInsightBudgetWarningPart(categoryName: warning.category.title, percentUsed: percent))
+            + ", " + over
     }
 
     /// "Garanti Bonus planda, 12 Eki’de 2.190 ₺"
@@ -521,7 +522,8 @@ private struct AsstItemRow: View {
     /// "Market · Garanti Bonus · bugün 14:32" (taksitli öneride "· 6 taksit").
     private var detailText: String {
         let category = item.kind == .income ? String(localized: .commonIncome) : item.category.title
-        var parts = [category, store.accountName(item.accountID), Self.dayWord(item.date) + " " + Fmt.time(item.date)]
+        var parts = [category, store.accountName(item.accountID),
+                     String(localized: .assistantItemDayTime(dayWord: Self.dayWord(item.date), time: Fmt.time(item.date)))]
         if let installments = item.installments { parts.append(String(localized: .txAddInstallmentCountA11y(installments: installments))) }
         return parts.joined(separator: " · ")
     }

@@ -7531,6 +7531,25 @@
   }
  },
  {
+  "id": "assistant.card.goals.title",
+  "surface": "ios",
+  "tr": "Hedeflerin",
+  "en": "Your goals",
+  "enState": "machine",
+  "context": "Assistant goals card: title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos objectifs",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.card.monthOverview.title",
   "surface": "ios",
   "tr": "%@ özeti",
@@ -8898,6 +8917,25 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "Ouvre le clavier pour dicter avec son micro.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.composer.listeningPlaceholder",
+  "surface": "ios",
+  "tr": "Dinliyorum…",
+  "en": "Listening…",
+  "enState": "machine",
+  "context": "Assistant composer placeholder while dictation is listening.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 20,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "J’écoute…",
    "state": "machine"
   }
  },
@@ -10271,6 +10309,78 @@
   }
  },
  {
+  "id": "assistant.insight.budgetWarningOnly",
+  "surface": "ios",
+  "tr": "%1$@ %2$@ doldu",
+  "en": "%1$@ is %2$@ used",
+  "enState": "machine",
+  "context": "Assistant summary card insight when one budget is near its limit (and none is over). E.g. \"Food & dining is 82% used\".",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "categoryName",
+    "type": "string",
+    "source": "warning.category.title",
+    "meaning": "budget category",
+    "example": "Food & dining"
+   },
+   {
+    "token": "%2$@",
+    "name": "percentUsed",
+    "type": "percent",
+    "source": "Fmt.percent(progress * 100)",
+    "meaning": "share of the budget used",
+    "example": "82%"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "%1$@ : %2$@ du budget utilisé",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.insight.budgetWarningPart",
+  "surface": "ios",
+  "tr": "%1$@ %2$@",
+  "en": "%1$@ %2$@ used",
+  "enState": "machine",
+  "context": "Assistant summary card insight, first part when one budget is near its limit and another is over (joined with \", \" to assistant.insight.budgetOver). E.g. \"Food & dining 82% used, Entertainment is $220 over budget\".",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantCardViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%1$@",
+    "name": "categoryName",
+    "type": "string",
+    "source": "warning.category.title",
+    "meaning": "budget category",
+    "example": "Food & dining"
+   },
+   {
+    "token": "%2$@",
+    "name": "percentUsed",
+    "type": "percent",
+    "source": "Fmt.percent(progress * 100)",
+    "meaning": "share of the budget used",
+    "example": "82%"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "%1$@ : %2$@ utilisé",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.insight.trendDown",
   "surface": "ios",
   "tr": "Geçen aya göre %@ daha az harcadın",
@@ -11207,6 +11317,25 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "Mettre à jour les informations du compte ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.goalDeposit.applied",
+  "surface": "ios",
+  "tr": "Eklendi",
+  "en": "Added",
+  "enState": "machine",
+  "context": "Assistant goal-deposit card: badge after the user confirmed (never shrinks).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 14,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ajouté",
    "state": "machine"
   }
  },
@@ -51875,6 +52004,25 @@
   }
  },
  {
+  "id": "voice.action.waiting",
+  "surface": "ios",
+  "tr": "Bekleniyor",
+  "en": "Waiting",
+  "enState": "machine",
+  "context": "Voice panel: VoiceOver label of the main button while starting or sending.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "En attente",
+   "state": "machine"
+  }
+ },
+ {
   "id": "voice.benefit.autoSend",
   "surface": "ios",
   "tr": "Susunca söylediğini gönderir, cevabı sesli okurum.",
@@ -52251,6 +52399,25 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "J’ai arrêté d’écouter",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.listening",
+  "surface": "ios",
+  "tr": "Dinliyorum",
+  "en": "Listening",
+  "enState": "machine",
+  "context": "Voice panel status while listening.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "J’écoute",
    "state": "machine"
   }
  },

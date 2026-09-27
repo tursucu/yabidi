@@ -218,7 +218,7 @@ struct AssistantView: View {
                 }
                 HStack(alignment: .bottom, spacing: YBSpace.s1) {
                     TextField(.assistantComposerPlaceholder, text: $model.draft,
-                              prompt: (listening ? Text("Dinliyorum…") : Text(.assistantComposerPlaceholder)).foregroundStyle(.ybTextTertiary),
+                              prompt: (listening ? Text(.assistantComposerListeningPlaceholder) : Text(.assistantComposerPlaceholder)).foregroundStyle(.ybTextTertiary),
                               axis: .vertical)
                         .lineLimit(1...4)
                         .font(.body)
