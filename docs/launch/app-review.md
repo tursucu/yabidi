@@ -381,7 +381,7 @@ Captions may overlay (2.3.3). No prices in screenshots (2.3.7); any Premium-only
 
 ## 9. Subscription setup
 
-Decided (`docs/decisions/pricing-and-subscriptions.md:5-40`): one group, two products at the same level, 7-day free trial on yearly only, StoreKit 2 and our server (no RevenueCat). Prices: US $9.99 / $79.99 (base country), Canada auto-equalised, Turkey ₺149.99 / ₺1,199.99. The founder confirms them in App Store Connect.
+Decided (`docs/decisions/pricing-and-subscriptions.md:5-40`): one group, two products at the same level, 7-day free trial on yearly only, StoreKit 2 and our server (no RevenueCat). Prices (the founder updated them in App Store Connect on 2026-09-27): US $12.99 / $99.99 (base country), Canada CA$14.99 / CA$109.99, Turkey ₺149.99 / ₺1,199.99. The other 172 territories carry Apple's equalised prices; the subscriptions are on sale only in these three.
 
 | | Monthly | Yearly |
 |---|---|---|
@@ -407,7 +407,7 @@ Decided (`docs/decisions/pricing-and-subscriptions.md:5-40`): one group, two pro
 - Intro "yabidi Premium lifts the limits of the free plan." Three benefits: "Unlimited assistant messages, typed or spoken"; "As many savings goals as you like"; "One plan for all your debts, with strategies and what-if simulations".
 - Free plan summary under the benefits (replaces "Everything else stays free…", which is no longer true): "Free plan: unlimited budgets, accounts, transactions and reminders, 1 active goal, a payoff plan for 1 debt and 10 assistant messages a month." The message count comes from the server (`me.aiQuota.limit`).
 - Opened from a Premium feature, the paywall first says why in an info banner: "More than one active goal is part of Premium." (Plans › Goals › New goal) or "Planning several debts together is part of Premium." (Plans › Debts › See Premium, debt detail, the assistant's simulation).
-- Plan cards: yearly shows the billed amount "$79.99/year" most prominently, "about $6.67/month" smaller, "7-day free trial" only when eligible; monthly shows "$9.99/month". All prices come from `Product.displayPrice`.
+- Plan cards: yearly shows the billed amount "$99.99/year" most prominently, "about $8.33/month" smaller, "7-day free trial" only when eligible; monthly shows "$12.99/month". All prices come from `Product.displayPrice`.
 - Footer: "Payment is charged to your Apple Account when you confirm (or when the free trial ends). The subscription renews automatically at the same price unless you cancel at least 24 hours before the end of the current period. Manage or cancel in Settings › your name › Subscriptions."
 - Links: Restore Purchases, Terms of Use (`/terms` or Apple's standard EULA), Privacy Policy.
 - Subscribers get "Manage subscription" (`manageSubscriptionsSheet`) in Settings.

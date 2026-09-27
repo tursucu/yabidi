@@ -5,12 +5,12 @@
 - **Planlar** (27 Eylül 2026 öğleden sonra güncellendi: "Ücretsiz planın sınırları", aşağıda):
   - Ücretsiz: bütçeler, hesaplar, hareketler ve hatırlatmalar sınırsız; en çok 1 açık hedef; borç planı yalnızca tek açık borçta; yapay zeka asistanında ayda 10 mesaj (`FREE_AI_MESSAGES_PER_MONTH`).
   - **yabidi Premium (Bireysel):** sınırsız asistan (yazılı ve sesli), sınırsız hedef, birden çok borcun birlikte planı. Aile planı v2'de (family-plan.md).
-- **Fiyatlar:**
+- **Fiyatlar** (kurucu 27 Eylül 2026 akşamı App Store Connect'te güncelledi; önce $9,99 / $79,99 idi ve Kanada ABD'den eşitleniyordu):
 
   | Ülke | Aylık | Yıllık |
   |---|---|---|
-  | ABD (temel ülke) | $9,99 | $79,99 |
-  | Kanada | Apple ABD fiyatından otomatik eşitler | Apple eşitler |
+  | ABD (temel ülke) | $12,99 | $99,99 |
+  | Kanada (elle) | CA$14,99 | CA$109,99 |
   | Türkiye (elle, yerel fiyat) | ₺149,99 | ₺1.199,99 |
 - **Ücretsiz deneme:** yalnızca yıllık planda 7 gün (tanıtım teklifi). Aylık plan hemen ücretli başlar.
 - **Altyapı:** doğrudan Apple, StoreKit 2 ve kendi sunucumuz. RevenueCat kullanılmaz; bu, family-plan.md'deki eski "RevenueCat üzerinden" notunun yerine geçer.
@@ -135,8 +135,9 @@ Adlar ve açıklamalar docs/launch/app-review.md §9 ile aynıdır.
 
   | Referans adı | Ürün kimliği | Süre | ABD (temel) | Kanada | Türkiye |
   |---|---|---|---|---|---|
-  | Premium Monthly | `com.yabidi.app.premium.monthly` | 1 ay | $9,99 | Apple eşitler | ₺149,99 (elle) |
-  | Premium Yearly | `com.yabidi.app.premium.yearly` | 1 yıl | $79,99 | Apple eşitler | ₺1.199,99 (elle) |
+  | Premium Monthly | `com.yabidi.app.premium.monthly` | 1 ay | $12,99 | CA$14,99 (elle) | ₺149,99 (elle) |
+  | Premium Yearly | `com.yabidi.app.premium.yearly` | 1 yıl | $99,99 | CA$109,99 (elle) | ₺1.199,99 (elle) |
+- **Fiyat listesi 175 ülkenin hepsini kapsar:** Create Price Change → Global Price Change ile ABD fiyatı girilir, Apple öteki ülkeleri eşitler; sonra Kanada ve Türkiye elle düzeltilir. Abonelik yine yalnızca üç ülkede satıştadır. Fiyat yalnızca üç ülkeye girilirse App Store Connect aboneliği "Missing Metadata"da tutar ve incelemeye eklerken "You must add a subscription price" der (27 Eylül 2026'da yaşandı).
 - **Tanıtım teklifi:** yalnızca yıllıkta: ücretsiz deneme, 1 hafta, yeni aboneler, üç ülke. Grupta tek tanıtım teklifi olur.
 - **Görünen ad ve açıklama:** görünen ad 2–30 karakter, açıklama en çok 45 karakter. en-CA, en-US'e düşer.
 
