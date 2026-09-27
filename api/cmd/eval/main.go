@@ -189,6 +189,9 @@ func runCase(ctx context.Context, h *chat.Handler, st *memstore.Store, judge *Ju
 	if _, _, err := st.ApplyFinanceChanges(ctx, u.ID, mock, time.Now()); err != nil {
 		return Result{Case: c, Outcome: Outcome{ErrorCode: "örnek veri yazılamadı: " + err.Error()}}
 	}
+	if _, err := st.SetAIConsent(ctx, u.ID, chat.AIConsentVersion, time.Now()); err != nil {
+		return Result{Case: c, Outcome: Outcome{ErrorCode: "onay yazılamadı: " + err.Error()}}
+	}
 	body := map[string]any{
 		"v":          1,
 		"appVersion": "eval",

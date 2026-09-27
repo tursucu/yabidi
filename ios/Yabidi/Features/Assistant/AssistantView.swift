@@ -121,6 +121,8 @@ struct AssistantView: View {
             if tab != .assistant { stopVoice() }
         }
         .onDisappear { stopVoice() }
+        // Açılış çipleri kullanıcının para birimiyle (ilk çalıştırma çipinin tutarı).
+        .onAppear { model.prepare(store: store) }
         .sensoryFeedback(.success, trigger: model.successTick)
         .sensoryFeedback(.start, trigger: dictation.startTick)
         .sensoryFeedback(.stop, trigger: dictation.stopTick)

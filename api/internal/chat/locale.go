@@ -103,6 +103,9 @@ var chatMessages = map[string][3]string{
 		"L’assistant est encore en train de répondre dans cette discussion. Réessayez une fois sa réponse terminée."},
 	"error.notFound":   {"Couldn’t find that chat.", "Sohbet bulunamadı.", "Discussion introuvable."},
 	"error.saveFailed": {"Couldn’t save that.", "Kaydedilemedi.", "Impossible d’enregistrer."},
+	"error.consentRequired": {"To use the assistant, allow it to use your data first.",
+		"Asistanı kullanmak için önce verilerini kullanmasına izin ver.",
+		"Pour utiliser l’assistant, autorisez-le d’abord à utiliser vos données."},
 }
 
 // message locale'in dilindeki metin (bilinmeyen anahtarda anahtarın kendisi).

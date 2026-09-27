@@ -168,7 +168,12 @@ func (r *Resolver) loadBook(ctx context.Context, userID store.ID, now time.Time)
 	if err != nil {
 		return nil, err
 	}
-	return &book{ledger.Derive(userID, raw, now, r.Rates)}, nil
+	b := ledger.Derive(userID, raw, now, r.Rates)
+	// Toplamlar (net değer, ay özeti, bütçe, borç planı, rapor) kullanıcının taban
+	// para biriminde (profile.baseCurrency; boşsa TRY), sohbetle aynı
+	// (internal/chat/handler.go). Bakiyeler hesabın kendi biriminde kalır.
+	b.Rates = r.Rates.In(raw.Profile.BaseCurrency)
+	return &book{b}, nil
 }
 
 // write değişikliği yazar: önce bu okumada kurulan tabanlar (değişiklikten önce;

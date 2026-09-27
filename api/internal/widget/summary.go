@@ -181,7 +181,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	b := ledger.Derive(p.UserID, raw, now, h.Rates)
-	httpx.WriteJSON(w, http.StatusOK, Build(calc.NewBook(b.State, b.Clock, b.Rates), now))
+	// Toplamlar kullanıcının taban para biriminde (financeView ve sohbetle aynı).
+	httpx.WriteJSON(w, http.StatusOK, Build(calc.NewBook(b.State, b.Clock, h.Rates.In(raw.Profile.BaseCurrency)), now))
 }
 
 func (h *Handler) log() *slog.Logger {

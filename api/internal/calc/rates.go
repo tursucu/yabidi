@@ -44,7 +44,9 @@ type RateTable struct {
 }
 
 // phoneTable telefondaki sabit kurlardır (TxComponents TxFX, 26 Eyl kuru). Yalnızca okunur.
-var phoneTable = map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10"}
+// CAD yaklaşıktır (USD/CAD ≈ 1,38 → 46,20 / 1,38): yalnızca birden çok para birimli
+// kullanıcıların toplamı için; tümü CAD olan kullanıcıya kur gerekmez. Gerçek kur kaynağı gelince kalkar.
+var phoneTable = map[string]decimal.Decimal{"USD": "46.20", "EUR": "50.10", "CAD": "33.48"}
 
 // PhoneRates telefondaki sabit kurlardır (TxComponents TxFX, 26 Eyl kuru:
 // USD 46.20, EUR 50.10), TRY tabanla. Gerçek kur kaynağı gelene kadar

@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 struct SpeechRecognitionFileTests {
     init() {
-        AIConsent.grant()
+        AIConsent.markGranted()
         VoiceAudioSession.isEnabled = false
     }
 
