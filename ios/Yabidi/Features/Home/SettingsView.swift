@@ -289,6 +289,7 @@ struct SettingsView: View {
                           systemImage: "faceid", accessory: .toggle($faceIDEnabled))
             YBSettingsRow("Tutarları gizle", subtitle: "Tüm tutarlar •••• görünür",
                           systemImage: "eye.slash", accessory: .toggle($store.amountsHidden))
+            NavigationLink { AssistantSettingsView() } label: { YBSettingsRow("Asistan ve yapay zeka", subtitle: "Veri paylaşımı, hafıza ve sohbet geçmişi", systemImage: "sparkles") }.buttonStyle(.ybRow)
             if store.isPremium {
                 YBSettingsRow("iCloud yedekleme", subtitle: "Verilerin iCloud’a yedeklenir",
                               systemImage: "lock", accessory: .toggle($iCloudBackup))

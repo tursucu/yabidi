@@ -36,6 +36,7 @@ func Run(t *testing.T, newStore func(t *testing.T) store.Store) {
 	runIdentity(t, newStore)   // identity.go: ad, e-posta değişikliği ve profil fotoğrafı
 	runFinanceOps(t, newStore) // finance_ops.go: işlem katmanı
 	runJobs(t, newStore)       // finance_jobs.go: zamanlı işler ve sohbet kotası
+	runAssistant(t, newStore)  // assistant.go: yapay zeka onayı, örnek mesaj, bildirimler
 	runReview(t, newStore)     // review.go: inceleme hesabı işareti ve denetim kaydı
 	runApple(t, newStore)      // apple.go: Apple yenileme token'ları ve iptal kuyruğu
 }

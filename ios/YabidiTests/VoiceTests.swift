@@ -9,13 +9,14 @@ import Testing
 @Suite(.serialized)
 struct VoiceTests {
     init() {
-        AIConsent.grant()
+        AIConsent.markGranted()
         VoiceAudioSession.isEnabled = false
     }
 
     private func remoteModel(_ server: FakeChatServer) -> AssistantModel {
         let model = AssistantModel(engine: server.engine(), fallback: LocalAssistantEngine.instant())
         model.textThrottle = .zero
+        model.consent = .inMemory()
         return model
     }
 
@@ -98,6 +99,7 @@ struct VoiceTests {
         let speaker = FakeSpeaker()
         let voice = VoiceConversation(transcriber: transcriber, speaker: speaker)
         voice.silence = 0.2
+        voice.locale = { Locale(identifier: "tr-TR") }
 
         voice.start(model: model, store: store)
         #expect(await waitUntil { voice.phase == .listening })
@@ -131,6 +133,7 @@ struct VoiceTests {
         let voice = VoiceConversation(transcriber: ScriptedSpeechTranscriber(scripts: ["borçlarım"], wordInterval: .milliseconds(5)),
                                       speaker: speaker)
         voice.silence = 0.15
+        voice.locale = { Locale(identifier: "tr-TR") }
 
         voice.start(model: model, store: store)
         #expect(await waitUntil { speaker.spoken.count == 2 })
@@ -154,6 +157,7 @@ struct VoiceTests {
         let speaker = FakeSpeaker()
         let voice = VoiceConversation(transcriber: transcriber, speaker: speaker)
         voice.silence = 0.15
+        voice.locale = { Locale(identifier: "tr-TR") }
 
         voice.start(model: model, store: store)
         #expect(await waitUntil { voice.phase == .waitingForCard })
@@ -181,6 +185,7 @@ struct VoiceTests {
         speaker.duration = nil   // durdurulana kadar okur
         let voice = VoiceConversation(transcriber: transcriber, speaker: speaker)
         voice.silence = 0.15
+        voice.locale = { Locale(identifier: "tr-TR") }
 
         voice.start(model: model, store: AppStore(mode: .demo))
         #expect(await waitUntil { voice.phase == .speaking })
@@ -219,6 +224,7 @@ struct VoiceTests {
         let voice = VoiceConversation(transcriber: ScriptedSpeechTranscriber(scripts: ["bütçem nasıl"], wordInterval: .milliseconds(5)),
                                       speaker: speaker)
         voice.silence = 0.15
+        voice.locale = { Locale(identifier: "tr-TR") }
 
         voice.start(model: model, store: AppStore(mode: .demo))
         #expect(await waitUntil { voice.phase == .paused(.quota) })

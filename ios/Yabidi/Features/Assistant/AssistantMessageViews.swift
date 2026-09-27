@@ -77,21 +77,28 @@ struct AsstMessageView: View {
         case .userFile(let file):
             AsstUserMessage(date: message.date) { AsstFileAttachment(file: file) }
         case .text(let source):
-            AsstAssistantBubble { AsstRichText(source: source, streaming: message.streaming) }
-                // Uzun basınca "Kopyala" ve "Bildir" (App Store 1.2 ve 4.7: yapay zeka içeriği bildirilebilir).
-                .contextMenu {
-                    Button {
-                        UIPasteboard.general.string = AsstText.plain(AsstText.resolve(source, hidden: store.amountsHidden))
-                    } label: {
-                        Label("Kopyala", systemImage: "doc.on.doc")
+            VStack(alignment: .leading, spacing: 0) {
+                AsstAssistantBubble { AsstRichText(source: source, streaming: message.streaming) }
+                    // Uzun basınca "Kopyala" ve "Bildir" (App Store 1.2 ve 4.7.1: yapay zeka içeriği bildirilebilir).
+                    .contextMenu {
+                        Button {
+                            UIPasteboard.general.string = AsstText.plain(AsstText.resolve(source, hidden: store.amountsHidden))
+                        } label: {
+                            Label("Kopyala", systemImage: "doc.on.doc")
+                        }
+                        Button {
+                            model.sheet = .report(message.id)
+                        } label: {
+                            Label("Bildir", systemImage: "flag")
+                        }
                     }
-                    Button {
-                        model.sheet = .report(message.id)
-                    } label: {
-                        Label("Bildir", systemImage: "flag")
-                    }
+                    .accessibilityAction(named: Text("Bildir")) { model.sheet = .report(message.id) }
+                // Görünür "Bildir": yapay zekanın her cevabının (turun son balonu) altında.
+                if model.showsReportButton(for: message) {
+                    AsstReportButton { model.sheet = .report(message.id) }
+                        .padding(.leading, AsstMetrics.indent)
                 }
-                .accessibilityAction(named: Text("Bildir")) { model.sheet = .report(message.id) }
+            }
         case .chips(let set):
             if set.persistent || !set.used {
                 AsstChipRow(set: set, messageID: message.id)
@@ -102,6 +109,26 @@ struct AsstMessageView: View {
         case .card(let card):
             AsstCardView(card: card, messageID: message.id)
         }
+    }
+}
+
+/// Cevabın altındaki görünür "Bildir" (App Store 1.2 ve 4.7.1): bayrak ve kısa etiket; bildirim formunu açar.
+struct AsstReportButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Bildir", systemImage: "flag")
+                .labelStyle(.titleAndIcon)
+                .font(.caption)
+                .foregroundStyle(.ybTextSecondary)
+                .padding(.vertical, YBSpace.s2)
+                .padding(.trailing, YBSpace.s3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Bu cevabı bildir")
+        .accessibilityHint("Yanlış, tavsiye içeren ya da uygunsuz cevabı bize iletir")
     }
 }
 

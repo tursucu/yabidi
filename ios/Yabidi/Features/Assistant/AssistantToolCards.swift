@@ -46,7 +46,7 @@ enum AsstToolCards {
                   let amount = row["amount"]?.decimalValue, amount > 0 else { return nil }
             let category = row["categoryKey"]?.stringValue.flatMap(Category.init(rawValue:)) ?? .other
             let kind: TransactionKind = category == .income ? .income : .expense
-            let currency = row["currency"]?.stringValue?.uppercased() ?? "TRY"
+            let currency = row["currency"]?.stringValue?.uppercased() ?? store.assistantCurrency
             let installments = row["installments"]?.intValue.flatMap { $0 >= 2 ? $0 : nil }
             var hint = row["accountHint"]?.stringValue.flatMap { AsstAccountHint(wireValue: $0) }
             // Taksit yalnızca kartta olur.
@@ -133,7 +133,8 @@ enum AsstToolCards {
         case "home": .home
         case "transactions": .transactions
         case "add_transaction": .addTransaction
-        case "scan_receipt": .scanReceipt
+        // Fiş okuma v1'de yok (launch-v1 §6): eski sunucu gönderse de çip çıkmaz.
+        case "scan_receipt": AssistantModel.documentReadingAvailable ? .scanReceipt : nil
         case "budget": .budget
         case "goals": .goals
         case "debts": .debts

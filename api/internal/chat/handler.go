@@ -39,11 +39,14 @@ import (
 )
 
 // Store sohbetin ihtiyaç duyduğu depo yöntemleri: sohbetler, hafıza, finans
-// verisi (bağlam ve veri araçları için) ve kota sayacı.
+// verisi (bağlam ve veri araçları için), kota sayacı, yapay zeka onayı ve
+// kurulumdaki örnek mesaj.
 type Store interface {
 	store.Chats
 	ListMemory(ctx context.Context, userID store.ID) ([]store.MemoryItem, error)
 	LedgerState(ctx context.Context, userID store.ID) (store.LedgerState, error)
+	AssistantSettings(ctx context.Context, userID store.ID) (store.AssistantSettings, error)
+	ClaimAIIntro(ctx context.Context, userID store.ID, now time.Time) (bool, error)
 	quotaStore
 }
 
@@ -142,6 +145,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	locale := normalizeLocale(req.Locale)
 	r = r.WithContext(withLocale(r.Context(), locale))
 	tx := textsFor(locale)
+	// Yapay zeka veri paylaşımı onayı yoksa hiçbir şey kaydedilmez, model çağrılmaz (consent.go).
+	settings, err := h.Store.AssistantSettings(r.Context(), p.UserID)
+	if err != nil {
+		h.internal(w, r, "yapay zeka onayı okunamadı", err)
+		return
+	}
+	if !consentValid(settings) {
+		writeConsentRequired(w, locale)
+		return
+	}
 	needsModel := req.Message != nil || len(req.ToolResults) > 0
 	if needsModel && h.AI == nil {
 		st := startStream(w)
@@ -161,7 +174,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.internal(w, r, "finans verisi okunamadı", err)
 			return
 		}
-		if req.Message != nil && h.Quota != nil {
+		// Kurulumdaki örnek mesaj (ilk çalıştırma çipi, intro) kullanıcı başına bir kez kotadan düşmez.
+		free := false
+		if req.Message != nil && h.Quota != nil && req.Intro && settings.IntroUsedAt == nil {
+			if free, err = h.Store.ClaimAIIntro(ctx, p.UserID, now); err != nil {
+				h.internal(w, r, "örnek mesaj yazılamadı", err)
+				return
+			}
+		}
+		if req.Message != nil && h.Quota != nil && !free {
 			if charge, ok = h.charge(w, r, p.UserID, book.Clock, locale); !ok {
 				return
 			}

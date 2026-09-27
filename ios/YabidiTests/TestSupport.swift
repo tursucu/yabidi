@@ -73,6 +73,32 @@ final class FakeBackend: FinanceBackend {
 
 /// Okunanları kaydeden okuyucu; her metni `duration` sonra bitirir (`nil`: `stop()` gelene kadar okur).
 @MainActor
+/// Sunucudaki yapay zeka onayının sahtesi (`/v1/me/ai-consent`).
+final class FakeConsentService: AIConsentServicing {
+    var granted = false
+    var fail = false
+    private(set) var grants: [String] = []
+    private(set) var withdrawals = 0
+
+    func status() async throws -> AIConsentStatus {
+        AIConsentStatus(granted: granted, version: granted ? AIConsent.version : nil, grantedAt: nil,
+                        currentVersion: AIConsent.version)
+    }
+
+    func grant(version: String) async throws -> AIConsentStatus {
+        if fail { throw APIError.network(.notConnectedToInternet) }
+        grants.append(version)
+        granted = true
+        return try await status()
+    }
+
+    func withdraw() async throws -> AIConsentStatus {
+        withdrawals += 1
+        granted = false
+        return try await status()
+    }
+}
+
 final class FakeSpeaker: SpeechSpeaking {
     private(set) var spoken: [String] = []
     private(set) var stopCount = 0
