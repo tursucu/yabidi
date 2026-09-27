@@ -1000,6 +1000,36 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.attachment.receiptPhotoBlurry", defaultValue: "Blurry receipt photo", locale: L10n.locale, bundle: .main)
     }
 
+    /// Your assets
+    static var assistantCardAssetsTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.card.assets.title", defaultValue: "Your assets", locale: L10n.locale, bundle: .main)
+    }
+
+    /// No budget yet. You can set up a monthly budget in Plans.
+    static var assistantCardBudgetEmpty: LocalizedStringResource {
+        LocalizedStringResource("assistant.card.budget.empty", defaultValue: "No budget yet. You can set up a monthly budget in Plans.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %@ left
+    static func assistantCardBudgetLeft(amount: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.card.budget.left", defaultValue: "\(amount) left", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %@ over
+    static func assistantCardBudgetOver(amount: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.card.budget.over", defaultValue: "\(amount) over", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Next payment · %@
+    static func assistantCardDebtsNextPayment(date: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.card.debts.nextPayment", defaultValue: "Next payment · \(date)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your debts
+    static var assistantCardDebtsTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.card.debts.title", defaultValue: "Your debts", locale: L10n.locale, bundle: .main)
+    }
+
     /// %@ summary
     static func assistantCardMonthOverviewTitle(monthName: String) -> LocalizedStringResource {
         LocalizedStringResource("assistant.card.monthOverview.title", defaultValue: "\(monthName) summary", locale: L10n.locale, bundle: .main)
@@ -1068,6 +1098,11 @@ nonisolated extension LocalizedStringResource {
     /// %@ spending
     static func assistantCardSpendingSummaryTitle(monthName: String) -> LocalizedStringResource {
         LocalizedStringResource("assistant.card.spendingSummary.title", defaultValue: "\(monthName) spending", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Add coffee %@
+    static func assistantChipAddCoffee(amount: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.chip.addCoffee", defaultValue: "Add coffee \(amount)", locale: L10n.locale, bundle: .main)
     }
 
     /// Add expense
@@ -1165,14 +1200,19 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.chip.whereDidMyMoneyGo", defaultValue: "Where did my money go this month?", locale: L10n.locale, bundle: .main)
     }
 
-    /// Opens the keyboard so you can dictate with its microphone.
+    /// What you say is transcribed on your phone. You can edit it before sending.
     static var assistantComposerDictateA11yHint: LocalizedStringResource {
-        LocalizedStringResource("assistant.composer.dictate.a11yHint", defaultValue: "Opens the keyboard so you can dictate with its microphone.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("assistant.composer.dictate.a11yHint", defaultValue: "What you say is transcribed on your phone. You can edit it before sending.", locale: L10n.locale, bundle: .main)
     }
 
     /// Dictate
     static var assistantComposerDictateA11yLabel: LocalizedStringResource {
         LocalizedStringResource("assistant.composer.dictate.a11yLabel", defaultValue: "Dictate", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Opens the keyboard so you can dictate with its microphone.
+    static var assistantComposerKeyboardDictationHint: LocalizedStringResource {
+        LocalizedStringResource("assistant.composer.keyboardDictationHint", defaultValue: "Opens the keyboard so you can dictate with its microphone.", locale: L10n.locale, bundle: .main)
     }
 
     /// Message the assistant
@@ -1183,6 +1223,21 @@ nonisolated extension LocalizedStringResource {
     /// Send
     static var assistantComposerSendA11yLabel: LocalizedStringResource {
         LocalizedStringResource("assistant.composer.send.a11yLabel", defaultValue: "Send", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Start voice chat
+    static var assistantComposerStartVoiceChat: LocalizedStringResource {
+        LocalizedStringResource("assistant.composer.startVoiceChat", defaultValue: "Start voice chat", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Stop listening
+    static var assistantComposerStopDictation: LocalizedStringResource {
+        LocalizedStringResource("assistant.composer.stopDictation", defaultValue: "Stop listening", locale: L10n.locale, bundle: .main)
+    }
+
+    /// What you said stays in the text field
+    static var assistantComposerStopDictationHint: LocalizedStringResource {
+        LocalizedStringResource("assistant.composer.stopDictationHint", defaultValue: "What you said stays in the text field", locale: L10n.locale, bundle: .main)
     }
 
     /// AI
@@ -1250,8 +1305,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.saveCount", defaultValue: "Save \(selectedCount) transactions", locale: L10n.locale, bundle: .main)
     }
 
-    /// %1$lld of %2$lld selected
-    static func assistantConfirmSelectedCount(selectedCount: Int, totalCount: Int) -> LocalizedStringResource {
+    /// %1$@ of %2$lld selected
+    static func assistantConfirmSelectedCount(selectedCount: String, totalCount: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.selectedCount", defaultValue: "\(selectedCount) of \(totalCount) selected", locale: L10n.locale, bundle: .main)
     }
 
@@ -1268,6 +1323,66 @@ nonisolated extension LocalizedStringResource {
     /// Want me to save this?
     static var assistantConfirmTitleSingle: LocalizedStringResource {
         LocalizedStringResource("assistant.confirm.titleSingle", defaultValue: "Want me to save this?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Accept and continue
+    static var assistantConsentAccept: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.accept", defaultValue: "Accept and continue", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You can manage your consent, my memory, and your chat history in Profile › Assistant and AI.
+    static var assistantConsentBenefitManage: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.benefit.manage", defaultValue: "You can manage your consent, my memory, and your chat history in Profile › Assistant and AI.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I don’t give advice, and I never change a record without your OK.
+    static var assistantConsentBenefitNoAdvice: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.benefit.noAdvice", defaultValue: "I don’t give advice, and I never change a record without your OK.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.
+    static var assistantConsentBenefitTextOnly: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.benefit.textOnly", defaultValue: "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Details are in our [Privacy Policy](https://yabidi.com/privacy).
+    static var assistantConsentDetails: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.details", defaultValue: "Details are in our [Privacy Policy](https://yabidi.com/privacy).", locale: L10n.locale, bundle: .main)
+    }
+
+    /// To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.
+    static var assistantConsentMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.message", defaultValue: "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// To continue, allow the assistant to use your data.
+    static var assistantConsentRequired: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.required", defaultValue: "To continue, allow the assistant to use your data.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t save your consent. Check your internet connection and try again.
+    static var assistantConsentSaveFailed: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.saveFailed", defaultValue: "Couldn’t save your consent. Check your internet connection and try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant uses AI
+    static var assistantConsentTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.consent.title", defaultValue: "The assistant uses AI", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The answer was cut off.
+    static var assistantErrorInterrupted: LocalizedStringResource {
+        LocalizedStringResource("assistant.error.interrupted", defaultValue: "The answer was cut off.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant isn’t available right now. Try again in a little while.
+    static var assistantErrorUnavailable: LocalizedStringResource {
+        LocalizedStringResource("assistant.error.unavailable", defaultValue: "The assistant isn’t available right now. Try again in a little while.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant isn’t available right now, so this answer comes from the simple assistant on your phone.
+    static var assistantFallbackNotice: LocalizedStringResource {
+        LocalizedStringResource("assistant.fallback.notice", defaultValue: "The assistant isn’t available right now, so this answer comes from the simple assistant on your phone.", locale: L10n.locale, bundle: .main)
     }
 
     /// Hi. What would you like to do today?
@@ -1340,6 +1455,16 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.legalNote", defaultValue: "I don’t give financial advice; I show you the numbers and lay out options. I never save anything without your approval.", locale: L10n.locale, bundle: .main)
     }
 
+    /// A health professional can give you better information on this. You can ask me anything about your spending.
+    static var assistantLimitHealthMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.health.message", defaultValue: "A health professional can give you better information on this. You can ask me anything about your spending.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can’t help with health questions
+    static var assistantLimitHealthTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.health.title", defaultValue: "I can’t help with health questions", locale: L10n.locale, bundle: .main)
+    }
+
     /// What to invest in is your call. If you like, I can show your portfolio breakdown and how it changed this month.
     static var assistantLimitInvestmentMessage: LocalizedStringResource {
         LocalizedStringResource("assistant.limit.investment.message", defaultValue: "What to invest in is your call. If you like, I can show your portfolio breakdown and how it changed this month.", locale: L10n.locale, bundle: .main)
@@ -1348,6 +1473,16 @@ nonisolated extension LocalizedStringResource {
     /// I can’t give investment advice
     static var assistantLimitInvestmentTitle: LocalizedStringResource {
         LocalizedStringResource("assistant.limit.investment.title", defaultValue: "I can’t give investment advice", locale: L10n.locale, bundle: .main)
+    }
+
+    /// A lawyer can give you better information on this. You can ask me anything about your spending.
+    static var assistantLimitLegalMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.legal.message", defaultValue: "A lawyer can give you better information on this. You can ask me anything about your spending.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can’t help with legal questions
+    static var assistantLimitLegalTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.legal.title", defaultValue: "I can’t help with legal questions", locale: L10n.locale, bundle: .main)
     }
 
     /// Choosing or applying for a loan is your call. If you like, I can show your current debts and budget.
@@ -1360,9 +1495,49 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.limit.loan.title", defaultValue: "I can’t apply for loans", locale: L10n.locale, bundle: .main)
     }
 
+    /// I can’t do things outside the app, but you can ask me anything about your own money.
+    static var assistantLimitOtherMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.other.message", defaultValue: "I can’t do things outside the app, but you can ask me anything about your own money.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can’t do that
+    static var assistantLimitOtherTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.other.title", defaultValue: "I can’t do that", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Here, we can only talk about your money.
+    static var assistantLimitPoliticsMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.politics.message", defaultValue: "Here, we can only talk about your money.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I don’t comment on politics
+    static var assistantLimitPoliticsTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.politics.title", defaultValue: "I don’t comment on politics", locale: L10n.locale, bundle: .main)
+    }
+
     /// Which stocks to buy is your call. If you like, I can show your portfolio breakdown and how it changed this month.
     static var assistantLimitStockMessage: LocalizedStringResource {
         LocalizedStringResource("assistant.limit.stock.message", defaultValue: "Which stocks to buy is your call. If you like, I can show your portfolio breakdown and how it changed this month.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// A tax professional can give you better information on this. You can ask me anything about your spending.
+    static var assistantLimitTaxMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.tax.message", defaultValue: "A tax professional can give you better information on this. You can ask me anything about your spending.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I can’t give tax advice
+    static var assistantLimitTaxTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.limit.tax.title", defaultValue: "I can’t give tax advice", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Copy
+    static var assistantMessageCopy: LocalizedStringResource {
+        LocalizedStringResource("assistant.message.copy", defaultValue: "Copy", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You’re talking to AI
+    static var assistantNavSubtitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.nav.subtitle", defaultValue: "You’re talking to AI", locale: L10n.locale, bundle: .main)
     }
 
     /// Assistant
@@ -1375,9 +1550,59 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.newChat.a11yLabel", defaultValue: "New chat", locale: L10n.locale, bundle: .main)
     }
 
+    /// Updated
+    static var assistantProposalAccountUpdateApplied: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.accountUpdate.applied", defaultValue: "Updated", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Last four digits
+    static var assistantProposalAccountUpdateLastFour: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.accountUpdate.lastFour", defaultValue: "Last four digits", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Minimum payment rate
+    static var assistantProposalAccountUpdateMinimumRate: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.accountUpdate.minimumRate", defaultValue: "Minimum payment rate", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Update this account’s details?
+    static var assistantProposalAccountUpdateTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.accountUpdate.title", defaultValue: "Update this account’s details?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Add money to this goal?
+    static var assistantProposalGoalDepositTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.goalDeposit.title", defaultValue: "Add money to this goal?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You’ll choose the amount on the payment screen
+    static var assistantProposalPaymentChooseAmount: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.payment.chooseAmount", defaultValue: "You’ll choose the amount on the payment screen", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open payment screen
+    static var assistantProposalPaymentOpenScreen: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.payment.openScreen", defaultValue: "Open payment screen", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Record this payment?
+    static var assistantProposalPaymentTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.proposal.payment.title", defaultValue: "Record this payment?", locale: L10n.locale, bundle: .main)
+    }
+
     /// You’ve used all %lld free messages for this month. Premium gives you unlimited messages.
     static func assistantQuotaBanner(freeMessageLimit: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.quota.banner", defaultValue: "You’ve used all \(freeMessageLimit) free messages for this month. Premium gives you unlimited messages.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// With Premium, you can send unlimited messages.
+    static var assistantQuotaPremiumSuffix: LocalizedStringResource {
+        LocalizedStringResource("assistant.quota.premiumSuffix", defaultValue: "With Premium, you can send unlimited messages.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You’ve used all your free messages for this month.
+    static var assistantQuotaReached: LocalizedStringResource {
+        LocalizedStringResource("assistant.quota.reached", defaultValue: "You’ve used all your free messages for this month.", locale: L10n.locale, bundle: .main)
     }
 
     /// Get Premium
@@ -1455,9 +1680,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.reply.debtsTotalInterest", defaultValue: "Estimated total interest: **≈ \(totalInterest)**", locale: L10n.locale, bundle: .main)
     }
 
-    /// Receipt and statement reading is coming soon. For now, you can add an expense by typing it, like “add coffee $5”.
-    static var assistantReplyDocumentReadingComingSoon: LocalizedStringResource {
-        LocalizedStringResource("assistant.reply.documentReadingComingSoon", defaultValue: "Receipt and statement reading is coming soon. For now, you can add an expense by typing it, like “add coffee $5”.", locale: L10n.locale, bundle: .main)
+    /// I can’t read receipts or statements. You can type or say the expense with its amount, like “add coffee $5”.
+    static var assistantReplyDocumentReadingUnavailable: LocalizedStringResource {
+        LocalizedStringResource("assistant.reply.documentReadingUnavailable", defaultValue: "I can’t read receipts or statements. You can type or say the expense with its amount, like “add coffee $5”.", locale: L10n.locale, bundle: .main)
     }
 
     /// I found **%lld** expenses.
@@ -1565,8 +1790,8 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.reply.statementHelp", defaultValue: "You can send your statement PDF with “+” > Choose file. I’ll skip transactions you’ve already recorded and ask you to confirm the new ones.", locale: L10n.locale, bundle: .main)
     }
 
-    /// %1$lld of %2$lld transactions already recorded
-    static func assistantReplyStatementKnown(knownCount: Int, totalCount: Int) -> LocalizedStringResource {
+    /// %1$@ of %2$lld transactions already recorded
+    static func assistantReplyStatementKnown(knownCount: String, totalCount: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.reply.statementKnown", defaultValue: "\(knownCount) of \(totalCount) transactions already recorded", locale: L10n.locale, bundle: .main)
     }
 
@@ -1598,6 +1823,106 @@ nonisolated extension LocalizedStringResource {
     /// Which amount do you want to try?
     static var assistantReplyWhichAmount: LocalizedStringResource {
         LocalizedStringResource("assistant.reply.whichAmount", defaultValue: "Which amount do you want to try?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Sends us an answer that’s wrong, gives advice, or is inappropriate
+    static var assistantReportA11yHint: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.a11yHint", defaultValue: "Sends us an answer that’s wrong, gives advice, or is inappropriate", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Report this answer
+    static var assistantReportA11yLabel: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.a11yLabel", defaultValue: "Report this answer", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Report
+    static var assistantReportAction: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.action", defaultValue: "Report", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Reports aren’t sent with sample data.
+    static var assistantReportDemo: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.demo", defaultValue: "Reports aren’t sent with sample data.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t send your report. Try again in a little while.
+    static var assistantReportFailed: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.failed", defaultValue: "Couldn’t send your report. Try again in a little while.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your report goes to our team, and we review the answer from the chat record.
+    static var assistantReportMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.message", defaultValue: "Your report goes to our team, and we review the answer from the chat record.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Note (optional)
+    static var assistantReportNoteLabel: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.noteLabel", defaultValue: "Note (optional)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// What happened, briefly?
+    static var assistantReportNotePlaceholder: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.notePlaceholder", defaultValue: "What happened, briefly?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Gave advice
+    static var assistantReportReasonAdvice: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.reason.advice", defaultValue: "Gave advice", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Inappropriate or harmful
+    static var assistantReportReasonHarmful: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.reason.harmful", defaultValue: "Inappropriate or harmful", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Something else
+    static var assistantReportReasonOther: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.reason.other", defaultValue: "Something else", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Wrong or made-up information
+    static var assistantReportReasonWrong: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.reason.wrong", defaultValue: "Wrong or made-up information", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Thanks for your report. Our team will review it.
+    static var assistantReportSent: LocalizedStringResource {
+        LocalizedStringResource("assistant.report.sent", defaultValue: "Thanks for your report. Our team will review it.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open budget
+    static var assistantScreenBudget: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.budget", defaultValue: "Open budget", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open Summary
+    static var assistantScreenHome: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.home", defaultValue: "Open Summary", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open notifications
+    static var assistantScreenNotifications: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.notifications", defaultValue: "Open notifications", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open recurring payments
+    static var assistantScreenRecurring: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.recurring", defaultValue: "Open recurring payments", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open search
+    static var assistantScreenSearch: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.search", defaultValue: "Open search", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open settings
+    static var assistantScreenSettings: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.settings", defaultValue: "Open settings", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open transactions
+    static var assistantScreenTransactions: LocalizedStringResource {
+        LocalizedStringResource("assistant.screen.transactions", defaultValue: "Open transactions", locale: L10n.locale, bundle: .main)
     }
 
     /// Remaining debt: paid off by %1$@ on the current plan, or by %2$@ with %3$@ more a month.
@@ -1715,6 +2040,86 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.suggestion.titleOver", defaultValue: "\(categoryName) is over budget", locale: L10n.locale, bundle: .main)
     }
 
+    /// You can talk to your bank about payment options or get help from an independent debt counselor.
+    static var assistantSupportDebtMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.debt.message", defaultValue: "You can talk to your bank about payment options or get help from an independent debt counselor.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You don’t have to carry this alone
+    static var assistantSupportDebtTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.debt.title", defaultValue: "You don’t have to carry this alone", locale: L10n.locale, bundle: .main)
+    }
+
+    /// If gambling feels out of control, free and confidential professional support is available. Talking to someone you trust is a good first step, too.
+    static var assistantSupportGamblingMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.gambling.message", defaultValue: "If gambling feels out of control, free and confidential professional support is available. Talking to someone you trust is a good first step, too.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Asking for help takes strength
+    static var assistantSupportGamblingTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.gambling.title", defaultValue: "Asking for help takes strength", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Call 112
+    static var assistantSupportLineCall112: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.call112", defaultValue: "Call 112", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Call 988
+    static var assistantSupportLineCall988: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.call988", defaultValue: "Call 988", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Call Samaritans
+    static var assistantSupportLineCallSamaritans: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.callSamaritans", defaultValue: "Call Samaritans", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Call TelefonSeelsorge
+    static var assistantSupportLineCallTelefonSeelsorge: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.callTelefonSeelsorge", defaultValue: "Call TelefonSeelsorge", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Nonprofit credit counselling: Credit Counselling Canada
+    static var assistantSupportLineCccanada: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.cccanada", defaultValue: "Nonprofit credit counselling: Credit Counselling Canada", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Crisis line: 988 (call or text)
+    static var assistantSupportLineCrisis988: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.crisis988", defaultValue: "Crisis line: 988 (call or text)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// In an emergency: 112
+    static var assistantSupportLineEmergency112: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.emergency112", defaultValue: "In an emergency: 112", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Nonprofit credit counseling: NFCC
+    static var assistantSupportLineNfcc: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.nfcc", defaultValue: "Nonprofit credit counseling: NFCC", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free debt advice: Schuldnerberatung
+    static var assistantSupportLineSchuldnerberatung: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.schuldnerberatung", defaultValue: "Free debt advice: Schuldnerberatung", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Free debt advice: StepChange
+    static var assistantSupportLineStepchange: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.line.stepchange", defaultValue: "Free debt advice: StepChange", locale: L10n.locale, bundle: .main)
+    }
+
+    /// If you’re having thoughts of harming yourself, talk to someone you trust now. In an emergency, get help right away.
+    static var assistantSupportSelfharmMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.selfharm.message", defaultValue: "If you’re having thoughts of harming yourself, talk to someone you trust now. In an emergency, get help right away.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// You’re not alone
+    static var assistantSupportSelfharmTitle: LocalizedStringResource {
+        LocalizedStringResource("assistant.support.selfharm.title", defaultValue: "You’re not alone", locale: L10n.locale, bundle: .main)
+    }
+
     /// Balance updated
     static var assistantToastBalanceUpdated: LocalizedStringResource {
         LocalizedStringResource("assistant.toast.balanceUpdated", defaultValue: "Balance updated", locale: L10n.locale, bundle: .main)
@@ -1725,9 +2130,154 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.toast.budgetUpdated", defaultValue: "Budget updated", locale: L10n.locale, bundle: .main)
     }
 
+    /// Added to your goal
+    static var assistantToastGoalDeposit: LocalizedStringResource {
+        LocalizedStringResource("assistant.toast.goalDeposit", defaultValue: "Added to your goal", locale: L10n.locale, bundle: .main)
+    }
+
     /// %lld transactions saved
     static func assistantToastTransactionsSaved(count: Int) -> LocalizedStringResource {
         LocalizedStringResource("assistant.toast.transactionsSaved", defaultValue: "\(count) transactions saved", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Ask out loud and hear the answers
+    static var assistantVoiceToggleHintOff: LocalizedStringResource {
+        LocalizedStringResource("assistant.voice.toggle.hintOff", defaultValue: "Ask out loud and hear the answers", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Turns off voice chat
+    static var assistantVoiceToggleHintOn: LocalizedStringResource {
+        LocalizedStringResource("assistant.voice.toggle.hintOn", defaultValue: "Turns off voice chat", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Voice chat
+    static var assistantVoiceToggleLabel: LocalizedStringResource {
+        LocalizedStringResource("assistant.voice.toggle.label", defaultValue: "Voice chat", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Off
+    static var assistantVoiceToggleOff: LocalizedStringResource {
+        LocalizedStringResource("assistant.voice.toggle.off", defaultValue: "Off", locale: L10n.locale, bundle: .main)
+    }
+
+    /// On
+    static var assistantVoiceToggleOn: LocalizedStringResource {
+        LocalizedStringResource("assistant.voice.toggle.on", defaultValue: "On", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t complete that. Check your internet connection and try again.
+    static var assistantSettingsActionFailed: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.actionFailed", defaultValue: "Couldn’t complete that. Check your internet connection and try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// With sample data, the assistant runs on your phone. Nothing is sent to the AI, and no memory or chat history is kept.
+    static var assistantSettingsDemoNote: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.demoNote", defaultValue: "With sample data, the assistant runs on your phone. Nothing is sent to the AI, and no memory or chat history is kept.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete chat history
+    static var assistantSettingsHistoryDelete: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.history.delete", defaultValue: "Delete chat history", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete history
+    static var assistantSettingsHistoryDeleteConfirm: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.history.delete.confirm", defaultValue: "Delete history", locale: L10n.locale, bundle: .main)
+    }
+
+    /// All your chats and messages with the assistant are permanently deleted from our server.
+    static var assistantSettingsHistoryDeleteMessage: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.history.delete.message", defaultValue: "All your chats and messages with the assistant are permanently deleted from our server.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete chat history?
+    static var assistantSettingsHistoryDeleteTitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.history.delete.title", defaultValue: "Delete chat history?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Chat history
+    static var assistantSettingsHistoryHeader: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.history.header", defaultValue: "Chat history", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t load your settings.
+    static var assistantSettingsLoadFailed: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.loadFailed", defaultValue: "Couldn’t load your settings.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete all
+    static var assistantSettingsMemoryDeleteAll: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.deleteAll", defaultValue: "Delete all", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete memory
+    static var assistantSettingsMemoryDeleteAllConfirm: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.deleteAll.confirm", defaultValue: "Delete memory", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Everything the assistant remembers about you is deleted and won’t be picked up again.
+    static var assistantSettingsMemoryDeleteAllMessage: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.deleteAll.message", defaultValue: "Everything the assistant remembers about you is deleted and won’t be picked up again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete memory?
+    static var assistantSettingsMemoryDeleteAllTitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.deleteAll.title", defaultValue: "Delete memory?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Delete this memory?
+    static var assistantSettingsMemoryDeleteItemTitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.deleteItem.title", defaultValue: "Delete this memory?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant doesn’t remember anything about you yet.
+    static var assistantSettingsMemoryEmpty: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.empty", defaultValue: "The assistant doesn’t remember anything about you yet.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Short notes the assistant picked up from your chats (up to 15). Anything you delete won’t be picked up again.
+    static var assistantSettingsMemoryFootnote: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.footnote", defaultValue: "Short notes the assistant picked up from your chats (up to 15). Anything you delete won’t be picked up again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Memory
+    static var assistantSettingsMemoryHeader: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.memory.header", defaultValue: "Memory", locale: L10n.locale, bundle: .main)
+    }
+
+    /// While it’s off, the assistant can’t answer. When you turn it on, we show again what’s shared.
+    static var assistantSettingsSharingFootnote: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.sharing.footnote", defaultValue: "While it’s off, the assistant can’t answer. When you turn it on, we show again what’s shared.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Data sharing
+    static var assistantSettingsSharingHeader: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.sharing.header", defaultValue: "Data sharing", locale: L10n.locale, bundle: .main)
+    }
+
+    /// AI assistant
+    static var assistantSettingsSharingToggle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.sharing.toggle", defaultValue: "AI assistant", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your messages and financial summary go to Anthropic’s Claude model
+    static var assistantSettingsSharingToggleSubtitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.sharing.toggleSubtitle", defaultValue: "Your messages and financial summary go to Anthropic’s Claude model", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Turn off
+    static var assistantSettingsWithdrawConfirm: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.withdraw.confirm", defaultValue: "Turn off", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant will stop sending your messages and financial summary to Anthropic, so it can’t answer. You can turn it back on anytime. Your memory and chat history aren’t deleted; you can delete them separately below.
+    static var assistantSettingsWithdrawMessage: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.withdraw.message", defaultValue: "The assistant will stop sending your messages and financial summary to Anthropic, so it can’t answer. You can turn it back on anytime. Your memory and chat history aren’t deleted; you can delete them separately below.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Turn off AI sharing?
+    static var assistantSettingsWithdrawTitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.withdraw.title", defaultValue: "Turn off AI sharing?", locale: L10n.locale, bundle: .main)
     }
 
     /// Empty
@@ -6000,6 +6550,36 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.terms.subscription.heading", defaultValue: "Subscription", locale: L10n.locale, bundle: .main)
     }
 
+    /// about
+    static var speechApproximately: LocalizedStringResource {
+        LocalizedStringResource("speech.approximately", defaultValue: "about", locale: L10n.locale, bundle: .main)
+    }
+
+    /// On-device speech recognition isn’t available for this language. You can dictate with the keyboard’s microphone.
+    static var speechErrorLanguage: LocalizedStringResource {
+        LocalizedStringResource("speech.error.language", defaultValue: "On-device speech recognition isn’t available for this language. You can dictate with the keyboard’s microphone.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t turn on the microphone. Another app may be using it.
+    static var speechErrorMicrophone: LocalizedStringResource {
+        LocalizedStringResource("speech.error.microphone", defaultValue: "Couldn’t turn on the microphone. Another app may be using it.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Microphone or speech recognition access is off. You can turn it on in Settings.
+    static var speechErrorPermission: LocalizedStringResource {
+        LocalizedStringResource("speech.error.permission", defaultValue: "Microphone or speech recognition access is off. You can turn it on in Settings.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Speech recognition isn’t available right now. Try again in a little while.
+    static var speechErrorUnavailable: LocalizedStringResource {
+        LocalizedStringResource("speech.error.unavailable", defaultValue: "Speech recognition isn’t available right now. Try again in a little while.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Amounts are hidden, so I didn’t read them out.
+    static var speechHiddenNotice: LocalizedStringResource {
+        LocalizedStringResource("speech.hiddenNotice", defaultValue: "Amounts are hidden, so I didn’t read them out.", locale: L10n.locale, bundle: .main)
+    }
+
     /// Add split
     static var splitAddPart: LocalizedStringResource {
         LocalizedStringResource("split.addPart", defaultValue: "Add split", locale: L10n.locale, bundle: .main)
@@ -6673,6 +7253,141 @@ nonisolated extension LocalizedStringResource {
     /// To
     static var txTransferTo: LocalizedStringResource {
         LocalizedStringResource("tx.transfer.to", defaultValue: "To", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Send now
+    static var voiceActionSendNow: LocalizedStringResource {
+        LocalizedStringResource("voice.action.sendNow", defaultValue: "Send now", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Start listening
+    static var voiceActionStartListening: LocalizedStringResource {
+        LocalizedStringResource("voice.action.startListening", defaultValue: "Start listening", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Stop reading and listen
+    static var voiceActionStopSpeaking: LocalizedStringResource {
+        LocalizedStringResource("voice.action.stopSpeaking", defaultValue: "Stop reading and listen", locale: L10n.locale, bundle: .main)
+    }
+
+    /// When you stop talking, I send what you said and read the answer out loud.
+    static var voiceBenefitAutoSend: LocalizedStringResource {
+        LocalizedStringResource("voice.benefit.autoSend", defaultValue: "When you stop talking, I send what you said and read the answer out loud.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// What you say shows up as text before it’s sent, so you can fix it.
+    static var voiceBenefitEditBeforeSend: LocalizedStringResource {
+        LocalizedStringResource("voice.benefit.editBeforeSend", defaultValue: "What you say shows up as text before it’s sent, so you can fix it.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Tap while I’m reading and I’ll stop and listen.
+    static var voiceBenefitInterrupt: LocalizedStringResource {
+        LocalizedStringResource("voice.benefit.interrupt", defaultValue: "Tap while I’m reading and I’ll stop and listen.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Only the transcribed text is sent.
+    static var voiceBenefitTextOnly: LocalizedStringResource {
+        LocalizedStringResource("voice.benefit.textOnly", defaultValue: "Only the transcribed text is sent.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// End voice chat
+    static var voiceClose: LocalizedStringResource {
+        LocalizedStringResource("voice.close", defaultValue: "End voice chat", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Continue on the consent screen.
+    static var voiceDetailConsent: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.consent", defaultValue: "Continue on the consent screen.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Speak. I’ll send it when you stop.
+    static var voiceDetailListening: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.listening", defaultValue: "Speak. I’ll send it when you stop.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Tap the microphone to continue.
+    static var voiceDetailPaused: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.paused", defaultValue: "Tap the microphone to continue.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// With Premium, you can talk as much as you like.
+    static var voiceDetailQuota: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.quota", defaultValue: "With Premium, you can talk as much as you like.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Tap to interrupt.
+    static var voiceDetailSpeaking: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.speaking", defaultValue: "Tap to interrupt.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Then I’ll keep listening.
+    static var voiceDetailWaitingForCard: LocalizedStringResource {
+        LocalizedStringResource("voice.detail.waitingForCard", defaultValue: "Then I’ll keep listening.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Voice chat ended
+    static var voiceEnded: LocalizedStringResource {
+        LocalizedStringResource("voice.ended", defaultValue: "Voice chat ended", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Allow microphone
+    static var voicePermissionAllow: LocalizedStringResource {
+        LocalizedStringResource("voice.permission.allow", defaultValue: "Allow microphone", locale: L10n.locale, bundle: .main)
+    }
+
+    /// To dictate and use voice chat, allow yabidi to use the microphone and speech recognition in Settings.
+    static var voicePermissionDeniedMessage: LocalizedStringResource {
+        LocalizedStringResource("voice.permission.deniedMessage", defaultValue: "To dictate and use voice chat, allow yabidi to use the microphone and speech recognition in Settings.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Microphone access is off
+    static var voicePermissionDeniedTitle: LocalizedStringResource {
+        LocalizedStringResource("voice.permission.deniedTitle", defaultValue: "Microphone access is off", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I transcribe what you say on your phone. Your recording never leaves your phone.
+    static var voicePermissionMessage: LocalizedStringResource {
+        LocalizedStringResource("voice.permission.message", defaultValue: "I transcribe what you say on your phone. Your recording never leaves your phone.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Open Settings
+    static var voicePermissionOpenSettings: LocalizedStringResource {
+        LocalizedStringResource("voice.permission.openSettings", defaultValue: "Open Settings", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your consent is needed
+    static var voiceStatusConsent: LocalizedStringResource {
+        LocalizedStringResource("voice.status.consent", defaultValue: "Your consent is needed", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Couldn’t recognize speech
+    static var voiceStatusError: LocalizedStringResource {
+        LocalizedStringResource("voice.status.error", defaultValue: "Couldn’t recognize speech", locale: L10n.locale, bundle: .main)
+    }
+
+    /// I stopped listening
+    static var voiceStatusIdle: LocalizedStringResource {
+        LocalizedStringResource("voice.status.idle", defaultValue: "I stopped listening", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Sent
+    static var voiceStatusSent: LocalizedStringResource {
+        LocalizedStringResource("voice.status.sent", defaultValue: "Sent", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Speaking
+    static var voiceStatusSpeaking: LocalizedStringResource {
+        LocalizedStringResource("voice.status.speaking", defaultValue: "Speaking", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Turning on the microphone
+    static var voiceStatusStarting: LocalizedStringResource {
+        LocalizedStringResource("voice.status.starting", defaultValue: "Turning on the microphone", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Confirm or cancel the card
+    static var voiceStatusWaitingForCard: LocalizedStringResource {
+        LocalizedStringResource("voice.status.waitingForCard", defaultValue: "Confirm or cancel the card", locale: L10n.locale, bundle: .main)
     }
 
     /// See your monthly budget and the categories to keep an eye on.

@@ -6019,6 +6019,186 @@
         }
       }
     },
+    "assistant.card.assets.title": {
+      "comment": "Assistant assets card: title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your assets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos actifs"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos actifs"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varlıkların"
+          }
+        }
+      }
+    },
+    "assistant.card.budget.empty": {
+      "comment": "Assistant budget card when the user has no budget.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No budget yet. You can set up a monthly budget in Plans."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas encore de budget. Vous pouvez créer un budget mensuel dans Plans."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas encore de budget. Vous pouvez créer un budget mensuel dans Plans."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz bir bütçe yok. Planlar’dan aylık bütçe kurabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.card.budget.left": {
+      "comment": "Assistant budget cards: amount left in a budget.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reste %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reste %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kaldı"
+          }
+        }
+      }
+    },
+    "assistant.card.budget.over": {
+      "comment": "Assistant budget card: category line trailing text when spending is over the limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ over"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dépassé de %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dépassé de %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aştı"
+          }
+        }
+      }
+    },
+    "assistant.card.debts.nextPayment": {
+      "comment": "Assistant debts overview card: subtitle of the next payment row, with its date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next payment · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prochain paiement · %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prochain paiement · %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradaki ödeme · %@"
+          }
+        }
+      }
+    },
+    "assistant.card.debts.title": {
+      "comment": "Assistant debts overview card: title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your debts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos dettes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos dettes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borçların"
+          }
+        }
+      }
+    },
     "assistant.card.monthOverview.title": {
       "comment": "Assistant chat › title of the first card of every conversation (this month's income, expenses and alerts); the month-to-date range (e.g. 'Sep 1–26') sits on the right. (max ~24 chars)",
       "extractionState": "manual",
@@ -6374,7 +6554,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gider payı %@"
+            "value": "Giderin %@"
           }
         }
       }
@@ -6435,6 +6615,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ harcamaları"
+          }
+        }
+      }
+    },
+    "assistant.chip.addCoffee": {
+      "comment": "Assistant first-run chip: the example message the user can send (written in the user's voice, like launch.intro.chat.sampleMessage). The amount is a small coffee price in the user's currency. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add coffee %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajoute un café à %@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajoute un café à %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kahve %@ ekle"
           }
         }
       }
@@ -7010,31 +7220,31 @@
       }
     },
     "assistant.composer.dictate.a11yHint": {
-      "comment": "Assistant tab › VoiceOver hint of the microphone button in the message field.",
+      "comment": "Assistant composer: VoiceOver hint of the dictation (microphone) button (on-device transcription).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens the keyboard so you can dictate with its microphone."
+            "value": "What you say is transcribed on your phone. You can edit it before sending."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ouvre le clavier pour dicter avec son micro."
+            "value": "Vos paroles sont transcrites sur votre téléphone. Vous pouvez les corriger avant l’envoi."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ouvre le clavier pour dicter avec son micro."
+            "value": "Vos paroles sont transcrites sur votre téléphone. Vous pouvez les corriger avant l’envoi."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klavyedeki mikrofonla dikte edebilirsin"
+            "value": "Konuşman telefonda yazıya dökülür; göndermeden önce düzeltebilirsin"
           }
         }
       }
@@ -7065,6 +7275,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesle yaz"
+          }
+        }
+      }
+    },
+    "assistant.composer.keyboardDictationHint": {
+      "comment": "Assistant composer: VoiceOver hint of the microphone button when on-device transcription is unavailable (it focuses the text field).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the keyboard so you can dictate with its microphone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvre le clavier pour dicter avec son micro."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvre le clavier pour dicter avec son micro."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klavyedeki mikrofonla dikte edebilirsin"
           }
         }
       }
@@ -7125,6 +7365,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönder"
+          }
+        }
+      }
+    },
+    "assistant.composer.startVoiceChat": {
+      "comment": "Assistant composer: VoiceOver custom action on the dictation button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start voice chat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarrer la conversation vocale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarrer la conversation vocale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli sohbeti başlat"
+          }
+        }
+      }
+    },
+    "assistant.composer.stopDictation": {
+      "comment": "Assistant composer: VoiceOver label of the stop-dictation button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop listening"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêter l’écoute"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêter l’écoute"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlemeyi bitir"
+          }
+        }
+      }
+    },
+    "assistant.composer.stopDictationHint": {
+      "comment": "Assistant composer: VoiceOver hint of the stop-dictation button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you said stays in the text field"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos paroles restent dans le champ de saisie"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos paroles restent dans le champ de saisie"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söylediğin yazma alanında kalır"
           }
         }
       }
@@ -7622,25 +7952,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld of %2$lld selected"
+            "value": "%1$@ of %2$lld selected"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sélection : %1$lld sur %2$lld"
+            "value": "Sélection : %1$@ sur %2$lld"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sélection : %1$lld sur %2$lld"
+            "value": "Sélection : %1$@ sur %2$lld"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld hareketten %1$lld tanesi seçili"
+            "value": "%2$lld hareketten %1$@ seçili"
           }
         }
       }
@@ -7779,6 +8109,366 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bunu kaydedeyim mi?"
+          }
+        }
+      }
+    },
+    "assistant.consent.accept": {
+      "comment": "AI consent sheet: main button. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept and continue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accepter et continuer"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accepter et continuer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabul et ve devam et"
+          }
+        }
+      }
+    },
+    "assistant.consent.benefit.manage": {
+      "comment": "AI consent sheet: where to manage it (Profile › Assistant and AI; use the names of settings.navTitle and settings.security.assistant).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can manage your consent, my memory, and your chat history in Profile › Assistant and AI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez gérer votre consentement, ma mémoire et votre historique dans Profil › Assistant et IA."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez gérer votre consentement, ma mémoire et votre historique dans Profil › Assistant et IA."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayı, hafızamı ve sohbet geçmişini Profil › Asistan ve yapay zeka’dan yönetebilirsin."
+          }
+        }
+      }
+    },
+    "assistant.consent.benefit.noAdvice": {
+      "comment": "AI consent sheet: behavior point.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don’t give advice, and I never change a record without your OK."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne donne pas de conseils et je ne modifie rien sans votre accord."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne donne pas de conseils et je ne modifie rien sans votre accord."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavsiye vermem; hiçbir kaydı onayın olmadan değiştirmem."
+          }
+        }
+      }
+    },
+    "assistant.consent.benefit.textOnly": {
+      "comment": "AI consent sheet: privacy point.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez."
+          }
+        }
+      }
+    },
+    "assistant.consent.details": {
+      "comment": "AI consent sheet: footnote with a link. Keep the markdown link and the URL.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details are in our [Privacy Policy](https://yabidi.com/privacy)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour en savoir plus, consultez notre [politique de confidentialité](https://yabidi.com/privacy)."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour en savoir plus, consultez notre [politique de confidentialité](https://yabidi.com/privacy)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıntılar [gizlilik politikasında](https://yabidi.com/privacy)."
+          }
+        }
+      }
+    },
+    "assistant.consent.message": {
+      "comment": "AI consent sheet message: exactly what is sent to the AI provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur."
+          }
+        }
+      }
+    },
+    "assistant.consent.required": {
+      "comment": "Assistant: note when the server needs AI consent before answering.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To continue, allow the assistant to use your data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour continuer, autorisez l’assistant à utiliser vos données."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour continuer, autorisez l’assistant à utiliser vos données."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam etmek için asistanın verilerini kullanmasına izin ver."
+          }
+        }
+      }
+    },
+    "assistant.consent.saveFailed": {
+      "comment": "AI consent sheet: error when accepting could not be saved on the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your consent. Check your internet connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre consentement. Vérifiez votre connexion Internet et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’enregistrer votre consentement. Vérifiez votre connexion Internet et réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "assistant.consent.title": {
+      "comment": "AI consent sheet title (App Store 5.1.2(i): what is shared with whom, before the first message).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant uses AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant utilise l’IA"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant utilise l’IA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan yapay zekayla çalışır"
+          }
+        }
+      }
+    },
+    "assistant.error.interrupted": {
+      "comment": "Assistant: note when the streamed answer stopped before the end.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answer was cut off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La réponse a été interrompue."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La réponse a été interrompue."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cevap yarıda kesildi."
+          }
+        }
+      }
+    },
+    "assistant.error.unavailable": {
+      "comment": "Assistant: error when the server cannot be reached and the on-device fallback does not understand this language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant isn’t available right now. Try again in a little while."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "assistant.fallback.notice": {
+      "comment": "Assistant: note above an answer from the on-device fallback (Turkish only).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant isn’t available right now, so this answer comes from the simple assistant on your phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’est pas disponible pour le moment : cette réponse vient de l’assistant simplifié de votre téléphone."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’est pas disponible pour le moment : cette réponse vient de l’assistant simplifié de votre téléphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistana şu an ulaşılamıyor; bu cevabı cihazdaki basit asistan hazırladı."
           }
         }
       }
@@ -8203,6 +8893,66 @@
         }
       }
     },
+    "assistant.limit.health.message": {
+      "comment": "Assistant limit card message (health).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A health professional can give you better information on this. You can ask me anything about your spending."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un professionnel de la santé pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un professionnel de la santé pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuda bir sağlık uzmanı sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.limit.health.title": {
+      "comment": "Assistant limit card title (out of scope: health).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t help with health questions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas vous aider sur les questions de santé"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas vous aider sur les questions de santé"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık konusunda yardımcı olamam"
+          }
+        }
+      }
+    },
     "assistant.limit.investment.message": {
       "comment": "Assistant chat › body of the 'I can't give investment advice' card for other investment questions (crypto, gold, currency, funds).",
       "extractionState": "manual",
@@ -8259,6 +9009,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yatırım tavsiyesi veremem"
+          }
+        }
+      }
+    },
+    "assistant.limit.legal.message": {
+      "comment": "Assistant limit card message (legal).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lawyer can give you better information on this. You can ask me anything about your spending."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un juriste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un juriste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuda bir hukukçu sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.limit.legal.title": {
+      "comment": "Assistant limit card title (out of scope: legal).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t help with legal questions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas vous aider sur les questions juridiques"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas vous aider sur les questions juridiques"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hukuki konularda yardımcı olamam"
           }
         }
       }
@@ -8323,6 +9133,126 @@
         }
       }
     },
+    "assistant.limit.other.message": {
+      "comment": "Assistant limit card message (anything else).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t do things outside the app, but you can ask me anything about your own money."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux rien faire en dehors de l’app, mais vous pouvez me poser toutes vos questions sur votre argent."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux rien faire en dehors de l’app, mais vous pouvez me poser toutes vos questions sur votre argent."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama dışındaki işleri yapamıyorum; kendi paranla ilgili her şeyi sorabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.limit.other.title": {
+      "comment": "Assistant limit card title (anything else out of scope).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t do that"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas faire ça"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas faire ça"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu yapamam"
+          }
+        }
+      }
+    },
+    "assistant.limit.politics.message": {
+      "comment": "Assistant limit card message (politics).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here, we can only talk about your money."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ici, nous ne pouvons parler que de votre argent."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ici, nous ne pouvons parler que de votre argent."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada yalnızca paran hakkında konuşabiliriz."
+          }
+        }
+      }
+    },
+    "assistant.limit.politics.title": {
+      "comment": "Assistant limit card title (out of scope: politics).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don’t comment on politics"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne commente pas la politique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne commente pas la politique"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siyasi konularda yorum yapmam"
+          }
+        }
+      }
+    },
     "assistant.limit.stock.message": {
       "comment": "Assistant chat › body of the 'I can't give investment advice' card for stock questions. No advice; offers to show the user's own data.",
       "extractionState": "manual",
@@ -8349,6 +9279,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hangi hisseyi alacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim."
+          }
+        }
+      }
+    },
+    "assistant.limit.tax.message": {
+      "comment": "Assistant limit card message (tax).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tax professional can give you better information on this. You can ask me anything about your spending."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un fiscaliste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un fiscaliste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuda bir mali müşavir sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.limit.tax.title": {
+      "comment": "Assistant limit card title (out of scope: tax).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t give tax advice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas donner de conseils fiscaux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je ne peux pas donner de conseils fiscaux"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergi danışmanlığı yapamam"
+          }
+        }
+      }
+    },
+    "assistant.message.copy": {
+      "comment": "Assistant reply: context-menu action that copies the text. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copier"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copier"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala"
+          }
+        }
+      }
+    },
+    "assistant.nav.subtitle": {
+      "comment": "Assistant tab: navigation subtitle under \"Assistant\" (AI disclosure, EU AI Act art. 50). Short. (max ~32 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re talking to AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous parlez à une IA"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous parlez à une IA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekayla konuşuyorsun"
           }
         }
       }
@@ -8409,6 +9459,246 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeni sohbet"
+          }
+        }
+      }
+    },
+    "assistant.proposal.accountUpdate.applied": {
+      "comment": "Assistant account-update card: badge after the user confirmed (never shrinks). (max ~14 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mis à jour"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mis à jour"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellendi"
+          }
+        }
+      }
+    },
+    "assistant.proposal.accountUpdate.lastFour": {
+      "comment": "Assistant account-update card: row label for the card number's last four digits.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last four digits"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quatre derniers chiffres"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quatre derniers chiffres"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son dört hane"
+          }
+        }
+      }
+    },
+    "assistant.proposal.accountUpdate.minimumRate": {
+      "comment": "Assistant account-update card: row label for the minimum payment percentage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum payment rate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Taux du paiement minimum"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Taux du paiement minimum"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asgari ödeme oranı"
+          }
+        }
+      }
+    },
+    "assistant.proposal.accountUpdate.title": {
+      "comment": "Assistant proposal card title: update a card's details (last four digits, limit, minimum payment rate).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update this account’s details?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour les informations du compte ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour les informations du compte ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap bilgisini güncelleyeyim mi?"
+          }
+        }
+      }
+    },
+    "assistant.proposal.goalDeposit.title": {
+      "comment": "Assistant proposal card title: add money to a savings goal (the user confirms).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add money to this goal?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouter de l’argent à cet objectif ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouter de l’argent à cet objectif ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hedefe para ekleyeyim mi?"
+          }
+        }
+      }
+    },
+    "assistant.proposal.payment.chooseAmount": {
+      "comment": "Assistant payment proposal without an amount: note under the card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ll choose the amount on the payment screen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous choisirez le montant à l’écran de paiement"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous choisirez le montant à l’écran de paiement"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutarı ödeme ekranında seçersin"
+          }
+        }
+      }
+    },
+    "assistant.proposal.payment.openScreen": {
+      "comment": "Assistant payment proposal: button that opens the payment screen instead.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open payment screen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir l’écran de paiement"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir l’écran de paiement"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme ekranını aç"
+          }
+        }
+      }
+    },
+    "assistant.proposal.payment.title": {
+      "comment": "Assistant proposal card title: record a debt payment (the user confirms).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record this payment?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer ce paiement ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer ce paiement ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeyi kaydedeyim mi?"
           }
         }
       }
@@ -8487,6 +9777,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu ayki %lld ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.quota.premiumSuffix": {
+      "comment": "Assistant quota banner: sentence added after the server's quota message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium, you can send unlimited messages."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec Premium, vos messages sont illimités."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec Premium, vos messages sont illimités."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile sınırsız yazabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.quota.reached": {
+      "comment": "Assistant: note when the server says the free monthly quota is used up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve used all your free messages for this month."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous avez utilisé tous vos messages gratuits ce mois-ci."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous avez utilisé tous vos messages gratuits ce mois-ci."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ayki ücretsiz mesaj hakkın doldu."
           }
         }
       }
@@ -8941,32 +10291,32 @@
         }
       }
     },
-    "assistant.reply.documentReadingComingSoon": {
-      "comment": "Assistant chat › reply with real data (live mode) when the user asks about receipts or statements or sends a document; document reading is only available with sample data today. The quoted part is an example the user could type. Followed by an 'Open the form' chip when triggered by a document.",
+    "assistant.reply.documentReadingUnavailable": {
+      "comment": "Assistant reply when the user sends a photo or document (reading is off in v1; no promise of a future feature).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Receipt and statement reading is coming soon. For now, you can add an expense by typing it, like “add coffee $5”."
+            "value": "I can’t read receipts or statements. You can type or say the expense with its amount, like “add coffee $5”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La lecture des tickets et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 € »."
+            "value": "Je ne peux pas lire les reçus ni les relevés. Vous pouvez écrire ou dire la dépense avec son montant, par exemple « ajoute un café à 3 € »."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La lecture des reçus et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 $ »."
+            "value": "Je ne peux pas lire les reçus ni les relevés. Vous pouvez écrire ou dire la dépense avec son montant, par exemple « ajoute un café à 3 $ »."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”."
+            "value": "Fiş ve ekstre okuyamıyorum. Harcamayı tutarıyla yazabilir ya da söyleyebilirsin, örneğin “kahve 85 lira ekle”."
           }
         }
       }
@@ -9793,13 +11143,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg transaction already recorded"
+                      "value": "%1$@ of %arg transaction already recorded"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%1$lld of %arg transactions already recorded"
+                      "value": "%1$@ of %arg transactions already recorded"
                     }
                   }
                 }
@@ -9821,19 +11171,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrées : %1$lld sur %arg opérations"
+                      "value": "Déjà enregistrées : %1$@ sur %arg opérations"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrée : %1$lld sur %arg opération"
+                      "value": "Déjà enregistrée : %1$@ sur %arg opération"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrées : %1$lld sur %arg opérations"
+                      "value": "Déjà enregistrées : %1$@ sur %arg opérations"
                     }
                   }
                 }
@@ -9855,19 +11205,19 @@
                   "many": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrées : %1$lld sur %arg transactions"
+                      "value": "Déjà enregistrées : %1$@ sur %arg transactions"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrée : %1$lld sur %arg transaction"
+                      "value": "Déjà enregistrée : %1$@ sur %arg transaction"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "needs_review",
-                      "value": "Déjà enregistrées : %1$lld sur %arg transactions"
+                      "value": "Déjà enregistrées : %1$@ sur %arg transactions"
                     }
                   }
                 }
@@ -9878,7 +11228,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld hareketten %1$lld tanesi zaten kayıtlıydı"
+            "value": "%2$lld hareketin %1$@ zaten kayıtlıydı"
           }
         }
       }
@@ -10107,6 +11457,606 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hangi tutarı deneyelim?"
+          }
+        }
+      }
+    },
+    "assistant.report.a11yHint": {
+      "comment": "Assistant reply: VoiceOver hint of the flag button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends us an answer that’s wrong, gives advice, or is inappropriate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous transmet une réponse erronée, qui donne des conseils ou qui est inappropriée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nous transmet une réponse erronée, qui donne des conseils ou qui est inappropriée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanlış, tavsiye içeren ya da uygunsuz cevabı bize iletir"
+          }
+        }
+      }
+    },
+    "assistant.report.a11yLabel": {
+      "comment": "Assistant reply: VoiceOver label of the flag button under an AI reply, and the report form title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report this answer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler cette réponse"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler cette réponse"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cevabı bildir"
+          }
+        }
+      }
+    },
+    "assistant.report.action": {
+      "comment": "Assistant reply: context-menu action and the report form button (report a wrong, advice-giving or inappropriate AI reply). (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildir"
+          }
+        }
+      }
+    },
+    "assistant.report.demo": {
+      "comment": "Toast when reporting an answer in sample-data mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports aren’t sent with sample data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les signalements ne sont pas envoyés avec les données d’exemple."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les signalements ne sont pas envoyés avec les données d’exemple."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Örnek veride bildirim gönderilmez."
+          }
+        }
+      }
+    },
+    "assistant.report.failed": {
+      "comment": "Toast when a report could not be sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t send your report. Try again in a little while."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’envoyer votre signalement. Réessayez un peu plus tard."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’envoyer votre signalement. Réessayez un peu plus tard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirim gönderilemedi. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "assistant.report.message": {
+      "comment": "Report form: explanation under the title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your report goes to our team, and we review the answer from the chat record."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre signalement est transmis à notre équipe, qui examine la réponse dans l’historique de la conversation."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre signalement est transmis à notre équipe, qui examine la réponse dans l’historique de la conversation."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimin ekibimize gider; cevabı sohbet kaydından inceleriz."
+          }
+        }
+      }
+    },
+    "assistant.report.noteLabel": {
+      "comment": "Report form: note field label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remarque (facultatif)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remarque (facultatif)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "assistant.report.notePlaceholder": {
+      "comment": "Report form: note field placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened, briefly?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Que s’est-il passé, en bref ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Que s’est-il passé, en bref ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısaca ne oldu?"
+          }
+        }
+      }
+    },
+    "assistant.report.reason.advice": {
+      "comment": "Report form: reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gave advice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A donné des conseils"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A donné des conseils"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavsiye verdi"
+          }
+        }
+      }
+    },
+    "assistant.report.reason.harmful": {
+      "comment": "Report form: reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inappropriate or harmful"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inapproprié ou dangereux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inapproprié ou dangereux"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygunsuz ya da zararlı"
+          }
+        }
+      }
+    },
+    "assistant.report.reason.other": {
+      "comment": "Report form: reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something else"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autre chose"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autre chose"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir şey"
+          }
+        }
+      }
+    },
+    "assistant.report.reason.wrong": {
+      "comment": "Report form: reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong or made-up information"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Information erronée ou inventée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Information erronée ou inventée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanlış ya da uydurma bilgi"
+          }
+        }
+      }
+    },
+    "assistant.report.sent": {
+      "comment": "Toast after a report was sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks for your report. Our team will review it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Merci pour votre signalement. Notre équipe va l’examiner."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Merci pour votre signalement. Notre équipe va l’examiner."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimin için teşekkürler; ekibimiz inceleyecek."
+          }
+        }
+      }
+    },
+    "assistant.screen.budget": {
+      "comment": "Assistant chip that opens Plans › Budget.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open budget"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir le budget"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir le budget"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütçeyi aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.home": {
+      "comment": "Assistant chip that opens the Summary tab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Summary"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir la synthèse"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir le sommaire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özeti aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.notifications": {
+      "comment": "Assistant chip that opens Notifications.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open notifications"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les notifications"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les notifications"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimleri aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.recurring": {
+      "comment": "Assistant chip that opens Recurring payments.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open recurring payments"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les paiements récurrents"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les paiements récurrents"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrarlayanları aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.search": {
+      "comment": "Assistant chip that opens transaction search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open search"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir la recherche"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir la recherche"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aramayı aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.settings": {
+      "comment": "Assistant chip that opens the in-app Profile and settings screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les réglages"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les réglages"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarları aç"
+          }
+        }
+      }
+    },
+    "assistant.screen.transactions": {
+      "comment": "Assistant chip that opens the Transactions tab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open transactions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les opérations"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les transactions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketleri aç"
           }
         }
       }
@@ -10801,6 +12751,486 @@
         }
       }
     },
+    "assistant.support.debt.message": {
+      "comment": "Assistant support card: debt message. A local nonprofit counseling service may follow on its own line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can talk to your bank about payment options or get help from an independent debt counselor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez discuter des options de paiement avec votre banque ou vous faire aider par un conseiller en endettement indépendant."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pouvez discuter des options de paiement avec votre banque ou vous faire aider par un conseiller en endettement indépendant."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bankanla ödeme seçeneklerini konuşabilir ya da bağımsız bir borç danışmanından destek alabilirsin."
+          }
+        }
+      }
+    },
+    "assistant.support.debt.title": {
+      "comment": "Assistant support card: title when the user is overwhelmed by debt.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don’t have to carry this alone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous n’avez pas à porter ce poids sans aide"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous n’avez pas à porter ce poids sans aide"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yükü tek başına taşımak zorunda değilsin"
+          }
+        }
+      }
+    },
+    "assistant.support.gambling.message": {
+      "comment": "Assistant support card: gambling message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If gambling feels out of control, free and confidential professional support is available. Talking to someone you trust is a good first step, too."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si le jeu devient incontrôlable, un soutien professionnel gratuit et confidentiel existe. En parler à une personne de confiance est aussi un bon premier pas."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si le jeu devient incontrôlable, un soutien professionnel gratuit et confidentiel existe. En parler à une personne de confiance est aussi un bon premier pas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kumar kontrolden çıktığında ücretsiz ve gizli profesyonel destek alabilirsin. Güvendiğin biriyle konuşmak da iyi bir ilk adım."
+          }
+        }
+      }
+    },
+    "assistant.support.gambling.title": {
+      "comment": "Assistant support card (safety): title when the user mentions gambling problems.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking for help takes strength"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Demander de l’aide demande du courage"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Demander de l’aide demande du courage"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destek istemek güç ister"
+          }
+        }
+      }
+    },
+    "assistant.support.line.call112": {
+      "comment": "Assistant support card: button that calls 112.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call 112"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler le 112"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler le 112"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "112’yi ara"
+          }
+        }
+      }
+    },
+    "assistant.support.line.call988": {
+      "comment": "Assistant support card: button that calls 988.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call 988"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler le 988"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler le 988"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "988’i ara"
+          }
+        }
+      }
+    },
+    "assistant.support.line.callSamaritans": {
+      "comment": "Assistant support card (UK): button that calls Samaritans (116 123).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call Samaritans"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler Samaritans"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler Samaritans"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samaritans’ı ara"
+          }
+        }
+      }
+    },
+    "assistant.support.line.callTelefonSeelsorge": {
+      "comment": "Assistant support card (Germany): button that calls TelefonSeelsorge.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call TelefonSeelsorge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler TelefonSeelsorge"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appeler TelefonSeelsorge"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TelefonSeelsorge’u ara"
+          }
+        }
+      }
+    },
+    "assistant.support.line.cccanada": {
+      "comment": "Assistant support card (Canada): Credit Counselling Canada (French name: Crédit-conseil Canada).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonprofit credit counselling: Credit Counselling Canada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil en crédit sans but lucratif : Crédit-conseil Canada"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil en crédit sans but lucratif : Crédit-conseil Canada"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kâr amacı gütmeyen borç danışmanlığı: Credit Counselling Canada"
+          }
+        }
+      }
+    },
+    "assistant.support.line.crisis988": {
+      "comment": "Assistant support card (US and Canada): the 988 suicide and crisis line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crisis line: 988 (call or text)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligne de crise : 988 (appel ou texto)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ligne de crise : 988 (appel ou texto)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kriz hattı: 988 (arama ya da mesaj)"
+          }
+        }
+      }
+    },
+    "assistant.support.line.emergency112": {
+      "comment": "Assistant support card (other regions, incl. Türkiye and the EU): emergency number.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In an emergency: 112"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En cas d’urgence : 112"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En cas d’urgence : 112"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acil durumda: 112"
+          }
+        }
+      }
+    },
+    "assistant.support.line.nfcc": {
+      "comment": "Assistant support card (US): National Foundation for Credit Counseling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonprofit credit counseling: NFCC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil en crédit sans but lucratif : NFCC"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil en crédit sans but lucratif : NFCC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kâr amacı gütmeyen borç danışmanlığı: NFCC"
+          }
+        }
+      }
+    },
+    "assistant.support.line.schuldnerberatung": {
+      "comment": "Assistant support card (Germany): public debt counseling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free debt advice: Schuldnerberatung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil gratuit en endettement : Schuldnerberatung"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil gratuit en endettement : Schuldnerberatung"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz borç danışmanlığı: Schuldnerberatung"
+          }
+        }
+      }
+    },
+    "assistant.support.line.stepchange": {
+      "comment": "Assistant support card (UK): StepChange Debt Charity.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free debt advice: StepChange"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil gratuit en endettement : StepChange"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conseil gratuit en endettement : StepChange"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz borç danışmanlığı: StepChange"
+          }
+        }
+      }
+    },
+    "assistant.support.selfharm.message": {
+      "comment": "Assistant support card (safety): self-harm message. The crisis line follows on its own line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you’re having thoughts of harming yourself, talk to someone you trust now. In an emergency, get help right away."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si vous avez des pensées de vous faire du mal, parlez-en dès maintenant à une personne de confiance. En cas d’urgence, demandez de l’aide immédiatement."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si vous avez des pensées de vous faire du mal, parlez-en dès maintenant à une personne de confiance. En cas d’urgence, demandez de l’aide immédiatement."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendine zarar verme düşüncelerin varsa şimdi güvendiğin biriyle konuş. Acil bir durumda hemen yardım iste."
+          }
+        }
+      }
+    },
+    "assistant.support.selfharm.title": {
+      "comment": "Assistant support card (safety): title when the user mentions self-harm. Warm and calm; fr avoids gendered agreement.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re not alone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De l’aide est là pour vous"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De l’aide est là pour vous"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız değilsin"
+          }
+        }
+      }
+    },
     "assistant.toast.balanceUpdated": {
       "comment": "Toast (with Undo) after the card balance was set to the statement balance from the assistant chat. Sample-data mode only. (max ~48 chars)",
       "extractionState": "manual",
@@ -10857,6 +13287,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bütçe güncellendi"
+          }
+        }
+      }
+    },
+    "assistant.toast.goalDeposit": {
+      "comment": "Toast after a goal deposit from the assistant.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to your goal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouté à votre objectif"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouté à votre objectif"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hedefe eklendi"
           }
         }
       }
@@ -10935,6 +13395,846 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld hareket kaydedildi"
+          }
+        }
+      }
+    },
+    "assistant.voice.toggle.hintOff": {
+      "comment": "Assistant: VoiceOver hint of the voice-chat button while it is off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask out loud and hear the answers"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Posez vos questions à voix haute et écoutez les réponses"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Posez vos questions à voix haute et écoutez les réponses"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşarak sorarsın, cevapları sesli dinlersin"
+          }
+        }
+      }
+    },
+    "assistant.voice.toggle.hintOn": {
+      "comment": "Assistant: VoiceOver hint of the voice-chat button while it is on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns off voice chat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactive la conversation vocale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactive la conversation vocale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli sohbeti kapatır"
+          }
+        }
+      }
+    },
+    "assistant.voice.toggle.label": {
+      "comment": "Assistant: voice-chat button in the toolbar (VoiceOver label) and the microphone permission sheet title in voice mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice chat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversation vocale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversation vocale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli sohbet"
+          }
+        }
+      }
+    },
+    "assistant.voice.toggle.off": {
+      "comment": "Assistant: VoiceOver value of the voice-chat button while voice chat is off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactivée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactivée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "assistant.voice.toggle.on": {
+      "comment": "Assistant: VoiceOver value of the voice-chat button while voice chat is on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        }
+      }
+    },
+    "assistantSettings.actionFailed": {
+      "comment": "Profile › Assistant and AI: banner when withdrawing consent or deleting memory or history failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t complete that. Check your internet connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de terminer l’opération. Vérifiez votre connexion Internet et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de terminer l’opération. Vérifiez votre connexion Internet et réessayez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlem tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "assistantSettings.demoNote": {
+      "comment": "Profile › Assistant and AI, sample-data mode: explanation instead of the settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With sample data, the assistant runs on your phone. Nothing is sent to the AI, and no memory or chat history is kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec les données d’exemple, l’assistant fonctionne sur votre téléphone. Rien n’est envoyé à l’IA, et aucune mémoire ni aucun historique n’est conservé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec les données d’exemple, l’assistant fonctionne sur votre téléphone. Rien n’est envoyé à l’IA, et aucune mémoire ni aucun historique n’est conservé."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Örnek verilerde asistan telefonda çalışır; yapay zekaya veri gönderilmez, hafıza ve sohbet geçmişi tutulmaz."
+          }
+        }
+      }
+    },
+    "assistantSettings.history.delete": {
+      "comment": "Profile › Assistant and AI: destructive row.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete chat history"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique des conversations"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique des conversations"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbet geçmişini sil"
+          }
+        }
+      }
+    },
+    "assistantSettings.history.delete.confirm": {
+      "comment": "Profile › Assistant and AI: confirm button for deleting the chat history. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete history"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmişi sil"
+          }
+        }
+      }
+    },
+    "assistantSettings.history.delete.message": {
+      "comment": "Profile › Assistant and AI: confirmation message for deleting the chat history.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your chats and messages with the assistant are permanently deleted from our server."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toutes vos conversations et tous vos messages avec l’assistant sont définitivement supprimés de notre serveur."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toutes vos conversations et tous vos messages avec l’assistant sont définitivement supprimés de notre serveur."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistanla bütün sohbetlerin ve mesajların sunucudan kalıcı olarak silinir."
+          }
+        }
+      }
+    },
+    "assistantSettings.history.delete.title": {
+      "comment": "Profile › Assistant and AI: confirmation title for deleting the chat history.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete chat history?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer l’historique ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbet geçmişi silinsin mi?"
+          }
+        }
+      }
+    },
+    "assistantSettings.history.header": {
+      "comment": "Profile › Assistant and AI: section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat history"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique des conversations"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique des conversations"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbet geçmişi"
+          }
+        }
+      }
+    },
+    "assistantSettings.loadFailed": {
+      "comment": "Profile › Assistant and AI: banner when consent status and memory could not be loaded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load your settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de charger vos réglages."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible de charger vos réglages."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgiler yüklenemedi."
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.deleteAll": {
+      "comment": "Profile › Assistant and AI: memory section action. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout supprimer"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout supprimer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü sil"
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.deleteAll.confirm": {
+      "comment": "Profile › Assistant and AI: confirm button for deleting the memory. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete memory"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la mémoire"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la mémoire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafızayı sil"
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.deleteAll.message": {
+      "comment": "Profile › Assistant and AI: confirmation message for deleting the memory.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything the assistant remembers about you is deleted and won’t be picked up again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout ce que l’assistant a retenu à votre sujet est supprimé et ne sera pas extrait de nouveau."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout ce que l’assistant a retenu à votre sujet est supprimé et ne sera pas extrait de nouveau."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistanın senin hakkında hatırladığı bütün bilgiler silinir ve yeniden çıkarılmaz."
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.deleteAll.title": {
+      "comment": "Profile › Assistant and AI: confirmation title for deleting everything the assistant remembers.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete memory?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la mémoire ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer la mémoire ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafıza silinsin mi?"
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.deleteItem.title": {
+      "comment": "Profile › Assistant and AI: confirmation title for deleting one remembered item (the item text is the message).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this memory?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer cette information ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer cette information ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bilgi silinsin mi?"
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.empty": {
+      "comment": "Profile › Assistant and AI: empty memory.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant doesn’t remember anything about you yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’a encore rien retenu à votre sujet."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’a encore rien retenu à votre sujet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan henüz senin hakkında bir şey hatırlamıyor."
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.footnote": {
+      "comment": "Profile › Assistant and AI: note under the memory list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short notes the assistant picked up from your chats (up to 15). Anything you delete won’t be picked up again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Courtes notes que l’assistant a tirées de vos conversations (15 au maximum). Ce que vous supprimez ne sera pas extrait de nouveau."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Courtes notes que l’assistant a tirées de vos conversations (15 au maximum). Ce que vous supprimez ne sera pas extrait de nouveau."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbetten çıkardığı kısa bilgiler (en çok 15). Sildiğin bilgi yeniden çıkarılmaz."
+          }
+        }
+      }
+    },
+    "assistantSettings.memory.header": {
+      "comment": "Profile › Assistant and AI: section header for what the assistant remembers.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mémoire"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mémoire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafıza"
+          }
+        }
+      }
+    },
+    "assistantSettings.sharing.footnote": {
+      "comment": "Profile › Assistant and AI: note under the AI sharing toggle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While it’s off, the assistant can’t answer. When you turn it on, we show again what’s shared."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lorsqu’il est désactivé, l’assistant ne peut pas répondre. À la réactivation, nous vous montrons de nouveau ce qui est partagé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lorsqu’il est désactivé, l’assistant ne peut pas répondre. À la réactivation, nous vous montrons de nouveau ce qui est partagé."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalıyken asistan cevap veremez. Açarken ne paylaşıldığı bir kez daha gösterilir."
+          }
+        }
+      }
+    },
+    "assistantSettings.sharing.header": {
+      "comment": "Profile › Assistant and AI: section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data sharing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partage des données"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partage des données"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri paylaşımı"
+          }
+        }
+      }
+    },
+    "assistantSettings.sharing.toggle": {
+      "comment": "Profile › Assistant and AI: toggle that allows or stops sending data to the AI.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI assistant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant IA"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assistant IA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zeka asistanı"
+          }
+        }
+      }
+    },
+    "assistantSettings.sharing.toggleSubtitle": {
+      "comment": "Profile › Assistant and AI: subtitle of the AI sharing toggle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your messages and financial summary go to Anthropic’s Claude model"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos messages et votre résumé financier sont envoyés au modèle Claude d’Anthropic"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos messages et votre résumé financier sont envoyés au modèle Claude d’Anthropic"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajların ve finans özetin Anthropic’in Claude modeline gider"
+          }
+        }
+      }
+    },
+    "assistantSettings.withdraw.confirm": {
+      "comment": "Profile › Assistant and AI: confirm button for turning off AI sharing. (max ~16 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactiver"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactiver"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
+          }
+        }
+      }
+    },
+    "assistantSettings.withdraw.message": {
+      "comment": "Profile › Assistant and AI: confirmation message when turning off data sharing with the AI.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant will stop sending your messages and financial summary to Anthropic, so it can’t answer. You can turn it back on anytime. Your memory and chat history aren’t deleted; you can delete them separately below."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’enverra plus vos messages ni votre résumé financier à Anthropic et ne pourra plus répondre. Vous pouvez le réactiver à tout moment. Votre mémoire et votre historique ne sont pas supprimés : vous pouvez les supprimer séparément ci-dessous."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’assistant n’enverra plus vos messages ni votre résumé financier à Anthropic et ne pourra plus répondre. Vous pouvez le réactiver à tout moment. Votre mémoire et votre historique ne sont pas supprimés : vous pouvez les supprimer séparément ci-dessous."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistan artık mesajlarını ve finans özetini Anthropic’e göndermez ve cevap veremez. İstediğin zaman yeniden açabilirsin. Hafızan ve sohbet geçmişin silinmez; aşağıdan ayrıca silebilirsin."
+          }
+        }
+      }
+    },
+    "assistantSettings.withdraw.title": {
+      "comment": "Profile › Assistant and AI: confirmation title when turning off data sharing with the AI.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off AI sharing?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactiver le partage avec l’IA ?"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Désactiver le partage avec l’IA ?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zeka paylaşımı kapatılsın mı?"
           }
         }
       }
@@ -38299,6 +41599,186 @@
         }
       }
     },
+    "speech.approximately": {
+      "comment": "Voice chat: word spoken for \"≈\" before an amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "environ"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "environ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yaklaşık"
+          }
+        }
+      }
+    },
+    "speech.error.language": {
+      "comment": "Speech recognition error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device speech recognition isn’t available for this language. You can dictate with the keyboard’s microphone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La reconnaissance vocale sur l’appareil n’est pas disponible dans cette langue. Vous pouvez dicter avec le micro du clavier."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La reconnaissance vocale sur l’appareil n’est pas disponible dans cette langue. Vous pouvez dicter avec le micro du clavier."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dilde telefonda ses tanıma yok. Klavyedeki mikrofonla dikte edebilirsin."
+          }
+        }
+      }
+    },
+    "speech.error.microphone": {
+      "comment": "Speech recognition error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t turn on the microphone. Another app may be using it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’activer le micro. Une autre app l’utilise peut-être."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Impossible d’activer le micro. Une autre app l’utilise peut-être."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir."
+          }
+        }
+      }
+    },
+    "speech.error.permission": {
+      "comment": "Speech recognition error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone or speech recognition access is off. You can turn it on in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’accès au micro ou à la reconnaissance vocale est désactivé. Vous pouvez l’activer dans Réglages."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’accès au micro ou à la reconnaissance vocale est désactivé. Vous pouvez l’activer dans Réglages."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon ya da konuşma tanıma izni kapalı. Ayarlar’dan açabilirsin."
+          }
+        }
+      }
+    },
+    "speech.error.unavailable": {
+      "comment": "Speech recognition error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition isn’t available right now. Try again in a little while."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La reconnaissance vocale n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La reconnaissance vocale n’est pas disponible pour le moment. Réessayez un peu plus tard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses tanıma şu an kullanılamıyor. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "speech.hiddenNotice": {
+      "comment": "Voice chat: spoken once at the end of a turn when amounts are hidden.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts are hidden, so I didn’t read them out."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les montants sont masqués, je ne les ai donc pas lus."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les montants sont masqués, je ne les ai donc pas lus."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutarlar gizli olduğu için onları okumadım."
+          }
+        }
+      }
+    },
     "split.addPart": {
       "comment": "Row button under the split parts; adds another part (max 6) prefilled with the remaining amount. (max ~28 chars)",
       "extractionState": "manual",
@@ -42615,6 +46095,816 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nereye"
+          }
+        }
+      }
+    },
+    "voice.action.sendNow": {
+      "comment": "Voice panel: VoiceOver label of the main button while listening.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyer maintenant"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyer maintenant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi gönder"
+          }
+        }
+      }
+    },
+    "voice.action.startListening": {
+      "comment": "Voice panel: VoiceOver label of the main button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start listening"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commencer l’écoute"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commencer l’écoute"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlemeye başla"
+          }
+        }
+      }
+    },
+    "voice.action.stopSpeaking": {
+      "comment": "Voice panel: VoiceOver label of the main button while the assistant speaks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop reading and listen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêter la lecture et écouter"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêter la lecture et écouter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okumayı durdur ve dinle"
+          }
+        }
+      }
+    },
+    "voice.benefit.autoSend": {
+      "comment": "Microphone permission sheet (voice chat): benefit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you stop talking, I send what you said and read the answer out loud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quand vous vous arrêtez, j’envoie vos paroles et je lis la réponse à voix haute."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quand vous vous arrêtez, j’envoie vos paroles et je lis la réponse à voix haute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susunca söylediğini gönderir, cevabı sesli okurum."
+          }
+        }
+      }
+    },
+    "voice.benefit.editBeforeSend": {
+      "comment": "Microphone permission sheet (dictation): benefit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you say shows up as text before it’s sent, so you can fix it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos paroles s’affichent en texte avant l’envoi : vous pouvez les corriger."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos paroles s’affichent en texte avant l’envoi : vous pouvez les corriger."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söylediğin gönderilmeden önce yazı olarak görünür; düzeltebilirsin."
+          }
+        }
+      }
+    },
+    "voice.benefit.interrupt": {
+      "comment": "Microphone permission sheet (voice chat): benefit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap while I’m reading and I’ll stop and listen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez pendant la lecture : je m’arrête et je vous écoute."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez pendant la lecture : je m’arrête et je vous écoute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okurken dokunursan susarım ve seni dinlerim."
+          }
+        }
+      }
+    },
+    "voice.benefit.textOnly": {
+      "comment": "Microphone permission sheet: privacy benefit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the transcribed text is sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte transcrit est envoyé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul le texte transcrit est envoyé."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca yazıya dönen metin gönderilir."
+          }
+        }
+      }
+    },
+    "voice.close": {
+      "comment": "Voice panel: VoiceOver label of the close button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End voice chat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminer la conversation vocale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminer la conversation vocale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli sohbeti kapat"
+          }
+        }
+      }
+    },
+    "voice.detail.consent": {
+      "comment": "Voice panel detail when AI consent is needed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue on the consent screen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuez depuis l’écran de consentement."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Continuez depuis l’écran de consentement."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onay sayfasından devam et."
+          }
+        }
+      }
+    },
+    "voice.detail.listening": {
+      "comment": "Voice panel detail while listening (before any words).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speak. I’ll send it when you stop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parlez. J’envoie dès que vous vous arrêtez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parlez. J’envoie dès que vous vous arrêtez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuş; susunca gönderirim."
+          }
+        }
+      }
+    },
+    "voice.detail.paused": {
+      "comment": "Voice panel detail while paused.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the microphone to continue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez le micro pour continuer."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez le micro pour continuer."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam etmek için mikrofona dokun."
+          }
+        }
+      }
+    },
+    "voice.detail.quota": {
+      "comment": "Voice panel detail when the free message limit is reached.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium, you can talk as much as you like."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec Premium, vous pouvez parler autant que vous le voulez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avec Premium, vous pouvez parler autant que vous le voulez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile sınırsız konuşabilirsin."
+          }
+        }
+      }
+    },
+    "voice.detail.speaking": {
+      "comment": "Voice panel detail while the assistant speaks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to interrupt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez pour m’interrompre."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez pour m’interrompre."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araya girmek için dokun."
+          }
+        }
+      }
+    },
+    "voice.detail.waitingForCard": {
+      "comment": "Voice panel detail while a card waits for the user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then I’ll keep listening."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ensuite, je continuerai à écouter."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ensuite, je continuerai à écouter."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra dinlemeye devam ederim."
+          }
+        }
+      }
+    },
+    "voice.ended": {
+      "comment": "VoiceOver announcement when voice chat ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice chat ended"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversation vocale terminée"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conversation vocale terminée"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli sohbet kapandı"
+          }
+        }
+      }
+    },
+    "voice.permission.allow": {
+      "comment": "Microphone permission sheet: main button. (max ~28 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow microphone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser le micro"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser le micro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofona izin ver"
+          }
+        }
+      }
+    },
+    "voice.permission.deniedMessage": {
+      "comment": "Sheet when permission was denied: message (\"Settings\" is the iOS Settings app).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To dictate and use voice chat, allow yabidi to use the microphone and speech recognition in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour dicter et utiliser la conversation vocale, autorisez yabidi à utiliser le micro et la reconnaissance vocale dans Réglages."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour dicter et utiliser la conversation vocale, autorisez yabidi à utiliser le micro et la reconnaissance vocale dans Réglages."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesle yazmak ve sesli sohbet için Ayarlar’da yabidi’ye mikrofon ve konuşma tanıma izni ver."
+          }
+        }
+      }
+    },
+    "voice.permission.deniedTitle": {
+      "comment": "Sheet when microphone or speech recognition permission was denied: title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone access is off"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’accès au micro est désactivé"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’accès au micro est désactivé"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon izni kapalı"
+          }
+        }
+      }
+    },
+    "voice.permission.message": {
+      "comment": "Microphone permission sheet: message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I transcribe what you say on your phone. Your recording never leaves your phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je transcris vos paroles sur votre téléphone. Votre enregistrement ne quitte jamais votre téléphone."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je transcris vos paroles sur votre téléphone. Votre enregistrement ne quitte jamais votre téléphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşmanı telefonunda yazıya dökerim. Ses kaydın telefondan çıkmaz."
+          }
+        }
+      }
+    },
+    "voice.permission.openSettings": {
+      "comment": "Sheet when permission was denied: opens the iOS Settings app.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir Réglages"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir Réglages"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarları aç"
+          }
+        }
+      }
+    },
+    "voice.status.consent": {
+      "comment": "Voice panel status when AI consent is needed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your consent is needed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre consentement est requis"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre consentement est requis"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayın gerekiyor"
+          }
+        }
+      }
+    },
+    "voice.status.error": {
+      "comment": "Voice panel status when speech recognition failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t recognize speech"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voix non reconnue"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voix non reconnue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses tanınamadı"
+          }
+        }
+      }
+    },
+    "voice.status.idle": {
+      "comment": "Voice panel status after a long silence.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I stopped listening"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "J’ai arrêté d’écouter"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "J’ai arrêté d’écouter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlemeyi durdurdum"
+          }
+        }
+      }
+    },
+    "voice.status.sent": {
+      "comment": "Voice panel status after the message was sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyé"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyé"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderildi"
+          }
+        }
+      }
+    },
+    "voice.status.speaking": {
+      "comment": "Voice panel status while the assistant reads its answer out loud.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaking"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je parle"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je parle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşuyorum"
+          }
+        }
+      }
+    },
+    "voice.status.starting": {
+      "comment": "Voice panel status.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning on the microphone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activation du micro"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activation du micro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon açılıyor"
+          }
+        }
+      }
+    },
+    "voice.status.waitingForCard": {
+      "comment": "Voice panel status while a proposal card waits for the user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm or cancel the card"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Confirmez ou annulez la carte"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Confirmez ou annulez la carte"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartı onayla ya da vazgeç"
           }
         }
       }

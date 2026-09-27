@@ -72,7 +72,7 @@ enum AsstToolCards {
     private static func goalDeposit(_ input: JSONValue, id: String, store: AppStore) -> AsstBody? {
         guard let amount = input["amount"]?.decimalValue, amount > 0 else { return nil }
         guard let goal = input["goalName"]?.stringValue.flatMap({ goal(named: $0, store: store) }) else {
-            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hedeflere git"), systemImage: "target",
+            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipGoToGoals), systemImage: "target",
                                                        action: .openGoals)]))
         }
         return .card(AsstCard(kind: .goalDeposit(AsstGoalDeposit(goalID: goal.id, amount: amount)), toolUseID: id))
@@ -81,7 +81,7 @@ enum AsstToolCards {
     /// `debt_payment`: borç ödemesi onayı (tutar yoksa ödeme ekranına götürür).
     private static func debtPayment(_ input: JSONValue, id: String, store: AppStore) -> AsstBody? {
         guard let debt = input["debtName"]?.stringValue.flatMap({ account(named: $0, in: store.openDebts) }) else {
-            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Borç planını aç"), systemImage: "list.bullet",
+            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantActionOpenPayoffPlan), systemImage: "list.bullet",
                                                        action: .openDebts)]))
         }
         let amount = input["amount"]?.decimalValue.flatMap { $0 > 0 ? $0 : nil }
@@ -91,7 +91,7 @@ enum AsstToolCards {
     /// `propose_account_update`: kart ya da hesap bilgisi güncelleme onayı.
     private static func accountUpdate(_ input: JSONValue, id: String, store: AppStore) -> AsstBody? {
         guard let account = input["accountName"]?.stringValue.flatMap({ account(named: $0, in: store.activeAccounts) }) else {
-            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Hesaplarım"), systemImage: "wallet.bifold",
+            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantChipMyAccounts), systemImage: "wallet.bifold",
                                                        action: .openAccounts)]))
         }
         let update = AsstAccountUpdate(accountID: account.id,
@@ -108,7 +108,7 @@ enum AsstToolCards {
     private static func summary(_ input: JSONValue) -> AsstBody {
         switch input["period"]?.stringValue {
         case "last_month", "last_30_days":
-            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: "Raporu aç"), systemImage: "chart.bar",
+            return .chips(AsstChipSet(chips: [AsstChip(title: String(localized: .assistantCardOpenReport), systemImage: "chart.bar",
                                                        action: .openScreen(.report))]))
         default:
             return .card(AsstCard(kind: .spendingSummary))

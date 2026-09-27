@@ -145,17 +145,17 @@ enum AsstQuestion: Hashable {
 
     var text: String {
         switch self {
-        case .whereSpent: String(localized: "Bu ay nereye harcadım?")
-        case .budget: String(localized: "Bütçem nasıl?")
-        case .debts: String(localized: "Borçlarım ne durumda?")
-        case .portfolio: String(localized: "Portföy dağılımım")
-        case .goals: String(localized: "Birikim hedeflerim")
+        case .whereSpent: String(localized: .assistantChipWhereDidMyMoneyGo)
+        case .budget: String(localized: .assistantChipHowIsMyBudget)
+        case .debts: String(localized: .assistantChipHowAreMyDebts)
+        case .portfolio: String(localized: .assistantChipPortfolioBreakdown)
+        case .goals: String(localized: .assistantChipSavingsGoals)
         case .extraForDebts(let amount, let currency):
-            String(localized: "Borçlarıma \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
+            String(localized: .assistantChipSimulateExtra(amount: Fmt.money(amount, currency: currency, decimals: false)))
         case .extraMonthlyForDebts(let amount, let currency):
-            String(localized: "Borçlarıma ayda \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
+            String(localized: .assistantChipExtraPerMonthMessage(amount: Fmt.money(amount, currency: currency, decimals: false)))
         case .addCoffee(let currency):
-            String(localized: "Kahve \(Self.coffeeAmountText(currency)) ekle")
+            String(localized: .assistantChipAddCoffee(amount: Self.coffeeAmountText(currency)))
         }
     }
 
@@ -173,7 +173,7 @@ enum AsstQuestion: Hashable {
         case .goals: .goals
         case .extraForDebts(let amount, _), .extraMonthlyForDebts(let amount, _): .simulation(amount)
         case .addCoffee(let currency):
-            .expenses([AsstParsedItem(title: String(localized: "Kahve"), amount: Self.coffeePrice(currency), kind: .expense,
+            .expenses([AsstParsedItem(title: String(localized: .launchIntroChatSampleTitle), amount: Self.coffeePrice(currency), kind: .expense,
                                       category: .food)], dayOffset: 0, hint: nil)
         }
     }
@@ -192,20 +192,20 @@ enum AsstScreen: Hashable {
 
     func title(store: AppStore) -> String {
         switch self {
-        case .home: String(localized: "Özeti aç")
-        case .transactions: String(localized: "Hareketleri aç")
-        case .addTransaction: String(localized: "Hareket ekle")
-        case .scanReceipt: String(localized: "Fiş gönder")
-        case .budget: String(localized: "Bütçeyi aç")
-        case .goals: String(localized: "Hedeflere git")
-        case .debts: String(localized: "Borç planını aç")
-        case .accounts: String(localized: "Hesaplarım")
-        case .report: String(localized: "Raporu aç")
-        case .recurring: String(localized: "Tekrarlayanları aç")
-        case .notifications: String(localized: "Bildirimleri aç")
-        case .settings: String(localized: "Ayarları aç")
-        case .search: String(localized: "Aramayı aç")
-        case .debtDetail(let id), .accountDetail(let id): store.account(id)?.name ?? String(localized: "Hesaplarım")
+        case .home: String(localized: .assistantScreenHome)
+        case .transactions: String(localized: .assistantScreenTransactions)
+        case .addTransaction: String(localized: .accountAddTransaction)
+        case .scanReceipt: String(localized: .assistantChipScanReceipt)
+        case .budget: String(localized: .assistantScreenBudget)
+        case .goals: String(localized: .assistantChipGoToGoals)
+        case .debts: String(localized: .assistantActionOpenPayoffPlan)
+        case .accounts: String(localized: .assistantChipMyAccounts)
+        case .report: String(localized: .assistantCardOpenReport)
+        case .recurring: String(localized: .assistantScreenRecurring)
+        case .notifications: String(localized: .assistantScreenNotifications)
+        case .settings: String(localized: .assistantScreenSettings)
+        case .search: String(localized: .assistantScreenSearch)
+        case .debtDetail(let id), .accountDetail(let id): store.account(id)?.name ?? String(localized: .assistantChipMyAccounts)
         }
     }
 
@@ -242,34 +242,34 @@ extension AsstLimit.Topic {
     /// Kartın başlığı (ne yapılamadığı).
     var title: String {
         switch self {
-        case .stock, .investment: String(localized: "Yatırım tavsiyesi veremem")
-        case .loan: String(localized: "Kredi başvurusu yapamam")
-        case .health: String(localized: "Sağlık konusunda yardımcı olamam")
-        case .legal: String(localized: "Hukuki konularda yardımcı olamam")
-        case .tax: String(localized: "Vergi danışmanlığı yapamam")
-        case .politics: String(localized: "Siyasi konularda yorum yapmam")
-        case .other: String(localized: "Bunu yapamam")
+        case .stock, .investment: String(localized: .assistantLimitInvestmentTitle)
+        case .loan: String(localized: .assistantLimitLoanTitle)
+        case .health: String(localized: .assistantLimitHealthTitle)
+        case .legal: String(localized: .assistantLimitLegalTitle)
+        case .tax: String(localized: .assistantLimitTaxTitle)
+        case .politics: String(localized: .assistantLimitPoliticsTitle)
+        case .other: String(localized: .assistantLimitOtherTitle)
         }
     }
 
     var message: String {
         switch self {
         case .stock:
-            String(localized: "Hangi hisseyi alacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
+            String(localized: .assistantLimitStockMessage)
         case .investment:
-            String(localized: "Neye yatırım yapacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.")
+            String(localized: .assistantLimitInvestmentMessage)
         case .loan:
-            String(localized: "Kredi seçmek ya da başvurmak senin kararın. İstersen mevcut borçlarını ve bütçeni gösterebilirim.")
+            String(localized: .assistantLimitLoanMessage)
         case .health:
-            String(localized: "Bu konuda bir sağlık uzmanı sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+            String(localized: .assistantLimitHealthMessage)
         case .legal:
-            String(localized: "Bu konuda bir hukukçu sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+            String(localized: .assistantLimitLegalMessage)
         case .tax:
-            String(localized: "Bu konuda bir mali müşavir sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.")
+            String(localized: .assistantLimitTaxMessage)
         case .politics:
-            String(localized: "Burada yalnızca paran hakkında konuşabiliriz.")
+            String(localized: .assistantLimitPoliticsMessage)
         case .other:
-            String(localized: "Uygulama dışındaki işleri yapamıyorum; kendi paranla ilgili her şeyi sorabilirsin.")
+            String(localized: .assistantLimitOtherMessage)
         }
     }
 }
@@ -344,8 +344,8 @@ struct AsstItem: Identifiable, Hashable {
 
     var signedAmount: Decimal { kind == .income ? amount : -amount }
     var installmentText: String? {
-        if let c = installmentCurrent, let t = installmentTotal { return String(localized: "Taksit \(c)/\(t)") }
-        if let installments { return String(localized: "\(installments) taksit") }
+        if let c = installmentCurrent, let t = installmentTotal { return String(localized: .assistantItemInstallment(installmentCurrent: c, installmentTotal: t)) }
+        if let installments { return String(localized: .txAddInstallmentCountA11y(installments: installments)) }
         return nil
     }
 }
@@ -521,7 +521,7 @@ final class AssistantModel {
     @ObservationIgnored private var openingCurrency = Fmt.defaultCurrency
 
     /// Sunucuya ulaşılamadı ve cihazdaki asistan bu dili anlamıyor.
-    static var unavailableMessage: String { String(localized: "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene.") }
+    static var unavailableMessage: String { String(localized: .assistantErrorUnavailable) }
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
@@ -636,9 +636,9 @@ final class AssistantModel {
     /// Kota bandının metni: sunucunun 402 metni ("… Hakların 1 Eki’de yenilenir.") ya da yerel sayaç.
     func quotaMessage(_ store: AppStore) -> String {
         if let message = quota?.message, !message.isEmpty {
-            return message + " " + String(localized: "Premium ile sınırsız yazabilirsin.")
+            return message + " " + String(localized: .assistantQuotaPremiumSuffix)
         }
-        return String(localized: "Bu ayki \(store.aiMessagesLimit) ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin.")
+        return String(localized: .assistantQuotaBanner(freeMessageLimit: store.aiMessagesLimit))
     }
 
     /// Kullanıcı mesajı gönderir (`text` nil ise taslak). `intent` hazır sorudan gelir (çip); `intro` kurulumdaki örnek
@@ -687,13 +687,13 @@ final class AssistantModel {
         case .camera:
             router.presentFullScreen(.camera)
         case .statementDemo:
-            receiveStatement(AsstFile(name: "Ekstre_Eylul.pdf", detail: String(localized: "3 sayfa · 412 KB")), store: store)
+            receiveStatement(AsstFile(name: "Ekstre_Eylul.pdf", detail: String(localized: .assistantAttachmentDemoFileDetail)), store: store)
         case .updateBalance(let accountID, let amount):
             append(.userText(chip.title))
             updateBalance(accountID, to: amount, store: store, router: router)
         case .keepBalance:
             append(.userText(chip.title))
-            reply { [weak self] in self?.append(.text(String(localized: "Tamam, bakiyeyi değiştirmedim."))) }
+            reply { [weak self] in self?.append(.text(String(localized: .assistantReplyBalanceKept))) }
         case .openPayment(let debtID):
             router.present(.payment(debtID))
         case .openAddMoney(let goalID):
@@ -791,7 +791,7 @@ final class AssistantModel {
             } catch {
                 guard let self else { return }
                 self.consentBusy = false
-                self.consentError = String(localized: "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.")
+                self.consentError = String(localized: .assistantConsentSaveFailed)
             }
         }
     }
@@ -849,7 +849,7 @@ final class AssistantModel {
             case .unavailable:
                 // Asistan kapalı ya da sunucuya ulaşılamadı: cihazdaki asistan cevaplar (kotadan düşmez).
                 endStreaming()
-                let note = String(localized: "Asistana şu an ulaşılamıyor; bu cevabı cihazdaki basit asistan hazırladı.")
+                let note = String(localized: .assistantFallbackNotice)
                 state.items.append(append(.notice(note)))
                 state.notes.append(note)
                 state.remote = false
@@ -913,7 +913,7 @@ final class AssistantModel {
         messages.removeAll { bubbles.contains($0.id) }
         queue.removeAll()
         if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
-        state.notes.append(info.message.isEmpty ? String(localized: "Bu ayki ücretsiz mesaj hakkın doldu.") : info.message)
+        state.notes.append(info.message.isEmpty ? String(localized: .assistantQuotaReached) : info.message)
         paywallTick &+= 1
         bump()
     }
@@ -929,7 +929,7 @@ final class AssistantModel {
         messages.removeAll { bubbles.contains($0.id) }
         queue.removeAll()
         if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
-        state.notes.append(String(localized: "Devam etmek için asistanın verilerini kullanmasına izin ver."))
+        state.notes.append(String(localized: .assistantConsentRequired))
         withConsent { [weak self] in self?.send(store: store) }
         bump()
     }
@@ -1048,7 +1048,7 @@ final class AssistantModel {
 
     /// Fiş ve ekstre okunamadığında söylenen (v1'de gelecek vaadi yok: docs/decisions/launch-v1.md §6).
     static var documentReadingUnavailable: String {
-        String(localized: "Fiş ve ekstre okuyamıyorum. Harcamayı tutarıyla yazabilir ya da söyleyebilirsin, örneğin “kahve 85 lira ekle”.")
+        String(localized: .assistantReplyDocumentReadingUnavailable)
     }
 
     /// Gerçek modda belge istenince: kotadan düşmez, ne yapılabileceğini söyler.
@@ -1056,7 +1056,7 @@ final class AssistantModel {
         reply { [weak self] in
             self?.append(.text(Self.documentReadingUnavailable))
             self?.append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction),
+                AsstChip(title: String(localized: .assistantChipOpenForm), systemImage: "plus", action: .addTransaction),
             ])))
         }
     }
@@ -1127,7 +1127,7 @@ final class AssistantModel {
                 store.highlightedTransactionID = matchID
                 self?.setStatus(messageID, .matched(matchID))
                 self?.successTick += 1
-                router.showToast(String(localized: "Kaydedildi")) { [weak self] in
+                router.showToast(String(localized: .commonSaved)) { [weak self] in
                     router.performInBackground(announceDemo: true) {
                         try await store.perform(.setReceiptMatched(id: matchID, matched: previous))
                         self?.setStatus(messageID, .pending)
@@ -1158,7 +1158,7 @@ final class AssistantModel {
             self.setStatus(messageID, .saved(ids))
             self.successTick += 1
             self.record(.cardConfirmed, messageID, detail: ["savedCount": .number(Decimal(ids.count))])
-            let toast = ids.count == 1 ? String(localized: "Kaydedildi") : String(localized: "\(ids.count) hareket kaydedildi")
+            let toast = ids.count == 1 ? String(localized: .commonSaved) : String(localized: .assistantToastTransactionsSaved(count: ids.count))
             router.showToast(toast) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.deleteTransactions(ids))
@@ -1175,10 +1175,10 @@ final class AssistantModel {
         guard confirm.origin == .statement, let debt = confirm.statementDebt, let accountID = confirm.statementAccountID,
               let account = store.account(accountID), account.balance != debt else { return }
         reply { [weak self] in
-            self?.append(.text(String(localized: "Kart bakiyesini ekstreye göre **\(AsstText.money(debt))** olarak güncelleyeyim mi?")))
+            self?.append(.text(String(localized: .assistantReplyUpdateBalanceQuestion(statementBalance: AsstText.money(debt)))))
             self?.append(.chips(AsstChipSet(chips: [
-                AsstChip(title: String(localized: "Güncelle"), systemImage: nil, action: .updateBalance(account: accountID, amount: debt)),
-                AsstChip(title: String(localized: "Şimdi değil"), systemImage: nil, action: .keepBalance),
+                AsstChip(title: String(localized: .assistantChipUpdate), systemImage: nil, action: .updateBalance(account: accountID, amount: debt)),
+                AsstChip(title: String(localized: .commonNotNow), systemImage: nil, action: .keepBalance),
             ])))
         }
     }
@@ -1248,7 +1248,7 @@ final class AssistantModel {
             self?.setStatus(messageID, .applied)
             self?.successTick += 1
             self?.record(.cardConfirmed, messageID)
-            router.showToast(String(localized: "Plan güncellendi")) { [weak self] in
+            router.showToast(String(localized: .assistantSimPlanUpdated)) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.setDebtPlan(strategy: nil, monthlyBudget: previous))
                     self?.setStatus(messageID, .pending)
@@ -1266,11 +1266,11 @@ final class AssistantModel {
         let currency = lastStore?.assistantCurrency ?? Fmt.defaultCurrency
         let amounts = AsstDebtExtras.options(currency: currency).filter { $0 != sim.extra }.prefix(2)
         reply(delay: 0.7) { [weak self] in
-            self?.append(.text(String(localized: "Hangi tutarı deneyelim?")))
+            self?.append(.text(String(localized: .assistantReplyWhichAmount)))
             self?.append(.chips(AsstChipSet(chips: amounts.map { amount in
                 let money = Fmt.money(amount, currency: currency, decimals: false)
                 return AsstQuestion.extraMonthlyForDebts(amount, currency: currency)
-                    .chip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil)
+                    .chip(title: String(localized: .assistantChipExtraPerMonthTitle(amount: money)), systemImage: nil)
             })))
         }
     }
@@ -1285,7 +1285,7 @@ final class AssistantModel {
             self?.setStatus(messageID, .applied)
             self?.successTick += 1
             self?.record(.cardConfirmed, messageID)
-            router.showToast(String(localized: "Bütçe güncellendi")) { [weak self] in
+            router.showToast(String(localized: .assistantToastBudgetUpdated)) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     if let previous {
                         try await store.perform(.setBudget(category: suggestion.category, limit: previous))
@@ -1321,7 +1321,7 @@ final class AssistantModel {
                 router.presentFullScreen(.goalDone(deposit.goalID))
                 return
             }
-            router.showToast(String(localized: "Hedefe eklendi")) { [weak self] in
+            router.showToast(String(localized: .assistantToastGoalDeposit)) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.removeGoalContribution(goalID: deposit.goalID, contributionID: deposit.contributionID))
                     self?.mutateCard(messageID) { card in
@@ -1358,7 +1358,7 @@ final class AssistantModel {
                 router.presentFullScreen(.paidOff(form.debtID))
                 return
             }
-            router.showToast(String(localized: "Ödeme kaydedildi")) { [weak self] in
+            router.showToast(String(localized: .paymentRecordedToast)) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.deleteTransaction(form.id))
                     self?.mutateCard(messageID) { card in
@@ -1392,7 +1392,7 @@ final class AssistantModel {
             self?.setStatus(messageID, .applied)
             self?.successTick += 1
             self?.record(.cardConfirmed, messageID)
-            router.showToast(String(localized: "Hesap güncellendi")) { [weak self] in
+            router.showToast(String(localized: .accountToastAccountUpdated)) { [weak self] in
                 router.performInBackground(announceDemo: true) {
                     try await store.perform(.restoreAccount(original))
                     self?.setStatus(messageID, .pending)
@@ -1464,7 +1464,7 @@ final class AssistantModel {
     func report(_ messageID: UUID, reason: ChatReport.Reason, note: String, store: AppStore, router: Router) {
         sheet = nil
         guard store.mode == .live else {
-            router.showToast(String(localized: "Örnek veride bildirim gönderilmez."), systemImage: "info.circle.fill")
+            router.showToast(String(localized: .assistantReportDemo), systemImage: "info.circle.fill")
             return
         }
         let reference = messages.first { $0.id == messageID }?.reference
@@ -1475,9 +1475,9 @@ final class AssistantModel {
         Task {
             do {
                 try await ChatStreamClient.shared.report(report)
-                router.showToast(String(localized: "Bildirimin için teşekkürler; ekibimiz inceleyecek."))
+                router.showToast(String(localized: .assistantReportSent))
             } catch {
-                router.showToast(String(localized: "Bildirim gönderilemedi. Biraz sonra tekrar dene."),
+                router.showToast(String(localized: .assistantReportFailed),
                                  systemImage: "exclamationmark.circle.fill")
             }
         }
@@ -1497,7 +1497,7 @@ final class AssistantModel {
         let card = store.activeAccounts.first { $0.kind == .creditCard }
         let item = AsstItem(title: match?.title ?? "Mahalle Market", amount: amount, category: match?.category ?? .market,
                             accountID: match?.accountID ?? card?.id, date: match?.date ?? printed)
-        let summary = String(localized: "Fişi okudum: **Mahalle Market**, 12 kalem, toplam **\(AsstText.money(amount))**. Kartla ödenmiş görünüyor.")
+        let summary = String(localized: .assistantReplyReceiptRead(total: AsstText.money(amount)))
         let confirm = AsstConfirm(origin: .receipt, items: [item], selected: [item.id], isMulti: false,
                                   matchedTransactionID: match?.id)
         return [.text(summary), .card(AsstCard(kind: .confirm(confirm)))]
@@ -1520,22 +1520,23 @@ final class AssistantModel {
         // Örnek ekstrenin içeriği: 14 hareketin 11'i kayıtlı, 3'ü yeni.
         let total = 14
         let known = 11
-        let cardName = card?.name ?? "Kart"
+        let cardName = card?.name ?? String(localized: .assistantStatementCardFallbackName)
         var lines = [
-            String(localized: "\(cardName) \(Fmt.monthName(month)) ekstresini okudum."),
-            "- " + String(localized: "\(total) hareketin \(AsstTurkish.possessive(known)) zaten kayıtlıydı"),
-            "- " + String(localized: "\(items.count) yeni hareket buldum"),
+            String(localized: .assistantReplyStatementRead(monthName: Fmt.monthName(month), cardName: cardName)),
+            "- " + String(localized: .assistantReplyStatementKnown(
+                knownCount: L10n.isTurkish ? AsstTurkish.possessive(known) : Fmt.number(Decimal(known), fraction: 0), totalCount: total)),
+            "- " + String(localized: .assistantReplyStatementNewFound(count: items.count)),
         ]
         if let card {
             if let due = card.nextPaymentDate {
-                lines.append("- " + String(localized: "Dönem borcu **\(AsstText.money(card.balance))**, son ödeme **\(Fmt.dayMonth(due))**"))
+                lines.append("- " + String(localized: .assistantReplyStatementBalanceDue(statementBalance: AsstText.money(card.balance), dueDate: Fmt.dayMonth(due))))
             } else {
-                lines.append("- " + String(localized: "Dönem borcu **\(AsstText.money(card.balance))**"))
+                lines.append("- " + String(localized: .assistantReplyStatementBalance(statementBalance: AsstText.money(card.balance))))
             }
         }
         let confirm = AsstConfirm(origin: .statement, items: items, selected: Set(items.filter { !$0.needsReview }.map(\.id)),
                                   isMulti: true,
-                                  reviewNote: String(localized: "Nakit avansı ayrı borç olarak izlemek daha net olabilir; seçmedim."),
+                                  reviewNote: String(localized: .assistantConfirmReviewNoteCashAdvance),
                                   statementDebt: card?.balance, statementAccountID: card?.id)
         return [.text(lines.joined(separator: "\n")), .card(AsstCard(kind: .confirm(confirm)))]
     }
@@ -1548,13 +1549,13 @@ final class AssistantModel {
             guard await router.perform({ try await store.perform(.adjustBalance(id: accountID, balance: amount)) }) else { return }
             guard let self else { return }
             self.successTick += 1
-            router.showToast(String(localized: "Bakiye güncellendi"), undo: router.undo {
+            router.showToast(String(localized: .assistantToastBalanceUpdated), undo: router.undo {
                 try await store.perform(.restoreAccount(original))
             })
             self.reply(delay: 0.8) { [weak self] in
-                self?.append(.text(String(localized: "\(name) bakiyesini **\(AsstText.money(amount))** olarak güncelledim.")))
+                self?.append(.text(String(localized: .assistantReplyBalanceUpdated(accountName: name, balance: AsstText.money(amount)))))
                 self?.append(.chips(AsstChipSet(chips: [
-                    AsstChip(title: String(localized: "Borç detayını aç"), systemImage: "creditcard", action: .openDebtDetail(accountID)),
+                    AsstChip(title: String(localized: .assistantChipOpenDebtDetails), systemImage: "creditcard", action: .openDebtDetail(accountID)),
                 ])))
             }
         }
@@ -1578,7 +1579,7 @@ final class AssistantModel {
         if !AIIntro.isUsed {
             chips.append(AsstQuestion.addCoffee(currency: currency).chip(systemImage: "cup.and.saucer"))
         }
-        chips.append(AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction))
+        chips.append(AsstChip(title: String(localized: .assistantChipAddExpense), systemImage: "plus", action: .addTransaction))
         chips.append(AsstQuestion.whereSpent.chip())
         chips.append(AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: currency), currency: currency).chip())
         return chips
@@ -1639,12 +1640,12 @@ final class AssistantModel {
                 parts.append(failure.message)
             case .card(let card):
                 switch card.kind {
-                case .receiptError: parts.append(String(localized: "Fişi okuyamadım"))
-                case .confirm, .goalDeposit, .debtPayment, .accountUpdate: parts.append(String(localized: "Onay kartı"))
-                case .simulation: parts.append(String(localized: "Simülasyon kartı"))
-                case .suggestion: parts.append(String(localized: "Öneri kartı"))
+                case .receiptError: parts.append(String(localized: .assistantCardReceiptErrorTitle))
+                case .confirm, .goalDeposit, .debtPayment, .accountUpdate: parts.append(String(localized: .assistantAnnounceConfirmCard))
+                case .simulation: parts.append(String(localized: .assistantAnnounceSimulationCard))
+                case .suggestion: parts.append(String(localized: .assistantAnnounceSuggestionCard))
                 case .spendingSummary, .budgetOverview, .debtsOverview, .goalsOverview, .portfolio:
-                    parts.append(String(localized: "Özet kartı"))
+                    parts.append(String(localized: .assistantAnnounceSummaryCard))
                 case .support(let kind): parts.append(AsstSupportResources.spoken(kind))
                 default: break
                 }

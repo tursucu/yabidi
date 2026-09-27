@@ -114,7 +114,7 @@ struct CameraView: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel("Kapat")
+                .accessibilityLabel(.commonClose)
 
                 Spacer(minLength: 0)
 
@@ -142,7 +142,7 @@ struct CameraView: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel(flashAuto ? Text("Flaş: otomatik") : Text("Flaş: kapalı"))
+                .accessibilityLabel(flashAuto ? Text(.cameraFlashAutoA11yLabel) : Text(.cameraFlashOffA11yLabel))
             }
             .foregroundStyle(.ybText)
         }
@@ -152,10 +152,10 @@ struct CameraView: View {
 
     private func scanTitle(locked: Bool) -> Text {
         switch (mode, locked) {
-        case (.receipt, true): Text("Fiş algılandı")
-        case (.receipt, false): Text("Fişi çerçeveye al")
-        case (.document, true): Text("Belge algılandı")
-        case (.document, false): Text("Belgeyi çerçeveye al")
+        case (.receipt, true): Text(.cameraScanReceiptDetected)
+        case (.receipt, false): Text(.cameraScanFrameReceipt)
+        case (.document, true): Text(.cameraScanDocumentDetected)
+        case (.document, false): Text(.cameraScanFrameDocument)
         }
     }
 
@@ -163,9 +163,9 @@ struct CameraView: View {
 
     private var controls: some View {
         VStack(spacing: 18) {
-            Picker("Tarama türü", selection: $mode) {
-                Text("Fiş").tag(Mode.receipt)
-                Text("Belge").tag(Mode.document)
+            Picker(.cameraModePickerLabel, selection: $mode) {
+                Text(.cameraModeReceipt).tag(Mode.receipt)
+                Text(.cameraModeDocument).tag(Mode.document)
             }
             .pickerStyle(.segmented)
             .frame(width: 180)
@@ -183,7 +183,7 @@ struct CameraView: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .rect(cornerRadius: YBRadius.md))
-                .accessibilityLabel("Galeriden seç")
+                .accessibilityLabel(.cameraChooseFromLibraryA11yLabel)
 
                 Spacer()
 
@@ -197,21 +197,21 @@ struct CameraView: View {
                     .contentShape(Circle())
                 }
                 .buttonStyle(ShutterStyle())
-                .accessibilityLabel("Çek")
+                .accessibilityLabel(.cameraShutterA11yLabel)
 
                 Spacer()
 
                 Button {
                     enterManually()
                 } label: {
-                    Text("Elle")
+                    Text(.cameraManualButton)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.ybText)
                         .frame(minWidth: YBSize.touchMin, minHeight: YBSize.touchMin)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Elle gir")
+                .accessibilityLabel(.assistantActionEnterManually)
             }
             .padding(.horizontal, 56)
         }
@@ -234,7 +234,7 @@ struct CameraView: View {
             locked = true
         }
         UIAccessibility.post(notification: .announcement,
-                             argument: mode == .receipt ? String(localized: "Fiş algılandı") : String(localized: "Belge algılandı"))
+                             argument: mode == .receipt ? String(localized: .cameraScanReceiptDetected) : String(localized: .cameraScanDocumentDetected))
         try? await Task.sleep(for: .seconds(0.8))
         guard !Task.isCancelled else { return }
         capture()

@@ -7430,6 +7430,147 @@
   }
  },
  {
+  "id": "assistant.card.assets.title",
+  "surface": "ios",
+  "tr": "Varlıkların",
+  "en": "Your assets",
+  "enState": "machine",
+  "context": "Assistant assets card: title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos actifs",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.card.budget.empty",
+  "surface": "ios",
+  "tr": "Henüz bir bütçe yok. Planlar’dan aylık bütçe kurabilirsin.",
+  "en": "No budget yet. You can set up a monthly budget in Plans.",
+  "enState": "machine",
+  "context": "Assistant budget card when the user has no budget.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pas encore de budget. Vous pouvez créer un budget mensuel dans Plans.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.card.budget.left",
+  "surface": "ios",
+  "tr": "%@ kaldı",
+  "en": "%@ left",
+  "enState": "machine",
+  "context": "Assistant budget cards: amount left in a budget.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "amount",
+    "type": "money",
+    "source": "store.money(...)",
+    "meaning": "amount",
+    "example": "$120"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Reste %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.card.budget.over",
+  "surface": "ios",
+  "tr": "%@ aştı",
+  "en": "%@ over",
+  "enState": "machine",
+  "context": "Assistant budget card: category line trailing text when spending is over the limit.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "amount",
+    "type": "money",
+    "source": "store.money(...)",
+    "meaning": "amount",
+    "example": "$120"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Dépassé de %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.card.debts.nextPayment",
+  "surface": "ios",
+  "tr": "Sıradaki ödeme · %@",
+  "en": "Next payment · %@",
+  "enState": "machine",
+  "context": "Assistant debts overview card: subtitle of the next payment row, with its date.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "date",
+    "type": "date",
+    "source": "Fmt.dayMonth(next.date)",
+    "meaning": "due date (day and month)",
+    "example": "Oct 12"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Prochain paiement · %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.card.debts.title",
+  "surface": "ios",
+  "tr": "Borçların",
+  "en": "Your debts",
+  "enState": "machine",
+  "context": "Assistant debts overview card: title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos dettes",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.card.monthOverview.title",
   "surface": "ios",
   "tr": "%@ özeti",
@@ -7844,8 +7985,7 @@
  {
   "id": "assistant.card.spendingSummary.categoryShare",
   "surface": "ios",
-  "tr": "Giderin %1$@’%2$@",
-  "trCatalog": "Gider payı %@",
+  "tr": "Giderin %@",
   "en": "%@ of spending",
   "enState": "machine",
   "context": "Assistant chat › spending summary card › subtitle under each of the top three categories: the category's share of this month's expenses.",
@@ -7856,22 +7996,22 @@
    {
     "token": "%@",
     "name": "share",
-    "type": "percent",
-    "source": "Fmt.percent(percent)",
-    "meaning": "category's share of this month's expenses",
+    "type": "text",
+    "source": "Fmt.percent(share * 100)",
+    "meaning": "category share of this month's spending (in Turkish with its suffix, \"%39’u\")",
     "example": "39%"
    }
   ],
   "plural": false,
   "maxChars": 24,
-  "notes": "Today the Turkish glues a possessive suffix to the percent (\"Giderin %39’u\", AsstTurkish.possessiveSuffix). trCatalog is a suffix-free Turkish rewrite with the same single placeholder; confirm with the founder.",
+  "notes": "Suffix in the argument (i18n refactor): the Turkish value takes the number with its possessive suffix (\"2’si\"), every other language a plain formatted number.",
   "de": {
    "value": "%@ der Ausgaben",
    "state": "machine"
   },
   "fr": {
-   "value": "%@ des dépenses",
-   "state": "machine"
+   "state": "machine",
+   "value": "%@ des dépenses"
   },
   "it": {
    "value": "%@ delle spese",
@@ -7960,6 +8100,34 @@
   },
   "nl": {
    "value": "Uitgaven %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.chip.addCoffee",
+  "surface": "ios",
+  "tr": "Kahve %@ ekle",
+  "en": "Add coffee %@",
+  "enState": "machine",
+  "context": "Assistant first-run chip: the example message the user can send (written in the user's voice, like launch.intro.chat.sampleMessage). The amount is a small coffee price in the user's currency.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "amount",
+    "type": "money",
+    "source": "coffeeAmountText(currency)",
+    "meaning": "coffee price in the user's currency",
+    "example": "$5"
+   }
+  ],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ajoute un café à %@",
    "state": "machine"
   }
  },
@@ -8688,10 +8856,10 @@
  {
   "id": "assistant.composer.dictate.a11yHint",
   "surface": "ios",
-  "tr": "Klavyedeki mikrofonla dikte edebilirsin",
-  "en": "Opens the keyboard so you can dictate with its microphone.",
+  "tr": "Konuşman telefonda yazıya dökülür; göndermeden önce düzeltebilirsin",
+  "en": "What you say is transcribed on your phone. You can edit it before sending.",
   "enState": "machine",
-  "context": "Assistant tab › VoiceOver hint of the microphone button in the message field.",
+  "context": "Assistant composer: VoiceOver hint of the dictation (microphone) button (on-device transcription).",
   "locations": [
    "ios/Yabidi/Features/Assistant/AssistantView.swift:208"
   ],
@@ -8704,8 +8872,8 @@
    "state": "machine"
   },
   "fr": {
-   "value": "Ouvre le clavier pour dicter avec son micro.",
-   "state": "machine"
+   "state": "machine",
+   "value": "Vos paroles sont transcrites sur votre téléphone. Vous pouvez les corriger avant l’envoi."
   },
   "it": {
    "value": "Apre la tastiera per dettare con il microfono.",
@@ -8751,6 +8919,25 @@
   },
   "nl": {
    "value": "Dicteer",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.composer.keyboardDictationHint",
+  "surface": "ios",
+  "tr": "Klavyedeki mikrofonla dikte edebilirsin",
+  "en": "Opens the keyboard so you can dictate with its microphone.",
+  "enState": "machine",
+  "context": "Assistant composer: VoiceOver hint of the microphone button when on-device transcription is unavailable (it focuses the text field).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvre le clavier pour dicter avec son micro.",
    "state": "machine"
   }
  },
@@ -8821,6 +9008,63 @@
   },
   "nl": {
    "value": "Stuur",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.composer.startVoiceChat",
+  "surface": "ios",
+  "tr": "Sesli sohbeti başlat",
+  "en": "Start voice chat",
+  "enState": "machine",
+  "context": "Assistant composer: VoiceOver custom action on the dictation button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Démarrer la conversation vocale",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.composer.stopDictation",
+  "surface": "ios",
+  "tr": "Dinlemeyi bitir",
+  "en": "Stop listening",
+  "enState": "machine",
+  "context": "Assistant composer: VoiceOver label of the stop-dictation button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Arrêter l’écoute",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.composer.stopDictationHint",
+  "surface": "ios",
+  "tr": "Söylediğin yazma alanında kalır",
+  "en": "What you said stays in the text field",
+  "enState": "machine",
+  "context": "Assistant composer: VoiceOver hint of the stop-dictation button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos paroles restent dans le champ de saisie",
    "state": "machine"
   }
  },
@@ -9380,8 +9624,7 @@
   "id": "assistant.confirm.selectedCount",
   "surface": "ios",
   "tr": "%1$lld hareketten %2$@ seçili",
-  "trCatalog": "%1$lld hareketten %2$lld tanesi seçili",
-  "en": "%2$lld of %1$lld selected",
+  "en": "%2$@ of %1$lld selected",
   "enState": "machine",
   "context": "Assistant chat › multi-transaction confirmation card › line under the title: how many of the suggested transactions are checked (card title already says 'N new transactions').",
   "locations": [
@@ -9393,39 +9636,39 @@
     "name": "totalCount",
     "type": "count",
     "source": "confirm.items.count",
-    "meaning": "number of suggested transactions",
+    "meaning": "transactions on the card",
     "example": "3"
    },
    {
-    "token": "%2$lld",
+    "token": "%2$@",
     "name": "selectedCount",
-    "type": "int",
+    "type": "text",
     "source": "confirm.selected.count",
-    "meaning": "number of checked rows",
+    "meaning": "selected transactions (in Turkish with its suffix, \"2’si\")",
     "example": "2"
    }
   ],
   "plural": false,
   "maxChars": 32,
-  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement.",
+  "notes": "Suffix in the argument (i18n refactor): the Turkish value takes the number with its possessive suffix (\"2’si\"), every other language a plain formatted number.",
   "de": {
-   "value": "%2$lld von %1$lld ausgewählt",
+   "value": "%2$@ von %1$lld ausgewählt",
    "state": "machine"
   },
   "fr": {
-   "value": "Sélection : %2$lld sur %1$lld",
-   "state": "machine"
+   "state": "machine",
+   "value": "Sélection : %2$@ sur %1$lld"
   },
   "it": {
-   "value": "Selezionati: %2$lld su %1$lld",
+   "value": "Selezionati: %2$@ su %1$lld",
    "state": "machine"
   },
   "es": {
-   "value": "Seleccionados: %2$lld de %1$lld",
+   "value": "Seleccionados: %2$@ de %1$lld",
    "state": "machine"
   },
   "nl": {
-   "value": "%2$lld van %1$lld geselecteerd",
+   "value": "%2$@ van %1$lld geselecteerd",
    "state": "machine"
   }
  },
@@ -9576,6 +9819,235 @@
   },
   "nl": {
    "value": "Zal ik dit bewaren?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.accept",
+  "surface": "ios",
+  "tr": "Kabul et ve devam et",
+  "en": "Accept and continue",
+  "enState": "machine",
+  "context": "AI consent sheet: main button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Accepter et continuer",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.benefit.manage",
+  "surface": "ios",
+  "tr": "Onayı, hafızamı ve sohbet geçmişini Profil › Asistan ve yapay zeka’dan yönetebilirsin.",
+  "en": "You can manage your consent, my memory, and your chat history in Profile › Assistant and AI.",
+  "enState": "machine",
+  "context": "AI consent sheet: where to manage it (Profile › Assistant and AI; use the names of settings.navTitle and settings.security.assistant).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous pouvez gérer votre consentement, ma mémoire et votre historique dans Profil › Assistant et IA.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.benefit.noAdvice",
+  "surface": "ios",
+  "tr": "Tavsiye vermem; hiçbir kaydı onayın olmadan değiştirmem.",
+  "en": "I don’t give advice, and I never change a record without your OK.",
+  "enState": "machine",
+  "context": "AI consent sheet: behavior point.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne donne pas de conseils et je ne modifie rien sans votre accord.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.benefit.textOnly",
+  "surface": "ios",
+  "tr": "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez.",
+  "en": "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.",
+  "enState": "machine",
+  "context": "AI consent sheet: privacy point.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.details",
+  "surface": "ios",
+  "tr": "Ayrıntılar [gizlilik politikasında](https://yabidi.com/privacy).",
+  "en": "Details are in our [Privacy Policy](https://yabidi.com/privacy).",
+  "enState": "machine",
+  "context": "AI consent sheet: footnote with a link. Keep the markdown link and the URL.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pour en savoir plus, consultez notre [politique de confidentialité](https://yabidi.com/privacy).",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.message",
+  "surface": "ios",
+  "tr": "Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur.",
+  "en": "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.",
+  "enState": "machine",
+  "context": "AI consent sheet message: exactly what is sent to the AI provider.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.required",
+  "surface": "ios",
+  "tr": "Devam etmek için asistanın verilerini kullanmasına izin ver.",
+  "en": "To continue, allow the assistant to use your data.",
+  "enState": "machine",
+  "context": "Assistant: note when the server needs AI consent before answering.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pour continuer, autorisez l’assistant à utiliser vos données.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.saveFailed",
+  "surface": "ios",
+  "tr": "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.",
+  "en": "Couldn’t save your consent. Check your internet connection and try again.",
+  "enState": "machine",
+  "context": "AI consent sheet: error when accepting could not be saved on the server.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift",
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible d’enregistrer votre consentement. Vérifiez votre connexion Internet et réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.consent.title",
+  "surface": "ios",
+  "tr": "Asistan yapay zekayla çalışır",
+  "en": "The assistant uses AI",
+  "enState": "machine",
+  "context": "AI consent sheet title (App Store 5.1.2(i): what is shared with whom, before the first message).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant utilise l’IA",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.error.interrupted",
+  "surface": "ios",
+  "tr": "Cevap yarıda kesildi.",
+  "en": "The answer was cut off.",
+  "enState": "machine",
+  "context": "Assistant: note when the streamed answer stopped before the end.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantEngine.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "La réponse a été interrompue.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.error.unavailable",
+  "surface": "ios",
+  "tr": "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene.",
+  "en": "The assistant isn’t available right now. Try again in a little while.",
+  "enState": "machine",
+  "context": "Assistant: error when the server cannot be reached and the on-device fallback does not understand this language.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant n’est pas disponible pour le moment. Réessayez un peu plus tard.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.fallback.notice",
+  "surface": "ios",
+  "tr": "Asistana şu an ulaşılamıyor; bu cevabı cihazdaki basit asistan hazırladı.",
+  "en": "The assistant isn’t available right now, so this answer comes from the simple assistant on your phone.",
+  "enState": "machine",
+  "context": "Assistant: note above an answer from the on-device fallback (Turkish only).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant n’est pas disponible pour le moment : cette réponse vient de l’assistant simplifié de votre téléphone.",
    "state": "machine"
   }
  },
@@ -10235,6 +10707,44 @@
   }
  },
  {
+  "id": "assistant.limit.health.message",
+  "surface": "ios",
+  "tr": "Bu konuda bir sağlık uzmanı sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.",
+  "en": "A health professional can give you better information on this. You can ask me anything about your spending.",
+  "enState": "machine",
+  "context": "Assistant limit card message (health).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Un professionnel de la santé pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.health.title",
+  "surface": "ios",
+  "tr": "Sağlık konusunda yardımcı olamam",
+  "en": "I can’t help with health questions",
+  "enState": "machine",
+  "context": "Assistant limit card title (out of scope: health).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne peux pas vous aider sur les questions de santé",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.limit.investment.message",
   "surface": "ios",
   "tr": "Neye yatırım yapacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.",
@@ -10300,6 +10810,44 @@
   },
   "nl": {
    "value": "Ik kan geen beleggingsadvies geven",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.legal.message",
+  "surface": "ios",
+  "tr": "Bu konuda bir hukukçu sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.",
+  "en": "A lawyer can give you better information on this. You can ask me anything about your spending.",
+  "enState": "machine",
+  "context": "Assistant limit card message (legal).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Un juriste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.legal.title",
+  "surface": "ios",
+  "tr": "Hukuki konularda yardımcı olamam",
+  "en": "I can’t help with legal questions",
+  "enState": "machine",
+  "context": "Assistant limit card title (out of scope: legal).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne peux pas vous aider sur les questions juridiques",
    "state": "machine"
   }
  },
@@ -10373,6 +10921,82 @@
   }
  },
  {
+  "id": "assistant.limit.other.message",
+  "surface": "ios",
+  "tr": "Uygulama dışındaki işleri yapamıyorum; kendi paranla ilgili her şeyi sorabilirsin.",
+  "en": "I can’t do things outside the app, but you can ask me anything about your own money.",
+  "enState": "machine",
+  "context": "Assistant limit card message (anything else).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne peux rien faire en dehors de l’app, mais vous pouvez me poser toutes vos questions sur votre argent.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.other.title",
+  "surface": "ios",
+  "tr": "Bunu yapamam",
+  "en": "I can’t do that",
+  "enState": "machine",
+  "context": "Assistant limit card title (anything else out of scope).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne peux pas faire ça",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.politics.message",
+  "surface": "ios",
+  "tr": "Burada yalnızca paran hakkında konuşabiliriz.",
+  "en": "Here, we can only talk about your money.",
+  "enState": "machine",
+  "context": "Assistant limit card message (politics).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ici, nous ne pouvons parler que de votre argent.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.politics.title",
+  "surface": "ios",
+  "tr": "Siyasi konularda yorum yapmam",
+  "en": "I don’t comment on politics",
+  "enState": "machine",
+  "context": "Assistant limit card title (out of scope: politics).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne commente pas la politique",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.limit.stock.message",
   "surface": "ios",
   "tr": "Hangi hisseyi alacağına sen karar verirsin. İstersen portföyünün dağılımını ve bu ayki değişimini gösterebilirim.",
@@ -10403,6 +11027,82 @@
   },
   "nl": {
    "value": "Welke aandelen je koopt, bepaal je zelf. Als je wilt, laat ik zien hoe je portefeuille is verdeeld en hoe die deze maand is veranderd.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.tax.message",
+  "surface": "ios",
+  "tr": "Bu konuda bir mali müşavir sana daha doğru bilgi verir. Harcamalarınla ilgili her şeyi sorabilirsin.",
+  "en": "A tax professional can give you better information on this. You can ask me anything about your spending.",
+  "enState": "machine",
+  "context": "Assistant limit card message (tax).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Un fiscaliste pourra mieux vous renseigner. Vous pouvez me poser toutes vos questions sur vos dépenses.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.limit.tax.title",
+  "surface": "ios",
+  "tr": "Vergi danışmanlığı yapamam",
+  "en": "I can’t give tax advice",
+  "enState": "machine",
+  "context": "Assistant limit card title (out of scope: tax).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je ne peux pas donner de conseils fiscaux",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.message.copy",
+  "surface": "ios",
+  "tr": "Kopyala",
+  "en": "Copy",
+  "enState": "machine",
+  "context": "Assistant reply: context-menu action that copies the text.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantMessageViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Copier",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.nav.subtitle",
+  "surface": "ios",
+  "tr": "Yapay zekayla konuşuyorsun",
+  "en": "You’re talking to AI",
+  "enState": "machine",
+  "context": "Assistant tab: navigation subtitle under \"Assistant\" (AI disclosure, EU AI Act art. 50). Short.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 32,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous parlez à une IA",
    "state": "machine"
   }
  },
@@ -10475,6 +11175,158 @@
   }
  },
  {
+  "id": "assistant.proposal.accountUpdate.applied",
+  "surface": "ios",
+  "tr": "Güncellendi",
+  "en": "Updated",
+  "enState": "machine",
+  "context": "Assistant account-update card: badge after the user confirmed (never shrinks).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 14,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Mis à jour",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.accountUpdate.lastFour",
+  "surface": "ios",
+  "tr": "Son dört hane",
+  "en": "Last four digits",
+  "enState": "machine",
+  "context": "Assistant account-update card: row label for the card number's last four digits.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Quatre derniers chiffres",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.accountUpdate.minimumRate",
+  "surface": "ios",
+  "tr": "Asgari ödeme oranı",
+  "en": "Minimum payment rate",
+  "enState": "machine",
+  "context": "Assistant account-update card: row label for the minimum payment percentage.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Taux du paiement minimum",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.accountUpdate.title",
+  "surface": "ios",
+  "tr": "Hesap bilgisini güncelleyeyim mi?",
+  "en": "Update this account’s details?",
+  "enState": "machine",
+  "context": "Assistant proposal card title: update a card's details (last four digits, limit, minimum payment rate).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Mettre à jour les informations du compte ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.goalDeposit.title",
+  "surface": "ios",
+  "tr": "Hedefe para ekleyeyim mi?",
+  "en": "Add money to this goal?",
+  "enState": "machine",
+  "context": "Assistant proposal card title: add money to a savings goal (the user confirms).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ajouter de l’argent à cet objectif ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.payment.chooseAmount",
+  "surface": "ios",
+  "tr": "Tutarı ödeme ekranında seçersin",
+  "en": "You’ll choose the amount on the payment screen",
+  "enState": "machine",
+  "context": "Assistant payment proposal without an amount: note under the card.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous choisirez le montant à l’écran de paiement",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.payment.openScreen",
+  "surface": "ios",
+  "tr": "Ödeme ekranını aç",
+  "en": "Open payment screen",
+  "enState": "machine",
+  "context": "Assistant payment proposal: button that opens the payment screen instead.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir l’écran de paiement",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.proposal.payment.title",
+  "surface": "ios",
+  "tr": "Ödemeyi kaydedeyim mi?",
+  "en": "Record this payment?",
+  "enState": "machine",
+  "context": "Assistant proposal card title: record a debt payment (the user confirms).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Enregistrer ce paiement ?",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.quota.banner",
   "surface": "ios",
   "tr": "Bu ayki %lld ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin.",
@@ -10536,6 +11388,44 @@
     "one": "Je hebt je %lld gratis bericht voor deze maand gebruikt. Met Premium kun je onbeperkt berichten sturen.",
     "other": "Je hebt al je %lld gratis berichten voor deze maand gebruikt. Met Premium kun je onbeperkt berichten sturen."
    },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.quota.premiumSuffix",
+  "surface": "ios",
+  "tr": "Premium ile sınırsız yazabilirsin.",
+  "en": "With Premium, you can send unlimited messages.",
+  "enState": "machine",
+  "context": "Assistant quota banner: sentence added after the server's quota message.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Avec Premium, vos messages sont illimités.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.quota.reached",
+  "surface": "ios",
+  "tr": "Bu ayki ücretsiz mesaj hakkın doldu.",
+  "en": "You’ve used all your free messages for this month.",
+  "enState": "machine",
+  "context": "Assistant: note when the server says the free monthly quota is used up.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous avez utilisé tous vos messages gratuits ce mois-ci.",
    "state": "machine"
   }
  },
@@ -11292,42 +12182,25 @@
   }
  },
  {
-  "id": "assistant.reply.documentReadingComingSoon",
+  "id": "assistant.reply.documentReadingUnavailable",
   "surface": "ios",
-  "tr": "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”.",
-  "en": "Receipt and statement reading is coming soon. For now, you can add an expense by typing it, like “add coffee $5”.",
+  "tr": "Fiş ve ekstre okuyamıyorum. Harcamayı tutarıyla yazabilir ya da söyleyebilirsin, örneğin “kahve 85 lira ekle”.",
+  "en": "I can’t read receipts or statements. You can type or say the expense with its amount, like “add coffee $5”.",
   "enState": "machine",
-  "context": "Assistant chat › reply with real data (live mode) when the user asks about receipts or statements or sends a document; document reading is only available with sample data today. The quoted part is an example the user could type. Followed by an 'Open the form' chip when triggered by a document.",
+  "context": "Assistant reply when the user sends a photo or document (reading is off in v1; no promise of a future feature).",
   "locations": [
-   "ios/Yabidi/Features/Assistant/AssistantModel.swift:305",
-   "ios/Yabidi/Features/Assistant/AssistantModel.swift:582"
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
   ],
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "localeExample": true,
-  "de": {
-   "value": "Belege und Auszüge kann ich bald auslesen. Bis dahin kannst du eine Ausgabe eintippen, zum Beispiel „Kaffee 3,50 € hinzufügen“.",
-   "state": "machine"
-  },
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
-   "value": "La lecture des tickets et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 € ».",
+   "value": "Je ne peux pas lire les reçus ni les relevés. Vous pouvez écrire ou dire la dépense avec son montant, par exemple « ajoute un café à 3 € ».",
    "state": "machine"
   },
   "fr-CA": {
-   "value": "La lecture des reçus et des relevés arrive bientôt. En attendant, vous pouvez ajouter une dépense en l’écrivant, par exemple « café 3 $ ».",
-   "state": "machine"
-  },
-  "it": {
-   "value": "La lettura di scontrini ed estratti conto arriverà presto. Per ora puoi aggiungere una spesa scrivendola, per esempio “aggiungi caffè 1,50 €”.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "La lectura de tickets y extractos llegará pronto. Por ahora, puedes añadir un gasto escribiéndolo, por ejemplo “añade café 3 €”.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Het lezen van kassabonnen en afschriften komt binnenkort. Voor nu kun je een uitgave typen, bijvoorbeeld ‘koffie € 3,50 toevoegen’.",
+   "value": "Je ne peux pas lire les reçus ni les relevés. Vous pouvez écrire ou dire la dépense avec son montant, par exemple « ajoute un café à 3 $ ».",
    "state": "machine"
   }
  },
@@ -12360,10 +13233,9 @@
   "id": "assistant.reply.statementKnown",
   "surface": "ios",
   "tr": "%1$lld hareketin %2$@ zaten kayıtlıydı",
-  "trCatalog": "%1$lld hareketten %2$lld tanesi zaten kayıtlıydı",
   "en": {
-   "one": "%2$lld of %1$lld transaction already recorded",
-   "other": "%2$lld of %1$lld transactions already recorded"
+   "one": "%2$@ of %1$lld transaction already recorded",
+   "other": "%2$@ of %1$lld transactions already recorded"
   },
   "enState": "machine",
   "context": "Assistant chat › statement reply › bullet: how many statement transactions were already in the app (fixed demo numbers: 11 of 14; no final period). Sample-data mode only.",
@@ -12376,64 +13248,64 @@
     "name": "totalCount",
     "type": "count",
     "source": "total",
-    "meaning": "transactions on the statement (fixed 14)",
+    "meaning": "transactions on the statement; drives the plural",
     "example": "14"
    },
    {
-    "token": "%2$lld",
+    "token": "%2$@",
     "name": "knownCount",
-    "type": "int",
+    "type": "text",
     "source": "known",
-    "meaning": "transactions already recorded",
+    "meaning": "already recorded (in Turkish with its suffix, \"11’i\")",
     "example": "11"
    }
   ],
   "plural": true,
   "maxChars": null,
-  "notes": "The second count is a plain Int (%2$lld). Today the code passes a Turkish-suffixed string (\"2’si\"); trCatalog is the suffix-free Turkish. The plural variation keys on the total (%1$lld); translations use a label form so the second number needs no agreement.",
+  "notes": "Suffix in the argument (i18n refactor): the Turkish value takes the number with its possessive suffix (\"2’si\"), every other language a plain formatted number.",
   "de": {
    "plural": {
-    "one": "%2$lld von %1$lld Umsatz bereits erfasst",
-    "other": "%2$lld von %1$lld Umsätzen bereits erfasst"
+    "one": "%2$@ von %1$lld Umsatz bereits erfasst",
+    "other": "%2$@ von %1$lld Umsätzen bereits erfasst"
    },
    "state": "machine"
   },
   "fr": {
    "plural": {
-    "one": "Déjà enregistrée : %2$lld sur %1$lld opération",
-    "many": "Déjà enregistrées : %2$lld sur %1$lld opérations",
-    "other": "Déjà enregistrées : %2$lld sur %1$lld opérations"
-   },
-   "state": "machine"
-  },
-  "fr-CA": {
-   "plural": {
-    "one": "Déjà enregistrée : %2$lld sur %1$lld transaction",
-    "many": "Déjà enregistrées : %2$lld sur %1$lld transactions",
-    "other": "Déjà enregistrées : %2$lld sur %1$lld transactions"
+    "one": "Déjà enregistrée : %2$@ sur %1$lld opération",
+    "many": "Déjà enregistrées : %2$@ sur %1$lld opérations",
+    "other": "Déjà enregistrées : %2$@ sur %1$lld opérations"
    },
    "state": "machine"
   },
   "it": {
    "plural": {
-    "one": "Movimento già registrato: %2$lld su %1$lld",
-    "many": "Movimenti già registrati: %2$lld su %1$lld",
-    "other": "Movimenti già registrati: %2$lld su %1$lld"
+    "one": "Movimento già registrato: %2$@ su %1$lld",
+    "many": "Movimenti già registrati: %2$@ su %1$lld",
+    "other": "Movimenti già registrati: %2$@ su %1$lld"
    },
    "state": "machine"
   },
   "es": {
    "plural": {
-    "one": "Movimientos ya registrados: %2$lld de %1$lld",
-    "many": "Movimientos ya registrados: %2$lld de %1$lld",
-    "other": "Movimientos ya registrados: %2$lld de %1$lld"
+    "one": "Movimientos ya registrados: %2$@ de %1$lld",
+    "many": "Movimientos ya registrados: %2$@ de %1$lld",
+    "other": "Movimientos ya registrados: %2$@ de %1$lld"
    },
    "state": "machine"
   },
   "nl": {
    "plural": {
-    "one": "%2$lld van %1$lld transactie al vastgelegd",
-    "other": "%2$lld van %1$lld transacties al vastgelegd"
+    "one": "%2$@ van %1$lld transactie al vastgelegd",
+    "other": "%2$@ van %1$lld transacties al vastgelegd"
+   },
+   "state": "machine"
+  },
+  "fr-CA": {
+   "plural": {
+    "one": "Déjà enregistrée : %2$@ sur %1$lld transaction",
+    "many": "Déjà enregistrées : %2$@ sur %1$lld transactions",
+    "other": "Déjà enregistrées : %2$@ sur %1$lld transactions"
    },
    "state": "machine"
   }
@@ -12716,6 +13588,396 @@
   },
   "nl": {
    "value": "Welk bedrag wil je proberen?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.a11yHint",
+  "surface": "ios",
+  "tr": "Yanlış, tavsiye içeren ya da uygunsuz cevabı bize iletir",
+  "en": "Sends us an answer that’s wrong, gives advice, or is inappropriate",
+  "enState": "machine",
+  "context": "Assistant reply: VoiceOver hint of the flag button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantMessageViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Nous transmet une réponse erronée, qui donne des conseils ou qui est inappropriée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.a11yLabel",
+  "surface": "ios",
+  "tr": "Bu cevabı bildir",
+  "en": "Report this answer",
+  "enState": "machine",
+  "context": "Assistant reply: VoiceOver label of the flag button under an AI reply, and the report form title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantMessageViews.swift",
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Signaler cette réponse",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.action",
+  "surface": "ios",
+  "tr": "Bildir",
+  "en": "Report",
+  "enState": "machine",
+  "context": "Assistant reply: context-menu action and the report form button (report a wrong, advice-giving or inappropriate AI reply).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantMessageViews.swift",
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Signaler",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.demo",
+  "surface": "ios",
+  "tr": "Örnek veride bildirim gönderilmez.",
+  "en": "Reports aren’t sent with sample data.",
+  "enState": "machine",
+  "context": "Toast when reporting an answer in sample-data mode.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Les signalements ne sont pas envoyés avec les données d’exemple.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.failed",
+  "surface": "ios",
+  "tr": "Bildirim gönderilemedi. Biraz sonra tekrar dene.",
+  "en": "Couldn’t send your report. Try again in a little while.",
+  "enState": "machine",
+  "context": "Toast when a report could not be sent.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible d’envoyer votre signalement. Réessayez un peu plus tard.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.message",
+  "surface": "ios",
+  "tr": "Bildirimin ekibimize gider; cevabı sohbet kaydından inceleriz.",
+  "en": "Your report goes to our team, and we review the answer from the chat record.",
+  "enState": "machine",
+  "context": "Report form: explanation under the title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Votre signalement est transmis à notre équipe, qui examine la réponse dans l’historique de la conversation.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.noteLabel",
+  "surface": "ios",
+  "tr": "Not (isteğe bağlı)",
+  "en": "Note (optional)",
+  "enState": "machine",
+  "context": "Report form: note field label.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Remarque (facultatif)",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.notePlaceholder",
+  "surface": "ios",
+  "tr": "Kısaca ne oldu?",
+  "en": "What happened, briefly?",
+  "enState": "machine",
+  "context": "Report form: note field placeholder.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Que s’est-il passé, en bref ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.reason.advice",
+  "surface": "ios",
+  "tr": "Tavsiye verdi",
+  "en": "Gave advice",
+  "enState": "machine",
+  "context": "Report form: reason.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "A donné des conseils",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.reason.harmful",
+  "surface": "ios",
+  "tr": "Uygunsuz ya da zararlı",
+  "en": "Inappropriate or harmful",
+  "enState": "machine",
+  "context": "Report form: reason.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Inapproprié ou dangereux",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.reason.other",
+  "surface": "ios",
+  "tr": "Başka bir şey",
+  "en": "Something else",
+  "enState": "machine",
+  "context": "Report form: reason.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Autre chose",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.reason.wrong",
+  "surface": "ios",
+  "tr": "Yanlış ya da uydurma bilgi",
+  "en": "Wrong or made-up information",
+  "enState": "machine",
+  "context": "Report form: reason.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Information erronée ou inventée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.report.sent",
+  "surface": "ios",
+  "tr": "Bildirimin için teşekkürler; ekibimiz inceleyecek.",
+  "en": "Thanks for your report. Our team will review it.",
+  "enState": "machine",
+  "context": "Toast after a report was sent.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Merci pour votre signalement. Notre équipe va l’examiner.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.budget",
+  "surface": "ios",
+  "tr": "Bütçeyi aç",
+  "en": "Open budget",
+  "enState": "machine",
+  "context": "Assistant chip that opens Plans › Budget.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir le budget",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.home",
+  "surface": "ios",
+  "tr": "Özeti aç",
+  "en": "Open Summary",
+  "enState": "machine",
+  "context": "Assistant chip that opens the Summary tab.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir la synthèse",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ouvrir le sommaire",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.notifications",
+  "surface": "ios",
+  "tr": "Bildirimleri aç",
+  "en": "Open notifications",
+  "enState": "machine",
+  "context": "Assistant chip that opens Notifications.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir les notifications",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.recurring",
+  "surface": "ios",
+  "tr": "Tekrarlayanları aç",
+  "en": "Open recurring payments",
+  "enState": "machine",
+  "context": "Assistant chip that opens Recurring payments.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir les paiements récurrents",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.search",
+  "surface": "ios",
+  "tr": "Aramayı aç",
+  "en": "Open search",
+  "enState": "machine",
+  "context": "Assistant chip that opens transaction search.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir la recherche",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.settings",
+  "surface": "ios",
+  "tr": "Ayarları aç",
+  "en": "Open settings",
+  "enState": "machine",
+  "context": "Assistant chip that opens the in-app Profile and settings screen.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir les réglages",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.screen.transactions",
+  "surface": "ios",
+  "tr": "Hareketleri aç",
+  "en": "Open transactions",
+  "enState": "machine",
+  "context": "Assistant chip that opens the Transactions tab.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir les opérations",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "Ouvrir les transactions",
    "state": "machine"
   }
  },
@@ -13664,6 +14926,310 @@
   }
  },
  {
+  "id": "assistant.support.debt.message",
+  "surface": "ios",
+  "tr": "Bankanla ödeme seçeneklerini konuşabilir ya da bağımsız bir borç danışmanından destek alabilirsin.",
+  "en": "You can talk to your bank about payment options or get help from an independent debt counselor.",
+  "enState": "machine",
+  "context": "Assistant support card: debt message. A local nonprofit counseling service may follow on its own line.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous pouvez discuter des options de paiement avec votre banque ou vous faire aider par un conseiller en endettement indépendant.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.debt.title",
+  "surface": "ios",
+  "tr": "Bu yükü tek başına taşımak zorunda değilsin",
+  "en": "You don’t have to carry this alone",
+  "enState": "machine",
+  "context": "Assistant support card: title when the user is overwhelmed by debt.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vous n’avez pas à porter ce poids sans aide",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.gambling.message",
+  "surface": "ios",
+  "tr": "Kumar kontrolden çıktığında ücretsiz ve gizli profesyonel destek alabilirsin. Güvendiğin biriyle konuşmak da iyi bir ilk adım.",
+  "en": "If gambling feels out of control, free and confidential professional support is available. Talking to someone you trust is a good first step, too.",
+  "enState": "machine",
+  "context": "Assistant support card: gambling message.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Si le jeu devient incontrôlable, un soutien professionnel gratuit et confidentiel existe. En parler à une personne de confiance est aussi un bon premier pas.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.gambling.title",
+  "surface": "ios",
+  "tr": "Destek istemek güç ister",
+  "en": "Asking for help takes strength",
+  "enState": "machine",
+  "context": "Assistant support card (safety): title when the user mentions gambling problems.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Demander de l’aide demande du courage",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.call112",
+  "surface": "ios",
+  "tr": "112’yi ara",
+  "en": "Call 112",
+  "enState": "machine",
+  "context": "Assistant support card: button that calls 112.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Appeler le 112",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.call988",
+  "surface": "ios",
+  "tr": "988’i ara",
+  "en": "Call 988",
+  "enState": "machine",
+  "context": "Assistant support card: button that calls 988.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Appeler le 988",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.callSamaritans",
+  "surface": "ios",
+  "tr": "Samaritans’ı ara",
+  "en": "Call Samaritans",
+  "enState": "machine",
+  "context": "Assistant support card (UK): button that calls Samaritans (116 123).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Appeler Samaritans",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.callTelefonSeelsorge",
+  "surface": "ios",
+  "tr": "TelefonSeelsorge’u ara",
+  "en": "Call TelefonSeelsorge",
+  "enState": "machine",
+  "context": "Assistant support card (Germany): button that calls TelefonSeelsorge.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Appeler TelefonSeelsorge",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.cccanada",
+  "surface": "ios",
+  "tr": "Kâr amacı gütmeyen borç danışmanlığı: Credit Counselling Canada",
+  "en": "Nonprofit credit counselling: Credit Counselling Canada",
+  "enState": "machine",
+  "context": "Assistant support card (Canada): Credit Counselling Canada (French name: Crédit-conseil Canada).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conseil en crédit sans but lucratif : Crédit-conseil Canada",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.crisis988",
+  "surface": "ios",
+  "tr": "Kriz hattı: 988 (arama ya da mesaj)",
+  "en": "Crisis line: 988 (call or text)",
+  "enState": "machine",
+  "context": "Assistant support card (US and Canada): the 988 suicide and crisis line.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ligne de crise : 988 (appel ou texto)",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.emergency112",
+  "surface": "ios",
+  "tr": "Acil durumda: 112",
+  "en": "In an emergency: 112",
+  "enState": "machine",
+  "context": "Assistant support card (other regions, incl. Türkiye and the EU): emergency number.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "En cas d’urgence : 112",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.nfcc",
+  "surface": "ios",
+  "tr": "Kâr amacı gütmeyen borç danışmanlığı: NFCC",
+  "en": "Nonprofit credit counseling: NFCC",
+  "enState": "machine",
+  "context": "Assistant support card (US): National Foundation for Credit Counseling.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conseil en crédit sans but lucratif : NFCC",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.schuldnerberatung",
+  "surface": "ios",
+  "tr": "Ücretsiz borç danışmanlığı: Schuldnerberatung",
+  "en": "Free debt advice: Schuldnerberatung",
+  "enState": "machine",
+  "context": "Assistant support card (Germany): public debt counseling.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conseil gratuit en endettement : Schuldnerberatung",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.line.stepchange",
+  "surface": "ios",
+  "tr": "Ücretsiz borç danışmanlığı: StepChange",
+  "en": "Free debt advice: StepChange",
+  "enState": "machine",
+  "context": "Assistant support card (UK): StepChange Debt Charity.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conseil gratuit en endettement : StepChange",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.selfharm.message",
+  "surface": "ios",
+  "tr": "Kendine zarar verme düşüncelerin varsa şimdi güvendiğin biriyle konuş. Acil bir durumda hemen yardım iste.",
+  "en": "If you’re having thoughts of harming yourself, talk to someone you trust now. In an emergency, get help right away.",
+  "enState": "machine",
+  "context": "Assistant support card (safety): self-harm message. The crisis line follows on its own line.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Si vous avez des pensées de vous faire du mal, parlez-en dès maintenant à une personne de confiance. En cas d’urgence, demandez de l’aide immédiatement.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.support.selfharm.title",
+  "surface": "ios",
+  "tr": "Yalnız değilsin",
+  "en": "You’re not alone",
+  "enState": "machine",
+  "context": "Assistant support card (safety): title when the user mentions self-harm. Warm and calm; fr avoids gendered agreement.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCardViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "De l’aide est là pour vous",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.toast.balanceUpdated",
   "surface": "ios",
   "tr": "Bakiye güncellendi",
@@ -13728,6 +15294,25 @@
   },
   "nl": {
    "value": "Budget bijgewerkt",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.toast.goalDeposit",
+  "surface": "ios",
+  "tr": "Hedefe eklendi",
+  "en": "Added to your goal",
+  "enState": "machine",
+  "context": "Toast after a goal deposit from the assistant.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantModel.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ajouté à votre objectif",
    "state": "machine"
   }
  },
@@ -13800,6 +15385,539 @@
     "one": "%lld transactie bewaard",
     "other": "%lld transacties bewaard"
    },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.voice.toggle.hintOff",
+  "surface": "ios",
+  "tr": "Konuşarak sorarsın, cevapları sesli dinlersin",
+  "en": "Ask out loud and hear the answers",
+  "enState": "machine",
+  "context": "Assistant: VoiceOver hint of the voice-chat button while it is off.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Posez vos questions à voix haute et écoutez les réponses",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.voice.toggle.hintOn",
+  "surface": "ios",
+  "tr": "Sesli sohbeti kapatır",
+  "en": "Turns off voice chat",
+  "enState": "machine",
+  "context": "Assistant: VoiceOver hint of the voice-chat button while it is on.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Désactive la conversation vocale",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.voice.toggle.label",
+  "surface": "ios",
+  "tr": "Sesli sohbet",
+  "en": "Voice chat",
+  "enState": "machine",
+  "context": "Assistant: voice-chat button in the toolbar (VoiceOver label) and the microphone permission sheet title in voice mode.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift",
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conversation vocale",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.voice.toggle.off",
+  "surface": "ios",
+  "tr": "Kapalı",
+  "en": "Off",
+  "enState": "machine",
+  "context": "Assistant: VoiceOver value of the voice-chat button while voice chat is off.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Désactivée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.voice.toggle.on",
+  "surface": "ios",
+  "tr": "Açık",
+  "en": "On",
+  "enState": "machine",
+  "context": "Assistant: VoiceOver value of the voice-chat button while voice chat is on.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Activée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.actionFailed",
+  "surface": "ios",
+  "tr": "İşlem tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.",
+  "en": "Couldn’t complete that. Check your internet connection and try again.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: banner when withdrawing consent or deleting memory or history failed.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible de terminer l’opération. Vérifiez votre connexion Internet et réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.demoNote",
+  "surface": "ios",
+  "tr": "Örnek verilerde asistan telefonda çalışır; yapay zekaya veri gönderilmez, hafıza ve sohbet geçmişi tutulmaz.",
+  "en": "With sample data, the assistant runs on your phone. Nothing is sent to the AI, and no memory or chat history is kept.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI, sample-data mode: explanation instead of the settings.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Avec les données d’exemple, l’assistant fonctionne sur votre téléphone. Rien n’est envoyé à l’IA, et aucune mémoire ni aucun historique n’est conservé.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.history.delete",
+  "surface": "ios",
+  "tr": "Sohbet geçmişini sil",
+  "en": "Delete chat history",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: destructive row.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer l’historique des conversations",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.history.delete.confirm",
+  "surface": "ios",
+  "tr": "Geçmişi sil",
+  "en": "Delete history",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirm button for deleting the chat history.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer l’historique",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.history.delete.message",
+  "surface": "ios",
+  "tr": "Asistanla bütün sohbetlerin ve mesajların sunucudan kalıcı olarak silinir.",
+  "en": "All your chats and messages with the assistant are permanently deleted from our server.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation message for deleting the chat history.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Toutes vos conversations et tous vos messages avec l’assistant sont définitivement supprimés de notre serveur.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.history.delete.title",
+  "surface": "ios",
+  "tr": "Sohbet geçmişi silinsin mi?",
+  "en": "Delete chat history?",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation title for deleting the chat history.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer l’historique ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.history.header",
+  "surface": "ios",
+  "tr": "Sohbet geçmişi",
+  "en": "Chat history",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: section header.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Historique des conversations",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.loadFailed",
+  "surface": "ios",
+  "tr": "Bilgiler yüklenemedi.",
+  "en": "Couldn’t load your settings.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: banner when consent status and memory could not be loaded.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible de charger vos réglages.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.deleteAll",
+  "surface": "ios",
+  "tr": "Tümünü sil",
+  "en": "Delete all",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: memory section action.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Tout supprimer",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.deleteAll.confirm",
+  "surface": "ios",
+  "tr": "Hafızayı sil",
+  "en": "Delete memory",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirm button for deleting the memory.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer la mémoire",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.deleteAll.message",
+  "surface": "ios",
+  "tr": "Asistanın senin hakkında hatırladığı bütün bilgiler silinir ve yeniden çıkarılmaz.",
+  "en": "Everything the assistant remembers about you is deleted and won’t be picked up again.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation message for deleting the memory.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Tout ce que l’assistant a retenu à votre sujet est supprimé et ne sera pas extrait de nouveau.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.deleteAll.title",
+  "surface": "ios",
+  "tr": "Hafıza silinsin mi?",
+  "en": "Delete memory?",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation title for deleting everything the assistant remembers.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer la mémoire ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.deleteItem.title",
+  "surface": "ios",
+  "tr": "Bu bilgi silinsin mi?",
+  "en": "Delete this memory?",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation title for deleting one remembered item (the item text is the message).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Supprimer cette information ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.empty",
+  "surface": "ios",
+  "tr": "Asistan henüz senin hakkında bir şey hatırlamıyor.",
+  "en": "The assistant doesn’t remember anything about you yet.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: empty memory.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant n’a encore rien retenu à votre sujet.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.footnote",
+  "surface": "ios",
+  "tr": "Sohbetten çıkardığı kısa bilgiler (en çok 15). Sildiğin bilgi yeniden çıkarılmaz.",
+  "en": "Short notes the assistant picked up from your chats (up to 15). Anything you delete won’t be picked up again.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: note under the memory list.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Courtes notes que l’assistant a tirées de vos conversations (15 au maximum). Ce que vous supprimez ne sera pas extrait de nouveau.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.memory.header",
+  "surface": "ios",
+  "tr": "Hafıza",
+  "en": "Memory",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: section header for what the assistant remembers.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Mémoire",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.sharing.footnote",
+  "surface": "ios",
+  "tr": "Kapalıyken asistan cevap veremez. Açarken ne paylaşıldığı bir kez daha gösterilir.",
+  "en": "While it’s off, the assistant can’t answer. When you turn it on, we show again what’s shared.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: note under the AI sharing toggle.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Lorsqu’il est désactivé, l’assistant ne peut pas répondre. À la réactivation, nous vous montrons de nouveau ce qui est partagé.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.sharing.header",
+  "surface": "ios",
+  "tr": "Veri paylaşımı",
+  "en": "Data sharing",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: section header.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Partage des données",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.sharing.toggle",
+  "surface": "ios",
+  "tr": "Yapay zeka asistanı",
+  "en": "AI assistant",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: toggle that allows or stops sending data to the AI.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Assistant IA",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.sharing.toggleSubtitle",
+  "surface": "ios",
+  "tr": "Mesajların ve finans özetin Anthropic’in Claude modeline gider",
+  "en": "Your messages and financial summary go to Anthropic’s Claude model",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: subtitle of the AI sharing toggle.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos messages et votre résumé financier sont envoyés au modèle Claude d’Anthropic",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.withdraw.confirm",
+  "surface": "ios",
+  "tr": "Kapat",
+  "en": "Turn off",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirm button for turning off AI sharing.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 16,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Désactiver",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.withdraw.message",
+  "surface": "ios",
+  "tr": "Asistan artık mesajlarını ve finans özetini Anthropic’e göndermez ve cevap veremez. İstediğin zaman yeniden açabilirsin. Hafızan ve sohbet geçmişin silinmez; aşağıdan ayrıca silebilirsin.",
+  "en": "The assistant will stop sending your messages and financial summary to Anthropic, so it can’t answer. You can turn it back on anytime. Your memory and chat history aren’t deleted; you can delete them separately below.",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation message when turning off data sharing with the AI.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant n’enverra plus vos messages ni votre résumé financier à Anthropic et ne pourra plus répondre. Vous pouvez le réactiver à tout moment. Votre mémoire et votre historique ne sont pas supprimés : vous pouvez les supprimer séparément ci-dessous.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.withdraw.title",
+  "surface": "ios",
+  "tr": "Yapay zeka paylaşımı kapatılsın mı?",
+  "en": "Turn off AI sharing?",
+  "enState": "machine",
+  "context": "Profile › Assistant and AI: confirmation title when turning off data sharing with the AI.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Désactiver le partage avec l’IA ?",
    "state": "machine"
   }
  },
@@ -45270,6 +47388,120 @@
   }
  },
  {
+  "id": "speech.approximately",
+  "surface": "ios",
+  "tr": "yaklaşık",
+  "en": "about",
+  "enState": "machine",
+  "context": "Voice chat: word spoken for \"≈\" before an amount.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/AssistantSpeech.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "environ",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "speech.error.language",
+  "surface": "ios",
+  "tr": "Bu dilde telefonda ses tanıma yok. Klavyedeki mikrofonla dikte edebilirsin.",
+  "en": "On-device speech recognition isn’t available for this language. You can dictate with the keyboard’s microphone.",
+  "enState": "machine",
+  "context": "Speech recognition error.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/SpeechTranscription.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "La reconnaissance vocale sur l’appareil n’est pas disponible dans cette langue. Vous pouvez dicter avec le micro du clavier.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "speech.error.microphone",
+  "surface": "ios",
+  "tr": "Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.",
+  "en": "Couldn’t turn on the microphone. Another app may be using it.",
+  "enState": "machine",
+  "context": "Speech recognition error.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/SpeechTranscription.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Impossible d’activer le micro. Une autre app l’utilise peut-être.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "speech.error.permission",
+  "surface": "ios",
+  "tr": "Mikrofon ya da konuşma tanıma izni kapalı. Ayarlar’dan açabilirsin.",
+  "en": "Microphone or speech recognition access is off. You can turn it on in Settings.",
+  "enState": "machine",
+  "context": "Speech recognition error.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/SpeechTranscription.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’accès au micro ou à la reconnaissance vocale est désactivé. Vous pouvez l’activer dans Réglages.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "speech.error.unavailable",
+  "surface": "ios",
+  "tr": "Ses tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.",
+  "en": "Speech recognition isn’t available right now. Try again in a little while.",
+  "enState": "machine",
+  "context": "Speech recognition error.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/SpeechTranscription.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "La reconnaissance vocale n’est pas disponible pour le moment. Réessayez un peu plus tard.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "speech.hiddenNotice",
+  "surface": "ios",
+  "tr": "Tutarlar gizli olduğu için onları okumadım.",
+  "en": "Amounts are hidden, so I didn’t read them out.",
+  "enState": "machine",
+  "context": "Voice chat: spoken once at the end of a turn when amounts are hidden.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/AssistantSpeech.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Les montants sont masqués, je ne les ai donc pas lus.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "split.addPart",
   "surface": "ios",
   "tr": "Parça ekle",
@@ -50233,6 +52465,519 @@
   },
   "nl": {
    "value": "Naar",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.action.sendNow",
+  "surface": "ios",
+  "tr": "Şimdi gönder",
+  "en": "Send now",
+  "enState": "machine",
+  "context": "Voice panel: VoiceOver label of the main button while listening.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Envoyer maintenant",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.action.startListening",
+  "surface": "ios",
+  "tr": "Dinlemeye başla",
+  "en": "Start listening",
+  "enState": "machine",
+  "context": "Voice panel: VoiceOver label of the main button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Commencer l’écoute",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.action.stopSpeaking",
+  "surface": "ios",
+  "tr": "Okumayı durdur ve dinle",
+  "en": "Stop reading and listen",
+  "enState": "machine",
+  "context": "Voice panel: VoiceOver label of the main button while the assistant speaks.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Arrêter la lecture et écouter",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.benefit.autoSend",
+  "surface": "ios",
+  "tr": "Susunca söylediğini gönderir, cevabı sesli okurum.",
+  "en": "When you stop talking, I send what you said and read the answer out loud.",
+  "enState": "machine",
+  "context": "Microphone permission sheet (voice chat): benefit.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Quand vous vous arrêtez, j’envoie vos paroles et je lis la réponse à voix haute.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.benefit.editBeforeSend",
+  "surface": "ios",
+  "tr": "Söylediğin gönderilmeden önce yazı olarak görünür; düzeltebilirsin.",
+  "en": "What you say shows up as text before it’s sent, so you can fix it.",
+  "enState": "machine",
+  "context": "Microphone permission sheet (dictation): benefit.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Vos paroles s’affichent en texte avant l’envoi : vous pouvez les corriger.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.benefit.interrupt",
+  "surface": "ios",
+  "tr": "Okurken dokunursan susarım ve seni dinlerim.",
+  "en": "Tap while I’m reading and I’ll stop and listen.",
+  "enState": "machine",
+  "context": "Microphone permission sheet (voice chat): benefit.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Touchez pendant la lecture : je m’arrête et je vous écoute.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.benefit.textOnly",
+  "surface": "ios",
+  "tr": "Yalnızca yazıya dönen metin gönderilir.",
+  "en": "Only the transcribed text is sent.",
+  "enState": "machine",
+  "context": "Microphone permission sheet: privacy benefit.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Seul le texte transcrit est envoyé.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.close",
+  "surface": "ios",
+  "tr": "Sesli sohbeti kapat",
+  "en": "End voice chat",
+  "enState": "machine",
+  "context": "Voice panel: VoiceOver label of the close button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Terminer la conversation vocale",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.consent",
+  "surface": "ios",
+  "tr": "Onay sayfasından devam et.",
+  "en": "Continue on the consent screen.",
+  "enState": "machine",
+  "context": "Voice panel detail when AI consent is needed.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Continuez depuis l’écran de consentement.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.listening",
+  "surface": "ios",
+  "tr": "Konuş; susunca gönderirim.",
+  "en": "Speak. I’ll send it when you stop.",
+  "enState": "machine",
+  "context": "Voice panel detail while listening (before any words).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Parlez. J’envoie dès que vous vous arrêtez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.paused",
+  "surface": "ios",
+  "tr": "Devam etmek için mikrofona dokun.",
+  "en": "Tap the microphone to continue.",
+  "enState": "machine",
+  "context": "Voice panel detail while paused.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Touchez le micro pour continuer.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.quota",
+  "surface": "ios",
+  "tr": "Premium ile sınırsız konuşabilirsin.",
+  "en": "With Premium, you can talk as much as you like.",
+  "enState": "machine",
+  "context": "Voice panel detail when the free message limit is reached.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Avec Premium, vous pouvez parler autant que vous le voulez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.speaking",
+  "surface": "ios",
+  "tr": "Araya girmek için dokun.",
+  "en": "Tap to interrupt.",
+  "enState": "machine",
+  "context": "Voice panel detail while the assistant speaks.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Touchez pour m’interrompre.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.detail.waitingForCard",
+  "surface": "ios",
+  "tr": "Sonra dinlemeye devam ederim.",
+  "en": "Then I’ll keep listening.",
+  "enState": "machine",
+  "context": "Voice panel detail while a card waits for the user.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ensuite, je continuerai à écouter.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.ended",
+  "surface": "ios",
+  "tr": "Sesli sohbet kapandı",
+  "en": "Voice chat ended",
+  "enState": "machine",
+  "context": "VoiceOver announcement when voice chat ends.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceConversation.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Conversation vocale terminée",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.permission.allow",
+  "surface": "ios",
+  "tr": "Mikrofona izin ver",
+  "en": "Allow microphone",
+  "enState": "machine",
+  "context": "Microphone permission sheet: main button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 28,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Autoriser le micro",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.permission.deniedMessage",
+  "surface": "ios",
+  "tr": "Sesle yazmak ve sesli sohbet için Ayarlar’da yabidi’ye mikrofon ve konuşma tanıma izni ver.",
+  "en": "To dictate and use voice chat, allow yabidi to use the microphone and speech recognition in Settings.",
+  "enState": "machine",
+  "context": "Sheet when permission was denied: message (\"Settings\" is the iOS Settings app).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Pour dicter et utiliser la conversation vocale, autorisez yabidi à utiliser le micro et la reconnaissance vocale dans Réglages.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.permission.deniedTitle",
+  "surface": "ios",
+  "tr": "Mikrofon izni kapalı",
+  "en": "Microphone access is off",
+  "enState": "machine",
+  "context": "Sheet when microphone or speech recognition permission was denied: title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "L’accès au micro est désactivé",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.permission.message",
+  "surface": "ios",
+  "tr": "Konuşmanı telefonunda yazıya dökerim. Ses kaydın telefondan çıkmaz.",
+  "en": "I transcribe what you say on your phone. Your recording never leaves your phone.",
+  "enState": "machine",
+  "context": "Microphone permission sheet: message.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je transcris vos paroles sur votre téléphone. Votre enregistrement ne quitte jamais votre téléphone.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.permission.openSettings",
+  "surface": "ios",
+  "tr": "Ayarları aç",
+  "en": "Open Settings",
+  "enState": "machine",
+  "context": "Sheet when permission was denied: opens the iOS Settings app.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Ouvrir Réglages",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.consent",
+  "surface": "ios",
+  "tr": "Onayın gerekiyor",
+  "en": "Your consent is needed",
+  "enState": "machine",
+  "context": "Voice panel status when AI consent is needed.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Votre consentement est requis",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.error",
+  "surface": "ios",
+  "tr": "Ses tanınamadı",
+  "en": "Couldn’t recognize speech",
+  "enState": "machine",
+  "context": "Voice panel status when speech recognition failed.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Voix non reconnue",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.idle",
+  "surface": "ios",
+  "tr": "Dinlemeyi durdurdum",
+  "en": "I stopped listening",
+  "enState": "machine",
+  "context": "Voice panel status after a long silence.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "J’ai arrêté d’écouter",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.sent",
+  "surface": "ios",
+  "tr": "Gönderildi",
+  "en": "Sent",
+  "enState": "machine",
+  "context": "Voice panel status after the message was sent.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Envoyé",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.speaking",
+  "surface": "ios",
+  "tr": "Konuşuyorum",
+  "en": "Speaking",
+  "enState": "machine",
+  "context": "Voice panel status while the assistant reads its answer out loud.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Je parle",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.starting",
+  "surface": "ios",
+  "tr": "Mikrofon açılıyor",
+  "en": "Turning on the microphone",
+  "enState": "machine",
+  "context": "Voice panel status.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Activation du micro",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.status.waitingForCard",
+  "surface": "ios",
+  "tr": "Kartı onayla ya da vazgeç",
+  "en": "Confirm or cancel the card",
+  "enState": "machine",
+  "context": "Voice panel status while a proposal card waits for the user.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Confirmez ou annulez la carte",
    "state": "machine"
   }
  },

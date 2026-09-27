@@ -79,11 +79,11 @@ enum AsstSpeech {
     }
 
     /// Gizli modda tur sonunda bir kez söylenen not.
-    static var hiddenNotice: String { String(localized: "Tutarlar gizli olduğu için onları okumadım.") }
+    static var hiddenNotice: String { String(localized: .speechHiddenNotice) }
 
-    static var hiddenWord: String { String(localized: "gizli tutar") }
+    static var hiddenWord: String { String(localized: .commonHiddenAmount) }
 
-    private static var approximately: String { String(localized: "yaklaşık") }
+    private static var approximately: String { String(localized: .speechApproximately) }
 
     /// Tek tutarın söylenişi: "1748 lira 46 kuruş", "eksi 640 lira 50 kuruş", "artı 42500 lira"; İngilizcede
     /// "1748 dollars and 46 cents", Fransızcada "1748 dollars et 46 cents". Rakamlar gruplamasız yazılır; sentezleyici

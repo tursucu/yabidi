@@ -36,13 +36,13 @@ enum SpeechInputError: Error, Equatable {
     var message: String {
         switch self {
         case .permissionDenied:
-            String(localized: "Mikrofon ya da konuşma tanıma izni kapalı. Ayarlar’dan açabilirsin.")
+            String(localized: .speechErrorPermission)
         case .unsupportedLanguage:
-            String(localized: "Bu dilde telefonda ses tanıma yok. Klavyedeki mikrofonla dikte edebilirsin.")
+            String(localized: .speechErrorLanguage)
         case .unavailable:
-            String(localized: "Ses tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.")
+            String(localized: .speechErrorUnavailable)
         case .audio:
-            String(localized: "Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.")
+            String(localized: .speechErrorMicrophone)
         }
     }
 }

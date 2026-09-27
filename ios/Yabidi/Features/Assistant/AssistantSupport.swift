@@ -275,7 +275,7 @@ enum AsstAttachments {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         var parts: [String] = []
         if let pages = PDFDocument(url: url)?.pageCount, pages > 0 {
-            parts.append(String(localized: "\(pages) sayfa"))
+            parts.append(String(localized: .assistantAttachmentPageCount(pageCount: pages)))
         }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
             parts.append(Int64(size).formatted(.byteCount(style: .file).locale(Fmt.locale)))

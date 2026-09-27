@@ -61,7 +61,7 @@ struct AsstVoicePanel: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel("Sesli sohbeti kapat")
+                .accessibilityLabel(.voiceClose)
 
                 HStack(alignment: .center, spacing: YBSpace.s3) {
                     AsstVoiceLevel(level: voice.level, speaking: voice.phase == .speaking,
@@ -123,37 +123,37 @@ struct AsstVoicePanel: View {
 
     private var title: String {
         switch voice.phase {
-        case .off, .starting: String(localized: "Mikrofon açılıyor")
+        case .off, .starting: String(localized: .voiceStatusStarting)
         case .listening: String(localized: "Dinliyorum")
-        case .sending: String(localized: "Gönderildi")
-        case .speaking: String(localized: "Konuşuyorum")
-        case .waitingForCard: String(localized: "Kartı onayla ya da vazgeç")
-        case .paused(.quota): String(localized: "Mesaj hakkın doldu")
-        case .paused(.consent): String(localized: "Onayın gerekiyor")
-        case .paused(.error): String(localized: "Ses tanınamadı")
-        case .paused(.idle): String(localized: "Dinlemeyi durdurdum")
-        case .paused(.interrupted), .paused(.route): String(localized: "Duraklatıldı")
+        case .sending: String(localized: .voiceStatusSent)
+        case .speaking: String(localized: .voiceStatusSpeaking)
+        case .waitingForCard: String(localized: .voiceStatusWaitingForCard)
+        case .paused(.quota): String(localized: .assistantChipQuotaReachedA11yValue)
+        case .paused(.consent): String(localized: .voiceStatusConsent)
+        case .paused(.error): String(localized: .voiceStatusError)
+        case .paused(.idle): String(localized: .voiceStatusIdle)
+        case .paused(.interrupted), .paused(.route): String(localized: .recurringSectionPaused)
         }
     }
 
     private var detail: String? {
         switch voice.phase {
         case .listening:
-            voice.transcript.isEmpty ? String(localized: "Konuş; susunca gönderirim.") : voice.transcript
+            voice.transcript.isEmpty ? String(localized: .voiceDetailListening) : voice.transcript
         case .sending:
             voice.transcript.isEmpty ? nil : voice.transcript
         case .speaking:
-            String(localized: "Araya girmek için dokun.")
+            String(localized: .voiceDetailSpeaking)
         case .waitingForCard:
-            String(localized: "Sonra dinlemeye devam ederim.")
+            String(localized: .voiceDetailWaitingForCard)
         case .paused(.quota):
-            String(localized: "Premium ile sınırsız konuşabilirsin.")
+            String(localized: .voiceDetailQuota)
         case .paused(.consent):
-            String(localized: "Onay sayfasından devam et.")
+            String(localized: .voiceDetailConsent)
         case .paused(.error(let message)):
             message
         case .paused:
-            String(localized: "Devam etmek için mikrofona dokun.")
+            String(localized: .voiceDetailPaused)
         case .off, .starting:
             nil
         }
@@ -169,10 +169,10 @@ struct AsstVoicePanel: View {
 
     private var primaryLabel: Text {
         switch voice.phase {
-        case .listening: Text("Şimdi gönder")
-        case .speaking: Text("Okumayı durdur ve dinle")
+        case .listening: Text(.voiceActionSendNow)
+        case .speaking: Text(.voiceActionStopSpeaking)
         case .starting, .sending: Text("Bekleniyor")
-        default: Text("Dinlemeye başla")
+        default: Text(.voiceActionStartListening)
         }
     }
 
@@ -208,10 +208,10 @@ struct AsstSheetContent: View {
             YBFittedSheet {
                 YBPermissionPrimer(
                     systemImage: voiceMode ? "waveform" : "mic",
-                    title: voiceMode ? Text("Sesli sohbet") : Text("Sesle yaz"),
-                    message: Text("Konuşmanı telefonunda yazıya dökerim. Ses kaydın telefondan çıkmaz."),
+                    title: voiceMode ? Text(.assistantVoiceToggleLabel) : Text(.assistantComposerDictateA11yLabel),
+                    message: Text(.voicePermissionMessage),
                     benefits: Self.microphoneBenefits(voiceMode: voiceMode),
-                    primaryTitle: Text("Mikrofona izin ver"),
+                    primaryTitle: Text(.voicePermissionAllow),
                     onPrimary: {
                         after {
                             Task {
@@ -230,10 +230,10 @@ struct AsstSheetContent: View {
             YBFittedSheet {
                 YBPermissionPrimer(
                     systemImage: "mic.slash",
-                    title: Text("Mikrofon izni kapalı"),
-                    message: Text("Sesle yazmak ve sesli sohbet için Ayarlar’da yabidi’ye mikrofon ve konuşma tanıma izni ver."),
-                    primaryTitle: Text("Ayarları aç"),
-                    secondaryTitle: Text("Vazgeç"),
+                    title: Text(.voicePermissionDeniedTitle),
+                    message: Text(.voicePermissionDeniedMessage),
+                    primaryTitle: Text(.voicePermissionOpenSettings),
+                    secondaryTitle: Text(.commonCancel),
                     onPrimary: {
                         model.sheet = nil
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -249,19 +249,19 @@ struct AsstSheetContent: View {
 
     private static func microphoneBenefits(voiceMode: Bool) -> [YBPermissionPrimer.Benefit] {
         let privacy = YBPermissionPrimer.Benefit(systemImage: "lock",
-                                                 text: String(localized: "Yalnızca yazıya dönen metin gönderilir."))
+                                                 text: String(localized: .voiceBenefitTextOnly))
         if voiceMode {
             return [
                 YBPermissionPrimer.Benefit(systemImage: "waveform",
-                                           text: String(localized: "Susunca söylediğini gönderir, cevabı sesli okurum.")),
+                                           text: String(localized: .voiceBenefitAutoSend)),
                 YBPermissionPrimer.Benefit(systemImage: "hand.tap",
-                                           text: String(localized: "Okurken dokunursan susarım ve seni dinlerim.")),
+                                           text: String(localized: .voiceBenefitInterrupt)),
                 privacy,
             ]
         }
         return [
             YBPermissionPrimer.Benefit(systemImage: "text.cursor",
-                                       text: String(localized: "Söylediğin gönderilmeden önce yazı olarak görünür; düzeltebilirsin.")),
+                                       text: String(localized: .voiceBenefitEditBeforeSend)),
             privacy,
         ]
     }
@@ -281,14 +281,14 @@ struct AsstConsentPrimer: View {
     var body: some View {
         YBPermissionPrimer(
             systemImage: "sparkles",
-            title: Text("Asistan yapay zekayla çalışır"),
-            message: Text("Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur."),
+            title: Text(.assistantConsentTitle),
+            message: Text(.assistantConsentMessage),
             benefits: [
-                .init(systemImage: "text.bubble", text: String(localized: "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez.")),
-                .init(systemImage: "hand.raised", text: String(localized: "Tavsiye vermem; hiçbir kaydı onayın olmadan değiştirmem.")),
-                .init(systemImage: "gearshape", text: String(localized: "Onayı, hafızamı ve sohbet geçmişini Profil › Asistan ve yapay zeka’dan yönetebilirsin.")),
+                .init(systemImage: "text.bubble", text: String(localized: .assistantConsentBenefitTextOnly)),
+                .init(systemImage: "hand.raised", text: String(localized: .assistantConsentBenefitNoAdvice)),
+                .init(systemImage: "gearshape", text: String(localized: .assistantConsentBenefitManage)),
             ],
-            primaryTitle: Text("Kabul et ve devam et"),
+            primaryTitle: Text(.assistantConsentAccept),
             footnote: footnote,
             busy: busy,
             onPrimary: onAccept,
@@ -296,7 +296,7 @@ struct AsstConsentPrimer: View {
     }
 
     private var footnote: Text {
-        var link = AttributedString(localized: "Ayrıntılar [gizlilik politikasında](https://yabidi.com/privacy).")
+        var link = AttributedString(localized: .assistantConsentDetails)
         guard let error else { return Text(link) }
         var message = AttributedString(error + "\n")
         message.foregroundColor = .ybNegative
@@ -308,10 +308,10 @@ struct AsstConsentPrimer: View {
 extension ChatReport.Reason {
     var title: String {
         switch self {
-        case .wrong: String(localized: "Yanlış ya da uydurma bilgi")
-        case .advice: String(localized: "Tavsiye verdi")
-        case .harmful: String(localized: "Uygunsuz ya da zararlı")
-        case .other: String(localized: "Başka bir şey")
+        case .wrong: String(localized: .assistantReportReasonWrong)
+        case .advice: String(localized: .assistantReportReasonAdvice)
+        case .harmful: String(localized: .assistantReportReasonHarmful)
+        case .other: String(localized: .assistantReportReasonOther)
         }
     }
 }
@@ -328,11 +328,11 @@ struct AsstReportForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s4) {
             VStack(alignment: .leading, spacing: YBSpace.s2) {
-                Text("Bu cevabı bildir")
+                Text(.assistantReportA11yLabel)
                     .font(.ybTitle3)
                     .foregroundStyle(.ybText)
                     .accessibilityAddTraits(.isHeader)
-                Text("Bildirimin ekibimize gider; cevabı sohbet kaydından inceleriz.")
+                Text(.assistantReportMessage)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -356,16 +356,16 @@ struct AsstReportForm: View {
                     .accessibilityAddTraits(reason == option ? [.isSelected] : [])
                 }
             }
-            YBTextField(label: String(localized: "Not (isteğe bağlı)"), text: $note,
-                        placeholder: String(localized: "Kısaca ne oldu?"))
+            YBTextField(label: String(localized: .assistantReportNoteLabel), text: $note,
+                        placeholder: String(localized: .assistantReportNotePlaceholder))
             VStack(spacing: YBSpace.s2) {
-                Button("Bildir") {
+                Button(.assistantReportAction) {
                     guard let reason else { return }
                     model.report(messageID, reason: reason, note: note, store: store, router: router)
                 }
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(reason == nil)
-                Button("Vazgeç") { model.sheet = nil }
+                Button(.commonCancel) { model.sheet = nil }
                     .buttonStyle(.yb(.text))
             }
         }
