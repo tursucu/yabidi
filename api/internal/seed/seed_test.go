@@ -274,6 +274,54 @@ func TestSeedThroughOperations(t *testing.T) {
 	}
 }
 
+// Depodaki bütün setler (ABD, Kanada, Türkiye) aynı yoldan yüklenir: sunucu
+// doğrulaması geçer, bakiyeler setteki gibi kalır, bu ay boş değildir.
+func TestSeedAllDatasets(t *testing.T) {
+	lib := library(t)
+	for _, name := range []string{"us", "ca", "tr"} {
+		t.Run(name, func(t *testing.T) {
+			d, err := lib.Load(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			st := memstore.New()
+			now := time.Date(2026, 10, 15, 11, 0, 0, 0, d.loc)
+			s := newSeeder(st, lib, &now)
+			u := emailUser(t, st, "review-"+name+"@yabidi.com", now)
+			sum, err := s.Seed(context.Background(), u, name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if sum.Accounts != len(d.Accounts) || sum.Transactions != len(d.Transactions) || sum.Budgets != len(d.Budgets) ||
+				sum.Goals != len(d.Goals) || sum.Recurring != len(d.Recurring) || sum.Notifications != len(d.Notifications) {
+				t.Fatalf("sayılar: %+v", sum)
+			}
+			fin, _ := st.FinanceState(context.Background(), u.ID)
+			// Bu ayın hareketleri var (toplamlar kura bağlı olduğu için tarihlerden denetlenir).
+			thisMonth := 0
+			for _, tx := range fin.Transactions {
+				if tx.Date.In(d.loc).Format("2006-01") == now.Format("2006-01") && !tx.Date.After(now.Add(24*time.Hour)) {
+					thisMonth++
+				}
+			}
+			if thisMonth < 5 {
+				t.Fatalf("bu ay boş kalmamalı: %d hareket", thisMonth)
+			}
+			for i, a := range fin.Accounts {
+				if want := d.Accounts[i]["balance"]; string(a.Balance) != want {
+					t.Fatalf("%s bakiyesi %s, setteki %v", a.Name, a.Balance, want)
+				}
+			}
+			if cur, _ := d.Profile["baseCurrency"].(string); cur != "" && fin.Profile.BaseCurrency != cur {
+				t.Fatalf("taban para birimi: %s", fin.Profile.BaseCurrency)
+			}
+			if fin.Profile.TimeZone != d.TimeZone {
+				t.Fatalf("saat dilimi: %s", fin.Profile.TimeZone)
+			}
+		})
+	}
+}
+
 // Girişte: veri yoksa yüklenir; son yükleme 24 saatten eski ve hesap 12 saattir
 // kullanılmıyorsa yeniden kurulur; kullanılıyorsa ya da biz yüklemediysek dokunulmaz.
 func TestEnsureSeeded(t *testing.T) {
