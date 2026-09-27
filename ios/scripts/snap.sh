@@ -3,10 +3,16 @@
 # Kullanım: ios/scripts/snap.sh <Yabidi.app yolu> <çıktı klasörü> [light dark]
 # Ayrı "yabidi-snap" simülatörünü kullanır; saat 9:41'e, uygulama saati -ybClockTime ile sabitlenir.
 # Başka bir simülatör için adını YB_SIM ile ver (ör. web sitesi görselleri: YB_SIM=yabidi-web).
+# Örnek veri seti cihazın dilinden ve bölgesinden seçilir (DemoMarket; yabidi-snap'te bölge TR → Türkiye seti).
+# Başka bir set için YB_DEMO_MARKET=us|ca|tr ver (uygulamaya -ybDemoMarket geçer). Kimlikler (0A…05 kart,
+# 0A…01 banka, 0B…01 fişli alışveriş, 0C…01 acil durum fonu) üç sette de aynı görevdedir.
+# Makine yüklüyken ekran açılış animasyonunda yakalanabilir; bekleme süresini YB_SNAP_WAIT ile uzat (saniye, varsayılan 3.5).
 set -euo pipefail
 APP=$1; OUT=$2; shift 2
 if (( $# )); then THEMES=("$@"); else THEMES=(light dark); fi
 SIM=${YB_SIM:-yabidi-snap}
+DEMO_MARKET=${YB_DEMO_MARKET:-}
+WAIT=${YB_SNAP_WAIT:-3.5}
 UDID=$(xcrun simctl list devices -j | SIM=$SIM python3 -c "
 import json,os,sys
 for rt, devs in json.load(sys.stdin)['devices'].items():
@@ -56,9 +62,10 @@ for theme in $THEMES; do
     name=${entry%%|*}; url=${entry#*|}
     xcrun simctl terminate "$UDID" com.yabidi.app 2>/dev/null || true
     args=(-ybDemoData YES -yb.session active -yb.faceID NO -yb.appearance $theme -ybClockTime 09:41)
+    [[ -n "$DEMO_MARKET" ]] && args+=(-ybDemoMarket "$DEMO_MARKET")
     [[ -n "$url" ]] && args+=(-ybOpen "$url")
     xcrun simctl launch "$UDID" com.yabidi.app $args >/dev/null
-    sleep 3.5
+    sleep $WAIT
     xcrun simctl io "$UDID" screenshot "$OUT/$name-$theme.png" >/dev/null 2>&1 || { sleep 1; xcrun simctl io "$UDID" screenshot "$OUT/$name-$theme.png" >/dev/null; }
     echo "$name-$theme"
   done
