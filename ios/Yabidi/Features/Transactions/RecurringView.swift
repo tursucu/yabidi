@@ -161,7 +161,10 @@ struct RecurringView: View {
                 Spacer(minLength: YBSpace.s2)
                 YBBadge(text: .recurringPriceIncreaseBadge, tone: .ai)
             }
-            Text(.recurringPriceIncreaseMessage(newAmount: store.money(change.newAmount), previousAmount: store.money(change.previousAmount), yearlyDifference: store.money(change.yearlyDifference, decimals: false)))
+            let currency = store.currency(ofAccount: insight.payment.accountID)
+            Text(.recurringPriceIncreaseMessage(newAmount: store.money(change.newAmount, currency: currency),
+                                                previousAmount: store.money(change.previousAmount, currency: currency),
+                                                yearlyDifference: store.money(change.yearlyDifference, currency: currency, decimals: false)))
                 .font(.callout)
                 .foregroundStyle(.ybText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -209,12 +212,13 @@ struct RecurringView: View {
             HStack(spacing: 6) {
                 Text(scheduleText(payment, paidTx: paidTx, showsAccount: increase == nil))
                 if let increase {
-                    YBBadge(text: store.money(increase, sign: .always), systemImage: "arrow.up.right", tone: .warning)
+                    YBBadge(text: store.money(increase, currency: store.currency(ofAccount: payment.accountID), sign: .always),
+                            systemImage: "arrow.up.right", tone: .warning)
                 }
             }
         } trailing: {
             VStack(alignment: .trailing, spacing: 2) {
-                YBAmount(value: payment.amount)
+                YBAmount(value: payment.amount, currency: store.currency(ofAccount: payment.accountID))
                 if paidTx == nil && !payment.isPaused, let status {
                     dueBadge(status, date: payment.nextDate)
                 }

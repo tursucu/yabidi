@@ -187,13 +187,15 @@ struct AsstVoicePanel: View {
 
 // MARK: - Alt sayfalar
 
-/// Asistan ekranının alttan açılan sayfaları: yapay zeka onayı, mikrofon izni, izin kapalı, bildir.
+/// Asistan ekranının alttan açılan sayfaları: yapay zeka onayı, mikrofon izni, izin kapalı, konuşma tanıma dili,
+/// bildir.
 struct AsstSheetContent: View {
     let sheet: AsstSheet
     /// Sayfa kapandıktan sonra çalışacak iş (sistem izin istemi, dinlemeye başlama).
     let after: (@escaping () -> Void) -> Void
     let dictation: VoiceDictation
     let voice: VoiceConversation
+    @Environment(AppStore.self) private var store
     @Environment(AssistantModel.self) private var model
     @Environment(\.openURL) private var openURL
 
@@ -240,6 +242,24 @@ struct AsstSheetContent: View {
                     },
                     onSecondary: { model.sheet = nil })
             }
+        case .speechLanguage(let issue):
+            YBFittedSheet {
+                AsstSpeechLanguageSheet(
+                    issue: issue,
+                    transcriber: issue.voiceMode ? voice.transcriber : dictation.transcriber,
+                    onReady: {
+                        // Dil hazır: sayfa kapanınca dinleme ya da sesli sohbet başlar.
+                        after {
+                            if issue.voiceMode {
+                                voice.start(model: model, store: store)
+                            } else {
+                                dictation.begin(model: model)
+                            }
+                        }
+                        model.sheet = nil
+                    },
+                    onClose: { model.sheet = nil })
+            }
         case .report(let messageID):
             YBFittedSheet {
                 AsstReportForm(messageID: messageID)
@@ -264,6 +284,190 @@ struct AsstSheetContent: View {
                                        text: String(localized: .voiceBenefitEditBeforeSend)),
             privacy,
         ]
+    }
+}
+
+// MARK: - Konuşma tanıma dili
+
+/// Asistan dilinde telefondaki konuşma tanıma hazır değil. Model indirilecekse "İndir" (ilerlemesiyle); o dilde tanıma
+/// yoksa sonraki adım (klavye ve dikte ya da başka dil). Her iki durumda asistan dili buradan değiştirilebilir; yeni dil
+/// hazırsa dinleme başlar. Kapatınca dinlenmez, yazarak devam edilir.
+struct AsstSpeechLanguageSheet: View {
+    let issue: AsstSpeechIssue
+    let transcriber: any SpeechTranscribing
+    let onReady: () -> Void
+    let onClose: () -> Void
+
+    @State private var kind: AsstSpeechIssue.Kind
+    @State private var language = AsstLanguage.current
+    @State private var downloading = false
+    @State private var progress: Double = 0
+    @State private var failed = false
+
+    init(issue: AsstSpeechIssue, transcriber: any SpeechTranscribing, onReady: @escaping () -> Void, onClose: @escaping () -> Void) {
+        self.issue = issue
+        self.transcriber = transcriber
+        self.onReady = onReady
+        self.onClose = onClose
+        _kind = State(initialValue: issue.kind)
+    }
+
+    var body: some View {
+        let name = AsstLanguage.displayName(language)
+        VStack(spacing: YBSpace.s5) {
+            VStack(spacing: YBSpace.s3) {
+                Image(systemName: kind == .needsDownload ? "arrow.down.circle" : "mic.slash")
+                    .font(.system(size: 32, weight: .semibold))
+                    .foregroundStyle(.ybPrimary)
+                    .frame(width: 80, height: 80)
+                    .background(.ybPrimarySoft, in: Circle())
+                    .accessibilityHidden(true)
+                Text(kind == .needsDownload ? .assistantSpeechDownloadTitle(languageName: name)
+                                            : .assistantSpeechUnsupportedTitle(languageName: name))
+                    .font(.ybTitle2)
+                    .foregroundStyle(.ybText)
+                    .accessibilityAddTraits(.isHeader)
+                Text(kind == .needsDownload ? .assistantSpeechDownloadMessage : .assistantSpeechUnsupportedMessage)
+                    .font(.body)
+                    .foregroundStyle(.ybTextSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: YBSpace.s2) {
+                if kind == .needsDownload {
+                    Button(action: download) {
+                        Text(.assistantSpeechDownloadAction).ybBusy(downloading)
+                    }
+                    .buttonStyle(.yb(.primary, size: .block))
+                    .disabled(downloading)
+                }
+                Menu {
+                    Picker(selection: choiceBinding) {
+                        ForEach(AsstLanguage.Choice.allCases) { choice in
+                            Text(verbatim: choice.title).tag(choice)
+                        }
+                    } label: {
+                        Text(.assistantSpeechChangeLanguage)
+                    }
+                } label: {
+                    Text(.assistantSpeechChangeLanguage)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.yb(kind == .needsDownload ? .text : .primary, size: kind == .needsDownload ? .regular : .block))
+                .disabled(downloading)
+                Button(action: onClose) { Text(.commonNotNow) }
+                    .buttonStyle(.yb(.text))
+                    .disabled(downloading)
+                if downloading || failed {
+                    Group {
+                        if failed {
+                            Text(.assistantSpeechDownloadFailed).foregroundStyle(.ybNegative)
+                        } else {
+                            Text(.assistantSpeechDownloadProgress(percent: Fmt.percent(progress * 100)))
+                                .foregroundStyle(.ybTextSecondary)
+                                .monospacedDigit()
+                        }
+                    }
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.horizontal, YBSpace.s5)
+        .padding(.top, YBSpace.s8)
+        .padding(.bottom, YBSpace.s3)
+        .sensoryFeedback(.success, trigger: downloading == false && progress >= 1)
+    }
+
+    private var choiceBinding: Binding<AsstLanguage.Choice> {
+        Binding(get: { AsstLanguage.choice }, set: { choice in
+            AsstLanguage.choice = choice
+            Task { await recheck() }
+        })
+    }
+
+    /// Dil değişti: yeni dil hazırsa dinleme başlar, değilse sayfa yeni dile göre yazılır.
+    private func recheck() async {
+        language = AsstLanguage.current
+        failed = false
+        guard let next = AsstSpeechIssue(await transcriber.availability(for: AsstLanguage.locale), voiceMode: issue.voiceMode) else {
+            onReady()
+            return
+        }
+        kind = next.kind
+    }
+
+    private func download() {
+        downloading = true
+        failed = false
+        progress = 0
+        Task {
+            do {
+                try await transcriber.downloadModel(for: AsstLanguage.locale) { progress = $0 }
+                downloading = false
+                onReady()
+            } catch {
+                downloading = false
+                failed = true
+            }
+        }
+    }
+}
+
+extension AsstLanguage.Choice {
+    /// Seçeneğin adı: Otomatik arayüzün dilinde, diller kendi dillerinde ("Türkçe", "English", "Français").
+    var title: String {
+        switch self {
+        case .automatic: String(localized: .assistantSettingsLanguageAutomatic)
+        case .turkish: AsstLanguage.endonym(.tr)
+        case .english: AsstLanguage.endonym(.en)
+        case .french: AsstLanguage.endonym(.fr)
+        }
+    }
+}
+
+// MARK: - Daha iyi ses ipucu
+
+/// Sesli sohbet açıkken, asistan dilinde yalnızca temel ses yüklüyse bir kez: daha kaliteli sesin nereden indirileceği.
+struct AsstVoiceQualityHint: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: YBSpace.s3) {
+            Image(systemName: "speaker.wave.2")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.ybPrimary)
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(.voiceQualityHintTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.ybText)
+                Text(.voiceQualityHintMessage(languageName: AsstLanguage.displayName(AsstLanguage.current)))
+                    .font(.footnote)
+                    .foregroundStyle(.ybTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.ybTextSecondary)
+                    .frame(width: YBSize.touchMin, height: YBSize.touchMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(.commonClose)
+            .padding(.top, -12)
+            .padding(.trailing, -10)
+        }
+        .padding(.leading, YBSpace.s4)
+        .padding(.trailing, YBSpace.s2)
+        .padding(.vertical, YBSpace.s3)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 

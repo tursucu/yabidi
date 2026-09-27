@@ -2,32 +2,89 @@ import Foundation
 
 // MARK: - Dil
 
-/// Asistanın konuştuğu dil: cihazın tercih ettiği dil (Ayarlar › Dil ve Bölge; BCP 47, ör. "tr-TR", "en-US",
-/// "fr-CA"). Konuşma tanıma, sesli okuma ve sohbet isteğinin `locale` alanı aynı kaynaktan okunur. Sunucu dile göre
-/// istemi seçer: "tr" Türkçe, diğer her dil İngilizce istemle kullanıcının dilinde cevap (api/internal/chat/locale.go).
-/// Cihazdaki kural tabanlı asistan yalnızca Türkçe anlar (`supportsLocalEngine`).
+/// Asistanın dili: Türkçe, İngilizce ya da Fransızca. Ayarlar › Asistan ve yapay zeka › Asistan dili (`choice`):
+/// Otomatik (varsayılan) uygulamanın dilidir; uygulama bu üç dilden birinde değilse İngilizce. Çözümlenen tek dil
+/// konuşma tanımayı (dikte ve sesli sohbet), sesli okumanın sesini ve sohbet isteğinin `locale` alanını belirler.
+/// Bölge cihazdan: İngilizce ve Fransızcada Kanada'da en-CA / fr-CA, diğer bölgelerde en-US / fr-FR; Türkçe tr-TR.
+/// Sunucu dile göre istemi seçer: "tr" Türkçe, diğer diller İngilizce istemle o dilde cevap (api/internal/chat/locale.go).
+/// Cihazdaki kural tabanlı asistan (örnek veri, sunucuya ulaşılamadığında yedek) yalnızca Türkçe anlar.
 nonisolated enum AsstLanguage {
-    /// "tr", "en", "fr"…
-    static var code: String { locale.language.languageCode?.identifier ?? "tr" }
+    /// Asistanın konuştuğu diller.
+    enum Code: String, CaseIterable, Sendable {
+        case tr, en, fr
+    }
 
-    /// Konuşma tanıma ve sesli okuma dili: "tr-TR", "en-US", "fr-CA"…
-    static var locale: Locale { resolve(preferred: Locale.preferredLanguages.first, region: Locale.current.region?.identifier) }
+    /// Ayardaki seçenek.
+    enum Choice: String, CaseIterable, Identifiable, Sendable {
+        case automatic
+        case turkish = "tr"
+        case english = "en"
+        case french = "fr"
+
+        var id: String { rawValue }
+    }
+
+    /// Seçimin saklandığı anahtar (UserDefaults; cihaza özel).
+    static let choiceKey = "yb.assistantLanguage"
+
+    /// Kullanıcının seçimi; yoksa Otomatik.
+    static var choice: Choice {
+        get { choice(stored: UserDefaults.standard.string(forKey: choiceKey)) }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: choiceKey) }
+    }
+
+    /// Saklanan değerden seçim; yoksa ya da tanınmıyorsa Otomatik.
+    static func choice(stored raw: String?) -> Choice {
+        raw.flatMap(Choice.init(rawValue:)) ?? .automatic
+    }
+
+    /// Şu anki dil.
+    static var current: Code { resolve(choice, appLanguage: L10n.language) }
+
+    /// "tr", "en", "fr".
+    static var code: String { current.rawValue }
+
+    /// Konuşma tanıma ve sesli okuma dili: "tr-TR", "en-US", "en-CA", "fr-FR", "fr-CA".
+    static var locale: Locale { locale(for: current, region: Locale.current.region?.identifier) }
 
     /// Sohbet isteğinin `locale` alanı (BCP 47).
     static var chatLocale: String { locale.identifier(.bcp47) }
 
     /// Cihazdaki kural tabanlı asistan (örnek veri ve sunucuya ulaşılamadığında yedek) yalnızca Türkçe cümle çözer.
-    static var supportsLocalEngine: Bool { code == "tr" }
+    static var supportsLocalEngine: Bool { current == .tr }
 
-    /// Tercih edilen dil ve cihaz bölgesinden dil: bölgesi olmayan dile cihazın bölgesi eklenir ("en" + CA → "en-CA");
-    /// dil yoksa "tr-TR".
-    static func resolve(preferred: String?, region: String?) -> Locale {
-        guard let preferred, !preferred.isEmpty else { return Locale(identifier: "tr-TR") }
-        var components = Locale.Components(locale: Locale(identifier: preferred))
-        if components.languageComponents.region == nil, let region, !region.isEmpty {
-            components.languageComponents.region = Locale.Region(region)
+    /// Seçimden dil. Otomatik: uygulamanın dili ("tr", "en", "fr", "fr-CA"); başka bir dil İngilizce.
+    static func resolve(_ choice: Choice, appLanguage: String) -> Code {
+        switch choice {
+        case .turkish: return .tr
+        case .english: return .en
+        case .french: return .fr
+        case .automatic:
+            let base = appLanguage.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() }
+            return base.flatMap(Code.init(rawValue:)) ?? .en
         }
-        return Locale(components: components)
+    }
+
+    /// Dilin bölgeli yerel ayarı: İngilizce ve Fransızcada Kanada bölgesinde kanadalı çeşit, diğerlerinde en-US ve fr-FR.
+    static func locale(for code: Code, region: String?) -> Locale {
+        let canada = region?.uppercased() == "CA"
+        switch code {
+        case .tr: return Locale(identifier: "tr-TR")
+        case .en: return Locale(identifier: canada ? "en-CA" : "en-US")
+        case .fr: return Locale(identifier: canada ? "fr-CA" : "fr-FR")
+        }
+    }
+
+    /// Dilin adı kendi dilinde ("Türkçe", "English", "Français"): ayardaki seçenekler.
+    static func endonym(_ code: Code) -> String {
+        let locale = Locale(identifier: code.rawValue)
+        let name = locale.localizedString(forLanguageCode: code.rawValue) ?? code.rawValue
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
+    /// Dilin adı arayüzün dilinde, cümle içinde ("İngilizce", "English", "anglais").
+    static func displayName(_ code: Code, in locale: Locale = L10n.locale) -> String {
+        locale.localizedString(forLanguageCode: code.rawValue) ?? code.rawValue
     }
 }
 
@@ -46,6 +103,7 @@ enum AsstSpeech {
 
     static func speakable(_ source: String, hidden: Bool, language: String = AsstLanguage.code) -> Output {
         var masked = 0
+        let hiddenWord = spoken(.commonHiddenAmount, language)
         var text = replaceTokens(source) { money in
             if hidden {
                 masked += 1
@@ -69,7 +127,7 @@ enum AsstSpeech {
         }
         if language == "tr" { text = expandMonths(text) }
         text = text
-            .replacingOccurrences(of: "≈", with: approximately + " ")
+            .replacingOccurrences(of: "≈", with: spoken(.speechApproximately, language) + " ")
             .replacingOccurrences(of: " · ", with: ", ")
             .replacingOccurrences(of: "·", with: ", ")
             .replacingOccurrences(of: " / ", with: ", ")
@@ -78,12 +136,18 @@ enum AsstSpeech {
         return Output(text: collapseSpaces(plain), maskedAmounts: masked)
     }
 
-    /// Gizli modda tur sonunda bir kez söylenen not.
-    static var hiddenNotice: String { String(localized: .speechHiddenNotice) }
+    /// Gizli modda tur sonunda bir kez söylenen not (okunan dilde).
+    static func hiddenNotice(_ language: String = AsstLanguage.code) -> String { spoken(.speechHiddenNotice, language) }
 
+    /// "gizli tutar", arayüzün dilinde (VoiceOver'ın okuduğu balon metni).
     static var hiddenWord: String { String(localized: .commonHiddenAmount) }
 
-    private static var approximately: String { String(localized: .speechApproximately) }
+    /// Sesli okunan kısa söz okunan dilde (asistanın dili; arayüz başka dilde olabilir).
+    private static func spoken(_ resource: LocalizedStringResource, _ language: String) -> String {
+        var resource = resource
+        resource.locale = Locale(identifier: language)
+        return String(localized: resource)
+    }
 
     /// Tek tutarın söylenişi: "1748 lira 46 kuruş", "eksi 640 lira 50 kuruş", "artı 42500 lira"; İngilizcede
     /// "1748 dollars and 46 cents", Fransızcada "1748 dollars et 46 cents". Rakamlar gruplamasız yazılır; sentezleyici

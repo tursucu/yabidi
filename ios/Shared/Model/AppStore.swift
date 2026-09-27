@@ -306,6 +306,14 @@ final class AppStore {
 
     // MARK: - Tutar gösterimi
 
+    /// Hesabın para birimi; hesap yoksa nil (tutar temel para birimiyle yazılır). Hesaba bağlı tutarlar (bakiye,
+    /// taksit, asgari ödeme, yaklaşan ödeme, tekrarlayan ödeme) hesabın kendi para biriminde yazılır; toplamlar ve
+    /// planlar sunucunun temel para birimine çevirdiği değerlerdir.
+    func currency(ofAccount id: UUID?) -> String? {
+        guard let id else { return nil }
+        return view.accounts.first { $0.id == id }?.currency
+    }
+
     /// Gizli moda saygılı tutar metni. Para birimi verilmezse kullanıcının temel para birimi (`Fmt.defaultCurrency`:
     /// profil gelince onun `baseCurrency`'si, o zamana kadar cihazın bölgesininki).
     func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true) -> String {

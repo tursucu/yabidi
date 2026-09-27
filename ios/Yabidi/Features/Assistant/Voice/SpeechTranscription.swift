@@ -23,6 +23,12 @@ enum SpeechPermission: Equatable, Sendable {
     case undetermined, granted, denied
 }
 
+/// Asistan dilinde telefondaki konuşma tanıma: hazır, dil modeli bir kez indirilecek (`SpeechTranscriber`), ya da bu
+/// telefonda yok. Dikte ve sesli sohbet başlamadan bakılır; hazır değilse sayfa açılır, sessizce başlamaz.
+enum SpeechAvailability: Equatable, Sendable {
+    case ready, needsDownload, unsupported
+}
+
 enum SpeechInputError: Error, Equatable {
     /// Mikrofon ya da konuşma tanıma izni yok.
     case permissionDenied
@@ -60,6 +66,15 @@ protocol SpeechTranscribing: AnyObject {
     func finish() async -> String
     /// Hemen durdurur; akış biter.
     func cancel()
+    /// Dilin telefondaki tanıma durumu (dinlemeden önce).
+    func availability(for locale: Locale) async -> SpeechAvailability
+    /// Dilin modelini indirir (`needsDownload`); ilerleme 0…1.
+    func downloadModel(for locale: Locale, progress: @escaping @MainActor (Double) -> Void) async throws
+}
+
+extension SpeechTranscribing {
+    func availability(for locale: Locale) async -> SpeechAvailability { .ready }
+    func downloadModel(for locale: Locale, progress: @escaping @MainActor (Double) -> Void) async throws {}
 }
 
 // MARK: - Telefondaki tanıyıcı
@@ -131,6 +146,38 @@ final class DeviceSpeechTranscriber: SpeechTranscribing {
         pipeline = nil
         continuation?.finish()
         continuation = nil
+    }
+
+    /// `SpeechTranscriber` dili destekliyorsa modeli yüklü mü; desteklemiyorsa `SFSpeechRecognizer` bu dilde cihazda
+    /// tanıyabiliyor mu (Türkçe bugün bu yoldan; dikte dili telefonda yoksa tanıyamaz).
+    func availability(for locale: Locale) async -> SpeechAvailability {
+        if SpeechTranscriber.isAvailable, let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) {
+            let installed = await SpeechTranscriber.installedLocales
+            let tag = supported.identifier(.bcp47)
+            return installed.contains { $0.identifier(.bcp47) == tag } ? .ready : .needsDownload
+        }
+        if let recognizer = SFSpeechRecognizer(locale: locale), recognizer.supportsOnDeviceRecognition { return .ready }
+        return .unsupported
+    }
+
+    /// Dilin `SpeechTranscriber` modelini indirir (yalnızca model; ses gönderilmez).
+    func downloadModel(for locale: Locale, progress: @escaping @MainActor (Double) -> Void) async throws {
+        guard let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) else {
+            throw SpeechInputError.unsupportedLanguage
+        }
+        let transcriber = SpeechTranscriber(locale: supported, transcriptionOptions: [], reportingOptions: [], attributeOptions: [])
+        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else { return }
+        let observation = request.progress.observe(\.fractionCompleted, options: [.initial, .new]) { observed, _ in
+            let fraction = observed.fractionCompleted
+            Task { @MainActor in progress(fraction) }
+        }
+        defer { observation.invalidate() }
+        do {
+            try await request.downloadAndInstall()
+        } catch {
+            Self.log.error("dil modeli indirilemedi: \(String(describing: error), privacy: .public)")
+            throw SpeechInputError.unavailable
+        }
     }
 
     /// Dilin yazıya dökücüsü: `SpeechTranscriber` destekliyorsa o, yoksa telefondaki `SFSpeechRecognizer`.
@@ -401,6 +448,9 @@ final class ScriptedSpeechTranscriber: SpeechTranscribing {
     var wordInterval: Duration
     var permission: SpeechPermission = .granted
     var permissionAfterRequest: SpeechPermission = .granted
+    /// Dilin telefondaki durumu (testler: indirme ve desteklenmeyen dil sayfaları); indirme `ready` yapar.
+    var availabilityResult: SpeechAvailability = .ready
+    private(set) var downloadCount = 0
     private(set) var startCount = 0
     private(set) var isListening = false
     private var task: Task<Void, Never>?
@@ -453,6 +503,14 @@ final class ScriptedSpeechTranscriber: SpeechTranscribing {
 
     func cancel() { stop() }
 
+    func availability(for locale: Locale) async -> SpeechAvailability { availabilityResult }
+
+    func downloadModel(for locale: Locale, progress: @escaping @MainActor (Double) -> Void) async throws {
+        downloadCount += 1
+        progress(1)
+        availabilityResult = .ready
+    }
+
     private func stop() {
         task?.cancel()
         task = nil
@@ -466,11 +524,18 @@ final class ScriptedSpeechTranscriber: SpeechTranscribing {
 
 enum VoiceServices {
     /// Canlıda telefondaki tanıyıcı. DEBUG'da `-ybVoiceScript "kahve 85 lira ekle|bütçem nasıl"` verilirse mikrofonsuz
-    /// senaryo (simülatörde ekran görüntüsü ve deneme için).
+    /// senaryo (simülatörde ekran görüntüsü ve deneme için); `-ybSpeechAvailability needsDownload|unsupported` dil
+    /// sayfalarını açtırır.
     static func makeTranscriber() -> any SpeechTranscribing {
         #if DEBUG
         if let script = UserDefaults.standard.string(forKey: "ybVoiceScript"), !script.isEmpty {
-            return ScriptedSpeechTranscriber(scripts: script.components(separatedBy: "|"))
+            let scripted = ScriptedSpeechTranscriber(scripts: script.components(separatedBy: "|"))
+            switch UserDefaults.standard.string(forKey: "ybSpeechAvailability") {
+            case "needsDownload": scripted.availabilityResult = .needsDownload
+            case "unsupported": scripted.availabilityResult = .unsupported
+            default: break
+            }
+            return scripted
         }
         #endif
         return DeviceSpeechTranscriber()

@@ -148,6 +148,10 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: store.debtPaidRatio, state: .done)
             }
+            // Kalan borcun plan boyunca azalışı; faizsiz borçta da görünür, bütçe değişince eğimi değişir.
+            if plan.totalBalance.count > 1 {
+                PlanBalanceChart(values: plan.totalBalance.map(\.value))
+            }
             YBDivider()
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 KVItem(label: .debtsDebtFreeEstimate,
@@ -212,7 +216,11 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybTextSecondary)
             }
             PlanPayoffTimelineChart(
-                rows: entries.map { PlanPayoffTimelineChart.Row(id: $0.id, name: $0.name, month: plan.payoffMonth($0.id)) },
+                rows: entries.map { account in
+                    let status = store.debts.items.first { $0.accountID == account.id }
+                    return PlanPayoffTimelineChart.Row(id: account.id, name: account.name, month: plan.payoffMonth(account.id),
+                                                       paid: status?.paidRatio ?? 0, closed: status?.isClosed ?? false)
+                },
                 months: plan.months
             )
         }
@@ -313,7 +321,7 @@ struct PlanDebtsSection: View {
                 }
             }
         } trailing: {
-            YBAmount(value: account.balance)
+            YBAmount(value: account.balance, currency: account.currency)
         }
         .accessibilityElement(children: .combine)
     }

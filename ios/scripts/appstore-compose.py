@@ -4,12 +4,13 @@
 Ham çekimler ios/scripts/snap.sh'ın çıktısıdır: <ekran>-<tema>.png, 1320 × 2868 (iPhone 17 Pro Max). Genelde
 ios/scripts/appstore-shots.sh çağırır; elle:
 
-  appstore-compose.py store --locale tr --raw <klasör> --out design/appstore/tr [--ui-lang tr]
+  appstore-compose.py store --locale tr --raw <klasör> --out design/appstore/tr [--theme light|dark] [--ui-lang tr]
   appstore-compose.py web --raw <klasör> --out web/src/assets/screens/en
 
 store: ios/scripts/appstore-captions.json'daki sırayla her ekranı marka zeminine (tasarım tokenları), cihaz
-çerçevesine ve üstüne alt yazıyla koyar. 6,9" (1320 × 2868) ve 6,5" (1242 × 2688), alfasız PNG. Arayüz dili
-mağaza dilinden farklıysa (--ui-lang) görüntüler taslaktır ve üstünde "DRAFT" etiketi durur.
+çerçevesine ve üstüne alt yazıyla koyar; zemin ve yazı renkleri temanın görünüşünden (themes.light / themes.dark).
+6,9" (1320 × 2868) ve 6,5" (1242 × 2688), alfasız PNG. Arayüz dili mağaza dilinden farklıysa (--ui-lang) görüntüler
+taslaktır ve üstünde "DRAFT" etiketi durur.
 web: ekranları olduğu gibi (çerçeve sitede CSS ile çizilir) 256 renge sıkıştırıp <ekran>-<light|dark>.png yazar.
 """
 import argparse
@@ -142,37 +143,46 @@ def device_layer(screen, width, device):
     return layer
 
 
+def look(config, theme):
+    """Temanın görünüşü: ortak ayarlar + themes.<tema> (cihaz ayarları anahtar anahtar birleşir)."""
+    if theme not in config["themes"]:
+        sys.exit(f"{CAPTIONS}: '{theme}' teması yok ({', '.join(config['themes'])})")
+    specific = config["themes"][theme]
+    style = {**config, **specific}
+    style["device"] = {**config["device"], **specific.get("device", {})}
+    return style
+
+
 def compose(raw, caption, canvas, style, tokens, draft=None):
     W, H = canvas
     layout = style["layout"]
     theme = style["tokenTheme"]
     background = rgb(token_color(style["background"], theme, tokens))
-    ink = rgb(token_color(style["caption"]["color"], theme, tokens))
+    ink = rgb(token_color(style["captionColor"], theme, tokens))
     image = Image.new("RGB", (W, H), background)
     draw = ImageDraw.Draw(image)
 
-    # Alt yazı bloğu: her zaman iki satırlık yer; satırlar blokta dikey ortalanır (büyük harf üstü ile taban çizgisi).
+    # Telefon: sabit genişlikte, tuvalin alt kenarından taşar. Kenar, ekranı sekme çubuğunun hemen üstünden keser
+    # (layout.screenCrop): camın arkasında kırılan, aynalanan metin ve tutarlar görünmez; asistanın yazma alanı kalır.
+    device = style["device"]
+    width = round(layout["deviceWidth"] * W)
+    bezel = round(device["bezel"] * width)
+    scale = (width - 2 * bezel) / raw.width
+    device_top = round(H - layout["screenCrop"] * raw.height * scale - bezel)
+    phone = device_layer(raw, width, device)
+    x, y = (W - phone.width) // 2, device_top
+
+    # Alt yazı bloğu: her zaman iki satırlık yer, zeminin tepesiyle telefonun arasında ortada; satırlar blokta
+    # dikey ortalanır (büyük harf üstü ile son taban çizgisi arası).
     font, lines = fit_caption(caption, style["caption"], W)
-    line_height = round(style["caption"]["lineHeight"] * round(style["caption"]["size"] * W))
-    top = round(layout["captionTop"] * W)
-    block = 2 * line_height
+    line_height = round(style["caption"]["lineHeight"] * font.size)
+    block = 2 * round(style["caption"]["lineHeight"] * round(style["caption"]["size"] * W))
+    top = (device_top - block) / 2
     cap = -font.getbbox("H", anchor="ls")[1]
     ink_height = (len(lines) - 1) * line_height + cap
     baseline = top + (block - ink_height) / 2 + cap
     for i, line in enumerate(lines):
         draw.text((W / 2, baseline + i * line_height), line, font=font, fill=ink, anchor="ms")
-
-    # Cihaz: alt yazının altında, kalan yüksekliğe sığan en büyük boy, yatayda ortada.
-    device_top = top + block + round(layout["gap"] * W)
-    available = H - device_top - round(layout["bottom"] * W)
-    device = style["device"]
-    bezel_share = 2 * device["bezel"]
-    ratio = raw.height / raw.width
-    width = int(available / ((1 - bezel_share) * ratio + bezel_share))
-    width = min(width, round(layout["maxDeviceWidth"] * W))
-    phone = device_layer(raw, width, device)
-    x = (W - phone.width) // 2
-    y = device_top + (available - phone.height) // 2
 
     # Gölge yalnızca yüzen katmanda, telefonun altında (tasarım sistemi kuralı).
     shadow = style.get("shadow")
@@ -185,11 +195,11 @@ def compose(raw, caption, canvas, style, tokens, draft=None):
     image.paste(phone, (x, y), phone)
 
     if draft:
-        draft_label(image, draft, style, tokens)
+        draft_label(image, draft, style)
     return image
 
 
-def draft_label(image, text, style, tokens):
+def draft_label(image, text, style):
     """Taslak görüntünün yanlışlıkla yüklenmemesi için üst kenarda etiket."""
     W = image.width
     font = load_font({"fonts": style["caption"]["fonts"], "weight": "Semibold"}, round(0.022 * W))
@@ -219,6 +229,7 @@ def load_raw(folder, capture, theme):
 def store(args):
     config = json.load(open(CAPTIONS, encoding="utf-8"))
     tokens = json.load(open(TOKENS, encoding="utf-8"))
+    style = look(config, args.theme)
     captions = config["captions"].get(args.locale)
     if not captions:
         sys.exit(f"{CAPTIONS}: '{args.locale}' için alt yazı yok")
@@ -233,10 +244,10 @@ def store(args):
         caption = captions.get(name)
         if not caption:
             sys.exit(f"{CAPTIONS}: {args.locale} › {name} alt yazısı yok")
-        raw = load_raw(args.raw, shot["capture"], config["theme"])
+        raw = load_raw(args.raw, shot["capture"], args.theme)
         for size_name in args.sizes.split(","):
             canvas = SIZES[size_name]
-            image = compose(raw, caption, canvas, config, tokens, draft)
+            image = compose(raw, caption, canvas, style, tokens, draft)
             folder = args.out if size_name == "6.9" else os.path.join(args.out, f"iphone-{size_name}")
             os.makedirs(folder, exist_ok=True)
             path = os.path.join(folder, f"{name}.png")
@@ -248,7 +259,7 @@ def store(args):
         "market": args.market,
         "uiLanguage": args.ui_lang or language,
         "draft": bool(draft),
-        "theme": config["theme"],
+        "theme": args.theme,
         "generated": date.today().isoformat(),
         "commit": args.commit,
         "files": written,
@@ -259,11 +270,16 @@ def store(args):
 
 
 def web(args):
+    config = json.load(open(CAPTIONS, encoding="utf-8"))
+    crop = config["layout"]["screenCrop"]
     os.makedirs(args.out, exist_ok=True)
     for name, capture in WEB_SCREENS.items():
         for theme in ("light", "dark"):
             raw = load_raw(args.raw, capture, theme)
-            # Site görüntüyü derlemede AVIF/WebP'ye ve en çok 900 px genişliğe çevirir; kaynak 256 renkle yeter.
+            # Mağaza görüntüleri gibi sekme çubuğunun üstünden kesilir; sitede telefon alta doğru solar
+            # (src/components/PhoneScreen.astro). Site görüntüyü derlemede AVIF/WebP'ye ve en çok 900 px
+            # genişliğe çevirir; kaynak 256 renkle yeter.
+            raw = raw.crop((0, 0, raw.width, round(crop * raw.height)))
             image = raw.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
             image.save(os.path.join(args.out, f"{name}-{theme}.png"), optimize=True)
             print(f"  {name}-{theme}")
@@ -276,7 +292,8 @@ def main():
     s.add_argument("--locale", required=True, help="mağaza dili: en-US, en-CA, fr-CA, tr")
     s.add_argument("--market", default="", help="örnek veri seti: us, ca, tr (bilgi için)")
     s.add_argument("--raw", required=True, help="ham çekimlerin klasörü")
-    s.add_argument("--out", required=True, help="çıktı klasörü (design/appstore/<dil>)")
+    s.add_argument("--out", required=True, help="çıktı klasörü (design/appstore/<dil>, koyu: .../<dil>/dark)")
+    s.add_argument("--theme", default="light", help="uygulamanın görünüşü ve zemin: light (varsayılan) ya da dark")
     s.add_argument("--ui-lang", default="", help="görüntüdeki arayüzün dili; mağaza dilinden farklıysa taslak")
     s.add_argument("--sizes", default="6.9,6.5", help="6.9 (1320 × 2868) ve/veya 6.5 (1242 × 2688)")
     s.add_argument("--commit", default="", help="çekimin alındığı commit (bilgi için)")

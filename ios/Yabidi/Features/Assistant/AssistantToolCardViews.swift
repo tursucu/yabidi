@@ -83,7 +83,7 @@ struct AsstDebtPaymentCard: View {
                         Text(subtitle)
                     } trailing: {
                         if let amount = payment.amount {
-                            YBAmount(value: amount, sign: .never)
+                            YBAmount(value: amount, currency: debt?.currency, sign: .never)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -101,10 +101,11 @@ struct AsstDebtPaymentCard: View {
                 }
             }
         case .applied:
-            AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, sign: .never) },
+            AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, currency: debt?.currency, sign: .never) },
                               badge: YBBadge(text: String(localized: .commonSaved), systemImage: "checkmark.circle.fill", tone: .positive))
         default:
-            AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, sign: .never) }, amountColor: .ybTextSecondary,
+            AsstCollapsedLine(title: name, amount: payment.amount.map { store.money($0, currency: debt?.currency, sign: .never) },
+                              amountColor: .ybTextSecondary,
                               badge: YBBadge(text: String(localized: .assistantConfirmBadgeCanceled), tone: .neutral), muted: true)
         }
     }
@@ -172,7 +173,10 @@ struct AsstAccountUpdateCard: View {
     private var changes: [(label: String, value: String)] {
         var rows: [(label: String, value: String)] = []
         if let lastFour = update.lastFour { rows.append((String(localized: .assistantProposalAccountUpdateLastFour), "•••• " + lastFour)) }
-        if let limit = update.cardLimit { rows.append((String(localized: .addAccountFormCreditLimit), store.money(limit, decimals: false))) }
+        if let limit = update.cardLimit {
+            let currency = store.currency(ofAccount: update.accountID)
+            rows.append((String(localized: .addAccountFormCreditLimit), store.money(limit, currency: currency, decimals: false)))
+        }
         if let percent = update.minimumPaymentPercent {
             rows.append((String(localized: .assistantProposalAccountUpdateMinimumRate), Fmt.percent(percent.doubleValue, fraction: percent == percent.rounded(0) ? 0 : 2)))
         }

@@ -413,7 +413,8 @@ final class LocalAssistantEngine: AssistantEngine {
         }
         var lines = [String(localized: .assistantReplyDebtsSummary(totalDebt: AsstText.money(store.liabilitiesTotal), monthlyPayment: AsstText.money(store.debtMonthlyBudget, decimals: false), debtFreeDate: Fmt.monthYear(plan.debtFreeDate)))]
         if let next = store.upcomingPayments.first {
-            lines.append("- " + String(localized: .assistantReplyDebtsNextPayment(accountName: next.title, amount: AsstText.money(next.amount), dueDate: Fmt.dayMonth(next.date))))
+            let amount = AsstText.money(next.amount, currency: store.currency(ofAccount: next.accountID) ?? Fmt.defaultCurrency)
+            lines.append("- " + String(localized: .assistantReplyDebtsNextPayment(accountName: next.title, amount: amount, dueDate: Fmt.dayMonth(next.date))))
         }
         lines.append("- " + String(localized: .assistantReplyDebtsTotalInterest(totalInterest: AsstText.money(plan.totalInterest.rounded(0), decimals: false))))
         return [
@@ -492,7 +493,8 @@ final class LocalAssistantEngine: AssistantEngine {
         for a in assets {
             // Varlıklar toplamındaki pay sunucudan.
             let share = (store.accountStat(a.id)?.assetShare ?? 0) * 100
-            lines.append("- " + String(localized: .assistantReplyAssetLine(accountName: a.name, balance: AsstText.money(a.balance, decimals: false), share: Fmt.percent(share))))
+            lines.append("- " + String(localized: .assistantReplyAssetLine(accountName: a.name, balance: AsstText.money(a.balance, decimals: false, currency: a.currency),
+                                                                           share: Fmt.percent(share))))
         }
         if let investment = assets.first(where: { $0.kind == .investment }), let change = investment.monthChangePercent {
             let percent = Fmt.percent(abs(change), fraction: 1)

@@ -11,6 +11,8 @@ struct VoiceTests {
     init() {
         AIConsent.markGranted()
         VoiceAudioSession.isEnabled = false
+        // Asistan dili Otomatik (test ortamı Türkçe); elle denemede seçilen dil testlere taşınmasın.
+        UserDefaults.standard.removeObject(forKey: AsstLanguage.choiceKey)
     }
 
     private func remoteModel(_ server: FakeChatServer) -> AssistantModel {
@@ -82,6 +84,87 @@ struct VoiceTests {
         await dictation.requestPermissionAndStart(model: model)
         #expect(dictation.isListening)
         dictation.cancel()
+    }
+
+    // MARK: Konuşma tanıma dili
+
+    /// Asistan dilinin modeli telefonda yoksa dikte sessizce başlamaz: indirme sayfası açılır; indirilince dinler.
+    @Test func dictationAsksToDownloadTheLanguageModelFirst() async throws {
+        let transcriber = ScriptedSpeechTranscriber(scripts: ["kahve 85 lira ekle"], wordInterval: .milliseconds(10))
+        transcriber.availabilityResult = .needsDownload
+        let dictation = VoiceDictation(transcriber: transcriber)
+        let model = AssistantModel(engine: LocalAssistantEngine.instant())
+
+        dictation.begin(model: model)
+        #expect(await waitUntil { model.sheet != nil })
+        #expect(model.sheet == .speechLanguage(AsstSpeechIssue(kind: .needsDownload, voiceMode: false)))
+        #expect(!dictation.isActive)
+        #expect(transcriber.startCount == 0)
+
+        try await transcriber.downloadModel(for: Locale(identifier: "tr-TR")) { _ in }
+        #expect(transcriber.downloadCount == 1)
+        model.sheet = nil
+        dictation.begin(model: model)
+        #expect(await waitUntil { dictation.isListening })
+        #expect(model.sheet == nil)
+        dictation.cancel()
+    }
+
+    /// O dilde telefonda tanıma yoksa sesli sohbet açılmaz; sayfa sonraki adımı söyler, yazarak devam edilir.
+    @Test func voiceModeExplainsAnUnsupportedLanguage() async throws {
+        let transcriber = ScriptedSpeechTranscriber(scripts: ["borçlarım"])
+        transcriber.availabilityResult = .unsupported
+        let voice = VoiceConversation(transcriber: transcriber, speaker: FakeSpeaker())
+        let model = AssistantModel(engine: LocalAssistantEngine.instant())
+
+        voice.start(model: model, store: AppStore(mode: .demo))
+        #expect(await waitUntil { model.sheet != nil })
+        #expect(model.sheet == .speechLanguage(AsstSpeechIssue(kind: .unsupported, voiceMode: true)))
+        #expect(voice.phase == .off)
+        #expect(transcriber.startCount == 0)
+        #expect(model.turnObserver == nil)
+    }
+
+    /// Yalnızca temel ses yüklüyse sesli sohbette ipucu dil başına bir kez çıkar ve kapatılabilir.
+    @Test func voiceQualityHintShowsOncePerLanguage() async throws {
+        let suite = "yabidi-voice-hint-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let speaker = FakeSpeaker()
+        speaker.onlyDefaultVoice = true
+        let transcriber = ScriptedSpeechTranscriber(scripts: [], wordInterval: .milliseconds(5))
+        let voice = VoiceConversation(transcriber: transcriber, speaker: speaker)
+        voice.locale = { Locale(identifier: "en-US") }
+        voice.hintDefaults = defaults
+        let model = AssistantModel(engine: LocalAssistantEngine.instant())
+        let store = AppStore(mode: .demo)
+
+        voice.start(model: model, store: store)
+        #expect(await waitUntil { voice.phase == .listening })
+        #expect(voice.showsVoiceQualityHint)
+        voice.dismissVoiceQualityHint()
+        #expect(!voice.showsVoiceQualityHint)
+        voice.stop()
+
+        // İkinci açılışta aynı dil için yok; başka dilde (Fransızca) yine bir kez.
+        voice.start(model: model, store: store)
+        #expect(await waitUntil { voice.phase == .listening })
+        #expect(!voice.showsVoiceQualityHint)
+        voice.stop()
+        voice.locale = { Locale(identifier: "fr-CA") }
+        voice.start(model: model, store: store)
+        #expect(await waitUntil { voice.phase == .listening })
+        #expect(voice.showsVoiceQualityHint)
+        voice.stop()
+        #expect(!voice.showsVoiceQualityHint)
+
+        // İyi ses yüklüyse hiç çıkmaz.
+        speaker.onlyDefaultVoice = false
+        voice.locale = { Locale(identifier: "tr-TR") }
+        voice.start(model: model, store: store)
+        #expect(await waitUntil { voice.phase == .listening })
+        #expect(!voice.showsVoiceQualityHint)
+        voice.stop()
     }
 
     // MARK: Sesli sohbet

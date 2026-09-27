@@ -105,8 +105,12 @@ final class FakeSpeaker: SpeechSpeaking {
     private var pending = 0
     var duration: Duration? = .milliseconds(15)
     var onIdle: (() -> Void)?
+    /// Dilde yalnızca temel ses var gibi davranır (ses ipucu).
+    var onlyDefaultVoice = false
 
     var isSpeaking: Bool { pending > 0 }
+
+    func hasOnlyDefaultVoice(for locale: Locale) -> Bool { onlyDefaultVoice }
 
     func enqueue(_ text: String) {
         spoken.append(text)

@@ -61,7 +61,7 @@
       },
       "plans-debts": {
         "caption": "Karşılaştırabileceğin borç kapatma planı",
-        "alt": "Borçlar ekranı: toplam borç, tahmini borçsuz ay, çığ ve kartopu yöntemleri arasında seçim ve aylık ödeme tutarı."
+        "alt": "Borçlar ekranı: kalan borç eğrisiyle toplam borç, tahmini borçsuz ay, çığ ve kartopu yöntemleri arasında seçim ve aylık ödeme tutarı."
       },
       "report": {
         "caption": "Ay nereye gitti",
@@ -69,7 +69,7 @@
       },
       "assistant": {
         "caption": "Asistan",
-        "alt": "Asistan ekranı: karşılama, finansal tavsiye vermediğini ve onaysız hiçbir şey kaydetmediğini söyleyen not, önerilen sorular ve ayın özet kartı."
+        "alt": "Yapay zeka olduğu belirtilen Asistan ekranı: karşılama, finansal tavsiye vermediğini ve onaysız hiçbir şey kaydetmediğini söyleyen not, önerilen sorular, ayın özet kartı ve “Bu ay yeme-içmeye ne kadar harcadım?” sorusuna verdiği cevap ile Bildir düğmesi."
       }
     }
   },
