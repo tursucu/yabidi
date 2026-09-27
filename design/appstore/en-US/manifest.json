@@ -5,7 +5,11 @@
   "draft": false,
   "theme": "light",
   "generated": "2026-09-27",
-  "commit": "51c751c",
+  "commit": "708ff8f",
+  "premiumBadge": [
+    "04-debt-plan",
+    "05-goals"
+  ],
   "files": [
     "design/appstore/en-US/01-assistant-add.png",
     "design/appstore/en-US/iphone-6.5/01-assistant-add.png",

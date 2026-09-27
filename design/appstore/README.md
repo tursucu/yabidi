@@ -68,7 +68,7 @@ var; Premium sınırsız hedef ve birden çok borcun birlikte planını açar. �
 büyütülmüşü (taç ve "Premium", tam yuvarlak kapsül); yazı her dilde "Premium" (ürün adı). Renkler tokenlardan: açıkta
 `on-primary` dolgu ve `primary` yazı (mavi zeminin tersi), koyuda uygulamadaki gibi `primary` dolgu ve `on-primary` yazı.
 Alt yazılar değişmedi: rozetle birlikte yanıltıcı değiller. Yeni bir ekran Premium'a ait bir şey gösteriyorsa
-`"premium": true` eklenir.
+`"premium": true` eklenir; `appstore-check.py` bu görüntülerde rozeti OCR'la arar, yoksa hata verir.
 
 ## Yeniden üretme
 
