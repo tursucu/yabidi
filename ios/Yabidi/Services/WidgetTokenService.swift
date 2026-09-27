@@ -25,6 +25,7 @@ final class WidgetTokenService {
     private var lastReload: Date?
     private var pendingReload: Task<Void, Never>?
     private var foregroundTask: Task<Void, Never>?
+    private var backgroundTask: Task<Void, Never>?
 
     /// Veri değişince widget yenilemeleri arasındaki en kısa süre.
     private static let reloadInterval: TimeInterval = 20
@@ -56,14 +57,21 @@ final class WidgetTokenService {
                 self?.refreshIfOld()
             }
         }
+        // Arka plana geçerken bekleyen yenileme hemen yapılır: askıya alınan uygulamada zamanlayıcı çalışmaz.
+        backgroundTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification) {
+                guard let self, self.pendingReload != nil else { continue }
+                self.reloadNow()
+            }
+        }
     }
 
     /// Başarılı bir işlem mutasyonundan sonra (`FinanceSync.perform`): sunucudaki veri değişti, widget'lar özeti
-    /// yeniden okur. Aradaki değişiklikler sona bırakılır.
+    /// yeniden okur. Aradaki değişiklikler sona bırakılır; uygulama öndeyken değilse hemen.
     func dataDidChange() {
         guard started, DataMode.current == .live, userID != nil, pendingReload == nil else { return }
         let wait = lastReload.map { Self.reloadInterval - Date().timeIntervalSince($0) } ?? 0
-        guard wait > 0 else { return reloadNow() }
+        guard wait > 0, UIApplication.shared.applicationState == .active else { return reloadNow() }
         pendingReload = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled else { return }
