@@ -49,8 +49,9 @@ func (e *turnError) Error() string { return e.code + ": " + e.message }
 
 // buildUserTurn isteği saklanacak kullanıcı mesajına çevirir. Bekleyen
 // tool_use varsa hepsinin sonucunu (istemciden, sunucunun kendi verdiğinden
-// ya da iptal olarak) mesajın başına koyar.
-func buildUserTurn(history []store.Message, req *Request) (store.Message, error) {
+// ya da iptal olarak) mesajın başına koyar. Ekler kullanıcının metninden önce
+// <document> blokları olarak gelir (docNote bloğun veri notudur).
+func buildUserTurn(history []store.Message, req *Request, docNote string) (store.Message, error) {
 	pending := pendingToolUses(history)
 	pendingByID := map[string]store.Block{}
 	for _, b := range pending {
@@ -91,7 +92,11 @@ func buildUserTurn(history []store.Message, req *Request) (store.Message, error)
 	}
 	visible := false
 	if req.Message != nil {
-		blocks = append(blocks, store.Block{Type: store.BlockText, Text: req.Message.Text, Origin: store.OriginMessage})
+		// Uzun belge önce, kullanıcının cümlesi sonda.
+		blocks = append(blocks, documentBlocks(req.Message.Attachments, docNote)...)
+		if req.Message.Text != "" {
+			blocks = append(blocks, store.Block{Type: store.BlockText, Text: req.Message.Text, Origin: store.OriginMessage})
+		}
 		visible = true
 	}
 	return store.Message{Role: store.RoleUser, Blocks: blocks, Visible: visible}, nil
