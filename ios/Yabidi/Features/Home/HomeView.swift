@@ -207,11 +207,12 @@ struct HomeView: View {
                     Spacer(minLength: YBSpace.s3)
                     YBAmount(value: store.monthNet, sign: .always, colorPositive: true)
                 }
+                let labelWidth = BarRow.labelWidth(for: [String(localized: .commonIncome), String(localized: .commonExpense)])
                 VStack(spacing: YBSpace.s2) {
                     BarRow(label: .commonIncome, fraction: ratio(income, of: top),
-                           value: store.money(income, decimals: false), isIncome: true)
+                           value: store.money(income, decimals: false), isIncome: true, labelWidth: labelWidth)
                     BarRow(label: .commonExpense, fraction: ratio(expense, of: top),
-                           value: store.money(expense, decimals: false))
+                           value: store.money(expense, decimals: false), labelWidth: labelWidth)
                 }
                 expenseChangeText
                     .font(.footnote)

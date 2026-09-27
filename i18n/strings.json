@@ -3539,147 +3539,6 @@
   }
  },
  {
-  "id": "addAccount.bankConnect.comingSoon",
-  "surface": "ios",
-  "tr": "Yakında",
-  "en": "Coming soon",
-  "enState": "machine",
-  "context": "Badge on the disabled 'Connect your bank' row.",
-  "locations": [
-   "ios/Yabidi/Features/Accounts/AddAccountView.swift:355"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 18,
-  "de": {
-   "value": "Demnächst",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Bientôt disponible",
-   "state": "machine",
-   "short": "Bientôt"
-  },
-  "it": {
-   "value": "In arrivo",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Próximamente",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Binnenkort",
-   "state": "machine"
-  }
- },
- {
-  "id": "addAccount.bankConnect.hint",
-  "surface": "ios",
-  "tr": "Açık bankacılık bağlantısı yakında. Şimdilik bakiyeyi elle gir.",
-  "en": "Bank connections are coming soon. For now, enter your balance manually.",
-  "enState": "machine",
-  "context": "VoiceOver hint of the disabled 'Connect your bank' row.",
-  "locations": [
-   "ios/Yabidi/Features/Accounts/AddAccountView.swift:365"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Bald kannst du deine Bank direkt verbinden. Bis dahin gibst du deinen Kontostand manuell ein.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "La connexion bancaire arrive bientôt. En attendant, saisissez votre solde manuellement.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Il collegamento con la banca arriverà presto. Per ora inserisci il saldo manualmente.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "La conexión con bancos llegará pronto. Por ahora, introduce el saldo a mano.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Bankkoppelingen komen binnenkort. Vul je saldo voorlopig zelf in.",
-   "state": "machine"
-  }
- },
- {
-  "id": "addAccount.bankConnect.subtitle",
-  "surface": "ios",
-  "tr": "Bakiye ve hareketler otomatik gelsin",
-  "en": "Sync your balance and transactions automatically",
-  "enState": "machine",
-  "context": "Bank account form › subtitle of the disabled 'Connect your bank' row: what the upcoming feature will do.",
-  "locations": [
-   "ios/Yabidi/Features/Accounts/AddAccountView.swift:352"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Kontostand und Umsätze automatisch abrufen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Synchronisez automatiquement votre solde et vos opérations",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Synchronisez automatiquement votre solde et vos transactions",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Sincronizza saldo e movimenti in automatico",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Sincroniza el saldo y los movimientos automáticamente",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Saldo en transacties automatisch ophalen",
-   "state": "machine"
-  }
- },
- {
-  "id": "addAccount.bankConnect.title",
-  "surface": "ios",
-  "tr": "Bankayla bağlan",
-  "en": "Connect your bank",
-  "enState": "machine",
-  "context": "Bank account form › disabled row at the top (feature not available yet), with a 'Coming soon' badge.",
-  "locations": [
-   "ios/Yabidi/Features/Accounts/AddAccountView.swift:351"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": 28,
-  "de": {
-   "value": "Bank verbinden",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Connecter votre banque",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Collega la tua banca",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Conecta tu banco",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Koppel je bank",
-   "state": "machine"
-  }
- },
- {
   "id": "addAccount.chooser.chooseType",
   "surface": "ios",
   "tr": "Türünü seç",
@@ -3750,8 +3609,8 @@
  {
   "id": "addAccount.chooser.privacyNote",
   "surface": "ios",
-  "tr": "Banka şifreni hiçbir zaman sormayız. Açık bankacılık bağlantısı yakında.",
-  "en": "yabidi never asks for your bank password. Bank connections are coming soon.",
+  "tr": "Banka şifreni hiçbir zaman sormayız.",
+  "en": "yabidi never asks for your bank password.",
   "enState": "machine",
   "context": "Add account › footnote under the list of account types.",
   "locations": [
@@ -3760,25 +3619,9 @@
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "'Açık bankacılık' = open banking; US copy says 'bank connections'. Uses 'yabidi' instead of 'we' per the voice guide.",
-  "de": {
-   "value": "yabidi fragt nie nach deinen Online-Banking-Zugangsdaten. Bald kannst du deine Bank direkt verbinden.",
-   "state": "machine"
-  },
+  "notes": "App Review (27 Sep 2026): the 'bank connections are coming soon' sentence was dropped together with the do-nothing 'Connect your bank' row.",
   "fr": {
-   "value": "yabidi ne vous demande jamais vos identifiants bancaires. La connexion bancaire arrive bientôt.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "yabidi non chiede mai la password della tua banca. Il collegamento con la banca arriverà presto.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "yabidi nunca te pide la contraseña de tu banco. La conexión con bancos llegará pronto.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "yabidi vraagt nooit om de inloggegevens van je bank. Bankkoppelingen komen binnenkort.",
+   "value": "yabidi ne vous demande jamais vos identifiants bancaires.",
    "state": "machine"
   }
  },
@@ -33346,15 +33189,14 @@
   "placeholders": [],
   "plural": false,
   "maxChars": 20,
-  "notes": "Kept distinct from 'From statement' (Ekstreden, card statement). Plain String param: not localized today (stringParam hazard).",
+  "notes": "Kept distinct from 'From statement' (Ekstreden, card statement). Plain String param: not localized today (stringParam hazard). fr shortened in the i18n refactor: the 26-character badge did not fit the onboarding account row on a 6.3-inch screen (badges never shrink).",
   "de": {
    "value": "Aus Kontoauszug",
    "state": "machine"
   },
   "fr": {
-   "value": "Importé du relevé bancaire",
-   "state": "machine",
-   "short": "Relevé bancaire"
+   "value": "Du relevé bancaire",
+   "state": "machine"
   },
   "it": {
    "value": "Da estratto bancario",

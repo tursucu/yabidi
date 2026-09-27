@@ -2641,126 +2641,6 @@
         }
       }
     },
-    "addAccount.bankConnect.comingSoon": {
-      "comment": "Badge on the disabled 'Connect your bank' row. (max ~18 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coming soon"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Bientôt disponible"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Bientôt disponible"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yakında"
-          }
-        }
-      }
-    },
-    "addAccount.bankConnect.hint": {
-      "comment": "VoiceOver hint of the disabled 'Connect your bank' row.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bank connections are coming soon. For now, enter your balance manually."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "La connexion bancaire arrive bientôt. En attendant, saisissez votre solde manuellement."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "La connexion bancaire arrive bientôt. En attendant, saisissez votre solde manuellement."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Açık bankacılık bağlantısı yakında. Şimdilik bakiyeyi elle gir."
-          }
-        }
-      }
-    },
-    "addAccount.bankConnect.subtitle": {
-      "comment": "Bank account form › subtitle of the disabled 'Connect your bank' row: what the upcoming feature will do.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sync your balance and transactions automatically"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Synchronisez automatiquement votre solde et vos opérations"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Synchronisez automatiquement votre solde et vos transactions"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bakiye ve hareketler otomatik gelsin"
-          }
-        }
-      }
-    },
-    "addAccount.bankConnect.title": {
-      "comment": "Bank account form › disabled row at the top (feature not available yet), with a 'Coming soon' badge. (max ~28 chars)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect your bank"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Connecter votre banque"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Connecter votre banque"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankayla bağlan"
-          }
-        }
-      }
-    },
     "addAccount.chooser.chooseType": {
       "comment": "Add account › section header above the list of account types when the 'Add from a document' card is hidden. (max ~32 chars)",
       "extractionState": "manual",
@@ -2828,25 +2708,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "yabidi never asks for your bank password. Bank connections are coming soon."
+            "value": "yabidi never asks for your bank password."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "yabidi ne vous demande jamais vos identifiants bancaires. La connexion bancaire arrive bientôt."
+            "value": "yabidi ne vous demande jamais vos identifiants bancaires."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "yabidi ne vous demande jamais vos identifiants bancaires. La connexion bancaire arrive bientôt."
+            "value": "yabidi ne vous demande jamais vos identifiants bancaires."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Banka şifreni hiçbir zaman sormayız. Açık bankacılık bağlantısı yakında."
+            "value": "Banka şifreni hiçbir zaman sormayız."
           }
         }
       }
@@ -27008,13 +26888,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Importé du relevé bancaire"
+            "value": "Du relevé bancaire"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Importé du relevé bancaire"
+            "value": "Du relevé bancaire"
           }
         },
         "tr": {

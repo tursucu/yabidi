@@ -216,10 +216,12 @@ struct SettingsView: View {
         AppearancePreference(rawValue: appearanceRaw) ?? .system
     }
 
-    /// Uygulamanın geçerli dili, kendi dilinde ("Türkçe", "English", "Français (Canada)").
+    /// Uygulamanın geçerli dili, kendi dilinde ("Türkçe", "English", "Français"). Bölge yazılmaz ("Français (Canada)"
+    /// satıra sığmıyor); ülke ayrı satırda.
     private var languageName: String {
         let locale = Locale(identifier: L10n.language)
-        let name = locale.localizedString(forIdentifier: L10n.language) ?? L10n.language
+        let code = Locale.Language(identifier: L10n.language).languageCode?.identifier ?? L10n.language
+        let name = locale.localizedString(forLanguageCode: code) ?? L10n.language
         return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 

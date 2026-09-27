@@ -445,26 +445,6 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("addAccount.backHint", defaultValue: "Returns to account types.", locale: L10n.locale, bundle: .main)
     }
 
-    /// Coming soon
-    static var addAccountBankConnectComingSoon: LocalizedStringResource {
-        LocalizedStringResource("addAccount.bankConnect.comingSoon", defaultValue: "Coming soon", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Bank connections are coming soon. For now, enter your balance manually.
-    static var addAccountBankConnectHint: LocalizedStringResource {
-        LocalizedStringResource("addAccount.bankConnect.hint", defaultValue: "Bank connections are coming soon. For now, enter your balance manually.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Sync your balance and transactions automatically
-    static var addAccountBankConnectSubtitle: LocalizedStringResource {
-        LocalizedStringResource("addAccount.bankConnect.subtitle", defaultValue: "Sync your balance and transactions automatically", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Connect your bank
-    static var addAccountBankConnectTitle: LocalizedStringResource {
-        LocalizedStringResource("addAccount.bankConnect.title", defaultValue: "Connect your bank", locale: L10n.locale, bundle: .main)
-    }
-
     /// Choose an account type
     static var addAccountChooserChooseType: LocalizedStringResource {
         LocalizedStringResource("addAccount.chooser.chooseType", defaultValue: "Choose an account type", locale: L10n.locale, bundle: .main)
@@ -475,9 +455,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("addAccount.chooser.orChooseType", defaultValue: "Or choose an account type", locale: L10n.locale, bundle: .main)
     }
 
-    /// yabidi never asks for your bank password. Bank connections are coming soon.
+    /// yabidi never asks for your bank password.
     static var addAccountChooserPrivacyNote: LocalizedStringResource {
-        LocalizedStringResource("addAccount.chooser.privacyNote", defaultValue: "yabidi never asks for your bank password. Bank connections are coming soon.", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("addAccount.chooser.privacyNote", defaultValue: "yabidi never asks for your bank password.", locale: L10n.locale, bundle: .main)
     }
 
     /// Send me a statement, and I’ll pull out the account and its transactions.

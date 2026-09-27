@@ -356,7 +356,7 @@ struct DebtDetailView: View {
         guard let cut = status?.statement?.cutDate, AppClock.calendar.isDate(cut, equalTo: month, toGranularity: .month) else {
             return nil
         }
-        return "Kesim " + Fmt.dayMonth(cut)
+        return String(localized: .debtsDetailStatementDateCaption(statementDate: Fmt.dayMonth(cut)))
     }
 
     // MARK: Ekstreler (kart)

@@ -6,7 +6,7 @@ struct SearchView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("yb.tx.recentSearches") private var recentRaw = "market\nkira\nabone\nGaranti"
+    @AppStorage("yb.tx.recentSearches") private var recentRaw = SearchView.demoRecents
 
     @State private var query = ""
     @State private var monthScope: Date?
@@ -18,6 +18,17 @@ struct SearchView: View {
     @FocusState private var fieldFocused: Bool
 
     private static let pageSize = 20
+
+    /// Son aramalar ilk açılışta boştur; örnek veride setin işyeri ve hesaplarından örnekler (Türkiye seti bugünküyle
+    /// aynı).
+    private static var demoRecents: String {
+        guard DataMode.current == .demo else { return "" }
+        switch DemoMarket.current {
+        case .tr: return "market\nkira\nabone\nGaranti"
+        case .us: return "Whole Foods\nStarbucks\nNetflix\nChase"
+        case .ca: return "Loblaws\nTim Hortons\nNetflix\nRBC"
+        }
+    }
 
     init() {
         // Tohum ilk karede görünsün diye okunur; `onAppear` tüketir.

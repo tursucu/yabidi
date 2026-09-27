@@ -399,8 +399,7 @@ private struct IntroSlideView: View {
 
     private func payoffBar(_ label: LocalizedStringResource, _ fraction: CGFloat) -> some View {
         HStack(spacing: 10) {
-            Text(label).font(.caption).foregroundStyle(.ybTextSecondary).lineLimit(1).minimumScaleFactor(0.8)
-                .frame(width: 60, alignment: .trailing)
+            Text(label).font(.caption).foregroundStyle(.ybTextSecondary).frame(width: 60, alignment: .trailing)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.ybSurface2).frame(height: 12)

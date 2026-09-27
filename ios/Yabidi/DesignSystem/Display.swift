@@ -635,28 +635,38 @@ struct BarRow: View {
     let fraction: Double
     let value: String
     var isIncome = false
+    /// Etiket sütununun genişliği; alt alta satırlar aynı değeri alır ki çubuklar hizalı başlasın.
+    var labelWidth: CGFloat = 56
 
-    init(label: LocalizedStringResource, fraction: Double, value: String, isIncome: Bool = false) {
-        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome)
+    init(label: LocalizedStringResource, fraction: Double, value: String, isIncome: Bool = false, labelWidth: CGFloat = 56) {
+        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome, labelWidth: labelWidth)
     }
 
     /// Olduğu gibi gösterilen etiket (ay adı).
     @_disfavoredOverload
-    init(label: some StringProtocol, fraction: Double, value: String, isIncome: Bool = false) {
-        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome)
+    init(label: some StringProtocol, fraction: Double, value: String, isIncome: Bool = false, labelWidth: CGFloat = 56) {
+        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome, labelWidth: labelWidth)
     }
 
-    init(label: Text, fraction: Double, value: String, isIncome: Bool) {
+    init(label: Text, fraction: Double, value: String, isIncome: Bool, labelWidth: CGFloat = 56) {
         self.label = label
         self.fraction = fraction
         self.value = value
         self.isIncome = isIncome
+        self.labelWidth = labelWidth
+    }
+
+    /// Etiket sütunu: en az 56 pt; çeviri daha uzunsa en uzun etiketin `subheadline` genişliği ("Dépenses").
+    static func labelWidth(for labels: [String]) -> CGFloat {
+        let font = UIFont.preferredFont(forTextStyle: .subheadline)
+        let widest = labels.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return max(56, ceil(widest))
     }
 
     var body: some View {
         HStack(spacing: YBSpace.s3) {
-            label.font(.subheadline).foregroundStyle(.ybTextSecondary).lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 56, alignment: .leading)
+            label.font(.subheadline).foregroundStyle(.ybTextSecondary).lineLimit(1)
+                .frame(width: labelWidth, alignment: .leading)
             GeometryReader { geo in
                 UnevenRoundedRectangle(topLeadingRadius: 3, bottomLeadingRadius: 3, bottomTrailingRadius: 5, topTrailingRadius: 5)
                     .fill(isIncome ? Color.ybPositive : Color.ybChartNeutral)

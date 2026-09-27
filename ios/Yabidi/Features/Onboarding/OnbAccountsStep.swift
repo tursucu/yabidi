@@ -156,17 +156,31 @@ struct OnbAccountsStep: View {
     private func subtitle(_ item: OnbAccountItem) -> some View {
         switch item.source {
         case .document:
-            HStack(spacing: 6) {
-                Text(item.account.institution)
-                YBBadge(text: .onboardingAccountsFromBankStatementBadge, systemImage: "sparkles", tone: .ai)
-            }
+            sourceLine(Text(item.account.institution),
+                       YBBadge(text: .onboardingAccountsFromBankStatementBadge, systemImage: "sparkles", tone: .ai))
         case .statement:
-            HStack(spacing: 6) {
-                Text(item.account.kind.title)
-                YBBadge(text: .onboardingAccountsFromStatementBadge, systemImage: "sparkles", tone: .ai)
-            }
+            sourceLine(Text(item.account.kind.title),
+                       YBBadge(text: .onboardingAccountsFromStatementBadge, systemImage: "sparkles", tone: .ai))
         case .manual:
-            Text(item.account.kind == .cash ? String(localized: .onboardingAccountsSourceManual) : item.account.kind.title + " · Elle")
+            if item.account.kind == .cash {
+                Text(.onboardingAccountsSourceManual)
+            } else {
+                Text(.onboardingAccountsSourceManualWithKind(accountKind: item.account.kind.title))
+            }
+        }
+    }
+
+    /// Alt satır ve kaynak rozeti yan yana; sığmazsa (uzun çeviri, büyük yazı) rozet alta iner.
+    private func sourceLine(_ text: Text, _ badge: some View) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                text
+                badge
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                text
+                badge
+            }
         }
     }
 
@@ -190,7 +204,8 @@ struct OnbAccountsStep: View {
                 reading = false
             }
             foundTick += 1
-            UIAccessibility.post(notification: .announcement, argument: account.name + " eklendi")
+            UIAccessibility.post(notification: .announcement,
+                                 argument: String(localized: .onboardingAccountsAddedAnnouncement(accountName: account.name)))
         }
     }
 }
