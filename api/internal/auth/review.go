@@ -47,7 +47,8 @@ const (
 
 // ReviewSeeder inceleme hesabına örnek veriyi yükler (internal/seed). Hesapta
 // finans verisi yoksa yükler; eski ve bir süredir kullanılmayan hesabı silip
-// yeniden kurabilir, o zaman yeni kaydı döndürür. Hata girişi bozmaz.
+// yeniden kurabilir. Dönen kayıt (sıfır değilse) hata olsa da geçerli
+// kullanıcıdır. Hata girişi bozmaz.
 type ReviewSeeder interface {
 	EnsureSeeded(ctx context.Context, user store.User, entry review.Entry) (store.User, error)
 }
@@ -103,13 +104,14 @@ func (s *Service) verifyReview(ctx context.Context, e review.Entry, code string,
 		return TokenResponse{}, err
 	}
 	if s.ReviewSeeder != nil {
+		// Hesap yeniden kurulduysa (eski ve boşta) yeni kayıt döner; hata olsa da geçerli kayıttır.
 		seeded, err := s.ReviewSeeder.EnsureSeeded(ctx, user, e)
-		switch {
-		case err != nil:
+		if !seeded.ID.IsZero() {
+			user = seeded
+		}
+		if err != nil {
 			// Giriş bozulmaz; hesap boş kalabilir, cmd/review seed ile yüklenir.
 			s.reviewLog(ctx, slog.LevelError, "seed_failed", e, meta, "alert", true, "userId", user.ID.Hex(), "err", err)
-		case !seeded.ID.IsZero():
-			user = seeded
 		}
 	}
 	row := s.reviewRow(ctx, e, meta, store.ReviewLoginOK)

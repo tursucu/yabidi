@@ -39,6 +39,18 @@ func (s *Store) ReviewLoginsSince(_ context.Context, account string, since time.
 	return out, nil
 }
 
+func (s *Store) LastSessionAt(_ context.Context, userID store.ID) (time.Time, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var last time.Time
+	for _, sess := range s.sessions {
+		if sess.UserID == userID && sess.CreatedAt.After(last) {
+			last = sess.CreatedAt
+		}
+	}
+	return last, nil
+}
+
 func (s *Store) LatestReviewLogin(_ context.Context, account, result string) (store.ReviewLogin, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

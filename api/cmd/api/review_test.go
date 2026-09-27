@@ -21,6 +21,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/review"
+	"github.com/tursucu/yabidi/api/internal/seed"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
 )
@@ -54,6 +55,7 @@ func (b *syncBuffer) String() string {
 type reviewServer struct {
 	h    http.Handler
 	st   *memstore.Store
+	auth *auth.Service
 	box  *inbox
 	logs *syncBuffer
 	now  *time.Time
@@ -69,13 +71,15 @@ func newReviewServer(t *testing.T, st *memstore.Store, mailer bool) *reviewServe
 	clock := func() time.Time { return *rs.now }
 	codes := otp.NewService(st, secret)
 	codes.Now = clock
-	entry := review.Entry{Email: reviewAddr, CodeHMAC: review.CodeHMAC(review.Key(secret), reviewAddr, reviewCode), Dataset: "us"}
+	// Veri seti "tr": depodaki spec/mock-data.json (ABD seti gelince "us").
+	entry := review.Entry{Email: reviewAddr, CodeHMAC: review.CodeHMAC(review.Key(secret), reviewAddr, reviewCode), Dataset: "tr"}
 	authSvc := &auth.Service{Store: st, Secret: secret, AccessTTL: 15 * time.Minute, RefreshTTL: time.Hour, Codes: codes,
 		Review: review.NewAllowlist(secret, []review.Entry{entry}), Now: clock,
 		Logger: slog.New(slog.NewJSONHandler(rs.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))}
 	if mailer {
 		authSvc.Mailer = rs.box
 	}
+	rs.auth = authSvc
 	s := &server{
 		dev: false, store: st, auth: authSvc,
 		chat:      &chat.Handler{Store: st},
@@ -314,6 +318,80 @@ func TestReviewLoginDailyCap(t *testing.T) {
 	if r := rs.verify(t, reviewAddr, reviewCode); r.status != http.StatusOK {
 		t.Fatalf("ilk girişten 24 saat sonra açılmalı: %d %s", r.status, r.body)
 	}
+}
+
+// İnceleme girişi hesaba örnek veriyi yükler (tarihler bugüne göre). İnceleyen
+// hesabı silerse aynı adres ve kodla giriş hesabı yeniden kurar ve yükler.
+func TestReviewLoginSeedsAndReseedsAfterDeletion(t *testing.T) {
+	st := memstore.New()
+	rs := newReviewServer(t, st, false)
+	dir, err := seed.FindDataDir("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs.auth.ReviewSeeder = &seed.Seeder{Store: st, Library: &seed.Library{Dir: dir}, Now: func() time.Time { return *rs.now }}
+
+	login := func() (string, string) {
+		t.Helper()
+		r := rs.verify(t, reviewAddr, reviewCode)
+		if r.status != http.StatusOK {
+			t.Fatalf("inceleme girişi: %d %s", r.status, r.body)
+		}
+		body := r.json(t)
+		return body["accessToken"].(string), body["user"].(map[string]any)["id"].(string)
+	}
+	view := func(tok string) map[string]any {
+		t.Helper()
+		res := gql(t, rs.h, tok, `{ financeView { today accounts { name balance } transactions { date } profile { onboarded } } }`, nil)
+		if gqlCode(res) != nil {
+			t.Fatalf("financeView: %v", res)
+		}
+		return res["data"].(map[string]any)["financeView"].(map[string]any)
+	}
+
+	tok, id := login()
+	v := view(tok)
+	accounts := v["accounts"].([]any)
+	if len(accounts) != 8 || accounts[0].(map[string]any)["balance"] != "17080.00" || v["profile"].(map[string]any)["onboarded"] != true {
+		t.Fatalf("örnek veri yüklenmeli: %v", v)
+	}
+	// Son hareket bugündedir (veri setinin günü bugüne kayar).
+	if last := v["transactions"].([]any)[0].(map[string]any)["date"].(string); !strings.HasPrefix(
+		mustParse(t, last).In(time.FixedZone("TRT", 3*3600)).Format("2006-01-02"), v["today"].(string)) {
+		t.Fatalf("tarihler bugüne göre olmalı: %s / %s", last, v["today"])
+	}
+	// İkinci giriş veriyi yeniden yüklemez.
+	if _, id2 := login(); id2 != id {
+		t.Fatalf("aynı hesap: %s %s", id, id2)
+	}
+
+	// İnceleyen hesabı siler (5.1.1(v)); aynı kodla giriş hesabı yeniden kurar.
+	if res := gql(t, rs.h, tok, `mutation { deleteMyAccount }`, nil); res["data"].(map[string]any)["deleteMyAccount"] != true {
+		t.Fatalf("silme: %v", res)
+	}
+	tok, id3 := login()
+	if id3 == id || len(view(tok)["accounts"].([]any)) != 8 {
+		t.Fatalf("silinen hesap yeniden kurulup yüklenmeli: %s", id3)
+	}
+	seeded := 0
+	rows, _ := st.ReviewLoginsSince(context.Background(), review.AccountKey(reviewAddr), rs.now.Add(-time.Hour))
+	for _, row := range rows {
+		if row.Result == store.ReviewLoginSeeded {
+			seeded++
+		}
+	}
+	if seeded != 2 {
+		t.Fatalf("iki yükleme denetim kaydında olmalı: %d", seeded)
+	}
+}
+
+func mustParse(t *testing.T, s string) time.Time {
+	t.Helper()
+	v, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
 
 // Adres listeden çıkınca normal kodla giren kullanıcının işareti kalkar.

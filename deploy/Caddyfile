@@ -55,6 +55,20 @@ http:// {
 			ROBOTS 200
 	}
 
+	# App Store Server Notifications V2 (https://DOMAIN/v1/webhooks/appstore): Apple anahtarsız
+	# gelir. Kapı yalnızca bu yol ve POST için açılır; API yalnızca Apple imzalı (JWS)
+	# bildirimi kabul eder (docs/decisions/pricing-and-subscriptions.md).
+	@appstore {
+		method POST
+		path /v1/webhooks/appstore
+	}
+	handle @appstore {
+		request_body {
+			max_size 256KiB
+		}
+		reverse_proxy api:8080
+	}
+
 	@app header X-Yabidi-Key {$CLIENT_KEY}
 	handle @app {
 		# Eşleşen anahtar istekten silinir: API'ye ve hata günlüğüne gitmez.
