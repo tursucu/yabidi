@@ -23,7 +23,7 @@ func notifyValidators() map[string]bson.M {
 			"bsonType": "object",
 			"required": bson.A{"purpose", "target", "codeHash", "attempts", "sentAt", "sends", "expiresAt", "purgeAt"},
 			"properties": bson.M{
-				"purpose":   bson.M{"enum": bson.A{store.CodeEmail, store.CodePhone}},
+				"purpose":   bson.M{"enum": bson.A{store.CodeEmail, store.CodeEmailChange, store.CodePhone}},
 				"target":    bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
 				"userId":    objectID,
 				"codeHash":  bson.M{"bsonType": "string", "minLength": 64, "maxLength": 64},
@@ -262,11 +262,9 @@ func (s *Store) ReminderData(ctx context.Context, userID store.ID, from, to time
 	if err := cur.All(ctx, &d.Transactions); err != nil {
 		return store.ReminderData{}, err
 	}
-	p, err := s.profilePatch(ctx, userID)
-	if err != nil {
+	if d.Profile, err = s.resolvedProfile(ctx, userID); err != nil {
 		return store.ReminderData{}, err
 	}
-	d.Profile = p.Resolve("")
 	return d, nil
 }
 

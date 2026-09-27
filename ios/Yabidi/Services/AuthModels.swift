@@ -20,6 +20,10 @@ nonisolated struct AuthUser: Codable, Sendable, Equatable, Identifiable {
     var displayName: String?
     var email: String?
     var provider: AuthProvider
+
+    /// Keychain'e yazılan hâli: yalnızca kimlik ve sağlayıcı. Ad ve e-posta telefonda saklanmaz; bellekte `me`'den gelir
+    /// (`ProfileService`).
+    var forStorage: AuthUser { AuthUser(id: id, displayName: nil, email: nil, provider: provider) }
 }
 
 /// Oturum. Erişim token'ı yalnızca bellekte durur; Keychain'e yenileme token'ı ve kullanıcı özeti yazılır.
@@ -71,7 +75,7 @@ nonisolated struct RefreshTokenBody: Encodable, Sendable {
     var refreshToken: String
 }
 
-/// Keychain'deki kayıt (tek öğe, atomik yazılır).
+/// Keychain'deki kayıt (tek öğe, atomik yazılır). Kullanıcıdan yalnızca kimlik ve sağlayıcı yazılır (`AuthUser.forStorage`).
 nonisolated struct StoredSession: Codable, Sendable {
     var refreshToken: String?
     /// Yalnızca DEBUG: API'nin `DEV_TOKEN`'ı.

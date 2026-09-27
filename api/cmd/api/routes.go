@@ -7,8 +7,10 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 
 	"github.com/tursucu/yabidi/api/internal/auth"
+	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/memory"
+	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/reminder"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/widget"
@@ -50,10 +52,28 @@ func (s *server) routes() *http.ServeMux {
 
 	requireAuth := httpx.RequireAuth(s.auth)
 
+	// E-posta değişikliği: kod kuralları ve sınırlar e-postayla girişteki gibidir (otp);
+	// uçlar oturum ister, sınır kullanıcı başınadır.
+	changeStartLimit := httpx.RateLimitCode(httpx.NewRateLimiterPer(20, time.Hour), "email-change-start", "too_many_requests")
+	changeVerifyLimit := httpx.RateLimitCode(httpx.NewRateLimiter(30, 10), "email-change-verify", "too_many_requests")
+	mux.Handle("POST /v1/me/email/start", requireAuth(changeStartLimit(http.HandlerFunc(authHandler.EmailChangeStart))))
+	mux.Handle("POST /v1/me/email/verify", requireAuth(changeVerifyLimit(http.HandlerFunc(authHandler.EmailChangeVerify))))
+
+	// Profil fotoğrafı: yükleme en çok 1 MB (photo.MaxBytes; Caddy'nin sınırı 2 MiB). Yükleme resmi
+	// çözüp yeniden kodladığı için okumadan sıkı sınırlıdır.
+	photos := &photo.Handler{Store: s.store}
+	photoRead := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "photo-read")
+	photoWrite := httpx.RateLimit(httpx.NewRateLimiter(20, 10), "photo-write")
+	mux.Handle("GET /v1/me/photo", requireAuth(photoRead(http.HandlerFunc(photos.Get))))
+	mux.Handle("PUT /v1/me/photo", requireAuth(photoWrite(http.HandlerFunc(photos.Put))))
+	mux.Handle("DELETE /v1/me/photo", requireAuth(photoWrite(http.HandlerFunc(photos.Delete))))
+
 	chatLimit := httpx.RateLimit(httpx.NewRateLimiter(20, 5), "chat")
 	mux.Handle("POST /v1/chat", requireAuth(chatLimit(s.chat)))
 	memoryLimit := httpx.RateLimit(httpx.NewRateLimiter(6, 3), "memory")
 	mux.Handle("POST /v1/chat/memory/extract", requireAuth(memoryLimit(&memory.Handler{Service: s.memory})))
+	reportLimit := httpx.RateLimit(httpx.NewRateLimiter(10, 5), "chat-report")
+	mux.Handle("POST /v1/chat/report", requireAuth(reportLimit(&chat.ReportHandler{Store: s.store})))
 
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
 	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.

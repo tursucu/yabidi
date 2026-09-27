@@ -3,6 +3,7 @@
 //
 //   node design/scripts/tokens.mjs           üretir; yalnızca içeriği değişen dosyalar yazılır
 //   node design/scripts/tokens.mjs --check   diske yazmadan karşılaştırır; fark varsa çıkış kodu 1
+//   --web                                    web sitesinin tokenlarını da üretir ya da denetler (web/src/styles/tokens.css)
 //
 // Girdiler
 //   design/system/tokens.json   Claude Design kopyası (elle düzenlenmez). Renkler {dark, light};
@@ -14,6 +15,8 @@
 //   ios/Shared/DesignSystem/Tokens.generated.swift           Color sabitleri (.ybBg, .ybText…)
 //   design/tokens.css                                        web için CSS değişkenleri
 //   design/tokens.manifest.json                              üreticinin sahip olduğu colorset listesi
+//   web/src/styles/tokens.css                                yalnızca --web ile: yabidi.com için aynı değişkenler;
+//                                                            tema sistemi izler (prefers-color-scheme), varsayılan açık
 //
 // Denetimler (iki kipte de çalışır, sorun varsa çıkış kodu 1)
 //   - Tokens.swift içindeki elle yazılmış YBSpace, YBRadius, YBSize değerleri tokenlarla aynı mı
@@ -31,6 +34,7 @@ const PATHS = {
   app: 'design/tokens.app.json',
   manifest: 'design/tokens.manifest.json',
   css: 'design/tokens.css',
+  webCss: 'web/src/styles/tokens.css',
   bundleCss: 'design/system/components/bundle.css',
   assets: 'ios/Shared/Tokens.xcassets',
   appAssets: 'ios/Yabidi/Assets.xcassets',
@@ -62,9 +66,10 @@ const SWIFT_CONSTANTS = {
 // MARK: - Yardımcılar
 
 const args = process.argv.slice(2);
-const unknown = args.filter((a) => a !== '--check');
-if (unknown.length) fail(`bilinmeyen argüman: ${unknown.join(' ')} (kullanım: node design/scripts/tokens.mjs [--check])`);
+const unknown = args.filter((a) => !['--check', '--web'].includes(a));
+if (unknown.length) fail(`bilinmeyen argüman: ${unknown.join(' ')} (kullanım: node design/scripts/tokens.mjs [--check] [--web])`);
 const CHECK = args.includes('--check');
+const WEB = args.includes('--web');
 
 function fail(message) {
   console.error(`tokens: hata: ${message}`);
@@ -269,6 +274,15 @@ function cssValue(token, where) {
   fail(`${where}: CSS'e çevrilemeyen değer ${JSON.stringify(v)}`);
 }
 
+/** Bir temanın renkleri ve gölgeleri, blok içi satırlar olarak. */
+function themedLines(theme, indent = '  ') {
+  const lines = [`${indent}color-scheme: ${theme};`];
+  for (const c of colors) lines.push(`${indent}--${c.name}: ${c[theme]};`);
+  for (const s of groupTokens.shadow) lines.push(`${indent}--${s.name}: ${s.value[theme]};`);
+  return lines;
+}
+
+/** Önizlemeler (design/system/components) için: varsayılan koyu, data-theme ile seçilir. */
 function cssFile() {
   const out = [
     '/* Bu dosya üretildi; elle düzenleme.',
@@ -277,15 +291,31 @@ function cssFile() {
     '   Tema: varsayılan koyu; data-theme="light" olan öğe ve altı açık, data-theme="dark" olan öğe ve altı koyu. */',
     '',
   ];
-  const themed = (theme) => {
-    const lines = [`  color-scheme: ${theme};`];
-    for (const c of colors) lines.push(`  --${c.name}: ${c[theme]};`);
-    for (const s of groupTokens.shadow) lines.push(`  --${s.name}: ${s.value[theme]};`);
-    return lines;
-  };
-  out.push(':root,', '[data-theme="dark"] {', ...themed('dark'), '}', '');
-  out.push('[data-theme="light"] {', ...themed('light'), '}', '');
+  out.push(':root,', '[data-theme="dark"] {', ...themedLines('dark'), '}', '');
+  out.push('[data-theme="light"] {', ...themedLines('light'), '}', '');
+  out.push(...rootLines());
+  return out.join('\n') + '\n';
+}
 
+/** yabidi.com için: tema sistemi izler (prefers-color-scheme), varsayılan açık; data-theme yine zorlar. */
+function webCssFile() {
+  const out = [
+    '/* Bu dosya üretildi; elle düzenleme.',
+    '   Kaynak: design/system/tokens.json (Claude Design) ve design/tokens.app.json.',
+    '   Yeniden üretmek için: node design/scripts/tokens.mjs --web',
+    '   Tema: sistemi izler (prefers-color-scheme), varsayılan açık. data-theme="light" ya da data-theme="dark" olan',
+    '   öğe ve altı o temayı zorlar. */',
+    '',
+  ];
+  out.push(':root,', '[data-theme="light"] {', ...themedLines('light'), '}', '');
+  out.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...themedLines('dark', '    '), '  }', '}', '');
+  out.push('[data-theme="dark"] {', ...themedLines('dark'), '}', '');
+  out.push(...rootLines());
+  return out.join('\n') + '\n';
+}
+
+/** Temadan bağımsız tokenlar (:root): yazı tipi, tipografi, boşluk, köşe, boyut, ikon, opaklık, hareket. */
+function rootLines() {
   const note = (text) => `  /* ${text.replace(/\s+/g, ' ').replace(/\*\//g, '* /').trim()} */`;
   const root = [':root {'];
   const families = design.type?.families ?? {};
@@ -310,8 +340,7 @@ function cssFile() {
     }
   }
   root.push('}');
-  out.push(...root);
-  return out.join('\n') + '\n';
+  return root;
 }
 
 // MARK: - Colorset sahipliği
@@ -387,6 +416,7 @@ const swiftText = swiftFile();
 const cssText = cssFile();
 plans.push({ path: PATHS.swift, kind: 'text', text: swiftText });
 plans.push({ path: PATHS.css, kind: 'text', text: cssText });
+if (WEB) plans.push({ path: PATHS.webCss, kind: 'text', text: webCssFile() });
 
 // MARK: - Uygula ya da karşılaştır
 
@@ -421,7 +451,8 @@ for (const plan of plans) {
 }
 if (CHECK) {
   for (const p of changed) outputs.problems.push(`güncel değil: ${p}`);
-  outputs.detail = `${generated.length} colorset, ${PATHS.swift}, ${PATHS.css}` + (changed.length ? '' : ' güncel');
+  outputs.detail = `${generated.length} colorset, ${PATHS.swift}, ${PATHS.css}` + (WEB ? `, ${PATHS.webCss}` : '') +
+    (changed.length ? '' : ' güncel');
 } else {
   outputs.detail = changed.length ? `${changed.length} dosya yazıldı` : 'değişiklik yok';
 }

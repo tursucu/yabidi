@@ -1,0 +1,205 @@
+{
+  "about": "Örnek sohbet (ekran görüntüleri için, yalnızca metin): asistan bir hareket ekler, bu ayki yeme-içme harcamasını veriden söyler ve borç planını simüle eder. Rakamlar spec/mock-view.json görünümündendir: facts her rakamın görünümdeki yolunu (path; [alan=değer] dizide seçer), değerini ve metindeki yazımını (text) verir; kind \"percent\" oranın yüzdesi (yuvarlanmış), \"day\" zamanın setin saat dilimindeki günüdür. Araç girdileri (tool) sohbet protokolünün biçimindedir (api/README.md › Araçlar); testler (api/internal/calc/demoexport, ios/Tests/YabidiModelTests) görünümle karşılaştırır. Metinler kullanıcının dilindedir.",
+  "facts": [
+    {
+      "path": "financeView.transactions[source=ai].title",
+      "text": "Kahve",
+      "value": "Kahve"
+    },
+    {
+      "path": "financeView.transactions[source=ai].amount",
+      "text": "85,00 ₺",
+      "value": "85.00"
+    },
+    {
+      "path": "financeView.accounts[id=0A000000-0000-0000-0000-000000000003].name",
+      "text": "Cüzdan",
+      "value": "Cüzdan"
+    },
+    {
+      "path": "financeView.spending[category=food].amount",
+      "text": "2.460 ₺",
+      "value": "2460.00"
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].usedPercent",
+      "text": "%82",
+      "value": 82
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].limit",
+      "text": "3.000 ₺",
+      "value": "3000.00"
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].remaining",
+      "text": "540 ₺",
+      "value": "540.00"
+    },
+    {
+      "path": "financeView.daysLeftInMonth",
+      "text": "4 gün",
+      "value": 4
+    },
+    {
+      "path": "financeView.spending[category=food].previousAmount",
+      "text": "3.320 ₺",
+      "value": "3320.00"
+    },
+    {
+      "kind": "percent",
+      "path": "financeView.spending[category=food].change",
+      "text": "%26",
+      "value": 26
+    },
+    {
+      "path": "financeView.debts.plan.monthlyBudget",
+      "text": "7.500 ₺",
+      "value": "7500.00"
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=1000.00].result.monthlyBudget",
+      "text": "8.500 ₺",
+      "value": "8500.00"
+    },
+    {
+      "kind": "day",
+      "path": "financeView.debts.plan.debtFreeDate",
+      "text": "Haziran 2027",
+      "value": "2027-06-26"
+    },
+    {
+      "kind": "day",
+      "path": "previews.debtPlan[extraMonthly=1000.00].result.debtFreeDate",
+      "text": "Nisan 2027",
+      "value": "2027-04-26"
+    },
+    {
+      "path": "financeView.debts.plan.months",
+      "value": 9
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=1000.00].result.months",
+      "value": 7
+    },
+    {
+      "path": "financeView.debts.plan.totalInterest",
+      "value": "7442.76"
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=1000.00].result.totalInterest",
+      "value": "6543.21"
+    }
+  ],
+  "locale": "tr-TR",
+  "market": "tr",
+  "turns": [
+    {
+      "assistant": "Ekliyorum: Kahve, 85,00 ₺, Yeme-içme, Cüzdan. Onaylarsan kaydederim.",
+      "tool": {
+        "input": {
+          "items": [
+            {
+              "accountHint": "cash",
+              "amount": "85.00",
+              "categoryKey": "food",
+              "currency": "TRY",
+              "date": "2026-09-26",
+              "title": "Kahve"
+            }
+          ]
+        },
+        "name": "propose_transactions"
+      },
+      "user": "Bu sabah kahveye 85 lira verdim"
+    },
+    {
+      "assistant": "Eylül’de yeme-içmeye 2.460 ₺ harcadın; 3.000 ₺ bütçenin %82’si. Ay sonuna 4 gün var, 540 ₺ kaldı. Ağustos’a göre (3.320 ₺) %26 daha az.",
+      "tool": {
+        "input": {
+          "categoryKeys": [
+            "food"
+          ],
+          "currency": "TRY",
+          "from": "2026-09-01",
+          "groupBy": "category",
+          "kind": "expense",
+          "limit": 20,
+          "to": "2026-09-26"
+        },
+        "name": "query_transactions",
+        "result": {
+          "count": 7,
+          "currency": "TRY",
+          "expenseTotal": "2460.00",
+          "from": "2026-09-01",
+          "groupBy": "category",
+          "groups": [
+            {
+              "count": 7,
+              "expense": "2460.00",
+              "income": "0.00",
+              "key": "food"
+            }
+          ],
+          "incomeTotal": "0.00",
+          "to": "2026-09-26"
+        }
+      },
+      "user": "Bu ay yeme-içmeye ne kadar harcadım?"
+    },
+    {
+      "assistant": "Aylık borç bütçen 7.500 ₺ yerine 8.500 ₺ olursa borçların Haziran 2027 yerine Nisan 2027’de biter, 2 ay erken. Toplam faiz 899,55 ₺ azalır. Simülasyondur, tavsiye değildir.",
+      "tool": {
+        "input": {
+          "balances": {
+            "current": [
+              "52922.30",
+              "47147.58",
+              "41137.10",
+              "34881.13",
+              "28404.52",
+              "21721.30",
+              "14824.89",
+              "7708.48",
+              "365.06",
+              "0.00"
+            ],
+            "proposed": [
+              "52922.30",
+              "46147.58",
+              "39094.60",
+              "31752.40",
+              "24175.98",
+              "16357.87",
+              "8290.37",
+              "0.00"
+            ]
+          },
+          "currency": "TRY",
+          "current": {
+            "debtFreeDate": "2027-06-26",
+            "isFeasible": true,
+            "monthlyBudget": "7500.00",
+            "months": 9,
+            "totalInterest": "7442.76"
+          },
+          "extraMonthly": "1000.00",
+          "interestSaved": "899.55",
+          "monthsSaved": 2,
+          "proposed": {
+            "debtFreeDate": "2027-04-26",
+            "isFeasible": true,
+            "monthlyBudget": "8500.00",
+            "months": 7,
+            "totalInterest": "6543.21"
+          },
+          "strategy": "avalanche"
+        },
+        "name": "simulate_debt_extra"
+      },
+      "user": "Borçlarıma 1.000 ₺ fazla ayırsam?"
+    }
+  ],
+  "view": "mock-view.json"
+}

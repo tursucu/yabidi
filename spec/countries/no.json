@@ -1,0 +1,708 @@
+{
+  "$schema": "./schema.json",
+  "country": "NO",
+  "name": {"en": "Norway", "local": "Norge", "tr": "Norveç", "nn": "Noreg"},
+  "asOf": "2026-09-26",
+  "currency": "NOK",
+  "languages": ["nb-NO", "nn-NO"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Oslo",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "no.dnb",
+      "name": "DNB",
+      "legalName": "DNB Bank ASA",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["DNB", "DNB BANK", "SBANKEN"],
+      "domain": "dnb.no",
+      "note": "Largest Norwegian bank. Sbanken was merged into DNB on 2 May 2023 and lives on only as a DNB digital concept; old statements show SBANKEN.",
+      "sources": [
+        "https://www.dnb.no/",
+        "https://no.wikipedia.org/wiki/Sbanken",
+        "https://en.wikipedia.org/wiki/List_of_banks_in_Norway"
+      ]
+    },
+    {
+      "id": "no.sparebank-1",
+      "name": "SpareBank 1",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": [
+        "SPAREBANK 1",
+        "SPAREBANK1",
+        "SR BANK",
+        "SPAREBANK 1 SOR NORGE",
+        "SPAREBANK 1 SMN",
+        "SPAREBANK 1 OSTLANDET",
+        "SPAREBANK 1 NORD NORGE"
+      ],
+      "domain": "sparebank1.no",
+      "note": "Alliance of independent savings banks sharing one brand and app; SpareBank 1 Sør-Norge was formed on 1 Oct 2024 by merging SR-Bank and Sørøst-Norge.",
+      "sources": ["https://www.sparebank1.no/", "https://no.wikipedia.org/wiki/SpareBank_1_S%C3%B8r-Norge"]
+    },
+    {
+      "id": "no.nordea",
+      "name": "Nordea",
+      "legalName": "Nordea Bank Abp, filial i Norge",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["NORDEA", "NORDEA BANK"],
+      "domain": "nordea.no",
+      "group": "Nordea Bank Abp (Finland)",
+      "note": "Took over Danske Bank's Norwegian personal customers on 18 Nov 2024.",
+      "sources": ["https://www.nordea.no/", "https://no.wikipedia.org/wiki/Danske_Bank"]
+    },
+    {
+      "id": "no.sparebanken-norge",
+      "name": "Sparebanken Norge",
+      "legalName": "Sparebanken Norge",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["SPAREBANKEN NORGE", "SPAREBANKEN VEST", "SPAREBANKEN SOR"],
+      "domain": "sparebankennorge.no",
+      "note": "Formed on 2 May 2025 by merging Sparebanken Vest and Sparebanken Sør; old statements show the former names.",
+      "sources": ["https://www.sparebankennorge.no/", "https://no.wikipedia.org/wiki/Sparebanken_Norge"]
+    },
+    {
+      "id": "no.handelsbanken",
+      "name": "Handelsbanken",
+      "legalName": "Svenska Handelsbanken AB (publ), filial Norge",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["HANDELSBANKEN"],
+      "domain": "handelsbanken.no",
+      "group": "Svenska Handelsbanken",
+      "sources": ["https://www.handelsbanken.no/", "https://no.wikipedia.org/wiki/Handelsbanken"]
+    },
+    {
+      "id": "no.eika",
+      "name": "Eika (local savings banks)",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["EIKA"],
+      "domain": "eika.no",
+      "note": "Alliance of about 40 local savings banks with their own names; users may prefer to type the local bank's name.",
+      "sources": ["https://www.eika.no/"]
+    },
+    {
+      "id": "no.storebrand",
+      "name": "Storebrand Bank",
+      "legalName": "Storebrand Bank ASA",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["STOREBRAND"],
+      "domain": "storebrand.no",
+      "sources": ["https://www.storebrand.no/", "https://en.wikipedia.org/wiki/List_of_banks_in_Norway"]
+    },
+    {
+      "id": "no.obos-banken",
+      "name": "OBOS-banken",
+      "legalName": "OBOS-banken AS",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["OBOS BANKEN", "OBOS"],
+      "domain": "obos.no",
+      "note": "Bank of Norway's largest housing co-operative; mortgages and housing savings.",
+      "sources": ["https://www.obos.no/"]
+    },
+    {
+      "id": "no.bulder",
+      "name": "Bulder Bank",
+      "type": "neobank",
+      "kinds": ["bank", "loan"],
+      "rank": 9,
+      "aliases": ["BULDER"],
+      "domain": "bulder.no",
+      "group": "Sparebanken Norge",
+      "sources": ["https://www.bulder.no/"]
+    },
+    {
+      "id": "no.bank-norwegian",
+      "name": "Bank Norwegian",
+      "legalName": "Bank Norwegian, en filial av NOBA Bank Group AB (publ)",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan", "bank"],
+      "rank": 10,
+      "aliases": ["BANK NORWEGIAN"],
+      "domain": "banknorwegian.no",
+      "note": "Merged into Nordax (now NOBA Bank Group) on 30 Nov 2021; runs as a Norwegian branch.",
+      "sources": ["https://www.banknorwegian.no/", "https://en.wikipedia.org/wiki/Bank_Norwegian"]
+    },
+    {
+      "id": "no.remember",
+      "name": "re:member",
+      "type": "cardIssuer",
+      "kinds": ["creditCard", "loan"],
+      "rank": 11,
+      "aliases": ["RE MEMBER", "REMEMBER", "ENTERCARD"],
+      "domain": "remember.no",
+      "group": "Entercard",
+      "sources": ["https://www.remember.no/", "https://www.remember.no/kredittkort/priser-og-vilkar-black/"]
+    },
+    {
+      "id": "no.santander-consumer",
+      "name": "Santander Consumer Bank",
+      "legalName": "Santander Consumer Bank AS",
+      "type": "bank",
+      "kinds": ["loan", "creditCard", "bank"],
+      "rank": 12,
+      "aliases": ["SANTANDER CONSUMER", "SANTANDER"],
+      "domain": "santanderconsumer.no",
+      "note": "Car loans and consumer credit.",
+      "sources": ["https://www.santanderconsumer.no/"]
+    },
+    {
+      "id": "no.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Bank AB (publ)",
+      "type": "bnpl",
+      "kinds": ["loan", "creditCard"],
+      "rank": 13,
+      "aliases": ["KLARNA"],
+      "domain": "klarna.com",
+      "sources": ["https://www.klarna.com/no/"]
+    },
+    {
+      "id": "no.nordnet",
+      "name": "Nordnet",
+      "legalName": "Nordnet Bank AB, filial i Norge",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 14,
+      "aliases": ["NORDNET"],
+      "domain": "nordnet.no",
+      "sources": ["https://www.nordnet.no/"]
+    },
+    {
+      "id": "no.vipps",
+      "name": "Vipps",
+      "legalName": "Vipps MobilePay AS",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 15,
+      "aliases": ["VIPPS", "VIPPS MOBILEPAY"],
+      "domain": "vipps.no",
+      "note": "Mobile payments linked to a Norwegian bank account or card; Vipps and MobilePay merged on 1 Nov 2022 (brands kept per country). Listed for statement matching.",
+      "sources": ["https://vipps.no/", "https://no.wikipedia.org/wiki/Vipps"]
+    },
+    {
+      "id": "no.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 16,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/nb-NO/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "no.bsu",
+      "name": {"en": "Home savings for young people", "local": "BSU (boligsparing for ungdom)"},
+      "note": "Up to 27,500 NOK a year and 300,000 NOK in total, until the year you turn 33; 10% of the yearly deposit is deducted from tax (income year 2025).",
+      "taxAdvantaged": true,
+      "sources": ["https://www.skatteetaten.no/person/skatt/hjelp-til-riktig-skatt/bank-og-lan/bsu/"]
+    },
+    {
+      "kind": "investment",
+      "id": "no.ask",
+      "name": {"en": "Share savings account", "local": "Aksjesparekonto (ASK)"},
+      "note": "Listed shares and equity funds can be traded without triggering tax until gains are withdrawn (since 2017).",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.skatteetaten.no/person/skatt/hjelp-til-riktig-skatt/aksjer-og-verdipapirer/om/aksjesparekonto-ask/"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "no.ips",
+      "name": {"en": "Individual pension savings", "local": "IPS (individuell pensjonssparing)"},
+      "note": "Tax-deductible private pension saving up to a yearly limit; locked until retirement age.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "no.epk",
+      "name": {"en": "Own pension account", "local": "Egen pensjonskonto (EPK)"},
+      "note": "Collects an employee's defined-contribution occupational pensions (OTP) in one account."
+    },
+    {
+      "kind": "bank",
+      "id": "no.brukskonto",
+      "name": {"en": "Current account", "local": "Brukskonto"},
+      "note": "Everyday account linked to BankAxept debit card and Vipps."
+    },
+    {"kind": "bank", "id": "no.sparekonto", "name": {"en": "Savings account", "local": "Sparekonto"}},
+    {
+      "kind": "loan",
+      "id": "no.boliglan",
+      "name": {"en": "Mortgage", "local": "Boliglån"},
+      "note": "Max 90% loan-to-value and total debt of 5x yearly income; loans above 60% LTV must amortise at least 2.5% a year (or a 30-year annuity).",
+      "sources": ["https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"]
+    },
+    {
+      "kind": "loan",
+      "id": "no.rammelan",
+      "name": {"en": "Home equity credit line", "local": "Rammelån / boligkreditt"},
+      "note": "Interest-only credit line secured on the home, max 60% LTV.",
+      "sources": ["https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"]
+    },
+    {
+      "kind": "loan",
+      "id": "no.studielan",
+      "name": {"en": "Student loan", "local": "Studielån (Lånekassen)"},
+      "note": "State student loan from Lånekassen; repayment starts after studies.",
+      "sources": ["https://lanekassen.no/"]
+    },
+    {
+      "kind": "loan",
+      "id": "no.forbrukslan",
+      "name": {"en": "Consumer loan", "local": "Forbrukslån"},
+      "note": "Unsecured loan; banks check income and the debt registry (Gjeldsregisteret)."
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Nominal credit-card rates are typically about 20-27% a year (re:member Black 25.22% nominal, 29.89% effective on a 15,000 NOK example); effective rate (effektiv rente) is the quoted comparison figure. Up to about 45 interest-free days.",
+    "defaultRatePercent": "25",
+    "minimumPayment": {
+      "rule": "Minimum is 1/60 of the balance and fees plus the month's interest, at least 150 NOK (re:member: equal to the first payment of a 5-year instalment loan). Paying the full invoice avoids interest.",
+      "defaultPercent": "1.67",
+      "plusInterestAndFees": true,
+      "flatEquivalentPercent": "3.8",
+      "floor": "150",
+      "floorCurrency": "NOK",
+      "sources": ["https://www.remember.no/kredittkort/priser-og-vilkar-black/"]
+    },
+    "chargeCardsCommon": false,
+    "installments": "No merchant card instalments; cards revolve. BNPL (Klarna, Vipps and retailer invoices, part-payment at Elkjøp and similar through finance partners) is common online. Unsecured credit and credit limits are reported to Gjeldsregisteret.",
+    "notes": "flatEquivalentPercent approximates 1/60 of the balance plus one month's interest at about 25% a year.",
+    "sources": [
+      "https://www.remember.no/kredittkort/priser-og-vilkar-black/",
+      "https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "student", "auto", "personal", "heloc", "bnpl"],
+    "notes": "Utlånsforskriften: max 90% LTV (from 31 Dec 2024), total debt max 5x income, amortisation above 60% LTV, home-equity credit lines max 60% LTV. Most mortgages are floating-rate annuities. Student loans come from the state (Lånekassen).",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "Mortgage", "local": "Boliglån"},
+        "note": "Annuity with a floating rate that the bank can change with notice.",
+        "appFit": "partial",
+        "sources": ["https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"]
+      },
+      {
+        "type": "heloc",
+        "name": {"en": "Home equity credit line", "local": "Rammelån"},
+        "note": "Interest-only revolving credit on the home.",
+        "appFit": "missing",
+        "sources": ["https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"]
+      }
+    ],
+    "sources": ["https://lovdata.no/dokument/SF/forskrift/2020-12-09-2648"]
+  },
+  "merchants": [
+    {"pattern": "REMA 1000", "name": "Rema 1000", "category": "market"},
+    {"pattern": "KIWI", "name": "Kiwi", "category": "market"},
+    {"pattern": "COOP EXTRA", "name": "Coop Extra", "category": "market"},
+    {"pattern": "COOP PRIX", "name": "Coop Prix", "category": "market"},
+    {"pattern": "COOP MEGA", "name": "Coop Mega", "category": "market"},
+    {"pattern": "COOP OBS", "name": "Coop Obs", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "MENY", "name": "Meny", "category": "market"},
+    {"pattern": "SPAR", "name": "Spar", "category": "market"},
+    {"pattern": "BUNNPRIS", "name": "Bunnpris", "category": "market"},
+    {"pattern": "ODA", "name": "Oda", "category": "market", "note": "Online grocery delivery."},
+    {
+      "pattern": "VINMONOPOLET",
+      "name": "Vinmonopolet",
+      "category": "market",
+      "note": "State alcohol retail monopoly."
+    },
+    {"pattern": "NARVESEN", "name": "Narvesen", "category": "market"},
+    {"pattern": "7 ELEVEN", "name": "7-Eleven", "category": "market"},
+    {"pattern": "EUROPRIS", "name": "Europris", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "NORMAL", "name": "Normal", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "VITA", "name": "Vita", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "KICKS", "name": "KICKS", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "APOTEK 1", "name": "Apotek 1", "category": "health"},
+    {"pattern": "VITUSAPOTEK", "name": "Vitusapotek", "category": "health"},
+    {"pattern": "BOOTS APOTEK", "name": "Boots apotek", "category": "health"},
+    {"pattern": "SATS", "name": "SATS", "category": "health"},
+    {"pattern": "EVO", "name": "EVO Fitness", "category": "health"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "UNO X", "name": "Uno-X", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ESSO", "name": "Esso", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ST1", "name": "St1", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "VY",
+      "name": "Vy",
+      "category": "transport",
+      "note": "State rail and bus operator (formerly NSB)."
+    },
+    {"pattern": "RUTER", "name": "Ruter", "category": "transport"},
+    {"pattern": "SKYSS", "name": "Skyss", "category": "transport"},
+    {"pattern": "ATB", "name": "AtB", "category": "transport"},
+    {"pattern": "FLYTOGET", "name": "Flytoget", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "EASYPARK", "name": "EasyPark", "category": "transport"},
+    {
+      "pattern": "AUTOPASS",
+      "aliases": ["FJELLINJEN", "FERDE", "BOMPENGER"],
+      "name": "AutoPASS (road tolls)",
+      "category": "transport"
+    },
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "MAX BURGERS", "name": "Max", "category": "food"},
+    {"pattern": "PEPPES PIZZA", "name": "Peppes Pizza", "category": "food"},
+    {"pattern": "ESPRESSO HOUSE", "name": "Espresso House", "category": "food"},
+    {"pattern": "FOODORA", "name": "Foodora", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "TELENOR", "name": "Telenor", "category": "bills"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "ICE", "name": "Ice", "category": "bills"},
+    {"pattern": "TALKMORE", "name": "Talkmore", "category": "bills"},
+    {"pattern": "ALTIBOX", "name": "Altibox", "category": "bills"},
+    {"pattern": "FJORDKRAFT", "name": "Fjordkraft", "category": "bills"},
+    {"pattern": "TIBBER", "name": "Tibber", "category": "bills"},
+    {"pattern": "ELVIA", "name": "Elvia", "category": "bills", "note": "Electricity network (nettleie)."},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "VIAPLAY", "name": "Viaplay", "category": "entertainment"},
+    {"pattern": "TV 2 PLAY", "name": "TV 2 Play", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "STORYTEL", "name": "Storytel", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "ODEON", "name": "Odeon Kino", "category": "entertainment"},
+    {"pattern": "NORSK TIPPING", "name": "Norsk Tipping", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "ELKJOP", "name": "Elkjøp", "category": "shopping"},
+    {"pattern": "POWER", "name": "Power", "category": "shopping"},
+    {"pattern": "KOMPLETT", "name": "Komplett", "category": "shopping"},
+    {"pattern": "CLAS OHLSON", "name": "Clas Ohlson", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "BILTEMA", "name": "Biltema", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "BYGGMAKKER", "name": "Byggmakker", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "XXL", "name": "XXL", "category": "shopping"},
+    {"pattern": "H M", "aliases": ["HENNES MAURITZ"], "name": "H&M", "category": "shopping"},
+    {"pattern": "FINN NO", "aliases": ["FIKS FERDIG"], "name": "FINN", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {"pattern": "NORLI", "name": "Norli", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "LEKEKASSEN", "name": "Lekekassen", "category": "other", "proposedCategory": "kids"},
+    {"pattern": "MUSTI", "name": "Musti", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "SAS", "name": "SAS", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "NORWEGIAN AIR",
+      "aliases": ["NORWEGIAN AIR SHUTTLE"],
+      "name": "Norwegian",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "COLOR LINE", "name": "Color Line", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "STRAWBERRY",
+      "aliases": ["NORDIC CHOICE"],
+      "name": "Strawberry (hotels)",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "GJENSIDIGE", "name": "Gjensidige", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "IF SKADEFORSIKRING", "name": "If", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "REDD BARNA", "name": "Redd Barna", "category": "other", "proposedCategory": "giftsDonations"},
+    {
+      "pattern": "SKATTEETATEN",
+      "name": "Skatteetaten",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually tax refunds."
+    },
+    {
+      "pattern": "STATENS VEGVESEN",
+      "name": "Statens vegvesen",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Vehicle fees."
+    },
+    {
+      "pattern": "VIPPS",
+      "name": "Vipps",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "P2P and merchant payments; category depends on the counterparty."
+    },
+    {"pattern": "KLARNA", "name": "Klarna", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {
+      "pattern": "MINIBANK",
+      "name": "Cash withdrawal (minibank)",
+      "category": "other",
+      "transactionKind": "transfer",
+      "tags": ["atm"]
+    },
+    {
+      "pattern": "NAV",
+      "name": "NAV",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Benefits, sick pay, parental benefit, pensions."
+    },
+    {
+      "pattern": "LANEKASSEN",
+      "name": "Lånekassen",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Student support; outgoing Lånekassen lines are student-loan repayments."
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Fjordkraft, Tibber, Fortum and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Grid fee (nettleie: Elvia, Tensio, Lede and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "Billed separately from the electricity contract in most areas."
+    },
+    {
+      "name": "Municipal fees (kommunale avgifter: water, wastewater, waste)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Property tax (eiendomsskatt)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "semiannual",
+      "note": "Only in municipalities that levy it."
+    },
+    {"name": "Rent (husleie)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Housing co-op common costs (felleskostnader)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Telenor", "kind": "telecom", "category": "bills", "pattern": "TELENOR", "frequency": "monthly"},
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "Ice", "kind": "telecom", "category": "bills", "pattern": "ICE", "frequency": "monthly"},
+    {
+      "name": "Talkmore",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "TALKMORE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Altibox (broadband and TV)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "ALTIBOX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Viaplay",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VIAPLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "TV 2 Play",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "TV 2 PLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Storytel",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "STORYTEL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Home contents insurance (innboforsikring)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Gjensidige, If, Tryg, Fremtind and others."
+    },
+    {
+      "name": "Car insurance (bilforsikring)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly"
+    },
+    {"name": "Union dues (fagforening)", "kind": "other", "category": "other", "frequency": "monthly"},
+    {
+      "name": "Kindergarten fee (barnehage)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "After-school care (SFO/AKS)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Road tolls (AutoPASS)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "AUTOPASS",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Ruter monthly pass",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "RUTER",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gym membership (SATS, EVO, Elixia)",
+      "kind": "subscription",
+      "category": "health",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Student loan repayment (Lånekassen)",
+      "kind": "other",
+      "category": "other",
+      "pattern": "LANEKASSEN",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Police emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.politiet.no/",
+        "verified": "2026-09-26",
+        "source": "https://www.politiet.no/kontakt-politiet/"
+      },
+      {
+        "name": "Medical emergency number",
+        "contact": "113",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://www.helsenorge.no/",
+        "verified": "2026-09-26",
+        "source": "https://www.helsenorge.no/legevakt/",
+        "note": "Norway uses 113 (not 112) for medical emergencies, including acute suicide risk."
+      },
+      {
+        "name": "Out-of-hours doctor (legevakt)",
+        "contact": "116 117",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.helsenorge.no/",
+        "verified": "2026-09-26",
+        "source": "https://www.helsenorge.no/legevakt/"
+      },
+      {
+        "name": "Mental Helse Hjelpetelefonen",
+        "contact": "116 123",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://mentalhelse.no/",
+        "verified": "2026-09-26",
+        "source": "https://mentalhelse.no/fa-hjelp/hjelpetelefonen",
+        "note": "From abroad: +47 911 16 123."
+      },
+      {
+        "name": "Kirkens SOS",
+        "contact": "22 40 00 40",
+        "channels": ["phone", "chat", "text"],
+        "hours": "24/7",
+        "url": "https://www.kirkens-sos.no/",
+        "verified": "2026-09-26",
+        "source": "https://www.kirkens-sos.no/",
+        "note": "SOS-chat at soschat.no."
+      }
+    ],
+    "debt": [
+      {
+        "name": "NAV financial and debt advice line (økonomi- og gjeldsveiledning)",
+        "contact": "55 55 33 39",
+        "channels": ["phone"],
+        "hours": "Weekdays 09-15",
+        "free": true,
+        "url": "https://www.nav.no/okonomi-og-gjeld",
+        "verified": "2026-09-26",
+        "source": "https://www.nav.no/okonomi-og-gjeld"
+      }
+    ],
+    "gambling": [
+      {
+        "name": "Hjelpelinjen for spilleavhengige",
+        "contact": "800 800 40",
+        "channels": ["phone", "chat"],
+        "hours": "Phone weekdays 09-18; chat weekdays 11-15",
+        "url": "https://hjelpelinjen.no/",
+        "verified": "2026-09-26",
+        "source": "https://hjelpelinjen.no/"
+      }
+    ]
+  },
+  "notes": "Rank blends size and consumer reach (approximate; see the list of Norwegian banks and each bank's own reporting). Norway's big consumer brands are DNB and the SpareBank 1 alliance; many small savings banks sit in the Eika alliance. Payments: BankAxept debit cards and Vipps dominate; Vipps lines are transfers. NRK has been financed through income tax since 2020, so there is no separate licence bill. Road tolls (bompenger/AutoPASS) and ferry fees are a real recurring cost. Medical emergencies use 113, police 112, fire 110. Merchant and recurring sources: chain and operator websites; helsenorge.no; Lovdata utlånsforskriften; re:member price list."
+}

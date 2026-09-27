@@ -1585,8 +1585,10 @@
       "target": "YBAvatar",
       "file": "ios/Yabidi/DesignSystem/Display.swift",
       "current": [
-        "SettingsView.swift:65 profil başlığı"
-      ]
+        "SettingsView.swift profil başlığı (64 pt)",
+        "ProfileView.swift profil bilgileri (96 pt)"
+      ],
+      "notes": "Android: YbAvatar. Fotoğraf (sunucudan, Bearer ile; yalnızca bellekte) ya da primary-soft daire üstünde primary baş harfler (PersonName.initials), o da yoksa kişi ikonu. Tasarım sisteminde yok; Claude Design'da tasarlanacak (open-questions 32)."
     },
     {
       "id": "ChartStyle",

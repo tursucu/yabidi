@@ -600,18 +600,22 @@ struct DemoFile: Decodable, Sendable {
 }
 
 extension FinanceView {
-    /// Örnek veri modunun dosyası: sunucunun spec/mock-data.json'dan 26 Eylül 2026 için hesapladığı spec/mock-view.json
-    /// (paketteki kopyası `DemoData/mock-view.json`). Telefonda hiçbir değer hesaplanmaz; dosya okunamazsa nil.
-    static let demoFile: DemoFile? = {
+    /// Örnek veri modunun dosyası: sunucunun setin verisinden 26 Eylül 2026 için hesapladığı görünüm (`DemoMarket`:
+    /// spec/mock-view.json, mock-view.us.json, mock-view.ca.json; paketteki kopyaları `DemoData/`). Telefonda hiçbir
+    /// değer hesaplanmaz; dosya okunamazsa nil.
+    static let demoFile: DemoFile? = demoFile(for: .current)
+
+    /// Verilen pazarın örnek dosyası (testler ve önizlemeler için; uygulama `demoFile`'ı kullanır).
+    static func demoFile(for market: DemoMarket) -> DemoFile? {
         #if SWIFT_PACKAGE
         let bundle = Bundle.module
         #else
         let bundle = Bundle.main
         #endif
-        guard let url = bundle.url(forResource: "mock-view", withExtension: "json"),
+        guard let url = bundle.url(forResource: market.resourceName, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(DemoFile.self, from: data)
-    }()
+    }
 
     /// Örnek veri modunun görünümü.
     static var demo: FinanceView? { demoFile?.financeView }

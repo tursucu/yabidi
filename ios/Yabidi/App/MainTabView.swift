@@ -86,7 +86,7 @@ struct MainTabView: View {
 
     /// Widget, bildirim, kısayol ve web sitesi bağlantıları. Ekranlar (`<id>` UUID):
     /// `add`, `scan`, `assistant`, `budget`, `goals`, `debts`, `transactions`, `accounts`, `report`, `notifications`,
-    /// `settings`, `search`, `recurring`, `filter`, `paywall`, `account/new`, `account/<id>`, `debt/<id>`,
+    /// `settings`, `profile`, `search`, `recurring`, `filter`, `paywall`, `account/new`, `account/<id>`, `debt/<id>`,
     /// `debt/<id>/pay`, `goal/new`, `goal/<id>/add`, `tx/<id>`, `tx/<id>/split`.
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "yabidi" else { return }
@@ -106,6 +106,9 @@ struct MainTabView: View {
         case "report": router.open(.report, in: .home)
         case "notifications": router.open(.notifications, in: .home)
         case "settings": router.open(.settings, in: .home)
+        case "profile":
+            router.open(.settings, in: .home)
+            router.homePath.append(Route.profile)
         case "search": router.open(.search, in: .transactions)
         case "recurring": router.open(.recurring, in: .transactions)
         case "filter":

@@ -1,0 +1,433 @@
+{
+  "$schema": "./schema.json",
+  "country": "MT",
+  "name": {"en": "Malta", "local": "Malta", "tr": "Malta"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["mt-MT", "en-MT"],
+  "weekStart": "sunday",
+  "timeZone": "Europe/Malta",
+  "payFrequency": {
+    "common": ["monthly"],
+    "extraPayments": [{"name": "Statutory bonus", "months": [6, 12]}, {"name": "Weekly allowance", "months": [3, 9]}],
+    "note": "Government-mandated payments on top of salary (not re-verified here)."
+  },
+  "institutions": [
+    {
+      "id": "mt.bov",
+      "name": "Bank of Valletta",
+      "legalName": "Bank of Valletta p.l.c.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["BANK OF VALLETTA", "BOV"],
+      "domain": "bov.com",
+      "note": "Largest Maltese bank.",
+      "sources": ["https://www.bov.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.hsbc",
+      "name": "HSBC Bank Malta",
+      "legalName": "HSBC Bank Malta p.l.c.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["HSBC", "HSBC BANK MALTA"],
+      "domain": "hsbc.com.mt",
+      "note": "HSBC chose Greece's CrediaBank as buyer in August 2025 (70% stake, agreed September 2025); completion and any rebrand were not verified on 26 Sept 2026.",
+      "sources": [
+        "https://www.hsbc.com.mt/",
+        "https://en.wikipedia.org/wiki/HSBC_Bank_Malta",
+        "https://en.wikipedia.org/wiki/CrediaBank"
+      ]
+    },
+    {
+      "id": "mt.aps-bank",
+      "name": "APS Bank",
+      "legalName": "APS Bank plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["APS BANK"],
+      "domain": "apsbank.com.mt",
+      "sources": ["https://www.apsbank.com.mt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.bnf-bank",
+      "name": "BNF Bank",
+      "legalName": "BNF Bank plc",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 4,
+      "aliases": ["BNF BANK"],
+      "domain": "bnf.bank",
+      "sources": ["https://www.bnf.bank/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.lombard",
+      "name": "Lombard Bank",
+      "legalName": "Lombard Bank Malta p.l.c.",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 5,
+      "aliases": ["LOMBARD BANK"],
+      "domain": "lombardmalta.com",
+      "sources": ["https://www.lombardmalta.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.medirect",
+      "name": "MeDirect",
+      "type": "bank",
+      "kinds": ["bank", "investment", "loan"],
+      "rank": 6,
+      "aliases": ["MEDIRECT"],
+      "domain": "medirect.com.mt",
+      "sources": ["https://www.medirect.com.mt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.fcm-bank",
+      "name": "FCM Bank",
+      "type": "bank",
+      "kinds": ["bank"],
+      "rank": 7,
+      "aliases": ["FCM BANK"],
+      "domain": "fcmbank.com.mt",
+      "sources": ["https://www.fcmbank.com.mt/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.izola-bank",
+      "name": "Izola Bank",
+      "type": "bank",
+      "kinds": ["bank"],
+      "rank": 8,
+      "aliases": ["IZOLA BANK"],
+      "domain": "izolabank.com",
+      "sources": ["https://www.izolabank.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+    },
+    {
+      "id": "mt.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 9,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "mt.moneybase",
+      "name": "Moneybase",
+      "type": "broker",
+      "kinds": ["investment", "bank"],
+      "rank": 10,
+      "aliases": ["MONEYBASE"],
+      "domain": "moneybase.com",
+      "note": "Account and investing app from the Calamatta Cuschieri group.",
+      "sources": ["https://www.moneybase.com/"]
+    },
+    {
+      "id": "mt.rizzo-farrugia",
+      "name": "Rizzo Farrugia",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 11,
+      "aliases": ["RIZZO FARRUGIA"],
+      "domain": "rizzofarrugia.com",
+      "sources": ["https://rizzofarrugia.com/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "mt.current-account", "name": {"en": "Current account", "local": "Kont kurrenti"}},
+    {
+      "kind": "bank",
+      "id": "mt.savings-account",
+      "name": {"en": "Savings account", "local": "Kont tat-tfaddil"}
+    },
+    {"kind": "bank", "id": "mt.fixed-deposit", "name": {"en": "Fixed-term deposit", "local": "Depożitu fiss"}},
+    {
+      "kind": "investment",
+      "id": "mt.prs",
+      "name": {"en": "Personal retirement scheme", "local": "Personal Retirement Scheme"},
+      "note": "Private pension with a yearly tax credit.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "mt.mgs",
+      "name": {"en": "Malta Government Stocks", "local": "Malta Government Stocks"},
+      "note": "Government bonds bought by households through banks and brokers."
+    },
+    {"kind": "loan", "id": "mt.home-loan", "name": {"en": "Home loan", "local": "Self tad-dar"}},
+    {"kind": "loan", "id": "mt.personal-loan", "name": {"en": "Personal loan", "local": "Self personali"}},
+    {
+      "kind": "creditCard",
+      "id": "mt.credit-card",
+      "name": {"en": "Credit card", "local": "Karta tal-kreditu"}
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Card interest is quoted as a nominal annual rate with the APR as the comparison figure; issuer rates were not verified here.",
+    "defaultRatePercent": "15",
+    "minimumPayment": {
+      "rule": "Pay the full statement or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Card instalment plans and BNPL are less common than in Greece or Türkiye; shops sometimes offer financing through banks.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Malta"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "auto", "overdraft"],
+    "notes": "Euro since 1 January 2008 (0.429300 MTL = 1 EUR). Home loans dominate household borrowing."
+  },
+  "merchants": [
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "WELBEES", "name": "Welbee's", "category": "market"},
+    {"pattern": "GREENS", "name": "Greens Supermarket", "category": "market"},
+    {"pattern": "PAVI", "name": "Pavi Supermarket", "category": "market"},
+    {"pattern": "PAMA", "name": "Pama Supermarket", "category": "market"},
+    {"pattern": "SCOTTS", "name": "Scott's Supermarket", "category": "market"},
+    {"pattern": "VALYOU", "name": "Valyou Supermarket", "category": "market"},
+    {"pattern": "PARK TOWERS", "name": "Park Towers Supermarket", "category": "market"},
+    {"pattern": "PHARMACY", "name": "Pharmacy", "category": "health"},
+    {"pattern": "BROWNS PHARMACY", "name": "Brown's Pharmacy", "category": "health"},
+    {"pattern": "ST JAMES HOSPITAL", "name": "St James Hospital", "category": "health"},
+    {"pattern": "ENEMED", "name": "Enemed", "category": "other", "proposedCategory": "fuel"},
+    {
+      "pattern": "MALTA PUBLIC TRANSPORT",
+      "aliases": ["TALLINJA"],
+      "name": "Malta Public Transport",
+      "category": "transport"
+    },
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "UBER", "name": "Uber", "category": "transport"},
+    {"pattern": "ECABS", "name": "eCabs", "category": "transport"},
+    {"pattern": "GOZO CHANNEL", "name": "Gozo Channel", "category": "transport", "note": "Malta-Gozo ferry."},
+    {"pattern": "VIRTU FERRIES", "name": "Virtu Ferries", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "COSTA COFFEE", "name": "Costa Coffee", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "GO PLC", "aliases": ["GO MALTA"], "name": "GO", "category": "bills"},
+    {"pattern": "MELITA", "name": "Melita", "category": "bills"},
+    {"pattern": "EPIC", "name": "Epic", "category": "bills"},
+    {"pattern": "EPIC GAMES", "name": "Epic Games", "category": "entertainment"},
+    {
+      "pattern": "ARMS LTD",
+      "aliases": ["AUTOMATED REVENUE MANAGEMENT SERVICES"],
+      "name": "ARMS (water and electricity billing)",
+      "category": "bills"
+    },
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {
+      "pattern": "NATIONAL LOTTERY",
+      "name": "National Lottery",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "ZARA", "name": "Zara", "category": "shopping"},
+    {
+      "pattern": "KM MALTA AIRLINES",
+      "aliases": ["AIR MALTA"],
+      "name": "KM Malta Airlines",
+      "category": "other",
+      "proposedCategory": "travel"
+    },
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "GASANMAMO",
+      "aliases": ["GASAN MAMO"],
+      "name": "GasanMamo",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "MAPFRE MIDDLESEA",
+      "aliases": ["MIDDLESEA"],
+      "name": "MAPFRE Middlesea",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "ATLAS INSURANCE",
+      "name": "Atlas Insurance",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "ELMO INSURANCE",
+      "name": "Elmo Insurance",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "COMMISSIONER FOR REVENUE",
+      "aliases": ["MTCA"],
+      "name": "Commissioner for Revenue / MTCA",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "DEPARTMENT OF SOCIAL SECURITY",
+      "name": "Department of Social Security",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {"pattern": "MALTAPOST", "name": "MaltaPost", "category": "other"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Water and electricity (ARMS)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ARMS LTD",
+      "frequency": "bimonthly",
+      "note": "Billing frequency not re-verified here."
+    },
+    {"name": "GO", "kind": "telecom", "category": "bills", "pattern": "GO PLC", "frequency": "monthly"},
+    {"name": "Melita", "kind": "telecom", "category": "bills", "pattern": "MELITA", "frequency": "monthly"},
+    {"name": "Epic", "kind": "telecom", "category": "bills", "pattern": "EPIC", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Car insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Home insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Vehicle road licence (Transport Malta)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Personal retirement scheme contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {"name": "Block common-parts fees", "kind": "rent", "category": "home", "frequency": "quarterly"},
+    {
+      "name": "Private health insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Childcare top-up fees",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly",
+      "note": "A free childcare scheme covers working parents; private extras are billed separately (not re-verified here)."
+    },
+    {"name": "Gym membership", "kind": "subscription", "category": "health", "frequency": "monthly"},
+    {"name": "Mortgage instalment (home loan)", "kind": "other", "category": "home", "frequency": "monthly"}
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://kellimni.com/"
+      },
+      {
+        "name": "Richmond Foundation helpline",
+        "contact": "1770",
+        "channels": ["phone"],
+        "url": "https://www.richmond.org.mt/",
+        "verified": "2026-09-26",
+        "source": "https://www.richmond.org.mt/"
+      },
+      {
+        "name": "Appoġġ supportline",
+        "contact": "179",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://fsws.gov.mt/",
+        "verified": "2026-09-26",
+        "source": "https://www.rgf.org.mt/",
+        "note": "National social-welfare support line; confidential."
+      },
+      {
+        "name": "Crisis Intervention Service",
+        "contact": "25453950",
+        "channels": ["phone"],
+        "hours": "Mon-Sun 07:00-17:30",
+        "url": "https://kellimni.com/",
+        "verified": "2026-09-26",
+        "source": "https://kellimni.com/"
+      },
+      {
+        "name": "Kellimni.com (online support)",
+        "contact": "https://kellimni.com/",
+        "channels": ["chat", "email"],
+        "hours": "24/7 chat",
+        "free": true,
+        "url": "https://kellimni.com/",
+        "verified": "2026-09-26",
+        "source": "https://kellimni.com/",
+        "note": "SOS Malta and the Family Ministry partnership; also reachable on WhatsApp and Messenger."
+      }
+    ],
+    "debt": [],
+    "gambling": [
+      {
+        "name": "Supportline (gambling help)",
+        "contact": "1777",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://www.rgf.org.mt/",
+        "verified": "2026-09-26",
+        "source": "https://www.rgf.org.mt/",
+        "note": "Promoted by the Responsible Gaming Foundation; anonymous."
+      }
+    ]
+  },
+  "notes": "Euro since 1 January 2008 (0.429300 MTL = 1 EUR). English and Maltese are both official; English is the usual banking language. CLDR weekData lists Malta (MT) with Sunday as the first day of the week (https://github.com/unicode-org/cldr/blob/main/common/supplemental/supplementalData.xml). Rank blends assets and clients: Bank of Valletta and HSBC Bank Malta dominate; HSBC agreed in 2025 to sell 70% of its Maltese bank to CrediaBank (Greece). Bus travel is free for residents holding a personalised Tallinja card (Malta Public Transport). Malta pays statutory bonuses and weekly allowances on top of salary (see payFrequency). Unverified and left out: card rates and minimums, a national debt-advice line, and the ARMS billing cycle. Merchant and recurring sources: chain and operator websites; Richmond Foundation; Kellimni.com; Responsible Gaming Foundation; Malta Public Transport; Wikipedia (HSBC Bank Malta, CrediaBank)."
+}

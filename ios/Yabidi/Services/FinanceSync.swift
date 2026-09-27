@@ -11,6 +11,8 @@ import os
 ///   bu sırada bağlantı ekranı görünür. Oluşturma işlemleri istemci kimliği taşıdığı için tekrar göndermek güvenlidir.
 /// - Sunucu reddi (INVALID_INPUT, NOT_FOUND…): işlem düşer, ekranda "Değişiklik kaydedilemedi", görünüm yenilenir.
 /// - Oturum yenilenemezse çıkış yapılır; RootView açılış ekranına döner.
+/// - Kişinin profili (`me`: ad, e-posta, fotoğraf; `ProfileService`) görünümle birlikte yüklenir ve yenilenir. İlk görünüm
+///   profil gelmeden açılmaz: kurulum adı yoksa sorar.
 @Observable
 final class FinanceSync: FinanceBackend {
     enum Status: Equatable {
@@ -50,6 +52,10 @@ final class FinanceSync: FinanceBackend {
 
     @ObservationIgnored let store: AppStore
     @ObservationIgnored let connectivity: Connectivity
+    /// Kişinin profili (bellekte); görünümle birlikte yüklenir, çıkışta boşalır.
+    @ObservationIgnored let profile: ProfileService
+    /// Süren profil yüklemesi; ilk görünüm bunu da bekler.
+    @ObservationIgnored private var profileLoad: Task<Void, Never>?
 
     /// Görünüm en az bir kez yüklendi.
     @ObservationIgnored private var loaded = false
@@ -72,9 +78,10 @@ final class FinanceSync: FinanceBackend {
     private static let backoff: [Duration] = [.seconds(1), .seconds(2), .seconds(5), .seconds(10)]
     private static let log = Logger(subsystem: "com.yabidi.app", category: "sync")
 
-    init(store: AppStore, connectivity: Connectivity) {
+    init(store: AppStore, connectivity: Connectivity, profile: ProfileService? = nil) {
         self.store = store
         self.connectivity = connectivity
+        self.profile = profile ?? ProfileService(mode: store.mode)
         if store.mode == .live { store.backend = self }
     }
 
@@ -106,7 +113,8 @@ final class FinanceSync: FinanceBackend {
         }
     }
 
-    /// Girişten ya da açılıştan sonra sunucudaki görünümü yükler; bitene kadar yükleniyor ekranı görünür.
+    /// Girişten ya da açılıştan sonra sunucudaki görünümü ve kişinin profilini yükler; bitene kadar yükleniyor ekranı
+    /// görünür. İkisi aynı anda istenir; ilk görünüm profil de gelince açılır (kurulum adı yoksa sorar).
     func load() async {
         guard store.mode == .live, auth.isSignedIn else { return }
         stopWork()
@@ -115,13 +123,17 @@ final class FinanceSync: FinanceBackend {
         hasPendingChanges = false
         needsOnboarding = false
         status = .loading
+        let profile = profile
+        profileLoad = Task { await profile.load() }
         await startFetch()?.value
     }
 
-    /// Aşağı çekme: görünüm sunucudan yenilenir (yükleniyor ekranı yok); bitene kadar bekler.
+    /// Aşağı çekme: görünüm ve profil sunucudan yenilenir (yükleniyor ekranı yok); bitene kadar bekler.
     func refresh() async {
         guard store.mode == .live, auth.isSignedIn, loaded else { return }
+        async let profileRefresh: Void = profile.load()
         await startFetch()?.value
+        await profileRefresh
     }
 
     /// Kurulum bitti: profilde işaretlenir (sunucuya gider), uygulama açılır.
@@ -149,7 +161,7 @@ final class FinanceSync: FinanceBackend {
 
     // MARK: - Oturum
 
-    /// Oturum kapandı: işler durur, durum sıfırlanır (bellek `AppStore.clearAll` ile boşalır).
+    /// Oturum kapandı: işler durur, durum sıfırlanır (bellek `AppStore.clearAll` ile boşalır; profil burada boşalır).
     func reset() {
         stopWork()
         generation += 1
@@ -157,6 +169,9 @@ final class FinanceSync: FinanceBackend {
         status = .idle
         hasPendingChanges = false
         needsOnboarding = false
+        profileLoad?.cancel()
+        profileLoad = nil
+        profile.clear()
     }
 
     /// Çıkış: işler durur, bellek boşalır, token'lar silinir ve sunucudaki oturum kapatılır. RootView açılış ekranına
@@ -294,6 +309,8 @@ final class FinanceSync: FinanceBackend {
                 result = .failure(error)
             }
             releaseLane()
+            // İlk görünüm profil gelmeden açılmaz (kurulum adı yoksa sorar); profil hatası beklemeyi uzatmaz.
+            if !loaded, case .success = result, let profileLoad { await profileLoad.value }
             finishFetch(result, generation: generation)
         }
         fetchTask = task
@@ -343,10 +360,13 @@ final class FinanceSync: FinanceBackend {
         startFetch()
     }
 
-    /// Uygulama öne geldi: görünüm sessizce yenilenir (yükleniyor ekranı yok).
+    /// Uygulama öne geldi: görünüm ve profil sessizce yenilenir (yükleniyor ekranı yok). Başka cihazda değişen ad ya da
+    /// fotoğraf böyle gelir.
     private func refreshInForeground() {
         guard store.mode == .live, auth.isSignedIn, loaded, pendingOperations == 0 else { return }
         startFetch()
+        let profile = profile
+        Task { await profile.load() }
     }
 
     /// Cihazın saat dilimi profildekinden farklıysa yazılır (hatırlatmalar bu saatle hesaplanır).

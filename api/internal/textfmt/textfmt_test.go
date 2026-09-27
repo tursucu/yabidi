@@ -78,7 +78,7 @@ func TestPhoneGuard(t *testing.T) {
 		"+90 (850) 123-45-67 hattı":    "[numara kaldırıldı] hattı",
 		"444 0 632":                    "[numara kaldırıldı]",
 		"2026 yılında 3 taksit, 18/36": "2026 yılında 3 taksit, 18/36",
-		"42.500.000 ve 1.748,46":       "42.500.000 ve 1.748,46",
+		"42.500.000 ve 1.748,46":       "42.500.000 ve ⟪1748.46|n|1⟫", // çıplak iki ondalıklı tutar belirtece (bare.go)
 		"Tutar {{m:1234567.89}} büyük": "Tutar ⟪1234567.89|n|1⟫ büyük",
 		"Kısa numara 112 yok sayılır":  "Kısa numara 112 yok sayılır",
 	}
@@ -87,8 +87,15 @@ func TestPhoneGuard(t *testing.T) {
 			t.Errorf("Render(%q) = %q, beklenen %q", in, got, want)
 		}
 	}
-	if got := Render("call 0800 123 4567", "en-US"); got != "call [number removed]" {
-		t.Errorf("en: %q", got)
+	for locale, want := range map[string]string{
+		"en-US": "call [number removed]",
+		"fr-CA": "call [numéro supprimé]",
+		"de-DE": "call [number removed]",
+		"":      "call [number removed]",
+	} {
+		if got := Render("call 0800 123 4567", locale); got != want {
+			t.Errorf("%s: %q", locale, got)
+		}
 	}
 }
 

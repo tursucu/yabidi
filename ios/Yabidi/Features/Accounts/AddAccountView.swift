@@ -249,7 +249,7 @@ struct AcctAccountForm: View {
                              help: existing == nil ? "İsteğe bağlı" : "Kart yenilenince güncelle",
                              error: error(.lastFour), keyboard: .numberPad))
             pair(YBTextField(label: "Kart limiti", text: $fields.limit, placeholder: "40.000,00", error: error(.limit),
-                             keyboard: .decimalPad, trailing: Fmt.symbol(for: "TRY")),
+                             keyboard: .decimalPad, trailing: Fmt.symbol(for: Fmt.defaultCurrency)),
                  amountField("Güncel borç"))
             pair(dayPicker("Hesap kesim", selection: $fields.statementDay),
                  dayPicker("Son ödeme", selection: $fields.dueDay))
@@ -275,7 +275,8 @@ struct AcctAccountForm: View {
             pair(YBTextField(label: "Kalan taksit", text: $fields.installments, placeholder: "18", error: error(.installments),
                              keyboard: .numberPad),
                  YBTextField(label: "Taksit tutarı", text: $fields.installmentAmount, placeholder: "2.130,00",
-                             error: error(.installmentAmount), keyboard: .decimalPad, trailing: Fmt.symbol(for: "TRY")))
+                             error: error(.installmentAmount), keyboard: .decimalPad,
+                             trailing: Fmt.symbol(for: Fmt.defaultCurrency)))
             pair(rateField, dayPicker("Taksit günü", selection: $fields.paymentDay))
         case .person:
             YBTextField(label: "Kişi", text: $fields.name, placeholder: "Ablam", error: error(.name))
@@ -294,7 +295,7 @@ struct AcctAccountForm: View {
 
     private func amountField(_ label: String, help: String? = nil) -> some View {
         YBTextField(label: label, text: $fields.amount, placeholder: "0,00", help: help, error: error(.amount),
-                    keyboard: .decimalPad, trailing: Fmt.symbol(for: kind.isLiability ? "TRY" : fields.currency))
+                    keyboard: .decimalPad, trailing: Fmt.symbol(for: kind.isLiability ? Fmt.defaultCurrency : fields.currency))
     }
 
     private var rateField: some View {
@@ -476,7 +477,7 @@ struct AcctFormFields: Equatable {
     var institution = ""
     var lastFour = ""
     var amount = ""
-    var currency = "TRY"
+    var currency = Fmt.defaultCurrency
     var limit = ""
     var statementDay = 1
     var dueDay = 11

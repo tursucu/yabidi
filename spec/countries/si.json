@@ -1,0 +1,526 @@
+{
+  "$schema": "./schema.json",
+  "country": "SI",
+  "name": {"en": "Slovenia", "local": "Slovenija", "tr": "Slovenya"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["sl-SI"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Ljubljana",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "si.nlb",
+      "name": "NLB",
+      "legalName": "NLB d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["NLB", "NOVA LJUBLJANSKA BANKA"],
+      "domain": "nlb.si",
+      "sources": ["https://www.nlb.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.otp",
+      "name": "OTP banka",
+      "legalName": "OTP banka d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["OTP BANKA", "NKBM", "NOVA KBM", "SKB"],
+      "domain": "otpbanka.si",
+      "group": "OTP Group",
+      "note": "Formed from the merger of Nova KBM and SKB; older statements show NKBM or SKB.",
+      "sources": ["https://www.otpbanka.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.intesa",
+      "name": "Intesa Sanpaolo Bank",
+      "legalName": "Intesa Sanpaolo Bank d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["INTESA SANPAOLO", "BANKA KOPER"],
+      "domain": "intesasanpaolobank.si",
+      "sources": ["https://www.intesasanpaolobank.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.unicredit",
+      "name": "UniCredit Banka Slovenija",
+      "legalName": "UniCredit Banka Slovenija d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["UNICREDIT"],
+      "domain": "unicreditbank.si",
+      "sources": ["https://www.unicreditbank.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.addiko",
+      "name": "Addiko Bank",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 5,
+      "aliases": ["ADDIKO"],
+      "domain": "addiko.si",
+      "sources": ["https://www.addiko.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.gorenjska-banka",
+      "name": "Gorenjska banka",
+      "legalName": "Gorenjska banka d.d.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 6,
+      "aliases": ["GORENJSKA BANKA"],
+      "domain": "gbkr.si",
+      "sources": ["https://www.gbkr.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.delavska-hranilnica",
+      "name": "Delavska hranilnica",
+      "type": "savingsBank",
+      "kinds": ["bank", "loan"],
+      "rank": 7,
+      "aliases": ["DELAVSKA HRANILNICA"],
+      "domain": "dh.si",
+      "sources": ["https://www.dh.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.dbs",
+      "name": "Deželna banka Slovenije",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 8,
+      "aliases": ["DEZELNA BANKA SLOVENIJE", "DBS"],
+      "domain": "dbs.si",
+      "sources": ["https://www.dbs.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.sparkasse",
+      "name": "Banka Sparkasse",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 9,
+      "aliases": ["SPARKASSE"],
+      "domain": "sparkasse.si",
+      "sources": ["https://www.sparkasse.si/", "https://en.wikipedia.org/wiki/List_of_banks_in_Slovenia"]
+    },
+    {
+      "id": "si.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 10,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "si.flik",
+      "name": "Flik",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 11,
+      "aliases": ["FLIK"],
+      "domain": "flik.si",
+      "note": "Instant P2P and shop payments between Slovenian bank accounts; listed for statement matching.",
+      "sources": ["https://www.flik.si/"]
+    },
+    {
+      "id": "si.ilirika",
+      "name": "Ilirika",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 12,
+      "aliases": ["ILIRIKA"],
+      "domain": "ilirika.si",
+      "sources": ["https://www.ilirika.si/"]
+    },
+    {
+      "id": "si.modra",
+      "name": "Modra zavarovalnica",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 13,
+      "aliases": ["MODRA ZAVAROVALNICA"],
+      "domain": "modra.si",
+      "note": "Largest provider of voluntary supplementary pension insurance (PDPZ).",
+      "sources": ["https://modra.si/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "si.trr", "name": {"en": "Current account", "local": "Transakcijski račun (TRR)"}},
+    {
+      "kind": "bank",
+      "id": "si.varcevalni-racun",
+      "name": {"en": "Savings account", "local": "Varčevalni račun"}
+    },
+    {"kind": "bank", "id": "si.vezana-vloga", "name": {"en": "Term deposit", "local": "Vezana vloga"}},
+    {
+      "kind": "investment",
+      "id": "si.pdpz",
+      "name": {
+        "en": "Voluntary supplementary pension",
+        "local": "Prostovoljno dodatno pokojninsko zavarovanje (PDPZ)"
+      },
+      "note": "Employer or personal pension top-up with tax relief.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "loan",
+      "id": "si.stanovanjski-kredit",
+      "name": {"en": "Housing loan", "local": "Stanovanjski kredit"}
+    },
+    {
+      "kind": "loan",
+      "id": "si.potrosniski-kredit",
+      "name": {"en": "Consumer loan", "local": "Potrošniški kredit"}
+    },
+    {
+      "kind": "bank",
+      "id": "si.limit",
+      "name": {"en": "Overdraft", "local": "Limit na TRR (dovoljena prekoračitev)"}
+    },
+    {
+      "kind": "creditCard",
+      "id": "si.kreditna-kartica",
+      "name": {"en": "Deferred-payment credit card", "local": "Kreditna kartica z odloženim plačilom"},
+      "note": "All spending is paid in one sum on the 8th, 18th or 28th of the month.",
+      "sources": ["https://www.nlb.si/osebno/kartice/kreditne-kartice-mastercard"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "si.posojilna-kartica",
+      "name": {"en": "Revolving (loan) card", "local": "Posojilna kartica"},
+      "note": "Spending is repaid in set shares or instalments with interest.",
+      "sources": ["https://www.nlb.si/osebno/kartice/kreditne-kartice-mastercard"]
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Most bank credit cards are deferred-payment cards with no interest when paid on the due date; revolving 'posojilne kartice' charge interest (rate per issuer; EOM is the APRC). Rates were not verified here.",
+    "defaultRatePercent": "10",
+    "minimumPayment": {
+      "rule": "Deferred-payment cards: the whole month's spending is debited on the chosen date (8th, 18th or 28th at NLB). Revolving loan cards (posojilne kartice) are repaid in set shares or instalments.",
+      "defaultPercent": "100",
+      "floor": "0",
+      "floorCurrency": "EUR",
+      "sources": ["https://www.nlb.si/osebno/kartice/kreditne-kartice-mastercard"]
+    },
+    "chargeCardsCommon": true,
+    "installments": "Card instalment purchases are widespread: NLB 'nakup na obroke' splits a purchase into 2-24 monthly instalments (up to 60 at some shops) at more than 4,200 shops, for a small fee (1.90-2.10 EUR); instalments reduce the card limit. This matches Turkish card taksit.",
+    "sources": [
+      "https://www.nlb.si/osebno/kartice/kreditne-kartice-mastercard",
+      "https://www.nlb.si/osebno/kartice/nakup-na-obroke"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "cardInstallment", "overdraft", "auto", "leasing"],
+    "notes": "Card instalments ('nakup na obroke') are an everyday form of credit. Euro since 1 January 2007 (239.640 SIT = 1 EUR).",
+    "details": [
+      {
+        "type": "cardInstallment",
+        "name": {"en": "Card instalment purchase", "local": "Nakup na obroke"},
+        "note": "2-24 (up to 60) equal monthly instalments on a credit card; fits the app's instalment fields.",
+        "appFit": "fits",
+        "sources": ["https://www.nlb.si/osebno/kartice/nakup-na-obroke"]
+      }
+    ],
+    "sources": ["https://www.nlb.si/osebno/kartice/nakup-na-obroke"]
+  },
+  "merchants": [
+    {"pattern": "MERCATOR", "name": "Mercator", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "SPAR", "name": "Spar", "category": "market"},
+    {"pattern": "INTERSPAR", "name": "Interspar", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "HOFER", "name": "Hofer", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "TUS", "name": "Tuš", "category": "market"},
+    {"pattern": "EUROSPIN", "name": "Eurospin", "category": "market"},
+    {"pattern": "JAGER", "name": "Jager", "category": "market"},
+    {"pattern": "DM DROGERIE", "aliases": ["DM DROGERIE MARKT"], "name": "dm", "category": "market"},
+    {"pattern": "MULLER", "name": "Müller", "category": "market"},
+    {
+      "pattern": "LEKARNA",
+      "aliases": ["LEKARNE LJUBLJANA"],
+      "name": "Lekarna (pharmacy)",
+      "category": "health"
+    },
+    {"pattern": "PETROL", "name": "Petrol", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "OMV", "name": "OMV", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "MOL", "name": "MOL", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SLOVENSKE ZELEZNICE", "name": "Slovenske železnice", "category": "transport"},
+    {"pattern": "LPP", "name": "LPP (Ljubljana buses)", "category": "transport"},
+    {"pattern": "URBANA", "name": "Urbana city card", "category": "transport"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "DARS", "aliases": ["EVINJETA"], "name": "DARS (e-vinjeta, tolls)", "category": "transport"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "GLOVO", "name": "Glovo", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "TELEKOM SLOVENIJE", "name": "Telekom Slovenije", "category": "bills"},
+    {"pattern": "A1", "name": "A1", "category": "bills"},
+    {"pattern": "TELEMACH", "name": "Telemach", "category": "bills"},
+    {"pattern": "ELEKTRO ENERGIJA", "name": "Elektro energija", "category": "bills"},
+    {"pattern": "GEN I", "name": "GEN-I", "category": "bills"},
+    {"pattern": "ECE", "name": "ECE", "category": "bills"},
+    {"pattern": "ENERGETIKA LJUBLJANA", "name": "Energetika Ljubljana", "category": "bills"},
+    {"pattern": "VOKA SNAGA", "name": "JP VOKA SNAGA", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "VOYO", "name": "Voyo", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "CINEPLEXX", "name": "Cineplexx", "category": "entertainment"},
+    {"pattern": "KOLOSEJ", "name": "Kolosej", "category": "entertainment"},
+    {
+      "pattern": "LOTERIJA SLOVENIJE",
+      "name": "Loterija Slovenije",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {
+      "pattern": "SPORTNA LOTERIJA",
+      "name": "Športna loterija",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "BIG BANG", "name": "Big Bang", "category": "shopping"},
+    {"pattern": "HARVEY NORMAN", "name": "Harvey Norman", "category": "shopping"},
+    {"pattern": "MIMOVRSTE", "name": "Mimovrste", "category": "shopping"},
+    {"pattern": "BOLHA", "name": "Bolha", "category": "shopping"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "DECATHLON", "name": "Decathlon", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "MERKUR", "name": "Merkur", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "OBI", "name": "OBI", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "LESNINA", "name": "Lesnina", "category": "home"},
+    {
+      "pattern": "MLADINSKA KNJIGA",
+      "name": "Mladinska knjiga",
+      "category": "education",
+      "altCategories": ["shopping"]
+    },
+    {"pattern": "DOUGLAS", "name": "Douglas", "category": "other", "proposedCategory": "personalCare"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "ZAVAROVALNICA TRIGLAV",
+      "aliases": ["TRIGLAV ZAVAROVALNICA"],
+      "name": "Zavarovalnica Triglav",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "SAVA ZAVAROVALNICA",
+      "name": "Sava zavarovalnica",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "GENERALI", "name": "Generali", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "GRAWE", "name": "Grawe", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "RDECI KRIZ", "name": "Rdeči križ", "category": "other", "proposedCategory": "giftsDonations"},
+    {
+      "pattern": "FURS",
+      "aliases": ["FINANCNA UPRAVA"],
+      "name": "FURS (tax administration)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {"pattern": "ZPIZ", "name": "ZPIZ (pensions)", "category": "income", "transactionKind": "income"},
+    {"pattern": "POSTA SLOVENIJE", "name": "Pošta Slovenije", "category": "other"},
+    {"pattern": "FLIK", "name": "Flik", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Elektro energija, GEN-I, ECE and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Heating and gas (Energetika Ljubljana and local suppliers)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ENERGETIKA LJUBLJANA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water and waste (JP VOKA SNAGA and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "VOKA SNAGA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "RTV licence fee (RTV prispevek)",
+      "kind": "tax",
+      "category": "bills",
+      "frequency": "monthly",
+      "note": "14.02 EUR a month per household since January 2025."
+    },
+    {
+      "name": "Compulsory health contribution (obvezni zdravstveni prispevek)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Replaced supplementary health insurance in 2024; collected monthly (amount indexed yearly)."
+    },
+    {
+      "name": "Telekom Slovenije",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "TELEKOM SLOVENIJE",
+      "frequency": "monthly"
+    },
+    {"name": "A1", "kind": "telecom", "category": "bills", "pattern": "A1", "frequency": "monthly"},
+    {
+      "name": "Telemach",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "TELEMACH",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voyo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VOYO",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (najemnina)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Building manager and reserve fund (upravnik, rezervni sklad)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Car insurance (avtomobilsko zavarovanje)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Land-use charge (NUSZ)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Motorway vignette (e-vinjeta)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "DARS",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Kindergarten (vrtec)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Voluntary pension premium (PDPZ)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Card instalments (nakup na obroke)",
+      "kind": "other",
+      "category": "other",
+      "frequency": "monthly",
+      "note": "Monthly instalments of card purchases; the underlying purchase keeps its own category."
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.gov.si/",
+        "verified": "2026-09-26",
+        "source": "https://www.tosemjaz.net/poisci-pomoc/"
+      },
+      {
+        "name": "Zaupna telefona Samarijan in Sopotnik",
+        "contact": "116 123",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "url": "https://www.tosemjaz.net/",
+        "verified": "2026-09-26",
+        "source": "https://www.tosemjaz.net/poisci-pomoc/",
+        "note": "Listed on the National Institute of Public Health's help page; the organisations' own domains did not resolve."
+      },
+      {
+        "name": "Klic v duševni stiski (Psychiatric Clinic Ljubljana)",
+        "contact": "(01) 520 99 00",
+        "channels": ["phone"],
+        "hours": "Every night 19:00-07:00",
+        "url": "https://www.tosemjaz.net/poisci-pomoc/",
+        "verified": "2026-09-26",
+        "source": "https://www.tosemjaz.net/poisci-pomoc/"
+      },
+      {
+        "name": "TOM telefon (children and teens)",
+        "contact": "116 111",
+        "channels": ["phone"],
+        "hours": "Daily 12:00-20:00",
+        "free": true,
+        "url": "https://e-tom.si/",
+        "verified": "2026-09-26",
+        "source": "https://e-tom.si/"
+      },
+      {
+        "name": "SOS telefon (women and children, victims of violence)",
+        "contact": "080 11 55",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "url": "https://www.tosemjaz.net/",
+        "verified": "2026-09-26",
+        "source": "https://www.tosemjaz.net/poisci-pomoc/"
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2007 (239.640 SIT = 1 EUR). Rank blends assets and clients: NLB and OTP banka (merged Nova KBM and SKB) lead, then Intesa Sanpaolo, UniCredit, Addiko, Gorenjska banka and Sparkasse. Credit cards are mainly deferred-payment (paid in full on the 8th, 18th or 28th) and card instalment purchases are common, both close to the Turkish card model. Recurring public charges: RTV prispevek (14.02 EUR/month since January 2025) and the compulsory health contribution (OZP) that replaced supplementary health insurance in 2024. Unverified and left out: card interest rates, national debt-advice and gambling helplines. The BKS Bank domain bks.si now shows a domain-sale page, so that bank was left out. Merchant and recurring sources: chain and operator websites; NLB card pages; RTV Slovenija fee page; ZZZS; NIJZ #tosemjaz help page."
+}

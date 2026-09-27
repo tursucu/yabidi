@@ -1,0 +1,102 @@
+import Foundation
+import Testing
+@testable import Yabidi
+
+/// Tutar belirteçlerinin sesli okunuşu, gizli mod, akışta cümle ayırma ve konuşmanın bitişi.
+@MainActor
+@Suite struct AssistantSpeechTests {
+    @Test func moneyTokensAreSpokenNaturally() {
+        let source = "Toplam ⟪1748.46|n|1⟫, kira ⟪1500|n|0⟫; iade ⟪-640.5|a|1⟫, maaş ⟪42500|s|0⟫."
+        let output = AsstSpeech.speakable(source, hidden: false, language: "tr")
+        #expect(output.text == "Toplam 1748 lira 46 kuruş, kira 1500 lira; iade eksi 640 lira 50 kuruş, maaş artı 42500 lira.")
+        #expect(output.maskedAmounts == 0)
+    }
+
+    @Test func singleAmounts() {
+        #expect(AsstSpeech.amount(Decimal(string: "31860.4")!, sign: .never, decimals: true, language: "tr") == "31860 lira 40 kuruş")
+        #expect(AsstSpeech.amount(Decimal(string: "0.5")!, sign: .never, decimals: true, language: "tr") == "0 lira 50 kuruş")
+        #expect(AsstSpeech.amount(Decimal(string: "7442.76")!, sign: .never, decimals: false, language: "tr") == "7443 lira")
+        #expect(AsstSpeech.amount(-85, sign: .always, decimals: true, language: "tr") == "eksi 85 lira")
+        #expect(AsstSpeech.amount(0, sign: .always, decimals: false, language: "tr") == "0 lira")
+    }
+
+    @Test func hiddenAmountsAreNotSpoken() {
+        let source = "Eylül’de ⟪31860.4|n|1⟫ harcadın; kira 12.500,00 ₺ ve dolar 100,50 $."
+        let output = AsstSpeech.speakable(source, hidden: true, language: "tr")
+        #expect(output.text == "Eylül’de gizli tutar harcadın; kira gizli tutar ve dolar gizli tutar.")
+        #expect(output.maskedAmounts == 3)
+        let hasDigits = output.text.contains { $0.isNumber }
+        #expect(!hasDigits)
+        #expect(AsstSpeech.hiddenNotice == "Tutarlar gizli olduğu için onları okumadım.")
+    }
+
+    @Test func markdownBulletsAndSymbolsBecomeSentences() {
+        let source = "**Eylül** bütçen ⟪37500|n|0⟫.\n- Market ⟪450|n|0⟫ kaldı\n- Eğlence aştı\nTahmini faiz ≈ ⟪7443|n|0⟫ · son ödeme 12 Eki’de"
+        let output = AsstSpeech.speakable(source, hidden: false, language: "tr")
+        #expect(output.text == "Eylül bütçen 37500 lira. Market 450 lira kaldı, Eğlence aştı. Tahmini faiz yaklaşık 7443 lira, son ödeme 12 Ekim’de")
+    }
+
+    @Test func looseTurkishAmountsAreSpokenLikeTokens() {
+        let output = AsstSpeech.speakable("Bu hafta 2.242,50 ₺ harcadın, en çok Market (1.842,50 ₺).", hidden: false, language: "tr")
+        #expect(output.text == "Bu hafta 2242 lira 50 kuruş harcadın, en çok Market (1842 lira 50 kuruş).")
+    }
+
+    @Test func screenMasksLooseAmountsWhenHidden() {
+        #expect(AsstText.resolve("Kira 12.500,00 ₺, market ⟪450|n|0⟫.", hidden: true) == "Kira ••••, market ••••.")
+        #expect(AsstText.resolve("Kira 12.500,00 ₺.", hidden: false) == "Kira 12.500,00 ₺.")
+        #expect(AsstText.resolve("⟪450|n|0⟫", hidden: true, spoken: true) == "gizli tutar")
+    }
+
+    @Test func streamingTextHidesPartialTokenAndClosesBold() {
+        #expect(AsstText.resolve("Toplam ⟪1748.4", hidden: false, streaming: true) == "Toplam ")
+        #expect(AsstText.resolve("en büyük kalem **Ev ve", hidden: false, streaming: true) == "en büyük kalem **Ev ve**")
+        // Akış bitince yarım belirteç olduğu gibi kalır (sunucu bozuk belirteç göndermez).
+        #expect(AsstText.resolve("Toplam ⟪1748.4", hidden: false) == "Toplam ⟪1748.4")
+    }
+
+    @Test func chunkerSplitsFinishedSentencesOnly() {
+        var chunker = AsstSpeechChunker()
+        #expect(chunker.next(in: "Eylül’de ⟪31860.4", final: false) == nil)
+        #expect(chunker.next(in: "Eylül’de ⟪31860.4|n|1⟫ harcadın. En büyük", final: false) == "Eylül’de ⟪31860.4|n|1⟫ harcadın.")
+        #expect(chunker.next(in: "Eylül’de ⟪31860.4|n|1⟫ harcadın. En büyük kalem kira.", final: false) == nil)
+        #expect(chunker.next(in: "Eylül’de ⟪31860.4|n|1⟫ harcadın. En büyük kalem kira.", final: true) == " En büyük kalem kira.")
+        #expect(chunker.next(in: "Eylül’de ⟪31860.4|n|1⟫ harcadın. En büyük kalem kira.", final: true) == nil)
+    }
+
+    @Test func chunkerTreatsNewlinesAsBoundaries() {
+        var chunker = AsstSpeechChunker()
+        #expect(chunker.next(in: "Toplam borcun ⟪52922.3|n|1⟫\n- Sıradaki", final: false) == "Toplam borcun ⟪52922.3|n|1⟫\n")
+    }
+
+    @Test func endOfSpeechAfterSilence() {
+        var detector = EndOfSpeechDetector(silence: 1.2)
+        detector.observe(level: 0.05, at: 0)
+        detector.observe(level: 0.6, at: 0.2)
+        // Metin gelmeden ses (gürültü) göndermez.
+        #expect(!detector.shouldFinish(at: 5))
+        detector.observe(text: "kahve", at: 1)
+        #expect(!detector.shouldFinish(at: 2.1))
+        #expect(detector.shouldFinish(at: 2.2))
+        // Sürüp giden konuşma bitişi erteler.
+        detector.observe(level: 0.7, at: 2.3)
+        #expect(!detector.shouldFinish(at: 3.4))
+        detector.observe(text: "kahve 85 lira", at: 3.0)
+        #expect(!detector.shouldFinish(at: 4.1))
+        #expect(detector.shouldFinish(at: 4.3))
+        // Ortam gürültüsü (tabana yakın düzey) konuşma sayılmaz.
+        detector.observe(level: 0.08, at: 4.4)
+        #expect(detector.shouldFinish(at: 4.5))
+    }
+
+    @Test func sameTextDoesNotExtendListening() {
+        var detector = EndOfSpeechDetector(silence: 1.2)
+        detector.observe(text: "bütçem nasıl", at: 0)
+        detector.observe(text: "bütçem nasıl ", at: 1)
+        #expect(detector.shouldFinish(at: 1.2))
+    }
+
+    @Test func languageFollowsTheApp() {
+        #expect(AsstLanguage.code == "tr")
+        #expect(AsstLanguage.chatLocale.hasPrefix("tr"))
+    }
+}

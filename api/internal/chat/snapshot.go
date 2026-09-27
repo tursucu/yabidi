@@ -16,7 +16,8 @@ import (
 // Snapshot (FinanceSnapshot) modele son kullanıcı turunda giden finans
 // özetidir. Sunucu, kullanıcının saklanan verisinden ve kendi saat diliminde
 // kurar (BuildSnapshot); rakamları calc üretir, model yeniden hesaplamaz.
-// Tutarlar ondalık metindir ("1748.46") ve Currency'dedir; TRY dışı bir
+// Tutarlar ondalık metindir ("1748.46") ve Currency'dedir (kullanıcının taban
+// para birimi, profile.baseCurrency; boşsa TRY); başka para birimindeki bir
 // hesabın satırı kendi para birimini Currency alanında taşır. Anlık görüntü
 // saklanmaz. Biçim eski istemcilerin gönderdiğiyle aynıdır
 // (spec/fixtures/snapshot.json); istekteki snapshot alanı artık yok sayılır.
@@ -215,7 +216,7 @@ var accountKindTitles = map[string]string{
 // yalnızca seçim, sıralama, sınırlar ve biçim vardır. Tutarlar iki ondalığa
 // yarım yukarı yuvarlanır, yüzdeler en çok dört ondalıkla sade yazılır.
 func BuildSnapshot(b *calc.Book) Snapshot {
-	clk, st := b.Clock, b.State
+	clk, st, base := b.Clock, b.State, b.Rates.Base()
 	o := b.Overview()
 	today := clk.Today()
 	week := clk.WeekStart(today)
@@ -226,15 +227,15 @@ func BuildSnapshot(b *calc.Book) Snapshot {
 		V:                ProtocolVersion,
 		Today:            day(clk, today),
 		Month:            o.Month,
-		Currency:         calc.BaseCurrency,
+		Currency:         base,
 		Totals:           snapshotTotals(b, o),
 		Budgets:          budgetLines(o.Budgets),
 		Goals:            goalLines(st.Goals, o.Goals, clk),
-		Debts:            debtLines(st.Accounts, clk),
+		Debts:            debtLines(st.Accounts, clk, base),
 		DebtPlan:         debtPlanLine(o.DebtPlan, clk),
-		UpcomingPayments: paymentLines(o.Upcoming, clk),
-		Recurring:        recurringLines(st.Recurring, st.Accounts, clk),
-		Accounts:         accountLines(st.Accounts),
+		UpcomingPayments: paymentLines(o.Upcoming, clk, base),
+		Recurring:        recurringLines(st.Recurring, st.Accounts, clk, base),
+		Accounts:         accountLines(st.Accounts, base),
 		Last30Days:       window(clk.AddDays(-29, today), today, topMerchants),
 		Weeks: &Weeks{
 			Current:  window(week, clk.AddDays(6, week), 0),
@@ -322,7 +323,7 @@ func goalLines(goals []store.Goal, statuses []calc.GoalStatus, clk calc.Clock) [
 	return out
 }
 
-func debtLines(accounts []store.Account, clk calc.Clock) []DebtLine {
+func debtLines(accounts []store.Account, clk calc.Clock, base string) []DebtLine {
 	debts := calc.DebtAccounts(accounts)
 	out := make([]DebtLine, 0, min(len(debts), maxDebts))
 	for _, a := range debts {
@@ -331,7 +332,7 @@ func debtLines(accounts []store.Account, clk calc.Clock) []DebtLine {
 		}
 		out = append(out, DebtLine{
 			Name: calc.CleanName(a.Name, accountKindTitles[a.Kind]), Kind: a.Kind, Balance: amountText(a.Balance),
-			Currency: lineCurrency(a.Currency), MonthlyRatePercent: plainPercent(a.MonthlyInterestPercent),
+			Currency: lineCurrency(a.Currency, base), MonthlyRatePercent: plainPercent(a.MonthlyInterestPercent),
 			MinimumPayment: amountTextPtr(a.MinimumPayment), MinimumPaymentPercent: plainPercent(a.MinimumPaymentPercent),
 			NextPaymentDate: dayPtr(clk, a.NextPaymentDate), NextPaymentAmount: amountTextPtr(a.NextPaymentAmount),
 			CardLimit: amountTextPtr(a.CardLimit), LastFour: lastFour(a.LastFour),
@@ -351,7 +352,7 @@ func debtPlanLine(p *calc.DebtPlan, clk calc.Clock) *DebtPlan {
 	}
 }
 
-func paymentLines(upcoming []calc.UpcomingPayment, clk calc.Clock) []PaymentLine {
+func paymentLines(upcoming []calc.UpcomingPayment, clk calc.Clock, base string) []PaymentLine {
 	out := make([]PaymentLine, 0, min(len(upcoming), maxPayments))
 	for _, u := range upcoming {
 		if len(out) == maxPayments {
@@ -362,13 +363,13 @@ func paymentLines(upcoming []calc.UpcomingPayment, clk calc.Clock) []PaymentLine
 			kind = u.Kind
 		}
 		out = append(out, PaymentLine{Title: calc.CleanName(u.Title, "Ödeme"), Amount: amountText(u.Amount),
-			Currency: lineCurrency(u.Currency), Date: day(clk, u.Date), Kind: kind})
+			Currency: lineCurrency(u.Currency, base), Date: day(clk, u.Date), Kind: kind})
 	}
 	return out
 }
 
 // recurringLines sonraki tarihe göre (eşitse kayıt sırası), en çok 40.
-func recurringLines(items []store.RecurringPayment, accounts []store.Account, clk calc.Clock) []Recurring {
+func recurringLines(items []store.RecurringPayment, accounts []store.Account, clk calc.Clock, base string) []Recurring {
 	currency := map[string]string{}
 	for _, a := range accounts {
 		currency[a.ID] = a.Currency
@@ -386,7 +387,7 @@ func recurringLines(items []store.RecurringPayment, accounts []store.Account, cl
 			IsSubscription: r.IsSubscription, IsIncome: r.IsIncome, IsPaused: r.IsPaused,
 		}
 		if r.AccountID != nil {
-			line.Currency = lineCurrency(currency[*r.AccountID])
+			line.Currency = lineCurrency(currency[*r.AccountID], base)
 		}
 		out = append(out, line)
 	}
@@ -394,7 +395,7 @@ func recurringLines(items []store.RecurringPayment, accounts []store.Account, cl
 }
 
 // accountLines arşivlenmemiş hesaplar, en çok 30. Nakit ve kişi hesabında kurum yazılmaz.
-func accountLines(accounts []store.Account) []AccountLine {
+func accountLines(accounts []store.Account, base string) []AccountLine {
 	var out []AccountLine
 	for _, a := range calc.ActiveAccounts(accounts) {
 		if len(out) == maxAccounts {
@@ -402,7 +403,7 @@ func accountLines(accounts []store.Account) []AccountLine {
 		}
 		line := AccountLine{
 			Name: calc.CleanName(a.Name, accountKindTitles[a.Kind]), Kind: a.Kind, Balance: amountText(a.Balance),
-			Currency: lineCurrency(a.Currency), LastFour: lastFour(a.LastFour), MonthChangePercent: doublePercent(a.MonthChangePercent),
+			Currency: lineCurrency(a.Currency, base), LastFour: lastFour(a.LastFour), MonthChangePercent: doublePercent(a.MonthChangePercent),
 		}
 		if a.Kind != calc.AccountCash && a.Kind != calc.AccountPerson {
 			line.Institution = cleanName(a.Institution)
@@ -444,9 +445,10 @@ func dayPtr(clk calc.Clock, t *time.Time) string {
 	return day(clk, *t)
 }
 
-// lineCurrency satırın para birimi: taban para biriminden farklıysa kodu, yoksa boş.
-func lineCurrency(code string) string {
-	if c := calc.CurrencyOf(code); c != calc.BaseCurrency {
+// lineCurrency satırın para birimi: taban para biriminden (base) farklıysa
+// kodu, yoksa boş. Boş kod TRY'dir (calc.CurrencyOf).
+func lineCurrency(code, base string) string {
+	if c := calc.CurrencyOf(code); c != calc.CurrencyOf(base) {
 		return c
 	}
 	return ""

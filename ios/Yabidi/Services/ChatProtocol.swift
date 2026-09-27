@@ -204,6 +204,43 @@ nonisolated enum ChatStopReason: Decodable, Sendable, Equatable {
     }
 }
 
+/// 402 `ai_quota_exceeded`: ücretsiz planın aylık mesaj sınırı doldu; akış başlamadı, mesaj sayılmadı. `message`
+/// sunucunun kullanıcı metnidir ("Bu ayki 10 ücretsiz mesaj hakkın doldu. Hakların 1 Eki’de yenilenir."). İstemci
+/// yeniden denemez; kota bandını ve ödeme ekranını gösterir.
+nonisolated struct ChatQuotaExceeded: Error, Equatable, Sendable {
+    var message: String
+    var limit: Int?
+    var used: Int?
+    /// Kullanıcının saat dilimindeki gelecek ayın başı.
+    var resetsAt: Date?
+
+    init(message: String = "", limit: Int? = nil, used: Int? = nil, resetsAt: Date? = nil) {
+        self.message = message
+        self.limit = limit
+        self.used = used
+        self.resetsAt = resetsAt
+    }
+
+    private struct Envelope: Decodable {
+        struct Body: Decodable {
+            let code: String
+            let message: String?
+            let limit: Int?
+            let used: Int?
+            let resetsAt: String?
+        }
+        let error: Body
+    }
+
+    /// `{"error":{"code":"ai_quota_exceeded","message":…,"limit":10,"used":10,"resetsAt":"…"}}`; başka kodda nil.
+    init?(body: Data) {
+        guard let envelope = try? JSONDecoder().decode(Envelope.self, from: body),
+              envelope.error.code == "ai_quota_exceeded" else { return nil }
+        self.init(message: envelope.error.message ?? "", limit: envelope.error.limit, used: envelope.error.used,
+                  resetsAt: envelope.error.resetsAt.flatMap(APIDate.timestamp))
+    }
+}
+
 /// `error` olayı. Kodlar: `ai_unavailable`, `ai_rate_limited`, `ai_overloaded`, `ai_error`, `timeout`, `internal`.
 /// `message` sunucunun isteğin diline göre yazdığı kullanıcı metnidir.
 nonisolated struct ChatStreamError: Decodable, Sendable, Equatable, LocalizedError {

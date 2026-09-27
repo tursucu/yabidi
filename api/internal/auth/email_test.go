@@ -15,24 +15,33 @@ import (
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
-// captureMailer gönderilen kodları tutar.
+// captureMailer gönderilen kodları tutar (giriş ve e-posta değişikliği ayrı).
 type captureMailer struct {
-	mu    sync.Mutex
-	codes map[string]string
-	sent  int
-	err   error
+	mu      sync.Mutex
+	codes   map[string]string
+	changes map[string]string
+	sent    int
+	err     error
 }
 
 func (m *captureMailer) SendCode(_ context.Context, to, code string) error {
+	return m.put(&m.codes, to, code)
+}
+
+func (m *captureMailer) SendEmailChangeCode(_ context.Context, to, code string) error {
+	return m.put(&m.changes, to, code)
+}
+
+func (m *captureMailer) put(box *map[string]string, to, code string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.err != nil {
 		return m.err
 	}
-	if m.codes == nil {
-		m.codes = map[string]string{}
+	if *box == nil {
+		*box = map[string]string{}
 	}
-	m.codes[to] = code
+	(*box)[to] = code
 	m.sent++
 	return nil
 }
@@ -41,6 +50,12 @@ func (m *captureMailer) code(to string) string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.codes[to]
+}
+
+func (m *captureMailer) changeCode(to string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.changes[to]
 }
 
 // emailFixture saati ilerletilebilen e-posta girişi.

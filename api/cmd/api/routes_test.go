@@ -28,10 +28,11 @@ import (
 
 const devToken = "dev-token-0123456789"
 
-// inbox e-postayla giden kodları tutar.
+// inbox e-postayla giden kodları tutar (giriş ve e-posta değişikliği ayrı).
 type inbox struct {
-	mu    sync.Mutex
-	codes map[string]string
+	mu      sync.Mutex
+	codes   map[string]string
+	changes map[string]string
 }
 
 func (b *inbox) put(to, code string) {
@@ -49,8 +50,24 @@ func (b *inbox) get(to string) string {
 	return b.codes[to]
 }
 
+func (b *inbox) change(to string) string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.changes[to]
+}
+
 func (b *inbox) SendCode(_ context.Context, to, code string) error {
 	b.put(to, code)
+	return nil
+}
+
+func (b *inbox) SendEmailChangeCode(_ context.Context, to, code string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.changes == nil {
+		b.changes = map[string]string{}
+	}
+	b.changes[to] = code
 	return nil
 }
 

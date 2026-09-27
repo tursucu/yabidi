@@ -4,17 +4,28 @@ import UniformTypeIdentifiers
 
 /// `YbAssistant` (sekme kökü): sohbet, öneri çipleri ve AI kartları; sekme çubuğunun üstünde yüzen cam giriş çubuğu,
 /// "+" ile ek menüsü (`YbAttach`: Fotoğraf çek / Fotoğraf seç / Dosya seç). Sohbet durumu `AssistantModel`'dedir.
+/// - Başlıkta "Yapay zekayla konuşuyorsun"; sağda sesli sohbet (dalga) ve yeni sohbet düğmeleri.
+/// - Mikrofon: konuşma telefonda canlı yazıya dökülür (`VoiceDictation`); metni düzeltip sen gönderirsin.
+/// - Sesli sohbet açıkken giriş çubuğunun yerinde sesli sohbet paneli durur (`VoiceConversation`).
 struct AssistantView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
     @Environment(AssistantModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var composerFocused: Bool
     @State private var showPhotoPicker = false
     @State private var photoItem: PhotosPickerItem?
     @State private var showFileImporter = false
+    @State private var dictation = VoiceDictation()
+    @State private var voice = VoiceConversation()
+    /// Alt sayfa kapandıktan sonra çalışacak iş (sistem izin istemi sayfa kapanmadan açılmasın).
+    @State private var afterSheet: (() -> Void)?
 
     private let bottomID = "asst-bottom"
+    /// Sesle yazma ve sesli sohbet (adım 2–3) açık mı. Kapalıyken mikrofon eskisi gibi alana odaklanır
+    /// (klavyedeki dikte) ve başlıkta sesli sohbet düğmesi yoktur.
+    private static let voiceEnabled = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -37,6 +48,7 @@ struct AssistantView: View {
                 .padding(.horizontal, YBSpace.s4)
                 .padding(.top, YBSpace.s2)
                 .padding(.bottom, YBSpace.s3)
+                // Yalnızca öğe eklenip çıkınca canlandırılır; akan metin canlandırılmaz.
                 .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3), value: model.revision)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -47,14 +59,22 @@ struct AssistantView: View {
             .onChange(of: model.scrollTick) { scrollToBottom(proxy) }
             .onChange(of: composerFocused) { _, focused in
                 if focused { scrollToBottom(proxy, after: 0.35) }
+                // Alana dokununca dikte biter; metin düzeltilebilir.
+                if focused && dictation.isActive { Task { await dictation.stop() } }
             }
         }
         .navigationTitle("Asistan")
+        .navigationSubtitle("Yapay zekayla konuşuyorsun")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if Self.voiceEnabled {
+                ToolbarItem(placement: .topBarTrailing) { voiceToggle }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     composerFocused = false
+                    dictation.cancel()
+                    voice.stop()
                     model.newConversation()
                 } label: {
                     Image(systemName: "square.and.pencil")
@@ -80,7 +100,35 @@ struct AssistantView: View {
         .onChange(of: router.sheet == nil) { _, closed in
             if closed { model.endEditing() }
         }
+        .sheet(item: sheetBinding, onDismiss: sheetDismissed) { sheet in
+            AsstSheetContent(sheet: sheet, after: { afterSheet = $0 }, dictation: dictation, voice: voice)
+                .environment(store)
+                .environment(router)
+                .environment(model)
+        }
+        // 402: ücretsiz mesaj hakkı doldu. Kota bandı görünür; ödeme ekranı açılır (sesli sohbette açılmaz).
+        .onChange(of: model.paywallTick) {
+            composerFocused = false
+            if !voice.isActive { router.present(.paywall) }
+        }
+        // Kart onaylanınca ya da vazgeçilince sesli sohbet dinlemeye döner.
+        .onChange(of: model.revision) { voice.resumeIfCardsResolved() }
+        // Sekme ya da uygulama değişince mikrofon kapanır (arka planda dinlenmez).
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { stopVoice() }
+        }
+        .onChange(of: router.tab) { _, tab in
+            if tab != .assistant { stopVoice() }
+        }
+        .onDisappear { stopVoice() }
         .sensoryFeedback(.success, trigger: model.successTick)
+        .sensoryFeedback(.start, trigger: dictation.startTick)
+        .sensoryFeedback(.stop, trigger: dictation.stopTick)
+        .sensoryFeedback(.start, trigger: voice.startTick)
+        .sensoryFeedback(.stop, trigger: voice.stopTick)
+        #if DEBUG
+        .task { await debugAutomation() }
+        #endif
     }
 
     private var rowTransition: AnyTransition {
@@ -96,25 +144,62 @@ struct AssistantView: View {
         }
     }
 
+    private func stopVoice() {
+        dictation.cancel()
+        voice.stop()
+    }
+
+    private var sheetBinding: Binding<AsstSheet?> {
+        Binding(get: { model.sheet }, set: { model.sheet = $0 })
+    }
+
+    private func sheetDismissed() {
+        model.sheetDidDismiss()
+        let action = afterSheet
+        afterSheet = nil
+        action?()
+    }
+
+    // MARK: - Başlık
+
+    /// Sesli sohbet düğmesi (dalga): açıkken dolu.
+    private var voiceToggle: some View {
+        Button {
+            composerFocused = false
+            dictation.cancel()
+            voice.toggle(model: model, store: store)
+        } label: {
+            Image(systemName: voice.isActive ? "waveform.circle.fill" : "waveform")
+        }
+        .accessibilityLabel("Sesli sohbet")
+        .accessibilityValue(voice.isActive ? Text("Açık") : Text("Kapalı"))
+        .accessibilityHint(voice.isActive ? Text("Sesli sohbeti kapatır") : Text("Konuşarak sorarsın, cevapları sesli dinlersin"))
+        .disabled(!voice.isActive && !model.canSend(store))
+    }
+
     // MARK: - Giriş çubuğu
 
-    /// Sekme çubuğunun üstünde yüzen bölge: kota bandı + giriş çubuğu.
+    /// Sekme çubuğunun üstünde yüzen bölge: kota bandı + giriş çubuğu (sesli sohbette panel).
     private var dock: some View {
         VStack(spacing: YBSpace.s2) {
             if !model.canSend(store) {
-                YBBanner(tone: .warning,
-                         text: String(localized: "Bu ayki \(store.aiMessagesLimit) ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin."),
-                         actionTitle: String(localized: "Premium’a geç")) {
+                YBBanner(tone: .warning, text: model.quotaMessage(store), actionTitle: String(localized: "Premium’a geç")) {
                     router.present(.paywall)
                 }
                 .transition(.opacity)
             }
-            composer
+            if voice.isActive {
+                AsstVoicePanel(voice: voice)
+                    .transition(.opacity)
+            } else {
+                composer
+            }
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.top, YBSpace.s2)
         .padding(.bottom, YBSpace.s3)
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: model.canSend(store))
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: voice.isActive)
     }
 
     /// `yb-composer`: cam "+" dairesi ve cam giriş alanı (tek satırda kapsül, 4 satıra kadar büyür).
@@ -122,15 +207,17 @@ struct AssistantView: View {
         @Bindable var model = model
         let enabled = model.canSend(store)
         let hasText = !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let listening = dictation.isActive
         return GlassEffectContainer(spacing: YBSpace.s2) {
             HStack(alignment: .bottom, spacing: YBSpace.s2) {
                 // Belge okuma yalnızca örnek verilerde; gerçek modda ek menüsü gösterilmez.
                 if AssistantModel.documentReadingAvailable {
-                    attachMenu(enabled: enabled)
+                    attachMenu(enabled: enabled && !listening)
                 }
                 HStack(alignment: .bottom, spacing: YBSpace.s1) {
                     TextField("Asistana yaz", text: $model.draft,
-                              prompt: Text("Asistana yaz").foregroundStyle(.ybTextTertiary), axis: .vertical)
+                              prompt: (listening ? Text("Dinliyorum…") : Text("Asistana yaz")).foregroundStyle(.ybTextTertiary),
+                              axis: .vertical)
                         .lineLimit(1...4)
                         .font(.body)
                         .foregroundStyle(enabled ? Color.ybText : Color.ybTextDisabled)
@@ -138,11 +225,14 @@ struct AssistantView: View {
                         .focused($composerFocused)
                         .padding(.vertical, 11)
                         .disabled(!enabled)
-                    if hasText && enabled {
+                    if listening {
+                        stopDictationButton
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    } else if hasText && enabled {
                         sendButton
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
                     } else {
-                        micHint(enabled: enabled)
+                        micButton(enabled: enabled)
                             .transition(.opacity)
                     }
                 }
@@ -151,6 +241,7 @@ struct AssistantView: View {
                 .frame(minHeight: YBSize.controlMd)
                 .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: hasText)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: listening)
             }
         }
     }
@@ -191,6 +282,16 @@ struct AssistantView: View {
         .accessibilityLabel("Ek ekle")
     }
 
+    /// Mikrofon: dokununca konuşma telefonda yazıya dökülür (dokunma alanı 44 pt).
+    @ViewBuilder
+    private func micButton(enabled: Bool) -> some View {
+        if Self.voiceEnabled {
+            voiceMicButton(enabled: enabled)
+        } else {
+            micHint(enabled: enabled)
+        }
+    }
+
     /// Mikrofon ipucu: alana odaklanır; dikte klavyedeki mikrofonla yapılır.
     private func micHint(enabled: Bool) -> some View {
         Button {
@@ -208,6 +309,50 @@ struct AssistantView: View {
         .accessibilityHint("Klavyedeki mikrofonla dikte edebilirsin")
     }
 
+    private func voiceMicButton(enabled: Bool) -> some View {
+        Button {
+            composerFocused = false
+            dictation.toggle(model: model)
+        } label: {
+            Image(systemName: "mic")
+                .font(.body)
+                .foregroundStyle(enabled ? Color.ybTextSecondary : Color.ybTextDisabled)
+                .frame(width: YBSize.touchMin, height: YBSize.controlMd)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel("Sesle yaz")
+        .accessibilityHint("Konuşman telefonda yazıya dökülür; göndermeden önce düzeltebilirsin")
+        .accessibilityAction(named: Text("Sesli sohbeti başlat")) {
+            voice.start(model: model, store: store)
+        }
+    }
+
+    /// Dinlerken: `primary` daire içinde durdur; etrafında ses düzeyi.
+    private var stopDictationButton: some View {
+        Button {
+            Task { await dictation.stop() }
+        } label: {
+            ZStack {
+                Circle()
+                    .stroke(Color.ybPrimary.opacity(0.35), lineWidth: 3)
+                    .frame(width: 32 + CGFloat(dictation.level) * 8, height: 32 + CGFloat(dictation.level) * 8)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: dictation.level)
+                Image(systemName: "stop.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.ybOnPrimary)
+                    .frame(width: 32, height: 32)
+                    .background(.ybPrimary, in: Circle())
+            }
+            .frame(width: YBSize.touchMin, height: YBSize.controlMd)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Dinlemeyi bitir")
+        .accessibilityHint("Söylediğin yazma alanında kalır")
+    }
+
     /// `yb-send`: 32 pt `primary` daire.
     private var sendButton: some View {
         Button {
@@ -218,12 +363,37 @@ struct AssistantView: View {
                 .foregroundStyle(.ybOnPrimary)
                 .frame(width: 32, height: 32)
                 .background(.ybPrimary, in: Circle())
-                .frame(height: YBSize.controlMd)
+                .frame(width: YBSize.touchMin, height: YBSize.controlMd)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Gönder")
     }
+
+    // MARK: - DEBUG
+
+    #if DEBUG
+    /// Ekran görüntüleri ve deneme için açılış argümanları (yalnızca DEBUG):
+    /// `-ybAsstSend "kahve 85 lira ekle"` mesajı gönderir; `-ybVoiceAuto dictation|voice` mikrofonu ya da sesli sohbeti
+    /// açar (mikrofonsuz denemek için `-ybVoiceScript "…"` ile).
+    private func debugAutomation() async {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "ybAsstSend") != nil || defaults.string(forKey: "ybVoiceAuto") != nil else { return }
+        try? await Task.sleep(for: .seconds(1))
+        if let text = defaults.string(forKey: "ybAsstSend"), !text.isEmpty {
+            for message in text.components(separatedBy: "|") {
+                model.send(message, store: store)
+                try? await Task.sleep(for: .seconds(0.3))
+            }
+        }
+        guard Self.voiceEnabled else { return }
+        switch defaults.string(forKey: "ybVoiceAuto") {
+        case "dictation": dictation.begin(model: model)
+        case "voice": voice.start(model: model, store: store)
+        default: break
+        }
+    }
+    #endif
 }
 
 #Preview {

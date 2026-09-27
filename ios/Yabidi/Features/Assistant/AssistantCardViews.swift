@@ -32,6 +32,22 @@ struct AsstCardView: View {
             } else {
                 AsstSuggestionResult(suggestion: suggestion, status: card.status)
             }
+        case .goalDeposit(let deposit):
+            AsstGoalDepositCard(deposit: deposit, status: card.status, messageID: messageID)
+        case .debtPayment(let payment):
+            AsstDebtPaymentCard(payment: payment, status: card.status, messageID: messageID)
+        case .accountUpdate(let update):
+            AsstAccountUpdateCard(update: update, status: card.status, messageID: messageID)
+        case .budgetOverview(let category):
+            AsstBudgetOverviewCard(focus: category)
+        case .debtsOverview:
+            AsstDebtsOverviewCard()
+        case .goalsOverview(let focus):
+            AsstGoalsOverviewCard(focus: focus)
+        case .portfolio:
+            AsstPortfolioCard()
+        case .support(let kind):
+            AsstSupportCard(kind: kind)
         }
     }
 }
@@ -39,7 +55,7 @@ struct AsstCardView: View {
 // MARK: - Ortak parçalar
 
 /// `yb-ai`: `surface`, 1 pt `border`, köşe 24, iç boşluk 16, öğeler arası 12.
-private struct AsstCardBox<Content: View>: View {
+struct AsstCardBox<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -50,7 +66,7 @@ private struct AsstCardBox<Content: View>: View {
 }
 
 /// `yb-ai-head`: avatar + başlık + sağda rozet ya da meta.
-private struct AsstCardHead<Trailing: View>: View {
+struct AsstCardHead<Trailing: View>: View {
     let title: Text
     @ViewBuilder var trailing: Trailing
 
@@ -75,7 +91,7 @@ extension AsstCardHead where Trailing == EmptyView {
 }
 
 /// `yb-ai-inner .yb-row`: en az 48 pt, dikey 8 pt.
-private struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View {
+struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View {
     let title: String
     @ViewBuilder var leading: Leading
     @ViewBuilder var subtitle: Subtitle
@@ -99,7 +115,7 @@ private struct AsstInnerRow<Leading: View, Subtitle: View, Trailing: View>: View
 }
 
 /// İki sütun (büyük yazı boyutlarında alt alta).
-private struct AsstAdaptiveGrid<Content: View>: View {
+struct AsstAdaptiveGrid<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -114,13 +130,13 @@ private struct AsstAdaptiveGrid<Content: View>: View {
     }
 }
 
-private struct AsstBullet: Hashable {
+struct AsstBullet: Hashable {
     let symbol: String
     let text: String
 }
 
 /// `yb-benefits`: nötr 32 pt ikon karolu madde listesi.
-private struct AsstBulletList: View {
+struct AsstBulletList: View {
     let items: [AsstBullet]
 
     var body: some View {
@@ -134,7 +150,7 @@ private struct AsstBulletList: View {
 }
 
 /// `yb-link` "Raporu aç" (dokunma alanı 44 pt, yerleşimi büyütmeden).
-private struct AsstReportLink: View {
+struct AsstReportLink: View {
     @Environment(Router.self) private var router
 
     var body: some View {
@@ -148,7 +164,7 @@ private struct AsstReportLink: View {
 }
 
 /// Özet kartlarındaki içgörü cümleleri (rakamlar mağazadan).
-private enum AsstInsights {
+enum AsstInsights {
     /// "Yeme-içme %82, Eğlence 220 ₺ aşıldı"
     static func budgetAlert(_ store: AppStore) -> String? {
         let alert = store.topBudgetAlert
@@ -489,21 +505,23 @@ private struct AsstItemRow: View {
                 }
             }
         } trailing: {
-            YBAmount(value: item.signedAmount, sign: .always, colorPositive: true)
+            YBAmount(value: item.signedAmount, currency: item.currency, sign: .always, colorPositive: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
 
-    /// "Market · Garanti Bonus · bugün 14:32"
+    /// "Market · Garanti Bonus · bugün 14:32" (taksitli öneride "· 6 taksit").
     private var detailText: String {
         let category = item.kind == .income ? String(localized: "Gelir") : item.category.title
-        return [category, store.accountName(item.accountID), Self.dayWord(item.date) + " " + Fmt.time(item.date)]
-            .joined(separator: " · ")
+        var parts = [category, store.accountName(item.accountID), Self.dayWord(item.date) + " " + Fmt.time(item.date)]
+        if let installments = item.installments { parts.append(String(localized: "\(installments) taksit")) }
+        return parts.joined(separator: " · ")
     }
 
     private var accessibilityText: String {
-        let amount = store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(item.signedAmount, sign: .always)
+        let amount = store.amountsHidden ? String(localized: "gizli tutar")
+            : Fmt.money(item.signedAmount, currency: item.currency, sign: .always)
         var parts = [item.title, amount]
         switch style {
         case .detail:
@@ -579,7 +597,7 @@ private struct AsstConfirmResult: View {
 }
 
 /// Tek satırlık sonuç (dokunulunca hareket detayına gider).
-private struct AsstCollapsedLine: View {
+struct AsstCollapsedLine: View {
     let title: String
     var amount: String?
     var amountColor: Color = .ybText
@@ -666,7 +684,7 @@ private struct AsstCollapsedLine: View {
     }
 }
 
-private struct AsstCollapsedStyle: ButtonStyle {
+struct AsstCollapsedStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed ? Color.ybSurfacePressed : Color.ybSurface,

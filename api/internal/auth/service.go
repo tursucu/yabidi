@@ -26,6 +26,8 @@ import (
 
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/photo"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -45,17 +47,32 @@ var (
 	ErrUnauthorized = errors.New("auth: yetkisiz")
 )
 
+// Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı
+// (Google girişinde resim bizim veritabanımıza alınır) ve inceleme
+// girişlerinin denetim kaydı.
+type Store interface {
+	store.Identity
+	store.Photos
+	store.ReviewLogins
+}
+
 // Service giriş ve token işlemleri.
 type Service struct {
-	Store      store.Identity
+	Store      Store
 	Apple      *AppleVerifier
 	Google     *GoogleVerifier
 	Secret     []byte
 	AccessTTL  time.Duration
 	RefreshTTL time.Duration
-	// Codes ve Mailer e-postayla kodlu giriş içindir; Mailer nil ise uç 503 döner.
+	// Codes ve Mailer e-postayla kodlu giriş ve e-posta değişikliği içindir; Mailer nil ise uçlar 503 döner.
 	Codes  *otp.Service
 	Mailer sender.Mailer
+	// Photos Google girişinde profil resmini indirir (photo.Fetcher); nil ise resim alınmaz.
+	Photos PhotoFetcher
+	// Review App Review inceleme hesaplarının izin listesi (REVIEW_ACCOUNTS); nil ise kapalı.
+	Review *review.Allowlist
+	// ReviewSeeder inceleme hesabına girişte örnek veriyi yükler; nil ise yüklenmez.
+	ReviewSeeder ReviewSeeder
 	// DevToken boş değilse (yalnızca APP_ENV=dev) sabit geliştirici kullanıcısına eşlenir.
 	DevToken string
 	Now      func() time.Time
@@ -65,9 +82,17 @@ type Service struct {
 	devUser store.ID
 }
 
-// Meta oturumla saklanan istemci bilgisi.
+// PhotoFetcher Google'daki profil resmini indirir (photo.Fetcher; testler sahte verir).
+type PhotoFetcher interface {
+	Fetch(ctx context.Context, url string) ([]byte, error)
+}
+
+// Meta istemci bilgisi: UserAgent oturumla saklanır; IP ve AppVersion
+// (X-App-Version başlığı, varsa) yalnızca inceleme girişlerinin denetim kaydına yazılır.
 type Meta struct {
-	UserAgent string
+	UserAgent  string
+	IP         string
+	AppVersion string
 }
 
 // UserInfo yanıttaki kullanıcı özeti.
@@ -128,8 +153,10 @@ func (s *Service) SignInApple(ctx context.Context, req AppleRequest, meta Meta) 
 	if profile.Email == "" && validEmail(req.Email) {
 		profile.Email, profile.EmailVerified = req.Email, false
 	}
+	// Apple adı yalnızca uygulamanın ilk yetkilendirmesinde verir ve hiç resim vermez.
+	// Ad yalnızca kayıtta boşsa yazılır (store.ApplyProfile).
 	if req.FullName != nil {
-		profile.DisplayName = clip(strings.TrimSpace(strings.TrimSpace(req.FullName.GivenName)+" "+strings.TrimSpace(req.FullName.FamilyName)), 100)
+		profile.GivenName, profile.FamilyName = req.FullName.GivenName, req.FullName.FamilyName
 	}
 	user, err := s.Store.UpsertUser(ctx, store.ProviderApple, id.Subject, profile, s.now())
 	if err != nil {
@@ -139,6 +166,8 @@ func (s *Service) SignInApple(ctx context.Context, req AppleRequest, meta Meta) 
 }
 
 // SignInGoogle Google ID token'ını doğrular, kullanıcıyı bulur/açar ve token verir.
+// Ad ve soyadı token'dan gelir (yalnızca kayıtta boşsa yazılır); profil resmi
+// bizim veritabanımıza indirilir (syncGooglePhoto).
 func (s *Service) SignInGoogle(ctx context.Context, req GoogleRequest, meta Meta) (TokenResponse, error) {
 	if req.IDToken == "" || len(req.IDToken) > 8192 {
 		return TokenResponse{}, ErrInvalidToken
@@ -147,12 +176,52 @@ func (s *Service) SignInGoogle(ctx context.Context, req GoogleRequest, meta Meta
 	if err != nil {
 		return TokenResponse{}, err
 	}
-	user, err := s.Store.UpsertUser(ctx, store.ProviderGoogle, id.Subject,
-		store.Profile{Email: id.Email, EmailVerified: id.EmailVerified}, s.now())
+	profile := store.Profile{Email: id.Email, EmailVerified: id.EmailVerified,
+		GivenName: id.GivenName, FamilyName: id.FamilyName, DisplayName: id.Name}
+	user, err := s.Store.UpsertUser(ctx, store.ProviderGoogle, id.Subject, profile, s.now())
 	if err != nil {
 		return TokenResponse{}, err
 	}
+	s.syncGooglePhoto(ctx, user.ID, id.Picture)
 	return s.issue(ctx, user, store.NewID(), meta)
+}
+
+// syncGooglePhoto Google'daki profil resmini indirir, kare JPEG'e çevirir ve
+// saklar (docs/decisions/auth-and-notifications.md §1). Kullanıcı kendi
+// seçimini yaptıysa (fotoğraf yükledi ya da kaldırdı) ya da resim adresi son
+// indirilenle aynıysa hiçbir şey yapılmaz. Hata girişi hiçbir zaman bozmaz;
+// yalnızca günlüğe yazılır (adres yazılmaz).
+func (s *Service) syncGooglePhoto(ctx context.Context, userID store.ID, picture string) {
+	if s.Photos == nil || picture == "" {
+		return
+	}
+	key := store.PhotoSourceKey(picture)
+	cur, err := s.Store.Photo(ctx, userID, false)
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+	case err != nil:
+		s.log().Error("google fotoğrafı: kayıt okunamadı", "err", err, "userId", userID.Hex())
+		return
+	case cur.Source == store.PhotoSourceUser:
+		return
+	case cur.HasImage() && cur.SourceKey == key:
+		return
+	}
+	raw, err := s.Photos.Fetch(ctx, picture)
+	if err != nil {
+		s.log().Warn("google fotoğrafı indirilemedi", "err", err, "userId", userID.Hex())
+		return
+	}
+	img, err := photo.Normalize(raw)
+	if err != nil {
+		s.log().Warn("google fotoğrafı okunamadı", "err", err, "userId", userID.Hex())
+		return
+	}
+	p := store.Photo{UserID: userID, Data: img, ContentType: photo.ContentType, Version: store.PhotoVersion(img),
+		Source: store.PhotoSourceGoogle, SourceKey: key, UpdatedAt: s.now()}
+	if _, err := s.Store.PutPhoto(ctx, p); err != nil {
+		s.log().Error("google fotoğrafı yazılamadı", "err", err, "userId", userID.Hex())
+	}
 }
 
 // Refresh yenileme token'ını döndürür. Döndürülmüş bir token tekrar gelirse

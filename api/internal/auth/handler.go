@@ -6,6 +6,7 @@ import (
 
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/store"
 )
 
 // Gövde sınırı: kimlik token'ları birkaç KB'dir.
@@ -46,7 +47,7 @@ func (h *Handler) EmailStart(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteDecodeError(w, err)
 		return
 	}
-	if err := h.Service.StartEmail(r.Context(), req.Email); err != nil {
+	if err := h.Service.StartEmailFrom(r.Context(), req.Email, meta(r)); err != nil {
 		h.respond(w, r, TokenResponse{}, err)
 		return
 	}
@@ -62,6 +63,48 @@ func (h *Handler) EmailVerify(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.Service.VerifyEmail(r.Context(), req.Email, req.Code, meta(r))
 	h.respond(w, r, resp, err)
+}
+
+// EmailChangeStart POST /v1/me/email/start (Bearer): oturumdaki kullanıcının yeni
+// adresine doğrulama kodu gönderir, 204. Gövde e-postayla girişteki gibidir.
+func (h *Handler) EmailChangeStart(w http.ResponseWriter, r *http.Request) {
+	p, ok := httpx.PrincipalFrom(r.Context())
+	if !ok {
+		httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "Oturum gerekli.")
+		return
+	}
+	var req EmailStartRequest
+	if err := httpx.DecodeJSON(w, r, &req, maxAuthBody); err != nil {
+		httpx.WriteDecodeError(w, err)
+		return
+	}
+	if err := h.Service.StartEmailChange(r.Context(), p.UserID, req.Email); err != nil {
+		h.writeError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// EmailChangeVerify POST /v1/me/email/verify (Bearer): kodu doğrular ve adresi
+// yazar; 200 {"email","emailVerified"}. Adres başka bir e-posta hesabının
+// girişiyse 409 email_taken.
+func (h *Handler) EmailChangeVerify(w http.ResponseWriter, r *http.Request) {
+	p, ok := httpx.PrincipalFrom(r.Context())
+	if !ok {
+		httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "Oturum gerekli.")
+		return
+	}
+	var req EmailVerifyRequest
+	if err := httpx.DecodeJSON(w, r, &req, maxAuthBody); err != nil {
+		httpx.WriteDecodeError(w, err)
+		return
+	}
+	u, err := h.Service.VerifyEmailChange(r.Context(), p.UserID, req.Email, req.Code)
+	if err != nil {
+		h.writeError(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, EmailChangeResponse{Email: u.Email, EmailVerified: u.EmailVerified})
 }
 
 type refreshRequest struct {
@@ -95,9 +138,16 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) respond(w http.ResponseWriter, r *http.Request, resp TokenResponse, err error) {
-	switch {
-	case err == nil:
+	if err == nil {
 		httpx.WriteJSON(w, http.StatusOK, resp)
+		return
+	}
+	h.writeError(w, r, err)
+}
+
+// writeError hatayı standart yanıta çevirir.
+func (h *Handler) writeError(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
 	case errors.Is(err, ErrInvalidToken):
 		h.Service.log().Info("kimlik token'ı reddedildi", "reason", err.Error(), "requestId", httpx.GetRequestID(r.Context()))
 		httpx.WriteError(w, http.StatusUnauthorized, "invalid_token", "Kimlik doğrulanamadı.")
@@ -109,6 +159,15 @@ func (h *Handler) respond(w http.ResponseWriter, r *http.Request, resp TokenResp
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_email", "Geçerli bir e-posta adresi yaz.")
 	case errors.Is(err, ErrUnavailable):
 		httpx.WriteError(w, http.StatusServiceUnavailable, "unavailable", "E-posta şu an gönderilemiyor. Biraz sonra tekrar dene.")
+	case errors.Is(err, ErrEmailTaken):
+		httpx.WriteError(w, http.StatusConflict, "email_taken", "Bu adresle açılmış başka bir yabidi hesabı var.")
+	case errors.Is(err, ErrEmailUnchanged):
+		httpx.WriteError(w, http.StatusBadRequest, "email_unchanged", "Bu adres zaten hesabında kayıtlı.")
+	case errors.Is(err, ErrReviewAccount):
+		httpx.WriteError(w, http.StatusForbidden, "forbidden_for_review_account", "İnceleme hesabında bu işlem yapılamaz.")
+	case errors.Is(err, store.ErrNotFound):
+		// Hesap silinmiş, erişim token'ının süresi dolmamış: istemci oturumu kapatır.
+		httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "Oturum gerekli.")
 	case otp.WriteError(w, err):
 	default:
 		h.Service.log().Error("auth", "err", err, "requestId", httpx.GetRequestID(r.Context()))
@@ -117,5 +176,5 @@ func (h *Handler) respond(w http.ResponseWriter, r *http.Request, resp TokenResp
 }
 
 func meta(r *http.Request) Meta {
-	return Meta{UserAgent: r.UserAgent()}
+	return Meta{UserAgent: r.UserAgent(), IP: httpx.ClientIP(r), AppVersion: r.Header.Get("X-App-Version")}
 }

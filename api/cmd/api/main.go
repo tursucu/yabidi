@@ -5,6 +5,8 @@
 //	POST /v1/auth/apple|google         giriş
 //	POST /v1/auth/email/start|verify   e-postayla kodlu giriş
 //	POST /v1/auth/refresh|logout       token döndürme, çıkış
+//	POST /v1/me/email/start|verify     e-posta adresini kodla değiştirme
+//	GET|PUT|DELETE /v1/me/photo        profil fotoğrafı
 //	POST /v1/chat                      sohbet (application/x-ndjson akışı)
 //	POST /v1/chat/memory/extract       hafıza çıkarımı
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
@@ -41,8 +43,10 @@ import (
 	"github.com/tursucu/yabidi/api/internal/jobs"
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
+	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store/mongostore"
 )
@@ -87,6 +91,10 @@ func run() error {
 	for _, w := range cfg.Warnings {
 		logger.Warn(w)
 	}
+	// Canlıda bir özelliği kapatan eksik ayarlar: ERROR ve "alert" alanıyla (deploy.sh gösterir).
+	for _, a := range cfg.Alerts {
+		logger.Error("CANLI UYARI: "+a, "alert", true)
+	}
 	logger.Info("yapılandırma", "config", cfg.String())
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -124,7 +132,9 @@ func run() error {
 		Secret:     cfg.JWTSecret,
 		AccessTTL:  cfg.AccessTTL,
 		RefreshTTL: cfg.RefreshTTL,
-		Logger:     logger,
+		// Google girişinde profil resmi bizim veritabanımıza alınır (yalnızca …googleusercontent.com, 5 sn, 1 MB).
+		Photos: &photo.Fetcher{},
+		Logger: logger,
 	}
 	if cfg.DevTokenEnabled() {
 		authSvc.DevToken = cfg.DevToken
@@ -148,6 +158,10 @@ func run() error {
 		codes.TestCode = cfg.OTPTestCode // yalnızca staging: kod gönderilmez, sabit kod geçer
 	}
 	authSvc.Codes = codes
+	// App Review inceleme hesapları: yalnızca listedeki adresler sabit koduyla, e-posta gönderilmeden girer.
+	if cfg.ReviewLogin() {
+		authSvc.Review = review.NewAllowlist(cfg.JWTSecret, cfg.ReviewAccounts)
+	}
 	switch {
 	case cfg.MailEnabled():
 		authSvc.Mailer = &sender.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom}

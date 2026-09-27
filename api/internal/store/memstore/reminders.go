@@ -57,7 +57,7 @@ func (s *Store) ReminderData(_ context.Context, userID store.ID, from, to time.T
 			return store.ReminderData{}, err
 		}
 	}
-	d.Profile = p.Resolve("")
+	d.Profile = p.Resolve(s.users[userID].FirstName())
 	return d, nil
 }
 

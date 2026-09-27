@@ -1,0 +1,417 @@
+{
+  "$schema": "./schema.json",
+  "country": "LV",
+  "name": {"en": "Latvia", "local": "Latvija", "tr": "Letonya"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["lv-LV"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Riga",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "lv.swedbank",
+      "name": "Swedbank",
+      "legalName": "Swedbank AS",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["SWEDBANK"],
+      "domain": "swedbank.lv",
+      "sources": ["https://www.swedbank.lv/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.seb",
+      "name": "SEB banka",
+      "legalName": "AS SEB banka",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["SEB", "SEB BANKA"],
+      "domain": "seb.lv",
+      "sources": ["https://www.seb.lv/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.citadele",
+      "name": "Citadele",
+      "legalName": "AS Citadele banka",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["CITADELE"],
+      "domain": "citadele.lv",
+      "sources": ["https://www.citadele.lv/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.luminor",
+      "name": "Luminor",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["LUMINOR"],
+      "domain": "luminor.lv",
+      "sources": ["https://www.luminor.lv/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.bluor",
+      "name": "BluOr Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 5,
+      "aliases": ["BLUOR BANK"],
+      "domain": "bluorbank.lv",
+      "sources": ["https://bluorbank.lv/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.signet",
+      "name": "Signet Bank",
+      "type": "bank",
+      "kinds": ["bank", "investment"],
+      "rank": 6,
+      "aliases": ["SIGNET BANK"],
+      "domain": "signetbank.com",
+      "sources": ["https://signetbank.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.industra",
+      "name": "Industra Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 7,
+      "aliases": ["INDUSTRA"],
+      "domain": "industra.finance",
+      "sources": ["https://www.industra.finance/", "https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+    },
+    {
+      "id": "lv.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 8,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "lv.mintos",
+      "name": "Mintos",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 9,
+      "aliases": ["MINTOS"],
+      "domain": "mintos.com",
+      "note": "Riga-based investment platform (loans, bonds, ETFs).",
+      "sources": ["https://www.mintos.com/"]
+    },
+    {
+      "id": "lv.esto",
+      "name": "ESTO",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 10,
+      "aliases": ["ESTO"],
+      "domain": "esto.lv",
+      "sources": ["https://esto.lv/"]
+    },
+    {
+      "id": "lv.inbank",
+      "name": "Inbank",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 11,
+      "aliases": ["INBANK"],
+      "domain": "inbank.lv",
+      "sources": ["https://inbank.lv/"]
+    },
+    {
+      "id": "lv.paysera",
+      "name": "Paysera",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 12,
+      "aliases": ["PAYSERA"],
+      "domain": "paysera.lv",
+      "note": "E-money account and payment app.",
+      "sources": ["https://www.paysera.lv/"]
+    }
+  ],
+  "accountSubtypes": [
+    {"kind": "bank", "id": "lv.norekinu-konts", "name": {"en": "Current account", "local": "Norēķinu konts"}},
+    {
+      "kind": "bank",
+      "id": "lv.noguldijums",
+      "name": {"en": "Savings or term deposit", "local": "Krājkonts / termiņnoguldījums"}
+    },
+    {
+      "kind": "investment",
+      "id": "lv.otrais-limenis",
+      "name": {"en": "Second pension pillar", "local": "2. pensiju līmenis"},
+      "note": "Funded state pension managed by private fund managers."
+    },
+    {
+      "kind": "investment",
+      "id": "lv.tresais-limenis",
+      "name": {"en": "Third pension pillar", "local": "3. pensiju līmenis"},
+      "note": "Voluntary private pension with an income-tax refund.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "loan",
+      "id": "lv.hipotekarais-kredits",
+      "name": {"en": "Mortgage", "local": "Hipotekārais kredīts"},
+      "note": "Usually Euribor-linked; ALTUM guarantees help families with small down payments."
+    },
+    {
+      "kind": "loan",
+      "id": "lv.paterina-kredits",
+      "name": {"en": "Consumer loan", "local": "Patēriņa kredīts"}
+    },
+    {"kind": "loan", "id": "lv.lizings", "name": {"en": "Car leasing", "local": "Līzings"}}
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Pay the full statement within the interest-free period or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "typicalRate": "Card and consumer-credit costs vary; the APRC (GPL) is the quoted comparison figure and consumer credit is subject to statutory cost limits. Issuer rates were not verified here.",
+    "installments": "Instalment purchases (nomaksa) through ESTO, Inbank and banks, and car leasing, are common.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Latvia"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "leasing", "bnpl", "personal", "auto"],
+    "notes": "Home loans are Euribor-linked. Car leasing and instalment purchases are very common. Euro since 1 January 2014 (0.702804 LVL = 1 EUR)."
+  },
+  "merchants": [
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "GO3", "name": "Go3", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "BOLT FOOD", "name": "Bolt Food", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "HESBURGER", "name": "Hesburger", "category": "food"},
+    {"pattern": "CAFFEINE", "name": "Caffeine", "category": "food"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "PEPCO", "name": "Pepco", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "NESTE", "name": "Neste", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "RIMI", "name": "Rimi", "category": "market"},
+    {"pattern": "MAXIMA", "name": "Maxima", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "BENU", "name": "BENU", "category": "health"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBALTIC", "name": "airBaltic", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "ERGO", "name": "ERGO", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]},
+    {"pattern": "ELVI", "name": "Elvi", "category": "market"},
+    {"pattern": "MEGO", "name": "Mego", "category": "market"},
+    {"pattern": "CITRO", "name": "Citro", "category": "market"},
+    {"pattern": "NARVESEN", "name": "Narvesen", "category": "market"},
+    {"pattern": "DROGAS", "name": "Drogas", "category": "market"},
+    {"pattern": "APOTHEKA", "name": "Apotheka", "category": "health"},
+    {"pattern": "MENESS APTIEKA", "name": "Mēness aptieka", "category": "health"},
+    {"pattern": "MYFITNESS", "name": "MyFitness", "category": "health"},
+    {"pattern": "VIRSI", "name": "Virši", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "VIADA", "name": "Viada", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "KOOL", "name": "Kool", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "PASAZIERU VILCIENS", "name": "Pasažieru vilciens", "category": "transport"},
+    {"pattern": "RIGAS SATIKSME", "name": "Rīgas satiksme", "category": "transport"},
+    {"pattern": "MOBILLY", "name": "Mobilly (parking, tickets)", "category": "transport"},
+    {"pattern": "LIDO", "name": "Lido", "category": "food"},
+    {"pattern": "LMT", "name": "LMT", "category": "bills"},
+    {"pattern": "TELE2", "name": "Tele2", "category": "bills"},
+    {"pattern": "BITE LATVIJA", "name": "Bite", "category": "bills"},
+    {"pattern": "TET", "name": "Tet", "category": "bills"},
+    {"pattern": "LATVENERGO", "aliases": ["ELEKTRUM"], "name": "Latvenergo / Elektrum", "category": "bills"},
+    {"pattern": "LATVIJAS GAZE", "name": "Latvijas Gāze", "category": "bills"},
+    {"pattern": "RIGAS UDENS", "name": "Rīgas ūdens", "category": "bills"},
+    {"pattern": "RIGAS SILTUMS", "name": "Rīgas siltums", "category": "bills"},
+    {"pattern": "CLEAN R", "name": "Clean R", "category": "bills"},
+    {"pattern": "ECO BALTIA", "name": "Eco Baltia", "category": "bills"},
+    {"pattern": "FORUM CINEMAS", "name": "Forum Cinemas", "category": "entertainment"},
+    {"pattern": "JANIS ROZE", "name": "Jānis Roze", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "LATVIJAS LOTO", "name": "Latvijas Loto", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "OPTIBET", "name": "Optibet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "OLYBET", "name": "Olybet", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "FENIKSS", "name": "Fenikss", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "220 LV", "name": "220.lv", "category": "shopping"},
+    {"pattern": "PIGU", "name": "Pigu", "category": "shopping"},
+    {"pattern": "EURONICS", "name": "Euronics", "category": "shopping"},
+    {"pattern": "RD ELECTRONICS", "name": "RD Electronics", "category": "shopping"},
+    {"pattern": "SPORTLAND", "name": "Sportland", "category": "shopping"},
+    {"pattern": "DEPO", "name": "Depo", "category": "home"},
+    {"pattern": "SENUKAI", "name": "Senukai", "category": "home"},
+    {"pattern": "BTA", "name": "BTA", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "BALTA", "name": "Balta", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "IF APDROSINASANA",
+      "name": "If Apdrošināšana",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {
+      "pattern": "VID",
+      "name": "VID (State Revenue Service)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {"pattern": "VSAA", "name": "VSAA (social insurance)", "category": "income", "transactionKind": "income"},
+    {"pattern": "LATVIJAS PASTS", "name": "Latvijas Pasts", "category": "other"},
+    {"pattern": "OMNIVA", "name": "Omniva", "category": "other"},
+    {"pattern": "PAYSERA", "name": "Paysera", "category": "other", "transactionKind": "transfer"},
+    {"pattern": "ESTO", "name": "ESTO", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "INBANK", "name": "Inbank", "category": "shopping", "tags": ["bnpl", "processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Latvenergo/Elektrum and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Gas (Latvijas Gāze)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "LATVIJAS GAZE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Water (Rīgas ūdens and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "District heating (Rīgas siltums and local utilities)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Waste collection (Clean R, Eco Baltia)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Building management fee (apsaimniekošana)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (īre)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "LMT", "kind": "telecom", "category": "bills", "pattern": "LMT", "frequency": "monthly"},
+    {"name": "Tele2", "kind": "telecom", "category": "bills", "pattern": "TELE2", "frequency": "monthly"},
+    {
+      "name": "Bite",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "BITE LATVIJA",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Tet (internet, TV)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "TET",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Go3",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "GO3",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Motor third-party insurance (OCTA)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Real estate tax (nekustamā īpašuma nodoklis)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Public transport e-talons (Rīgas satiksme)",
+      "kind": "subscription",
+      "category": "transport",
+      "pattern": "RIGAS SATIKSME",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Kindergarten (bērnudārzs)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Third-pillar pension contribution",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Skalbes crisis line (state-funded first psychological aid)",
+        "contact": "116123",
+        "channels": ["phone"],
+        "hours": "24/7",
+        "free": true,
+        "url": "https://www.skalbes.lv/",
+        "verified": "2026-09-26",
+        "source": "https://www.skalbes.lv/"
+      },
+      {
+        "name": "Skalbes crisis centre",
+        "contact": "+371 67222922",
+        "channels": ["phone"],
+        "url": "https://www.skalbes.lv/",
+        "verified": "2026-09-26",
+        "source": "https://www.skalbes.lv/",
+        "note": "Also +371 27722292."
+      }
+    ],
+    "debt": [],
+    "gambling": []
+  },
+  "notes": "Euro since 1 January 2014 (0.702804 LVL = 1 EUR). A large share of residents speak Russian at home; a Russian UI may matter. Rank blends assets and clients: Swedbank, SEB, Citadele and Luminor dominate; Revolut and Paysera are widely used; Mintos is a popular local investment platform. There is no broadcast licence fee. Unverified and left out: issuer card terms and statutory credit-cost limits, the children's line 116 111 (site did not resolve), national debt-advice and gambling helplines. Merchant and recurring sources: chain and operator websites; Skalbes; European Commission 112 page."
+}

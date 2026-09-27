@@ -1,0 +1,651 @@
+{
+  "$schema": "./schema.json",
+  "country": "DK",
+  "name": {"en": "Denmark", "local": "Danmark", "tr": "Danimarka"},
+  "asOf": "2026-09-26",
+  "currency": "DKK",
+  "languages": ["da-DK"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Copenhagen",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "dk.danske-bank",
+      "name": "Danske Bank",
+      "legalName": "Danske Bank A/S",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["DANSKE BANK"],
+      "domain": "danskebank.dk",
+      "sources": ["https://danskebank.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.nordea",
+      "name": "Nordea",
+      "legalName": "Nordea Danmark, filial af Nordea Bank Abp, Finland",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["NORDEA"],
+      "domain": "nordea.dk",
+      "group": "Nordea Bank Abp (Finland)",
+      "sources": ["https://www.nordea.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.jyske-bank",
+      "name": "Jyske Bank",
+      "legalName": "Jyske Bank A/S",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["JYSKE BANK"],
+      "domain": "jyskebank.dk",
+      "note": "Also owns Jyske Realkredit (mortgage credit).",
+      "sources": ["https://www.jyskebank.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.al-sydbank",
+      "name": "AL Sydbank",
+      "legalName": "AL Sydbank A/S",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["AL SYDBANK", "SYDBANK", "ARBEJDERNES LANDSBANK", "AL BANK", "VESTJYSK BANK"],
+      "domain": "al-sydbank.dk",
+      "note": "Formed on 8 Dec 2025 by merging Sydbank, Arbejdernes Landsbank and Vestjysk Bank; old statements show the former names.",
+      "sources": ["https://www.al-sydbank.dk/", "https://da.wikipedia.org/wiki/Sydbank"]
+    },
+    {
+      "id": "dk.nykredit",
+      "name": "Nykredit",
+      "legalName": "Nykredit Bank A/S",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["NYKREDIT", "SPAR NORD"],
+      "domain": "nykredit.dk",
+      "note": "Agreed in Dec 2024 to buy Spar Nord (DKK 24.7bn); Spar Nord customers may still see SPAR NORD on statements.",
+      "sources": ["https://www.nykredit.dk/", "https://en.wikipedia.org/wiki/Nykredit"]
+    },
+    {
+      "id": "dk.totalkredit",
+      "name": "Totalkredit",
+      "legalName": "Totalkredit A/S",
+      "type": "bank",
+      "kinds": ["loan"],
+      "rank": 6,
+      "aliases": ["TOTALKREDIT"],
+      "domain": "totalkredit.dk",
+      "group": "Nykredit",
+      "note": "Mortgage-credit institution (realkredit) whose loans are sold through about 100 local banks; the mortgage is a separate loan from the bank account.",
+      "sources": ["https://www.totalkredit.dk/", "https://en.wikipedia.org/wiki/Nykredit"]
+    },
+    {
+      "id": "dk.realkredit-danmark",
+      "name": "Realkredit Danmark",
+      "legalName": "Realkredit Danmark A/S",
+      "type": "bank",
+      "kinds": ["loan"],
+      "rank": 7,
+      "aliases": ["REALKREDIT DANMARK"],
+      "domain": "rd.dk",
+      "group": "Danske Bank",
+      "note": "Mortgage-credit institution of Danske Bank.",
+      "sources": ["https://rd.dk/"]
+    },
+    {
+      "id": "dk.sparekassen-kronjylland",
+      "name": "Sparekassen Kronjylland",
+      "type": "savingsBank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["SPAREKASSEN KRONJYLLAND", "SPAR KRON"],
+      "domain": "sparkron.dk",
+      "sources": ["https://www.sparkron.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.lan-og-spar",
+      "name": "Lån & Spar Bank",
+      "legalName": "Lån & Spar Bank A/S",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 9,
+      "aliases": ["LAN SPAR", "LAN OG SPAR"],
+      "domain": "lsb.dk",
+      "sources": ["https://www.lsb.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.ringkjobing-landbobank",
+      "name": "Ringkjøbing Landbobank",
+      "legalName": "Ringkjøbing Landbobank A/S",
+      "type": "bank",
+      "kinds": ["bank", "loan", "investment"],
+      "rank": 10,
+      "aliases": ["RINGKJOBING LANDBOBANK"],
+      "domain": "rlb.dk",
+      "sources": ["https://www.rlb.dk/", "https://en.wikipedia.org/wiki/List_of_banks_in_Denmark"]
+    },
+    {
+      "id": "dk.lunar",
+      "name": "Lunar",
+      "legalName": "Lunar Bank A/S",
+      "type": "neobank",
+      "kinds": ["bank", "investment", "loan"],
+      "rank": 11,
+      "aliases": ["LUNAR"],
+      "domain": "lunar.app",
+      "sources": ["https://www.lunar.app/"]
+    },
+    {
+      "id": "dk.mobilepay",
+      "name": "MobilePay",
+      "legalName": "Vipps MobilePay AS",
+      "type": "wallet",
+      "kinds": [],
+      "rank": 12,
+      "aliases": ["MOBILEPAY", "MOBILE PAY", "VIPPS MOBILEPAY"],
+      "domain": "mobilepay.dk",
+      "note": "Denmark's dominant P2P and in-store payment app, linked to the user's card; part of Vipps MobilePay since 1 Nov 2022. Listed for statement matching.",
+      "sources": ["https://www.mobilepay.dk/", "https://no.wikipedia.org/wiki/Vipps"]
+    },
+    {
+      "id": "dk.nordnet",
+      "name": "Nordnet",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 13,
+      "aliases": ["NORDNET"],
+      "domain": "nordnet.dk",
+      "sources": ["https://www.nordnet.dk/"]
+    },
+    {
+      "id": "dk.saxo",
+      "name": "Saxo Bank",
+      "legalName": "Saxo Bank A/S",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 14,
+      "aliases": ["SAXO BANK", "SAXO"],
+      "domain": "home.saxo",
+      "sources": ["https://www.home.saxo/"]
+    },
+    {
+      "id": "dk.forbrugsforeningen",
+      "name": "Forbrugsforeningen",
+      "legalName": "Forbrugsforeningen af 1886",
+      "type": "cardIssuer",
+      "kinds": ["creditCard"],
+      "rank": 15,
+      "aliases": ["FORBRUGSFORENINGEN"],
+      "domain": "forbrugsforeningen.dk",
+      "note": "Members' shopping card with discounts at partner shops.",
+      "sources": ["https://www.forbrugsforeningen.dk/"]
+    },
+    {
+      "id": "dk.viabill",
+      "name": "ViaBill",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 16,
+      "aliases": ["VIABILL"],
+      "domain": "viabill.com",
+      "sources": ["https://viabill.com/"]
+    },
+    {
+      "id": "dk.anyday",
+      "name": "Anyday",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 17,
+      "aliases": ["ANYDAY"],
+      "domain": "anyday.io",
+      "sources": ["https://www.anyday.io/"]
+    },
+    {
+      "id": "dk.klarna",
+      "name": "Klarna",
+      "legalName": "Klarna Bank AB (publ)",
+      "type": "bnpl",
+      "kinds": ["loan"],
+      "rank": 18,
+      "aliases": ["KLARNA"],
+      "domain": "klarna.com",
+      "sources": ["https://www.klarna.com/dk/"]
+    },
+    {
+      "id": "dk.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 19,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "investment",
+      "id": "dk.aktiesparekonto",
+      "name": {"en": "Share savings account", "local": "Aktiesparekonto (ASK)"},
+      "note": "Deposits up to 174,200 DKK in 2026; returns are taxed at 17% every year on the change in value (lagerbeskatning).",
+      "taxAdvantaged": true,
+      "sources": ["https://skat.dk/borger/aktier-og-andre-vaerdipapirer/aktiesparekonto"]
+    },
+    {
+      "kind": "investment",
+      "id": "dk.aldersopsparing",
+      "name": {"en": "Age savings (pension)", "local": "Aldersopsparing"},
+      "note": "Tax-favoured pension saving paid out tax-free at retirement; yearly deposit cap.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "dk.ratepension",
+      "name": {"en": "Instalment pension", "local": "Ratepension"},
+      "note": "Tax-deductible pension paid out in instalments over at least 10 years.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "investment",
+      "id": "dk.livrente",
+      "name": {"en": "Life annuity pension", "local": "Livrente"},
+      "note": "Pension paid out for life; usually through the employer's labour-market pension.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "dk.borneopsparing",
+      "name": {"en": "Children's savings", "local": "Børneopsparing"},
+      "note": "Tax-free locked savings for a child, with a yearly and total deposit cap.",
+      "taxAdvantaged": true
+    },
+    {
+      "kind": "bank",
+      "id": "dk.lonkonto",
+      "name": {"en": "Salary account", "local": "Lønkonto"},
+      "note": "Everyday account with Visa/Dankort; often also the NemKonto that receives public payments."
+    },
+    {
+      "kind": "bank",
+      "id": "dk.budgetkonto",
+      "name": {"en": "Bill account", "local": "Budgetkonto"},
+      "note": "Separate account that pays fixed bills through Betalingsservice, funded by an equal monthly transfer."
+    },
+    {
+      "kind": "loan",
+      "id": "dk.realkreditlan",
+      "name": {"en": "Mortgage-credit loan", "local": "Realkreditlån"},
+      "note": "Up to 80% of the home's value from a mortgage-credit institution (Totalkredit, Realkredit Danmark, Nordea Kredit, Jyske Realkredit, DLR), funded by bonds; fixed-rate or adjustable (F-kort, F3, F5), sometimes interest-only (afdragsfrihed)."
+    },
+    {
+      "kind": "loan",
+      "id": "dk.boliglan",
+      "name": {"en": "Bank home loan", "local": "Banklån / boliglån"},
+      "note": "Top-up bank loan for the part above the mortgage-credit limit (typically 80-95% of the price)."
+    },
+    {
+      "kind": "loan",
+      "id": "dk.su-lan",
+      "name": {"en": "Student loan", "local": "SU-lån"},
+      "note": "State student loan alongside the SU grant."
+    }
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Most Danes pay with Visa/Dankort debit cards. Bank credit cards are usually settled in full each month (Danske Bank: up to 45 interest-free days, 40 from 20 Nov 2026). Revolving cards charge about 20% a year (re:member: 19.95% nominal, 21.88% debitorrente, ÅOP example 19.10%); ÅOP is the quoted comparison figure.",
+    "defaultRatePercent": "20",
+    "minimumPayment": {
+      "rule": "Bank credit cards: the whole monthly balance is debited from the account. Revolving cards (re:member, Forbrugsforeningen, some bank cards) let you pay a monthly instalment instead, with interest.",
+      "defaultPercent": "100",
+      "floor": "0",
+      "floorCurrency": "DKK",
+      "sources": ["https://danskebank.dk/privat/produkter/kort", "https://www.remember.dk/kreditkort"]
+    },
+    "chargeCardsCommon": true,
+    "installments": "No merchant card instalments; BNPL is common online through ViaBill, Anyday (Nordea), Klarna and MobilePay-linked checkouts.",
+    "notes": "re:member (Entercard) showed 'not possible to apply at the moment' on its Danish card page when checked.",
+    "sources": ["https://danskebank.dk/privat/produkter/kort", "https://www.remember.dk/kreditkort"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "auto", "student", "bnpl", "overdraft"],
+    "notes": "Homes are financed with a mortgage-credit loan (realkredit, up to 80% LTV, funded by covered bonds) plus a bank loan for the rest. Realkredit loans can be fixed for 30 years or adjustable, and may be interest-only for up to 10 years. Student loans (SU-lån) come from the state.",
+    "details": [
+      {
+        "type": "mortgage",
+        "name": {"en": "Mortgage-credit loan", "local": "Realkreditlån"},
+        "note": "Quarterly or monthly payments of bond interest, contribution fee (bidragssats) and optional principal; convertible when rates change.",
+        "appFit": "partial",
+        "sources": ["https://www.totalkredit.dk/", "https://rd.dk/"]
+      }
+    ],
+    "sources": ["https://www.totalkredit.dk/"]
+  },
+  "merchants": [
+    {"pattern": "NETTO", "name": "Netto", "category": "market"},
+    {"pattern": "FOTEX", "name": "Føtex", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "BILKA", "name": "Bilka", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "REMA 1000", "name": "Rema 1000", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "COOP 365", "name": "Coop 365", "category": "market"},
+    {"pattern": "KVICKLY", "name": "Kvickly", "category": "market"},
+    {"pattern": "SUPERBRUGSEN", "name": "SuperBrugsen", "category": "market"},
+    {"pattern": "DAGLIBRUGSEN", "aliases": ["DAGLI BRUGSEN"], "name": "Dagli'Brugsen", "category": "market"},
+    {"pattern": "MENY", "name": "Meny", "category": "market"},
+    {"pattern": "SPAR", "name": "Spar", "category": "market"},
+    {"pattern": "NEMLIG COM", "name": "Nemlig.com", "category": "market"},
+    {"pattern": "7 ELEVEN", "name": "7-Eleven", "category": "market"},
+    {"pattern": "MATAS", "name": "Matas", "category": "market", "altCategories": ["personalCare"]},
+    {"pattern": "NORMAL", "name": "Normal", "category": "market", "altCategories": ["shopping"]},
+    {"pattern": "CIRCLE K", "name": "Circle K", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "Q8", "name": "Q8", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "SHELL", "name": "Shell", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "INGO", "name": "Ingo", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "UNO X", "name": "Uno-X", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "DSB", "name": "DSB", "category": "transport"},
+    {"pattern": "REJSEKORT", "name": "Rejsekort", "category": "transport"},
+    {"pattern": "MOVIA", "name": "Movia", "category": "transport"},
+    {"pattern": "DANTAXI", "name": "Dantaxi", "category": "transport"},
+    {"pattern": "EASYPARK", "name": "EasyPark", "category": "transport"},
+    {
+      "pattern": "BROBIZZ",
+      "aliases": ["STOREBAELT", "ORESUNDSBRON"],
+      "name": "BroBizz",
+      "category": "transport"
+    },
+    {
+      "pattern": "SCANDLINES",
+      "name": "Scandlines",
+      "category": "transport",
+      "note": "Short ferry crossings to Germany and Sweden."
+    },
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "BURGER KING", "name": "Burger King", "category": "food"},
+    {"pattern": "SUNSET BOULEVARD", "name": "Sunset Boulevard", "category": "food"},
+    {"pattern": "JOE THE JUICE", "name": "Joe & The Juice", "category": "food"},
+    {"pattern": "ESPRESSO HOUSE", "name": "Espresso House", "category": "food"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "JUST EAT", "name": "Just Eat", "category": "food"},
+    {"pattern": "YOUSEE", "name": "YouSee", "category": "bills"},
+    {"pattern": "TELIA", "name": "Telia", "category": "bills"},
+    {"pattern": "TELENOR", "name": "Telenor", "category": "bills"},
+    {"pattern": "HI3G", "name": "3 (Tre)", "category": "bills"},
+    {"pattern": "NORLYS", "aliases": ["STOFA"], "name": "Norlys", "category": "bills"},
+    {"pattern": "ANDEL ENERGI", "name": "Andel Energi", "category": "bills"},
+    {"pattern": "RADIUS", "name": "Radius Elnet", "category": "bills"},
+    {"pattern": "HOFOR", "name": "HOFOR", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "VIAPLAY", "name": "Viaplay", "category": "entertainment"},
+    {"pattern": "TV 2 PLAY", "name": "TV 2 Play", "category": "entertainment"},
+    {"pattern": "HBO MAX", "name": "HBO Max", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "PODIMO", "name": "Podimo", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "NORDISK FILM BIOGRAFER", "name": "Nordisk Film Biografer", "category": "entertainment"},
+    {"pattern": "DANSKE SPIL", "name": "Danske Spil", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "ELGIGANTEN", "name": "Elgiganten", "category": "shopping"},
+    {"pattern": "POWER", "name": "Power", "category": "shopping"},
+    {"pattern": "MAGASIN", "name": "Magasin", "category": "shopping"},
+    {"pattern": "SALLING", "name": "Salling", "category": "shopping"},
+    {"pattern": "H M", "aliases": ["HENNES MAURITZ"], "name": "H&M", "category": "shopping"},
+    {"pattern": "SOSTRENE GRENE", "name": "Søstrene Grene", "category": "shopping"},
+    {"pattern": "FLYING TIGER", "name": "Flying Tiger Copenhagen", "category": "shopping"},
+    {"pattern": "DBA", "name": "DBA", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "ZALANDO", "name": "Zalando", "category": "shopping"},
+    {"pattern": "AMAZON", "name": "Amazon", "category": "shopping", "altCategories": ["entertainment"]},
+    {"pattern": "HARALD NYBORG", "name": "Harald Nyborg", "category": "home", "altCategories": ["shopping"]},
+    {"pattern": "JEM FIX", "name": "Jem & Fix", "category": "home"},
+    {"pattern": "SILVAN", "name": "Silvan", "category": "home"},
+    {"pattern": "BAUHAUS", "name": "Bauhaus", "category": "home"},
+    {"pattern": "STARK", "name": "Stark", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {"pattern": "JYSK", "name": "Jysk", "category": "home"},
+    {"pattern": "BOG IDE", "name": "Bog & idé", "category": "education", "altCategories": ["shopping"]},
+    {"pattern": "FAETTER BR", "name": "Fætter BR", "category": "other", "proposedCategory": "kids"},
+    {"pattern": "MAXI ZOO", "name": "Maxi Zoo", "category": "other", "proposedCategory": "pets"},
+    {"pattern": "APOTEK", "name": "Apotek (pharmacy)", "category": "health"},
+    {"pattern": "PUREGYM", "aliases": ["FITNESS WORLD"], "name": "PureGym", "category": "health"},
+    {"pattern": "SATS", "name": "SATS", "category": "health"},
+    {"pattern": "SAS", "name": "SAS", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "NORWEGIAN AIR", "name": "Norwegian", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "DFDS", "name": "DFDS", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "TRYG", "name": "Tryg", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "TOPDANMARK", "name": "Topdanmark", "category": "other", "proposedCategory": "insurance"},
+    {"pattern": "ALKA", "name": "Alka", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "KRAEFTENS BEKAEMPELSE",
+      "name": "Kræftens Bekæmpelse",
+      "category": "other",
+      "proposedCategory": "giftsDonations"
+    },
+    {
+      "pattern": "SKATTESTYRELSEN",
+      "aliases": ["SKAT"],
+      "name": "Skattestyrelsen",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Incoming lines are usually tax refunds."
+    },
+    {
+      "pattern": "GAELDSSTYRELSEN",
+      "name": "Gældsstyrelsen",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "State collection of public debts."
+    },
+    {"pattern": "MOTORSTYRELSEN", "name": "Motorstyrelsen", "category": "other", "proposedCategory": "taxes"},
+    {
+      "pattern": "UDBETALING DANMARK",
+      "name": "Udbetaling Danmark",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Child benefit, state pension, housing benefit."
+    },
+    {
+      "pattern": "MOBILEPAY",
+      "name": "MobilePay",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "P2P and shop payments; category depends on the counterparty."
+    },
+    {"pattern": "KLARNA", "name": "Klarna", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "VIABILL", "name": "ViaBill", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "ANYDAY", "name": "Anyday", "category": "shopping", "tags": ["bnpl", "processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (Andel Energi, Norlys, EWII and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Grid tariff (Radius, Cerius and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "District heating (HOFOR, Fjernvarme Fyn and others)",
+      "kind": "utility",
+      "category": "bills",
+      "frequency": "monthly"
+    },
+    {"name": "Water and wastewater", "kind": "utility", "category": "bills", "frequency": "quarterly"},
+    {
+      "name": "YouSee (TV, broadband, mobile)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "YOUSEE",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Norlys / Stofa (broadband, TV)",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "NORLYS",
+      "frequency": "monthly"
+    },
+    {"name": "Telia", "kind": "telecom", "category": "bills", "pattern": "TELIA", "frequency": "monthly"},
+    {"name": "Telenor", "kind": "telecom", "category": "bills", "pattern": "TELENOR", "frequency": "monthly"},
+    {"name": "3 (Tre)", "kind": "telecom", "category": "bills", "pattern": "HI3G", "frequency": "monthly"},
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Viaplay",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "VIAPLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "TV 2 Play",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "TV 2 PLAY",
+      "frequency": "monthly"
+    },
+    {
+      "name": "HBO Max",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "HBO MAX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Podimo",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "PODIMO",
+      "frequency": "monthly"
+    },
+    {"name": "Rent (husleje)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {"name": "Co-op housing charge (boligafgift)", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Owners' association fee (fællesudgifter)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Mortgage-credit payment (realkredit)",
+      "kind": "other",
+      "category": "home",
+      "frequency": "quarterly",
+      "note": "Many realkredit loans are paid quarterly; the bank often spreads it monthly via Betalingsservice."
+    },
+    {
+      "name": "Property taxes (grundskyld, ejendomsværdiskat)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Vehicle tax (grøn ejerafgift)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "semiannual"
+    },
+    {
+      "name": "Home and car insurance (Tryg, Topdanmark, Alka, Codan)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "quarterly"
+    },
+    {
+      "name": "Unemployment fund (a-kasse)",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "monthly",
+      "note": "Voluntary but very common; often paid with union dues."
+    },
+    {"name": "Union dues (fagforening)", "kind": "other", "category": "other", "frequency": "monthly"},
+    {
+      "name": "Childcare (vuggestue, børnehave, SFO)",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Commuter pass (DSB, Rejsekort)",
+      "kind": "subscription",
+      "category": "transport",
+      "frequency": "monthly"
+    },
+    {"name": "Gym (PureGym, SATS)", "kind": "subscription", "category": "health", "frequency": "monthly"}
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.politi.dk/",
+        "verified": "2026-09-26",
+        "source": "https://www.politi.dk/",
+        "note": "Police service line for non-urgent matters: 114."
+      },
+      {
+        "name": "Livslinien (suicide prevention)",
+        "contact": "70 201 201",
+        "channels": ["phone", "chat"],
+        "hours": "Phone every day 09-05; chat weekdays 17-21 and weekends 13-17",
+        "url": "https://www.livslinien.dk/",
+        "verified": "2026-09-26",
+        "source": "https://www.livslinien.dk/",
+        "note": "Anonymous."
+      },
+      {
+        "name": "Psykiatrifondens Rådgivning",
+        "contact": "39 25 25 25",
+        "channels": ["phone", "chat"],
+        "url": "https://psykiatrifonden.dk/",
+        "verified": "2026-09-26",
+        "source": "https://psykiatrifonden.dk/"
+      }
+    ],
+    "debt": [
+      {
+        "name": "Den Sociale Retshjælps Fond (free debt advice)",
+        "contact": "+45 7022 9330",
+        "channels": ["phone"],
+        "hours": "Weekdays 11-15",
+        "free": true,
+        "url": "https://www.socialeretshjaelp.dk/",
+        "verified": "2026-09-26",
+        "source": "https://www.socialeretshjaelp.dk/"
+      }
+    ],
+    "gambling": [
+      {
+        "name": "StopSpillet",
+        "contact": "70 22 28 25",
+        "channels": ["phone", "chat"],
+        "hours": "Mon-Thu 09-21, Fri 09-17; chat Mon-Thu 17-21, Fri 14-17",
+        "free": true,
+        "url": "https://www.stopspillet.dk/",
+        "verified": "2026-09-26",
+        "source": "https://www.stopspillet.dk/",
+        "note": "The Danish Gambling Authority's helpline; self-exclusion via ROFUS (rofus.nu)."
+      }
+    ]
+  },
+  "notes": "Rank blends size and consumer reach: Danske Bank, Nordea, Jyske Bank, Nykredit and AL Sydbank are the systemic banks; mortgage-credit institutions are listed separately because the mortgage is a separate loan. Everyday payments run on Visa/Dankort debit cards and MobilePay (transfers, not spending). Bills are paid through Betalingsservice direct debit, often from a separate budget account. The media licence (medielicens) was phased out and DR is financed through taxes, so there is no licence bill. Merger notes: Sydbank + Arbejdernes Landsbank + Vestjysk Bank = AL Sydbank (8 Dec 2025); Nykredit agreed to buy Spar Nord (Dec 2024). Unverified and left out: the statutory caps on ÅOP and borrowing rate for consumer credit (kreditaftaleloven) could not be read from the primary source; add a rateCaps block once checked. Merchant and recurring sources: chain and operator websites; skat.dk; Danske Bank card page; re:member card page."
+}

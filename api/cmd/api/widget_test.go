@@ -32,8 +32,8 @@ func callMethod(t *testing.T, h http.Handler, method, path, token string, body a
 	return reply{status: rec.Code, header: rec.Header(), body: rec.Body.Bytes()}
 }
 
-// emailLogin e-postayla giriş yapar; erişim ve yenileme token'ı döner.
-func emailLogin(t *testing.T, h http.Handler, box *inbox, email string) (access, refresh string) {
+// emailSession e-postayla giriş yapar; erişim ve yenileme token'ı döner.
+func emailSession(t *testing.T, h http.Handler, box *inbox, email string) (access, refresh string) {
 	t.Helper()
 	if r := call(t, h, "/v1/auth/email/start", "", map[string]any{"email": email}); r.status != http.StatusNoContent {
 		t.Fatalf("email/start: %d %s", r.status, r.body)
@@ -67,7 +67,7 @@ func summaryStatus(t *testing.T, h http.Handler, token string) int {
 
 func TestWidgetTokenScope(t *testing.T) {
 	h, box, _, _ := newTestServer(t, true)
-	access, refresh := emailLogin(t, h, box, "widget@ornek.com")
+	access, refresh := emailSession(t, h, box, "widget@ornek.com")
 	if r := call(t, h, "/v1/auth/widget-token", "", nil); r.status != http.StatusUnauthorized {
 		t.Fatalf("oturumsuz widget-token: %d", r.status)
 	}
@@ -114,7 +114,7 @@ func TestWidgetTokenRevocation(t *testing.T) {
 	h, box, _, _ := newTestServer(t, true)
 
 	// Döndürme: her açılışta yenisi alınır, eskisi geçmez.
-	access, refresh := emailLogin(t, h, box, "iptal@ornek.com")
+	access, refresh := emailSession(t, h, box, "iptal@ornek.com")
 	old := issueWidget(t, h, access)
 	token := issueWidget(t, h, access)
 	if summaryStatus(t, h, old) != http.StatusUnauthorized || summaryStatus(t, h, token) != http.StatusOK {
@@ -130,7 +130,7 @@ func TestWidgetTokenRevocation(t *testing.T) {
 	}
 
 	// Yenileme token'ının tekrar kullanımı aileyi, dolayısıyla widget token'ını iptal eder.
-	access, refresh = emailLogin(t, h, box, "iptal@ornek.com")
+	access, refresh = emailSession(t, h, box, "iptal@ornek.com")
 	token = issueWidget(t, h, access)
 	r := call(t, h, "/v1/auth/refresh", "", map[string]any{"refreshToken": refresh})
 	if r.status != http.StatusOK {
@@ -147,7 +147,7 @@ func TestWidgetTokenRevocation(t *testing.T) {
 	}
 
 	// Hesap silme.
-	access, _ = emailLogin(t, h, box, "iptal@ornek.com")
+	access, _ = emailSession(t, h, box, "iptal@ornek.com")
 	token = issueWidget(t, h, access)
 	if res := gql(t, h, access, `mutation { deleteMyAccount }`, nil); res["data"].(map[string]any)["deleteMyAccount"] != true {
 		t.Fatalf("deleteMyAccount: %v", res)
@@ -159,7 +159,7 @@ func TestWidgetTokenRevocation(t *testing.T) {
 
 func TestWidgetSummaryRateLimit(t *testing.T) {
 	h, box, _, _ := newTestServer(t, false)
-	access, _ := emailLogin(t, h, box, "sinir@ornek.com")
+	access, _ := emailSession(t, h, box, "sinir@ornek.com")
 	token := issueWidget(t, h, access)
 	for i := 1; i <= 20; i++ {
 		if s := summaryStatus(t, h, token); s != http.StatusOK {

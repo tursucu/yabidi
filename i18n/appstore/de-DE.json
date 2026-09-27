@@ -1,0 +1,24 @@
+{
+  "locale": "de-DE",
+  "storefronts": [
+    "DE",
+    "AT",
+    "CH",
+    "LU",
+    "LI"
+  ],
+  "state": "machine",
+  "updated": "2026-09-27",
+  "positioning": "KI-gestützter Finanzmanager",
+  "name": "yabidi: KI-Haushaltsbuch",
+  "subtitle": "Budget, Sparziele, Schulden",
+  "promotionalText": "Schreib oder sprich mit dem KI-Assistenten von yabidi: Er ordnet dein Geld, behält deine Budgets im Blick und plant deine Schuldentilgung. Simulation, keine Beratung.",
+  "description": "yabidi ist dein KI-gestützter Finanzmanager. Schreib oder sprich mit dem Assistenten, und er ordnet dein Geld für dich: Er erfasst deine Ausgaben, hält deine Budgets aktuell, verfolgt deine Sparziele und erstellt einen Plan, um deine Schulden abzubezahlen.\n\nSprich über dein Geld\n• Schreib oder sag „Kaffee 3,50 €“ oder „gestern 45 € im Supermarkt“, und der Assistent macht daraus Umsätze, die du nur noch bestätigst\n• Frag, wohin dein Geld diesen Monat geflossen ist, wie deine Budgets stehen oder wann du schuldenfrei sein könntest\n• Diktiere statt zu tippen, oder erfasse eine Ausgabe mit Siri\n• Der Assistent spricht nur über Geld, antwortet mit Zahlen aus deinen eigenen Daten und ändert nichts ohne deine Bestätigung. Er ist immer als KI gekennzeichnet.\n\nBudgets im Blick\n• Ein Monatsbudget für jede Kategorie\n• Ein Hinweis, wenn ein Budget fast aufgebraucht oder überschritten ist\n• Ein Wochenrückblick auf deine Ausgaben\n\nSparziele und Schulden\n• Sparziele mit Fortschritt und einer Schätzung, wann du sie erreichen könntest\n• Ein Rückzahlungsplan für Kreditkarten, Kredite und Geld, das du Freunden oder Familie schuldest\n• Vergleiche Lawinen- und Schneeballmethode und sieh, was eine zusätzliche Zahlung ändern könnte\nJede Prognose ist eine Simulation, keine Beratung. Die Zahlen kommen aus dem Rechner in yabidi, nicht von der KI.\n\nErinnerungen zur richtigen Zeit\n• Bevor eine Kreditkartenzahlung oder Kreditrate fällig wird\n• Einen Tag vor wiederkehrenden Rechnungen und Abos\n• Wenn ein Budget fast aufgebraucht ist, dazu ein Wochenrückblick\n\nAlle deine Konten an einem Ort\nBankkonten, Bargeld, Kreditkarten, Kredite und Geldanlagen ergeben zusammen dein Nettovermögen. Konten und Kontostände trägst du selbst ein; yabidi fragt nie nach deiner vollständigen Kartennummer, der Kartenprüfnummer (CVV) oder deinen Online-Banking-Zugangsdaten.\n\nPrivat von Anfang an\n• Alle Beträge mit einem Tippen ausblenden\n• Die App mit Face ID sperren\n• Mit Apple, Google oder E-Mail anmelden\n• Account und Daten jederzeit in der App löschen\n\nAuf deinem Home-Bildschirm\nWidgets für deine Ausgaben von heute, dein Budget und dein Nettovermögen.\n\nErst mal umschauen? Probiere yabidi mit Beispieldaten aus, ganz ohne Registrierung.\n\nMit yabidi Premium entfällt das monatliche Limit für Nachrichten an den Assistenten. Die Zahlung wird über deinen Apple Account abgerechnet. Das Abonnement verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalten und kündigen kannst du es in den Einstellungen für deinen Apple Account.\n\nyabidi bietet keine Finanz-, Anlage-, Steuer- oder Rechtsberatung.",
+  "keywords": "finanzen,finanzmanager,geld,ausgaben,sparen,haushaltsplaner,assistent,abo,kredit,schuldenfrei",
+  "whatsNew": "Hallo, hier ist yabidi, dein KI-gestützter Finanzmanager. Schreib oder sprich, um Ausgaben zu erfassen, Budgets zu setzen, für Ziele zu sparen und deine Schulden zu planen.",
+  "notes": [
+    "Repositioned on 27 Sep 2026 to the launch positioning (AI-powered personal finance manager: the assistant with chat and voice first, then budgets, goals, the debt payoff plan and reminders). Same claims and limits as en-US: no receipt or statement scanning, no bank connection, no advice. \"Voice\" means keyboard dictation plus the Siri shortcut.",
+    "\"Haushaltsbuch\" stays in the name because it is the strongest German search term for this kind of app; \"KI-\" carries the positioning. Keywords repeat no word from the name or subtitle.",
+    "Europe launches after the US, Canada and Turkey; review this copy with a native marketer before release."
+  ]
+}

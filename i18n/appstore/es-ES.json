@@ -1,0 +1,20 @@
+{
+  "locale": "es-ES",
+  "storefronts": [
+    "ES"
+  ],
+  "state": "machine",
+  "updated": "2026-09-27",
+  "positioning": "Gestor de finanzas personales con inteligencia artificial",
+  "name": "yabidi: presupuesto con IA",
+  "subtitle": "Control de gastos y ahorro",
+  "promotionalText": "Escribe o habla con el asistente de IA de yabidi: pone en orden tu dinero, controla tus presupuestos y planifica cómo saldar tus deudas. Simulación, no asesoramiento.",
+  "description": "yabidi es tu gestor de finanzas personales con inteligencia artificial. Escribe o habla con su asistente y pondrá en orden tu dinero: registra tus gastos, mantiene tus presupuestos al día, sigue tus objetivos de ahorro y prepara un plan para saldar tus deudas.\n\nHabla de tu dinero\n• Escribe o di «café 3 €» o «45 € en el súper ayer» y el asistente lo convierte en movimientos que tú confirmas\n• Pregunta en qué se te ha ido el dinero este mes, cómo van tus presupuestos o cuándo podrías quedarte sin deudas\n• Dicta en lugar de escribir o añade un gasto con Siri\n• El asistente solo habla de dinero, responde con cifras de tus propios datos y no cambia nada sin tu confirmación. Siempre se indica que es una IA.\n\nPresupuestos al día\n• Un presupuesto mensual para cada categoría\n• Un aviso cuando un presupuesto está casi agotado y cuando se supera\n• Un resumen semanal de tus gastos\n\nObjetivos y plan para saldar deudas\n• Objetivos de ahorro con su progreso y una fecha estimada\n• Un plan de pago para tarjetas de crédito, préstamos y dinero que debes a amigos o familia\n• Compara los métodos avalancha y bola de nieve y descubre qué podría cambiar un pago extra\nCada proyección es una simulación, no asesoramiento. Las cifras salen de la calculadora de yabidi, no de la IA.\n\nRecordatorios a tiempo\n• Antes del vencimiento de una tarjeta o de un préstamo\n• El día antes de un recibo o una suscripción periódica\n• Cuando un presupuesto está casi agotado, además de un resumen semanal\n\nTodas tus cuentas en un solo lugar\nCuentas bancarias, efectivo, tarjetas de crédito, préstamos e inversiones suman tu patrimonio neto. Tú añades tus cuentas y saldos; yabidi nunca te pide el número completo de tu tarjeta, el CVV ni tus claves de banca online.\n\nTu privacidad, primero\n• Oculta todos los importes con un toque\n• Bloquea la app con Face ID\n• Inicia sesión con Apple, Google o tu correo electrónico\n• Elimina tu cuenta y tus datos desde la app cuando quieras\n\nEn tu pantalla de inicio\nWidgets con tus gastos de hoy, tu presupuesto y tu patrimonio neto.\n\n¿Quieres echar un vistazo primero? Prueba yabidi con datos de ejemplo, sin registrarte.\n\nCon yabidi Premium desaparece el límite mensual de mensajes al asistente. El pago se carga en tu Cuenta de Apple. La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu Cuenta de Apple.\n\nyabidi no ofrece asesoramiento financiero, de inversión, fiscal ni legal.",
+  "keywords": "finanzas,personales,dinero,ahorrar,economía,doméstica,hogar,ingresos,deudas,asistente,suscripciones",
+  "whatsNew": "Te presentamos yabidi, tu gestor de finanzas personales con IA. Escribe o habla para registrar gastos, crear presupuestos, ahorrar para tus objetivos y planificar cómo saldar tus deudas.",
+  "notes": [
+    "Repositioned on 27 Sep 2026 to the launch positioning (AI-powered personal finance manager: the assistant with chat and voice first, then budgets, goals, the debt payoff plan and reminders). Same claims and limits as en-US: no receipt or statement scanning, no bank connection, no advice. \"Voice\" means keyboard dictation plus the Siri shortcut.",
+    "\"deudas\" moved from the name to the keywords; \"IA\" moved into the name. Keywords repeat no word from the name or subtitle. \"Recibo\" here means a direct-debited bill, as in Spanish banking.",
+    "Europe launches after the US, Canada and Turkey; review this copy with a native marketer before release."
+  ]
+}

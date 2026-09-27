@@ -43,6 +43,9 @@ const (
 	colDevices       = "devices"
 	colSentReminders = "sentReminders"
 
+	// Profil fotoğrafları (_id = kullanıcı).
+	colPhotos = "userPhotos"
+
 	// Widget'ların salt okunur token'ları.
 	colWidgetTokens = "widgetTokens"
 )
@@ -69,6 +72,10 @@ type Store struct {
 	codes         *mongo.Collection
 	devices       *mongo.Collection
 	sentReminders *mongo.Collection
+
+	photos *mongo.Collection
+
+	reviewLogins *mongo.Collection
 
 	widgets *mongo.Collection
 }
@@ -113,6 +120,10 @@ func Connect(ctx context.Context, uri, database string) (*Store, error) {
 		devices:       db.Collection(colDevices),
 		sentReminders: db.Collection(colSentReminders),
 
+		photos: db.Collection(colPhotos),
+
+		reviewLogins: db.Collection(colReviewLogins),
+
 		widgets: db.Collection(colWidgetTokens),
 	}, nil
 }
@@ -133,6 +144,8 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 	schemas := validators()
 	maps.Copy(schemas, financeValidators())
 	maps.Copy(schemas, notifyValidators())
+	maps.Copy(schemas, photoValidators())
+	maps.Copy(schemas, reviewValidators())
 	maps.Copy(schemas, widgetValidators())
 	for name, schema := range schemas {
 		if err := s.ensureCollection(ctx, name, schema); err != nil {
@@ -170,6 +183,7 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		}
 	}
 	maps.Copy(indexes, s.notifyIndexes())
+	maps.Copy(indexes, s.reviewIndexes())
 	maps.Copy(indexes, s.widgetIndexes())
 	indexes[s.transactions] = append(indexes[s.transactions],
 		mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "date", Value: 1}}})
@@ -211,11 +225,17 @@ func validators() map[string]bson.M {
 			"bsonType": "object",
 			"required": bson.A{"provider", "providerSub", "createdAt"},
 			"properties": bson.M{
-				"provider":      bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderEmail, store.ProviderDev}},
-				"providerSub":   bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
-				"email":         bson.M{"bsonType": "string", "maxLength": 320},
-				"emailVerified": bson.M{"bsonType": "bool"},
-				"displayName":   bson.M{"bsonType": "string", "maxLength": 200},
+				"provider":       bson.M{"enum": bson.A{store.ProviderApple, store.ProviderGoogle, store.ProviderEmail, store.ProviderDev}},
+				"providerSub":    bson.M{"bsonType": "string", "minLength": 1, "maxLength": 320},
+				"email":          bson.M{"bsonType": "string", "maxLength": 320},
+				"emailVerified":  bson.M{"bsonType": "bool"},
+				"emailSetByUser": bson.M{"bsonType": "bool"},
+				"displayName":    bson.M{"bsonType": "string", "maxLength": 200},
+				// Uygulama 50 karakteri zorlar (store.MaxNameLen); burada bayt payı bırakılır.
+				"givenName":     bson.M{"bsonType": "string", "maxLength": 200},
+				"familyName":    bson.M{"bsonType": "string", "maxLength": 200},
+				"nameSetByUser": bson.M{"bsonType": "bool"},
+				"reviewAccount": bson.M{"bsonType": "bool"},
 				"createdAt":     date,
 			},
 		},
@@ -275,12 +295,8 @@ func validators() map[string]bson.M {
 func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Profile, now time.Time) (store.User, error) {
 	now = now.UTC().Truncate(time.Millisecond)
 	filter := bson.D{{Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}}
-	set := bson.D{{Key: "updatedAt", Value: now}, {Key: "lastLoginAt", Value: now}}
-	if p.Email != "" {
-		set = append(set, bson.E{Key: "email", Value: p.Email}, bson.E{Key: "emailVerified", Value: p.EmailVerified})
-	}
 	update := bson.D{
-		{Key: "$set", Value: set},
+		{Key: "$set", Value: bson.D{{Key: "updatedAt", Value: now}, {Key: "lastLoginAt", Value: now}}},
 		{Key: "$setOnInsert", Value: bson.D{{Key: "_id", Value: store.NewID()}, {Key: "createdAt", Value: now}}},
 	}
 	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
@@ -293,14 +309,33 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 	if err != nil {
 		return store.User{}, err
 	}
-	if p.DisplayName != "" && u.DisplayName == "" {
-		_, err = s.users.UpdateOne(ctx,
-			bson.D{{Key: "_id", Value: u.ID}, {Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}},
-			bson.D{{Key: "$set", Value: bson.D{{Key: "displayName", Value: p.DisplayName}}}})
-		if err != nil {
-			return store.User{}, err
-		}
-		u.DisplayName = p.DisplayName
+	before := u
+	if !store.ApplyProfile(&u, p) {
+		return u, nil
+	}
+	// Girişte gelen e-posta ve ad (store.ApplyProfile). Kullanıcı bu arada adresini
+	// ya da adını uygulamada değiştirdiyse seçimi ezilmez: koşul tutmazsa kayıt
+	// yeniden okunur, eksik kalan bir sonraki girişte yazılır.
+	guard := bson.D{{Key: "_id", Value: u.ID}, {Key: "provider", Value: provider}, {Key: "providerSub", Value: sub}}
+	var set bson.D
+	if u.Email != before.Email || u.EmailVerified != before.EmailVerified {
+		set = append(set, bson.E{Key: "email", Value: u.Email}, bson.E{Key: "emailVerified", Value: u.EmailVerified})
+		guard = append(guard, bson.E{Key: "emailSetByUser", Value: bson.D{{Key: "$ne", Value: true}}})
+	}
+	if u.ReviewAccount != before.ReviewAccount {
+		set = append(set, bson.E{Key: "reviewAccount", Value: u.ReviewAccount})
+	}
+	if u.GivenName != before.GivenName || u.FamilyName != before.FamilyName || u.DisplayName != before.DisplayName {
+		set = append(set, bson.E{Key: "givenName", Value: u.GivenName}, bson.E{Key: "familyName", Value: u.FamilyName},
+			bson.E{Key: "displayName", Value: u.DisplayName})
+		guard = append(guard, bson.E{Key: "nameSetByUser", Value: bson.D{{Key: "$ne", Value: true}}})
+	}
+	res, err := s.users.UpdateOne(ctx, guard, bson.D{{Key: "$set", Value: set}})
+	if err != nil {
+		return store.User{}, err
+	}
+	if res.MatchedCount == 0 {
+		return s.GetUser(ctx, u.ID)
 	}
 	return u, nil
 }
@@ -308,6 +343,54 @@ func (s *Store) UpsertUser(ctx context.Context, provider, sub string, p store.Pr
 func (s *Store) GetUser(ctx context.Context, userID store.ID) (store.User, error) {
 	var u store.User
 	err := s.users.FindOne(ctx, bson.D{{Key: "_id", Value: userID}}).Decode(&u)
+	return u, notFound(err)
+}
+
+func (s *Store) SetUserName(ctx context.Context, userID store.ID, given, family string, now time.Time) (store.User, error) {
+	given, family = store.CleanName(given), store.CleanName(family)
+	set := bson.D{
+		{Key: "givenName", Value: given},
+		{Key: "familyName", Value: family},
+		{Key: "displayName", Value: store.JoinName(given, family)},
+		{Key: "nameSetByUser", Value: true},
+		{Key: "updatedAt", Value: now.UTC().Truncate(time.Millisecond)},
+	}
+	var u store.User
+	err := s.users.FindOneAndUpdate(ctx, bson.D{{Key: "_id", Value: userID}}, bson.D{{Key: "$set", Value: set}},
+		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&u)
+	if err != nil {
+		return store.User{}, notFound(err)
+	}
+	// Yazılmış selamlama adı silinir: selamlama yeniden adı izler.
+	if _, err := s.profiles.UpdateOne(ctx, bson.D{{Key: "_id", Value: userID}},
+		bson.D{{Key: "$unset", Value: bson.D{{Key: "userName", Value: ""}}}}); err != nil {
+		return store.User{}, fmt.Errorf("%s: %w", colProfiles, err)
+	}
+	return u, nil
+}
+
+func (s *Store) SetUserEmail(ctx context.Context, userID store.ID, email string, now time.Time) (store.User, error) {
+	cur, err := s.GetUser(ctx, userID)
+	if err != nil {
+		return store.User{}, err
+	}
+	set := bson.D{
+		{Key: "email", Value: email},
+		{Key: "emailVerified", Value: true},
+		{Key: "updatedAt", Value: now.UTC().Truncate(time.Millisecond)},
+	}
+	if cur.Provider == store.ProviderEmail {
+		// Giriş kimliği de değişir; (provider, providerSub) tekil indeksi başka hesabın adresini reddeder.
+		set = append(set, bson.E{Key: "providerSub", Value: email})
+	} else {
+		set = append(set, bson.E{Key: "emailSetByUser", Value: true})
+	}
+	var u store.User
+	err = s.users.FindOneAndUpdate(ctx, bson.D{{Key: "_id", Value: userID}, {Key: "provider", Value: cur.Provider}},
+		bson.D{{Key: "$set", Value: set}}, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&u)
+	if mongo.IsDuplicateKeyError(err) {
+		return store.User{}, store.ErrTaken
+	}
 	return u, notFound(err)
 }
 

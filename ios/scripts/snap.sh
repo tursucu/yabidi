@@ -2,15 +2,23 @@
 # Ekran görüntüsü seti çeker (tekleştirmenin görünümü bozmadığını kanıtlamak için).
 # Kullanım: ios/scripts/snap.sh <Yabidi.app yolu> <çıktı klasörü> [light dark]
 # Ayrı "yabidi-snap" simülatörünü kullanır; saat 9:41'e, uygulama saati -ybClockTime ile sabitlenir.
+# Başka bir simülatör için adını YB_SIM ile ver (ör. web sitesi görselleri: YB_SIM=yabidi-web).
+# Örnek veri seti cihazın dilinden ve bölgesinden seçilir (DemoMarket; yabidi-snap'te bölge TR → Türkiye seti).
+# Başka bir set için YB_DEMO_MARKET=us|ca|tr ver (uygulamaya -ybDemoMarket geçer). Kimlikler (0A…05 kart,
+# 0A…01 banka, 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu) üç sette de aynı görevdedir.
+# Makine yüklüyken ekran açılış animasyonunda yakalanabilir; bekleme süresini YB_SNAP_WAIT ile uzat (saniye, varsayılan 3.5).
 set -euo pipefail
 APP=$1; OUT=$2; shift 2
 if (( $# )); then THEMES=("$@"); else THEMES=(light dark); fi
-UDID=$(xcrun simctl list devices -j | python3 -c "
-import json,sys
+SIM=${YB_SIM:-yabidi-snap}
+DEMO_MARKET=${YB_DEMO_MARKET:-}
+WAIT=${YB_SNAP_WAIT:-3.5}
+UDID=$(xcrun simctl list devices -j | SIM=$SIM python3 -c "
+import json,os,sys
 for rt, devs in json.load(sys.stdin)['devices'].items():
     for d in devs:
-        if d['name'] == 'yabidi-snap': print(d['udid'])")
-[[ -z "$UDID" ]] && { echo "yabidi-snap simülatörü yok"; exit 1; }
+        if d['name'] == os.environ['SIM']: print(d['udid'])")
+[[ -z "$UDID" ]] && { echo "$SIM simülatörü yok"; exit 1; }
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
@@ -34,6 +42,7 @@ SCREENS=(
   "report|yabidi://report"
   "notifications|yabidi://notifications"
   "settings|yabidi://settings"
+  "profile|yabidi://profile"
   "search|yabidi://search"
   "recurring|yabidi://recurring"
   "account-detail|yabidi://account/$MAAS"
@@ -53,9 +62,10 @@ for theme in $THEMES; do
     name=${entry%%|*}; url=${entry#*|}
     xcrun simctl terminate "$UDID" com.yabidi.app 2>/dev/null || true
     args=(-ybDemoData YES -yb.session active -yb.faceID NO -yb.appearance $theme -ybClockTime 09:41)
+    [[ -n "$DEMO_MARKET" ]] && args+=(-ybDemoMarket "$DEMO_MARKET")
     [[ -n "$url" ]] && args+=(-ybOpen "$url")
     xcrun simctl launch "$UDID" com.yabidi.app $args >/dev/null
-    sleep 3.5
+    sleep $WAIT
     xcrun simctl io "$UDID" screenshot "$OUT/$name-$theme.png" >/dev/null 2>&1 || { sleep 1; xcrun simctl io "$UDID" screenshot "$OUT/$name-$theme.png" >/dev/null; }
     echo "$name-$theme"
   done

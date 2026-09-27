@@ -7,7 +7,8 @@ import os
 /// (`shared`); iki örnek aynı yenileme token'ını ayrı ayrı yenilerse sunucu bunu tekrar kullanım sayar ve oturum
 /// ailesini kapatır.
 ///
-/// Erişim token'ı yalnızca bellekte durur. Keychain'de (`com.yabidi.app.auth`) yenileme token'ı ve kullanıcı özeti durur.
+/// Erişim token'ı yalnızca bellekte durur. Keychain'de (`com.yabidi.app.auth`) yenileme token'ı ile kullanıcının kimliği ve
+/// sağlayıcısı durur; ad ve e-posta telefona yazılmaz (`AuthUser.forStorage`, ad ve fotoğraf bellekte: `ProfileService`).
 /// Ekran durumu (`yb.session`) kurulum akışınındır; servis yalnızca çıkışta ve oturum düştüğünde onu `signedOut` yapar.
 @Observable
 final class AuthService {
@@ -131,7 +132,7 @@ final class AuthService {
         let user = AuthUser(id: "dev", displayName: "Geliştirici", email: nil, provider: .dev)
         refreshTask = nil
         session = AuthSession(accessToken: value, accessTokenExpiresAt: .distantFuture, refreshToken: nil, user: user)
-        persist(StoredSession(refreshToken: nil, devToken: value, user: user))
+        persist(StoredSession(refreshToken: nil, devToken: value, user: user.forStorage))
         return user
     }
     #endif
@@ -247,7 +248,7 @@ final class AuthService {
         let adopted = AuthSession(accessToken: response.accessToken,
                                   accessTokenExpiresAt: Date().addingTimeInterval(TimeInterval(max(0, response.expiresIn))),
                                   refreshToken: response.refreshToken, user: response.user)
-        persist(StoredSession(refreshToken: response.refreshToken, devToken: nil, user: response.user))
+        persist(StoredSession(refreshToken: response.refreshToken, devToken: nil, user: response.user.forStorage))
         // Yeni oturum: eski oturumun süren yenilemesine yeni çağrılar bağlanmasın.
         refreshTask = nil
         session = adopted
@@ -290,6 +291,10 @@ nonisolated enum VerificationError: LocalizedError, Sendable, Equatable {
     case tooManyRequests(retryAfter: Int?)
     /// `unavailable` (503): e-posta şu an gönderilemiyor.
     case unavailable
+    /// `email_taken` (409, e-posta değişikliği): adres başka bir yabidi hesabının giriş adresi.
+    case emailTaken
+    /// `email_unchanged` (400, e-posta değişikliği): adres zaten hesapta kayıtlı.
+    case emailUnchanged
 
     var errorDescription: String? {
         switch self {
@@ -307,6 +312,10 @@ nonisolated enum VerificationError: LocalizedError, Sendable, Equatable {
             }
         case .unavailable:
             String(localized: "Kod şu an gönderilemiyor. Biraz sonra tekrar dene.")
+        case .emailTaken:
+            String(localized: "Bu adresle açılmış başka bir yabidi hesabı var. Başka bir adres yaz.")
+        case .emailUnchanged:
+            String(localized: "Bu adres zaten hesabında kayıtlı.")
         }
     }
 
@@ -331,6 +340,8 @@ nonisolated enum VerificationError: LocalizedError, Sendable, Equatable {
             let seconds = retryAfter.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }.flatMap { $0 > 0 ? $0 : nil }
             return VerificationError.tooManyRequests(retryAfter: seconds)
         case "unavailable": return VerificationError.unavailable
+        case "email_taken": return VerificationError.emailTaken
+        case "email_unchanged": return VerificationError.emailUnchanged
         default: return error
         }
     }

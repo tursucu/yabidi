@@ -67,6 +67,8 @@ nonisolated enum APIError: LocalizedError, Sendable, Equatable {
             String(localized: "Aradığın kayıt bulunamadı.")
         case "ai_unavailable":
             String(localized: "Asistan şu an kullanılamıyor.")
+        case "unsupported_image", "invalid_image":
+            String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf seç.")
         default:
             status >= 400 && status < 500
                 ? String(localized: "İstek işlenemedi. Uygulamayı güncelleyip tekrar dene.")

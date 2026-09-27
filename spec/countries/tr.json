@@ -1,0 +1,1742 @@
+{
+  "$schema": "./schema.json",
+  "country": "TR",
+  "name": { "en": "Türkiye", "local": "Türkiye", "tr": "Türkiye" },
+  "asOf": "2026-09-26",
+  "currency": "TRY",
+  "languages": ["tr-TR"],
+  "weekStart": "monday",
+  "timeZone": "Europe/Istanbul",
+  "payFrequency": {
+    "common": ["monthly"],
+    "note": "Labour Law 4857 art. 32: wages are paid at least monthly (contracts may shorten this to weekly; weekly pay survives in some trades). Civil servants are paid monthly in advance (Law 657 art. 164); SGK pensions are monthly.",
+    "sources": ["https://www.mevzuat.gov.tr/mevzuatmetin/1.5.4857.pdf", "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.657.pdf"]
+  },
+  "categoryOrder": [
+    "market", "food", "bills", "home", "transport", "fuel", "shopping", "health", "education", "kids", "personalCare", "entertainment", "travel", "insurance", "taxes",
+    "fees", "pets", "giftsDonations", "savings", "other", "income"
+  ],
+  "institutions": [
+    {
+      "id": "tr.ziraat",
+      "name": "Ziraat Bankası",
+      "legalName": "T.C. Ziraat Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["ZIRAAT", "ZIRAAT BANKASI", "TC ZIRAAT BANKASI", "T C ZIRAAT BANKASI", "BANKKART"],
+      "brands": ["Bankkart"],
+      "domain": "ziraatbank.com.tr",
+      "group": "Ziraat Finans Grubu",
+      "note": "State-owned; largest bank by assets. Card programme: Bankkart; many SGK pensions are paid here.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.ziraatbank.com.tr/tr"]
+    },
+    {
+      "id": "tr.isbank",
+      "name": "İş Bankası",
+      "legalName": "Türkiye İş Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["IS BANKASI", "ISBANK", "T IS BANKASI", "TURKIYE IS BANKASI", "MAXIMILES"],
+      "brands": ["Maximum", "Maximiles", "Maximum Genç"],
+      "domain": "isbank.com.tr",
+      "note": "Largest private bank. Card programme: Maximum (also Maximiles, Maximum Genç); the Maximum network is shared with partner banks such as ON Dijital/Burgan.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.isbank.com.tr/", "https://www.maximum.com.tr/faiz-ve-ucretler"]
+    },
+    {
+      "id": "tr.garanti-bbva",
+      "name": "Garanti BBVA",
+      "legalName": "Türkiye Garanti Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 3,
+      "aliases": ["GARANTI BBVA", "GARANTI BANKASI", "T GARANTI BANKASI", "TURKIYE GARANTI BANKASI", "BONUS CARD", "SHOP FLY"],
+      "brands": ["Bonus", "Bonus Platinum", "Miles&Smiles", "Shop&Fly"],
+      "domain": "garantibbva.com.tr",
+      "group": "BBVA",
+      "note": "Owns the Bonus card programme (Bonus, Bonus Platinum, Miles&Smiles, Shop&Fly); Bonus-network cards are also issued by TEB, ING, Şekerbank, Alternatif Bank, ICBC Turkey and Türkiye Finans (Happy Kart), so BONUS on a statement does not prove a Garanti card. Card programme names are in brands (search only); bare BONUS, WORLD, MAXIMUM, WINGS and ADIOS are not statement aliases because they are common words.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.garantibbva.com.tr/"]
+    },
+    {
+      "id": "tr.yapi-kredi",
+      "name": "Yapı Kredi",
+      "legalName": "Yapı ve Kredi Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 4,
+      "aliases": ["YAPI KREDI", "YKB", "YAPI VE KREDI BANKASI", "YAPIKREDI", "WORLDCARD"],
+      "brands": ["World", "Worldcard", "adios", "Crystal", "Play", "World PAY"],
+      "domain": "yapikredi.com.tr",
+      "group": "Koç Holding",
+      "note": "Owns the World card programme (Worldcard, World Gold/Platinum, adios, Crystal, Play, Opet Worldcard, World PAY); World-network cards are also issued by Albaraka, Anadolubank and others.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.yapikredi.com.tr/kartlar/kredi-kartlari"]
+    },
+    {
+      "id": "tr.akbank",
+      "name": "Akbank",
+      "legalName": "Akbank T.A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 5,
+      "aliases": ["AKBANK", "AKBANK TAS", "AXESS"],
+      "brands": ["Axess", "Wings"],
+      "domain": "akbank.com",
+      "group": "Sabancı Holding",
+      "note": "Card programmes: Axess and Wings (Axess network also used by Odeabank cards). Tosla (e-money) is an Akbank company.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.akbank.com/"]
+    },
+    {
+      "id": "tr.vakifbank",
+      "name": "VakıfBank",
+      "legalName": "Türkiye Vakıflar Bankası T.A.O.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 6,
+      "aliases": ["VAKIFBANK", "VAKIF BANK", "T VAKIFLAR BANKASI", "TURKIYE VAKIFLAR BANKASI"],
+      "domain": "vakifbank.com.tr",
+      "note": "State-controlled; one of the largest banks by assets. Card programme names not verified in this pass.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.vakifbank.com.tr/tr"]
+    },
+    {
+      "id": "tr.halkbank",
+      "name": "Halkbank",
+      "legalName": "Türkiye Halk Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 7,
+      "aliases": ["HALKBANK", "HALK BANKASI", "T HALK BANKASI", "TURKIYE HALK BANKASI", "PARAF"],
+      "brands": ["Paraf", "Paraf Gençiz"],
+      "domain": "halkbank.com.tr",
+      "note": "State-owned. Card programme: Paraf (Paraf Gençiz, Paraf RingPay).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.halkbank.com.tr/"]
+    },
+    {
+      "id": "tr.qnb",
+      "name": "QNB",
+      "legalName": "QNB Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 8,
+      "aliases": ["QNB", "QNB BANK", "QNB FINANSBANK", "FINANSBANK", "CARDFINANS", "QNB KART"],
+      "brands": ["CardFinans"],
+      "domain": "qnb.com.tr",
+      "group": "QNB Group",
+      "note": "Formerly QNB Finansbank A.Ş. (old statements say FINANSBANK/CARDFINANS). Enpara was split into Enpara Bank A.Ş. (BDDK approval of the division, 21.08.2025).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.qnb.com.tr/", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1307"]
+    },
+    {
+      "id": "tr.denizbank",
+      "name": "DenizBank",
+      "legalName": "DenizBank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 9,
+      "aliases": ["DENIZBANK", "DENIZ BANK"],
+      "domain": "denizbank.com",
+      "group": "Emirates NBD",
+      "note": "Card programme names not verified in this pass.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.denizbank.com/"]
+    },
+    {
+      "id": "tr.enpara",
+      "name": "Enpara",
+      "legalName": "Enpara Bank A.Ş.",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 10,
+      "aliases": ["ENPARA", "ENPARA COM", "ENPARA BANK"],
+      "domain": "enpara.com",
+      "group": "QNB Group",
+      "note": "Branchless bank: operating licence 15.08.2024, business split out of QNB Bank A.Ş. in 2025. Fee-free credit card (no annual fee) and free QNB ATM use.",
+      "sources": [
+        "https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1250", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1307",
+        "https://www.enpara.com/"
+      ]
+    },
+    {
+      "id": "tr.kuveyt-turk",
+      "name": "Kuveyt Türk",
+      "legalName": "Kuveyt Türk Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 11,
+      "aliases": ["KUVEYT TURK", "KUVEYTTURK", "SAGLAM KART"],
+      "brands": ["Sağlam Kart"],
+      "domain": "kuveytturk.com.tr",
+      "group": "Kuwait Finance House",
+      "note": "Katılım bankası (participation bank: profit-share accounts, no interest); largest participation bank. Card: Sağlam Kart.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.kuveytturk.com.tr/"]
+    },
+    {
+      "id": "tr.teb",
+      "name": "TEB",
+      "legalName": "Türk Ekonomi Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 12,
+      "aliases": ["TEB", "TURK EKONOMI BANKASI", "CEPTETEB"],
+      "brands": ["TEB Bonus", "CEPTETEB"],
+      "domain": "teb.com.tr",
+      "group": "BNP Paribas",
+      "note": "Issues Bonus-network cards (TEB Bonus); digital brand CEPTETEB.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.teb.com.tr/kartlar/"]
+    },
+    {
+      "id": "tr.ing",
+      "name": "ING",
+      "legalName": "ING Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 13,
+      "aliases": ["ING", "ING BANK"],
+      "brands": ["ING Bonus Card"],
+      "domain": "ing.com.tr",
+      "group": "ING Group",
+      "note": "Issues Bonus-network cards (ING Bonus Card); fee-free credit card offer.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.ing.com.tr/tr/sizin-icin/kartlar"]
+    },
+    {
+      "id": "tr.papara",
+      "name": "Papara",
+      "legalName": "Papara Elektronik Para A.Ş.",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 14,
+      "aliases": ["PAPARA"],
+      "domain": "papara.com",
+      "group": "Türkiye Emlak Katılım Bankası",
+      "note": "E-money wallet with prepaid cards, very popular with young users. TMSF took over management in 2025; TCMB cancelled the licence on 31.10.2025 but a court stayed the cancellation (Dec 2025) and Papara is still on TCMB's e-money list; TMSF sold it to Türkiye Emlak Katılım Bankası in April 2026. Card and bill-payment services were being reopened in Sept 2026 — re-check status.",
+      "sources": [
+        "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Odeme+Hizmetleri/Elektronik+Para+Kuruluslari",
+        "https://shiftdelete.net/papara-geri-donuyor-mahkeme-lisans-iptalini-durdurdu",
+        "https://webrazzi.com/2026/04/16/papara-tmsf-ihalesiyle-emlak-katilim-bankasi-na-devrediliyor/"
+      ]
+    },
+    {
+      "id": "tr.turkiye-finans",
+      "name": "Türkiye Finans",
+      "legalName": "Türkiye Finans Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 15,
+      "aliases": ["TURKIYE FINANS", "HAPPY KART"],
+      "brands": ["Happy Kart"],
+      "domain": "turkiyefinans.com.tr",
+      "group": "Saudi National Bank",
+      "note": "Katılım bankası (participation bank). Card: Happy Kart (Bonus network).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.turkiyefinans.com.tr/tr-tr/Sayfalar/default.aspx"]
+    },
+    {
+      "id": "tr.vakif-katilim",
+      "name": "Vakıf Katılım",
+      "legalName": "Vakıf Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 16,
+      "aliases": ["VAKIF KATILIM", "VKART"],
+      "brands": ["VKart"],
+      "domain": "vakifkatilim.com.tr",
+      "note": "Katılım bankası (state-owned participation bank). Card: VKart.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.vakifkatilim.com.tr/tr"]
+    },
+    {
+      "id": "tr.ziraat-katilim",
+      "name": "Ziraat Katılım",
+      "legalName": "Ziraat Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 17,
+      "aliases": ["ZIRAAT KATILIM"],
+      "domain": "ziraatkatilim.com.tr",
+      "group": "Ziraat Finans Grubu",
+      "note": "Katılım bankası (state-owned participation bank).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.ziraatkatilim.com.tr/"]
+    },
+    {
+      "id": "tr.albaraka",
+      "name": "Albaraka Türk",
+      "legalName": "Albaraka Türk Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 18,
+      "aliases": ["ALBARAKA", "ALBARAKA TURK"],
+      "domain": "albaraka.com.tr",
+      "group": "Albaraka Group",
+      "note": "Katılım bankası (participation bank); cards on the World network/TROY.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.albaraka.com.tr/tr"]
+    },
+    {
+      "id": "tr.emlak-katilim",
+      "name": "Emlak Katılım",
+      "legalName": "Türkiye Emlak Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 19,
+      "aliases": ["EMLAK KATILIM", "EMLAK KATILIM BANKASI"],
+      "domain": "emlakkatilim.com.tr",
+      "note": "Katılım bankası (state-owned participation bank). Bought Papara from TMSF in April 2026.",
+      "sources": [
+        "https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.emlakkatilim.com.tr/tr",
+        "https://webrazzi.com/2026/04/16/papara-tmsf-ihalesiyle-emlak-katilim-bankasi-na-devrediliyor/"
+      ]
+    },
+    {
+      "id": "tr.tosla",
+      "name": "Tosla",
+      "legalName": "Aköde Elektronik Para ve Ödeme Hizmetleri A.Ş.",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 20,
+      "aliases": ["TOSLA", "AKODE"],
+      "domain": "tosla.com",
+      "group": "Akbank",
+      "note": "Akbank's e-money wallet and prepaid card (licensed entity Aköde).",
+      "sources": ["https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Odeme+Hizmetleri/Elektronik+Para+Kuruluslari", "https://tosla.com/"]
+    },
+    {
+      "id": "tr.midas",
+      "name": "Midas",
+      "legalName": "Midas Menkul Değerler A.Ş.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 21,
+      "aliases": ["MIDAS", "MIDAS MENKUL"],
+      "domain": "getmidas.com",
+      "note": "App broker for BIST, US and European shares and crypto; very popular with young investors.",
+      "sources": ["https://www.getmidas.com/"]
+    },
+    {
+      "id": "tr.anadolu-hayat",
+      "name": "Anadolu Hayat Emeklilik",
+      "legalName": "Anadolu Hayat Emeklilik A.Ş.",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 22,
+      "aliases": ["ANADOLU HAYAT", "ANADOLU HAYAT EMEKLILIK"],
+      "domain": "anadoluhayat.com.tr",
+      "group": "Türkiye İş Bankası",
+      "note": "BES/OKS pension company; among the largest by fund size (ranking order of pension companies not re-verified for 2026).",
+      "sources": ["https://www.egm.org.tr/bilgi-merkezi/emeklilik-sirketlerine-erisim/", "https://www.anadoluhayat.com.tr/"]
+    },
+    {
+      "id": "tr.turkiye-hayat",
+      "name": "Türkiye Hayat Emeklilik",
+      "legalName": "Türkiye Hayat ve Emeklilik A.Ş.",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 23,
+      "aliases": ["TURKIYE HAYAT", "TURKIYE HAYAT EMEKLILIK"],
+      "domain": "turkiyehayatemeklilik.com.tr",
+      "group": "Türkiye Sigorta",
+      "note": "State-linked BES/OKS company sold through public banks; among the largest by participants.",
+      "sources": ["https://www.egm.org.tr/bilgi-merkezi/emeklilik-sirketlerine-erisim/", "https://www.turkiyehayatemeklilik.com.tr/"]
+    },
+    {
+      "id": "tr.allianz-yasam",
+      "name": "Allianz Yaşam ve Emeklilik",
+      "legalName": "Allianz Yaşam ve Emeklilik A.Ş.",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 24,
+      "aliases": ["ALLIANZ YASAM", "ALLIANZ YASAM VE EMEKLILIK"],
+      "domain": "allianz.com.tr",
+      "group": "Allianz",
+      "note": "Large BES/OKS company.",
+      "sources": ["https://www.egm.org.tr/bilgi-merkezi/emeklilik-sirketlerine-erisim/", "https://www.allianz.com.tr/"]
+    },
+    {
+      "id": "tr.agesa",
+      "name": "AgeSA",
+      "legalName": "AgeSA Hayat ve Emeklilik A.Ş.",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 25,
+      "aliases": ["AGESA"],
+      "domain": "agesa.com.tr",
+      "group": "Sabancı Holding / Ageas",
+      "note": "Large BES/OKS company (formerly Avivasa).",
+      "sources": ["https://www.egm.org.tr/bilgi-merkezi/emeklilik-sirketlerine-erisim/", "https://www.agesa.com.tr/"]
+    },
+    {
+      "id": "tr.garanti-bbva-emeklilik",
+      "name": "Garanti BBVA Emeklilik",
+      "legalName": "Garanti BBVA Emeklilik ve Hayat A.Ş.",
+      "type": "pensionProvider",
+      "kinds": ["investment"],
+      "rank": 26,
+      "aliases": ["GARANTI BBVA EMEKLILIK", "GARANTI EMEKLILIK"],
+      "domain": "garantibbvaemeklilik.com.tr",
+      "group": "Garanti BBVA",
+      "note": "Large BES/OKS company.",
+      "sources": ["https://www.egm.org.tr/bilgi-merkezi/emeklilik-sirketlerine-erisim/", "https://www.garantibbvaemeklilik.com.tr/"]
+    },
+    {
+      "id": "tr.sekerbank",
+      "name": "Şekerbank",
+      "legalName": "Şekerbank T.A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 27,
+      "aliases": ["SEKERBANK", "SEKER BANK"],
+      "brands": ["Şekerbank Bonus", "Diamond Kart"],
+      "domain": "sekerbank.com.tr",
+      "note": "Issues Bonus-network cards and its own Diamond Kart.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.sekerbank.com.tr/"]
+    },
+    {
+      "id": "tr.fibabanka",
+      "name": "Fibabanka",
+      "legalName": "Fibabanka A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 28,
+      "aliases": ["FIBABANKA", "FIBA BANKA"],
+      "domain": "fibabanka.com.tr",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.fibabanka.com.tr/"]
+    },
+    {
+      "id": "tr.hsbc",
+      "name": "HSBC",
+      "legalName": "HSBC Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 29,
+      "aliases": ["HSBC", "HSBC BANK", "HSBC ADVANTAGE"],
+      "brands": ["Advantage"],
+      "domain": "hsbc.com.tr",
+      "group": "HSBC",
+      "note": "Card programme: Advantage.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.hsbc.com.tr/"]
+    },
+    {
+      "id": "tr.odeabank",
+      "name": "Odeabank",
+      "legalName": "Odea Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 30,
+      "aliases": ["ODEABANK", "ODEA BANK"],
+      "brands": ["Odea Axess"],
+      "domain": "odeabank.com.tr",
+      "note": "Cards run on the Axess network (Odea Masrafsız/Ayrıcalıklı Kart).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.odeabank.com.tr/bireysel/kartlar"]
+    },
+    {
+      "id": "tr.on-dijital",
+      "name": "ON Dijital (Burgan Bank)",
+      "legalName": "Burgan Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 31,
+      "aliases": ["ON DIJITAL", "BURGAN", "BURGAN BANK"],
+      "domain": "on.com.tr",
+      "group": "Burgan Bank Group",
+      "note": "ON Dijital is Burgan Bank's retail brand; the burgan.com.tr site says Burgan Mobil stopped on 4 September and retail banking continues in ON. No sale of Burgan Bank Türkiye found (still on the BDDK list). ON cards use the Maximum network; ON offers Hepsiburada and Migros alışveriş kredisi.",
+      "sources": [
+        "https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.burgan.com.tr/", "https://on.com.tr/",
+        "https://www.aa.com.tr/tr/isdunyasi/finans/burgan-bank-on-dijital-bankacilikta-hedef-buyuttu/693767"
+      ]
+    },
+    {
+      "id": "tr.alternatif-bank",
+      "name": "Alternatif Bank",
+      "legalName": "Alternatifbank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 32,
+      "aliases": ["ALTERNATIF BANK", "ALTERNATIFBANK", "ABANK"],
+      "domain": "alternatifbank.com.tr",
+      "group": "Commercial Bank (Qatar)",
+      "note": "Issues Bonus-network cards.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.alternatifbank.com.tr/"]
+    },
+    {
+      "id": "tr.anadolubank",
+      "name": "Anadolubank",
+      "legalName": "Anadolubank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 33,
+      "aliases": ["ANADOLUBANK", "ANADOLU BANK"],
+      "brands": ["Anadolubank Worldcard"],
+      "domain": "anadolubank.com.tr",
+      "note": "Cards on the World network (Anadolubank Worldcard).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.anadolubank.com.tr/sizin-icin"]
+    },
+    {
+      "id": "tr.icbc-turkey",
+      "name": "ICBC Turkey",
+      "legalName": "ICBC Turkey Bank A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 34,
+      "aliases": ["ICBC", "ICBC TURKEY"],
+      "domain": "icbc.com.tr",
+      "group": "ICBC",
+      "note": "Issues Bonus-network and UnionPay cards.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.icbc.com.tr/tr/"]
+    },
+    {
+      "id": "tr.paycell",
+      "name": "Paycell",
+      "legalName": "Turkcell Ödeme ve Elektronik Para Hizmetleri A.Ş.",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 35,
+      "aliases": ["PAYCELL"],
+      "domain": "paycell.com.tr",
+      "group": "Turkcell",
+      "note": "Turkcell's e-money wallet and card.",
+      "sources": [
+        "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Odeme+Hizmetleri/Elektronik+Para+Kuruluslari", "https://www.paycell.com.tr/"
+      ]
+    },
+    {
+      "id": "tr.hepsipay",
+      "name": "Hepsipay",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 36,
+      "aliases": ["HEPSIPAY"],
+      "domain": "hepsipay.com",
+      "group": "Hepsiburada (Kaspi.kz)",
+      "note": "Hepsiburada's wallet. Licensed entity not confirmed in this pass (likely D Ödeme Elektronik Para ve Ödeme Hizmetleri A.Ş. on the TCMB list).",
+      "sources": ["https://www.hepsipay.com/"]
+    },
+    {
+      "id": "tr.is-yatirim",
+      "name": "İş Yatırım",
+      "legalName": "İş Yatırım Menkul Değerler A.Ş.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 37,
+      "aliases": ["IS YATIRIM"],
+      "domain": "isyatirim.com.tr",
+      "group": "Türkiye İş Bankası",
+      "sources": ["https://www.isyatirim.com.tr/tr-tr/Sayfalar/default.aspx"]
+    },
+    {
+      "id": "tr.garanti-bbva-yatirim",
+      "name": "Garanti BBVA Yatırım",
+      "legalName": "Garanti Yatırım Menkul Kıymetler A.Ş.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 38,
+      "aliases": ["GARANTI YATIRIM", "GARANTI BBVA YATIRIM"],
+      "domain": "garantibbvayatirim.com.tr",
+      "group": "Garanti BBVA",
+      "sources": ["https://www.garantibbvayatirim.com.tr/"]
+    },
+    {
+      "id": "tr.yapi-kredi-yatirim",
+      "name": "Yapı Kredi Yatırım",
+      "legalName": "Yapı Kredi Yatırım Menkul Değerler A.Ş.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 39,
+      "aliases": ["YAPI KREDI YATIRIM"],
+      "domain": "ykyatirim.com.tr",
+      "group": "Yapı Kredi",
+      "sources": ["https://www.ykyatirim.com.tr/"]
+    },
+    {
+      "id": "tr.gedik",
+      "name": "Gedik Yatırım",
+      "legalName": "Gedik Yatırım Menkul Değerler A.Ş.",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 40,
+      "aliases": ["GEDIK YATIRIM", "GEDIK"],
+      "domain": "gedik.com",
+      "sources": ["https://gedik.com/"]
+    },
+    {
+      "id": "tr.paribu",
+      "name": "Paribu",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 41,
+      "aliases": ["PARIBU"],
+      "domain": "paribu.com",
+      "note": "Crypto-asset platform (also BIST/US share trading). Crypto platforms have been licensed and supervised by SPK since the 2024 Capital Markets Law amendment — licence status not re-checked in this pass.",
+      "sources": ["https://www.paribu.com/"]
+    },
+    {
+      "id": "tr.btcturk",
+      "name": "BtcTurk",
+      "type": "broker",
+      "kinds": ["investment"],
+      "rank": 42,
+      "aliases": ["BTCTURK"],
+      "domain": "btcturk.com",
+      "note": "Crypto-asset platform (SPK regime since 2024; licence status not re-checked).",
+      "sources": ["https://www.btcturk.com/"]
+    },
+    {
+      "id": "tr.ziraat-dinamik",
+      "name": "Ziraat Dinamik",
+      "legalName": "Ziraat Dinamik Banka A.Ş.",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 43,
+      "aliases": ["ZIRAAT DINAMIK", "DINAMIK BANKA"],
+      "domain": "ziraatdinamik.com.tr",
+      "group": "Ziraat Finans Grubu",
+      "note": "Digital bank licensed 31.10.2024 (Ziraat group): TL/FX/gold accounts.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.ziraatdinamik.com.tr/"]
+    },
+    {
+      "id": "tr.tom-bank",
+      "name": "TOM Bank",
+      "legalName": "T.O.M. Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 44,
+      "aliases": ["TOM BANK", "TOM KATILIM"],
+      "domain": "tombank.com.tr",
+      "note": "Katılım bankası (digital participation bank).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.tombank.com.tr/"]
+    },
+    {
+      "id": "tr.hayat-finans",
+      "name": "Hayat Finans",
+      "legalName": "Hayat Finans Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 45,
+      "aliases": ["HAYAT FINANS"],
+      "domain": "hayatfinans.com.tr",
+      "group": "Hayat Holding",
+      "note": "Katılım bankası (digital participation bank).",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://hayatfinans.com.tr/"]
+    },
+    {
+      "id": "tr.colendi",
+      "name": "Colendi Bank",
+      "legalName": "Colendi Bank A.Ş.",
+      "type": "neobank",
+      "kinds": ["bank", "creditCard"],
+      "rank": 46,
+      "aliases": ["COLENDI", "COLENDI BANK"],
+      "domain": "colendibank.com",
+      "note": "Digital bank licensed 31.10.2024: current and time accounts, KMH, virtual debit card.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1256", "https://www.colendibank.com/"]
+    },
+    {
+      "id": "tr.dunya-katilim",
+      "name": "Dünya Katılım",
+      "legalName": "Dünya Katılım Bankası A.Ş.",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 47,
+      "aliases": ["DUNYA KATILIM", "ADABANK"],
+      "domain": "dunyakatilim.com.tr",
+      "note": "Katılım bankası; formerly Adabank (conversion to participation bank approved 23.11.2023). Retail accounts and cards.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1204", "https://dunyakatilim.com.tr/"]
+    },
+    {
+      "id": "tr.fups-bank",
+      "name": "FUPS Bank",
+      "legalName": "FUPS Bank A.Ş.",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 48,
+      "aliases": ["FUPS", "FUPS BANK"],
+      "domain": "fupsbank.com",
+      "note": "Digital bank licensed 31.10.2024.",
+      "sources": ["https://www.bddk.org.tr/Kurulus/Liste/77", "https://www.fupsbank.com/"]
+    },
+    {
+      "id": "tr.param",
+      "name": "Param",
+      "legalName": "Turk Elektronik Para A.Ş.",
+      "type": "wallet",
+      "kinds": ["bank"],
+      "rank": 49,
+      "aliases": ["PARAM", "TURK ELEKTRONIK PARA"],
+      "domain": "param.com.tr",
+      "note": "E-money wallet/prepaid card and merchant POS (ParamPOS). TMSF was appointed trustee of Turk Elektronik Para and group companies in Sept 2026 (notice on param.com.tr); investigations ongoing, so it is ranked last — re-check before suggesting.",
+      "sources": [
+        "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Odeme+Hizmetleri/Elektronik+Para+Kuruluslari", "https://param.com.tr/",
+        "https://www.foreks.com/haber/detay/6ab3723295016b5817e5eb7f/FRKS/tr/param-ve-grup-sirketlerinin-yonetimine-tmsf-kayyim-olarak-atandi-23-09-26/"
+      ]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "tr.vadesiz",
+      "name": { "en": "Current account (TL)", "local": "Vadesiz hesap", "tr": "Vadesiz hesap" },
+      "note": "Everyday TL account with IBAN (TR + 24 digits): salary, FAST/EFT/havale, debit card, bill direct debits (otomatik ödeme talimatı). Participation banks call it özel cari hesap (tr.ozel-cari).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "tr.vadeli",
+      "name": { "en": "Time deposit (TL)", "local": "Vadeli mevduat", "tr": "Vadeli mevduat" },
+      "note": "Fixed-term TL deposit, usually short terms rolled over (about 1-3 months). Interest is taxed at source (stopaj; rates set by Presidential decision by maturity). Covered by TMSF deposit insurance up to the statutory limit.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "tr.doviz",
+      "name": { "en": "Foreign-currency account", "local": "Döviz hesabı", "tr": "Döviz hesabı" },
+      "note": "USD/EUR/GBP etc. demand or time deposit; keep balances in the account currency and convert for net worth.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "tr.ozel-cari",
+      "name": { "en": "Participation current account", "local": "Özel cari hesap", "tr": "Özel cari hesap" },
+      "note": "Katılım (participation) bank equivalent of a current account; pays no return.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "tr.katilma",
+      "name": { "en": "Profit-sharing account", "local": "Katılma hesabı", "tr": "Katılma hesabı" },
+      "note": "Katılım bank term account that shares profit and loss instead of paying interest; the return is variable and known at maturity.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "bank",
+      "id": "tr.e-para",
+      "name": { "en": "E-money wallet", "local": "E-para hesabı (cüzdan)", "tr": "E-para hesabı (cüzdan)" },
+      "note": "Accounts at TCMB-licensed e-money institutions (Papara, Tosla, Paycell, Hepsipay). No interest and not a bank deposit. Top-ups and withdrawals are transfers, not spending.",
+      "taxAdvantaged": false,
+      "sources": ["https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Odeme+Hizmetleri/Elektronik+Para+Kuruluslari"]
+    },
+    {
+      "kind": "bank",
+      "id": "tr.kkm",
+      "name": { "en": "FX-protected deposit (ended)", "local": "Kur Korumalı Mevduat (KKM)", "tr": "Kur Korumalı Mevduat (KKM)" },
+      "note": "Legacy only. TCMB stopped new KKM accounts and renewals for individuals on 23 Aug 2025 (companies Feb 2025); the governing communiqués (2021/14, 2021/16) were repealed in Jan 2026 and remaining balances ran off by late Aug 2026. Keep for imported history; do not suggest for new accounts.",
+      "taxAdvantaged": false,
+      "sources": [
+        "https://www.aa.com.tr/tr/ekonomi/kur-korumali-mevduat-sona-erdi/3666878",
+        "https://www.aa.com.tr/tr/ekonomi/vadeleri-sona-eren-kkm-hesaplarla-ilgili-iki-teblig-yururlukten-kaldirildi/3809324"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "tr.altin",
+      "name": { "en": "Gold account", "local": "Altın hesabı", "tr": "Altın hesabı" },
+      "note": "Bank or participation-bank account held in grams of gold (also silver/platinum). Value follows the gold price; banks quote buy/sell spreads. Common savings vehicle; track as investment in grams converted to TL.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "investment",
+      "id": "tr.yatirim",
+      "name": { "en": "Brokerage account", "local": "Yatırım hesabı", "tr": "Yatırım hesabı" },
+      "note": "Account at a broker or bank for BIST shares, TEFAS mutual funds, bonds/eurobonds and foreign shares (e.g. Midas).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "investment",
+      "id": "tr.kripto",
+      "name": { "en": "Crypto account", "local": "Kripto hesabı", "tr": "Kripto hesabı" },
+      "note": "Crypto-asset platform account (Paribu, BtcTurk, Binance TR). TL deposits and withdrawals are transfers.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "investment",
+      "id": "tr.bes",
+      "name": { "en": "Private pension (BES)", "local": "Bireysel Emeklilik (BES)", "tr": "Bireysel Emeklilik (BES)" },
+      "note": "Voluntary pension with a state contribution (devlet katkısı) of 20% of the participant's own contributions since 1 Jan 2026 (was 30%; Presidential decision). Counted on contributions up to the annual gross minimum wage: 396,360 TL of contributions gives the 2026 maximum of 79,272 TL. Employer-paid contributions get no state contribution. The state contribution vests 15% after 3 years, 35% after 6, 60% after 10 and 100% at retirement, death or disability.",
+      "taxAdvantaged": true,
+      "sources": [
+        "https://www.egm.org.tr/bireysel-emeklilik/devlet-katkisi/",
+        "https://ankahaber.net/haber/detay/resm%C3%AE_gazetede_yayimlanan_cumhurbaskani_karari_ile_beste_devlet_katkisi_yuzde_20_olarak_belirlendi_284167"
+      ]
+    },
+    {
+      "kind": "investment",
+      "id": "tr.oks",
+      "name": { "en": "Auto-enrolment pension (OKS)", "local": "Otomatik Katılım Sistemi (OKS)", "tr": "Otomatik Katılım Sistemi (OKS)" },
+      "note": "Employers deduct 3% of the employee's wage base into OKS and the employee may stay as long as they wish. State contribution 20% of contributions (capped at 20% of the annual gross minimum wage) plus 500 TL for staying past the 2-month start period; same vesting as BES; retirement after 10 years in the system and age 56. Yearly fund fee max 0.85%.",
+      "taxAdvantaged": true,
+      "sources": ["https://www.egm.org.tr/otomatik-katilim/oks-nedir/", "https://www.egm.org.tr/otomatik-katilim/devlet-katkisi/"]
+    },
+    {
+      "kind": "creditCard",
+      "id": "tr.kredi-karti",
+      "name": { "en": "Credit card", "local": "Kredi kartı", "tr": "Kredi kartı" },
+      "note": "Monthly statement (hesap kesim) and due date (son ödeme). Minimum payment 20% or 40% of the statement balance depending on the card LIMIT; TCMB caps the monthly rate by balance tier; installments (taksit) are common. See cards.",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "loan",
+      "id": "tr.kmh",
+      "name": { "en": "Overdraft (KMH)", "local": "Kredili mevduat hesabı (KMH / ek hesap)", "tr": "Kredili mevduat hesabı (KMH / ek hesap)" },
+      "note": "Revolving overdraft on the current account with a monthly rate capped by TCMB (4.25% contractual, 4.55% late, plus KKDF and BSMV on the interest), no fixed installments and no regulated minimum payment. Listed as kind loan like the revolving lines in other profiles (CA line of credit, IE overdraft), but the fixed-installment loan model does not fit; the card engine (limit, one monthly rate, minimum = interest) would fit better (README, open questions). New limits are capped at 2x documented monthly income since 29.01.2026 (BDDK 11365).",
+      "taxAdvantaged": false,
+      "sources": [
+        "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari",
+        "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1324"
+      ]
+    },
+    {
+      "kind": "loan",
+      "id": "tr.ihtiyac-kredisi",
+      "name": { "en": "Personal loan", "local": "İhtiyaç kredisi", "tr": "İhtiyaç kredisi" },
+      "note": "Fixed monthly installments at a monthly rate; KKDF 15% and BSMV 15% are added on the interest. Maturity capped by amount (36/24/12 months; see loans).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "loan",
+      "id": "tr.konut-kredisi",
+      "name": { "en": "Mortgage", "local": "Konut kredisi", "tr": "Konut kredisi" },
+      "note": "Fixed-rate annuity, KKDF/BSMV-exempt; loan-to-value capped by home value and energy class (see loans).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "loan",
+      "id": "tr.tasit-kredisi",
+      "name": { "en": "Auto loan", "local": "Taşıt kredisi", "tr": "Taşıt kredisi" },
+      "note": "Fixed installments; loan-to-value and maturity capped by the car's invoice value (see loans).",
+      "taxAdvantaged": false
+    },
+    {
+      "kind": "loan",
+      "id": "tr.kyk",
+      "name": { "en": "Student loan (KYK)", "local": "KYK öğrenim kredisi", "tr": "KYK öğrenim kredisi" },
+      "note": "Interest-free state student loan repaid monthly from two years after leaving school (see loans).",
+      "taxAdvantaged": false,
+      "sources": ["https://www.mevzuat.gov.tr/mevzuatmetin/1.4.351.pdf"]
+    },
+    {
+      "kind": "cash",
+      "id": "tr.nakit",
+      "name": { "en": "Cash", "local": "Nakit", "tr": "Nakit" },
+      "note": "Wallet cash; ATM withdrawals are transfers into this account.",
+      "taxAdvantaged": false
+    }
+  ],
+  "cards": {
+    "interestBasis": "monthly",
+    "typicalRate": "TCMB monthly caps in force on 2026-09-26 (set from 2026-01-01; the table for the period starting 2026-10-01 keeps them): TL purchase balances under 30,000 TL 3.25% a month (late 3.55%), 30,000-180,000 TL 3.75% (4.05%), over 180,000 TL and all corporate cards 4.25% (4.55%); cash advances and KMH 4.25% (4.55%); FX-denominated card debt 2.98% (3.28%). Banks charge the cap (İş Bankası Maximum and Yapı Kredi Worldcard fee pages list exactly these rates). Rates exclude taxes: KKDF 15% and BSMV 15% are added on the interest, so 3.25% costs about 4.23% a month.",
+    "defaultRatePercent": "3.25",
+    "minimumPayment": {
+      "rule": "BDDK Board Decision 10970 (26.09.2024, under art. 22(7) of the card regulation): the minimum payment is 20% of the statement balance (dönem borcu) for cards with a LIMIT of 50,000 TL or less and 40% for cards with a limit above 50,000 TL. The tier depends on the card limit, not the balance, and there is no fixed TL floor. The minimum is a share of the whole statement balance, which already contains the month's interest, fees and due installments. If card debt was restructured (BDDK 11366, 29.01.2026, up to 48 months), the restructuring installment is added to the minimum. Paying less than the minimum puts the late rate on the unpaid part of the minimum. Not paying the minimum 3 times in a calendar year closes the card to cash withdrawals; 3 times in a row closes it to all use; the limit cannot be raised until the full balance is paid (Regulation art. 22(6)).",
+      "defaultPercent": "20",
+      "plusInterestAndFees": false,
+      "tierBasis": "cardLimit",
+      "tiers": [{ "upTo": "50000", "percent": "20", "note": "Card limit 50,000 TL or less" }, { "percent": "40", "note": "Card limit above 50,000 TL" }],
+      "sources": [
+        "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1255",
+        "https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=11180&mevzuatTur=KurumVeKurulusYonetmeligi&mevzuatTertip=5",
+        "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1325"
+      ]
+    },
+    "rateCaps": {
+      "effective": "2026-01-01",
+      "basis": "monthly",
+      "measuredOn": "balance",
+      "tiers": [
+        { "upTo": "29999.99", "percent": "3.25", "latePercent": "3.55", "note": "Statement balance under 30,000 TL (TCMB: 30.000 TL altında)" },
+        { "upTo": "180000", "percent": "3.75", "latePercent": "4.05", "note": "30,000-180,000 TL" },
+        { "percent": "4.25", "latePercent": "4.55", "note": "Above 180,000 TL; corporate cards regardless of balance" }
+      ],
+      "cashAdvancePercent": "4.25",
+      "note": "Cash advance/cash use and KMH: 4.25% contractual, 4.55% late. FX-denominated card debt: 2.98% / 3.28%. Reference rate 3.11% (unchanged since Nov 2023), which is also the cap for BDDK-sanctioned card-debt restructurings. TCMB publishes the caps on the fifth-to-last business day of each month for the next month. History: one purchase cap (4.25% from Apr 2024) until Oct 2024; balance tiers of 25,000/150,000 TL from 2024-11-01 (3.50/4.25/4.75%, then 3.50/4.00/4.50% from Aug 2025); tiers of 30,000/180,000 TL with the current rates from 2026-01-01. Caps exclude KKDF and BSMV. Re-check every month.",
+      "sources": [
+        "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari",
+        "https://www.tcmb.gov.tr/wps/wcm/connect/307c5b42-67ec-4047-ae36-1ae452a97cf7/01.11.2020-31.12.2025+Aras%C4%B1nda+Kredi+Kart%C4%B1+%C4%B0%C5%9Flemlerinde+Uygulanan+Azami+Faiz+Oranlar%C4%B1.pdf?MOD=AJPERES",
+        "https://www.maximum.com.tr/faiz-ve-ucretler", "https://www.worldcard.com.tr/world-dunyasi/onemli-bilgiler/faiz-ve-ucretler"
+      ]
+    },
+    "chargeCardsCommon": false,
+    "installments": "Taksit is everywhere: merchants split purchases into 2-12 equal monthly installments on the card, usually without extra interest (vade farksız); the full amount is blocked from the limit at purchase and each month's installment enters the statement balance (and so the minimum payment). BDDK limits (consolidated list): max 12 months for goods, services and cash advances, including deferred-payment schemes; exceptions: domestic airline, travel-agency and accommodation spending 18 months; health products, furniture and electrical appliances 9; TVs up to 5,000 TL 9; other electronics 4; tablets and club/association payments 6; non-bullion jewellery 3; KKTC travel 3; refurbished phones from certified sellers 12; corporate cards up to 18. No installments at all for bullion/printed gold, telecom spending (which is why only refurbished phones have an exception), direct marketing, travel spending abroad (except KKTC), any purchase abroad, food and restaurants, groceries, alcohol, fuel, cosmetics, office supplies, gift cards and vouchers. Taksitli nakit avans (installment cash advance) is priced at the 4.25% cash cap. Banks also sell checkout loans (alışveriş kredisi) as a BNPL substitute; see loans.",
+    "notes": "Limits: a first-time cardholder's total limit across all issuers may not exceed 2x monthly net income in year one and 4x afterwards, and no limit increase is allowed while total limits exceed 4x income (Regulation art. 22(2)-(3)). BDDK 11367 (29.01.2026) makes documented income the only basis for the maximum limit on new cards and increases, cut the limits of holders with more than 400,000 TL in total limits (by 15.02.2026) and requires all limits to be aligned by 01.01.2027, so more users will fall into the 20% (limit up to 50,000 TL) minimum-payment tier. BDDK 11366 (29.01.2026) allowed overdue personal card debt to be restructured over up to 48 months, priced at no more than the 3.11% reference rate; the restructuring installment is added to the minimum payment and the limit cannot rise until half is repaid. Annual card fees (kart aidatı) are common, some cards are fee-free (Enpara, ING); paying rent, school or building fees by card instruction carries a bank commission (e.g. 3.50% at Halkbank Paraf). BKM counted 151.7 million credit cards in July 2026.",
+    "sources": [
+      "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari",
+      "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1255", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/16", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1326",
+      "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1325",
+      "https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=11180&mevzuatTur=KurumVeKurulusYonetmeligi&mevzuatTertip=5",
+      "https://www.halkbank.com.tr/content/dam/parafcard/dok%C3%BCmanlar/sozlesmeler-ve-bilgi-formlari/bilgi-formlari/2026/nisan/1.10.037.31-kredikartivebankakartimusteribilgilendirmeformu1%20(11).pdf",
+      "https://bkm.com.tr/raporlar-ve-istatistikler/donemsel-bilgiler/kart-sayilari/", "https://www.qnb.com.tr/kredi-hesaplama-araci"
+    ]
+  },
+  "loans": {
+    "commonTypes": ["personal", "cardInstallment", "overdraft", "mortgage", "auto", "student", "bnpl"],
+    "details": [
+      {
+        "type": "personal",
+        "name": { "en": "Personal loan", "local": "İhtiyaç kredisi", "tr": "İhtiyaç kredisi" },
+        "appFit": "partial",
+        "note": "Fixed monthly installments at one fixed monthly rate. Maximum maturity by principal (BDDK 11152, 13.02.2025, also for restructurings): up to 125,000 TL 36 months; 125,000-250,000 TL 24 months; above 250,000 TL 12 months. Phone-purchase loans: 12 months up to 20,000 TL, 3 months above (refurbished phones: 25,000 TL threshold; BDDK 11022). KKDF 15% and BSMV 15% are charged on each installment's interest, so the bank's installment is higher than an annuity at the quoted rate: the app should take the tax-inclusive rate (quoted rate x 1.30) or the bank's installment amount.",
+        "sources": [
+          "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1270", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1259", "https://www.qnb.com.tr/kredi-hesaplama-araci"
+        ]
+      },
+      {
+        "type": "cardInstallment",
+        "name": { "en": "Card installment", "local": "Kart taksiti", "tr": "Kart taksiti" },
+        "appFit": "fits",
+        "note": "A purchase split into equal monthly installments on the card statement (2-12, up to 18 for domestic travel), usually without extra interest; bans and caps by sector per BDDK (see cards.installments). Supported today via installmentCurrent/installmentTotal on card transactions. Taksitli nakit avans carries the 4.25% cash-advance cap.",
+        "sources": ["https://www.bddk.org.tr/Mevzuat/DokumanGetir/16"]
+      },
+      {
+        "type": "overdraft",
+        "name": { "en": "Overdraft (KMH)", "local": "Kredili mevduat hesabı (KMH)", "tr": "Kredili mevduat hesabı (KMH)" },
+        "appFit": "missing",
+        "note": "Revolving overdraft on the current account: interest accrues daily on the used amount and is debited monthly with KKDF and BSMV; TCMB caps it at 4.25% a month (late 4.55%). Since BDDK 11365 (29.01.2026) new KMH limits and increases are capped at 2x documented monthly income (school-fee KMH lines exempt). No installments, no regulated minimum payment. Listed as accountSubtypes tr.kmh (kind loan); the fixed-installment loan model does not fit, the card engine with an interest-only minimum would.",
+        "sources": [
+          "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari",
+          "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1324"
+        ]
+      },
+      {
+        "type": "mortgage",
+        "name": { "en": "Mortgage", "local": "Konut kredisi", "tr": "Konut kredisi" },
+        "appFit": "fits",
+        "note": "Fixed-rate annuity with monthly installments, commonly up to 120 months; no KKDF or BSMV (the exemption is lost if the mortgaged home is transferred). Loan-to-value caps by home value and energy class (BDDK 11364, 29.01.2026): up to 5M TL 90/80/70% (class A-B / C / other); 5-7M 80/70/60%; 7-10M 70/60/50%; 10-20M 50/40/30%; above 20M 40/30/20%.",
+        "sources": ["https://www.bddk.org.tr/Mevzuat/DokumanGetir/1327", "https://www.garantibbva.com.tr/krediler/konut-kredisi"]
+      },
+      {
+        "type": "auto",
+        "name": { "en": "Auto loan", "local": "Taşıt kredisi", "tr": "Taşıt kredisi" },
+        "appFit": "partial",
+        "note": "Fixed installments. Limits by final invoice value (BDDK 10099, 21.02.2022, still in force): up to 400,000 TL 70% of value and 48 months; 400,000-800,000 TL 50% and 36 months; 800,000 TL-1.2M 30% and 24 months; 1.2M-2M 20% and 12 months; above 2M TL no loan. Domestically made EVs (BDDK 11158, 06.03.2025): up to 2.5M 70%/48 months; 2.5-5M 50%/36; 5-6.5M 30%/24; 6.5-7.5M 20%/12; above 7.5M none. KKDF 15% and BSMV 15% on the interest (same tax note as personal loans).",
+        "sources": [
+          "https://www.bddk.org.tr/Mevzuat/EkGetir/1210?ekId=271", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1278", "https://www.qnb.com.tr/kredi-hesaplama-araci"
+        ]
+      },
+      {
+        "type": "student",
+        "name": { "en": "Student loan (KYK)", "local": "KYK öğrenim kredisi", "tr": "KYK öğrenim kredisi" },
+        "appFit": "fits",
+        "note": "State student loan (Gençlik ve Spor Bakanlığı) paid to students monthly. Since Law 7420 (3.11.2022) the debt equals the amount received: no interest and no CPI/PPI indexation. Repayment starts two years after leaving school, in monthly installments over as many months as the loan was received. Unemployed borrowers may defer up to 3 times: no add-on in the first year, then +10% a year (or CPI if lower). Late installments incur statutory late charges (Law 6183). Model as a 0% loan; deferral add-ons are not modelled.",
+        "sources": ["https://www.mevzuat.gov.tr/mevzuatmetin/1.4.351.pdf"]
+      },
+      {
+        "type": "bnpl",
+        "name": { "en": "Checkout loan (BNPL)", "local": "Alışveriş kredisi", "tr": "Alışveriş kredisi" },
+        "appFit": "fits",
+        "note": "Banks sell short consumer loans at checkout with retail and e-commerce partners (e.g. ON Dijital's Hepsiburada and Migros alışveriş kredisi, Yapı Kredi World PAY), often at 0% for a few months. Legally consumer loans (maturity limits; KKDF/BSMV on any interest). Merchant lines containing ALISVERIS KREDISI carry the bnpl tag; when the loan is tracked as a loan account, the purchase is a transfer.",
+        "sources": ["https://on.com.tr/", "https://www.yapikredi.com.tr/kartlar/kredi-kartlari"]
+      }
+    ],
+    "notes": "Consumer-loan rates are quoted per month (aylık faiz) and are not capped; only card and KMH rates are. KKDF 15% and BSMV 15% apply to the interest on consumer, vehicle and card credit; housing loans are exempt. Maturity and loan-to-value limits are set by BDDK board decisions and change several times a year (last checked: consumer 11152, vehicles 10099/11158, housing 11364, KMH 11365). BDDK 11366 (29.01.2026) allowed overdue personal loans and KMH balances to be restructured over up to 48 months without new money (3-month window). App fit: fixed-installment loans work if the rate entered is tax-inclusive; KMH is revolving (closer to the card engine than to fixed installments); card taksit is already supported; KYK is a 0% loan.",
+    "sources": [
+      "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1270", "https://www.bddk.org.tr/Mevzuat/EkGetir/1210?ekId=271", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1278",
+      "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1327", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1324", "https://www.bddk.org.tr/Mevzuat/DokumanGetir/1325",
+      "https://www.qnb.com.tr/kredi-hesaplama-araci", "https://www.garantibbva.com.tr/krediler/konut-kredisi", "https://www.mevzuat.gov.tr/mevzuatmetin/1.4.351.pdf"
+    ]
+  },
+  "merchants": [
+    {
+      "pattern": "MIGROS",
+      "aliases": ["MIGROS TICARET", "MMM MIGROS", "MM MIGROS", "M MIGROS", "5M MIGROS", "MIGROS JET", "MIGROS SANAL MARKET", "MIGROS HEMEN", "MACROCENTER"],
+      "name": "Migros",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Covers Macrocenter, Migros Jet, M/MM/MMM/5M formats and Migros Sanal Market/Hemen; big stores also sell electronics and home goods. Migros Yemek is a separate entry."
+    },
+    {
+      "pattern": "BIM",
+      "aliases": ["BIM BIRLESIK MAGAZALAR"],
+      "name": "BİM",
+      "category": "market",
+      "note": "Whole-word match only; short but distinctive on Turkish statements."
+    },
+    {
+      "pattern": "A101",
+      "aliases": ["A101 YENI MAGAZACILIK"],
+      "name": "A101",
+      "category": "market",
+      "note": "A101 received conditional Competition Authority approval (Aug 2026) to take over CarrefourSA."
+    },
+    { "pattern": "SOK MARKET", "aliases": ["SOK MARKETLER"], "name": "ŞOK Market", "category": "market", "note": "Avoid bare SOK (too short/ambiguous)." },
+    {
+      "pattern": "CARREFOURSA",
+      "aliases": ["CARREFOUR"],
+      "name": "CarrefourSA",
+      "category": "market",
+      "altCategories": ["shopping"],
+      "note": "Being acquired by A101 (conditional approval Aug 2026, 48 stores to be sold); brand may change."
+    },
+    { "pattern": "FILE MARKET", "name": "File", "category": "market", "note": "BİM group supermarket; some descriptors may show BIM instead." },
+    {
+      "pattern": "HAKMAR",
+      "aliases": ["HAKMAR EXPRESS"],
+      "name": "Hakmar Express",
+      "category": "market",
+      "note": "Under TMSF trusteeship since July 2025; stores operating."
+    },
+    { "pattern": "TARIM KREDI KOOPERATIF", "aliases": ["TARIM KREDI MARKET", "KOOP MARKET"], "name": "Tarım Kredi Kooperatif Market", "category": "market" },
+    { "pattern": "ONUR MARKET", "name": "Onur Market", "category": "market", "note": "Regional chain (Marmara)." },
+    { "pattern": "MOPAS", "name": "Mopaş", "category": "market", "note": "Regional chain (Marmara); listed company." },
+    { "pattern": "HAPPY CENTER", "name": "Happy Center", "category": "market", "note": "Regional chain." },
+    {
+      "pattern": "METRO GROSMARKET",
+      "aliases": ["METRO TOPTANCI", "METRO GROSMARKETLER"],
+      "name": "Metro Toptancı Market",
+      "category": "market",
+      "note": "Cash-and-carry. Do not match bare METRO (public transport)."
+    },
+    {
+      "pattern": "GETIR",
+      "name": "Getir",
+      "category": "market",
+      "altCategories": ["food"],
+      "note": "Quick-commerce grocery (GetirYemek is a separate entry). Uber took over Getir's food and grocery delivery businesses (Competition Board approval June 2026); brand still used."
+    },
+    { "pattern": "OPET", "aliases": ["OPET PETROLCULUK"], "name": "Opet", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "SHELL", "aliases": ["SHELL TURCAS"], "name": "Shell", "category": "other", "proposedCategory": "fuel", "note": "Shell & Turcas." },
+    {
+      "pattern": "PETROL OFISI",
+      "aliases": ["BP PETROLLERI"],
+      "name": "Petrol Ofisi",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "BP's Turkish retail network merged into Petrol Ofisi Group (2025); 460+ BP stations were converted to Petrol Ofisi by Nov 2025, so old BP descriptors map here."
+    },
+    {
+      "pattern": "TOTALENERGIES",
+      "aliases": ["GUZEL ENERJI"],
+      "name": "TotalEnergies",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Stations run by GüzelEnerji (OYAK group)."
+    },
+    { "pattern": "AYTEMIZ", "name": "Aytemiz", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "LUKOIL",
+      "name": "Lukoil",
+      "category": "other",
+      "proposedCategory": "fuel",
+      "note": "Lukoil's international assets incl. ~600 Turkish stations were agreed to be sold to Carlyle (Jan 2026); brand may change."
+    },
+    { "pattern": "ALPET", "name": "Alpet", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "TURKIYE PETROLLERI", "name": "TP (Türkiye Petrolleri)", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "KADOIL", "name": "Kadoil", "category": "other", "proposedCategory": "fuel" },
+    { "pattern": "SUNPET", "name": "Sunpet", "category": "other", "proposedCategory": "fuel" },
+    {
+      "pattern": "ISTANBULKART",
+      "aliases": ["ISTANBUL KART", "BELBIM"],
+      "name": "İstanbulkart",
+      "category": "transport",
+      "regions": ["TR-34"],
+      "note": "Transit-card top-ups (Belbim Elektronik Para, İBB)."
+    },
+    { "pattern": "ANKARAKART", "aliases": ["ANKARA KART", "EGO GENEL MUDURLUGU"], "name": "Ankarakart (EGO)", "category": "transport", "regions": ["TR-06"] },
+    { "pattern": "IZMIRIM KART", "aliases": ["IZMIRIMKART", "ESHOT"], "name": "İzmirim Kart", "category": "transport", "regions": ["TR-35"] },
+    { "pattern": "KENTKART", "name": "Kentkart", "category": "transport", "note": "Transit-card system used by several cities." },
+    { "pattern": "BITAKSI", "name": "BiTaksi", "category": "transport" },
+    {
+      "pattern": "UBER",
+      "name": "Uber",
+      "category": "transport",
+      "note": "Taxi hailing (Istanbul). Uber also owns Trendyol Go and Getir's delivery units, which keep their own descriptors."
+    },
+    {
+      "pattern": "MARTI ILERI TEKNOLOJI",
+      "aliases": ["MARTI TAG"],
+      "name": "Martı",
+      "category": "transport",
+      "note": "Scooter/moped and TAG ride app. Bare MARTI is avoided (common business name); exact card descriptor not verified. A June 2026 court ruling found TAG to be unfair competition (appeal open)."
+    },
+    { "pattern": "ISPARK", "name": "İSPARK", "category": "transport", "regions": ["TR-34"], "note": "İstanbul municipal parking." },
+    {
+      "pattern": "HGS",
+      "aliases": ["HIZLI GECIS"],
+      "name": "HGS (otoyol/köprü)",
+      "category": "transport",
+      "note": "Toll tag top-ups (PTT/banks). OGS was abolished in 2022."
+    },
+    { "pattern": "TCDD TASIMACILIK", "aliases": ["TCDD", "MARMARAY"], "name": "TCDD Taşımacılık (YHT, Marmaray)", "category": "transport", "altCategories": ["travel"] },
+    { "pattern": "TUVTURK", "name": "TÜVTÜRK (araç muayene)", "category": "transport", "note": "Periodic vehicle inspection." },
+    { "pattern": "TURK HAVA YOLLARI", "aliases": ["THY", "TURKISH AIRLINES"], "name": "Türk Hava Yolları", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "PEGASUS", "aliases": ["PEGASUS HAVA"], "name": "Pegasus", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "AJET",
+      "aliases": ["AJET HAVA"],
+      "name": "AJet",
+      "category": "other",
+      "proposedCategory": "travel",
+      "note": "THY's low-cost airline (separate company)."
+    },
+    { "pattern": "OBILET", "name": "obilet", "category": "other", "proposedCategory": "travel", "note": "Bus/flight ticket marketplace." },
+    { "pattern": "ENUYGUN", "name": "Enuygun", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "JOLLY TUR", "aliases": ["JOLLYTUR"], "name": "Jolly Tur", "category": "other", "proposedCategory": "travel" },
+    { "pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel" },
+    {
+      "pattern": "YEMEKSEPETI",
+      "name": "Yemeksepeti",
+      "category": "food",
+      "altCategories": ["market"],
+      "note": "Delivery Hero brand; also sells groceries. 2026 reports of Uber interest in Delivery Hero — re-check ownership."
+    },
+    { "pattern": "GETIR YEMEK", "aliases": ["GETIRYEMEK"], "name": "GetirYemek", "category": "food", "note": "Taken over by Uber (2026)." },
+    {
+      "pattern": "TRENDYOL GO",
+      "aliases": ["TRENDYOL YEMEK", "TRENDYOLGO"],
+      "name": "Trendyol Go",
+      "category": "food",
+      "altCategories": ["market"],
+      "note": "Food and grocery delivery; sold to Uber (deal reported in 2025)."
+    },
+    { "pattern": "MIGROS YEMEK", "name": "Migros Yemek", "category": "food" },
+    { "pattern": "BURGER KING", "name": "Burger King", "category": "food", "note": "TAB Gıda." },
+    { "pattern": "MCDONALDS", "aliases": ["MC DONALDS"], "name": "McDonald's", "category": "food" },
+    { "pattern": "POPEYES", "name": "Popeyes", "category": "food", "note": "TAB Gıda; 500 restaurants in Türkiye (Apr 2026)." },
+    {
+      "pattern": "KFC",
+      "name": "KFC",
+      "category": "food",
+      "note": "Stores closed in early 2025 when İş Gıda lost the franchise (İş Gıda was declared bankrupt in Sept 2025); KFC returned from Nov 2025 with a new operator (few stores). Pizza Hut has not reopened."
+    },
+    { "pattern": "DOMINOS", "aliases": ["DOMINOS PIZZA"], "name": "Domino's", "category": "food" },
+    { "pattern": "LITTLE CAESARS", "name": "Little Caesars", "category": "food" },
+    { "pattern": "STARBUCKS", "name": "Starbucks", "category": "food" },
+    { "pattern": "KAHVE DUNYASI", "name": "Kahve Dünyası", "category": "food" },
+    { "pattern": "SIMIT SARAYI", "name": "Simit Sarayı", "category": "food" },
+    { "pattern": "TAVUK DUNYASI", "name": "Tavuk Dünyası", "category": "food" },
+    { "pattern": "BAYDONER", "name": "Baydöner", "category": "food" },
+    { "pattern": "KOFTECI YUSUF", "name": "Köfteci Yusuf", "category": "food" },
+    { "pattern": "MADO", "name": "MADO", "category": "food" },
+    {
+      "pattern": "ECZANESI",
+      "aliases": ["ECZANE", "ECZ"],
+      "name": "Eczane",
+      "category": "health",
+      "altCategories": ["personalCare"],
+      "note": "Pharmacy chains are not allowed in Türkiye, so each pharmacy is independent and appears as \"<NAME> ECZANESI\"; pharmacies also sell cosmetics."
+    },
+    { "pattern": "ACIBADEM", "name": "Acıbadem", "category": "health" },
+    { "pattern": "MEMORIAL", "name": "Memorial", "category": "health", "note": "Memorial hospitals." },
+    { "pattern": "MEDICAL PARK", "name": "Medical Park", "category": "health" },
+    { "pattern": "LIV HOSPITAL", "name": "Liv Hospital", "category": "health" },
+    { "pattern": "FLORENCE NIGHTINGALE", "name": "Florence Nightingale Hastanesi", "category": "health" },
+    { "pattern": "MACFIT", "aliases": ["MARS ATHLETIC"], "name": "MACFit", "category": "health", "note": "Gym: health per agreed policy." },
+    {
+      "pattern": "TRENDYOL",
+      "aliases": ["DSM GRUP"],
+      "name": "Trendyol",
+      "category": "shopping",
+      "altCategories": ["market", "home", "personalCare"],
+      "note": "Marketplace; Trendyol Go is a separate entry."
+    },
+    {
+      "pattern": "HEPSIBURADA",
+      "aliases": ["D MARKET ELEKTRONIK"],
+      "name": "Hepsiburada",
+      "category": "shopping",
+      "altCategories": ["market", "home"],
+      "note": "Owned by Kaspi.kz."
+    },
+    { "pattern": "AMAZON", "aliases": ["AMAZON COM TR", "AMZN"], "name": "Amazon", "category": "shopping", "altCategories": ["market", "home"] },
+    { "pattern": "N11", "aliases": ["N11 COM"], "name": "n11", "category": "shopping" },
+    { "pattern": "CICEKSEPETI", "name": "Çiçeksepeti", "category": "shopping", "altCategories": ["giftsDonations"] },
+    { "pattern": "TEKNOSA", "name": "Teknosa", "category": "shopping" },
+    { "pattern": "MEDIAMARKT", "aliases": ["MEDIA MARKT"], "name": "MediaMarkt", "category": "shopping" },
+    { "pattern": "VATAN BILGISAYAR", "name": "Vatan Bilgisayar", "category": "shopping" },
+    { "pattern": "LC WAIKIKI", "aliases": ["LCWAIKIKI", "LCW"], "name": "LC Waikiki", "category": "shopping" },
+    { "pattern": "DEFACTO", "name": "DeFacto", "category": "shopping" },
+    { "pattern": "KOTON", "name": "Koton", "category": "shopping" },
+    { "pattern": "MAVI GIYIM", "aliases": ["MAVI JEANS"], "name": "Mavi", "category": "shopping", "note": "Bare MAVI (blue) is avoided." },
+    { "pattern": "BOYNER", "name": "Boyner", "category": "shopping" },
+    { "pattern": "ZARA", "name": "Zara", "category": "shopping" },
+    { "pattern": "HENNES MAURITZ", "aliases": ["H M HENNES"], "name": "H&M", "category": "shopping", "note": "H&M normalises to \"H M\", too short to use alone." },
+    { "pattern": "FLO MAGAZACILIK", "aliases": ["FLO AYAKKABI"], "name": "FLO", "category": "shopping", "note": "Bare FLO is too short." },
+    { "pattern": "DECATHLON", "name": "Decathlon", "category": "shopping" },
+    {
+      "pattern": "TEMU",
+      "name": "Temu",
+      "category": "shopping",
+      "note": "Closed cross-border sales to Türkiye in Jan 2026 when the EUR 30 duty-free allowance ended; reported back in Feb 2026 with a different model."
+    },
+    {
+      "pattern": "ALIEXPRESS",
+      "name": "AliExpress",
+      "category": "shopping",
+      "note": "Duty-free import allowance for small parcels ended in Jan 2026; parcels now pay customs."
+    },
+    { "pattern": "IKEA", "name": "IKEA", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "KOCTAS", "name": "Koçtaş", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "BAUHAUS", "name": "Bauhaus", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "ENGLISH HOME", "name": "English Home", "category": "home", "altCategories": ["shopping"] },
+    { "pattern": "MADAME COCO", "name": "Madame Coco", "category": "home", "altCategories": ["shopping"] },
+    {
+      "pattern": "KIRA",
+      "aliases": ["KIRA BEDELI", "KIRA ODEMESI"],
+      "name": "Kira",
+      "category": "home",
+      "note": "Rent, usually a FAST/EFT/havale with KIRA in the description."
+    },
+    {
+      "pattern": "SITE AIDATI",
+      "aliases": ["APARTMAN AIDATI", "YONETIM AIDATI"],
+      "name": "Site / apartman aidatı",
+      "category": "home",
+      "note": "Building/HOA fee, paid monthly by owners and tenants; very common. Card instructions for aidat carry bank commission."
+    },
+    { "pattern": "WATSONS", "name": "Watsons", "category": "other", "proposedCategory": "personalCare", "altCategories": ["shopping", "health"] },
+    { "pattern": "GRATIS", "name": "Gratis", "category": "other", "proposedCategory": "personalCare", "altCategories": ["shopping", "health"] },
+    { "pattern": "ROSSMANN", "name": "Rossmann", "category": "other", "proposedCategory": "personalCare", "altCategories": ["shopping", "health"] },
+    { "pattern": "EVE SHOP", "aliases": ["EVESHOP"], "name": "Eve", "category": "other", "proposedCategory": "personalCare", "altCategories": ["shopping"] },
+    { "pattern": "KUAFOR", "aliases": ["KUAFORU", "BERBER", "BERBERI"], "name": "Kuaför / berber", "category": "other", "proposedCategory": "personalCare" },
+    { "pattern": "PETLEBI", "name": "Petlebi", "category": "other", "proposedCategory": "pets", "altCategories": ["shopping"] },
+    { "pattern": "PET SHOP", "aliases": ["PETSHOP"], "name": "Pet shop", "category": "other", "proposedCategory": "pets" },
+    { "pattern": "TOYZZ SHOP", "aliases": ["TOYZZSHOP"], "name": "Toyzz Shop", "category": "other", "proposedCategory": "kids", "altCategories": ["shopping"] },
+    { "pattern": "EBEBEK", "name": "ebebek", "category": "other", "proposedCategory": "kids", "altCategories": ["shopping"] },
+    { "pattern": "TURKCELL", "name": "Turkcell", "category": "bills" },
+    { "pattern": "VODAFONE", "name": "Vodafone", "category": "bills" },
+    { "pattern": "TURK TELEKOM", "aliases": ["TURK TELEKOMUNIKASYON", "TT MOBIL"], "name": "Türk Telekom", "category": "bills" },
+    { "pattern": "SUPERONLINE", "aliases": ["TURKCELL SUPERONLINE"], "name": "Turkcell Superonline", "category": "bills" },
+    { "pattern": "TURKNET", "name": "TurkNet", "category": "bills" },
+    { "pattern": "MILLENICOM", "name": "Millenicom", "category": "bills", "note": "Sold in Oct 2024; brand status not re-checked." },
+    { "pattern": "D SMART", "aliases": ["DSMART"], "name": "D-Smart", "category": "bills" },
+    { "pattern": "IGDAS", "name": "İGDAŞ", "category": "bills", "regions": ["TR-34"], "note": "İstanbul natural gas." },
+    { "pattern": "BASKENTGAZ", "name": "Başkentgaz", "category": "bills", "regions": ["TR-06"], "note": "Ankara natural gas." },
+    { "pattern": "IZMIRGAZ", "name": "İzmirgaz", "category": "bills", "regions": ["TR-35"] },
+    {
+      "pattern": "ENERYA",
+      "name": "Enerya",
+      "category": "bills",
+      "regions": ["TR-07", "TR-68", "TR-20", "TR-24", "TR-70", "TR-42"],
+      "note": "Natural gas: Antalya, Aksaray, Denizli, Erzincan, Karaman, Konya."
+    },
+    {
+      "pattern": "AKSA DOGALGAZ",
+      "aliases": ["AKSA DOGAL GAZ", "BURSAGAZ"],
+      "name": "Aksa Doğalgaz",
+      "category": "bills",
+      "note": "Natural gas in many provinces incl. Balıkesir, Bilecik-Bolu, Manisa, Van; bursagaz.com now points to Aksa."
+    },
+    {
+      "pattern": "CK BOGAZICI",
+      "aliases": ["CK ENERJI BOGAZICI"],
+      "name": "CK Enerji Boğaziçi Elektrik",
+      "category": "bills",
+      "regions": ["TR-34"],
+      "note": "Electricity retailer, İstanbul European side."
+    },
+    {
+      "pattern": "ENERJISA",
+      "name": "Enerjisa",
+      "category": "bills",
+      "regions": ["TR-34", "TR-06", "TR-18", "TR-37", "TR-67", "TR-71", "TR-74", "TR-78", "TR-01", "TR-27", "TR-31", "TR-33", "TR-79", "TR-80"],
+      "note": "Electricity retail in three regions: İstanbul Anatolian side, Başkent (Ankara and 6 provinces), Toroslar (Adana, Mersin, Hatay, Gaziantep, Osmaniye, Kilis)."
+    },
+    { "pattern": "GEDIZ ELEKTRIK", "name": "Gediz Elektrik", "category": "bills", "regions": ["TR-35", "TR-45"] },
+    { "pattern": "ULUDAG ELEKTRIK", "name": "Uludağ Elektrik", "category": "bills", "regions": ["TR-16", "TR-10", "TR-17", "TR-77"] },
+    { "pattern": "ISKI", "name": "İSKİ", "category": "bills", "regions": ["TR-34"], "note": "İstanbul water." },
+    { "pattern": "ASKI", "name": "ASKİ", "category": "bills", "regions": ["TR-06"], "note": "Ankara water; whole-word match." },
+    { "pattern": "IZSU", "name": "İZSU", "category": "bills", "regions": ["TR-35"], "note": "İzmir water." },
+    { "pattern": "NETFLIX", "name": "Netflix", "category": "entertainment" },
+    { "pattern": "DISNEY PLUS", "aliases": ["DISNEYPLUS"], "name": "Disney+", "category": "entertainment" },
+    { "pattern": "PRIME VIDEO", "aliases": ["AMAZON PRIME", "PRIMEVIDEO"], "name": "Amazon Prime", "category": "entertainment" },
+    {
+      "pattern": "HBO MAX",
+      "aliases": ["HBOMAX", "BLUTV"],
+      "name": "HBO Max",
+      "category": "entertainment",
+      "note": "BluTV became Max in Apr 2025, now HBO Max; old BLUTV lines map here."
+    },
+    { "pattern": "EXXEN", "name": "Exxen", "category": "entertainment" },
+    {
+      "pattern": "GAIN MEDYA",
+      "name": "GAİN",
+      "category": "entertainment",
+      "note": "TMSF was appointed trustee of Gain Medya in Dec 2025; the service continued. Bare GAIN is avoided."
+    },
+    { "pattern": "DIGITURK", "aliases": ["TOD TV"], "name": "TOD / Digiturk (beIN)", "category": "entertainment", "altCategories": ["bills"] },
+    { "pattern": "TABII", "name": "tabii (TRT)", "category": "entertainment", "note": "TRT platform; tabii Spor is a paid subscription (2026)." },
+    { "pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment" },
+    { "pattern": "YOUTUBE", "aliases": ["YOUTUBE PREMIUM", "GOOGLE YOUTUBE"], "name": "YouTube Premium", "category": "entertainment" },
+    { "pattern": "FIZY", "name": "fizy", "category": "entertainment", "note": "Turkcell music streaming." },
+    {
+      "pattern": "APPLE COM BILL",
+      "aliases": ["APPLE COM", "ITUNES COM"],
+      "name": "Apple (App Store, iCloud, Apple Music)",
+      "category": "entertainment",
+      "altCategories": ["bills"],
+      "note": "iCloud+ also bills here; see recurring (bills)."
+    },
+    { "pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"] },
+    { "pattern": "GOOGLE ONE", "name": "Google One", "category": "bills", "note": "Cloud storage: bills per agreed policy." },
+    {
+      "pattern": "CINEVERSE",
+      "aliases": ["PARIBU CINEVERSE", "CINEMAXIMUM"],
+      "name": "Paribu Cineverse",
+      "category": "entertainment",
+      "note": "Largest cinema chain (formerly Cinemaximum)."
+    },
+    { "pattern": "UNIVERSITESI", "name": "Üniversite", "category": "education", "note": "Generic: tuition and fees to \"<NAME> UNIVERSITESI\"." },
+    { "pattern": "OSYM", "name": "ÖSYM (sınav ücreti)", "category": "education", "note": "Exam fees (YKS, KPSS, ALES...)." },
+    { "pattern": "KOLEJI", "aliases": ["OKULLARI"], "name": "Özel okul / kolej", "category": "education", "note": "Generic private-school match." },
+    { "pattern": "KURS MERKEZI", "aliases": ["ETUT MERKEZI", "DERSHANESI", "OZEL OGRETIM KURSU"], "name": "Kurs / etüt merkezi", "category": "education" },
+    { "pattern": "KITAPYURDU", "name": "Kitapyurdu", "category": "education", "altCategories": ["shopping"], "note": "Bookstore: education per agreed policy." },
+    { "pattern": "ANADOLU SIGORTA", "name": "Anadolu Sigorta", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "ALLIANZ SIGORTA",
+      "name": "Allianz Sigorta",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Bare ALLIANZ avoided: Allianz Yaşam is a pension (BES) provider."
+    },
+    { "pattern": "AXA SIGORTA", "name": "AXA Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "SOMPO SIGORTA", "name": "Sompo Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "TURKIYE SIGORTA", "name": "Türkiye Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "HDI SIGORTA", "name": "HDI Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "MAPFRE SIGORTA", "name": "Mapfre Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "QUICK SIGORTA", "name": "Quick Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "RAY SIGORTA", "name": "Ray Sigorta", "category": "other", "proposedCategory": "insurance" },
+    { "pattern": "DASK", "aliases": ["DOGAL AFET SIGORTALARI"], "name": "DASK (zorunlu deprem sigortası)", "category": "other", "proposedCategory": "insurance" },
+    {
+      "pattern": "SIGORTA",
+      "aliases": ["SIGORTASI"],
+      "name": "Sigorta (diğer)",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "note": "Fallback for other insurers and policy lines; specific insurers win by longest match."
+    },
+    {
+      "pattern": "BIREYSEL EMEKLILIK",
+      "aliases": ["BES KATKI PAYI", "EMEKLILIK KATKI PAYI"],
+      "name": "BES katkı payı",
+      "category": "other",
+      "proposedCategory": "savings",
+      "note": "Private pension contribution; a transfer when the BES account is tracked."
+    },
+    {
+      "pattern": "GELIR IDARESI",
+      "aliases": ["GIB", "VERGI DAIRESI", "GELIR IDARESI BASKANLIGI"],
+      "name": "Gelir İdaresi (vergi)",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "MOTORLU TASITLAR VERGISI",
+      "aliases": ["MTV"],
+      "name": "MTV (motorlu taşıtlar vergisi)",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "note": "Paid in January and July."
+    },
+    { "pattern": "EMLAK VERGISI", "name": "Emlak vergisi", "category": "other", "proposedCategory": "taxes", "note": "Paid March-May and November, to the municipality." },
+    { "pattern": "TRAFIK CEZASI", "aliases": ["IDARI PARA CEZASI"], "name": "Trafik cezası", "category": "other", "proposedCategory": "taxes" },
+    {
+      "pattern": "BELEDIYESI",
+      "aliases": ["BELEDIYE"],
+      "name": "Belediye",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "altCategories": ["bills"],
+      "note": "Municipal payments: property tax, environment tax, some water bills, parking."
+    },
+    { "pattern": "KART AIDATI", "aliases": ["KART UCRETI", "YILLIK KART UCRETI"], "name": "Kart aidatı", "category": "other", "proposedCategory": "fees" },
+    { "pattern": "HESAP ISLETIM UCRETI", "aliases": ["HESAP ISLETIM"], "name": "Hesap işletim ücreti", "category": "other", "proposedCategory": "fees" },
+    { "pattern": "EFT UCRETI", "aliases": ["HAVALE UCRETI", "FAST UCRETI"], "name": "Transfer ücreti (EFT/havale/FAST)", "category": "other", "proposedCategory": "fees" },
+    {
+      "pattern": "BSMV",
+      "aliases": ["KKDF"],
+      "name": "BSMV / KKDF",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Taxes charged on interest and fees; grouped with fees as a cost of borrowing."
+    },
+    {
+      "pattern": "AKDI FAIZ",
+      "aliases": ["GECIKME FAIZI", "KMH FAIZI", "NAKIT AVANS FAIZI"],
+      "name": "Faiz (kart / KMH)",
+      "category": "other",
+      "proposedCategory": "fees",
+      "note": "Interest lines on card and KMH statements."
+    },
+    { "pattern": "NAKIT CEKIM UCRETI", "aliases": ["NAKIT AVANS UCRETI"], "name": "Nakit avans ücreti", "category": "other", "proposedCategory": "fees" },
+    { "pattern": "KIZILAY", "aliases": ["TURK KIZILAY"], "name": "Türk Kızılay", "category": "other", "proposedCategory": "giftsDonations" },
+    { "pattern": "AFAD", "name": "AFAD", "category": "other", "proposedCategory": "giftsDonations", "note": "Disaster-relief donations." },
+    { "pattern": "LOSEV", "name": "LÖSEV", "category": "other", "proposedCategory": "giftsDonations" },
+    { "pattern": "TURK EGITIM VAKFI", "aliases": ["TEV"], "name": "Türk Eğitim Vakfı (TEV)", "category": "other", "proposedCategory": "giftsDonations" },
+    { "pattern": "DARUSSAFAKA", "name": "Darüşşafaka", "category": "other", "proposedCategory": "giftsDonations" },
+    {
+      "pattern": "MAAS",
+      "aliases": ["MAAS ODEMESI"],
+      "name": "Maaş",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Salary; bank-paid salaries often come with a maaş promosyonu."
+    },
+    { "pattern": "EMEKLI AYLIGI", "aliases": ["SGK EMEKLI"], "name": "SGK emekli aylığı", "category": "income", "transactionKind": "income" },
+    {
+      "pattern": "KREDI VE YURTLAR",
+      "aliases": ["KYK BURS"],
+      "name": "KYK burs",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "KYK scholarship; KYK loan disbursements are a loan (tr.kyk), not income."
+    },
+    {
+      "pattern": "IADE",
+      "name": "İade (refund)",
+      "category": "income",
+      "transactionKind": "income",
+      "note": "Refund: a longer merchant match on the same line wins, which nets the refund against the original category."
+    },
+    { "pattern": "MEVDUAT FAIZI", "name": "Mevduat faizi", "category": "income", "transactionKind": "income" },
+    {
+      "pattern": "GIDEN FAST",
+      "aliases": ["GELEN FAST", "FAST GIDEN", "FAST GELEN"],
+      "name": "FAST transfer",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Instant transfer system; bare FAST avoided (English word)."
+    },
+    { "pattern": "EFT", "aliases": ["GIDEN EFT", "GELEN EFT"], "name": "EFT", "category": "other", "transactionKind": "transfer" },
+    { "pattern": "HAVALE", "aliases": ["GIDEN HAVALE", "GELEN HAVALE"], "name": "Havale", "category": "other", "transactionKind": "transfer" },
+    {
+      "pattern": "KREDI KARTI ODEMESI",
+      "aliases": ["KART BORCU ODEME", "KREDI KARTI BORC ODEME"],
+      "name": "Kredi kartı borç ödemesi",
+      "category": "other",
+      "transactionKind": "transfer"
+    },
+    { "pattern": "HESAPLAR ARASI", "aliases": ["VIRMAN"], "name": "Hesaplar arası virman", "category": "other", "transactionKind": "transfer" },
+    {
+      "pattern": "PAPARA",
+      "name": "Papara",
+      "category": "other",
+      "transactionKind": "transfer",
+      "note": "Wallet top-ups and P2P transfers; Papara card purchases show the merchant."
+    },
+    { "pattern": "ATM", "aliases": ["PARA CEKME"], "name": "ATM para çekme", "category": "other", "transactionKind": "transfer", "tags": ["atm"] },
+    { "pattern": "NESINE", "name": "Nesine", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "BILYONER", "name": "Bilyoner", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "MISLI", "aliases": ["MISLI COM"], "name": "Misli", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "IDDAA", "name": "İddaa", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "MILLI PIYANGO", "aliases": ["MILLIPIYANGOONLINE", "SISAL SANS"], "name": "Milli Piyango Online", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "TURKIYE JOKEY KULUBU", "aliases": ["TJK"], "name": "TJK (at yarışı)", "category": "entertainment", "tags": ["gambling"] },
+    { "pattern": "IYZICO", "aliases": ["IYZI ODEME"], "name": "iyzico", "category": "other", "tags": ["processor"] },
+    { "pattern": "PAYTR", "name": "PayTR", "category": "other", "tags": ["processor"] },
+    {
+      "pattern": "PARAM",
+      "aliases": ["PARAMPOS"],
+      "name": "Param / ParamPOS",
+      "category": "other",
+      "tags": ["processor"],
+      "note": "Param is under TMSF trusteeship (Sept 2026)."
+    },
+    { "pattern": "SIPAY", "name": "Sipay", "category": "other", "tags": ["processor"] },
+    { "pattern": "PAYCELL", "name": "Paycell", "category": "other", "tags": ["processor"] },
+    { "pattern": "PARIBU", "name": "Paribu", "category": "other", "transactionKind": "transfer", "tags": ["crypto"] },
+    { "pattern": "BTCTURK", "name": "BtcTurk", "category": "other", "transactionKind": "transfer", "tags": ["crypto"] },
+    { "pattern": "BINANCE", "aliases": ["BINANCE TR"], "name": "Binance TR", "category": "other", "transactionKind": "transfer", "tags": ["crypto"] },
+    {
+      "pattern": "ALISVERIS KREDISI",
+      "name": "Alışveriş kredisi",
+      "category": "shopping",
+      "tags": ["bnpl"],
+      "note": "Checkout loan (BNPL substitute); a transfer when the loan is tracked as a loan account."
+    }
+  ],
+  "recurring": [
+    { "name": "Netflix", "kind": "subscription", "category": "entertainment", "pattern": "NETFLIX", "frequency": "monthly" },
+    { "name": "Spotify", "kind": "subscription", "category": "entertainment", "pattern": "SPOTIFY", "frequency": "monthly" },
+    { "name": "YouTube Premium", "kind": "subscription", "category": "entertainment", "pattern": "YOUTUBE", "frequency": "monthly" },
+    { "name": "Disney+", "kind": "subscription", "category": "entertainment", "pattern": "DISNEY PLUS", "frequency": "monthly" },
+    {
+      "name": "Amazon Prime",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "AMAZON PRIME",
+      "frequency": "monthly",
+      "note": "Prime membership incl. Prime Video."
+    },
+    { "name": "HBO Max", "kind": "subscription", "category": "entertainment", "pattern": "HBO MAX", "frequency": "monthly" },
+    { "name": "Exxen", "kind": "subscription", "category": "entertainment", "pattern": "EXXEN", "frequency": "monthly" },
+    { "name": "TOD / Digiturk", "kind": "subscription", "category": "entertainment", "pattern": "DIGITURK", "frequency": "monthly" },
+    { "name": "GAİN", "kind": "subscription", "category": "entertainment", "pattern": "GAIN MEDYA", "frequency": "monthly" },
+    { "name": "tabii Spor", "kind": "subscription", "category": "entertainment", "pattern": "TABII", "frequency": "monthly" },
+    { "name": "fizy", "kind": "subscription", "category": "entertainment", "pattern": "FIZY", "frequency": "monthly" },
+    {
+      "name": "Apple iCloud+",
+      "kind": "subscription",
+      "category": "bills",
+      "pattern": "APPLE COM BILL",
+      "frequency": "monthly",
+      "note": "Shares the APPLE.COM/BILL descriptor with App Store purchases."
+    },
+    { "name": "Google One", "kind": "subscription", "category": "bills", "pattern": "GOOGLE ONE", "frequency": "monthly" },
+    {
+      "name": "Hepsiburada Premium",
+      "kind": "subscription",
+      "category": "shopping",
+      "pattern": "HEPSIBURADA",
+      "frequency": "monthly",
+      "note": "Also sold yearly; price raised 49% in Feb 2026."
+    },
+    {
+      "name": "MACFit üyeliği",
+      "kind": "subscription",
+      "category": "health",
+      "pattern": "MACFIT",
+      "frequency": "monthly",
+      "note": "Often paid yearly in card installments."
+    },
+    { "name": "Turkcell faturası", "kind": "telecom", "category": "bills", "pattern": "TURKCELL", "frequency": "monthly" },
+    { "name": "Vodafone faturası", "kind": "telecom", "category": "bills", "pattern": "VODAFONE", "frequency": "monthly" },
+    { "name": "Türk Telekom faturası", "kind": "telecom", "category": "bills", "pattern": "TURK TELEKOM", "frequency": "monthly", "note": "Mobile and home internet." },
+    { "name": "Turkcell Superonline", "kind": "telecom", "category": "bills", "pattern": "SUPERONLINE", "frequency": "monthly" },
+    { "name": "TurkNet", "kind": "telecom", "category": "bills", "pattern": "TURKNET", "frequency": "monthly" },
+    { "name": "D-Smart", "kind": "telecom", "category": "bills", "pattern": "D SMART", "frequency": "monthly" },
+    { "name": "İGDAŞ doğalgaz", "kind": "utility", "category": "bills", "pattern": "IGDAS", "frequency": "monthly", "regions": ["TR-34"] },
+    { "name": "Başkentgaz doğalgaz", "kind": "utility", "category": "bills", "pattern": "BASKENTGAZ", "frequency": "monthly", "regions": ["TR-06"] },
+    { "name": "İzmirgaz doğalgaz", "kind": "utility", "category": "bills", "pattern": "IZMIRGAZ", "frequency": "monthly", "regions": ["TR-35"] },
+    {
+      "name": "Aksa Doğalgaz / Bursagaz",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "AKSA DOGALGAZ",
+      "frequency": "monthly",
+      "regions": ["TR-16", "TR-10", "TR-11", "TR-14", "TR-45", "TR-65"],
+      "note": "Bursagaz lines may show BURSAGAZ."
+    },
+    {
+      "name": "Enerya doğalgaz",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ENERYA",
+      "frequency": "monthly",
+      "regions": ["TR-07", "TR-68", "TR-20", "TR-24", "TR-70", "TR-42"]
+    },
+    { "name": "CK Boğaziçi elektrik", "kind": "utility", "category": "bills", "pattern": "CK BOGAZICI", "frequency": "monthly", "regions": ["TR-34"] },
+    {
+      "name": "Enerjisa elektrik",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ENERJISA",
+      "frequency": "monthly",
+      "regions": ["TR-34", "TR-06", "TR-18", "TR-37", "TR-67", "TR-71", "TR-74", "TR-78", "TR-01", "TR-27", "TR-31", "TR-33", "TR-79", "TR-80"]
+    },
+    { "name": "Gediz elektrik", "kind": "utility", "category": "bills", "pattern": "GEDIZ ELEKTRIK", "frequency": "monthly", "regions": ["TR-35", "TR-45"] },
+    {
+      "name": "Uludağ elektrik",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "ULUDAG ELEKTRIK",
+      "frequency": "monthly",
+      "regions": ["TR-16", "TR-10", "TR-17", "TR-77"]
+    },
+    { "name": "Aydem elektrik", "kind": "utility", "category": "bills", "pattern": "AYDEM", "frequency": "monthly", "regions": ["TR-09", "TR-20", "TR-48"] },
+    { "name": "İSKİ su", "kind": "utility", "category": "bills", "pattern": "ISKI", "frequency": "monthly", "regions": ["TR-34"] },
+    { "name": "ASKİ su", "kind": "utility", "category": "bills", "pattern": "ASKI", "frequency": "monthly", "regions": ["TR-06"] },
+    { "name": "İZSU su", "kind": "utility", "category": "bills", "pattern": "IZSU", "frequency": "monthly", "regions": ["TR-35"] },
+    { "name": "BUSKİ su", "kind": "utility", "category": "bills", "pattern": "BUSKI", "frequency": "monthly", "regions": ["TR-16"] },
+    { "name": "Kira", "kind": "rent", "category": "home", "pattern": "KIRA", "frequency": "monthly" },
+    {
+      "name": "Site / apartman aidatı",
+      "kind": "rent",
+      "category": "home",
+      "pattern": "SITE AIDATI",
+      "frequency": "monthly",
+      "note": "Building/HOA fee paid monthly by owners and tenants (very common). Modelled as kind rent (fixed housing cost); it is not a utility bill."
+    },
+    {
+      "name": "Konut kredisi taksiti",
+      "kind": "other",
+      "category": "home",
+      "pattern": "KONUT KREDISI",
+      "frequency": "monthly",
+      "note": "A transfer when the mortgage is tracked as a loan account."
+    },
+    { "name": "DASK (zorunlu deprem sigortası)", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "DASK", "frequency": "yearly" },
+    {
+      "name": "Zorunlu trafik sigortası",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "TRAFIK SIGORTASI",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Kasko",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "KASKO",
+      "frequency": "yearly",
+      "note": "Often paid in card installments."
+    },
+    {
+      "name": "Özel sağlık sigortası",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "SAGLIK SIGORTASI",
+      "frequency": "yearly",
+      "note": "Also sold with monthly payments."
+    },
+    {
+      "name": "Tamamlayıcı sağlık sigortası",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "TAMAMLAYICI SAGLIK",
+      "frequency": "yearly"
+    },
+    { "name": "Konut sigortası", "kind": "insurance", "category": "other", "proposedCategory": "insurance", "pattern": "KONUT SIGORTASI", "frequency": "yearly" },
+    {
+      "name": "GSS primi",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "pattern": "GENEL SAGLIK SIGORTASI",
+      "frequency": "monthly",
+      "note": "Public health-insurance premium for people without other coverage."
+    },
+    {
+      "name": "MTV (motorlu taşıtlar vergisi)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "MOTORLU TASITLAR VERGISI",
+      "frequency": "semiannual",
+      "note": "Two equal installments in January and July (Law 197 art. 10). The app has no semiannual frequency today."
+    },
+    {
+      "name": "Emlak vergisi",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "EMLAK VERGISI",
+      "frequency": "semiannual",
+      "note": "First installment March-May, second in November (Law 1319 art. 30); paid to the municipality."
+    },
+    {
+      "name": "Bağ-Kur primi",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "pattern": "BAG KUR",
+      "frequency": "monthly",
+      "note": "Self-employed social-security contribution (4/b)."
+    },
+    {
+      "name": "BES katkı payı",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "savings",
+      "pattern": "BIREYSEL EMEKLILIK",
+      "frequency": "monthly",
+      "note": "A transfer when the BES account is tracked; 20% state contribution."
+    },
+    {
+      "name": "Özel okul taksiti",
+      "kind": "other",
+      "category": "education",
+      "pattern": "KOLEJI",
+      "frequency": "monthly",
+      "note": "Usually 8-10 installments per school year."
+    },
+    { "name": "Kurs / etüt merkezi", "kind": "other", "category": "education", "pattern": "KURS MERKEZI", "frequency": "monthly" },
+    { "name": "Kreş", "kind": "other", "category": "other", "proposedCategory": "kids", "pattern": "KRES", "frequency": "monthly" },
+    {
+      "name": "İhtiyaç kredisi taksiti",
+      "kind": "other",
+      "category": "other",
+      "pattern": "KREDI TAKSIT",
+      "frequency": "monthly",
+      "note": "A transfer when the loan is tracked as a loan account."
+    },
+    {
+      "name": "Kredi kartı borç ödemesi",
+      "kind": "other",
+      "category": "other",
+      "pattern": "KREDI KARTI ODEMESI",
+      "frequency": "monthly",
+      "note": "Transfer between own accounts."
+    },
+    { "name": "Kart aidatı", "kind": "other", "category": "other", "proposedCategory": "fees", "pattern": "KART AIDATI", "frequency": "yearly" },
+    {
+      "name": "HGS otomatik yükleme",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "HGS",
+      "frequency": "irregular",
+      "note": "Auto top-up when the toll balance runs low."
+    },
+    {
+      "name": "Araç muayenesi (TÜVTÜRK)",
+      "kind": "other",
+      "category": "transport",
+      "pattern": "TUVTURK",
+      "frequency": "irregular",
+      "note": "Every 2 years for most private cars."
+    },
+    { "name": "Düzenli bağış", "kind": "other", "category": "other", "proposedCategory": "giftsDonations", "pattern": "BAGIS", "frequency": "monthly" }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "112 Acil Çağrı Merkezi",
+        "contact": "112",
+        "channels": ["phone"],
+        "url": "https://www.112.gov.tr/",
+        "verified": "2026-09-26",
+        "source": "https://www.112.gov.tr/",
+        "note": "Single national emergency number (ambulance, police, gendarmerie, fire, coast guard). No dedicated national suicide or mental-health crisis line could be verified on an official page; use 112 for immediate danger."
+      }
+    ],
+    "debt": [],
+    "gambling": [
+      {
+        "name": "Yeşilay Danışmanlık Merkezi (YEDAM) Danışma Hattı",
+        "contact": "115",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://yedam.org.tr/",
+        "verified": "2026-09-26",
+        "source": "https://yedam.org.tr/",
+        "note": "Yeşilay service: free psychological and social support for tobacco, alcohol, drug, technology and gambling (kumar) addiction and for families. The site lists 115 as the line for advice and centre appointments; centre hours shown are weekdays 08:30-17:30 and Saturday 08:30-13:30; line hours not stated."
+      }
+    ],
+    "consumer": [
+      {
+        "name": "Alo 175 Tüketici Danışma Hattı (Ticaret Bakanlığı)",
+        "contact": "175",
+        "channels": ["phone"],
+        "url": "https://ticaret.gov.tr/tuketici/alo-175",
+        "verified": "2026-09-26",
+        "source": "https://ticaret.gov.tr/tuketici/alo-175",
+        "note": "Consumer-dispute guidance, incl. banking services; directs refund claims (e.g. card fees) to consumer arbitration committees. Not debt counselling."
+      },
+      {
+        "name": "BDDK E-Şikayet",
+        "contact": "https://ebulten.bddk.org.tr/esikayet/",
+        "channels": ["web"],
+        "url": "https://ebulten.bddk.org.tr/esikayet/",
+        "verified": "2026-09-26",
+        "source": "https://www.bddk.org.tr/Iletisim",
+        "note": "Banking regulator complaints (other than refund claims). Refund claims go to consumer or bank-association arbitration committees; complaints about interest, fees and commissions go to TCMB."
+      },
+      {
+        "name": "TCMB Şikayet Yönetim Sistemi",
+        "contact": "https://esikayet.tcmb.gov.tr/mbnesspfe-kullanici/",
+        "channels": ["web"],
+        "url": "https://esikayet.tcmb.gov.tr/mbnesspfe-kullanici/",
+        "verified": "2026-09-26",
+        "source": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari",
+        "note": "Central bank complaints system (linked in the tcmb.gov.tr footer). The BDDK contact page directs complaints about bank interest, fees and commissions to TCMB."
+      }
+    ],
+    "violence": [
+      {
+        "name": "Alo 183 Şiddetle Mücadele Hattı (Aile ve Sosyal Hizmetler Bakanlığı)",
+        "contact": "183",
+        "channels": ["phone", "text"],
+        "hours": "7 gün 24 saat",
+        "free": true,
+        "languages": ["tr", "ku", "ar"],
+        "url": "https://alo183.aile.gov.tr/",
+        "verified": "2026-09-26",
+        "source": "https://alo183.aile.gov.tr/alo183pages/hakkinda/",
+        "note": "Guidance and counselling on services for families, women, children, disabled and elderly people; takes reports of neglect, abuse and violence and alerts emergency teams. Not a suicide line. Free from within Türkiye; free SMS to 183; from abroad +90 312 253 92 00; sign-language video line 0 549 381 0 183. Listed under violence, not crisis: the chat's crisis text should point to 112."
+      }
+    ]
+  },
+  "notes": "weekStart: CLDR weekData lists TR under firstDay mon (https://github.com/unicode-org/cldr/blob/main/common/supplemental/supplementalData.xml). Institution rank is a judgment that blends asset size (the seven largest banks: Ziraat, İş, Garanti BBVA, Yapı Kredi, Akbank, VakıfBank, Halkbank) with consumer reach (cards, apps, wallets, BES), so big retail brands and popular wallets come first; Param (TMSF trusteeship) is ranked last; it is not an official ranking and 2025-2026 asset figures were not re-pulled. Volatile items to re-check: TCMB card/KMH caps (monthly; current tiers from 2026-01-01), BDDK loan and card decisions (several per year), card-limit alignment deadline 01.01.2027 (BDDK 11367). Status changes in 2025-2026: Papara (TMSF, licence cancellation stayed by court, sold to Emlak Katılım Apr 2026); Param under TMSF trusteeship (Sept 2026); ininal's e-money licence appears on TCMB's cancelled list (not listed as an institution); Hepsi Bank A.Ş. (ex-Rabobank, Kaspi/Hepsiburada) and Freedom Bank are licensed but not yet consumer-facing; İktisat Katılım, Halk Katılım and other new participation banks were licensed or approved in 2025-2026. KKM ended (Aug 2025 stop, balances zero by late Aug 2026). BES state contribution fell from 30% to 20% on 2026-01-01. Merchants: BP stations became Petrol Ofisi; Pizza Hut left Türkiye (İş Gıda bankruptcy) and KFC returned at small scale; BluTV became HBO Max; Uber owns Trendyol Go and Getir's delivery units; A101 is taking over CarrefourSA; Lukoil Türkiye sold to Carlyle; OGS abolished (HGS only); Temu restricted cross-border sales after the duty-free allowance ended. Support: no official free debt-advice line was found (support.debt empty); consumer complaint channels are listed under support.consumer. App gaps: minimum payment depends on the card limit (20%/40%), caps depend on the statement balance, KKDF+BSMV add 30% to interest, taksit bans by sector, semiannual MTV and emlak vergisi, monthly site aidatı, BES 20% state contribution, KMH as revolving credit."
+}

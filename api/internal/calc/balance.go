@@ -111,7 +111,7 @@ func (b *Balances) amountFor(tx store.Transaction, currency string) (*apd.Decima
 	if CurrencyOf(tx.Currency) == CurrencyOf(currency) {
 		return amount, true
 	}
-	if CurrencyOf(currency) == BaseCurrency && tx.ApproxTRY != nil {
+	if CurrencyOf(currency) == tableCurrency && tx.ApproxTRY != nil {
 		return num(*tx.ApproxTRY), true
 	}
 	return b.rates.convert(amount, tx.Currency, currency)
