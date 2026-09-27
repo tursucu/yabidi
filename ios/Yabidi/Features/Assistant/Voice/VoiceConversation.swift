@@ -158,7 +158,7 @@ final class VoiceConversation: AssistantTurnObserver {
         }
         stopTick &+= 1
         if UIAccessibility.isVoiceOverRunning {
-            UIAccessibility.post(notification: .announcement, argument: String(localized: "Sesli sohbet kapandı"))
+            UIAccessibility.post(notification: .announcement, argument: String(localized: .voiceEnded))
         }
     }
 

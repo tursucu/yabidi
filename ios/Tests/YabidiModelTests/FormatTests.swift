@@ -113,35 +113,37 @@ struct FormatTests {
         default: Issue.record("Bilinmeyen sign: \(c.sign ?? "")"); return
         }
         let value = try dec(c.value)
-        #expect(Fmt.money(value, currency: c.currency ?? "TRY", sign: sign, decimals: c.decimals ?? true) == c.expected)
+        #expect(Fmt.money(value, currency: c.currency ?? "TRY", sign: sign, decimals: c.decimals ?? true,
+                          locale: c.formatLocale) == c.expected)
     }
 
     @Test("Sayı (Fmt.number)", arguments: try Spec.format().number.filter(\.isEnforced))
     func number(_ c: FormatFixture.Number) throws {
         let value = try dec(c.value)
-        #expect(Fmt.number(value, fraction: c.fraction ?? 2) == c.expected)
+        #expect(Fmt.number(value, fraction: c.fraction ?? 2, locale: c.formatLocale) == c.expected)
     }
 
     @Test("Yüzde (Fmt.percent)", arguments: try Spec.format().percent.filter(\.isEnforced))
     func percent(_ c: FormatFixture.Percent) {
-        #expect(Fmt.percent(c.value, fraction: c.fraction ?? 0) == c.expected)
+        #expect(Fmt.percent(c.value, fraction: c.fraction ?? 0, locale: c.formatLocale) == c.expected)
     }
 
     @Test("Tarih (Fmt)", arguments: try Spec.format().date.filter(\.isEnforced))
     func date(_ c: FormatFixture.DateCase) throws {
         let date = try isoDate(c.date)
+        let locale = c.formatLocale
         let actual: String
         switch c.style {
-        case "day": actual = Fmt.day(date)
-        case "dayMonth": actual = Fmt.dayMonth(date)
-        case "dayMonthYear": actual = Fmt.dayMonthYear(date)
-        case "monthName": actual = Fmt.monthName(date)
-        case "monthShort": actual = Fmt.monthShort(date)
-        case "monthYear": actual = Fmt.monthYear(date)
-        case "monthYearShort": actual = Fmt.monthYearShort(date)
-        case "weekday": actual = Fmt.weekday(date)
-        case "weekdayShort": actual = Fmt.weekdayShort(date)
-        case "time": actual = Fmt.time(date)
+        case "day": actual = Fmt.day(date, locale: locale)
+        case "dayMonth": actual = Fmt.dayMonth(date, locale: locale)
+        case "dayMonthYear": actual = Fmt.dayMonthYear(date, locale: locale)
+        case "monthName": actual = Fmt.monthName(date, locale: locale)
+        case "monthShort": actual = Fmt.monthShort(date, locale: locale)
+        case "monthYear": actual = Fmt.monthYear(date, locale: locale)
+        case "monthYearShort": actual = Fmt.monthYearShort(date, locale: locale)
+        case "weekday": actual = Fmt.weekday(date, locale: locale)
+        case "weekdayShort": actual = Fmt.weekdayShort(date, locale: locale)
+        case "time": actual = Fmt.time(date, locale: locale)
         default: Issue.record("Bilinmeyen tarih biçimi: \(c.style)"); return
         }
         #expect(actual == c.expected)
@@ -149,7 +151,7 @@ struct FormatTests {
 
     @Test("Liste gün başlığı (Fmt.dayHeader)", arguments: try Spec.format().dayHeader.filter(\.isEnforced))
     func dayHeader(_ c: FormatFixture.DayHeader) throws {
-        #expect(Fmt.dayHeader(try isoDate(c.date)) == c.expected)
+        #expect(Fmt.dayHeader(try isoDate(c.date), locale: c.formatLocale) == c.expected)
     }
 
     @Test("AppClock", arguments: try Spec.format().clock)
@@ -175,17 +177,13 @@ struct FormatTests {
         }
     }
 
-    @Test("Bekleyen durumlar yalnızca Türkçe dışı yerel ayarlarda")
-    func pendingAreOnlyOtherLocales() throws {
-        for c in try Spec.format().localeCases {
-            #expect((c.pending == true) == (c.locale != "tr"), "\(c.locale) durumu: pending \(c.pending == true)")
+    @Test("Bekleyen durum yok; her dilde en az bir para ve bir gün başlığı örneği var")
+    func everyLocaleIsEnforced() throws {
+        let fixture = try Spec.format()
+        #expect(fixture.localeCases.allSatisfy { $0.pending != true })
+        for language in ["tr", "en", "fr"] {
+            #expect(fixture.money.contains { $0.locale.hasPrefix(language) }, "\(language) para örneği yok")
+            #expect(fixture.dayHeader.contains { $0.locale.hasPrefix(language) }, "\(language) gün başlığı örneği yok")
         }
-    }
-
-    @Test("en, de, fr biçimleri",
-          .disabled("format.json: en/de/fr örnekleri pending; uygulama şimdilik yalnızca Türkçe (Fmt tr_TR). Çok dil gelince açılacak."))
-    func pendingLocales() throws {
-        let pending = try Spec.format().localeCases.filter { $0.pending == true }
-        Issue.record("\(pending.count) bekleyen biçim için Fmt'nin yerel ayar desteği gerekiyor")
     }
 }

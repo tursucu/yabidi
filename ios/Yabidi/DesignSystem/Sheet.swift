@@ -13,23 +13,23 @@ extension View {
     }
 
     /// Kaydedilmemiş veri varken sheet'in aşağı çekilerek kapanmasını engeller; `isAsking` açılınca
-    /// "Değişiklikleri at" / "Düzenlemeye devam et" onayı alttan açılan sayfa olarak sorulur (`YBConfirmDialog`).
+    /// "Discard changes" / "Keep editing" onayı alttan açılan sayfa olarak sorulur (`YBConfirmDialog`).
     func ybDiscardGuard(isDirty: Bool, isAsking: Binding<Bool>,
-                        title: LocalizedStringKey = "Değişiklikler kaydedilmedi",
-                        message: LocalizedStringKey = "Çıkarsan girdiğin bilgiler silinir.",
+                        title: LocalizedStringResource = .dsDiscardGuardTitle,
+                        message: LocalizedStringResource = .dsDiscardGuardMessage,
                         onDiscard: @escaping () -> Void) -> some View {
         interactiveDismissDisabled(isDirty)
             .ybConfirmDialog(Text(title), isPresented: isAsking, message: Text(message),
-                             confirmTitle: "Değişiklikleri at", cancelTitle: "Düzenlemeye devam et",
+                             confirmTitle: .dsDiscardGuardDiscard, cancelTitle: .dsDiscardGuardKeepEditing,
                              systemImage: "trash", action: onDiscard)
     }
 
-    /// Dönüş tuşu olmayan klavyeler (`.decimalPad`) için klavyenin üstünde kalın "Bitti"; klavyeyi kapatır.
+    /// Dönüş tuşu olmayan klavyeler (`.decimalPad`) için klavyenin üstünde kalın "Done" ("Bitti"); klavyeyi kapatır.
     func ybKeyboardDone() -> some View {
         toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Bitti") {
+                Button(.commonDone) {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
                 .fontWeight(.semibold)

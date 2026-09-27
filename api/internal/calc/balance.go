@@ -215,7 +215,8 @@ type Split struct {
 	Updated store.Transaction
 	// Added diğer parçalar, yeni kimlikle. Özgünden yalnızca başlık, tür,
 	// hesap, tarih, not ve kaynak kopyalanır; hedef hesap, para birimi
-	// (TRY olur), approxTRY, taksit, tekrarlayan ve fiş bayrakları düşer.
+	// (kurların tabanı olur, nil kurlarda TRY), approxTRY, taksit, tekrarlayan
+	// ve fiş bayrakları düşer.
 	Added []store.Transaction
 	// Accounts bakiyesi değişen hesaplar.
 	Accounts []store.Account
@@ -284,7 +285,7 @@ func SplitTransaction(accounts []store.Account, original store.Transaction, part
 			Date:      original.Date,
 			Note:      original.Note,
 			Source:    original.Source,
-			Currency:  BaseCurrency,
+			Currency:  rates.Base(),
 		}
 		if err := b.Apply(tx, 1); err != nil {
 			return Split{}, err
@@ -296,15 +297,17 @@ func SplitTransaction(accounts []store.Account, original store.Transaction, part
 }
 
 // DebtPaymentTransaction borç ödemesi hareketidir (AppStore.recordPayment):
-// kaynak hesaptan borca transfer, başlık "‹borç adı› ödemesi", kategori
-// other, kaynak manual, para birimi TRY. Bakiye etkisi AddTransaction ile
-// uygulanır; borç kapandı mı IsPaidOff ile bakılır.
-func DebtPaymentTransaction(debt store.Account, amount decimal.Decimal, sourceID *string, date time.Time, id string) store.Transaction {
+// kaynak hesaptan borca transfer, kategori other, kaynak manual, para birimi
+// currency (çağıran kullanıcının taban para birimini verir; boşsa TRY).
+// Başlık boştur: gösterilen başlık kullanıcının dilinde "‹borç adı› ödemesi"dir
+// (ledger.TransactionTitle); sunucu dile bağlı metin saklamaz. Bakiye etkisi
+// AddTransaction ile uygulanır; borç kapandı mı IsPaidOff ile bakılır.
+func DebtPaymentTransaction(debt store.Account, amount decimal.Decimal, sourceID *string, date time.Time, id, currency string) store.Transaction {
 	to := debt.ID
 	return store.Transaction{
 		UserID:      debt.UserID,
 		ID:          id,
-		Title:       debt.Name + " ödemesi",
+		Title:       "",
 		Amount:      amount,
 		Kind:        KindTransfer,
 		Category:    CategoryOther,
@@ -312,7 +315,7 @@ func DebtPaymentTransaction(debt store.Account, amount decimal.Decimal, sourceID
 		ToAccountID: &to,
 		Date:        date,
 		Source:      "manual",
-		Currency:    BaseCurrency,
+		Currency:    CurrencyOf(currency),
 	}
 }
 
@@ -344,10 +347,13 @@ func TransactionCategory(kind, category string) string {
 	return category
 }
 
-// DefaultTransactionTitle başlık boş bırakılınca kullanılan başlıktır
-// (AddTransactionView.finalTitle): gider → kategori adı; gelir → "Gelir";
-// transfer → hedef borçsa "‹hedef› ödemesi", değilse "‹hedef› transferi",
-// hedef yoksa "Transfer".
+// DefaultTransactionTitle eski sunucunun (ve eski uygulamanın) başlık boş
+// bırakılınca sakladığı Türkçe başlıktır (AddTransactionView.finalTitle):
+// gider → kategori adı; gelir → "Gelir"; transfer → hedef borçsa "‹hedef›
+// ödemesi", değilse "‹hedef› transferi", hedef yoksa "Transfer". Artık
+// saklanmaz; yalnızca eski kaydı tanımak için kullanılır: bu metinle aynı
+// saklanan başlık boş sayılır ve kullanıcının dilinde gösterilir
+// (ledger.TransactionTitle).
 func DefaultTransactionTitle(kind, category string, destination *store.Account) string {
 	switch kind {
 	case KindIncome:

@@ -33,8 +33,8 @@ struct TxCategorySheet: View {
                     searchField
                     if let suggestion, query.isEmpty { suggestionRow(suggestion) }
                     if categories.isEmpty {
-                        YBEmptyState(systemImage: "magnifyingglass", title: "Kategori bulunamadı",
-                                     message: "Farklı bir kelimeyle ara.")
+                        YBEmptyState(systemImage: "magnifyingglass", title: .categorySheetEmptyTitle,
+                                     message: .categorySheetEmptyMessage)
                     } else {
                         grid
                     }
@@ -44,11 +44,11 @@ struct TxCategorySheet: View {
                 .padding(.bottom, YBSpace.s8)
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Kategori")
+            .navigationTitle(.categorySheetTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
             }
         }
@@ -59,7 +59,7 @@ struct TxCategorySheet: View {
     private var searchField: some View {
         HStack(spacing: YBSpace.s2) {
             Image(systemName: "magnifyingglass").foregroundStyle(.ybTextSecondary)
-            TextField("Kategori ara", text: $query, prompt: Text("Kategori ara").foregroundStyle(Color.ybTextTertiary))
+            TextField(.categorySheetSearchPlaceholder, text: $query, prompt: Text(.categorySheetSearchPlaceholder).foregroundStyle(Color.ybTextTertiary))
                 .font(.body)
                 .foregroundStyle(.ybText)
                 .autocorrectionDisabled()
@@ -73,12 +73,12 @@ struct TxCategorySheet: View {
     private func suggestionRow(_ category: Category) -> some View {
         HStack(spacing: YBSpace.s2) {
             Button { choose(category) } label: {
-                YBBadge(text: "AI önerisi: " + category.title, systemImage: "sparkles", tone: .ai)
+                YBBadge(text: .categorySheetAiSuggestion(categoryName: category.title), systemImage: "sparkles", tone: .ai)
                     .frame(minHeight: YBSize.touchMin)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("AI önerisi: \(category.title). Seç")
+            .accessibilityLabel(.categorySheetAiSuggestionA11y(categoryName: category.title))
             if let suggestionReason {
                 Text(suggestionReason).font(.footnote).foregroundStyle(.ybTextSecondary)
             }
@@ -124,6 +124,6 @@ struct TxCategorySheet: View {
 
 #Preview {
     Color.ybBg.sheet(isPresented: .constant(true)) {
-        TxCategorySheet(selected: .market, suggestion: .market, suggestionReason: "Fişteki ürünlere göre") { _ in }
+        TxCategorySheet(selected: .market, suggestion: .market, suggestionReason: String(localized: .categorySheetReasonReceipt)) { _ in }
     }
 }

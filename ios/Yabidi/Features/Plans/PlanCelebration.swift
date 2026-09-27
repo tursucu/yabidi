@@ -6,9 +6,9 @@ struct PlanCelebrationScaffold<Stats: View>: View {
     let symbol: String
     let title: String
     let message: String
-    let primaryTitle: LocalizedStringKey
+    let primaryTitle: LocalizedStringResource
     let primaryAction: () -> Void
-    let secondaryTitle: LocalizedStringKey
+    let secondaryTitle: LocalizedStringResource
     let secondaryAction: () -> Void
     @ViewBuilder var stats: Stats
 

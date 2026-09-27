@@ -38,8 +38,12 @@ struct DemoMarketTests {
         #expect(DemoMarket.allCases.map(\.currency) == ["USD", "CAD", "TRY"])
         #expect(DemoMarket.allCases.map(\.timeZoneIdentifier) == ["America/New_York", "America/Toronto", "Europe/Istanbul"])
         #expect(DemoMarket.allCases.map(\.resourceName) == ["mock-view.us", "mock-view.ca", "mock-view"])
-        #expect(Fmt.symbol(for: "CAD") == "CA$")
-        #expect(Fmt.money(1_250.5, currency: "USD") == "1.250,50\u{00A0}$")
+        // Biçim yerel ayarındır (L10n.locale); Türkçede tasarımın yazımı, diğer dillerde CLDR.
+        let tr = Locale(identifier: "tr_TR")
+        #expect(Fmt.symbol(for: "CAD", locale: tr) == "CA$")
+        #expect(Fmt.money(1_250.5, currency: "USD", locale: tr) == "1.250,50\u{00A0}$")
+        #expect(Fmt.money(1_250.5, currency: "USD", locale: Locale(identifier: "en_US")) == "$1,250.50")
+        #expect(Fmt.money(1_250.5, currency: "CAD", locale: Locale(identifier: "en_CA")) == "$1,250.50")
     }
 
     @Test("Paketteki kopyalar spec dosyalarıyla birebir aynı", arguments: DemoMarket.allCases)

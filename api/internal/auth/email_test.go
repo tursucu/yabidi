@@ -11,28 +11,30 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
-// captureMailer gönderilen kodları tutar (giriş ve e-posta değişikliği ayrı).
+// captureMailer gönderilen kodları ve dillerini tutar (giriş ve e-posta değişikliği ayrı).
 type captureMailer struct {
 	mu      sync.Mutex
 	codes   map[string]string
 	changes map[string]string
+	langs   map[string]i18n.Lang // adres → son e-postanın dili
 	sent    int
 	err     error
 }
 
-func (m *captureMailer) SendCode(_ context.Context, to, code string) error {
-	return m.put(&m.codes, to, code)
+func (m *captureMailer) SendCode(_ context.Context, to, code string, lang i18n.Lang) error {
+	return m.put(&m.codes, to, code, lang)
 }
 
-func (m *captureMailer) SendEmailChangeCode(_ context.Context, to, code string) error {
-	return m.put(&m.changes, to, code)
+func (m *captureMailer) SendEmailChangeCode(_ context.Context, to, code string, lang i18n.Lang) error {
+	return m.put(&m.changes, to, code, lang)
 }
 
-func (m *captureMailer) put(box *map[string]string, to, code string) error {
+func (m *captureMailer) put(box *map[string]string, to, code string, lang i18n.Lang) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.err != nil {
@@ -41,9 +43,19 @@ func (m *captureMailer) put(box *map[string]string, to, code string) error {
 	if *box == nil {
 		*box = map[string]string{}
 	}
+	if m.langs == nil {
+		m.langs = map[string]i18n.Lang{}
+	}
 	(*box)[to] = code
+	m.langs[to] = lang
 	m.sent++
 	return nil
+}
+
+func (m *captureMailer) lang(to string) i18n.Lang {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.langs[to]
 }
 
 func (m *captureMailer) code(to string) string {
@@ -96,7 +108,7 @@ func TestNormalizeEmail(t *testing.T) {
 func TestEmailSignIn(t *testing.T) {
 	f, m, _ := emailFixture(t)
 	ctx := context.Background()
-	if err := f.svc.StartEmail(ctx, "Ayse@Ornek.com"); err != nil {
+	if err := f.svc.StartEmail(ctx, "Ayse@Ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	code := m.code("ayse@ornek.com")
@@ -125,18 +137,18 @@ func TestEmailSignIn(t *testing.T) {
 	// İkinci giriş aynı kullanıcı; bekleme süresi dolunca.
 	f.svc.Now = func() time.Time { return testNow.Add(2 * time.Minute) }
 	f.svc.Codes.Now = f.svc.Now
-	if err := f.svc.StartEmail(ctx, "ayse@ornek.com"); err != nil {
+	if err := f.svc.StartEmail(ctx, "ayse@ornek.com", ""); err != nil {
 		t.Fatal(err)
 	}
 	again, err := f.svc.VerifyEmail(ctx, "ayse@ornek.com", m.code("ayse@ornek.com"), Meta{})
 	if err != nil || again.User.ID != resp.User.ID {
 		t.Fatalf("ikinci giriş aynı kullanıcı olmalı: %v %+v", err, again.User)
 	}
-	if err := f.svc.StartEmail(ctx, "bozuk"); !errors.Is(err, ErrInvalidEmail) {
+	if err := f.svc.StartEmail(ctx, "bozuk", ""); !errors.Is(err, ErrInvalidEmail) {
 		t.Fatalf("geçersiz adres: %v", err)
 	}
 	f.svc.Mailer = nil
-	if err := f.svc.StartEmail(ctx, "yeni@ornek.com"); !errors.Is(err, ErrUnavailable) {
+	if err := f.svc.StartEmail(ctx, "yeni@ornek.com", ""); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("sağlayıcı yokken: %v", err)
 	}
 }

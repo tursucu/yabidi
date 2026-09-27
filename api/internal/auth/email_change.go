@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/tursucu/yabidi/api/internal/i18n"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -46,7 +47,9 @@ func (s *Service) reviewEmailChange(u store.User, addr string) error {
 // StartEmailChange yeni adrese doğrulama kodu gönderir. Adresin başka hesapta
 // olup olmadığına burada bakılmaz. Bekleme süresi ya da saatlik sınır
 // *otp.LimitError döner. Test sunucusunda (otp test kipi) e-posta gitmez.
-func (s *Service) StartEmailChange(ctx context.Context, userID store.ID, email string) error {
+// E-posta kullanıcının profildeki dilindedir; profilde dil yoksa locale
+// (isteğin Accept-Language'i, i18n.FromAcceptLanguage), o da yoksa İngilizce.
+func (s *Service) StartEmailChange(ctx context.Context, userID store.ID, email, locale string) error {
 	addr, ok := NormalizeEmail(email)
 	if !ok {
 		return ErrInvalidEmail
@@ -72,12 +75,26 @@ func (s *Service) StartEmailChange(ctx context.Context, userID store.ID, email s
 		s.log().Info("test modu: kod gönderilmedi", "channel", "emailChange", "to", sender.Mask(addr))
 		return nil
 	}
-	if err := s.Mailer.SendEmailChangeCode(ctx, addr, code); err != nil {
+	if err := s.Mailer.SendEmailChangeCode(ctx, addr, code, s.profileLang(ctx, userID, locale)); err != nil {
 		// Adres ve kod günlüğe yazılmaz.
 		s.log().Error("e-posta değişikliği kodu gönderilemedi", "err", err)
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	return nil
+}
+
+// profileLang kullanıcının e-posta dili: profildeki locale, yoksa fallback.
+// Profil okunamazsa günlüğe yazılır ve fallback kullanılır (e-posta yine gider).
+func (s *Service) profileLang(ctx context.Context, userID store.ID, fallback string) i18n.Lang {
+	p, err := s.Store.FinanceProfile(ctx, userID)
+	if err != nil {
+		s.log().Warn("profil okunamadı; e-posta isteğin dilinde", "err", err)
+		return i18n.LangOf(fallback)
+	}
+	if p.Locale != "" {
+		return i18n.LangOf(p.Locale)
+	}
+	return i18n.LangOf(fallback)
 }
 
 // VerifyEmailChange kodu doğrular (kod tüketilir) ve adresi yazar; doğrulanmış

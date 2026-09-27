@@ -445,8 +445,9 @@ func TestGoldenMutations(t *testing.T) {
 			akbank = a
 		}
 	}
-	pay := DebtPaymentTransaction(ablam, "2800.00", id("Maaş hesabı"), at(19, 0), newID())
-	if pay.Title != "Ablam ödemesi" || pay.Kind != KindTransfer || pay.Category != CategoryOther {
+	pay := DebtPaymentTransaction(ablam, "2800.00", id("Maaş hesabı"), at(19, 0), newID(), "")
+	// Başlık saklanmaz (gösterilen başlık kullanıcının dilinde, ledger.TransactionTitle).
+	if pay.Title != "" || pay.Kind != KindTransfer || pay.Category != CategoryOther || pay.Currency != "TRY" {
 		t.Errorf("ödeme hareketi %+v", pay)
 	}
 	apply(AddTransaction(accounts, pay, nil))
@@ -457,7 +458,7 @@ func TestGoldenMutations(t *testing.T) {
 		}
 	}
 	check(8, &closed)
-	apply(AddTransaction(accounts, DebtPaymentTransaction(akbank, "1000.00", id("Maaş hesabı"), at(19, 30), newID()), nil))
+	apply(AddTransaction(accounts, DebtPaymentTransaction(akbank, "1000.00", id("Maaş hesabı"), at(19, 30), newID(), "TRY"), nil))
 	closed = true
 	for _, a := range accounts {
 		if a.Name == "İhtiyaç kredisi" {

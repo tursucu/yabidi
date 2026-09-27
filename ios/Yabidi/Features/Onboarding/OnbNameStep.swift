@@ -21,14 +21,14 @@ struct OnbNameStep: View {
 
     var body: some View {
         OnbStepPage {
-            OnbTitleBlock(title: Text("Adın ne?"),
-                          message: Text("Bildirimlerde ve sohbette sana adınla hitap edelim. Sonra Profil’den değiştirebilirsin."))
-            YBTextField(label: String(localized: "Ad"), text: $given, placeholder: String(localized: "Adın"),
+            OnbTitleBlock(title: Text(.onboardingNameTitle),
+                          message: Text(.onboardingNameMessage))
+            YBTextField(label: String(localized: .profileGivenName), text: $given, placeholder: String(localized: .profileNameGivenPlaceholder),
                         error: lengthError(cleanGiven))
                 .textContentType(.givenName)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
-            YBTextField(label: String(localized: "Soyadı"), text: $family, placeholder: String(localized: "Soyadın"),
+            YBTextField(label: String(localized: .profileFamilyName), text: $family, placeholder: String(localized: .profileNameFamilyPlaceholder),
                         error: lengthError(cleanFamily))
                 .textContentType(.familyName)
                 .textInputAutocapitalization(.words)
@@ -40,7 +40,7 @@ struct OnbNameStep: View {
             }
         } dock: {
             Button(action: onContinue) {
-                Text("Devam").ybBusy(busy)
+                Text(.onboardingNameContinue).ybBusy(busy)
             }
             .buttonStyle(.yb(.primary, size: .block))
             .disabled(!isValid)
@@ -48,7 +48,7 @@ struct OnbNameStep: View {
     }
 
     private func lengthError(_ value: String) -> String? {
-        value.count > PersonName.maxLength ? String(localized: "En çok \(PersonName.maxLength) karakter olabilir.") : nil
+        value.count > PersonName.maxLength ? String(localized: .profileNameTooLong(maxLength: PersonName.maxLength)) : nil
     }
 }
 

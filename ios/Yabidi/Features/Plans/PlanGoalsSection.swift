@@ -9,9 +9,9 @@ struct PlanGoalsSection: View {
         VStack(alignment: .leading, spacing: YBSpace.s4) {
             if store.goals.isEmpty {
                 YBEmptyState(systemImage: "target",
-                             title: "Henüz hedefin yok",
-                             message: "Tatil, acil durum fonu ya da yeni bir telefon… Hedefini koy, ayda ne kadar ayırman gerektiğini hesaplayayım.",
-                             actionTitle: "Hedef oluştur") {
+                             title: .goalsEmptyTitle,
+                             message: .goalsEmptyMessage,
+                             actionTitle: .goalsEmptyAction) {
                     router.present(.newGoal)
                 }
                 .ybCard()
@@ -26,7 +26,7 @@ struct PlanGoalsSection: View {
                 Button {
                     router.present(.newGoal)
                 } label: {
-                    Label("Yeni hedef", systemImage: "plus")
+                    Label(.goalsNewGoalAction, systemImage: "plus")
                 }
                 .buttonStyle(.yb(.secondary, size: .block))
             }
@@ -35,19 +35,19 @@ struct PlanGoalsSection: View {
 
     private var totalCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Toplam birikim")
+            Text(.goalsTotalSaved)
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Text(store.money(store.totalSaved))
                 .ybAmountLarge(base: 36)
                 .foregroundStyle(.ybText)
-                .accessibilityLabel(store.amountsHidden ? "gizli tutar" : Fmt.money(store.totalSaved))
+                .accessibilityLabel(store.amountsHidden ? String(localized: .commonHiddenAmount) : Fmt.money(store.totalSaved))
             if store.savedThisMonth > 0 {
                 YBStatusLine(symbol: "arrow.up.right",
-                             text: "Bu ay \(PlanText.money(store.savedThisMonth, in: store, sign: .always))",
+                             text: String(localized: .goalsSavedThisMonth(amountThisMonth: PlanText.money(store.savedThisMonth, in: store, sign: .always))),
                              color: .ybPositive)
             } else {
-                Text("Bu ay henüz para eklenmedi")
+                Text(.goalsTotalCardNothingAddedThisMonth)
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -91,17 +91,17 @@ private struct PlanGoalCard: View {
             .accessibilityElement(children: .combine)
 
             if isCompleted {
-                YBBadge(text: "Tamamlandı", systemImage: "checkmark.circle.fill", tone: .positive)
+                YBBadge(text: .goalsCompleted, systemImage: "checkmark.circle.fill", tone: .positive)
             } else {
                 YBDivider()
                 HStack(spacing: YBSpace.s3) {
                     let savedThisMonth = status?.savedThisMonth ?? 0
                     if savedThisMonth > 0 {
-                        Text("Bu ay \(PlanText.money(savedThisMonth, in: store, sign: .always))")
+                        Text(.goalsSavedThisMonth(amountThisMonth: PlanText.money(savedThisMonth, in: store, sign: .always)))
                             .font(.footnote)
                             .foregroundStyle(.ybPositive)
                     } else {
-                        Text("Bu ay henüz eklenmedi")
+                        Text(.goalsCardNothingAddedThisMonth)
                             .font(.footnote)
                             .foregroundStyle(.ybTextSecondary)
                     }
@@ -109,10 +109,10 @@ private struct PlanGoalCard: View {
                     Button {
                         router.present(.addMoney(goal.id))
                     } label: {
-                        Label("Para ekle", systemImage: "plus")
+                        Label(.goalsAddMoneyButton, systemImage: "plus")
                     }
                     .buttonStyle(.yb(.secondary, size: .compact))
-                    .accessibilityLabel("\(goal.name) hedefine para ekle")
+                    .accessibilityLabel(.goalsAddMoneyButtonAccessibilityLabel(goalName: goal.name))
                 }
             }
         }
@@ -125,7 +125,7 @@ private struct PlanGoalCard: View {
             YBRing(value: 1, state: .done, large: true) {
                 Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
             }
-            .accessibilityLabel("Tamamlandı")
+            .accessibilityLabel(.goalsCompleted)
         } else {
             YBRing(value: status?.progress ?? 0, state: .done, large: true)
         }
@@ -139,15 +139,15 @@ private struct PlanGoalCard: View {
     private var detailLine: String {
         if isCompleted {
             let date = goal.completedAt ?? goal.deadline ?? AppClock.today
-            return PlanText.locative(Fmt.monthYearShort(date)) + " tamamlandı"
+            return String(localized: .goalsCardCompletedIn(completedMonth: PlanText.locative(Fmt.monthYearShort(date))))
         }
         let remaining = PlanText.money(status?.remaining ?? 0, in: store)
-        guard let deadline = goal.deadline else { return "Tarih yok · kalan \(remaining)" }
-        if status?.deadlinePassed == true { return "Tarih geçti · kalan \(remaining)" }
+        guard let deadline = goal.deadline else { return String(localized: .goalsCardNoDateRemaining(remainingAmount: remaining)) }
+        if status?.deadlinePassed == true { return String(localized: .goalsCardDatePassedRemaining(remainingAmount: remaining)) }
         if let monthly = status?.monthlyNeeded {
-            return "\(Fmt.monthYearShort(deadline)) için ayda \(PlanText.money(monthly, in: store))"
+            return String(localized: .goalsCardMonthlyNeeded(monthlyAmount: PlanText.money(monthly, in: store), targetDate: Fmt.monthYearShort(deadline)))
         }
-        return "Kalan \(remaining)"
+        return String(localized: .goalsCardRemaining(remainingAmount: remaining))
     }
 }
 

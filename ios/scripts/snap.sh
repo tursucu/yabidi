@@ -6,20 +6,22 @@
 # Örnek veri seti cihazın dilinden ve bölgesinden seçilir (DemoMarket; yabidi-snap'te bölge TR → Türkiye seti).
 # Başka bir set için YB_DEMO_MARKET=us|ca|tr ver (uygulamaya -ybDemoMarket geçer). Kimlikler (0A…05 kart,
 # 0A…01 banka, 0B…01 bugünün market alışverişi, 0C…01 acil durum fonu) üç sette de aynı görevdedir.
-# Makine yüklüyken ekran açılış animasyonunda yakalanabilir; bekleme süresini YB_SNAP_WAIT ile uzat (saniye, varsayılan 3.5).
+# Uygulamanın dili ve bölgesi YB_LANG ve YB_LOCALE ile verilir (ör. YB_LANG=en YB_LOCALE=en_US YB_DEMO_MARKET=us,
+# YB_LANG=fr-CA YB_LOCALE=fr_CA YB_DEMO_MARKET=ca); verilmezse simülatörün ayarı kullanılır.
+# Makine yüklüyken ekran açılış animasyonunda yakalanabilir; bekleme süresini YB_SNAP_WAIT ile uzat (saniye, varsayılan
+# 3.5; eski adı YB_WAIT). YB_ONLY="home settings" yalnızca o ekranları yeniden çeker.
 # YB_SNAP_STABLE=1: beklemeden sonra ekran art arda iki çekimde aynı olana kadar yeniden çeker (en çok 5 sn daha).
-# İsteğe bağlı (mağaza görüntüleri, ios/scripts/appstore-shots.sh):
+# Mağaza görüntüleri için (ios/scripts/appstore-shots.sh):
 # - YB_SCREENS="home plans-budget": yalnızca bu ekranlar, bu sırayla. EXTRA_SCREENS'teki örnek sohbetli asistan
 #   ekranları yalnızca burada adı verilince çekilir; sohbet YB_DEMO_CHAT dosyasından gelir (varsayılan
 #   spec/demo-chat.<YB_DEMO_MARKET>.json; uygulamaya -ybDemoChat, ios/Yabidi/App/DemoChat.swift).
-# - YB_ARGS="-AppleLanguages (en-US) -AppleLocale en_US": her açılışa eklenen argümanlar (boşlukla ayrılır).
 # - YB_BATTERY=discharging: şimşeksiz dolu pil (varsayılan charged).
 set -euo pipefail
 APP=$1; OUT=$2; shift 2
 if (( $# )); then THEMES=("$@"); else THEMES=(light dark); fi
 SIM=${YB_SIM:-yabidi-snap}
 DEMO_MARKET=${YB_DEMO_MARKET:-}
-WAIT=${YB_SNAP_WAIT:-3.5}
+WAIT=${YB_SNAP_WAIT:-${YB_WAIT:-3.5}}
 ROOT=${0:A:h:h:h}
 UDID=$(xcrun simctl list devices -j | SIM=$SIM python3 -c "
 import json,os,sys
@@ -32,6 +34,10 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
   --cellularMode notSupported --batteryState ${YB_BATTERY:-charged} --batteryLevel 100
 xcrun simctl install "$UDID" "$APP"
+# Kurulumdan sonraki ilk açılış yavaştır; ilk ekran boş çekilmesin diye uygulama bir kez açılıp kapatılır.
+xcrun simctl launch "$UDID" com.yabidi.app -ybDemoData YES -yb.session active -yb.faceID NO >/dev/null
+sleep $WAIT
+xcrun simctl terminate "$UDID" com.yabidi.app 2>/dev/null || true
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)   # simctl göreli yolu kendi klasörüne göre çözer
 
@@ -103,15 +109,18 @@ for theme in $THEMES; do
   for entry in $SCREENS; do
     name=${entry%%|*}; rest=${entry#*|}; url=${rest%%|*}; extra=""
     [[ $rest == *"|"* ]] && extra=${rest#*|}
+    # YB_ONLY="home settings" yalnızca verilen ekranları çeker.
+    [[ -n "${YB_ONLY:-}" && " $YB_ONLY " != *" $name "* ]] && continue
     xcrun simctl terminate "$UDID" com.yabidi.app 2>/dev/null || true
     args=(-ybDemoData YES -yb.session active -yb.faceID NO -yb.appearance $theme -ybClockTime 09:41)
     [[ -n "$DEMO_MARKET" ]] && args+=(-ybDemoMarket "$DEMO_MARKET")
+    [[ -n "${YB_LANG:-}" ]] && args+=(-AppleLanguages "($YB_LANG)")
+    [[ -n "${YB_LOCALE:-}" ]] && args+=(-AppleLocale "$YB_LOCALE")
     [[ -n "$url" ]] && args+=(-ybOpen "$url")
     if [[ -n "$extra" ]]; then
       args+=(${=extra})
       [[ $extra == *-ybDemoChatPlay* ]] && args+=(-ybDemoChat "$DEMO_CHAT")
     fi
-    [[ -n "${YB_ARGS:-}" ]] && args+=(${=YB_ARGS})
     xcrun simctl launch "$UDID" com.yabidi.app $args >/dev/null
     sleep $WAIT
     snap "$OUT/$name-$theme.png"

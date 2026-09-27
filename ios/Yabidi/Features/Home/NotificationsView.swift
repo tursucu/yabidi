@@ -11,8 +11,8 @@ struct NotificationsView: View {
         YBPage {
             if store.notifications.isEmpty {
                 YBEmptyState(systemImage: "bell",
-                             title: String(localized: "Bildirim yok"),
-                             message: String(localized: "Bütçe uyarıları, yaklaşan ödemeler ve asistan notları burada görünür."))
+                             title: String(localized: .notificationsEmptyTitle),
+                             message: String(localized: .notificationsEmptyMessage))
             } else {
                 ForEach(sections) { section in
                     YBSectionHeader(title: section.group.title)
@@ -24,14 +24,14 @@ struct NotificationsView: View {
                 }
             }
         }
-        .navigationTitle("Bildirimler")
+        .navigationTitle(.notificationsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.settings) {
                     Image(systemName: "gearshape")
                 }
-                .accessibilityLabel("Bildirim ayarları")
+                .accessibilityLabel(.notificationsToolbarSettingsA11y)
             }
         }
         .onDisappear(perform: markAllRead)
@@ -84,7 +84,7 @@ struct NotificationsView: View {
         .buttonStyle(.ybRow)
         .accessibilityLabel(notification.isRead
             ? Text("\(notification.title), \(notification.body), \(time)")
-            : Text("Yeni: \(notification.title), \(notification.body), \(time)"))
+            : Text(.notificationsRowUnreadA11y(title: notification.title, body: notification.body, time: time)))
     }
 
     /// Bugün ve dün saat ("10:12"), bu hafta kısa gün ("Çar"), daha önce tarih ("21 Eyl").
@@ -140,10 +140,10 @@ private enum HomeNotificationGroup: Int, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .today: String(localized: "Bugün")
-        case .yesterday: String(localized: "Dün")
-        case .thisWeek: String(localized: "Bu hafta")
-        case .earlier: String(localized: "Daha önce")
+        case .today: String(localized: .commonToday)
+        case .yesterday: String(localized: .commonYesterday)
+        case .thisWeek: String(localized: .notificationsGroupThisWeek)
+        case .earlier: String(localized: .notificationsGroupEarlier)
         }
     }
 }

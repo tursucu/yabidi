@@ -18,22 +18,23 @@ struct GoalDoneView: View {
 
         PlanCelebrationScaffold(
             symbol: goal?.symbol ?? "checkmark",
-            title: "\(goal?.name ?? "Hedef") tamamlandı",
+            title: goal.map { String(localized: .celebrationGoalDoneTitle(goalName: $0.name)) }
+                ?? String(localized: .celebrationGoalDoneFallbackName),
             message: message(goal),
-            primaryTitle: "Hedeflerime dön",
+            primaryTitle: .celebrationGoalDoneBackToGoals,
             primaryAction: showGoals,
-            secondaryTitle: "Özete dön",
+            secondaryTitle: .celebrationBackToSummary,
             secondaryAction: goHome
         ) {
             VStack(alignment: .leading, spacing: YBSpace.s3) {
                 HStack(alignment: .top, spacing: YBSpace.s3) {
-                    KVItem(label: "Biriken", value: store.money(goal?.saved ?? 0))
-                    KVItem(label: "Sıradaki", value: next?.name ?? "Yeni hedef koy")
+                    KVItem(label: .celebrationGoalDoneSaved, value: store.money(goal?.saved ?? 0))
+                    KVItem(label: .celebrationUpNext, value: next?.name ?? String(localized: .celebrationGoalDoneSetNewGoal))
                 }
                 PlanProgressSegments(done: completed, total: total)
                 Text(store.activeGoals.isEmpty
-                     ? "Tüm hedeflerin tamamlandı"
-                     : "\(total) hedeften \(PlanText.possessive(completed)) tamamlandı")
+                     ? String(localized: .goalsAllCompleted)
+                     : String(localized: .celebrationGoalDoneProgress(completedCount: PlanText.possessive(completed), totalGoals: total)))
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -43,8 +44,8 @@ struct GoalDoneView: View {
     }
 
     private func message(_ goal: Goal?) -> String {
-        guard let goal else { return "Güzel iş. Bir hedefin daha tamamlandı." }
-        return "Güzel iş. \(PlanText.money(goal.target, in: store)) hedefine ulaştın."
+        guard let goal else { return String(localized: .celebrationGoalDoneMessageGeneric) }
+        return String(localized: .celebrationGoalDoneMessageAmount(goalAmount: PlanText.money(goal.target, in: store)))
     }
 
     private func showGoals() {

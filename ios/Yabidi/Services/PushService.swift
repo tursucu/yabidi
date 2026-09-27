@@ -149,14 +149,8 @@ final class PushService {
         #endif
     }
 
-    /// Cihaz dili, BCP 47 ("tr-TR"): uygulamanın gösterdiği dil ve cihazın bölgesi.
-    static var locale: String {
-        let preferred = Bundle.main.preferredLocalizations.first ?? "tr"
-        var language = Locale(identifier: preferred).language.languageCode?.identifier ?? "tr"
-        if !(2...3).contains(language.count) || !language.allSatisfy({ $0.isASCII && $0.isLetter }) { language = "tr" }
-        guard let region = Locale.current.region?.identifier else { return language }
-        return language + "-" + region
-    }
+    /// Cihaz dili, BCP 47 ("en-US", "tr-TR"): uygulamanın gösterdiği dil ve cihazın bölgesi (`L10n.bcp47`).
+    static var locale: String { L10n.bcp47 }
 
     private static func allowsNotifications(_ status: UNAuthorizationStatus) -> Bool {
         switch status {

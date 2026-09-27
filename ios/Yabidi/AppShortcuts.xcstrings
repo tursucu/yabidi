@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Add an expense in ${applicationName}": {
+      "comment": "Siri / Spotlight App Shortcut phrase the user says or types to run 'Add expense'. ${applicationName} is replaced by the app name (yabidi). Must sound like natural speech.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an expense in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouter une dépense dans ${applicationName}"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouter une dépense dans ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}’ye harcama ekle"
+          }
+        }
+      }
+    },
+    "Log an expense with ${applicationName}": {
+      "comment": "Second Siri / Spotlight App Shortcut phrase for 'Add expense' (Turkish literally: 'record an expense with yabidi').",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log an expense with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer une dépense avec ${applicationName}"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrer une dépense avec ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} ile harcama kaydet"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

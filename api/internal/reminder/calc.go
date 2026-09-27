@@ -14,8 +14,10 @@ import (
 // farkı takvim günüdür), bütçe harcaması ve durumu (calc.BudgetStatuses),
 // borç hesapları (calc.DebtAccounts) ve haftalık harcama (calc.SpendWindowOf).
 // Bu dosya yalnızca saat dilimini kurar ve calc sonuçlarını hatırlatma
-// kurallarına uyarlar. TRY dışı hareketler calc.Rates ile çevrilir (nil:
-// telefondaki sabit kurlar; GraphQL görünümleriyle aynı).
+// kurallarına uyarlar. Toplamlar kullanıcının taban para birimindedir
+// (calc.Rates.In(profile.baseCurrency)); başka birimdeki hareketler kurla
+// çevrilir, kuru bilinmeyen toplama girmez (calc.MissingRates; nil kurlar:
+// telefondaki sabit kurlar, GraphQL görünümleriyle aynı).
 
 // defaultTimeZone profilde saat dilimi yoksa ya da tanınmıyorsa.
 const defaultTimeZone = calc.DefaultTimeZone
@@ -58,10 +60,15 @@ type budgetStatus struct {
 	usedPercent int // harcama / limit, yarım yukarı (72,5 → 73), 0…10000
 }
 
-// budgetStatuses now'un yerel ayındaki bütçe durumları, bütçe sırasıyla.
+// budgetStatuses now'un yerel ayındaki bütçe durumları, bütçe sırasıyla (TRY taban).
 func budgetStatuses(budgets []store.Budget, txs []store.Transaction, now time.Time, loc *time.Location) []budgetStatus {
+	return budgetStatusesIn(budgets, txs, now, loc, nil)
+}
+
+// budgetStatusesIn budgetStatuses'tır; harcama rates'in tabanında (kullanıcının taban para birimi).
+func budgetStatusesIn(budgets []store.Budget, txs []store.Transaction, now time.Time, loc *time.Location, rates calc.Rates) []budgetStatus {
 	clk := calc.NewClock(now, loc)
-	statuses, _ := calc.BudgetStatuses(budgets, txs, clk.CurrentMonth(), clk, nil)
+	statuses, _ := calc.BudgetStatuses(budgets, txs, clk.CurrentMonth(), clk, rates)
 	out := make([]budgetStatus, 0, len(statuses))
 	for _, s := range statuses {
 		out = append(out, budgetStatus{
@@ -135,7 +142,8 @@ func debtDues(accounts []store.Account, loc *time.Location) []due {
 }
 
 // recurringDues duraklatılmamış tekrarlayan giderler (gelir hariç). Para
-// birimi bağlı hesabınkidir, hesap yoksa TRY.
+// birimi bağlı hesabınkidir; hesap yoksa boştur (metinde kullanıcının taban
+// para birimi, texts.money).
 func recurringDues(recurring []store.RecurringPayment, accounts []store.Account, loc *time.Location) []due {
 	currency := map[string]string{}
 	for _, a := range accounts {
@@ -146,7 +154,7 @@ func recurringDues(recurring []store.RecurringPayment, accounts []store.Account,
 		if r.IsPaused || r.IsIncome {
 			continue
 		}
-		cur := calc.BaseCurrency
+		cur := ""
 		if r.AccountID != nil && currency[*r.AccountID] != "" {
 			cur = calc.CurrencyOf(currency[*r.AccountID])
 		}
@@ -167,12 +175,17 @@ type spending struct {
 
 // weekSpending at'ın gününde biten haftanın (yerel, 7 takvim günü; at
 // haftanın son günüdür: Pazar ya da ABD ve Kanada'da Cumartesi) giderleri
-// (calc.SpendWindowOf: türü expense, kategorisi income olmayan hareketler). En
-// çok harcanan kategori tutara göre, eşitse kategori sırasıyla.
+// (calc.SpendWindowOf: türü expense, kategorisi income olmayan hareketler; TRY
+// taban). En çok harcanan kategori tutara göre, eşitse kategori sırasıyla.
 func weekSpending(txs []store.Transaction, at time.Time, loc *time.Location) spending {
+	return weekSpendingIn(txs, at, loc, nil)
+}
+
+// weekSpendingIn weekSpending'dir; toplamlar rates'in tabanında.
+func weekSpendingIn(txs []store.Transaction, at time.Time, loc *time.Location, rates calc.Rates) spending {
 	clk := calc.NewClock(at, loc)
 	from := clk.AddDays(-6, clk.StartOfDay(at))
-	w := calc.SpendWindowOf(txs, from, clk.AddDays(6, from), 0, clk, nil)
+	w := calc.SpendWindowOf(txs, from, clk.AddDays(6, from), 0, clk, rates)
 	out := spending{total: w.Total}
 	if len(w.ByCategory) > 0 {
 		out.top, out.topAmount = w.ByCategory[0].Category, w.ByCategory[0].Amount

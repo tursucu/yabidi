@@ -47,10 +47,10 @@ struct SubscriptionRow: View {
             Button {
                 Task { await subscriptions.showManageSubscriptions() }
             } label: {
-                YBSettingsRow("Aboneliği yönet", systemImage: "creditcard")
+                YBSettingsRow(.paywallCtaManage, systemImage: "creditcard")
             }
             .buttonStyle(.ybRow)
-            .accessibilityHint("App Store'da aboneliğini değiştirir ya da iptal edersin")
+            .accessibilityHint(.subscriptionManageHint)
         }
     }
 
@@ -59,20 +59,21 @@ struct SubscriptionRow: View {
     /// "Yıllık · Yenileme: 27 Eyl 2027", "Deneme · Yıllık plan başlangıcı: 4 Eki 2026", "Aylık · Bitiş: …".
     private var detail: Text? {
         guard let sub = subscription else { return nil }
-        let plan = sub.productID == SubscriptionService.yearlyID ? Text("Yıllık") : Text("Aylık")
+        let plan = sub.productID == SubscriptionService.yearlyID
+            ? String(localized: .paywallPlanYearlyTitle) : String(localized: .paywallPlanMonthlyTitle)
         let date = Fmt.dayMonthYear(sub.expiresAt)
         switch sub.status {
         case .gracePeriod:
             let until = Fmt.dayMonthYear(sub.gracePeriodExpiresAt ?? sub.expiresAt)
-            return Text("Ödeme alınamadı · Erişim son günü: \(until)")
+            return Text(.subscriptionDetailGracePeriod(date: until))
         case .active where sub.isTrial && sub.willRenew:
-            return Text("Deneme · Ücretli dönem başlangıcı: \(date)")
+            return Text(.subscriptionDetailTrialRenews(date: date))
         case .active where sub.isTrial:
-            return Text("Deneme · Bitiş: \(date)")
+            return Text(.subscriptionDetailTrialEnds(date: date))
         case .active where sub.willRenew:
-            return Text("\(plan) · Yenileme: \(date)")
+            return Text(.subscriptionDetailRenews(plan: plan, date: date))
         default:
-            return Text("\(plan) · Bitiş: \(date)")
+            return Text(.subscriptionDetailEnds(plan: plan, date: date))
         }
     }
 
@@ -80,11 +81,11 @@ struct SubscriptionRow: View {
     private var badge: some View {
         switch subscription?.status {
         case .gracePeriod?:
-            YBBadge(text: String(localized: "Ödeme sorunu"), systemImage: "exclamationmark", tone: .warning)
+            YBBadge(text: .subscriptionBadgePaymentIssue, systemImage: "exclamationmark", tone: .warning)
         case .active? where subscription?.isTrial == true:
-            YBBadge(text: String(localized: "Deneme"), tone: .ai)
+            YBBadge(text: .subscriptionBadgeTrial, tone: .ai)
         default:
-            YBBadge(text: String(localized: "Aktif"), systemImage: "checkmark", tone: .positive)
+            YBBadge(text: .settingsPremiumActiveBadge, systemImage: "checkmark", tone: .positive)
         }
     }
 
@@ -101,10 +102,10 @@ struct SubscriptionRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "yabidi Premium")
                         .font(.headline)
-                    Text("Asistana sınırsız yaz, sesle sınırsız konuş")
+                    Text(.subscriptionFreeSubtitle)
                         .font(.footnote)
                         .opacity(0.85)
-                    Text("Ücretsiz plan · bu ay \(quotaUsed)/\(quotaLimit) mesaj")
+                    Text(.subscriptionFreeQuota(used: quotaUsed, limit: quotaLimit))
                         .font(.footnote)
                         .monospacedDigit()
                         .opacity(0.85)
@@ -120,7 +121,7 @@ struct SubscriptionRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SubscriptionBannerStyle())
-        .accessibilityHint("Premium planlarını gösterir")
+        .accessibilityHint(.settingsPremiumHint)
     }
 
     /// Bu ayki mesaj sayısı ve sınır: sunucunun değeri (`me.aiQuota`); yüklenmediyse finans görünümündeki sayaç.

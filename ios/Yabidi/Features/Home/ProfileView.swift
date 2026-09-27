@@ -25,28 +25,28 @@ struct ProfileView: View {
     var body: some View {
         YBPage {
             photoHeader
-            YBSectionHeader(title: String(localized: "Kişisel bilgiler"))
+            YBSectionHeader(title: .profileSectionPersonal)
             // Değer satırı tek satır: uzun ad ya da e-posta ortadan kısalır, satır kırılmaz.
             YBList(separatorInset: YBSpace.s4) {
                 Button { editingName = true } label: {
-                    YBValueRow(title: String(localized: "Ad"), value: value(user?.givenName), singleLine: true)
+                    YBValueRow(title: .profileGivenName, value: value(user?.givenName), singleLine: true)
                 }
                 .buttonStyle(.ybRow)
-                .accessibilityHint("Adını ve soyadını düzenler")
+                .accessibilityHint(.profileNameHint)
                 Button { editingName = true } label: {
-                    YBValueRow(title: String(localized: "Soyadı"), value: value(user?.familyName), singleLine: true)
+                    YBValueRow(title: .profileFamilyName, value: value(user?.familyName), singleLine: true)
                 }
                 .buttonStyle(.ybRow)
-                .accessibilityHint("Adını ve soyadını düzenler")
+                .accessibilityHint(.profileNameHint)
                 Button { changingEmail = true } label: {
-                    YBValueRow(title: String(localized: "E-posta"), value: value(user?.email), singleLine: true)
+                    YBValueRow(title: .authEmailFieldLabel, value: value(user?.email), singleLine: true)
                 }
                 .buttonStyle(.ybRow)
-                .accessibilityHint("Yeni adresine gönderilen kodla değiştirirsin")
+                .accessibilityHint(.profileEmailHint)
             }
             footnote
         }
-        .navigationTitle("Profil bilgileri")
+        .navigationTitle(.profileNavTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editingName) {
             ProfileNameSheet(profile: profile, sync: sync)
@@ -56,9 +56,9 @@ struct ProfileView: View {
             EmailChangeView(profile: profile)
                 .environment(router)
         }
-        .ybConfirmDialog(Text("Profil fotoğrafı kaldırılsın mı?"), isPresented: $confirmRemove,
-                         message: Text("Fotoğrafının yerine adının baş harfleri görünür. İstediğin zaman yeni fotoğraf seçebilirsin."),
-                         confirmTitle: "Fotoğrafı kaldır", systemImage: "trash") { removePhoto() }
+        .ybConfirmDialog(Text(.profilePhotoRemoveConfirmTitle), isPresented: $confirmRemove,
+                         message: Text(.profilePhotoRemoveConfirmMessage),
+                         confirmTitle: .profilePhotoRemoveConfirmButton, systemImage: "trash") { removePhoto() }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             pickerItem = nil
@@ -81,13 +81,13 @@ struct ProfileView: View {
                 .accessibilityHidden(true)
             HStack(spacing: YBSpace.s2) {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                    Text(profile.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir")
+                    Text(profile.photo == nil ? String(localized: .profilePhotoChoose) : String(localized: .profilePhotoChange))
                 }
                 .buttonStyle(.yb(.secondary, size: .compact))
                 if profile.photo != nil {
-                    Button("Kaldır") { confirmRemove = true }
+                    Button(.profilePhotoRemove) { confirmRemove = true }
                         .buttonStyle(.yb(.destructiveText, size: .compact))
-                        .accessibilityLabel("Profil fotoğrafını kaldır")
+                        .accessibilityLabel(.profilePhotoRemoveA11y)
                 }
             }
             .disabled(profile.isUpdatingPhoto)
@@ -104,9 +104,9 @@ struct ProfileView: View {
                 guard let data = try await item.loadTransferable(type: Data.self) else { throw ProfilePhotoError.unreadable }
                 try await profile.setPhoto(from: data)
                 photoTick += 1
-                router.showToast(String(localized: "Profil fotoğrafın güncellendi"))
+                router.showToast(.profilePhotoUpdatedToast)
             } catch {
-                showError(error, fallback: String(localized: "Fotoğraf yüklenemedi, bağlantını kontrol et"))
+                showError(error, fallback: String(localized: .profilePhotoUploadFailed))
             }
         }
     }
@@ -117,9 +117,9 @@ struct ProfileView: View {
         Task {
             do {
                 try await profile.removePhoto()
-                router.showToast(String(localized: "Profil fotoğrafın kaldırıldı"))
+                router.showToast(.profilePhotoRemovedToast)
             } catch {
-                showError(error, fallback: String(localized: "Fotoğraf kaldırılamadı, bağlantını kontrol et"))
+                showError(error, fallback: String(localized: .profilePhotoRemoveFailed))
             }
         }
     }
@@ -139,24 +139,24 @@ struct ProfileView: View {
     // MARK: - Metinler
 
     private func value(_ text: String?) -> String {
-        guard let text = PersonName.clean(text), !text.isEmpty else { return String(localized: "Ekle") }
+        guard let text = PersonName.clean(text), !text.isEmpty else { return String(localized: .commonAdd) }
         return text
     }
 
     /// Adın ve e-postanın ne için kullanıldığı; giriş yöntemine göre e-postanın anlamı.
     private var footnote: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text("Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır.")
+            Text(.profileNameFootnote)
             switch user?.provider {
             case .email:
-                Text("E-posta adresin aynı zamanda giriş adresin. Değiştirirsen yeni adresle giriş yaparsın.")
+                Text(.profileEmailFootnoteEmail)
             case .apple:
-                Text("Apple ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez.")
+                Text(.profileEmailFootnoteApple)
                 if profile.needsName {
-                    Text("Apple adını yalnızca ilk girişte paylaşır. Adını buradan yazabilirsin.")
+                    Text(.profileNameAppleFootnote)
                 }
             case .google:
-                Text("Google ile giriş yapıyorsun. E-posta adresin yalnızca bildirimler ve e-postalar içindir; girişin değişmez.")
+                Text(.profileEmailFootnoteGoogle)
             case .dev, nil:
                 EmptyView()
             }
@@ -201,12 +201,12 @@ struct ProfileNameSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: YBSpace.s4) {
-                    YBTextField(label: String(localized: "Ad"), text: $given, placeholder: String(localized: "Adın"),
+                    YBTextField(label: String(localized: .profileGivenName), text: $given, placeholder: String(localized: .profileNameGivenPlaceholder),
                                 error: lengthError(cleanGiven))
                         .textContentType(.givenName)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
-                    YBTextField(label: String(localized: "Soyadı"), text: $family, placeholder: String(localized: "Soyadın"),
+                    YBTextField(label: String(localized: .profileFamilyName), text: $family, placeholder: String(localized: .profileNameFamilyPlaceholder),
                                 error: lengthError(cleanFamily))
                         .textContentType(.familyName)
                         .textInputAutocapitalization(.words)
@@ -214,7 +214,7 @@ struct ProfileNameSheet: View {
                     if let errorText {
                         YBBanner(tone: .negative, text: errorText)
                     }
-                    Text("Adın bildirimlerde ve sohbette sana hitap etmek için kullanılır. Ad ya da soyadından biri yeter.")
+                    Text(.profileNameEditFootnote)
                         .font(.footnote)
                         .foregroundStyle(.ybTextSecondary)
                 }
@@ -222,17 +222,17 @@ struct ProfileNameSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.ybSurface)
-            .navigationTitle("Ad ve soyadı")
+            .navigationTitle(.profileNameEditTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") {
+                    Button(.commonCancel) {
                         if isDirty { askDiscard = true } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) {
-                        Text("Kaydet").ybBusy(saving, tint: .ybPrimary)
+                        Text(.commonSave).ybBusy(saving, tint: .ybPrimary)
                     }
                     .disabled(!isValid || !isDirty || saving)
                 }
@@ -252,7 +252,7 @@ struct ProfileNameSheet: View {
     }
 
     private func lengthError(_ value: String) -> String? {
-        value.count > PersonName.maxLength ? String(localized: "En çok \(PersonName.maxLength) karakter olabilir.") : nil
+        value.count > PersonName.maxLength ? String(localized: .profileNameTooLong(maxLength: PersonName.maxLength)) : nil
     }
 
     private func save() {
@@ -266,7 +266,7 @@ struct ProfileNameSheet: View {
                 // Selamlama adı (sohbet, bildirimler) sunucuda yeni adı izler; görünüm yenilenir.
                 await sync?.refresh()
                 savedTick += 1
-                router.showToast(String(localized: "Adın güncellendi"))
+                router.showToast(.profileNameUpdatedToast)
                 saving = false
                 dismiss()
             } catch let error as FinanceOperationError {
@@ -274,7 +274,7 @@ struct ProfileNameSheet: View {
                 errorText = error.message
             } catch {
                 saving = false
-                errorText = String(localized: "Adın kaydedilemedi. Bağlantını kontrol edip tekrar dene.")
+                errorText = String(localized: .profileNameSaveFailed)
             }
         }
     }

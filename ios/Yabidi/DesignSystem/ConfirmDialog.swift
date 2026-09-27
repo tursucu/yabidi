@@ -4,12 +4,13 @@ import SwiftUI
 
 /// `ConfirmDialog`: geri alınamaz ya da etkisi büyük bir işlemden önce alttan açılan onay sayfası.
 /// Kurucu kararı (26 Eylül): onay, düğmeden açılan küçük pencere ya da ortada uyarı kutusu değil, sayfa olarak sorulur.
-/// Başlık soru; gövde neyin etkileneceğini somut söyler. Fiil yıkıcı düğmede, "Vazgeç" nötr; "Evet/Hayır" kullanılmaz.
+/// Başlık soru; gövde neyin etkileneceğini somut söyler. Fiil yıkıcı düğmede, "Cancel" ("Vazgeç") nötr; "Evet/Hayır"
+/// kullanılmaz.
 struct YBConfirmDialog: View {
     let title: Text
     let message: Text
-    let confirmTitle: LocalizedStringKey
-    var cancelTitle: LocalizedStringKey = "Vazgeç"
+    let confirmTitle: LocalizedStringResource
+    var cancelTitle: LocalizedStringResource = .commonCancel
     var systemImage: String = "exclamationmark.triangle"
     let onConfirm: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -51,7 +52,7 @@ extension View {
     /// Onaylanan işlem sayfa kapandıktan sonra çalışır: çıkış kök görünümü değiştirir, arşiv ekranı kapatır; sayfa açıkken
     /// yapılırsa sunumlar çakışır. İşlem, kapanırken temizlenen bir duruma bağlı olmamalı.
     func ybConfirmDialog(_ title: Text, isPresented: Binding<Bool>, message: Text,
-                         confirmTitle: LocalizedStringKey, cancelTitle: LocalizedStringKey = "Vazgeç",
+                         confirmTitle: LocalizedStringResource, cancelTitle: LocalizedStringResource = .commonCancel,
                          systemImage: String = "exclamationmark.triangle",
                          action: @escaping () -> Void) -> some View {
         modifier(YBConfirmDialogPresenter(title: title, isPresented: isPresented, message: message,
@@ -64,8 +65,8 @@ private struct YBConfirmDialogPresenter: ViewModifier {
     let title: Text
     @Binding var isPresented: Bool
     let message: Text
-    let confirmTitle: LocalizedStringKey
-    let cancelTitle: LocalizedStringKey
+    let confirmTitle: LocalizedStringResource
+    let cancelTitle: LocalizedStringResource
     let systemImage: String
     let action: () -> Void
     @State private var confirmed = false
@@ -93,8 +94,8 @@ private struct YBConfirmDialogPresenter: ViewModifier {
 
 #Preview {
     @Previewable @State var shown = true
-    Button("Çıkış yap") { shown = true }
-        .ybConfirmDialog(Text("Çıkış yapılsın mı?"), isPresented: $shown,
-                         message: Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
-                         confirmTitle: "Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right") {}
+    Button(.settingsSignOutButton) { shown = true }
+        .ybConfirmDialog(Text(.settingsSignOutConfirmTitle), isPresented: $shown,
+                         message: Text(.settingsSignOutConfirmMessageDemo),
+                         confirmTitle: .settingsSignOutButton, systemImage: "rectangle.portrait.and.arrow.right") {}
 }

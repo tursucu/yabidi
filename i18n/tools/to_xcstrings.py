@@ -1,105 +1,290 @@
 #!/usr/bin/env python3
-"""Sketch: turn i18n/strings.json into Xcode String Catalogs with English as the source language.
+"""strings.json -> the app's String Catalogs and Swift accessors (English is the source language).
 
-NOT wired into the build. The code refactor runs it once (then edits the catalogs in Xcode, or keeps
-strings.json as the source of truth and re-runs it).
+strings.json stays the source of truth: edit it, run this script, commit the generated files. Xcode does not extract
+strings from code (SWIFT_EMIT_LOC_STRINGS = NO), so the catalogs change only through this script.
 
 Usage:
-  python3 i18n/tools/to_xcstrings.py --out /tmp/catalogs [--langs de,fr,it,es,nl,tr] [--min-state machine]
+  python3 i18n/tools/to_xcstrings.py                   # writes into ios/ (launch set: tr, fr, fr-CA)
+  python3 i18n/tools/to_xcstrings.py --check           # exit 1 when the files in ios/ are out of date
+  python3 i18n/tools/to_xcstrings.py --langs tr,fr,fr-CA,de --out /tmp/catalogs
 
-Writes:
-  Localizable.xcstrings   surface ios + widget (add the file to BOTH the app and the widget target,
-                          because ios/Shared code is compiled into both)
-  InfoPlist.xcstrings     surface infoPlist (keys are the Info.plist keys, e.g. NSCameraUsageDescription)
-  AppShortcuts.xcstrings  App Shortcut phrases (ids like "intent.addExpense.phrase.add")
-Server surfaces (api, email, push) are skipped; the Go refactor embeds strings.json (or a per-language
-export) and replaces {name} tokens itself.
+Writes (paths relative to the repo root):
+  ios/Shared/Localizable.xcstrings         surfaces ios + widget. ios/Shared is in both the app and the widget target.
+  ios/Yabidi/InfoPlist.xcstrings           surface infoPlist (keys are Info.plist keys, e.g. NSCameraUsageDescription)
+  ios/Yabidi/AppShortcuts.xcstrings        App Shortcut phrases, keyed by the English phrase
+  ios/Shared/Model/Strings.generated.swift one LocalizedStringResource accessor per Localizable key
 
-Keys are the stable ids ("tx.add.title"), extractionState "manual". Code then uses
-  Text("tx.add.title")                         // LocalizedStringKey lookup
-  String(localized: "tx.add.title")            // plain String
-or Xcode 26 generated symbols (Text(.txAddTitle)) when "Generate String Catalog Symbols" is on.
+Rules:
+- Keys are the stable ids ("tx.add.title"), extractionState "manual". Code uses the accessors, which carry the English
+  as default value (shown when a key is missing, e.g. in the SwiftPM model tests that have no catalog):
+      Text(.txAddTitle)   String(localized: .txSplitCount(people: 3))   Button(.commonSave) { … }
+- Positional placeholders are renumbered so the English source reads %1$, %2$, … in order; every language gets the
+  same renumbering and the accessor takes its arguments in that order, labelled with the placeholder names.
+- Turkish uses `trCatalog` when present, else `tr`, and is one form (Turkish does not inflect after numbers).
+- Plural entries: one placeholder -> plural variations; several -> a substitution on the counting placeholder that
+  holds the whole sentence.
+- States: en and tr "translated"; other languages "needs_review" while machine, "translated" once reviewed or final.
+- fr-CA is an overlay in strings.json (only where Québec wording differs). The catalog gets a complete fr-CA (fr plus
+  the overlay), because iOS does not fall back key by key from fr-CA to fr: a missing key shows the English default.
 """
 import argparse, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+LAUNCH_LANGS = "tr,fr,fr-CA"
 STATE = {"machine": "needs_review", "reviewed": "translated", "final": "translated"}
-XC_LANG = {"pt-PT": "pt-PT", "nb": "nb", "sr": "sr", "zh": "zh-Hans"}  # xcstrings uses BCP 47 codes
+POS = re.compile(r'%(\d+)\$')
+TOKEN = re.compile(r'%(?:\d+\$)?(?:@|lld)')
+SWIFT_KEYWORDS = {"as", "break", "case", "catch", "class", "continue", "default", "defer", "do", "else", "enum",
+                  "extension", "fallthrough", "false", "for", "func", "guard", "if", "import", "in", "init", "inout",
+                  "internal", "is", "let", "nil", "operator", "private", "protocol", "public", "repeat", "return",
+                  "self", "static", "struct", "subscript", "super", "switch", "throw", "throws", "true", "try",
+                  "var", "where", "while"}
 
+
+# MARK: - Placeholder order
+
+def text_forms(v):
+    """Plain text or plural dict -> list of texts."""
+    if isinstance(v, dict):
+        return list(v.values())
+    return [v]
+
+
+def english_order(entry):
+    """Old positions in the order the English ('other' form) uses them, or None when nothing to renumber."""
+    en = entry["en"]
+    text = en.get("other") if isinstance(en, dict) else en
+    order = []
+    for m in POS.finditer(text):
+        n = int(m.group(1))
+        if n not in order:
+            order.append(n)
+    # Positions that the English 'other' form skips keep their relative order at the end.
+    everything = sorted({int(n) for t in text_forms(en) for n in POS.findall(t)} |
+                        {int(n) for p in entry.get("placeholders", []) for n in POS.findall(p["token"])})
+    order += [n for n in everything if n not in order]
+    if len(order) < 2 or order == sorted(order):
+        return None
+    return {old: new for new, old in enumerate(order, start=1)}
+
+
+def renumber(text, mapping):
+    if not mapping or text is None:
+        return text
+    return POS.sub(lambda m: f"%{mapping[int(m.group(1))]}$", text)
+
+
+def renumber_value(v, mapping):
+    if isinstance(v, dict):
+        return {k: renumber(t, mapping) for k, t in v.items()}
+    return renumber(v, mapping)
+
+
+def placeholders_in_order(entry, mapping):
+    """[(position or None, token after renumbering, placeholder)] sorted by position."""
+    out = []
+    for p in entry.get("placeholders", []):
+        tok = renumber(p["token"], mapping)
+        m = POS.match(tok)
+        out.append((int(m.group(1)) if m else None, tok, p))
+    out.sort(key=lambda x: x[0] or 0)
+    return out
+
+
+# MARK: - Catalog
 
 def unit(value, state="translated"):
     return {"stringUnit": {"state": state, "value": value}}
 
 
-def plural_localization(forms, state, entry):
-    """Plural forms -> xcstrings. One placeholder: top-level plural variation.
-    Several placeholders: a substitution named after the count argument whose forms hold the whole
-    sentence (verify in Xcode; if it complains, split the sentence so only the counted phrase varies)."""
-    tokens = [p for p in entry.get("placeholders", [])]
-    count = next((p for p in tokens if p.get("type") in ("count", "int")), None)
+def plural_localization(forms, state, entry, mapping):
+    """Plural forms -> xcstrings. One placeholder: top-level plural variation. Several: a substitution named after the
+    counting placeholder whose forms hold the whole sentence."""
+    ph = placeholders_in_order(entry, mapping)
+    counts = [x for x in ph if x[2].get("type") == "count"] or [x for x in ph if x[2].get("type") == "int"]
     variations = {cat: unit(text, state) for cat, text in forms.items()}
-    if len(tokens) <= 1 or count is None:
+    if len(ph) <= 1 or not counts:
         return {"variations": {"plural": variations}}
-    arg = count.get("name", "count")
-    m = re.match(r"%(\d+)\$", count["token"])
-    arg_num = int(m.group(1)) if m else 1
-    spec = re.sub(r"^%(\d+\$)?", "", count["token"])
-    sub_forms = {cat: unit(text.replace(count["token"], "%arg"), state) for cat, text in forms.items()}
-    return {"stringUnit": {"state": state, "value": f"%#@{arg}@"},
-            "substitutions": {arg: {"argNum": arg_num, "formatSpecifier": spec, "variations": {"plural": sub_forms}}}}
+    pos, tok, p = counts[0]
+    name = p.get("name", "count")
+    spec = TOKEN.sub(lambda m: m.group(0).split("$")[-1].lstrip("%"), tok)
+    sub_forms = {cat: unit(text.replace(tok, "%arg"), state) for cat, text in forms.items()}
+    return {"stringUnit": {"state": state, "value": f"%#@{name}@"},
+            "substitutions": {name: {"argNum": pos or 1, "formatSpecifier": spec,
+                                     "variations": {"plural": sub_forms}}}}
 
 
-def build(entries, langs, min_state):
-    order = ["machine", "reviewed", "final"]
+def localization(value, state, entry, mapping):
+    value = renumber_value(value, mapping)
+    if isinstance(value, dict):
+        return plural_localization(value, state, entry, mapping)
+    return unit(value, state)
+
+
+def build(entries, langs):
     catalog = {"sourceLanguage": "en", "strings": {}, "version": "1.0"}
     for e in entries:
         key = e["id"].split("infoPlist.", 1)[-1] if e["surface"] == "infoPlist" else e["id"]
-        loc = {}
-        en = e["en"]
-        loc["en"] = plural_localization(en, "translated", e) if isinstance(en, dict) else unit(en)
+        mapping = english_order(e)
+        loc = {"en": localization(e["en"], "translated", e, mapping)}
         for lang in langs:
             if lang == "tr":
-                loc["tr"] = unit(e.get("trCatalog") or e["tr"])  # one form: Turkish does not inflect after numbers
+                loc["tr"] = localization(e.get("trCatalog") or e["tr"], "translated", e, mapping)
                 continue
             t = e.get(lang)
-            if not t or order.index(t.get("state", "machine")) < order.index(min_state):
+            if not t and "-" in lang:
+                # Regional overlay (fr-CA): the catalog gets the full language, because iOS does not fall back from a
+                # missing fr-CA key to fr (it shows the English default instead).
+                t = e.get(lang.split("-")[0])
+            if not t:
                 continue
             state = STATE[t.get("state", "machine")]
-            code = XC_LANG.get(lang, lang)
-            loc[code] = plural_localization(t["plural"], state, e) if "plural" in t else unit(t["value"], state)
+            loc[lang] = localization(t["plural"] if "plural" in t else t["value"], state, e, mapping)
         item = {"extractionState": "manual", "localizations": loc}
         comment = e.get("context", "")
         if e.get("maxChars"):
             comment += f" (max ~{e['maxChars']} chars)"
-        item["comment"] = comment
+        if comment:
+            item["comment"] = comment
+        if e["surface"] == "infoPlist" and e["id"].endswith("CFBundleDisplayName"):
+            item["shouldTranslate"] = False
         catalog["strings"][key] = item
     return catalog
+
+
+# MARK: - Swift accessors
+
+def camel(identifier):
+    parts = re.split(r'[.\-_]', identifier)
+    return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
+
+
+def swift_string(text):
+    return (text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n"))
+
+
+def swift_param(name, used):
+    name = re.sub(r'[^A-Za-z0-9_]', '', name) or "value"
+    if name[0].isdigit():
+        name = "v" + name
+    base, n = name, 2
+    while name in used:
+        name, n = f"{base}{n}", n + 1
+    used.add(name)
+    return f"`{name}`" if name in SWIFT_KEYWORDS else name
+
+
+def accessor(e):
+    name = camel(e["id"])
+    mapping = english_order(e)
+    en = renumber_value(e["en"], mapping)
+    text = en.get("other") if isinstance(en, dict) else en
+    ph = placeholders_in_order(e, mapping)
+    doc = text.replace("*/", "* /")
+    lines = [f"    /// {line}" for line in doc.split("\n")]
+    if not ph:
+        default = swift_string(text)
+        lines.append(f"    static var {name}: LocalizedStringResource {{")
+        lines.append(f"        LocalizedStringResource(\"{e['id']}\", defaultValue: \"{default}\", locale: L10n.locale,"
+                     f" bundle: .main)")
+        lines.append("    }")
+        return lines
+    used, params, by_token = set(), [], {}
+    for pos, tok, p in ph:
+        pname = swift_param(p.get("name") or "value", used)
+        ptype = "Int" if tok.endswith("lld") else "String"
+        params.append(f"{pname}: {ptype}")
+        by_token[tok] = pname.strip("`")
+    # Default value: the English with each token replaced by its argument. Interpolation order must equal the
+    # positional order, which the renumbering guarantees for the English source.
+    pieces, last = [], 0
+    seen = []
+    for m in TOKEN.finditer(text):
+        pieces.append(swift_string(text[last:m.start()].replace("%%", "%")))
+        tok = m.group(0)
+        if not POS.match(tok) and len(ph) == 1:
+            tok = ph[0][1]
+        arg = by_token.get(tok)
+        if arg is None:
+            raise SystemExit(f"{e['id']}: token {m.group(0)} has no placeholder")
+        seen.append(tok)
+        pieces.append(f"\\({arg})")
+        last = m.end()
+    pieces.append(swift_string(text[last:].replace("%%", "%")))
+    ordered = [tok for _, tok, _ in ph]
+    if seen != ordered:
+        # The English skips or repeats a placeholder: pass the arguments in positional order instead.
+        pieces = [f"\\({by_token[tok]})" for tok in ordered]
+    default = "".join(pieces)
+    lines.append(f"    static func {name}({', '.join(params)}) -> LocalizedStringResource {{")
+    lines.append(f"        LocalizedStringResource(\"{e['id']}\", defaultValue: \"{default}\", locale: L10n.locale,"
+                 f" bundle: .main)")
+    lines.append("    }")
+    return lines
+
+
+def swift_file(entries):
+    out = ["// Bu dosya üretilir; elle değiştirme. Kaynak: i18n/strings.json, araç: i18n/tools/to_xcstrings.py.",
+           "// Her metin Localizable.xcstrings'teki anahtarına bağlanır; varsayılan değer İngilizcedir (katalog yoksa, ör.",
+           "// SwiftPM model testlerinde, bu görünür). Kullanım: Text(.txAddTitle), String(localized: .txSplitCount(people: 3)).",
+           "",
+           "import Foundation",
+           "",
+           "nonisolated extension LocalizedStringResource {"]
+    for i, e in enumerate(entries):
+        if i:
+            out.append("")
+        out += accessor(e)
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+# MARK: - Main
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=os.path.join(HERE, "..", "strings.json"))
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--langs", default="tr,de,fr,it,es,nl")
-    ap.add_argument("--min-state", default="machine", choices=["machine", "reviewed", "final"])
+    ap.add_argument("--out", help="write every file into this folder instead of ios/")
+    ap.add_argument("--langs", default=LAUNCH_LANGS)
+    ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     strings = json.load(open(a.src, encoding="utf-8"))
     langs = [l for l in a.langs.split(",") if l]
-    os.makedirs(a.out, exist_ok=True)
-    groups = {
-        "Localizable.xcstrings": [e for e in strings if e["surface"] in ("ios", "widget") and ".phrase." not in e["id"]],
-        "InfoPlist.xcstrings": [e for e in strings if e["surface"] == "infoPlist"],
-        "AppShortcuts.xcstrings": [e for e in strings if e["id"].startswith("intent.") and ".phrase." in e["id"]],
+    app = [e for e in strings if e["surface"] in ("ios", "widget") and ".phrase." not in e["id"]]
+    phrases = [e for e in strings if e["id"].startswith("intent.") and ".phrase." in e["id"]]
+    shortcuts = build(phrases, langs)
+    # App Shortcut phrases are keyed by their English text, not by id.
+    shortcuts["strings"] = {v["localizations"]["en"]["stringUnit"]["value"]: {k: x for k, x in v.items()}
+                            for v in shortcuts["strings"].values()}
+    files = {
+        "ios/Shared/Localizable.xcstrings": dump(build(app, langs)),
+        "ios/Yabidi/InfoPlist.xcstrings": dump(build([e for e in strings if e["surface"] == "infoPlist"], langs)),
+        "ios/Yabidi/AppShortcuts.xcstrings": dump(shortcuts),
+        "ios/Shared/Model/Strings.generated.swift": swift_file(app),
     }
-    for name, entries in groups.items():
-        cat = build(entries, langs, a.min_state)
-        if name == "AppShortcuts.xcstrings":
-            # App Shortcut phrases are keyed by their English text, not by id.
-            cat["strings"] = {v["localizations"]["en"]["stringUnit"]["value"]: {k: x for k, x in v.items() if k != "extractionState"}
-                              for v in cat["strings"].values()}
-        with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
-            json.dump(cat, f, ensure_ascii=False, indent=2, sort_keys=True)
-        print(f"{name}: {len(cat['strings'])} keys")
+    stale = []
+    for rel, content in files.items():
+        path = os.path.join(a.out, os.path.basename(rel)) if a.out else os.path.join(ROOT, rel)
+        if a.check:
+            old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+            if old != content:
+                stale.append(rel)
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"{rel}: {content.count(chr(10))} lines")
+    if a.check:
+        for rel in stale:
+            print(f"out of date: {rel} (run python3 i18n/tools/to_xcstrings.py)")
+        return 1 if stale else 0
+    return 0
 
 
 if __name__ == "__main__":

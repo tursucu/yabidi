@@ -13,6 +13,7 @@ import (
 	"github.com/tursucu/yabidi/api/graph/model"
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
+	"github.com/tursucu/yabidi/api/internal/ledger"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
@@ -148,8 +149,9 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 			note = &n
 		}
 	}
-	// Düzenlemede verilmeyen para birimi ve tekrarlayan işareti eski değerinde kalır.
-	currency := calc.BaseCurrency
+	// Düzenlemede verilmeyen para birimi ve tekrarlayan işareti eski değerinde
+	// kalır; yeni harekette para birimi kullanıcının tabanıdır.
+	currency := b.Rates.Base()
 	isRecurring := false
 	if original != nil {
 		currency, isRecurring = calc.CurrencyOf(original.Currency), original.IsRecurring
@@ -196,8 +198,14 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 			current, total = &cur, &n
 		}
 	}
-	if title == "" {
-		title = calc.DefaultTransactionTitle(kind, category, destination)
+	// Boş başlık boş saklanır; gösterilen başlık kullanıcının dilinde doldurulur
+	// (ledger.TransactionTitle). Uygulamanın gösterip geri gönderdiği varsayılan
+	// başlık (yeni ya da eski hâlin, kullanıcının dilinde ya da eski Türkçe) de
+	// kullanıcı metni değildir.
+	shape := store.Transaction{Kind: kind, Category: category}
+	if ledger.IsDefaultTitle(title, shape, destination, b.Locale) ||
+		(original != nil && ledger.IsDefaultTitle(title, *original, ledger.Destination(*original, b.State.Accounts), b.Locale)) {
+		title = ""
 	}
 	src := "manual"
 	switch {
@@ -215,8 +223,11 @@ func (b *book) transactionFromForm(c *checker, f string, in model.TransactionFor
 	if original != nil {
 		tx.ReceiptMatched = original.ReceiptMatched
 	}
-	if v, ok := calc.ApproxTRY(amount, currency, b.Rates); ok {
-		tx.ApproxTRY = &v
+	// TL karşılığı yalnızca TRY tabanında saklanır (başka tabanda anlamsız).
+	if b.Rates.Base() == approxCurrency {
+		if v, ok := calc.ApproxTRY(amount, currency, b.Rates); ok {
+			tx.ApproxTRY = &v
+		}
 	}
 	recurringID := derivedID("recurring", id)
 	if in.RecurringID != nil {
@@ -235,9 +246,15 @@ func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 
 // syncRecurring hareketin tekrarlayan işaretine göre seriyi açar ya da siler
 // (TxComponents TxRecurring.sync); items partide güncel tutulur. Açılan serinin
-// sıklığı frequency'dir (boşsa aylık).
+// sıklığı frequency'dir (boşsa aylık). Eşleşme ve açılan serinin adı hareketin
+// gösterilen başlığıyladır (boş başlıkta kullanıcının dilinde varsayılan başlık).
 func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID, frequency string) {
-	s := calc.SyncRecurring(*items, tx, original, frequency, b.Clock, recurringID)
+	var shownOriginal *store.Transaction
+	if original != nil {
+		o := b.Shown(*original)
+		shownOriginal = &o
+	}
+	s := calc.SyncRecurring(*items, b.Shown(tx), shownOriginal, frequency, b.Clock, recurringID)
 	if s.Add != nil {
 		lr := b.LedgerRecurring(*s.Add, true)
 		lr.Reflected = append(lr.Reflected, tx.ID) // seriyi açan hareket tarihi ilerletmez
@@ -337,9 +354,19 @@ func (b *book) deleteTransactions(ctx context.Context, f string, ids []string, b
 	return ch, checkErr(ctx, c)
 }
 
+// storedTitle saklanacak başlık: varsayılan başlık (uygulamanın gösterip geri
+// gönderdiği, ledger.IsDefaultTitle) boş saklanır.
+func (b *book) storedTitle(tx store.Transaction) string {
+	if ledger.IsDefaultTitle(tx.Title, tx, ledger.Destination(tx, b.State.Accounts), b.Locale) {
+		return ""
+	}
+	return tx.Title
+}
+
 func (b *book) restoreTransaction(ctx context.Context, in model.TransactionInput) (*change, error) {
 	c := &checker{}
 	tx := c.transaction("transaction", in)
+	tx.Title = b.storedTitle(tx)
 	if c.err == nil {
 		b.checkRates(c, "transaction.currency", tx)
 	}
@@ -441,6 +468,7 @@ func (b *book) revertSplit(ctx context.Context, in model.TransactionInput, partI
 	}
 	c := &checker{}
 	tx := c.transaction("original", in)
+	tx.Title = b.storedTitle(tx)
 	ch := &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}
 	for i, raw := range partIDs {
 		if id := c.id(fmt.Sprintf("partIDs[%d]", i), raw); id != tx.ID {
@@ -545,13 +573,16 @@ func (b *book) existingAccount(ctx context.Context, field, raw string) (*store.A
 
 // accountFromForm formu doğrular ve kaydedilecek hesabı kurar
 // (AddAccountView.errors ve buildAccount). existing düzenlemede bugünkü hâldir.
-// İkinci dönüş kart ve kredinin son ödeme günüdür (diğerlerinde 0).
+// İkinci dönüş kart ve kredinin son ödeme günüdür (diğerlerinde 0). Dile
+// bağlı varsayılan metin saklanmaz (nakit ve kişide kurum boş, notlar
+// yazıldığı gibi); uygulama türe göre kendi dilinde gösterir. Eski kaydın
+// Türkçe varsayılanları düzenlemede temizlenir (ledger.StripLegacyDefaults).
 func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *store.Account) (store.Account, int) {
 	const f = "input"
 	kind := string(in.Kind)
-	a := store.Account{ID: c.id(f+".id", in.ID), Kind: kind, Currency: calc.BaseCurrency}
+	a := store.Account{ID: c.id(f+".id", in.ID), Kind: kind, Currency: b.Rates.Base()}
 	if existing != nil {
-		a = *existing
+		a = ledger.StripLegacyDefaults(*existing)
 	}
 	a.Name = c.trimmedText(f+".name", in.Name, maxNameLen, true)
 	institution := ""
@@ -626,15 +657,9 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 		a.Institution, a.LastFour, a.Balance = institution, lastFour, balance
 	case calc.AccountCash:
 		c.notNegative(f+".balance", balance)
-		a.Institution, a.Balance, a.IsManual = "Nakit", balance, true
-		if a.Note == nil {
-			a.Note = strPtr("Elle güncelleniyor")
-		}
+		a.Institution, a.Balance, a.IsManual = "", balance, true
 	case calc.AccountInvestment:
 		c.notNegative(f+".balance", balance)
-		if institution == "" {
-			institution = "Aracı kurum"
-		}
 		a.Institution, a.Balance, a.IsManual, a.Note = institution, balance, true, nil
 		if note != "" {
 			a.Note = &note
@@ -712,11 +737,10 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 		if calc.Sign(balance) <= 0 {
 			c.fail(f+".balance", "borç sıfırdan büyük olmalı")
 		}
-		if note == "" {
-			note = "tarih yok"
+		a.Institution, a.Balance, a.MonthlyInterestPercent, a.Note = "", balance, nil, nil
+		if note != "" {
+			a.Note = &note
 		}
-		a.Institution, a.Balance, a.MonthlyInterestPercent = "Kişisel", balance, nil
-		a.Note = strPtr("Faizsiz · " + note)
 		a.OriginalBalance = original()
 	}
 	// Yıllık girilen oran saklanır (aylık girildiyse ya da faiz yoksa boş).
@@ -1087,7 +1111,7 @@ func (b *book) recordDebtPayment(ctx context.Context, in model.DebtPaymentInput)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
 	}
-	tx := calc.DebtPaymentTransaction(*debt, calc.Canonical(in.Amount), from, date, id)
+	tx := calc.DebtPaymentTransaction(*debt, calc.Canonical(in.Amount), from, date, id, b.Rates.Base())
 	b.checkRates(c, "input.amount", tx)
 	if err := checkErr(ctx, c); err != nil {
 		return nil, err
@@ -1247,7 +1271,7 @@ func (b *book) updateProfile(ctx context.Context, in model.ProfileUpdateInput) (
 	p := c.profile(model.FinanceProfileInput{
 		UserName: name, Onboarded: in.Onboarded, AmountsHidden: in.AmountsHidden, BaseCurrency: in.BaseCurrency,
 		NotifyPayments: in.NotifyPayments, PaymentReminderDays: in.PaymentReminderDays, NotifyBudget: in.NotifyBudget,
-		NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone,
+		NotifyWeekly: in.NotifyWeekly, TimeZone: in.TimeZone, Country: in.Country, Locale: in.Locale,
 	})
 	if c.err != nil {
 		c.err.field = strings.Replace(c.err.field, "profile.", "input.", 1)

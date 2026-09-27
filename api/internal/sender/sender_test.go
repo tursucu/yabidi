@@ -7,8 +7,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tursucu/yabidi/api/internal/i18n"
 )
 
 func TestResendSendsCodeEmail(t *testing.T) {
@@ -26,7 +30,7 @@ func TestResendSendsCodeEmail(t *testing.T) {
 	}))
 	defer srv.Close()
 	m := &Resend{APIKey: "re_test_key", BaseURL: srv.URL, Client: srv.Client()}
-	if err := m.SendCode(context.Background(), "ayse@ornek.com", "123456"); err != nil {
+	if err := m.SendCode(context.Background(), "ayse@ornek.com", "123456", i18n.TR); err != nil {
 		t.Fatal(err)
 	}
 	if auth != "Bearer re_test_key" || ctype != "application/json" {
@@ -51,7 +55,7 @@ func TestResendSendsEmailChangeCode(t *testing.T) {
 	}))
 	defer srv.Close()
 	m := &Resend{APIKey: "re_test_key", BaseURL: srv.URL, Client: srv.Client()}
-	if err := m.SendEmailChangeCode(context.Background(), "yeni@ornek.com", "654321"); err != nil {
+	if err := m.SendEmailChangeCode(context.Background(), "yeni@ornek.com", "654321", i18n.TR); err != nil {
 		t.Fatal(err)
 	}
 	if got.To[0] != "yeni@ornek.com" || got.Subject != "yabidi doğrulama kodun: 654321" ||
@@ -68,7 +72,7 @@ func TestResendError(t *testing.T) {
 	}))
 	defer srv.Close()
 	m := &Resend{APIKey: "re_secret_value", From: "yabidi <test@yabidi.com>", BaseURL: srv.URL}
-	err := m.SendCode(context.Background(), "x@y.co", "000000")
+	err := m.SendCode(context.Background(), "x@y.co", "000000", i18n.EN)
 	if err == nil || !strings.Contains(err.Error(), "422") || !strings.Contains(err.Error(), "validation_error") {
 		t.Fatalf("hata: %v", err)
 	}
@@ -80,9 +84,9 @@ func TestResendError(t *testing.T) {
 func TestDevMailerLogsCode(t *testing.T) {
 	var buf bytes.Buffer
 	l := slog.New(slog.NewJSONHandler(&buf, nil))
-	_ = DevMailer{Logger: l}.SendCode(context.Background(), "ayse@ornek.com", "654321")
+	_ = DevMailer{Logger: l}.SendCode(context.Background(), "ayse@ornek.com", "654321", i18n.FRCA)
 	out := buf.String()
-	for _, want := range []string{"dev e-posta kodu", "ayse@ornek.com", "654321"} {
+	for _, want := range []string{"dev e-posta kodu", "ayse@ornek.com", "654321", `"lang":"fr-CA"`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("günlükte %q yok: %s", want, out)
 		}
@@ -102,5 +106,65 @@ func TestMask(t *testing.T) {
 		if got := Mask(in); got != want {
 			t.Errorf("Mask(%q) = %q, beklenen %q", in, got, want)
 		}
+	}
+}
+
+// Türkçe e-posta bugünküyle bayt bayt aynı: testdata/turkish-email.json eski
+// sunucunun (i18n öncesi) CodeEmail ve EmailChangeEmail çıktısıdır.
+func TestTurkishEmailUnchanged(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "turkish-email.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var golden map[string][3]string
+	if err := json.Unmarshal(raw, &golden); err != nil {
+		t.Fatal(err)
+	}
+	s, x, h := CodeEmail("123456", i18n.TR)
+	if got := [3]string{s, x, h}; got != golden["code"] {
+		t.Errorf("giriş kodu:\n%q\nbeklenen\n%q", got, golden["code"])
+	}
+	s, x, h = EmailChangeEmail("654321", i18n.TR)
+	if got := [3]string{s, x, h}; got != golden["change"] {
+		t.Errorf("e-posta değişikliği:\n%q\nbeklenen\n%q", got, golden["change"])
+	}
+}
+
+func TestEmailLanguages(t *testing.T) {
+	for _, c := range []struct {
+		lang                          i18n.Lang
+		subject, greeting, line, html string
+	}{
+		{i18n.EN, "Your yabidi sign-in code: 123456", "Hi,", "Your yabidi sign-in code: 123456", `<html lang="en">`},
+		{"", "Your yabidi sign-in code: 123456", "Hi,", "Your yabidi sign-in code: 123456", `<html lang="en">`},
+		{i18n.FR, "Votre code de connexion yabidi\u00a0: 123456", "Bonjour,", "Votre code de connexion yabidi\u00a0: 123456", `<html lang="fr">`},
+		{i18n.FRCA, "Votre code de connexion yabidi\u00a0: 123456", "Bonjour,", "Votre code de connexion yabidi\u00a0: 123456", `<html lang="fr-CA">`},
+	} {
+		subject, text, html := CodeEmail("123456", c.lang)
+		if subject != c.subject || !strings.HasPrefix(text, c.greeting+"\n\n"+c.line+"\n\n") || !strings.Contains(html, c.html) ||
+			!strings.Contains(html, ">123456<") || strings.Contains(text, "Merhaba") {
+			t.Errorf("%q: %q\n%q\n%q", c.lang, subject, text, html)
+		}
+	}
+	// İngilizce metin: süre ve yok sayma satırları; HTML'de kaçışlı.
+	_, text, html := CodeEmail("123456", i18n.EN)
+	if !strings.Contains(text, "This code expires in 10 minutes.") || !strings.HasSuffix(text, "you can ignore this email.\n") ||
+		!strings.Contains(html, "If you didn’t ask for this code") {
+		t.Errorf("İngilizce: %q", text)
+	}
+	// Kanada Fransızcası "courriel" der; Fransa "e-mail".
+	if _, fr, _ := CodeEmail("1", i18n.FR); !strings.Contains(fr, "ignorer cet e-mail.") {
+		t.Errorf("fr: %q", fr)
+	}
+	if _, frCA, _ := CodeEmail("1", i18n.FRCA); !strings.Contains(frCA, "ignorer ce courriel.") {
+		t.Errorf("fr-CA: %q", frCA)
+	}
+	subject, text, html := EmailChangeEmail("654321", i18n.EN)
+	if subject != "Your yabidi verification code: 654321" || !strings.Contains(text, "Your code to add this address to your yabidi account: 654321") ||
+		!strings.Contains(text, "Your address won’t be added to any account.") || !strings.Contains(html, `<html lang="en">`) {
+		t.Errorf("değişiklik (en): %q %q", subject, text)
+	}
+	if subject, _, _ := EmailChangeEmail("654321", i18n.FRCA); subject != "Votre code de vérification yabidi\u00a0: 654321" {
+		t.Errorf("değişiklik (fr-CA): %q", subject)
 	}
 }

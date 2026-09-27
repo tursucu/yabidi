@@ -253,10 +253,10 @@ nonisolated struct ChatStreamError: Decodable, Sendable, Equatable, LocalizedErr
     var errorDescription: String? {
         if !message.isEmpty { return message }
         return switch code {
-        case "ai_unavailable": String(localized: "Asistan şu an kullanılamıyor.")
-        case "ai_rate_limited", "ai_overloaded": String(localized: "Asistan şu an çok yoğun. Biraz sonra tekrar dene.")
-        case "timeout": String(localized: "Cevap zamanında tamamlanamadı. Tekrar dene.")
-        default: String(localized: "Asistan şu an cevap veremiyor. Biraz sonra tekrar dene.")
+        case "ai_unavailable": String(localized: .errorAssistantUnavailable)
+        case "ai_rate_limited", "ai_overloaded": String(localized: .errorAssistantBusy)
+        case "timeout": String(localized: .errorAssistantTimedOut)
+        default: String(localized: .errorAssistantFailed)
         }
     }
 

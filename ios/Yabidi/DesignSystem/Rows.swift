@@ -76,9 +76,9 @@ struct YBSettingsRow: View {
 }
 
 extension YBSettingsRow {
-    /// Yerelleştirilen başlık ve alt satırla.
-    init(_ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil, systemImage: String? = nil, value: String? = nil,
-         titleColor: Color = .ybText, accessory: Accessory = .chevron) {
+    /// Yerelleştirilen başlık ve alt satırla (`YBSettingsRow(.settingsLanguage, value: …)`). Değer biçimlenmiş metindir.
+    init(_ title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, systemImage: String? = nil,
+         value: String? = nil, titleColor: Color = .ybText, accessory: Accessory = .chevron) {
         self.init(title: Text(title), subtitle: subtitle.map { Text($0) }, systemImage: systemImage, value: value,
                   titleColor: titleColor, accessory: accessory)
     }

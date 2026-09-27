@@ -1338,7 +1338,9 @@
       }
     ],
     "marketRules": {
-      "interestBasis": "annual"
+      "amountUnit": "1.00",
+      "interestBasis": "annual",
+      "weekStart": "sunday"
     },
     "notifications": [
       {

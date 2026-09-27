@@ -81,6 +81,8 @@ func (r *Runner) RunUser(ctx context.Context, userID store.ID, now time.Time, da
 			return nil, err
 		}
 		book = ledger.Derive(userID, raw, now, r.Rates)
+		// Ay sonu net değeri kullanıcının taban para biriminde (görünümlerle aynı).
+		book.Rates = r.Rates.In(raw.Profile.BaseCurrency)
 		return book, nil
 	}
 	for _, job := range []func() ([]Done, error){

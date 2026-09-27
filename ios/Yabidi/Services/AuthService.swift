@@ -299,33 +299,33 @@ nonisolated enum VerificationError: LocalizedError, Sendable, Equatable {
     var errorDescription: String? {
         switch self {
         case .invalidEmail:
-            String(localized: "Geçerli bir e-posta adresi yaz. Örn. ad@ornek.com")
+            String(localized: .errorAuthInvalidEmail)
         case .codeInvalid:
-            String(localized: "Kod yanlış ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.")
+            String(localized: .errorAuthCodeInvalid)
         case .attemptsExceeded:
-            String(localized: "Çok fazla yanlış deneme yapıldı. Yeni kod iste.")
+            String(localized: .errorAuthCodeAttemptsExceeded)
         case .tooManyRequests(let seconds):
             if let seconds {
-                String(localized: "Çok fazla deneme yapıldı. \(Self.waitText(seconds)) sonra tekrar dene.")
+                String(localized: .errorAuthTooManyAttemptsWait(waitTime: Self.waitText(seconds)))
             } else {
-                String(localized: "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.")
+                String(localized: .errorAuthTooManyAttempts)
             }
         case .unavailable:
-            String(localized: "Kod şu an gönderilemiyor. Biraz sonra tekrar dene.")
+            String(localized: .errorAuthCodeUnavailable)
         case .emailTaken:
-            String(localized: "Bu adresle açılmış başka bir yabidi hesabı var. Başka bir adres yaz.")
+            String(localized: .errorAuthEmailTaken)
         case .emailUnchanged:
-            String(localized: "Bu adres zaten hesabında kayıtlı.")
+            String(localized: .errorAuthEmailUnchanged)
         }
     }
 
     /// Bekleme süresi: "45 saniye", "3 dakika", "1 saat" (yukarı yuvarlanır).
     static func waitText(_ seconds: Int) -> String {
         let seconds = max(1, seconds)
-        if seconds < 60 { return String(localized: "\(seconds) saniye") }
+        if seconds < 60 { return String(localized: .authWaitTimeSeconds(seconds: seconds)) }
         let minutes = (seconds + 59) / 60
-        if minutes < 60 { return String(localized: "\(minutes) dakika") }
-        return String(localized: "\((minutes + 59) / 60) saat")
+        if minutes < 60 { return String(localized: .authWaitTimeMinutes(minutes: minutes)) }
+        return String(localized: .authWaitTimeHours(hours: (minutes + 59) / 60))
     }
 
     /// 2xx dışı yanıttan hata: bilinen kodlar `VerificationError`, diğerleri `APIError` (`HTTPTransport.serverError`).

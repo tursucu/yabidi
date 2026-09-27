@@ -2,7 +2,7 @@
 
 Prepared on 26 Sep 2026 for the decision in `docs/decisions/markets-and-localization.md`: the US is the primary market, English becomes the source language, and the app ships in parallel in the US, Canada, Europe and Turkey.
 
-This folder is **data only**. No code was changed. The code refactor (English source strings, String Catalog, locale-aware formatting, server texts per locale) consumes these files later.
+This folder is the source of truth for every user-facing string. The code refactor (phase 1, 27 Sep 2026: English source strings, String Catalogs, locale-aware formatting, server texts per locale) generates the app catalogs and the server messages from `strings.json`; what it left for later is in `APPLY-TODO.md`.
 
 **Launch set (founder, 27 Sep 2026): the US, Canada and Turkey launch first; Europe comes later.** The launch set is `en` (source), `tr`, `fr` with its `fr-CA` overlay, and the App Store files `en-US`, `en-CA`, `fr-CA` and `tr`. The European languages below are prepared for the later launch.
 
@@ -29,7 +29,9 @@ This folder is **data only**. No code was changed. The code refactor (English so
 | `appstore/*.json` | App Store Connect metadata drafts per locale. |
 | `tools/validate.py` | Checks `strings.json` (ids, placeholders, plural categories, style). |
 | `tools/check_appstore.py` | Checks the App Store drafts against Apple's limits. |
-| `tools/to_xcstrings.py` | Converter sketch: `strings.json` → `Localizable.xcstrings`, `InfoPlist.xcstrings`, `AppShortcuts.xcstrings`. Not wired into the build. |
+| `tools/to_xcstrings.py` | `strings.json` → `ios/Shared/Localizable.xcstrings`, `ios/Yabidi/InfoPlist.xcstrings`, `ios/Yabidi/AppShortcuts.xcstrings` and the Swift accessors `ios/Shared/Model/Strings.generated.swift`. Run after every edit; `--check` fails when the outputs are stale. |
+| `tools/to_server.py` | `strings.json` (surfaces `push`, `email`, `api`) → `api/internal/i18n/messages.gen.json`. `--check` as above. |
+| `APPLY-TODO.md` | What phase 1 of the code refactor did not localize (other teams' files, TRY-sized server steps, parser rules) and how the pieces fit. |
 | `tools/translation-brief.md`, `tools/languages.json` | Kit for the deferred languages: steps, hard rules, lessons from wave 1, and per-language address, plural categories, local apps and APR term hints. |
 | `tools/make_translation_input.py`, `tools/check_translation.py`, `tools/check_glossary.py`, `tools/merge_translation.py` | Make translator inputs, check a translation or glossary, merge a finished language. |
 

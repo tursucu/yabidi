@@ -6,7 +6,8 @@ import PackageDescription
 
 let package = Package(
     name: "YabidiModel",
-    platforms: [.macOS(.v14), .iOS(.v26)],
+    // macOS 15: kısa para biçimi (ChartAxis, `.notation(.compactName)`).
+    platforms: [.macOS(.v15), .iOS(.v26)],
     products: [
         .library(name: "YabidiModel", targets: ["YabidiModel"]),
     ],

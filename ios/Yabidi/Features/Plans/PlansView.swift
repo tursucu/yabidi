@@ -12,7 +12,7 @@ struct PlansView: View {
         @Bindable var router = router
 
         YBPage {
-            Picker("Bölüm", selection: $router.plansSection) {
+            Picker(.plansSectionPickerAccessibilityLabel, selection: $router.plansSection) {
                 ForEach(PlansSection.allCases) { section in
                     Text(section.title).tag(section)
                 }
@@ -30,7 +30,7 @@ struct PlansView: View {
                 PlanDebtsSection()
             }
         }
-        .navigationTitle("Planlar")
+        .navigationTitle(.plansNavigationTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -41,9 +41,9 @@ struct PlansView: View {
 
     private var primaryLabel: String {
         switch router.plansSection {
-        case .budget: "Yeni plan"
-        case .goals: "Yeni hedef"
-        case .debts: "Borç ekle"
+        case .budget: String(localized: .plansAddButtonNewPlanAccessibilityLabel)
+        case .goals: String(localized: .goalsNewGoalAction)
+        case .debts: String(localized: .debtsAddDebt)
         }
     }
 
@@ -57,13 +57,13 @@ struct PlansView: View {
     }
 }
 
-#Preview("Bütçe") {
+#Preview(String(localized: .routerPlansSectionBudget)) {
     NavigationStack { PlansView() }
         .environment(AppStore(mode: .demo))
         .environment(Router())
 }
 
-#Preview("Borçlar") {
+#Preview(String(localized: .accountsNetWorthDebts)) {
     let router = Router()
     router.plansSection = .debts
     return NavigationStack { PlansView() }

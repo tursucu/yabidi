@@ -33,8 +33,8 @@ struct NewGoalView: View {
     }
 
     private static let symbols: [(name: String, label: String)] = [
-        ("target", "Hedef"), ("house", "Ev"), ("airplane", "Seyahat"), ("car", "Araba"),
-        ("graduationcap", "Eğitim"), ("iphone", "Telefon"), ("lifepreserver", "Acil durum"),
+        ("target", String(localized: .goalsNewIconGoal)), ("house", String(localized: .goalsNewIconHome)), ("airplane", String(localized: .goalsNewIconTravel)), ("car", String(localized: .goalsNewIconCar)),
+        ("graduationcap", String(localized: .goalsNewIconEducation)), ("iphone", String(localized: .goalsNewIconPhone)), ("lifepreserver", String(localized: .goalsNewIconEmergency)),
     ]
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -43,7 +43,7 @@ struct NewGoalView: View {
     private var isDirty: Bool { !trimmedName.isEmpty || !amountText.isEmpty }
     private var amountError: String? {
         guard !amountText.isEmpty else { return nil }
-        return (amount ?? 0) > 0 ? nil : "Geçerli bir tutar yaz."
+        return (amount ?? 0) > 0 ? nil : String(localized: .plansAmountFieldInvalidAmount)
     }
 
     private var savingAccounts: [Account] { store.assetAccounts.filter { $0.kind != .investment } }
@@ -52,11 +52,11 @@ struct NewGoalView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: YBSpace.s4) {
-                    YBTextField(label: "Hedefin adı", text: $name, placeholder: "Ör. Ev için peşinat")
+                    YBTextField(label: .goalsNewNameLabel, text: $name, placeholder: .goalsNewNamePlaceholder)
                     symbolPicker
                     VStack(alignment: .leading, spacing: YBSpace.s2) {
-                        Text("Hedef tutar").font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
-                        PlanAmountField(text: $amountText, error: amountError, accessibilityTitle: "Hedef tutar")
+                        Text(.goalsNewAmountLabel).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+                        PlanAmountField(text: $amountText, error: amountError, accessibilityTitle: String(localized: .goalsNewAmountLabel))
                     }
                     optionsList
                     assistantHint
@@ -69,7 +69,7 @@ struct NewGoalView: View {
             .background(Color.ybSurface)
             .safeAreaInset(edge: .bottom) {
                 Button(action: save) {
-                    Text("Hedefi oluştur").ybBusy(saving)
+                    Text(.goalsNewCreateButton).ybBusy(saving)
                 }
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(!canSave || saving)
@@ -79,11 +79,11 @@ struct NewGoalView: View {
                 .background(Color.ybSurface)
             }
             .task(id: previewRequest) { await loadPreview(previewRequest) }
-            .navigationTitle("Yeni hedef")
+            .navigationTitle(.goalsNewTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") {
+                    Button(.commonCancel) {
                         if isDirty { askDiscard = true } else { dismiss() }
                     }
                 }
@@ -102,7 +102,7 @@ struct NewGoalView: View {
 
     private var symbolPicker: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text("Simge").font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+            Text(.goalsNewIconLabel).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
             HStack(spacing: YBSpace.s2) {
                 ForEach(Self.symbols, id: \.name) { item in
                     let selected = symbol == item.name
@@ -130,10 +130,10 @@ struct NewGoalView: View {
     private var optionsList: some View {
         VStack(spacing: 0) {
             HStack(spacing: YBSpace.s3) {
-                Text("Hedef tarih").font(.body).foregroundStyle(.ybText)
+                Text(.goalsNewTargetDate).font(.body).foregroundStyle(.ybText)
                 Spacer(minLength: YBSpace.s2)
                 if hasDeadline {
-                    DatePicker("Hedef tarih", selection: $deadline, in: minimumDeadline..., displayedComponents: .date)
+                    DatePicker(.goalsNewTargetDate, selection: $deadline, in: minimumDeadline..., displayedComponents: .date)
                         .labelsHidden()
                         .environment(\.locale, Fmt.locale)
                     Button {
@@ -146,9 +146,9 @@ struct NewGoalView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Tarihi kaldır")
+                    .accessibilityLabel(.goalsNewRemoveDateAccessibilityLabel)
                 } else {
-                    Button("Tarih seç") {
+                    Button(.goalsNewAddDate) {
                         withAnimation(reduceMotion ? nil : .smooth(duration: 0.2)) { hasDeadline = true }
                     }
                     .font(.subheadline.weight(.semibold))
@@ -164,17 +164,17 @@ struct NewGoalView: View {
             rowSeparator
 
             Menu {
-                Picker("Birikeceği hesap", selection: $accountID) {
-                    Text("Hesap seçme").tag(UUID?.none)
+                Picker(.goalsNewSaveIn, selection: $accountID) {
+                    Text(.goalsNewNoAccountOption).tag(UUID?.none)
                     ForEach(savingAccounts) { account in
                         Text(account.name).tag(UUID?.some(account.id))
                     }
                 }
             } label: {
                 HStack(spacing: YBSpace.s3) {
-                    Text("Birikeceği hesap").font(.body).foregroundStyle(.ybText)
+                    Text(.goalsNewSaveIn).font(.body).foregroundStyle(.ybText)
                     Spacer(minLength: YBSpace.s2)
-                    Text(accountID.map { store.accountName($0) } ?? "Seçilmedi")
+                    Text(accountID.map { store.accountName($0) } ?? String(localized: .goalsNewNoAccountValue))
                         .font(.body)
                         .foregroundStyle(.ybTextSecondary)
                         .lineLimit(1)
@@ -183,13 +183,13 @@ struct NewGoalView: View {
                 .planRowPadding()
                 .contentShape(Rectangle())
             }
-            .accessibilityLabel("Birikeceği hesap")
-            .accessibilityValue(accountID.map { store.accountName($0) } ?? "Seçilmedi")
+            .accessibilityLabel(.goalsNewSaveIn)
+            .accessibilityValue(accountID.map { store.accountName($0) } ?? String(localized: .goalsNewNoAccountValue))
 
             rowSeparator
 
             Toggle(isOn: $remindMonthly) {
-                Text("Her ay hatırlat").font(.body).foregroundStyle(.ybText)
+                Text(.goalsNewRemindMonthly).font(.body).foregroundStyle(.ybText)
             }
             .tint(.ybPrimary)
             .planRowPadding()
@@ -227,23 +227,26 @@ struct NewGoalView: View {
     private var hintText: Text {
         let net = store.monthNet
         let netText = net > 0
-            ? "Bu ayki net fazlan \(store.money(net)) idi."
-            : "Bu ay net fazlan olmadı."
+            ? String(localized: .goalsNewHintNetSurplus(netSurplus: store.money(net)))
+            : String(localized: .goalsNewHintNoSurplus)
         guard let amount, amount > 0 else {
-            return Text("Tutarı ve tarihi yaz; ayda ne kadar ayırman gerektiğini hesaplayayım. \(netText)")
+            return Text(.goalsNewHintEnterAmountAndDate(netSentence: netText))
         }
         guard hasDeadline else {
-            return Text("Tarih seçersen aylık tutarı hesaplarım. \(netText)")
+            return Text(.goalsNewHintPickDate(netSentence: netText))
         }
         if let request = previewRequest, previewKey == request, let preview, let months = preview.months,
            let monthlyNeeded = preview.monthlyNeeded {
             let monthly = PlanText.money(monthlyNeeded, in: store)
-            return Text("\(months) ay · ayda yaklaşık \(Text(monthly).bold()). \(netText)")
+            // Aylık tutar kalın.
+            var text = AttributedString(localized: .goalsNewHintProjection(months: months, monthlyAmount: monthly, netSentence: netText))
+            if let range = text.range(of: monthly) { text[range].inlinePresentationIntent = .stronglyEmphasized }
+            return Text(text)
         }
         if previewFailed != nil, previewFailed == previewRequest {
-            return Text("Ayda gereken tutarı hedefi oluşturunca görürsün. \(netText)")
+            return Text(.goalsNewHintPreviewFailed(netSentence: netText))
         }
-        return Text("Ayda gereken tutar hesaplanıyor. \(netText)")
+        return Text(.goalsNewHintCalculating(netSentence: netText))
     }
 
     // MARK: Önizleme
@@ -291,7 +294,7 @@ struct NewGoalView: View {
             guard saved else { return }
             router.plansSection = .goals
             savedTick += 1
-            router.showToast("Hedef oluşturuldu", undo: router.undo {
+            router.showToast(.goalsNewCreatedToast, undo: router.undo {
                 try await store.perform(.deleteGoal(form.id))
             })
             dismiss()

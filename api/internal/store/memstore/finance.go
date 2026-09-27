@@ -53,14 +53,27 @@ func (s *Store) FinanceState(_ context.Context, userID store.ID) (store.FinanceS
 	if st.Notifications, err = readDocs[store.Notification](f.notifications); err != nil {
 		return store.FinanceState{}, err
 	}
+	if st.Profile, err = s.profileLocked(userID); err != nil {
+		return store.FinanceState{}, err
+	}
+	return st, nil
+}
+
+func (s *Store) FinanceProfile(_ context.Context, userID store.ID) (store.FinanceProfile, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.profileLocked(userID)
+}
+
+// profileLocked varsayılanları doldurulmuş profil (kilit tutulurken).
+func (s *Store) profileLocked(userID store.ID) (store.FinanceProfile, error) {
 	var p store.FinanceProfilePatch
-	if f.profile != nil {
-		if err := bson.Unmarshal(f.profile, &p); err != nil {
-			return store.FinanceState{}, err
+	if raw := s.finance[userID].profile; raw != nil {
+		if err := bson.Unmarshal(raw, &p); err != nil {
+			return store.FinanceProfile{}, err
 		}
 	}
-	st.Profile = p.Resolve(s.users[userID].FirstName())
-	return st, nil
+	return p.Resolve(s.users[userID].FirstName()), nil
 }
 
 // ApplyFinanceChanges partinin tamamını uygular ya da hiçbirini (bellekte

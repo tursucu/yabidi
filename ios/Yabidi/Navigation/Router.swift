@@ -100,6 +100,12 @@ final class Router {
     }
     func presentFullScreen(_ route: FullScreenRoute) { fullScreen = route }
 
+    func showToast(_ message: LocalizedStringResource, systemImage: String? = "checkmark.circle.fill", undo: (() -> Void)? = nil) {
+        showToast(String(localized: message), systemImage: systemImage, undo: undo)
+    }
+
+    /// Olduğu gibi gösterilen bant metni (ör. sunucunun hata metni).
+    @_disfavoredOverload
     func showToast(_ message: String, systemImage: String? = "checkmark.circle.fill", undo: (() -> Void)? = nil) {
         toast = ToastData(message: message, systemImage: systemImage, undo: undo)
     }
@@ -142,11 +148,11 @@ enum PlansSection: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .budget: "Bütçe"
-        case .goals: "Hedefler"
-        case .debts: "Borçlar"
+        case .budget: .routerPlansSectionBudget
+        case .goals: .routerPlansSectionGoals
+        case .debts: .routerPlansSectionDebts
         }
     }
 }

@@ -38,10 +38,10 @@ struct TxTransactionBadge: View {
         switch transaction.kind {
         case .income:
             YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft, large: large)
-                .accessibilityLabel("Gelir")
+                .accessibilityLabel(.commonIncome)
         case .transfer:
             YBIconBadge(systemImage: "arrow.right", large: large)
-                .accessibilityLabel("Transfer")
+                .accessibilityLabel(.commonTransfer)
         case .expense:
             YBCategoryBadge(category: transaction.category, large: large)
         }
@@ -50,36 +50,45 @@ struct TxTransactionBadge: View {
 
 // MARK: - Tutar girişi
 
-/// Türkçe tutar girişi: yazılan metin `AmountParser` ile okunur ("1250", "1.250,50", "1250.5"). Alan yazarken yeniden
-/// yazılmaz (hızlı yazışta tuş kaybolmasın); odağa girince gruplama kalkar, odak kalkınca "1.250,50" biçimi gelir.
+/// Tutar girişi (yerel ayarın ayırıcılarıyla): yazılan metin `AmountParser` ile okunur ("1250", "1.250,50", "1250.5";
+/// en-US "1,250.50"). Alan yazarken yeniden yazılmaz (hızlı yazışta tuş kaybolmasın); odağa girince gruplama kalkar,
+/// odak kalkınca yerel biçim gelir ("1.250,50", "1,250.50").
 enum TxAmountFormat {
-    /// Kayıtlı tutarın düzenleme metni ("642,50").
+    /// Kayıtlı tutarın düzenleme metni ("642,50", "642.50").
     static func text(for value: Decimal) -> String { Fmt.number(value) }
 
-    /// Odaktaki alanın metni: binlik noktaları kalkar ("1.250,50" → "1250,50"); yazarken metin yeniden yazılmaz.
+    /// Odaktaki alanın metni: binlik ayırıcılar kalkar ("1.250,50" → "1250,50"); yazarken metin yeniden yazılmaz.
     /// Okunamayan metin olduğu gibi kalır.
     static func editingText(_ text: String) -> String {
         guard let value = AmountParser.parse(text) else { return text }
-        return value.rounded(0) == value ? Fmt.number(value, fraction: 0).replacingOccurrences(of: ".", with: "")
-                                         : Fmt.number(value, fraction: 2).replacingOccurrences(of: ".", with: "")
+        return Fmt.plainNumber(value, fraction: value.rounded(0) == value ? 0 : 2)
     }
 
-    /// Odak kalkınca Türkçe biçim: "1250" → "1.250", "12.5" → "12,50". Okunamayan metin olduğu gibi kalır.
+    /// Odak kalkınca yerel biçim: "1250" → "1.250" ("1,250"), "12.5" → "12,50" ("12.50"). Okunamayan metin olduğu
+    /// gibi kalır.
     static func displayText(_ text: String) -> String {
         guard !text.isEmpty, let value = AmountParser.parse(text) else { return text }
         return Fmt.number(value, fraction: value.rounded(0) == value ? 0 : 2)
     }
 }
 
-/// Döviz seçenekleri (TL karşılığını ve kuru sunucu verir).
+/// Hareketin para birimi seçenekleri: önce temel para birimi, sonra ilk çıkış ülkelerininkiler ve Euro (temel para
+/// birimindeki karşılığını ve kuru sunucu verir).
 enum TxFX {
-    static let currencies = ["TRY", "USD", "EUR"]
+    static var currencies: [String] {
+        var codes = [Fmt.defaultCurrency]
+        for code in ["TRY", "USD", "CAD", "EUR"] where !codes.contains(code) { codes.append(code) }
+        return codes
+    }
 
+    /// Para biriminin adı. Türkçede eski adlar ("ABD doları", "Türk lirası") katalogdan; diğerleri yerel ayarın adı.
     static func name(_ currency: String) -> String {
+        guard L10n.isTurkish else { return Fmt.currencyName(currency) }
         switch currency {
-        case "USD": "ABD doları"
-        case "EUR": "Euro"
-        default: "Türk lirası"
+        case "USD": return String(localized: .txAddCurrencyNameUsd)
+        case "EUR": return String(localized: .txAddCurrencyNameEur)
+        case "TRY": return String(localized: .txAddCurrencyNameTry)
+        default: return Fmt.currencyName(currency)
         }
     }
 }
@@ -107,7 +116,7 @@ enum TxRecurring {
             try await store.perform(.setTransactionRecurring(id: id, isRecurring: isOn, recurringID: isOn ? seriesID : nil))
         }
         guard done else { return }
-        router.showToast(isOn ? "Tekrarlayan yapıldı" : "Tekrarlayanlardan çıkarıldı", undo: router.undo {
+        router.showToast(isOn ? String(localized: .txRecurringToastMade) : String(localized: .txRecurringToastRemoved), undo: router.undo {
             if isOn {
                 try await store.perform(.setTransactionRecurring(id: id, isRecurring: false, recurringID: nil))
             } else if let oldSeries {
@@ -122,6 +131,7 @@ enum TxRecurring {
 
 // MARK: - Türkçe ekler
 
+/// Türkçe ekler; yalnızca arayüz Türkçeyken kullanılır (`L10n.isTurkish`), diğer dillerde metin ek almaz.
 enum TxTurkish {
     /// Sayıdan sonraki belirtme/iyelik eki: 1’i, 12’si, 9’u, 26’sı, %35’i.
     static func accusative(_ number: Int) -> String {
@@ -164,9 +174,11 @@ enum TxCopy {
 
     /// `YbDeleteConfirm`: "Mahalle Market · −642,50 ₺ kalıcı olarak silinecek. Bağlı fiş de kaldırılır."
     static func deleteMessage(_ tx: Transaction, store: AppStore) -> String {
-        var text = tx.title + " · " + signedText(tx, store: store) + " kalıcı olarak silinecek."
-        if tx.source == .receipt || tx.receiptMatched { text += " Bağlı fiş de kaldırılır." }
-        return text
+        let amount = signedText(tx, store: store)
+        if tx.source == .receipt || tx.receiptMatched {
+            return String(localized: .txDeleteMessageWithReceipt(title: tx.title, signedAmount: amount))
+        }
+        return String(localized: .txDeleteMessage(title: tx.title, signedAmount: amount))
     }
 }
 
