@@ -103,7 +103,7 @@ struct LaunchView: View {
     private var authButtons: some View {
         VStack(spacing: 10) {
             Button { signIn(.apple) } label: {
-                Label("Apple ile devam et", systemImage: "apple.logo")
+                Label(.launchSignInApple, systemImage: "apple.logo")
                     .font(.headline)
                     .opacity(signingIn == .apple ? 0 : 1)
                     .frame(maxWidth: .infinity, minHeight: 50)
@@ -116,12 +116,12 @@ struct LaunchView: View {
             .buttonStyle(.plain)
             .disabled(signingIn != nil)
             .opacity(isWaiting(for: .apple) ? 0.5 : 1)
-            .accessibilityValue(signingIn == .apple ? Text("Giriş yapılıyor") : Text(verbatim: ""))
+            .accessibilityValue(signingIn == .apple ? Text(.launchSignInInProgress) : Text(verbatim: ""))
 
             Button { signIn(.google) } label: {
                 HStack(spacing: 10) {
                     Text("G").font(.system(size: 17, weight: .bold, design: .rounded))
-                    Text("Google ile devam et").font(.headline)
+                    Text(.launchSignInGoogle).font(.headline)
                 }
                 .opacity(signingIn == .google ? 0 : 1)
                 .frame(maxWidth: .infinity, minHeight: 50)
@@ -135,10 +135,10 @@ struct LaunchView: View {
             .buttonStyle(.plain)
             .disabled(signingIn != nil)
             .opacity(isWaiting(for: .google) ? 0.5 : 1)
-            .accessibilityValue(signingIn == .google ? Text("Giriş yapılıyor") : Text(verbatim: ""))
+            .accessibilityValue(signingIn == .google ? Text(.launchSignInInProgress) : Text(verbatim: ""))
 
             // Gerçek veride 6 haneli kodla giriş sayfası açılır; örnek veride doğrudan devam.
-            Button("E-postayla devam et", action: continueWithEmail)
+            Button(.launchSignInEmail, action: continueWithEmail)
                 .buttonStyle(.yb(.text))
                 .disabled(signingIn != nil)
 
@@ -149,7 +149,8 @@ struct LaunchView: View {
                     .multilineTextAlignment(.center)
             }
 
-            Text("Devam ederek **Koşullar**’ı ve **Gizlilik**’i kabul edersin.")
+            // Koşullar ve Gizlilik web sitesine bağlantıdır (metindeki Markdown bağlantıları; dokununca tarayıcıda açılır).
+            Text(AttributedString(localized: .launchLegalAgreement))
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .multilineTextAlignment(.center)
@@ -185,7 +186,7 @@ struct LaunchView: View {
             } catch APIError.cancelled {
                 // Kullanıcı vazgeçti.
             } catch {
-                let message = (error as? APIError)?.errorDescription ?? String(localized: "Giriş tamamlanamadı. Tekrar dene.")
+                let message = (error as? APIError)?.errorDescription ?? String(localized: .errorAuthSignInFailed)
                 signInError = message
                 UIAccessibility.post(notification: .announcement, argument: message)
             }
@@ -284,7 +285,7 @@ struct LaunchLockup: View {
         .position(moved ? centerEnd : centerStart)
         .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: moved)
         .accessibilityElement()
-        .accessibilityLabel("yabidi")
+        .accessibilityLabel(.appBrandName)
     }
 
     private func layer(_ name: String, on: Bool) -> some View {
@@ -301,15 +302,15 @@ struct LaunchLockup: View {
 
 // MARK: - Tanıtım sayfaları
 
-struct IntroSlide: Hashable {
-    let title: String
-    let body: String
+struct IntroSlide {
+    let title: LocalizedStringResource
+    let body: LocalizedStringResource
     let kind: Int
 
     static let all: [IntroSlide] = [
-        IntroSlide(title: "Konuşarak kaydet", body: "Asistana yaz ya da fişin fotoğrafını gönder; tutarı, kategoriyi ve hesabı o bulur.", kind: 0),
-        IntroSlide(title: "Bütçen ve hedeflerin tek yerde", body: "Kategori bütçeleri, birikim hedefleri ve aylık akış bir bakışta.", kind: 1),
-        IntroSlide(title: "Borç planını adım adım izle", body: "Hangi borcun ne zaman kapanacağını gör. Tavsiye değil, net rakam.", kind: 2),
+        IntroSlide(title: .launchIntroChatTitle, body: .launchIntroChatBody, kind: 0),
+        IntroSlide(title: .launchIntroBudgetTitle, body: .launchIntroBudgetBody, kind: 1),
+        IntroSlide(title: .launchIntroDebtTitle, body: .launchIntroDebtBody, kind: 2),
     ]
 }
 
@@ -339,7 +340,7 @@ private struct IntroSlideView: View {
             VStack(spacing: 10) {
                 HStack {
                     Spacer()
-                    Text("Kahve 85 lira ekle")
+                    Text(.launchIntroChatSampleMessage)
                         .font(.body)
                         .foregroundStyle(.ybOnPrimary)
                         .padding(.horizontal, 14).padding(.vertical, 10)
@@ -347,14 +348,16 @@ private struct IntroSlideView: View {
                 }
                 HStack(spacing: 10) {
                     YBCategoryBadge(category: .food)
-                    Text("Kahve").font(.headline).foregroundStyle(.ybText)
+                    Text(.launchIntroChatSampleTitle).font(.headline).foregroundStyle(.ybText)
                     Spacer()
-                    Text(Fmt.money(-85)).ybAmountSmall().foregroundStyle(.ybText)
+                    // Örnek mesajdaki tutar (dilin örneği: tr 85, en 5), cihazın para birimiyle.
+                    Text(Fmt.money(-(Decimal(string: String(localized: .launchIntroChatSampleAmount)) ?? 5)))
+                        .ybAmountSmall().foregroundStyle(.ybText)
                 }
                 .ybInset(padding: 10)
                 HStack {
                     Spacer()
-                    YBBadge(text: "Kaydedildi", systemImage: "checkmark.circle.fill", tone: .positive)
+                    YBBadge(text: .commonSaved, systemImage: "checkmark.circle.fill", tone: .positive)
                 }
             }
         case 1:
@@ -362,33 +365,34 @@ private struct IntroSlideView: View {
                 HStack(spacing: 14) {
                     YBRing(value: 0.85, state: .warning)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Eylül bütçesi").font(.headline).foregroundStyle(.ybText)
-                        Text("31.860 / 37.500 ₺").ybAmountSmall().foregroundStyle(.ybText)
+                        Text(.launchIntroBudgetSampleName).font(.headline).foregroundStyle(.ybText)
+                        Text(.launchIntroBudgetSampleAmounts).ybAmountSmall().foregroundStyle(.ybText)
                     }
                     Spacer()
                 }
                 VStack(spacing: 6) {
                     HStack {
-                        Text("Acil durum fonu").font(.footnote).foregroundStyle(.ybText)
+                        Text(.launchIntroBudgetSampleGoal).font(.footnote).foregroundStyle(.ybText)
                         Spacer()
-                        Text("%42").font(.footnote.weight(.semibold)).foregroundStyle(.ybText)
+                        Text(.launchIntroBudgetSamplePercent).font(.footnote.weight(.semibold)).foregroundStyle(.ybText)
                     }
                     YBProgressBar(value: 0.42, state: .done)
                 }
             }
         default:
             VStack(spacing: 12) {
-                payoffBar("Kart 1", 0.14)
-                payoffBar("Kart 2", 0.38)
-                payoffBar("Kredi", 0.92)
-                Text("Mayıs 2027’de borçsuz").font(.footnote).foregroundStyle(.ybTextSecondary)
+                payoffBar(.launchIntroDebtSampleCard1, 0.14)
+                payoffBar(.launchIntroDebtSampleCard2, 0.38)
+                payoffBar(.launchIntroDebtSampleLoan, 0.92)
+                Text(.launchIntroDebtSampleDebtFree).font(.footnote).foregroundStyle(.ybTextSecondary)
             }
         }
     }
 
-    private func payoffBar(_ label: String, _ fraction: CGFloat) -> some View {
+    private func payoffBar(_ label: LocalizedStringResource, _ fraction: CGFloat) -> some View {
         HStack(spacing: 10) {
-            Text(label).font(.caption).foregroundStyle(.ybTextSecondary).frame(width: 60, alignment: .trailing)
+            Text(label).font(.caption).foregroundStyle(.ybTextSecondary).lineLimit(1).minimumScaleFactor(0.8)
+                .frame(width: 60, alignment: .trailing)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.ybSurface2).frame(height: 12)

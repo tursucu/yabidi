@@ -35,7 +35,7 @@ struct CodeEntryView: View {
 
     var body: some View {
         OnbStepPage(spacing: YBSpace.s5, topPadding: YBSpace.s4) {
-            OnbTitleBlock(title: Text("Kodu yaz"), message: message)
+            OnbTitleBlock(title: Text(.authCodeTitle), message: message)
             VStack(alignment: .leading, spacing: YBSpace.s3) {
                 // Kontrol sürerken alan kapanmaz (klavye inip çıkmasın); yazılan yok sayılır.
                 VerificationCodeField(code: $code, length: Self.codeLength, isError: error != nil,
@@ -44,11 +44,11 @@ struct CodeEntryView: View {
                 status
             }
             resendRow
-            Text("Kod birkaç dakika içinde gelmezse gereksiz (spam) klasörüne de bak.")
+            Text(.authCodeSpamHint)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
         } dock: {
-            Button("Doğrula", action: submit)
+            Button(.authCodeVerify, action: submit)
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(code.count < Self.codeLength || locked || verifying)
         }
@@ -69,9 +69,14 @@ struct CodeEntryView: View {
         .sensoryFeedback(.success, trigger: successTick)
     }
 
+    /// E-posta adresi metnin içinde yarı kalın ve ana metin renginde (yer tutucu, dile göre cümlenin her yerinde olabilir).
     private var message: Text {
-        let target = Text(verbatim: email).fontWeight(.semibold).foregroundStyle(.ybText)
-        return Text("\(target) adresine gönderdiğimiz 6 haneli kodu yaz.")
+        var text = AttributedString(localized: .authCodeMessage(email: email))
+        if let range = text.range(of: email) {
+            text[range].font = Font.body.weight(.semibold)
+            text[range].foregroundColor = Color.ybText
+        }
+        return Text(text)
     }
 
     /// Hata, kontrol ya da bilgi satırı.
@@ -84,7 +89,7 @@ struct CodeEntryView: View {
         } else if verifying {
             HStack(spacing: YBSpace.s2) {
                 ProgressView().controlSize(.small)
-                Text("Kontrol ediliyor")
+                Text(.authCodeVerifying)
             }
             .font(.footnote)
             .foregroundStyle(.ybTextSecondary)
@@ -101,13 +106,13 @@ struct CodeEntryView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = Int(resendAt.timeIntervalSince(context.date).rounded(.up))
             if remaining > 0 {
-                Text("Yeni kodu \(VerificationError.waitText(remaining)) sonra isteyebilirsin.")
+                Text(.authCodeResendCountdown(waitTime: VerificationError.waitText(remaining)))
                     .font(.subheadline)
                     .monospacedDigit()
                     .foregroundStyle(.ybTextSecondary)
             } else {
                 Button(action: resendCode) {
-                    Text("Kodu tekrar gönder")
+                    Text(.authCodeResend)
                         .opacity(resending ? 0 : 1)
                         .overlay {
                             if resending { ProgressView().controlSize(.small) }
@@ -116,7 +121,7 @@ struct CodeEntryView: View {
                 .buttonStyle(.yb(.text, size: .compact))
                 .allowsHitTesting(!resending && !verifying)
                 .padding(.leading, -YBSpace.s3)
-                .accessibilityLabel(resending ? Text("Kod gönderiliyor") : Text("Kodu tekrar gönder"))
+                .accessibilityLabel(resending ? Text(.authSendingCode) : Text(.authCodeResend))
             }
         }
     }
@@ -152,7 +157,7 @@ struct CodeEntryView: View {
                 resendAt = Date().addingTimeInterval(Self.resendInterval)
                 locked = false
                 code = ""
-                let sent = String(localized: "Yeni kod gönderildi.")
+                let sent = String(localized: .authCodeResent)
                 notice = sent
                 UIAccessibility.post(notification: .announcement, argument: sent)
                 focused = true
@@ -169,7 +174,7 @@ struct CodeEntryView: View {
     /// Hata metni alanın altında durur; yanlış kod silinir, ekran okuyucu duyurur.
     private func show(_ failure: any Error) {
         if case APIError.cancelled = failure { return }
-        let text = (failure as? LocalizedError)?.errorDescription ?? String(localized: "Doğrulama tamamlanamadı. Tekrar dene.")
+        let text = (failure as? LocalizedError)?.errorDescription ?? String(localized: .authCodeVerifyFailed)
         switch failure {
         case VerificationError.attemptsExceeded:
             locked = true
@@ -219,8 +224,8 @@ struct VerificationCodeField: View {
                 .tint(.clear)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
-                .accessibilityLabel("Doğrulama kodu")
-                .accessibilityValue(code.isEmpty ? Text("Boş") : Text(verbatim: code.map(String.init).joined(separator: " ")))
+                .accessibilityLabel(.authCodeFieldLabel)
+                .accessibilityValue(code.isEmpty ? Text(.authCodeFieldEmpty) : Text(verbatim: code.map(String.init).joined(separator: " ")))
         }
         .frame(height: cellHeight)
     }
@@ -277,7 +282,7 @@ struct VerificationCodeField: View {
 
 #Preview {
     NavigationStack {
-        CodeEntryView(email: "ad@ornek.com", resendAt: Date().addingTimeInterval(42),
+        CodeEntryView(email: "name@example.com", resendAt: Date().addingTimeInterval(42),
                       verify: { _ in throw VerificationError.codeInvalid }, resend: {})
     }
     .background(Color.ybSurface)

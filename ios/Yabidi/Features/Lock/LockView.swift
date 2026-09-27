@@ -11,8 +11,8 @@ struct LockView: View {
             Color.ybBg.ignoresSafeArea()
             VStack(spacing: 14) {
                 YBMark(size: 56)
-                Text("yabidi kilitli").font(.ybTitle2).foregroundStyle(.ybText)
-                Text("Tutarların gizli. Açmak için Face ID kullan.")
+                Text(.lockTitle).font(.ybTitle2).foregroundStyle(.ybText)
+                Text(.lockMessage)
                     .font(.subheadline).foregroundStyle(.ybTextSecondary).multilineTextAlignment(.center)
                 Image(systemName: "faceid")
                     .font(.system(size: 40, weight: .regular))
@@ -21,7 +21,7 @@ struct LockView: View {
                     .background(.ybPrimarySoft, in: Circle())
                     .padding(.top, 28)
                 if failed {
-                    Label("Face ID doğrulanamadı. Cihaz şifresini deneyebilirsin.", systemImage: "exclamationmark.circle.fill")
+                    Label(.lockFaceIDFailed, systemImage: "exclamationmark.circle.fill")
                         .font(.footnote).foregroundStyle(.ybNegative).multilineTextAlignment(.center)
                 }
                 Spacer()
@@ -31,9 +31,9 @@ struct LockView: View {
 
             VStack(spacing: 6) {
                 Spacer()
-                Button("Face ID ile aç") { authenticate(.deviceOwnerAuthenticationWithBiometrics) }
+                Button(.lockUnlockWithFaceID) { authenticate(.deviceOwnerAuthenticationWithBiometrics) }
                     .buttonStyle(.yb(.primary, size: .block))
-                Button("Cihaz şifresiyle aç") { authenticate(.deviceOwnerAuthentication) }
+                Button(.lockUnlockWithPasscode) { authenticate(.deviceOwnerAuthentication) }
                     .buttonStyle(.yb(.text))
             }
             .padding(.horizontal, YBSpace.s4)
@@ -50,7 +50,7 @@ struct LockView: View {
             onUnlock()
             return
         }
-        context.evaluatePolicy(policy, localizedReason: "yabidi’yi açmak için") { success, _ in
+        context.evaluatePolicy(policy, localizedReason: String(localized: .lockAuthReason)) { success, _ in
             Task { @MainActor in
                 if success { onUnlock() } else { failed = true }
             }

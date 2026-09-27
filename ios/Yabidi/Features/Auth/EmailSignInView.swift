@@ -25,9 +25,9 @@ struct EmailSignInView: View {
     var body: some View {
         NavigationStack {
             OnbStepPage(spacing: YBSpace.s5, topPadding: YBSpace.s2) {
-                OnbTitleBlock(title: Text("E-postanı yaz"),
-                              message: Text("Adresine 6 haneli bir kod göndereceğiz. Şifre gerekmez; hesabın yoksa bu adresle açılır."))
-                YBTextField(label: String(localized: "E-posta"), text: $email, placeholder: "ad@ornek.com", error: fieldError,
+                OnbTitleBlock(title: Text(.authEmailTitle),
+                              message: Text(.authEmailMessage))
+                YBTextField(label: String(localized: .authEmailFieldLabel), text: $email, placeholder: String(localized: .authEmailPlaceholder), error: fieldError,
                             keyboard: .emailAddress)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -39,7 +39,7 @@ struct EmailSignInView: View {
                 }
             } dock: {
                 Button(action: sendCode) {
-                    Text("Kod gönder")
+                    Text(.authEmailSendCode)
                         .opacity(sending ? 0 : 1)
                         .overlay {
                             if sending { ProgressView().tint(.ybOnPrimary) }
@@ -48,13 +48,13 @@ struct EmailSignInView: View {
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .allowsHitTesting(!sending)
-                .accessibilityLabel(sending ? Text("Kod gönderiliyor") : Text("Kod gönder"))
+                .accessibilityLabel(sending ? Text(.authSendingCode) : Text(.authEmailSendCode))
             }
             .background(Color.ybSurface.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
             }
             .navigationDestination(item: $codeStep) { step in
@@ -101,7 +101,7 @@ struct EmailSignInView: View {
                 // Vazgeçildi.
             } catch {
                 fail(general: (error as? LocalizedError)?.errorDescription
-                    ?? String(localized: "Kod gönderilemedi. Tekrar dene."))
+                    ?? String(localized: .authEmailSendFailed))
             }
             sending = false
         }
