@@ -136,7 +136,8 @@ struct Account: Identifiable, Hashable, Sendable, Codable {
     var annualInterestPercent: Decimal? = nil
     /// Kartta asgari tutar; sunucu kayıt anında borç × `minimumPaymentPercent` ile hesaplayıp saklar. Kredide taksit tutarı.
     var minimumPayment: Decimal? = nil
-    /// Kredi kartının asgari ödeme oranı (ör. 20). Ülkeye göre değiştiği için kullanıcı girer.
+    /// Kredi kartının asgari ödeme oranı (ör. 20): kullanıcı ekstresindekini girer. Nil ise sunucu ülkenin kuralını uygular
+    /// (ABD en az 35 $ ya da %1 + faiz, Kanada en az 10 $ ya da %3, Türkiye limite göre %20 ya da %40).
     var minimumPaymentPercent: Decimal? = nil
     var nextPaymentAmount: Decimal? = nil
     var nextPaymentDate: Date? = nil
