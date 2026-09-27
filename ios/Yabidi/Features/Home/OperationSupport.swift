@@ -12,7 +12,7 @@ extension View {
                 if busy {
                     ProgressView()
                         .tint(tint)
-                        .accessibilityLabel(Text("Kaydediliyor"))
+                        .accessibilityLabel(Text(.operationSavingA11y))
                 }
             }
             .allowsHitTesting(!busy)
@@ -27,7 +27,7 @@ struct YBToolbarBusyIcon: View {
     var body: some View {
         if busy {
             ProgressView()
-                .accessibilityLabel(Text("Kaydediliyor"))
+                .accessibilityLabel(Text(.operationSavingA11y))
         } else {
             Image(systemName: systemImage)
         }

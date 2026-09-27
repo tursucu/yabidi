@@ -28,7 +28,7 @@ struct HomeView: View {
             }
         }
         .refreshable { await sync() }
-        .navigationTitle("Özet")
+        .navigationTitle(.homeNavTitle)
         .navigationBarTitleDisplayMode(.large)
         .navigationSubtitle(subtitle)
         .toolbar { toolbarContent }
@@ -37,10 +37,10 @@ struct HomeView: View {
 
     // MARK: - Gezinme çubuğu
 
-    /// "26 Eyl, Cumartesi"; aşağı çekince "Eşitleniyor…".
+    /// "26 Eyl, Cumartesi" ("Saturday, Sep 26"); aşağı çekince "Eşitleniyor…".
     private var subtitle: Text {
-        if isSyncing { return Text("Eşitleniyor…") }
-        return Text(verbatim: Fmt.dayMonth(AppClock.today) + ", " + Fmt.weekday(AppClock.today))
+        if isSyncing { return Text(.homeNavSubtitleSyncing) }
+        return Text(verbatim: Fmt.dayMonthWeekday(AppClock.today))
     }
 
     @ToolbarContentBuilder
@@ -64,19 +64,19 @@ struct HomeView: View {
             NavigationLink(value: Route.settings) {
                 Image(systemName: "person")
             }
-            .accessibilityLabel("Profil ve ayarlar")
+            .accessibilityLabel(.homeToolbarProfileA11y)
         }
 
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
 
         ToolbarItem(placement: .topBarTrailing) {
-            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
+            YBToolbarAddButton(.homeToolbarAddTransactionA11y) { router.present(.addTransaction()) }
         }
     }
 
     private var notificationsLabel: Text {
         let unread = store.unreadNotificationCount
-        return unread > 0 ? Text("Bildirimler, \(unread) yeni") : Text("Bildirimler")
+        return unread > 0 ? Text(.homeToolbarNotificationsUnreadA11y(unreadCount: unread)) : Text(.notificationsTitle)
     }
 
     /// Aşağı çekme: görünüm sunucudan yenilenir (örnek veride kısa bir bekleme).
@@ -99,7 +99,7 @@ struct HomeView: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Net değer")
+                    Text(.homeNetWorthTitle)
                         .font(.subheadline)
                         .foregroundStyle(.ybTextSecondary)
                     Spacer(minLength: YBSpace.s3)
@@ -111,15 +111,15 @@ struct HomeView: View {
                         Image(systemName: change < 0 ? "arrow.down.right" : "arrow.up.right")
                             .font(.system(size: 10, weight: .bold))
                             .accessibilityHidden(true)
-                        Text("\(store.money(change, sign: .always)) bu ay")
+                        Text(.homeNetWorthChangeThisMonth(change: store.money(change, sign: .always)))
                     }
                     .font(.footnote)
                     // Negatif değişim kırmızı gösterilmez.
                     .foregroundStyle(change < 0 ? Color.ybTextSecondary : Color.ybPositive)
                 }
                 HStack(alignment: .top, spacing: YBSpace.s3) {
-                    KVItem(label: "Varlıklar", value: store.money(store.assetsTotal))
-                    KVItem(label: "Borçlar", value: store.money(store.liabilitiesTotal))
+                    KVItem(label: .homeNetWorthAssets, value: store.money(store.assetsTotal))
+                    KVItem(label: .homeNetWorthDebts, value: store.money(store.liabilitiesTotal))
                 }
             }
             .padding(YBSpace.s5)
@@ -128,7 +128,7 @@ struct HomeView: View {
         }
         .buttonStyle(.ybPressable(radius: YBRadius.xl))
         .ybCard(large: true, padding: 0)
-        .accessibilityHint("Hesapları açar")
+        .accessibilityHint(.homeNetWorthHint)
     }
 
     // MARK: - En önemli tek uyarı
@@ -138,23 +138,32 @@ struct HomeView: View {
         let alert = store.topBudgetAlert
         if let over = alert.over {
             alertButton(symbol: "exclamationmark.circle.fill", fg: .ybNegative, bg: .ybNegativeSoft,
-                        title: Text("\(over.category.title) bütçesi aşıldı"),
+                        title: Text(.homeAlertOverBudgetTitle(categoryName: over.category.title)),
                         subtitle: overSubtitle(over, alsoWarning: alert.warning))
         } else if let warning = alert.warning {
             let pct = Int((warning.progress * 100).rounded())
+            let percent = Fmt.percent(Double(pct))
+            // Türkçede yüzde iyelik ekiyle gelir: "Yeme-içme bütçesinin %82’si doldu".
+            let percentUsed = L10n.isTurkish ? percent + TurkishSuffix.apostrophe + HomeSuffix.percentPossessive(pct) : percent
             alertButton(symbol: "exclamationmark.triangle.fill", fg: .ybWarning, bg: .ybWarningSoft,
-                        title: Text("\(warning.category.title) bütçesinin \(Fmt.percent(Double(pct)))’\(HomeSuffix.percentPossessive(pct)) doldu"),
-                        subtitle: Text("\(fraction(warning.spent, warning.limit)) · \(store.money(warning.remaining, decimals: false)) kaldı"))
+                        title: Text(.homeAlertNearLimitTitle(percentUsed: percentUsed, categoryName: warning.category.title)),
+                        subtitle: Text(.homeAlertNearLimitSubtitle(spentOfLimit: fraction(warning.spent, warning.limit),
+                                                                   remaining: store.money(warning.remaining, decimals: false))))
         }
     }
 
-    /// "1.720 / 1.500 ₺ · Yeme-içme de %82’de"
+    /// "1.720 / 1.500 ₺ · Yeme-içme de %82’de" ("$1,720 / $1,500 · Food & dining is also at 82%")
     private func overSubtitle(_ over: BudgetStatus, alsoWarning warning: BudgetStatus?) -> Text {
         let base = fraction(over.spent, over.limit)
         guard let warning else { return Text(verbatim: base) }
         let name = warning.category.title
         let pct = Int((warning.progress * 100).rounded())
-        return Text("\(base) · \(name) \(HomeSuffix.conjunction(after: name)) \(Fmt.percent(Double(pct)))’\(HomeSuffix.percentLocative(pct))")
+        let percent = Fmt.percent(Double(pct))
+        // Türkçede ada "de/da", yüzdeye bulunma eki gelir.
+        let otherCategory = L10n.isTurkish ? name + " " + HomeSuffix.conjunction(after: name) : name
+        let percentUsed = L10n.isTurkish ? percent + TurkishSuffix.apostrophe + HomeSuffix.percentLocative(pct) : percent
+        return Text(.homeAlertOverBudgetSubtitleWithWarning(spentOfLimit: base, otherCategoryName: otherCategory,
+                                                            percentUsed: percentUsed))
     }
 
     private func alertButton(symbol: String, fg: Color, bg: Color, title: Text, subtitle: Text) -> some View {
@@ -180,7 +189,7 @@ struct HomeView: View {
         }
         .buttonStyle(.ybPressable(radius: YBRadius.lg))
         .ybCard(padding: 0)
-        .accessibilityHint("Bütçeyi açar")
+        .accessibilityHint(.homeHintOpensBudget)
     }
 
     // MARK: - Bu ay
@@ -199,9 +208,9 @@ struct HomeView: View {
                     YBAmount(value: store.monthNet, sign: .always, colorPositive: true)
                 }
                 VStack(spacing: YBSpace.s2) {
-                    BarRow(label: String(localized: "Gelir"), fraction: ratio(income, of: top),
+                    BarRow(label: .commonIncome, fraction: ratio(income, of: top),
                            value: store.money(income, decimals: false), isIncome: true)
-                    BarRow(label: String(localized: "Gider"), fraction: ratio(expense, of: top),
+                    BarRow(label: .commonExpense, fraction: ratio(expense, of: top),
                            value: store.money(expense, decimals: false))
                 }
                 expenseChangeText
@@ -214,15 +223,15 @@ struct HomeView: View {
         }
         .buttonStyle(.ybPressable(radius: YBRadius.lg))
         .ybCard(padding: 0)
-        .accessibilityHint("Aylık raporu açar")
+        .accessibilityHint(.homeMonthHint)
     }
 
     /// "Gider geçen aya göre %6,8 az."
     private var expenseChangeText: Text {
         let change = store.expenseChangeVsLastMonth
         let pct = Fmt.percent(abs(change) * 100, fraction: 1)
-        if abs(change) < 0.0005 { return Text("Gider geçen ayla aynı seviyede.") }
-        return change < 0 ? Text("Gider geçen aya göre \(pct) az.") : Text("Gider geçen aya göre \(pct) fazla.")
+        if abs(change) < 0.0005 { return Text(.homeMonthExpenseSame) }
+        return change < 0 ? Text(.homeMonthExpenseDown(percentChange: pct)) : Text(.homeMonthExpenseUp(percentChange: pct))
     }
 
     // MARK: - Bütçe
@@ -236,7 +245,7 @@ struct HomeView: View {
             HStack(spacing: YBSpace.s4) {
                 YBRing(value: progress, state: state)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(Fmt.monthName(store.currentMonth)) bütçesi")
+                    Text(.homeBudgetTitle(monthName: Fmt.monthName(store.currentMonth)))
                         .font(.headline)
                         .foregroundStyle(.ybText)
                     Text(verbatim: fraction(store.budgetSpentTotal, store.budgetLimitTotal))
@@ -252,7 +261,7 @@ struct HomeView: View {
         }
         .buttonStyle(.ybPressable(radius: YBRadius.lg))
         .ybCard(padding: 0)
-        .accessibilityHint("Bütçeyi açar")
+        .accessibilityHint(.homeHintOpensBudget)
     }
 
     /// "Kalan 5.639,60 ₺ · 4 gün" (uyarıda `warning`, aşımda `negative`).
@@ -270,8 +279,8 @@ struct HomeView: View {
         default: .ybTextSecondary
         }
         let text = remaining < 0
-            ? Text("\(store.money(-remaining)) aşıldı · \(days) gün")
-            : Text("Kalan \(store.money(remaining)) · \(days) gün")
+            ? Text(.homeBudgetOverFootnote(overAmount: store.money(-remaining), daysLeft: days))
+            : Text(.homeBudgetRemainingFootnote(remaining: store.money(remaining), daysLeft: days))
         return YBStatusLine(symbol: symbol, text: text, color: color, symbolWeight: .semibold, alignment: .center)
     }
 
@@ -281,7 +290,7 @@ struct HomeView: View {
     private var upcomingSection: some View {
         let payments = store.upcomingPayments
         if !payments.isEmpty {
-            YBSectionHeader(title: String(localized: "Yaklaşan"), actionTitle: String(localized: "Tümü")) {
+            YBSectionHeader(title: .homeUpcomingHeader, actionTitle: .homeUpcomingSeeAll) {
                 router.openPlans(.debts)
             }
             YBList {
@@ -306,12 +315,12 @@ struct HomeView: View {
         let inPlan = payment.kind == .creditCard
         let days = payment.daysLeft
         switch (inPlan, days) {
-        case (true, 0): return Text("Planda · bugün")
-        case (true, 1): return Text("Planda · yarın")
-        case (true, _): return Text("Planda · \(days) gün")
-        case (false, 0): return Text("\(payment.institution) · bugün")
-        case (false, 1): return Text("\(payment.institution) · yarın")
-        case (false, _): return Text("\(payment.institution) · \(days) gün")
+        case (true, 0): return Text(.homeUpcomingInPlanToday)
+        case (true, 1): return Text(.homeUpcomingInPlanTomorrow)
+        case (true, _): return Text(.homeUpcomingInPlanDays(daysLeft: days))
+        case (false, 0): return Text(.homeUpcomingInstitutionToday(institution: payment.institution))
+        case (false, 1): return Text(.homeUpcomingInstitutionTomorrow(institution: payment.institution))
+        case (false, _): return Text(.homeUpcomingInstitutionDays(institution: payment.institution, daysLeft: days))
         }
     }
 
@@ -321,10 +330,10 @@ struct HomeView: View {
     private var todaySection: some View {
         let items = store.todaysTransactions
         let total = store.todayTotal
-        YBSectionHeader(title: String(localized: "Bugün"), trailing: items.isEmpty ? nil : store.money(total))
+        YBSectionHeader(title: .commonToday, trailing: items.isEmpty ? nil : store.money(total))
         YBList {
             if items.isEmpty {
-                Text("Bugün henüz hareket yok.")
+                Text(.homeTodayEmpty)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -352,7 +361,7 @@ struct HomeView: View {
                 HStack {
                     InsightIcon(systemImage: "sparkles")
                     Spacer(minLength: YBSpace.s3)
-                    YBBadge(text: String(localized: "Asistan"), tone: .ai)
+                    YBBadge(text: .homeInsightBadge, tone: .ai)
                 }
                 insightTitle(change: change)
                     .font(.headline)
@@ -361,7 +370,7 @@ struct HomeView: View {
                     .font(.callout)
                     .foregroundStyle(.ybText)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Asistana sor")
+                Text(.homeAskAssistant)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.ybPrimary)
             }
@@ -374,26 +383,30 @@ struct HomeView: View {
     }
 
     private func insightTitle(change: Double) -> Text {
-        if change < -0.005 { return Text("Market harcaman azaldı") }
-        if change > 0.005 { return Text("Market harcaman arttı") }
-        return Text("Market harcaman değişmedi")
+        if change < -0.005 { return Text(.homeInsightGroceriesDownTitle) }
+        if change > 0.005 { return Text(.homeInsightGroceriesUpTitle) }
+        return Text(.homeInsightGroceriesSameTitle)
     }
 
-    /// "Eylül’de markete 4.210 ₺ harcadın, Ağustos’tan %12 az."
+    /// "Eylül’de markete 4.210 ₺ harcadın, Ağustos’tan %12 az." ("You spent $412 on groceries in September, 12% less
+    /// than in August.")
     private func insightBody(current: Decimal, change: Double) -> Text {
         let month = Fmt.monthName(store.currentMonth)
         let previous = Fmt.monthName(AppClock.addMonths(-1, to: store.currentMonth))
-        let inMonth = HomeSuffix.locative(month)
-        let fromMonth = HomeSuffix.ablative(previous)
+        // Türkçede ay adları ekle gelir: "Eylül’de", "Ağustos’tan".
+        let inMonth = L10n.isTurkish ? month + TurkishSuffix.apostrophe + HomeSuffix.locative(month) : month
+        let fromMonth = L10n.isTurkish ? previous + TurkishSuffix.apostrophe + HomeSuffix.ablative(previous) : previous
         let amount = store.money(current, decimals: false)
         let pct = Fmt.percent(abs(change) * 100)
         if change < -0.005 {
-            return Text("\(month)’\(inMonth) markete \(amount) harcadın, \(previous)’\(fromMonth) \(pct) az.")
+            return Text(.homeInsightGroceriesDownBody(amount: amount, monthName: inMonth, percentChange: pct,
+                                                      previousMonthName: fromMonth))
         }
         if change > 0.005 {
-            return Text("\(month)’\(inMonth) markete \(amount) harcadın, \(previous)’\(fromMonth) \(pct) fazla.")
+            return Text(.homeInsightGroceriesUpBody(amount: amount, monthName: inMonth, percentChange: pct,
+                                                    previousMonthName: fromMonth))
         }
-        return Text("\(month)’\(inMonth) markete \(amount) harcadın, \(previous) ile aynı.")
+        return Text(.homeInsightGroceriesSameBody(amount: amount, monthName: inMonth, previousMonthName: previous))
     }
 
     // MARK: - Boş durum
@@ -401,15 +414,15 @@ struct HomeView: View {
     private var emptyState: some View {
         VStack(spacing: YBSpace.s2) {
             YBEmptyState(systemImage: "chart.pie",
-                         title: String(localized: "Özetin burada oluşacak"),
+                         title: String(localized: .homeEmptyTitle),
                          message: Capabilities.documentReading
-                            ? String(localized: "Bir hesap ekle ya da ekstreni yükle; net değerin, bütçen ve yaklaşan ödemelerin burada görünür.")
-                            : String(localized: "Bir hesap ekle; net değerin, bütçen ve yaklaşan ödemelerin burada görünür."),
-                         actionTitle: String(localized: "Hesap ekle")) {
+                            ? String(localized: .homeEmptyMessageWithDocuments)
+                            : String(localized: .homeEmptyMessage),
+                         actionTitle: String(localized: .homeEmptyAddAccount)) {
                 router.open(.addAccount, in: .accounts)
             }
             if Capabilities.documentReading {
-                Button("Ekstre yükle") { router.tab = .assistant }
+                Button(.homeEmptyUploadStatement) { router.tab = .assistant }
                     .buttonStyle(.yb(.secondary))
                     .padding(.bottom, YBSpace.s6)
             }
@@ -419,9 +432,11 @@ struct HomeView: View {
 
     // MARK: - Yardımcılar
 
-    /// "1.720 / 1.500 ₺" (gizli modda "••••").
+    /// "1.720 / 1.500 ₺" (Türkçe simgeyi bir kez yazar), "$1,720 / $1,500" (gizli modda "••••").
     private func fraction(_ spent: Decimal, _ limit: Decimal) -> String {
-        store.amountsHidden ? Fmt.hidden : Fmt.number(spent, fraction: 0) + " / " + Fmt.money(limit, decimals: false)
+        if store.amountsHidden { return Fmt.hidden }
+        let first = L10n.isTurkish ? Fmt.number(spent, fraction: 0) : Fmt.money(spent, decimals: false)
+        return first + " / " + Fmt.money(limit, decimals: false)
     }
 
     private func ratio(_ value: Decimal, of total: Decimal) -> Double {

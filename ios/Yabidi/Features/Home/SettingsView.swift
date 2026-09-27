@@ -18,7 +18,6 @@ struct SettingsView: View {
     @AppStorage("yb.appearance") private var appearanceRaw = AppearancePreference.system.rawValue
     @AppStorage("yb.faceID") private var faceIDEnabled = false
     @AppStorage("yb.session") private var sessionRaw = SessionState.active.rawValue
-    @AppStorage("yb.home.iCloudBackup") private var iCloudBackup = false
     /// Sunucuya giden profil değişikliği sürerken gösterilen değerler (bildirim tercihleri, ana para birimi).
     @State private var pendingProfile = ProfileChange()
 
@@ -40,25 +39,25 @@ struct SettingsView: View {
             dataSection
             supportSection
             signOutButton
-            Text("yabidi \(appVersion) · finansal tavsiye vermez.")
+            Text(.settingsFooterVersionDisclaimer(appVersion: appVersion))
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Profil")
+        .navigationTitle(.settingsNavTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: appearanceRaw)
         .sensoryFeedback(.selection, trigger: baseCurrency)
         .sensoryFeedback(.warning, trigger: deleteFeedback)
-        .ybConfirmDialog(Text("Çıkış yapılsın mı?"), isPresented: $confirmSignOut,
+        .ybConfirmDialog(Text(.settingsSignOutConfirmTitle), isPresented: $confirmSignOut,
                          message: store.mode == .live
-                             ? Text("Verilerin hesabında saklı kalır; tekrar giriş yaptığında kaldığın yerden devam edersin.")
-                             : Text("Verilerin bu cihazda kalır; tekrar giriş yaptığında kaldığın yerden devam edersin."),
-                         confirmTitle: "Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right") { signOut() }
-        .ybConfirmDialog(Text("Hesabın ve verilerin silinsin mi?"), isPresented: $confirmDelete,
-                         message: Text("Hesapların, hareketlerin, bütçe, hedef ve borç planların kalıcı olarak silinir. Bu işlem geri alınamaz. Premium aboneliğin varsa App Store’dan ayrıca iptal etmen gerekir."),
-                         confirmTitle: "Hesabı sil", systemImage: "trash") { deleteAccount() }
+                             ? Text(.settingsSignOutConfirmMessageLive)
+                             : Text(.settingsSignOutConfirmMessageDemo),
+                         confirmTitle: .settingsSignOutButton, systemImage: "rectangle.portrait.and.arrow.right") { signOut() }
+        .ybConfirmDialog(Text(.settingsDeleteAccountConfirmTitle), isPresented: $confirmDelete,
+                         message: Text(.settingsDeleteAccountConfirmMessage),
+                         confirmTitle: .settingsDeleteAccountConfirmButton, systemImage: "trash") { deleteAccount() }
     }
 
     // MARK: - Profil ve Premium
@@ -69,7 +68,7 @@ struct SettingsView: View {
         NavigationLink(value: Route.profile) {
             VStack(spacing: 6) {
                 YBAvatar(photo: profile.photo.map { Image(uiImage: $0) }, initials: headerInitials, size: 64)
-                Text(verbatim: headerName ?? (profile.state == .loaded ? String(localized: "Adını ekle") : String(localized: "Profil")))
+                Text(verbatim: headerName ?? (profile.state == .loaded ? String(localized: .settingsProfileAddName) : String(localized: .settingsProfileFallbackName)))
                     .font(.ybTitle3)
                     .foregroundStyle(headerName == nil && profile.state == .loaded ? Color.ybPrimary : Color.ybText)
                     .multilineTextAlignment(.center)
@@ -80,7 +79,7 @@ struct SettingsView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                Text("Profili düzenle")
+                Text(.settingsProfileEdit)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.ybPrimary)
                     .padding(.top, 2)
@@ -92,7 +91,7 @@ struct SettingsView: View {
         .padding(.top, YBSpace.s2)
         .padding(.bottom, YBSpace.s1)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Profil bilgilerini açar")
+        .accessibilityHint(.settingsProfileHint)
     }
 
     /// Ad soyad; profil henüz gelmediyse (ya da gelemediyse) finans görünümündeki selamlama adı.
@@ -112,15 +111,15 @@ struct SettingsView: View {
             HStack(spacing: YBSpace.s3) {
                 IconTile(systemImage: "crown.fill", primary: true, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("yabidi Premium")
+                    Text(.settingsPremiumTitle)
                         .font(.headline)
                         .foregroundStyle(.ybText)
-                    Text("Tüm özellikler açık")
+                    Text(.settingsPremiumActiveSubtitle)
                         .font(.footnote)
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                YBBadge(text: String(localized: "Aktif"), systemImage: "checkmark", tone: .positive)
+                YBBadge(text: String(localized: .settingsPremiumActiveBadge), systemImage: "checkmark", tone: .positive)
             }
             .padding(.horizontal, YBSpace.s4)
             .padding(.vertical, 14)
@@ -135,9 +134,9 @@ struct SettingsView: View {
                         .font(.system(size: 20, weight: .semibold))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("yabidi Premium")
+                        Text(.settingsPremiumTitle)
                             .font(.headline)
-                        Text("Sınırsız belge okuma, çoklu para birimi")
+                        Text(.settingsPremiumUpsellSubtitle)
                             .font(.footnote)
                             .opacity(0.85)
                     }
@@ -152,7 +151,7 @@ struct SettingsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(HomePremiumBannerStyle())
-            .accessibilityHint("Premium planlarını gösterir")
+            .accessibilityHint(.settingsPremiumHint)
         }
     }
 
@@ -160,43 +159,54 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var generalSection: some View {
-        YBSectionHeader(title: String(localized: "Genel"))
+        YBSectionHeader(title: String(localized: .settingsGeneralHeader))
         YBList {
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
-                YBSettingsRow("Dil", systemImage: "globe", value: languageName)
+                YBSettingsRow(.settingsGeneralLanguage, systemImage: "globe", value: languageName)
             }
             .buttonStyle(.ybRow)
-            .accessibilityHint("iOS Ayarlar’da uygulama dilini değiştirirsin")
+            .accessibilityHint(.settingsGeneralLanguageHint)
 
             Menu {
-                Picker("Ana para birimi", selection: baseCurrencyBinding) {
-                    Text("Türk lirası (₺)").tag("TRY")
-                    Text("ABD doları ($)").tag("USD")
-                    Text("Euro (€)").tag("EUR")
-                    Text("İngiliz sterlini (£)").tag("GBP")
+                Picker(.settingsGeneralCountry, selection: countryBinding) {
+                    ForEach(countryOptions, id: \.self) { code in
+                        Text(verbatim: Self.countryName(code)).tag(code)
+                    }
                 }
             } label: {
-                YBSettingsRow("Ana para birimi", systemImage: "banknote", value: baseCurrency, accessory: .menu)
+                YBSettingsRow(.settingsGeneralCountry, systemImage: "mappin.and.ellipse", value: Self.countryName(country),
+                              accessory: .menu)
             }
             .buttonStyle(.ybRow)
 
             Menu {
-                Picker("Görünüm", selection: $appearanceRaw) {
+                Picker(.settingsGeneralBaseCurrency, selection: baseCurrencyBinding) {
+                    ForEach(currencyOptions, id: \.self) { code in
+                        Text(verbatim: Self.currencyName(code)).tag(code)
+                    }
+                }
+            } label: {
+                YBSettingsRow(.settingsGeneralBaseCurrency, systemImage: "banknote", value: baseCurrency, accessory: .menu)
+            }
+            .buttonStyle(.ybRow)
+
+            Menu {
+                Picker(.settingsGeneralAppearance, selection: $appearanceRaw) {
                     ForEach(AppearancePreference.allCases) { option in
                         Text(verbatim: option.title).tag(option.rawValue)
                     }
                 }
             } label: {
-                YBSettingsRow("Görünüm", systemImage: "eye", value: appearance.title, accessory: .menu)
+                YBSettingsRow(.settingsGeneralAppearance, systemImage: "eye", value: appearance.title, accessory: .menu)
             }
             .buttonStyle(.ybRow)
 
             NavigationLink {
                 HomeSettingsCategoriesPage()
             } label: {
-                YBSettingsRow("Kategoriler", systemImage: "tag")
+                YBSettingsRow(.settingsCategoriesTitle, systemImage: "tag")
             }
             .buttonStyle(.ybRow)
         }
@@ -206,11 +216,11 @@ struct SettingsView: View {
         AppearancePreference(rawValue: appearanceRaw) ?? .system
     }
 
-    /// Uygulamanın geçerli dili ("Türkçe").
+    /// Uygulamanın geçerli dili, kendi dilinde ("Türkçe", "English", "Français (Canada)").
     private var languageName: String {
-        let code = Bundle.main.preferredLocalizations.first ?? "tr"
-        let locale = Locale(identifier: code)
-        return locale.localizedString(forLanguageCode: code)?.capitalized(with: locale) ?? "Türkçe"
+        let locale = Locale(identifier: L10n.language)
+        let name = locale.localizedString(forIdentifier: L10n.language) ?? L10n.language
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 
     // MARK: - Bildirimler
@@ -219,15 +229,15 @@ struct SettingsView: View {
     @ViewBuilder
     private var notificationSection: some View {
         let profile = store.profile
-        YBSectionHeader(title: String(localized: "Bildirimler"))
+        YBSectionHeader(title: String(localized: .notificationsTitle))
         YBList {
-            YBSettingsRow(title: Text("Son ödeme hatırlatmaları"), subtitle: Text(reminderText(profile.paymentReminderDays)),
+            YBSettingsRow(title: Text(.settingsNotificationsPaymentReminders), subtitle: Text(reminderText(profile.paymentReminderDays)),
                           systemImage: "calendar",
                           accessory: .toggle(notifyBinding(\.notifyPayments, profile.notifyPayments)))
-            YBSettingsRow("Bütçe uyarıları", subtitle: "\(Fmt.percent(80)) ve aşım",
+            YBSettingsRow(.settingsNotificationsBudgetAlerts, subtitle: .settingsNotificationsBudgetAlertsSubtitle(threshold: Fmt.percent(80)),
                           systemImage: "exclamationmark.triangle",
                           accessory: .toggle(notifyBinding(\.notifyBudget, profile.notifyBudget)))
-            YBSettingsRow("Haftalık özet", subtitle: "Pazar 19.00",
+            YBSettingsRow(.settingsNotificationsWeeklySummary, subtitle: .settingsNotificationsWeeklySummarySubtitle,
                           systemImage: "sparkles",
                           accessory: .toggle(notifyBinding(\.notifyWeekly, profile.notifyWeekly)))
         }
@@ -235,11 +245,50 @@ struct SettingsView: View {
 
     /// "3 gün önce", son gün için "Son gün".
     private func reminderText(_ days: Int) -> String {
-        days > 0 ? String(localized: "\(days) gün önce") : String(localized: "Son gün")
+        days > 0 ? String(localized: .settingsNotificationsReminderDaysBefore(days: days)) : String(localized: .settingsNotificationsReminderOnDueDate)
     }
 
     /// Ana para birimi (profil).
     private var baseCurrency: String { pendingProfile.baseCurrency ?? store.profile.baseCurrency }
+
+    /// Seçilebilen para birimleri: ilk çıkış ülkelerininkiler, Euro, sterlin ve profildeki.
+    private var currencyOptions: [String] {
+        var codes = ["USD", "CAD", "TRY", "EUR", "GBP"]
+        if !codes.contains(baseCurrency) { codes.insert(baseCurrency, at: 0) }
+        return codes
+    }
+
+    /// Para biriminin arayüz dilindeki adı ve simgesi: "US dollar ($)", "Türk lirası (₺)", "Dollar canadien ($)".
+    static func currencyName(_ code: String) -> String {
+        let symbol = Fmt.symbol(for: code)
+        return symbol == code ? Fmt.currencyName(code) : "\(Fmt.currencyName(code)) (\(symbol))"
+    }
+
+    /// Kullanıcının ülkesi (ISO alfa-2). Profilde yoksa (örnek veri, ilk yükleme) cihazın bölgesi.
+    private var country: String {
+        let value = pendingProfile.country ?? store.country
+        return value.isEmpty ? (Locale.current.region?.identifier ?? "US") : value
+    }
+
+    /// Seçilebilen ülkeler: ilk çıkış ülkeleri ve profildeki. Ülke bankaları, varsayılan para birimini ve yerel önerileri
+    /// belirler (docs/decisions/markets-and-localization.md §1).
+    private var countryOptions: [String] {
+        var codes = ["US", "CA", "TR"]
+        if !codes.contains(country) { codes.insert(country, at: 0) }
+        return codes
+    }
+
+    /// Ülkenin arayüz dilindeki adı: "Amerika Birleşik Devletleri", "United States", "Canada".
+    static func countryName(_ code: String) -> String {
+        L10n.locale.localizedString(forRegionCode: code) ?? code
+    }
+
+    private var countryBinding: Binding<String> {
+        Binding(get: { country }, set: { value in
+            guard value != store.country else { return }
+            update(ProfileChange(country: value)) { $0.country = $1.country }
+        })
+    }
 
     private var baseCurrencyBinding: Binding<String> {
         Binding(get: { baseCurrency }, set: { value in
@@ -283,44 +332,12 @@ struct SettingsView: View {
     @ViewBuilder
     private var securitySection: some View {
         @Bindable var store = store
-        YBSectionHeader(title: String(localized: "Güvenlik ve gizlilik"))
+        YBSectionHeader(title: String(localized: .settingsSecurityHeader))
         YBList {
-            YBSettingsRow("Face ID ile kilitle", subtitle: "Açılışta ve 5 dakikadan uzun aradan sonra sorar",
+            YBSettingsRow(.settingsSecurityFaceIDLock, subtitle: .settingsSecurityFaceIDLockSubtitle,
                           systemImage: "faceid", accessory: .toggle($faceIDEnabled))
-            YBSettingsRow("Tutarları gizle", subtitle: "Tüm tutarlar •••• görünür",
+            YBSettingsRow(.settingsSecurityHideAmounts, subtitle: .settingsSecurityHideAmountsSubtitle,
                           systemImage: "eye.slash", accessory: .toggle($store.amountsHidden))
-            if store.isPremium {
-                YBSettingsRow("iCloud yedekleme", subtitle: "Verilerin iCloud’a yedeklenir",
-                              systemImage: "lock", accessory: .toggle($iCloudBackup))
-            } else {
-                Button {
-                    router.present(.paywall)
-                } label: {
-                    HStack(spacing: YBSpace.s3) {
-                        IconTile(systemImage: "lock")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("iCloud yedekleme")
-                                .font(.body)
-                                .foregroundStyle(.ybText)
-                            Text("Premium ile açılır")
-                                .font(.footnote)
-                                .foregroundStyle(.ybTextSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Toggle("iCloud yedekleme", isOn: .constant(false))
-                            .labelsHidden()
-                            .disabled(true)
-                            .allowsHitTesting(false)
-                    }
-                    .padding(.horizontal, YBSpace.s4)
-                    .padding(.vertical, 10)
-                    .frame(minHeight: 52)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.ybRow)
-                .accessibilityLabel("iCloud yedekleme, Premium ile açılır")
-                .accessibilityHint("Premium planlarını gösterir")
-            }
         }
     }
 
@@ -328,11 +345,11 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var dataSection: some View {
-        YBSectionHeader(title: String(localized: "Veri"))
+        YBSectionHeader(title: String(localized: .settingsDataHeader))
         YBList {
             ShareLink(item: HomeTransactionsCSV(text: csvText),
-                      preview: SharePreview("yabidi-hareketler.csv", image: Image(systemName: "doc.text"))) {
-                YBSettingsRow("Verilerimi dışa aktar", subtitle: "CSV · \(store.transactions.count) hareket",
+                      preview: SharePreview(String(localized: .settingsDataExportFileName), image: Image(systemName: "doc.text"))) {
+                YBSettingsRow(.settingsDataExport, subtitle: .settingsDataExportSubtitle(transactionCount: store.transactions.count),
                               systemImage: "doc")
             }
             .buttonStyle(.ybRow)
@@ -340,7 +357,7 @@ struct SettingsView: View {
             Button {
                 confirmDelete = true
             } label: {
-                YBSettingsRow("Hesabımı ve verilerimi sil", systemImage: "trash", titleColor: .ybNegative,
+                YBSettingsRow(.settingsDataDeleteAccount, systemImage: "trash", titleColor: .ybNegative,
                               accessory: deleting ? .none : .chevron)
                     .overlay(alignment: .trailing) {
                         if deleting { ProgressView().padding(.trailing, YBSpace.s4) }
@@ -353,7 +370,7 @@ struct SettingsView: View {
 
     /// Tüm hareketler, yeniden eskiye; UTF-8 (BOM'lu, Excel uyumlu), makinece okunur tutar ("-642.50").
     private var csvText: String {
-        let header = ["Tarih", "Saat", "Başlık", "Tür", "Kategori", "Hesap", "Hedef hesap", "Tutar", "Para birimi", "Kaynak", "Not"]
+        let header = [String(localized: .settingsCsvDate), String(localized: .settingsCsvTime), String(localized: .settingsCsvTitle), String(localized: .settingsCsvType), String(localized: .settingsCsvCategory), String(localized: .settingsCsvAccount), String(localized: .settingsCsvToAccount), String(localized: .settingsCsvAmount), String(localized: .settingsCsvCurrency), String(localized: .settingsCsvSource), String(localized: .settingsCsvNote)]
         let dateStyle = Date.ISO8601FormatStyle(timeZone: AppClock.calendar.timeZone).year().month().day()
         let rows: [[String]] = store.transactions.sorted { $0.date > $1.date }.map { tx in
             let signed: Decimal = switch tx.kind {
@@ -375,7 +392,7 @@ struct SettingsView: View {
                 store.account(tx.toAccountID)?.name ?? "",
                 signed.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(Locale(identifier: "en_US_POSIX"))),
                 tx.currency,
-                tx.source.badgeTitle ?? "Elle",
+                tx.source.badgeTitle ?? String(localized: .settingsCsvSourceManual),
                 tx.note ?? "",
             ]
         }
@@ -392,24 +409,24 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var supportSection: some View {
-        YBSectionHeader(title: String(localized: "Destek"))
+        YBSectionHeader(title: String(localized: .settingsSupportHeader))
         YBList {
             NavigationLink {
                 HomeInfoPage(topic: .help)
             } label: {
-                YBSettingsRow("Yardım ve destek", systemImage: "questionmark.circle")
+                YBSettingsRow(.settingsSupportHelp, systemImage: "questionmark.circle")
             }
             .buttonStyle(.ybRow)
             NavigationLink {
                 HomeInfoPage(topic: .terms)
             } label: {
-                YBSettingsRow("Kullanım koşulları", systemImage: "doc.text")
+                YBSettingsRow(.settingsSupportTerms, systemImage: "doc.text")
             }
             .buttonStyle(.ybRow)
             NavigationLink {
                 HomeInfoPage(topic: .privacy)
             } label: {
-                YBSettingsRow("Gizlilik politikası", systemImage: "hand.raised")
+                YBSettingsRow(.settingsSupportPrivacy, systemImage: "hand.raised")
             }
             .buttonStyle(.ybRow)
         }
@@ -420,7 +437,7 @@ struct SettingsView: View {
             Button {
                 confirmSignOut = true
             } label: {
-                Text("Çıkış yap")
+                Text(.settingsSignOutButton)
                     .font(.body)
                     .foregroundStyle(.ybNegative)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -454,7 +471,7 @@ struct SettingsView: View {
         }
     }
 
-    /// Hesabı siler: Premium, Face ID ve yedekleme kapanır, oturum kapanır. Gerçek veride önce sunucuda silinir;
+    /// Hesabı siler: Premium ve Face ID kapanır, oturum kapanır. Gerçek veride önce sunucuda silinir;
     /// silinemezse oturum açık kalır ve söylenir. Uyarı haptiği hissedilsin diye oturum kısa bir gecikmeyle kapanır.
     private func deleteAccount() {
         deleteFeedback += 1
@@ -466,12 +483,11 @@ struct SettingsView: View {
                     try await sync.deleteMyAccount()
                 } catch {
                     deleting = false
-                    router.showToast(String(localized: "Hesap silinemedi, bağlantını kontrol et"),
+                    router.showToast(String(localized: .settingsDeleteAccountFailedToast),
                                      systemImage: "exclamationmark.circle.fill")
                     return
                 }
                 faceIDEnabled = false
-                iCloudBackup = false
                 signOut()
             }
             return
@@ -479,7 +495,6 @@ struct SettingsView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             faceIDEnabled = false
-            iCloudBackup = false
             store.isPremium = false
             signOut()
         }
@@ -516,22 +531,22 @@ private struct HomeSettingsCategoriesPage: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            Text("Kategori bütçelerini Planlar > Bütçe’den değiştirebilirsin.")
+            Text(.settingsCategoriesFootnote)
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
                 .padding(.horizontal, YBSpace.s1)
-            Button("Bütçeyi aç") { router.openPlans(.budget) }
+            Button(.settingsCategoriesOpenBudget) { router.openPlans(.budget) }
                 .buttonStyle(.yb(.secondary, size: .block))
         }
-        .navigationTitle("Kategoriler")
+        .navigationTitle(.settingsCategoriesTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func budgetText(_ category: Category) -> Text {
         if let budget = store.budgets.first(where: { $0.category == category }) {
-            return Text("Aylık bütçe \(store.money(budget.limit, decimals: false))")
+            return Text(.settingsCategoriesMonthlyBudget(limit: store.money(budget.limit, decimals: false)))
         }
-        return Text("Bütçe yok")
+        return Text(.settingsCategoriesNoBudget)
     }
 }
 
@@ -543,7 +558,7 @@ private nonisolated struct HomeTransactionsCSV: Transferable {
         DataRepresentation(exportedContentType: .commaSeparatedText) { file in
             Data(file.text.utf8)
         }
-        .suggestedFileName("yabidi-hareketler.csv")
+        .suggestedFileName(String(localized: .settingsDataExportFileName))
     }
 }
 

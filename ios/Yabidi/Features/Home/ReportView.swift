@@ -13,7 +13,7 @@ struct ReportView: View {
     var body: some View {
         let report = HomeReportSnapshot(store: store, period: period)
         YBPage {
-            Picker("Dönem", selection: $period) {
+            Picker(.reportPeriodLabel, selection: $period) {
                 ForEach(HomeReportPeriod.allCases) { item in
                     Text(item.title).tag(item)
                 }
@@ -26,7 +26,7 @@ struct ReportView: View {
             categoryCard(report)
             trendCard(report)
 
-            YBSectionHeader(title: String(localized: "En çok harcanan yerler"))
+            YBSectionHeader(title: .reportMerchantsHeader)
             merchantList(report)
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: period)
@@ -39,7 +39,7 @@ struct ReportView: View {
                 } label: {
                     Image(systemName: "sparkles")
                 }
-                .accessibilityLabel("Asistana sor")
+                .accessibilityLabel(.homeAskAssistant)
             }
         }
         .sensoryFeedback(.selection, trigger: period)
@@ -50,14 +50,14 @@ struct ReportView: View {
     private func summaryCard(_ report: HomeReportSnapshot) -> some View {
         Grid(alignment: .leading, horizontalSpacing: YBSpace.s3, verticalSpacing: YBSpace.s3) {
             GridRow {
-                KVItem(label: String(localized: "Gelir"), value: store.money(report.income, sign: .always),
+                KVItem(label: String(localized: .commonIncome), value: store.money(report.income, sign: .always),
                        valueColor: report.income > 0 ? .ybPositive : .ybText)
-                KVItem(label: String(localized: "Gider"), value: store.money(-report.expense))
+                KVItem(label: String(localized: .commonExpense), value: store.money(-report.expense))
             }
             GridRow {
-                KVItem(label: String(localized: "Net"), value: store.money(report.net, sign: .always),
+                KVItem(label: String(localized: .reportSummaryNet), value: store.money(report.net, sign: .always),
                        valueColor: report.net > 0 ? .ybPositive : .ybText)
-                KVItem(label: String(localized: "Birikim oranı"),
+                KVItem(label: String(localized: .reportSummarySavingsRate),
                        value: report.savingsRate.map { Fmt.percent($0 * 100) } ?? "—")
             }
         }
@@ -72,32 +72,32 @@ struct ReportView: View {
         let barWidth: CGFloat = report.bars.count > 8 ? 8 : 14
         let currentLabel = report.bars.last(where: \.isCurrent)?.label
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
-            cardHead("Gelir ve gider", caption: report.barCaption)
+            cardHead(.reportIncomeExpenseTitle, caption: report.barCaption)
             HStack(spacing: 14) {
-                legendSwatch(.ybPositive, "Gelir")
-                legendSwatch(.ybChartNeutral, "Gider")
+                legendSwatch(.ybPositive, .commonIncome)
+                legendSwatch(.ybChartNeutral, .commonExpense)
             }
             .accessibilityHidden(true)
             Chart {
                 ForEach(report.bars) { bar in
                     if bar.isCurrent {
-                        RectangleMark(x: .value("Dönem", bar.label),
-                                      yStart: .value("Tutar", 0.0),
-                                      yEnd: .value("Tutar", top),
+                        RectangleMark(x: .value(String(localized: .reportPeriodLabel), bar.label),
+                                      yStart: .value(String(localized: .reportChartAmountAxis), 0.0),
+                                      yEnd: .value(String(localized: .reportChartAmountAxis), top),
                                       width: .ratio(0.86))
                             .foregroundStyle(Color.ybSurface2)
                             .clipShape(RoundedRectangle(cornerRadius: YBRadius.sm, style: .continuous))
                     }
-                    BarMark(x: .value("Dönem", bar.label), y: .value("Tutar", bar.income), width: .fixed(barWidth))
-                        .position(by: .value("Tür", "income"), axis: .horizontal, span: .fixed(barWidth * 2 + 2))
+                    BarMark(x: .value(String(localized: .reportPeriodLabel), bar.label), y: .value(String(localized: .reportChartAmountAxis), bar.income), width: .fixed(barWidth))
+                        .position(by: .value(String(localized: .reportChartTypeAxis), "income"), axis: .horizontal, span: .fixed(barWidth * 2 + 2))
                         .foregroundStyle(Color.ybPositive)
                         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4, style: .continuous))
-                    BarMark(x: .value("Dönem", bar.label), y: .value("Tutar", bar.expense), width: .fixed(barWidth))
-                        .position(by: .value("Tür", "expense"), axis: .horizontal, span: .fixed(barWidth * 2 + 2))
+                    BarMark(x: .value(String(localized: .reportPeriodLabel), bar.label), y: .value(String(localized: .reportChartAmountAxis), bar.expense), width: .fixed(barWidth))
+                        .position(by: .value(String(localized: .reportChartTypeAxis), "expense"), axis: .horizontal, span: .fixed(barWidth * 2 + 2))
                         .foregroundStyle(Color.ybChartNeutral)
                         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4, style: .continuous))
                 }
-                RuleMark(y: .value("Tutar", 0.0))
+                RuleMark(y: .value(String(localized: .reportChartAmountAxis), 0.0))
                     .foregroundStyle(Color.ybBorderStrong)
                     .lineStyle(StrokeStyle(lineWidth: 1))
             }
@@ -121,8 +121,8 @@ struct ReportView: View {
     }
 
     private func incomeExpenseSummary(_ report: HomeReportSnapshot) -> Text {
-        guard let current = report.bars.last(where: \.isCurrent) else { return Text("Gelir ve gider") }
-        return Text("\(report.barCaption) gelir ve gider. \(current.spokenLabel): gelir \(spoken(Decimal(current.income))), gider \(spoken(Decimal(current.expense))).")
+        guard let current = report.bars.last(where: \.isCurrent) else { return Text(.reportIncomeExpenseTitle) }
+        return Text(.reportIncomeExpenseA11ySummary(rangeCaption: report.barCaption, currentPeriodName: current.spokenLabel, income: spoken(Decimal(current.income)), expense: spoken(Decimal(current.expense))))
     }
 
     // MARK: - Kategoriler
@@ -132,9 +132,9 @@ struct ReportView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: YBSpace.s4))
             : AnyLayout(HStackLayout(spacing: YBSpace.s3))
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
-            cardHead("Kategoriler", caption: report.categoryCaption)
+            cardHead(.settingsCategoriesTitle, caption: report.categoryCaption)
             if report.slices.isEmpty {
-                Text("Bu dönemde gider yok.")
+                Text(.reportCategoriesEmpty)
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
             } else {
@@ -154,14 +154,14 @@ struct ReportView: View {
 
     private func donut(_ report: HomeReportSnapshot) -> some View {
         Chart(report.slices) { slice in
-            SectorMark(angle: .value("Tutar", slice.amount.doubleValue), innerRadius: .ratio(0.68), angularInset: 1)
+            SectorMark(angle: .value(String(localized: .reportChartAmountAxis), slice.amount.doubleValue), innerRadius: .ratio(0.68), angularInset: 1)
                 .foregroundStyle(slice.color)
         }
         .chartLegend(.hidden)
         .frame(width: 120, height: 120)
         .overlay {
             VStack(spacing: 0) {
-                Text("Toplam")
+                Text(.reportCategoriesTotal)
                     .font(.caption2)
                     .foregroundStyle(.ybTextSecondary)
                 Text(verbatim: store.money(report.categoryTotal, decimals: false))
@@ -224,18 +224,18 @@ struct ReportView: View {
                 ForEach(report.series) { series in
                     ForEach(series.points) { point in
                         if series.isMain {
-                            AreaMark(x: .value("Gün", point.x), y: .value("Tutar", point.y),
-                                     series: .value("Seri", series.id), stacking: .unstacked)
+                            AreaMark(x: .value(String(localized: .reportChartDayAxis), point.x), y: .value(String(localized: .reportChartAmountAxis), point.y),
+                                     series: .value(String(localized: .reportChartSeriesAxis), series.id), stacking: .unstacked)
                                 .foregroundStyle(Color.ybPrimary.opacity(0.12))
                         }
-                        LineMark(x: .value("Gün", point.x), y: .value("Tutar", point.y), series: .value("Seri", series.id))
+                        LineMark(x: .value(String(localized: .reportChartDayAxis), point.x), y: .value(String(localized: .reportChartAmountAxis), point.y), series: .value(String(localized: .reportChartSeriesAxis), series.id))
                             .foregroundStyle(series.isMain ? Color.ybPrimary : Color.ybChartNeutral)
                             .lineStyle(series.isMain
                                        ? StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
                                        : StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
                     }
                     if let last = series.points.last {
-                        PointMark(x: .value("Gün", last.x), y: .value("Tutar", last.y))
+                        PointMark(x: .value(String(localized: .reportChartDayAxis), last.x), y: .value(String(localized: .reportChartAmountAxis), last.y))
                             .symbol {
                                 Circle()
                                     .fill(series.isMain ? Color.ybPrimary : Color.ybChartNeutral)
@@ -250,7 +250,7 @@ struct ReportView: View {
                             }
                     }
                 }
-                RuleMark(y: .value("Tutar", 0.0))
+                RuleMark(y: .value(String(localized: .reportChartAmountAxis), 0.0))
                     .foregroundStyle(Color.ybBorderStrong)
                     .lineStyle(StrokeStyle(lineWidth: 1))
             }
@@ -285,7 +285,7 @@ struct ReportView: View {
     @ViewBuilder
     private func merchantList(_ report: HomeReportSnapshot) -> some View {
         if report.merchants.isEmpty {
-            Text("Bu dönemde harcama yok.")
+            Text(.reportMerchantsEmpty)
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
                 .ybCard()
@@ -296,7 +296,7 @@ struct ReportView: View {
                         YBRow(title: merchant.title) {
                             YBCategoryBadge(category: merchant.category)
                         } subtitle: {
-                            Text("\(merchant.count) hareket")
+                            Text(.reportMerchantsCount(count: merchant.count))
                         } trailing: {
                             YBAmount(value: merchant.total)
                         }
@@ -312,7 +312,7 @@ struct ReportView: View {
 
     // MARK: - Ortak parçalar
 
-    private func cardHead(_ title: LocalizedStringKey, caption: String?) -> some View {
+    private func cardHead(_ title: LocalizedStringResource, caption: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.ybTitle3)
@@ -327,7 +327,7 @@ struct ReportView: View {
         }
     }
 
-    private func legendSwatch(_ color: Color, _ title: LocalizedStringKey) -> some View {
+    private func legendSwatch(_ color: Color, _ title: LocalizedStringResource) -> some View {
         HStack(spacing: 6) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(color)
@@ -367,7 +367,7 @@ struct ReportView: View {
 
     /// Erişilebilirlik metninde tutar (gizli modda "gizli tutar").
     private func spoken(_ value: Decimal) -> String {
-        store.amountsHidden ? String(localized: "gizli tutar") : Fmt.money(value)
+        store.amountsHidden ? String(localized: .commonHiddenAmount) : Fmt.money(value)
     }
 }
 
@@ -378,11 +378,11 @@ private enum HomeReportPeriod: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
-        case .week: "Hafta"
-        case .month: "Ay"
-        case .year: "Yıl"
+        case .week: .reportPeriodWeek
+        case .month: .reportPeriodMonth
+        case .year: .reportPeriodYear
         }
     }
 
@@ -470,7 +470,7 @@ private struct HomeReportSnapshot {
                 return HomeReportSlice(id: category.rawValue, name: category.title, amount: slice.amount, share: slice.share,
                                        color: category.tint?.fg ?? .ybPositive)
             }
-            return HomeReportSlice(id: "rest", name: String(localized: "Diğer"), amount: slice.amount, share: slice.share,
+            return HomeReportSlice(id: "rest", name: String(localized: .reportCategoriesOtherSlice), amount: slice.amount, share: slice.share,
                                    color: .ybChartNeutral)
         }
         merchants = report.merchants.map {
@@ -494,31 +494,31 @@ private struct HomeReportSnapshot {
 
         switch period {
         case .week:
-            title = String(localized: "Haftalık rapor")
-            barCaption = String(localized: "7 gün")
-            categoryCaption = String(localized: "7 gün")
-            categoryScope = String(localized: "Son 7 günün giderleri")
-            trendTitle = String(localized: "Birikimli harcama")
-            series = ordered.map { series(from: $0, name: $0.id == "main" ? String(localized: "Son 7 gün") : String(localized: "Önceki 7 gün")) }
+            title = String(localized: .reportTitleWeek)
+            barCaption = String(localized: .reportCaptionSevenDays)
+            categoryCaption = String(localized: .reportCaptionSevenDays)
+            categoryScope = String(localized: .reportCategoriesScopeWeek)
+            trendTitle = String(localized: .reportTrendTitle)
+            series = ordered.map { series(from: $0, name: $0.id == "main" ? String(localized: .reportTrendSeriesLast7Days) : String(localized: .reportTrendSeriesPrevious7Days)) }
             xLabels = Dictionary((main?.points ?? []).compactMap { point in point.key.map { (point.x, Fmt.weekdayShort($0)) } },
                                  uniquingKeysWith: { first, _ in first })
         case .month:
-            title = String(localized: "\(monthName) raporu")
-            barCaption = String(localized: "\(bars.count) ay")
+            title = String(localized: .reportTitleMonth(monthName: monthName))
+            barCaption = String(localized: .reportCaptionMonths(monthCount: bars.count))
             categoryCaption = nil
-            categoryScope = String(localized: "\(monthName) giderleri")
-            trendTitle = String(localized: "Birikimli harcama")
+            categoryScope = String(localized: .reportCategoriesScopeMonth(monthName: monthName))
+            trendTitle = String(localized: .reportTrendTitle)
             let previous = Fmt.monthName(AppClock.addMonths(-1, to: month))
             series = ordered.map { series(from: $0, name: $0.id == "main" ? monthName : previous) }
             let lastDay = xDomain.upperBound
             xLabels = Dictionary([1, 10, 20, lastDay].map { ($0, String($0)) }, uniquingKeysWith: { first, _ in first })
         case .year:
-            title = String(localized: "\(yearText) raporu")
+            title = String(localized: .reportTitleYear(year: yearText))
             barCaption = yearText
             categoryCaption = yearText
-            categoryScope = String(localized: "\(yearText) giderleri")
-            trendTitle = String(localized: "Net değer")
-            series = ordered.map { series(from: $0, name: String(localized: "Net değer")) }
+            categoryScope = String(localized: .reportCategoriesScopeYear(year: yearText))
+            trendTitle = String(localized: .homeNetWorthTitle)
+            series = ordered.map { series(from: $0, name: String(localized: .homeNetWorthTitle)) }
             xLabels = Dictionary((main?.points ?? []).compactMap { point in point.key.map { (point.x, Fmt.monthShort($0)) } },
                                  uniquingKeysWith: { first, _ in first })
         }
@@ -530,7 +530,7 @@ private struct HomeReportSnapshot {
     }
 }
 
-/// Eksen ölçeği: 0 ve iki "yuvarlak" adım ("25 bin ₺", "50 bin ₺").
+/// Eksen ölçeği: 0 ve iki "yuvarlak" adım ("25 bin ₺", "50 bin ₺"; "$25K", "$50K").
 private enum HomeReportAxis {
     static func ticks(upTo maxValue: Double) -> [Double] {
         guard maxValue > 0 else { return [0, 1_000] }
@@ -549,13 +549,16 @@ private enum HomeReportAxis {
 
     static func label(_ value: Double) -> String {
         if value == 0 { return "0" }
+        // Türkçe ve TRY: tasarımın yazımı ("25 bin ₺"); diğerleri temel para birimiyle yerel ayarın kısa biçimi ("$25K",
+        // "25 bin $").
+        guard L10n.isTurkish, Fmt.baseCurrency == "TRY" else { return ChartAxis.money(value) }
         if value >= 1_000_000 {
             let number = Fmt.number(Decimal(value / 1_000_000), fraction: value.truncatingRemainder(dividingBy: 1_000_000) == 0 ? 0 : 1)
-            return String(localized: "\(number) mn ₺")
+            return String(localized: .reportAxisMillions(number: number))
         }
         if value >= 1_000 {
             let number = Fmt.number(Decimal(value / 1_000), fraction: value.truncatingRemainder(dividingBy: 1_000) == 0 ? 0 : 1)
-            return String(localized: "\(number) bin ₺")
+            return String(localized: .reportAxisThousands(number: number))
         }
         return Fmt.money(Decimal(value), decimals: false)
     }
