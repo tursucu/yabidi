@@ -188,7 +188,7 @@ struct AsstVoicePanel: View {
 // MARK: - Alt sayfalar
 
 /// Asistan ekranının alttan açılan sayfaları: yapay zeka onayı, mikrofon izni, izin kapalı, konuşma tanıma dili,
-/// bildir.
+/// belge sorunu, bildir.
 struct AsstSheetContent: View {
     let sheet: AsstSheet
     /// Sayfa kapandıktan sonra çalışacak iş (sistem izin istemi, dinlemeye başlama).
@@ -197,6 +197,7 @@ struct AsstSheetContent: View {
     let voice: VoiceConversation
     @Environment(AppStore.self) private var store
     @Environment(AssistantModel.self) private var model
+    @Environment(Router.self) private var router
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -260,6 +261,23 @@ struct AsstSheetContent: View {
                     },
                     onClose: { model.sheet = nil })
             }
+        case .attachmentIssue(let issue):
+            YBFittedSheet {
+                AsstAttachmentIssueSheet(issue: issue, onRetry: {
+                    // Sayfa kapanınca aynı yoldan yeniden: kamera, galeri ya da Dosyalar (kamera yoksa galeri).
+                    let retry: AttachRequest = switch (issue.kind, issue.source) {
+                    case (.camera, _): .photo
+                    case (_, .camera): .camera
+                    case (_, .photo): .photo
+                    case (_, .file): .file
+                    }
+                    after { router.requestAttachment(retry) }
+                    model.sheet = nil
+                }, onManual: {
+                    after { router.present(.addTransaction()) }
+                    model.sheet = nil
+                }, onClose: { model.sheet = nil })
+            }
         case .report(let messageID):
             YBFittedSheet {
                 AsstReportForm(messageID: messageID)
@@ -283,6 +301,67 @@ struct AsstSheetContent: View {
             YBPermissionPrimer.Benefit(systemImage: "text.cursor",
                                        text: String(localized: .voiceBenefitEditBeforeSend)),
             privacy,
+        ]
+    }
+}
+
+// MARK: - Belge sorunu
+
+/// Belge okunamadı ya da kamera açılamadı: neden ve sonraki adım. Hiçbir şey gönderilmedi, mesaj sayılmadı.
+/// - Çok büyük dosya ve açılamayan dosya: "Dosya seç" (ya da aynı yol: yeniden çek, başka fotoğraf).
+/// - Yazı bulunamadı: fotoğraf ipuçları, "Tekrar çek" / "Fotoğraf seç" ve "Elle gir".
+/// - Kamera yok: "Fotoğraf seç".
+struct AsstAttachmentIssueSheet: View {
+    let issue: AsstAttachmentIssue
+    let onRetry: () -> Void
+    let onManual: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        YBPermissionPrimer(
+            systemImage: symbol,
+            title: title,
+            message: Text(issue.message),
+            benefits: issue.kind == .noText ? Self.photoTips : [],
+            primaryTitle: retryTitle,
+            secondaryTitle: issue.kind == .noText ? Text(.assistantActionEnterManually) : Text(.commonClose),
+            onPrimary: onRetry,
+            onSecondary: issue.kind == .noText ? onManual : onClose)
+    }
+
+    private var symbol: String {
+        switch issue.kind {
+        case .tooBig: "doc.badge.ellipsis"
+        case .noText: "text.viewfinder"
+        case .cantOpen: "doc.badge.gearshape"
+        case .camera: "camera"
+        }
+    }
+
+    private var title: Text {
+        switch issue.kind {
+        case .tooBig: Text(.assistantAttachmentErrorTooBigTitle)
+        case .noText: Text(.assistantAttachmentErrorNoTextTitle)
+        case .cantOpen: Text(.assistantAttachmentErrorCantOpenTitle)
+        case .camera: Text(.assistantAttachmentErrorCameraTitle)
+        }
+    }
+
+    /// Aynı yoldan yeniden: kamerayla çekildiyse "Tekrar çek", galeriden "Fotoğraf seç", dosyadan "Dosya seç".
+    private var retryTitle: Text {
+        if issue.kind == .camera { return Text(.assistantAttachChoosePhoto) }
+        return switch issue.source {
+        case .camera: Text(.assistantCardReceiptErrorRetake)
+        case .photo: Text(.assistantAttachChoosePhoto)
+        case .file: Text(.assistantAttachChooseFile)
+        }
+    }
+
+    private static var photoTips: [YBPermissionPrimer.Benefit] {
+        [
+            YBPermissionPrimer.Benefit(systemImage: "rectangle.portrait", text: .assistantCardReceiptErrorTipFlat),
+            YBPermissionPrimer.Benefit(systemImage: "sun.max", text: .assistantCardReceiptErrorTipLight),
+            YBPermissionPrimer.Benefit(systemImage: "viewfinder", text: .assistantCardReceiptErrorTipFrame),
         ]
     }
 }

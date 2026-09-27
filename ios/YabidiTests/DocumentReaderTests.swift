@@ -85,6 +85,23 @@ import UniformTypeIdentifiers
         #expect(document.text.contains("•••• 1111"))
     }
 
+    /// Dosyalar'dan gelen URL okunur; önizlemeler küçük ve yönü uygulanmış.
+    @Test func readsFileURLAndMakesThumbnails() async throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "ekstre-\(UUID().uuidString).pdf")
+        try Self.pdf(pages: [["12.09.2026   MIGROS SANAL MARKET   1.245,90"]]).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try await reader.read(fileAt: url)
+        #expect(document.source == .file)
+        #expect(document.text.contains("MIGROS SANAL MARKET"))
+        await #expect(throws: DocumentReadError.unreadable) {
+            try await reader.read(fileAt: url.deletingLastPathComponent().appending(path: "yok-\(UUID().uuidString).pdf"))
+        }
+        let photo = try #require(DocumentReader.thumbnail(from: Self.jpegWithLocation(Self.receiptImage())))
+        #expect(max(photo.size.width, photo.size.height) <= 440)
+        let scan = try #require(DocumentReader.thumbnail(from: Self.receiptImage().cgImage!))
+        #expect(max(scan.size.width, scan.size.height) <= 440)
+    }
+
     @Test func tooManyPages() async throws {
         let pdf = Self.pdf(pages: Array(repeating: ["MIGROS 12,50"], count: 11))
         await #expect(throws: DocumentReadError.tooManyPages(11)) {

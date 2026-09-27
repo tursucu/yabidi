@@ -63,6 +63,8 @@ nonisolated enum APIError: LocalizedError, Sendable, Equatable {
             String(localized: .errorAssistantConversationBusy)
         case "message_too_long":
             String(localized: .errorAssistantMessageTooLong)
+        case "attachment_too_large":
+            String(localized: .errorAssistantAttachmentTooLarge)
         case "not_found", "NOT_FOUND":
             String(localized: .errorServerNotFound)
         case "ai_unavailable":

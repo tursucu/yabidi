@@ -414,16 +414,17 @@ struct HomeView: View {
 
     private var emptyState: some View {
         VStack(spacing: YBSpace.s2) {
+            // Hesap yokken ekstre hareketleri bağlanacak hesap bulamaz: belgeden hesap açılmadıkça yalnızca "Hesap ekle".
             YBEmptyState(systemImage: "chart.pie",
                          title: String(localized: .homeEmptyTitle),
-                         message: Capabilities.documentReading
+                         message: Capabilities.accountsFromDocuments
                             ? String(localized: .homeEmptyMessageWithDocuments)
                             : String(localized: .homeEmptyMessage),
                          actionTitle: String(localized: .homeEmptyAddAccount)) {
                 router.open(.addAccount, in: .accounts)
             }
-            if Capabilities.documentReading {
-                Button(.homeEmptyUploadStatement) { router.tab = .assistant }
+            if Capabilities.accountsFromDocuments {
+                Button(.homeEmptyUploadStatement) { router.requestAttachment(.file) }
                     .buttonStyle(.yb(.secondary))
                     .padding(.bottom, YBSpace.s6)
             }

@@ -410,7 +410,7 @@ private struct TransactionsEmptyState: View {
                         }
                         .buttonStyle(.yb(.primary, size: .compact))
                         if Capabilities.documentReading {
-                            Button(.txListEmptyUploadStatement) { router.tab = .assistant }
+                            Button(.txListEmptyUploadStatement) { router.requestAttachment(.file) }
                                 .buttonStyle(.yb(.text, size: .compact))
                         }
                     }
@@ -423,7 +423,7 @@ private struct TransactionsEmptyState: View {
                 YBFlowLayout(centered: true) {
                     if Capabilities.documentReading {
                         YBAIChip(title: .txListEmptyScanReceipt, systemImage: "camera") {
-                            router.presentFullScreen(.camera)
+                            router.requestAttachment(.camera)
                         }
                     }
                     YBAIChip(title: .txListEmptyTypeExample, systemImage: "sparkles") {

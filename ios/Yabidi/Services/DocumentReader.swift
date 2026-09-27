@@ -117,6 +117,20 @@ nonisolated struct DocumentReader: Sendable {
         return try finish(pages, pageCount: count, source: .file)
     }
 
+    /// Dosyalar'dan seçilen dosya (güvenlik kapsamlı URL): bellek eşlemeli okunur, kopyası diske yazılmaz.
+    @concurrent
+    func read(fileAt url: URL) async throws -> ReadDocument {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let data: Data
+        do {
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
+        } catch {
+            throw DocumentReadError.unreadable
+        }
+        return try await read(fileData: data, type: UTType(filenameExtension: url.pathExtension))
+    }
+
     /// Dosyalar'dan seçilen dosya: PDF ya da görsel.
     @concurrent
     func read(fileData: Data, type: UTType?) async throws -> ReadDocument {
@@ -176,6 +190,36 @@ nonisolated struct DocumentReader: Sendable {
             kCGImageSourceThumbnailMaxPixelSize: DocumentLimits.maxPixelSize,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// Yazma alanındaki ve sohbetteki önizleme: küçük, yönü uygulanmış, üst verisiz (yalnızca bellekte).
+    static func thumbnail(from data: Data, maxPixelSize: Int = 440) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              CGImageSourceGetCount(source) > 0 else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
+    }
+
+    /// `thumbnail(from:)` ana iş parçacığının dışında.
+    @concurrent
+    static func makeThumbnail(from data: Data) async -> UIImage? {
+        thumbnail(from: data)
+    }
+
+    /// Kameranın çektiği sayfanın önizlemesi.
+    static func thumbnail(from image: CGImage, maxPixelSize: CGFloat = 440) -> UIImage? {
+        let scale = min(1, maxPixelSize / CGFloat(max(image.width, image.height, 1)))
+        let size = CGSize(width: (CGFloat(image.width) * scale).rounded(), height: (CGFloat(image.height) * scale).rounded())
+        guard size.width >= 1, size.height >= 1 else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
+        }
     }
 
     /// PDF sayfasını beyaz zeminde, uzun kenarı ~2.400 piksel olacak biçimde çizer (sayfanın döndürmesi uygulanır).

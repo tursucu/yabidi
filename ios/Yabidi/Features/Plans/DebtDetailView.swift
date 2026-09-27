@@ -268,7 +268,7 @@ struct DebtDetailView: View {
 
             if account.kind != .person && Capabilities.documentReading {
                 Button {
-                    router.tab = .assistant
+                    router.requestAttachment(.file)
                 } label: {
                     Text(uploadTitle(account)).frame(maxWidth: .infinity)
                 }
@@ -287,7 +287,7 @@ struct DebtDetailView: View {
             .disabled(account.balance <= 0)
             if account.kind != .person && Capabilities.documentReading {
                 Button(uploadTitle(account)) {
-                    router.tab = .assistant
+                    router.requestAttachment(.file)
                 }
             }
             Button(.debtsDetailViewAllTransactions) {
@@ -391,12 +391,15 @@ struct DebtDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(.ybTextSecondary)
             }
-            Button {
-                router.tab = .assistant
-            } label: {
-                Label(.debtsDetailUploadNewStatement, systemImage: "doc.badge.plus")
+            // Ekstre asistanda okunur (hareketler onay kartıyla); belge okuma kapalıyken düğme yok.
+            if Capabilities.documentReading {
+                Button {
+                    router.requestAttachment(.file)
+                } label: {
+                    Label(.debtsDetailUploadNewStatement, systemImage: "doc.badge.plus")
+                }
+                .buttonStyle(.yb(.text))
             }
-            .buttonStyle(.yb(.text))
         }
     }
 

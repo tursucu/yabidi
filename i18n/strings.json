@@ -7288,6 +7288,411 @@
   }
  },
  {
+  "id": "assistant.attachment.error.cameraTitle",
+  "surface": "ios",
+  "tr": "Kamera kullanılamıyor",
+  "en": "The camera isn’t available",
+  "enState": "machine",
+  "context": "Assistant › error sheet title when the user picks Take photo on a device without a camera, or the camera failed.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 40,
+  "de": {
+   "value": "Die Kamera ist nicht verfügbar",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "L’appareil photo n’est pas disponible",
+   "state": "machine"
+  },
+  "it": {
+   "value": "La fotocamera non è disponibile",
+   "state": "machine"
+  },
+  "es": {
+   "value": "La cámara no está disponible",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "De camera is niet beschikbaar",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.cameraUnavailable",
+  "surface": "ios",
+  "tr": "Bu cihazda kamerayı açamadım. Bunun yerine fotoğraf seçebilirsin.",
+  "en": "I couldn’t open the camera on this device. You can choose a photo instead.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'The camera isn’t available'.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Ich konnte die Kamera auf diesem Gerät nicht öffnen. Du kannst stattdessen ein Foto wählen.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je n’ai pas pu ouvrir l’appareil photo sur cet appareil. Vous pouvez plutôt choisir une photo.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Non sono riuscito ad aprire la fotocamera su questo dispositivo. Puoi scegliere una foto.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "No he podido abrir la cámara en este dispositivo. Puedes elegir una foto.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ik kon de camera op dit apparaat niet openen. Je kunt in plaats daarvan een foto kiezen.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.cantOpenTitle",
+  "surface": "ios",
+  "tr": "Bu dosyayı açamadım",
+  "en": "I couldn’t open this file",
+  "enState": "machine",
+  "context": "Assistant › error sheet title for a damaged, unsupported or password-protected file.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 40,
+  "de": {
+   "value": "Ich konnte diese Datei nicht öffnen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je n’ai pas pu ouvrir ce fichier",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Non sono riuscito ad aprire questo file",
+   "state": "machine"
+  },
+  "es": {
+   "value": "No he podido abrir este archivo",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ik kon dit bestand niet openen",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.locked",
+  "surface": "ios",
+  "tr": "Bu PDF parolalı. Parolasız bir kopyasını kaydet ya da sayfaların fotoğrafını çek.",
+  "en": "This PDF is password-protected. Save a copy without the password, or take photos of the pages.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'I couldn’t open this file' for a password-protected PDF.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Diese PDF ist passwortgeschützt. Speichere eine Kopie ohne Passwort oder fotografiere die Seiten.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Ce PDF est protégé par un mot de passe. Enregistrez une copie sans mot de passe ou prenez les pages en photo.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Questo PDF è protetto da password. Salva una copia senza password o fotografa le pagine.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Este PDF está protegido con contraseña. Guarda una copia sin contraseña o haz fotos de las páginas.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Deze pdf is beveiligd met een wachtwoord. Bewaar een kopie zonder wachtwoord of fotografeer de pagina’s.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.noText",
+  "surface": "ios",
+  "tr": "Işığı iyi, net bir fotoğrafla tekrar dene ya da harcamayı elle gir.",
+  "en": "Try again with a sharp photo in good light, or enter the expense manually.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'I couldn’t read any text', above three photo tips.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Versuch es noch einmal mit einem scharfen Foto bei gutem Licht oder gib die Ausgabe manuell ein.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Réessayez avec une photo nette et bien éclairée, ou saisissez la dépense à la main.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Riprova con una foto nitida e ben illuminata, oppure inserisci la spesa a mano.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Vuelve a intentarlo con una foto nítida y con buena luz, o introduce el gasto a mano.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Probeer het opnieuw met een scherpe foto bij goed licht, of voer de uitgave handmatig in.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.noTextTitle",
+  "surface": "ios",
+  "tr": "Yazı okuyamadım",
+  "en": "I couldn’t read any text",
+  "enState": "machine",
+  "context": "Assistant › error sheet title when text recognition found nothing in the photo or file (blurry, dark, blank).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 40,
+  "de": {
+   "value": "Ich konnte keinen Text lesen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je n’ai pu lire aucun texte",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Non sono riuscito a leggere il testo",
+   "state": "machine"
+  },
+  "es": {
+   "value": "No he podido leer ningún texto",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ik kon geen tekst lezen",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.tooBigTitle",
+  "surface": "ios",
+  "tr": "Bu dosya çok büyük",
+  "en": "This file is too big",
+  "enState": "machine",
+  "context": "Assistant › error sheet title when an attached PDF has more than 10 pages or more than 30,000 characters of text. Nothing was sent.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 40,
+  "de": {
+   "value": "Diese Datei ist zu groß",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Ce fichier est trop volumineux",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Questo file è troppo grande",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Este archivo es demasiado grande",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Dit bestand is te groot",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.tooLong",
+  "surface": "ios",
+  "tr": "Bir seferde en çok 30.000 karakter okuyabilirim. Daha kısa bir dosya seç ya da gereken sayfaların fotoğrafını çek.",
+  "en": "I can read up to 30,000 characters at a time. Choose a shorter file or take photos of the pages you need.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'This file is too big' when the text read from the document is longer than 30,000 characters.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "30,000 is a fixed limit; typed with each language's grouping.",
+  "de": {
+   "value": "Ich kann höchstens 30.000 Zeichen auf einmal lesen. Wähle eine kürzere Datei oder fotografiere die Seiten, die du brauchst.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je peux lire jusqu’à 30 000 caractères à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Posso leggere al massimo 30.000 caratteri alla volta. Scegli un file più breve o fotografa le pagine che ti servono.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Puedo leer hasta 30.000 caracteres a la vez. Elige un archivo más corto o haz fotos de las páginas que necesites.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ik kan maximaal 30.000 tekens tegelijk lezen. Kies een korter bestand of fotografeer de pagina’s die je nodig hebt.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.tooManyPages",
+  "surface": "ios",
+  "tr": "Bir seferde en çok 10 sayfa okuyabilirim. Daha kısa bir dosya seç ya da gereken sayfaların fotoğrafını çek.",
+  "en": "I can read up to 10 pages at a time. Choose a shorter file or take photos of the pages you need.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'This file is too big' when the PDF has more than 10 pages.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Ich kann höchstens 10 Seiten auf einmal lesen. Wähle eine kürzere Datei oder fotografiere die Seiten, die du brauchst.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je peux lire jusqu’à 10 pages à la fois. Choisissez un fichier plus court ou prenez en photo les pages utiles.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Posso leggere al massimo 10 pagine alla volta. Scegli un file più breve o fotografa le pagine che ti servono.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Puedo leer hasta 10 páginas a la vez. Elige un archivo más corto o haz fotos de las páginas que necesites.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Ik kan maximaal 10 pagina’s tegelijk lezen. Kies een korter bestand of fotografeer de pagina’s die je nodig hebt.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.error.unreadable",
+  "surface": "ios",
+  "tr": "Fişinin ya da ekstrenin PDF’ini veya fotoğrafını seç.",
+  "en": "Choose a PDF or a photo of your receipt or statement.",
+  "enState": "machine",
+  "context": "Assistant › error sheet message under 'I couldn’t open this file' when the file isn't a PDF or an image, or is damaged.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Wähle eine PDF oder ein Foto deines Belegs oder deiner Abrechnung.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Choisissez un PDF ou une photo de votre reçu ou de votre relevé.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Scegli un PDF o una foto dello scontrino o dell’estratto conto.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Elige un PDF o una foto de tu ticket o de tu extracto.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Kies een pdf of een foto van je bon of je afschrift.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.hiddenCount",
+  "surface": "ios",
+  "tr": "%lld bilgi gizlendi",
+  "en": {
+   "one": "%lld detail hidden",
+   "other": "%lld details hidden"
+  },
+  "enState": "machine",
+  "context": "Assistant › attachment chip and sent-file bubble, second line: how many sensitive details (card numbers, IBANs, ID numbers, email addresses, the user's name) were masked on the phone before sending. Joined with the page count by ' · ' (e.g. '2 pages · 3 details hidden').",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantAttachmentViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%lld",
+    "name": "count",
+    "type": "count",
+    "source": "ReadDocument.masked total",
+    "meaning": "number of masked details",
+    "example": "3"
+   }
+  ],
+  "plural": true,
+  "maxChars": 24,
+  "de": {
+   "plural": {
+    "one": "%lld Angabe ausgeblendet",
+    "other": "%lld Angaben ausgeblendet"
+   },
+   "state": "machine"
+  },
+  "fr": {
+   "plural": {
+    "one": "%lld information masquée",
+    "many": "%lld informations masquées",
+    "other": "%lld informations masquées"
+   },
+   "state": "machine"
+  },
+  "it": {
+   "plural": {
+    "one": "%lld dato nascosto",
+    "many": "%lld dati nascosti",
+    "other": "%lld dati nascosti"
+   },
+   "state": "machine"
+  },
+  "es": {
+   "plural": {
+    "one": "%lld dato oculto",
+    "many": "%lld datos ocultos",
+    "other": "%lld datos ocultos"
+   },
+   "state": "machine"
+  },
+  "nl": {
+   "plural": {
+    "one": "%lld gegeven verborgen",
+    "other": "%lld gegevens verborgen"
+   },
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.attachment.pageCount",
   "surface": "ios",
   "tr": "%lld sayfa",
@@ -7348,6 +7753,74 @@
     "one": "%lld pagina",
     "other": "%lld pagina’s"
    },
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.privacyNote",
+  "surface": "ios",
+  "tr": "Yalnızca maskelenmiş yazı gider; dosya telefonundan çıkmaz.",
+  "en": "Only the masked text is sent. The file stays on your phone.",
+  "enState": "machine",
+  "context": "Assistant › under the attachment chip once the document is read: reassures that the photo or file itself is not uploaded, only its text with sensitive numbers masked.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantAttachmentViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Nur der maskierte Text wird gesendet. Die Datei bleibt auf deinem Telefon.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Seul le texte masqué est envoyé. Le fichier reste sur votre téléphone.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Viene inviato solo il testo mascherato. Il file resta sul tuo telefono.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Solo se envía el texto enmascarado. El archivo se queda en tu teléfono.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Alleen de gemaskeerde tekst wordt verstuurd. Het bestand blijft op je telefoon.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.reading",
+  "surface": "ios",
+  "tr": "Okunuyor…",
+  "en": "Reading…",
+  "enState": "machine",
+  "context": "Assistant › message field › attachment chip while the photo or file is being read on the phone (text recognition, before anything is sent). Short.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantAttachmentViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 18,
+  "de": {
+   "value": "Wird gelesen …",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Lecture…",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Lettura…",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Leyendo…",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Wordt gelezen…",
    "state": "machine"
   }
  },
@@ -7425,6 +7898,40 @@
   },
   "nl": {
    "value": "Onscherpe foto van kassabon",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.attachment.remove.a11yLabel",
+  "surface": "ios",
+  "tr": "Eki kaldır",
+  "en": "Remove attachment",
+  "enState": "machine",
+  "context": "Assistant › attachment chip › small x button that removes the attachment before sending (also stops reading). VoiceOver label.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantAttachmentViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Anhang entfernen",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Retirer la pièce jointe",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Rimuovi allegato",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Quitar adjunto",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Bijlage verwijderen",
    "state": "machine"
   }
  },
@@ -9570,6 +10077,40 @@
   }
  },
  {
+  "id": "assistant.confirm.reviewNote.document",
+  "surface": "ios",
+  "tr": "Kontrol edilecek satırları seçmedim; belgeyle karşılaştırıp seçebilirsin.",
+  "en": "I didn’t select the lines marked Review. You can check them against the document and select them.",
+  "enState": "machine",
+  "context": "Assistant chat › confirmation card from a receipt or statement › note under the rows when some rows are marked Review (the AI was unsure) and left unchecked. Offers an option, not advice.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantToolCards.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Die Zeilen mit „Prüfen“ habe ich nicht ausgewählt. Du kannst sie mit dem Dokument vergleichen und auswählen.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Je n’ai pas sélectionné les lignes « À vérifier ». Vous pouvez les comparer au document et les sélectionner.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Non ho selezionato le righe «Da verificare». Puoi confrontarle con il documento e selezionarle.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "No he seleccionado las líneas «Por revisar». Puedes compararlas con el documento y seleccionarlas.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "De regels met ‘Controleren’ heb ik niet geselecteerd. Je kunt ze met het document vergelijken en selecteren.",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.confirm.saveCount",
   "surface": "ios",
   "tr": "%lld hareketi kaydet",
@@ -9903,8 +10444,8 @@
  {
   "id": "assistant.consent.benefit.textOnly",
   "surface": "ios",
-  "tr": "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez.",
-  "en": "Only the text of what you type or say is sent; recordings never leave your phone. Your email address and card numbers aren’t sent.",
+  "tr": "Yalnızca metin gider: yazdıkların, söylediklerin ve eklediğin fiş ile belgelerin telefonunda okunan yazısı; kart numaraları, IBAN, kimlik numaraları, e-posta adresleri ve adın maskelenir. Fotoğraf, dosya ve ses kaydı telefonundan çıkmaz.",
+  "en": "Only text is sent: what you type or say, and the text of receipts and documents you attach, read on your phone with card numbers, IBANs, ID numbers, email addresses and your name masked. Photos, files and recordings never leave your phone.",
   "enState": "machine",
   "context": "AI consent sheet: privacy point.",
   "locations": [
@@ -9913,9 +10454,9 @@
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026). Updated 27 Sep 2026: attached documents (masked text only).",
   "fr": {
-   "value": "Seul le texte de ce que vous écrivez ou dites est envoyé : les enregistrements ne quittent jamais votre téléphone. Votre adresse courriel et vos numéros de carte ne sont pas envoyés.",
+   "value": "Seul du texte est envoyé : ce que vous écrivez ou dites, et le texte des reçus et documents que vous joignez, lu sur votre téléphone avec les numéros de carte, IBAN, numéros d’identité, adresses courriel et votre nom masqués. Les photos, fichiers et enregistrements ne quittent jamais votre téléphone.",
    "state": "machine"
   }
  },
@@ -9941,8 +10482,8 @@
  {
   "id": "assistant.consent.message",
   "surface": "ios",
-  "tr": "Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur.",
-  "en": "To answer you, your message, chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.",
+  "tr": "Cevap verebilmem için mesajın, eklediğin fiş ya da belgenin yazısı, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur.",
+  "en": "To answer you, your message, the text of any receipt or document you attach, your chat history, the short notes I remember, and your financial summary are sent to Anthropic’s Claude model. The summary includes totals, budgets, goals, debts, account names, and the names of places where you spent money.",
   "enState": "machine",
   "context": "AI consent sheet message: exactly what is sent to the AI provider.",
   "locations": [
@@ -9951,9 +10492,9 @@
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026). Updated 27 Sep 2026: attached documents (masked text only).",
   "fr": {
-   "value": "Pour vous répondre, votre message, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses.",
+   "value": "Pour vous répondre, votre message, le texte des reçus ou documents que vous joignez, l’historique de la conversation, les courtes notes que j’ai retenues et votre résumé financier sont envoyés au modèle Claude d’Anthropic. Le résumé contient les totaux, les budgets, les objectifs, les dettes, les noms des comptes et les noms des endroits où vous avez fait des dépenses.",
    "state": "machine"
   }
  },
@@ -26905,6 +27446,40 @@
   },
   "fr-CA": {
    "value": "Adresse courriel mise à jour",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "error.assistant.attachmentTooLarge",
+  "surface": "ios",
+  "tr": "Bu belge okumak için çok uzun. En çok 10 sayfa ya da 30.000 karakter okuyabilirim.",
+  "en": "This document is too long for me. I can read up to 10 pages or 30,000 characters.",
+  "enState": "machine",
+  "context": "Assistant chat error attachment_too_large (the server refused an attachment over 10 pages or 30,000 characters). The app checks the same limits first, so this is rare.",
+  "locations": [
+   "ios/Yabidi/Services/APIError.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "de": {
+   "value": "Dieses Dokument ist mir zu lang. Ich kann höchstens 10 Seiten oder 30.000 Zeichen lesen.",
+   "state": "machine"
+  },
+  "fr": {
+   "value": "Ce document est trop long pour moi. Je peux lire jusqu’à 10 pages ou 30 000 caractères.",
+   "state": "machine"
+  },
+  "it": {
+   "value": "Questo documento è troppo lungo per me. Posso leggere al massimo 10 pagine o 30.000 caratteri.",
+   "state": "machine"
+  },
+  "es": {
+   "value": "Este documento es demasiado largo para mí. Puedo leer hasta 10 páginas o 30.000 caracteres.",
+   "state": "machine"
+  },
+  "nl": {
+   "value": "Dit document is te lang voor mij. Ik kan maximaal 10 pagina’s of 30.000 tekens lezen.",
    "state": "machine"
   }
  },

@@ -230,14 +230,12 @@ struct AccountDetailView: View {
                 actionButton(.accountUpdateBalance, systemImage: "square.and.pencil", kind: .primary) { ask(.updateBalance, account) }
                 actionButton(.accountAddTransaction, systemImage: "plus", kind: .secondary) { addTransaction() }
             case .investment:
+                // Yatırım dökümünden hareket çıkarılmaz (asistan banka ve kart hareketlerini okur).
                 actionButton(.accountUpdateValue, systemImage: "square.and.pencil", kind: .primary) { ask(.updateValue, account) }
-                if Capabilities.documentReading {
-                    actionButton(.accountUploadStatement, systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
-                }
             default:
                 actionButton(.accountAddTransaction, systemImage: "plus", kind: .secondary) { addTransaction() }
                 if Capabilities.documentReading {
-                    actionButton(.accountUploadStatement, systemImage: "doc.text", kind: .secondary) { router.tab = .assistant }
+                    actionButton(.accountUploadStatement, systemImage: "doc.text", kind: .secondary) { router.requestAttachment(.file) }
                 }
             }
         }

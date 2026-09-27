@@ -5,11 +5,12 @@ import Foundation
 /// (`AppStore`) gelir; telefonda hesap yapılmaz. Öneri kartları onaylanınca var olan sunucu işlemleriyle yazılır.
 /// Tanınmayan araç ya da bozuk girdi nil döner ve yok sayılır.
 enum AsstToolCards {
-    static func body(for call: ChatToolCall, store: AppStore) -> AsstBody? {
+    /// `fromDocument`: tur ekli (fiş, ekstre) bir mesajın cevabı; öneri kartı kaynağını ve kontrol notunu buna göre gösterir.
+    static func body(for call: ChatToolCall, store: AppStore, fromDocument: Bool = false) -> AsstBody? {
         guard let tool = call.tool else { return nil }
         let input = call.input
         switch tool {
-        case .proposeTransactions: return transactions(input, id: call.id, store: store)
+        case .proposeTransactions: return transactions(input, id: call.id, store: store, fromDocument: fromDocument)
         case .proposeBudget: return budget(input, id: call.id, store: store)
         case .goalDeposit: return goalDeposit(input, id: call.id, store: store)
         case .debtPayment: return debtPayment(input, id: call.id, store: store)
@@ -39,7 +40,9 @@ enum AsstToolCards {
     // MARK: Öneriler
 
     /// `propose_transactions`: onay kartı. Tutar toplamdır; taksitli alışverişte taksit tutarını sunucu hesaplar.
-    private static func transactions(_ input: JSONValue, id: String, store: AppStore) -> AsstBody? {
+    /// Belgeden gelen satırda `accountName` (son dört rakamdan ya da bankadan eşlenen hesap) hesabı seçer; emin olunmayan
+    /// satır (`needsReview`) "Kontrol et" rozetiyle, seçilmemiş gelir. Tek satırlı belge fiştir, çok satırlı ekstredir.
+    private static func transactions(_ input: JSONValue, id: String, store: AppStore, fromDocument: Bool) -> AsstBody? {
         guard let rows = input["items"]?.arrayValue, !rows.isEmpty else { return nil }
         let items: [AsstItem] = rows.compactMap { row in
             guard let title = row["title"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
@@ -51,13 +54,20 @@ enum AsstToolCards {
             var hint = row["accountHint"]?.stringValue.flatMap { AsstAccountHint(wireValue: $0) }
             // Taksit yalnızca kartta olur.
             if installments != nil, kind == .expense { hint = .card }
+            let named = row["accountName"]?.stringValue.flatMap { account(named: $0, in: store.activeAccounts) }
             return AsstItem(title: title, amount: amount, kind: kind, category: kind == .income ? .income : category,
-                            accountID: AsstAccounts.defaultAccount(kind: kind, category: category, amount: amount,
-                                                                   hint: hint, store: store),
-                            date: AsstDates.date(row["date"]?.stringValue), currency: currency, installments: installments)
+                            accountID: named?.id ?? AsstAccounts.defaultAccount(kind: kind, category: category, amount: amount,
+                                                                                 hint: hint, store: store),
+                            date: AsstDates.date(row["date"]?.stringValue), needsReview: row["needsReview"]?.boolValue == true,
+                            currency: currency, installments: installments)
         }
         guard !items.isEmpty else { return nil }
-        let confirm = AsstConfirm(origin: .typed, items: items, selected: Set(items.map(\.id)), isMulti: items.count > 1)
+        let isMulti = items.count > 1
+        // Çok satırlı kartta kontrol edilecek satırlar seçilmeden gelir; tek satır her zaman seçilidir.
+        let selected = isMulti ? items.filter { !$0.needsReview }.map(\.id) : items.map(\.id)
+        let origin: AsstConfirm.Origin = !fromDocument ? .typed : isMulti ? .statement : .receipt
+        let note = isMulti && items.contains(where: \.needsReview) ? String(localized: .assistantConfirmReviewNoteDocument) : nil
+        let confirm = AsstConfirm(origin: origin, items: items, selected: Set(selected), isMulti: isMulti, reviewNote: note)
         return .card(AsstCard(kind: .confirm(confirm), toolUseID: id))
     }
 

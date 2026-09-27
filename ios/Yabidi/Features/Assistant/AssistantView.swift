@@ -3,7 +3,9 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 /// `YbAssistant` (sekme kökü): sohbet, öneri çipleri ve AI kartları; sekme çubuğunun üstünde yüzen cam giriş çubuğu,
-/// "+" ile ek menüsü (`YbAttach`: Fotoğraf çek / Fotoğraf seç / Dosya seç). Sohbet durumu `AssistantModel`'dedir.
+/// "+" ile ek menüsü (`YbAttach`: Fotoğraf çek / Fotoğraf seç / Dosya seç; gerçek veride). Seçilen belge telefonda okunur
+/// ve yazma alanının üstünde ek olarak durur ("Okunuyor…"); isteğe bağlı bir notla gönderilir, sunucuya yalnızca
+/// maskelenmiş metni gider. Sohbet durumu `AssistantModel`'dedir.
 /// - Başlıkta "Yapay zekayla konuşuyorsun"; sağda sesli sohbet (dalga) ve yeni sohbet düğmeleri.
 /// - Mikrofon: konuşma telefonda canlı yazıya dökülür (`VoiceDictation`); metni düzeltip sen gönderirsin.
 /// - Sesli sohbet açıkken giriş çubuğunun yerinde sesli sohbet paneli durur (`VoiceConversation`).
@@ -13,6 +15,7 @@ struct AssistantView: View {
     @Environment(AssistantModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(ProfileService.self) private var profile: ProfileService?
     @FocusState private var composerFocused: Bool
     @State private var showPhotoPicker = false
     @State private var photoItem: PhotosPickerItem?
@@ -83,17 +86,24 @@ struct AssistantView: View {
             }
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
-        .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.pdf]) { result in
+        .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.pdf, .image]) { result in
             guard case .success(let url) = result else { return }
-            model.receiveStatement(AsstAttachments.file(from: url), store: store)
+            model.attachFile(at: url)
         }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             photoItem = nil
-            Task {
-                let image = await AsstAttachments.thumbnail(from: item)
-                model.receiveReceipt(image: image, store: store)
-            }
+            model.attachPhoto(item)
+        }
+        // Başka ekranlardaki "Ekstre yükle" ve "Fiş tara" (`Router.requestAttachment`).
+        .onChange(of: router.attachRequest, initial: true) { _, request in
+            guard let request else { return }
+            router.attachRequest = nil
+            openAttachment(request)
+        }
+        // Belgedeki ad soyad göndermeden önce maskelenir (profil yalnızca bellekte).
+        .onChange(of: profile?.fullName, initial: true) { _, name in
+            model.ownerNames = [name].compactMap { $0 }
         }
         // "Düzenle" ile açılan sheet'te kaydedilen hareket onay kartını da kapatır.
         .onChange(of: store.transactions.count) { model.reconcile(store: store) }
@@ -211,13 +221,26 @@ struct AssistantView: View {
 
     /// `yb-composer`: cam "+" dairesi ve cam giriş alanı (tek satırda kapsül, 4 satıra kadar büyür).
     private var composer: some View {
-        @Bindable var model = model
         let enabled = model.canSend(store)
         let hasText = !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        // Okunmuş ek metinsiz de gönderilir.
+        let canSubmit = hasText || model.attachment?.document != nil
         let listening = dictation.isActive
+        return VStack(alignment: .leading, spacing: YBSpace.s2) {
+            if let attachment = model.attachment {
+                AsstComposerAttachment(attachment: attachment) { model.removeAttachment() }
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+            composerBar(enabled: enabled, canSubmit: canSubmit, listening: listening)
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: model.attachment?.id)
+    }
+
+    private func composerBar(enabled: Bool, canSubmit: Bool, listening: Bool) -> some View {
+        @Bindable var model = model
         return GlassEffectContainer(spacing: YBSpace.s2) {
             HStack(alignment: .bottom, spacing: YBSpace.s2) {
-                // Belge okuma yalnızca örnek verilerde; gerçek modda ek menüsü gösterilmez.
+                // Belge okuma gerçek veride (sunucudaki asistan okur); örnek veride ek menüsü yok.
                 if AssistantModel.documentReadingAvailable {
                     attachMenu(enabled: enabled && !listening)
                 }
@@ -235,7 +258,7 @@ struct AssistantView: View {
                     if listening {
                         stopDictationButton
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
-                    } else if hasText && enabled {
+                    } else if canSubmit && enabled {
                         sendButton
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
                     } else {
@@ -247,9 +270,25 @@ struct AssistantView: View {
                 .padding(.trailing, 6)
                 .frame(minHeight: YBSize.controlMd)
                 .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: hasText)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: canSubmit)
                 .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: listening)
             }
+        }
+    }
+
+    /// Ek seçici: kamera (varsa; yoksa nedeni alttan açılan sayfada), galeri ya da Dosyalar.
+    private func openAttachment(_ request: AttachRequest) {
+        guard AssistantModel.documentReadingAvailable, model.canSend(store) else { return }
+        composerFocused = false
+        switch request {
+        case .camera:
+            if DocumentCameraView.isAvailable {
+                router.presentFullScreen(.camera)
+            } else {
+                model.showAttachmentIssue(.cameraUnavailable)
+            }
+        case .photo: showPhotoPicker = true
+        case .file: showFileImporter = true
         }
     }
 
@@ -257,17 +296,17 @@ struct AssistantView: View {
     private func attachMenu(enabled: Bool) -> some View {
         Menu {
             Button {
-                router.presentFullScreen(.camera)
+                openAttachment(.camera)
             } label: {
                 Label(.assistantActionTakePhoto, systemImage: "camera")
             }
             Button {
-                showPhotoPicker = true
+                openAttachment(.photo)
             } label: {
                 Label(.assistantAttachChoosePhoto, systemImage: "photo")
             }
             Button {
-                showFileImporter = true
+                openAttachment(.file)
             } label: {
                 Label {
                     Text(.assistantAttachChooseFile)
@@ -382,9 +421,14 @@ struct AssistantView: View {
     #if DEBUG
     /// Ekran görüntüleri ve deneme için açılış argümanları (yalnızca DEBUG):
     /// `-ybAsstSend "kahve 85 lira ekle"` mesajı gönderir; `-ybVoiceAuto dictation|voice` mikrofonu ya da sesli sohbeti
-    /// açar (mikrofonsuz denemek için `-ybVoiceScript "…"` ile).
+    /// açar (mikrofonsuz denemek için `-ybVoiceScript "…"` ile). `-ybAsstAttach <yol>` bilgisayardaki bir PDF'i ya da
+    /// görseli ek olarak okur (galeriden seçilmiş gibi: `-ybAsstAttachSource photo`); `-ybAsstAttachSend YES` okununca
+    /// gönderir (`-ybAsstAttachText "…"` notuyla).
     private func debugAutomation() async {
         let defaults = UserDefaults.standard
+        if let path = defaults.string(forKey: "ybAsstAttach"), !path.isEmpty {
+            await debugAttach(path: path, defaults: defaults)
+        }
         guard defaults.string(forKey: "ybAsstSend") != nil || defaults.string(forKey: "ybVoiceAuto") != nil else { return }
         try? await Task.sleep(for: .seconds(1))
         if let text = defaults.string(forKey: "ybAsstSend"), !text.isEmpty {
@@ -399,6 +443,24 @@ struct AssistantView: View {
         case "voice": voice.start(model: model, store: store)
         default: break
         }
+    }
+
+    private func debugAttach(path: String, defaults: UserDefaults) async {
+        try? await Task.sleep(for: .seconds(1.5))
+        let url = URL(fileURLWithPath: path)
+        if defaults.string(forKey: "ybAsstAttachSource") == "photo", let data = try? Data(contentsOf: url) {
+            model.debugAttachPhoto(data)
+        } else {
+            model.attachFile(at: url)
+        }
+        guard defaults.bool(forKey: "ybAsstAttachSend") else { return }
+        for _ in 0..<120 {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let attachment = model.attachment else { return }
+            if attachment.document != nil { break }
+        }
+        if let note = defaults.string(forKey: "ybAsstAttachText") { model.draft = note }
+        model.send(store: store)
     }
     #endif
 }

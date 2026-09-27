@@ -59,6 +59,11 @@ enum FullScreenRoute: Identifiable, Hashable {
     }
 }
 
+/// Asistanın ek seçicisi: başka ekranlardaki "Ekstre yükle" ve "Fiş tara" asistanı bununla açar.
+enum AttachRequest: Hashable {
+    case camera, photo, file
+}
+
 struct ToastData: Identifiable {
     let id = UUID()
     let message: String
@@ -86,6 +91,15 @@ final class Router {
     var plansSection: PlansSection = .budget
     /// Hareketler listesinin filtresi (Filtrele sheet'i ile paylaşılır).
     var transactionFilter = TransactionFilter()
+    /// Asistan açılınca gösterilecek ek seçici (fotoğraf ya da dosya); asistan gösterip boşaltır.
+    var attachRequest: AttachRequest?
+
+    /// Asistana geçer ve eki ister: asistan ekranı kamerayı (varsa) ya da fotoğraf veya dosya seçicisini açar. Belge
+    /// telefonda okunur, gönderilmeden önce yazma alanında durur.
+    func requestAttachment(_ request: AttachRequest) {
+        tab = .assistant
+        attachRequest = request
+    }
 
     /// Bir onay penceresi kapanırken istenen sunum ekrana gelmeyebilir; `sheet` o zaman dolu kalır ve aynı rota
     /// yeniden yazılınca SwiftUI bir şey yapmaz ("Hareket ekle" ve "+" ölü kalır). Ekranda olmayan böyle bir değer
