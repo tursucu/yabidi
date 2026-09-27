@@ -45,7 +45,7 @@
     "items": {
       "home": {
         "caption": "Summary",
-        "alt": "The yabidi Summary screen: net worth with assets and debts, this month’s income and spending, an over-budget alert and budget progress."
+        "alt": "The yabidi Summary screen: net worth with assets and debts, a budget alert, this month’s income and spending, and budget progress."
       },
       "transactions": {
         "caption": "Every transaction, sorted and searchable",
@@ -53,11 +53,11 @@
       },
       "plans-budget": {
         "caption": "Monthly budgets by category",
-        "alt": "The Budget screen: a ring showing 85% of the monthly budget used, and progress bars for each category."
+        "alt": "The Budget screen: a ring showing 77% of the monthly budget used, and progress bars for each category."
       },
       "plans-goals": {
         "caption": "Savings goals and progress",
-        "alt": "The Goals screen: total saved, and progress rings for an emergency fund and a summer trip."
+        "alt": "The Goals screen: total saved, and progress rings for an emergency fund and a trip to Japan."
       },
       "plans-debts": {
         "caption": "A debt payoff plan you can compare",
@@ -69,7 +69,7 @@
       },
       "assistant": {
         "caption": "Assistant",
-        "alt": "The Assistant screen: a greeting, a note that it doesn’t give financial advice or save anything without approval, suggested questions and a summary card for the month."
+        "alt": "The Assistant screen, labeled as AI: a note that it doesn’t give financial advice or save anything without approval, suggested questions, a summary card for the month, and its answer to “How much did I spend on dining this month?” with a Report button."
       }
     }
   },

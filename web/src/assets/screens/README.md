@@ -1,47 +1,60 @@
-# Uygulama ekran görüntüleri — GEÇİCİ (placeholder)
+# Uygulama ekran görüntüleri
 
-> **Bu klasördeki görüntüler geçicidir.** Uygulama bugün Türkçe olduğu için Türkçe örnek veri (₺, Garanti Bonus,
-> Migros…) gösterirler. İngilizce arayüz ve ABD örnek verisi gelince (docs/decisions/markets-and-localization.md
-> › Diller, Örnek veri) **aynı dosya adlarıyla İngilizce görüntüler** konacak.
+Sitedeki telefon görselleri iki settir; sayfa kendi dilindeki seti gösterir (`src/data/screens.ts` › `screenFor`):
 
-Sitede görüntünün dili sayfanın dilinden farklıysa galerinin altında "Screens shown are from the Turkish version of the
-app." notu kendiliğinden çıkar (`src/data/screens.ts` › `lang`).
+| Klasör | Arayüz | Örnek veri | Sayfalar |
+| --- | --- | --- | --- |
+| `en/` | İngilizce | ABD seti (Emily, $, Amex Gold, Whole Foods…) | İngilizce sayfa ve Türkçe dışındaki diller |
+| `tr/` | Türkçe | Türkiye seti (Ayşe, ₺, Garanti Bonus, Migros…) | Türkçe sayfa |
 
-## Nasıl çekildi
+Görüntünün arayüz dili sayfanın dilinden farklıysa (bugün yalnızca kapalı diller, ör. fr) galerinin altında
+`screens.placeholderNote` notu kendiliğinden çıkar.
 
-- Tarih: 26 Eylül 2026, `main` (7f24cd4) üzerinden Debug derlemesi.
-- Simülatör: `yabidi-web` (iPhone 17 Pro, iOS 26.4) — web sitesine ayrılmış simülatör.
-- Komut: `YB_SIM=yabidi-web ios/scripts/snap.sh <Yabidi.app> <çıktı>` (örnek veri modu, saat 9:41, açık ve koyu).
-- Zamanlaması yetmeyen dört ekran (`plans-debts` açık/koyu, `plans-goals` koyu, `report` açık) aynı argümanlarla
-  daha uzun bekleyerek yeniden çekildi.
-- Seçilen 7 ekran × 2 tema buraya kayıpsız sıkıştırılarak kopyalandı (sharp, PNG sıkıştırma 9). Sitede AVIF ve
-  WebP'ye, 300/600/900 px genişliğe derlemede çevrilir (`src/components/PhoneScreen.astro`).
+Her sette 7 ekran × açık/koyu tema, dosya adı `<ekran>-<light|dark>.png`:
 
 | Dosya | Ekran | Sitede |
 | --- | --- | --- |
-| `home-{light,dark}.png` | Özet | Hero |
-| `transactions-*.png` | Hareketler | Galeri |
-| `plans-budget-*.png` | Planlar › Bütçe | Galeri |
-| `plans-goals-*.png` | Planlar › Hedefler | Galeri |
-| `plans-debts-*.png` | Planlar › Borçlar | Galeri |
+| `home-*.png` | Summary / Özet | Hero |
+| `transactions-*.png` | Transactions / Hareketler | Galeri |
+| `plans-budget-*.png` | Plans › Budget / Bütçe | Galeri |
+| `plans-goals-*.png` | Plans › Goals / Hedefler | Galeri |
+| `plans-debts-*.png` | Plans › Debts / Borçlar | Galeri |
 | `report-*.png` | Aylık rapor | Galeri |
-| `assistant-*.png` | Asistan | Asistan bölümü |
+| `assistant-*.png` | Asistan (sette örnek sohbet varsa: "How much did I spend on dining this month?" cevabı) | Asistan bölümü |
 
-## İngilizce görüntüler gelince
+Görüntüler derlemede AVIF ve WebP'ye, 300/600/900 px genişliğe çevrilir (`src/components/PhoneScreen.astro`); kaynak
+PNG'ler 256 renge sıkıştırılır. Görüntü değişince `src/i18n/<dil>.json` › `screens.items.*.alt` açıklamaları da
+görüntüye göre güncellenir.
 
-1. Uygulamayı İngilizce ve ABD örnek verisiyle derle; `snap.sh`'ı `YB_SIM=yabidi-web` ile çalıştır.
-2. Yukarıdaki dosyaların üstüne aynı adlarla kopyala (açık ve koyu).
-3. `src/data/screens.ts` içinde `lang: 'tr'` değerlerini `'en'` yap; not kendiliğinden kalkar.
-4. `src/i18n/*.json` › `screens.items.*.alt` açıklamalarını yeni görüntülere göre güncelle.
-5. Bu README'yi "geçici" uyarısı olmadan güncelle.
+## `en/`: nasıl çekildi
+
+- Tarih: 27 Eylül 2026, İngilizce arayüzün geldiği `main` (358a0e5) üzerinden Debug derlemesi.
+- Simülatör: `yabidi-shots` (iPhone 17 Pro Max, iOS 26.4, 1320 × 2868), cihaz dili en-US ve 12 saat (durum çubuğunda
+  9:41), pil göstergesi şimşeksiz.
+- Çekim (repo kökünden):
+
+  ```bash
+  YB_SIM=yabidi-shots YB_DEMO_MARKET=us YB_LANG=en YB_LOCALE=en_US YB_SNAP_WAIT=9 YB_SNAP_STABLE=1 \
+    YB_BATTERY=discharging \
+    YB_SCREENS="home transactions plans-budget plans-goals plans-debts report assistant-chat-dining" \
+    ios/scripts/snap.sh <Yabidi.app> <ham klasör> dark light
+  python3 ios/scripts/appstore-compose.py web --raw <ham klasör> --out web/src/assets/screens/en
+  ```
+
+- Asistan ekranı `spec/demo-chat.us.json`'un 2. turudur: uygulama DEBUG'da `-ybDemoChat` ile sohbeti gerçek sohbet
+  motorundan oynatır (`ios/Yabidi/App/DemoChat.swift`), sunucuya gitmez.
+
+## `tr/`: GEÇİCİ
+
+26 Eylül 2026'da `main` (7f24cd4) üzerinden `yabidi-web` simülatöründe (iPhone 17 Pro, 1206 × 2622) çekilen eski
+Türkçe görüntüler. Türkçe çoğul metinlerinin düzeltmesi gelince yukarıdaki komutla
+(`YB_DEMO_MARKET=tr YB_LANG=tr YB_LOCALE=tr_TR`, çıktı `tr/`) yeniden çekilecek ve asistan ekranı örnek sohbete
+geçecek; o zaman `tr.json` › `screens.items.assistant.alt` da güncellenir.
 
 ## Dikkat
 
-- **Asistan ekranı** "Fiş gönder" ve "Ekstre yükle" çiplerini gösteriyor; bu özellikler henüz "yakında". İngilizce
-  görüntü çekilirken ya bu çipler olmadan çekilmeli ya da özellik yayında olmalı.
-- **Hesaplar ekranı** örnek veride "Akbank bağlantısı koptu" bandı gösterdiği için (banka bağlantısı henüz yok)
-  sitede kullanılmadı.
-- Örnek veride gerçek banka ve marka adları var (Garanti Bonus, Ziraat, Enpara, Yapı Kredi, Migros…). Pazarlama
-  görsellerinde üçüncü taraf markaları için ya hukuk görüşü alınmalı ya da İngilizce örnek veride kurgusal ya da
-  genel adlar kullanılmalı.
-- App Store görsellerinde olduğu gibi, gerçek kişi verisi görünmemeli; yalnızca örnek veri kullanılır.
+- **Hesaplar ekranı** sitede kullanılmıyor (Türkiye setinde "banka bağlantısı koptu" bandı vardı; banka bağlantısı yok).
+- Örnek veride gerçek banka ve marka adları var (ABD: Amex Gold, Quicksilver, Chase, Ally, Whole Foods, Starbucks…;
+  Türkiye: Garanti Bonus, Yapı Kredi, Akbank, Migros…). Pazarlama görsellerinde üçüncü taraf markaları için hukuk
+  görüşü alınmalı ya da örnek veride kurgusal veya genel adlar kullanılmalı.
+- Gerçek kişi verisi görünmez; yalnızca örnek veri kullanılır.
