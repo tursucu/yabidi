@@ -114,7 +114,7 @@ etkilenmez; `node design/scripts/tokens.mjs --check` öncesi ve sonrası aynı (
   İngilizce ve Türkçe, açık ve koyu temada ✓.
 - **Uygulama ekranları:** sayfa diline göre iki set: İngilizce sayfada İngilizce arayüz ve ABD örnek verisi, Türkçe
   sayfada Türkçe arayüz ve Türkiye örnek verisi (`src/data/screens.ts`). Nasıl çekildikleri ve yeniden üretme
-  `src/assets/screens/README.md`'de; Türkçe set geçicidir (eski çekim).
+  `src/assets/screens/README.md`'de (`ios/scripts/appstore-shots.sh … --web`).
 - **İkonlar:** `apple-touch-icon.png` (180), `icon-192/512.png` (manifest), `favicon.ico` (16/32/48) ve `favicon-32.png`
   uygulama ikonundan (`AppIcon.png`) üretilir; favicon köşeleri yuvarlatılmış, dokunma ikonu köşesiz (iOS yuvarlar).
 - **Paylaşım görseli:** `public/og.png` 1200 × 630, `primary` zemin üstünde beyaz logo; yazı yok (yazı tipi lisansı ve
@@ -284,8 +284,8 @@ Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle gör�
   `SITE.legalUpdated` tarihini güncelle, Türkçe çeviriyi ekle.
 
 **Görseller**
-- [x] İngilizce sayfada İngilizce arayüz ve ABD örnek verisi (27 Eylül 2026, `src/assets/screens/en/`).
-- [ ] Türkçe görüntüleri Türkçe çoğul düzeltmesinden sonra yeniden çek (`src/assets/screens/README.md` › `tr/`).
+- [x] İngilizce sayfada İngilizce arayüz ve ABD örnek verisi, Türkçe sayfada Türkçe arayüz ve Türkiye verisi
+  (27 Eylül 2026, `src/assets/screens/en/`, `tr/`).
 - [ ] Örnek verideki gerçek banka ve marka adları için hukuk görüşü ya da kurgusal adlar.
 - [ ] Uygulama yayına girince `APP_STORE_LIVE=true` (Cloudflare) ve yeniden dağıt.
 
