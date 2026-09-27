@@ -251,7 +251,7 @@ Okuma:
 12. **Tavanlar:** Kanada'da 1 Ocak 2025'ten beri yıllık %35 suç faizi tavanı, payday için 100 $ başına 14 $. ABD'de payday tek seferlik geri ödenir (yaklaşık %391 APR), İngiltere'de günlük %0,8 tavanı var.
 
 ### Takvim, yerel ayar ve kurumlar
-13. **Hafta başlangıcı:** ABD, Kanada, İzlanda ve Malta'da pazar (CLDR); diğer profillerde pazartesi. Sunucu takvimi bugün hep pazartesi başlıyor (`finance_views.graphqls`); haftalık bütçe ve rapor ülkeden gelmeli.
+13. **Hafta başlangıcı:** ABD, Kanada, İzlanda ve Malta'da pazar (CLDR); diğer profillerde pazartesi. 27 Eylül 2026'dan beri sunucunun haftası ülkeden gelir (ABD ve Kanada pazar, diğerleri pazartesi; `api/internal/calc/market.go`): haftalık özet bildirimi ve sohbetin haftası. Haftalık rapor son 7 gündür.
 14. **Storefront alfa-3** döner, profil alfa-2 kullanır (yukarıda).
 15. **Sunucu varsayılanları** TRY ve Europe/Istanbul; profildeki `currency` ve `timeZone` kullanılmalı.
 16. **Ödeme ağları harcama değildir:** Zelle, Venmo, Cash App, Interac e-Transfer, FAST/EFT/havale, Zippay transferdir. ABD'de ve Kanada'da kira da çoğu zaman bu yollarla ödenir.
@@ -266,7 +266,7 @@ Okuma:
 2. Döner krediler için ayrı hesap türü ("creditLine") açılsın mı, yoksa kart motoru mu kullanılsın?
 3. ABD ve Kanada APR girişi ve ABD, Kanada, Türkiye asgari ödeme kuralları geldi (27 Eylül 2026). Efektif APR dönüşümü (İngiltere, İrlanda) ve eyalet kuralı (Québec %5) ne zaman gelecek?
 4. `biweekly` ve `semimonthly` eklendi; diğer tekrar sıklıkları (`fourWeekly`, `bimonthly`, `quarterly`, `semiannual`) eklensin mi?
-5. Haftanın ilk günü ülkeye göre mi olsun?
+5. Haftanın ilk günü ülkeye göre oldu (27 Eylül 2026: ABD ve Kanada pazar). İzlanda ve Malta profilleri bağlanınca onlar da pazar başlar.
 6. Gelire bağlı öğrenim kredileri ve escrow'lu konut kredisi nasıl gösterilecek?
 7. Satıcı listeleri 60–120 hedefinin üstünde; kırpılsın mı?
 8. Profili olmayan ülkede kullanıcı ne görecek?

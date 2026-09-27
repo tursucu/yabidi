@@ -238,7 +238,7 @@ type FinanceProfile {
   paymentReminderDays: Int!
   "Bütçenin %80'i ve aşımı. Varsayılan true."
   notifyBudget: Boolean!
-  "Haftalık özet (Pazar 19:00). Varsayılan false."
+  "Haftalık özet: haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi). Varsayılan false."
   notifyWeekly: Boolean!
   "IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan \"Europe/Istanbul\"."
   timeZone: String!

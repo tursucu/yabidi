@@ -1215,6 +1215,7 @@ func testOpsInterestBasis(t *testing.T, o *opsUser) {
 	v := o.view()
 	expect(t, v, "TR", "marketRules", "country")
 	expect(t, v, "monthly", "marketRules", "interestBasis")
+	expect(t, v, "monday", "marketRules", "weekStart")
 	card := uid(1)
 	o.card(card, "Bonus", "1000.00") // aylık 4.25
 	v = o.view()
@@ -1226,6 +1227,7 @@ func testOpsInterestBasis(t *testing.T, o *opsUser) {
 	v = o.do(`updateProfile(input: {baseCurrency: "USD"})`)
 	expect(t, v, "US", "marketRules", "country")
 	expect(t, v, "annual", "marketRules", "interestBasis")
+	expect(t, v, "sunday", "marketRules", "weekStart")
 	expect(t, find(v["annualRates"], "id", card), "51.00", "annualInterestPercent")
 
 	quick := uid(2)

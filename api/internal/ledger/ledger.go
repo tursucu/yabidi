@@ -39,11 +39,11 @@ type Book struct {
 // HasSchedule hesap türünün ödeme takvimi var mı (kart ve kredi).
 func HasSchedule(kind string) bool { return kind == calc.AccountCreditCard || kind == calc.AccountLoan }
 
-// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle kurulur.
-// Türetme yalnızca kayıtlara ve saat dilimine bağlıdır; now yalnızca bu ayki
-// birikimi (hedefler) belirler.
+// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle ve
+// pazarın haftasıyla kurulur (calc.ClockFor). Türetme yalnızca kayıtlara ve
+// saat dilimine bağlıdır; now yalnızca bu ayki birikimi (hedefler) belirler.
 func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *Book {
-	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
+	clk := calc.ClockFor(now, raw.Profile)
 	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Market: calc.MarketOf(raw.Profile), Raw: raw, State: raw.Finance(),
 		Bases: make([]decimal.Decimal, len(raw.Accounts)), Schedules: make([]*store.DebtSchedule, len(raw.Accounts)),
 		RecurringBases: make([]store.LedgerRecurring, len(raw.Recurring))}

@@ -318,12 +318,13 @@ func (r *Resolver) financeView(b *book) *model.FinanceView {
 
 // marketRulesBlock pazarın kuralları (MarketRules).
 func marketRulesBlock(m calc.Market) *model.MarketRules {
-	return &model.MarketRules{Country: m.Country, InterestBasis: model.InterestBasis(m.InterestBasis)}
+	return &model.MarketRules{Country: m.Country, InterestBasis: model.InterestBasis(m.InterestBasis),
+		WeekStart: model.Weekday(strings.ToLower(m.WeekStart.String()))}
 }
 
 // viewBook görünümün hesap defteri (alan çözücüleri için).
 func viewBook(obj *model.FinanceView) *calc.Book {
-	clk := calc.NewClock(obj.Now, calc.LoadLocation(obj.State.Profile.TimeZone))
+	clk := calc.ClockFor(obj.Now, obj.State.Profile)
 	bk := calc.NewBook(*obj.State, clk, obj.Rates)
 	bk.Fixed = obj.Fixed
 	return bk

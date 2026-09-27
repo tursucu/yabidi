@@ -1,7 +1,9 @@
 package calc
 
 import (
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
@@ -44,6 +46,9 @@ func TestMarketsMatchCountryProfiles(t *testing.T) {
 		}
 		if m.Country != p.Country || m.InterestBasis != basis {
 			t.Errorf("%s: faiz tabanı %s, profil %s", p.Country, m.InterestBasis, p.Cards.InterestBasis)
+		}
+		if strings.ToLower(m.WeekStart.String()) != p.WeekStart {
+			t.Errorf("%s: hafta %s, profil %s", p.Country, m.WeekStart, p.WeekStart)
 		}
 		// Asgari ödeme: yüzde, faiz eklenmesi, taban ve para birimi, limit dilimleri.
 		mp, r := p.Cards.MinimumPayment, m.Minimum
@@ -112,6 +117,31 @@ func TestMinimumPaymentRules(t *testing.T) {
 	card.MinimumPaymentPercent = d("20")
 	if got := CardMinimumOf(card, MarketFor(CountryUS)).Amount(card.Balance); got != "572.00" {
 		t.Errorf("yazılan oran: %s", got)
+	}
+}
+
+// TestWeekStart haftanın başı pazara göre: ABD ve Kanada Pazar, Türkiye ve
+// profili bağlanmamış ülkeler Pazartesi.
+func TestWeekStart(t *testing.T) {
+	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC) // Cumartesi
+	for currency, want := range map[string]string{"USD": "2026-09-20", "CAD": "2026-09-20", "TRY": "2026-09-21", "": "2026-09-21"} {
+		clk := ClockFor(now, store.FinanceProfile{BaseCurrency: currency, TimeZone: "America/New_York"})
+		if got := clk.WeekStart(clk.Now()).Format("2006-01-02"); got != want {
+			t.Errorf("%q: hafta %s, beklenen %s", currency, got, want)
+		}
+	}
+	us := NewClock(now, time.UTC).WithWeekStart(time.Sunday)
+	for day, want := range map[int]string{20: "2026-09-20", 26: "2026-09-20", 27: "2026-09-27"} {
+		if got := us.WeekStart(time.Date(2026, 9, day, 23, 0, 0, 0, time.UTC)).Format("2006-01-02"); got != want {
+			t.Errorf("Pazar başlayan hafta, %d Eylül: %s, beklenen %s", day, got, want)
+		}
+	}
+	tr := NewClock(now, time.UTC)
+	if tr.FirstWeekday() != time.Monday || tr.WeekStart(time.Date(2026, 9, 27, 23, 0, 0, 0, time.UTC)).Day() != 21 {
+		t.Error("varsayılan hafta Pazartesi başlar")
+	}
+	if MarketFor("DE").WeekStart != time.Monday || MarketFor(CountryUS).WeekStart != time.Sunday {
+		t.Error("pazarın haftası")
 	}
 }
 

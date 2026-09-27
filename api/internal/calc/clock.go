@@ -3,6 +3,8 @@ package calc
 import (
 	"fmt"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/store"
 )
 
 // DefaultTimeZone kullanıcının saat dilimi bilinmiyorsa kullanılır (iOS AppClock).
@@ -33,19 +35,38 @@ func LoadLocation(name string) *time.Location {
 }
 
 // Clock uygulamanın takvimidir (iOS AppClock): Gregoryen takvim, kullanıcının
-// saat dilimi ve referans an ("şimdi"). Gün ve ay sınırları bu saat dilimine
-// göredir. Sıfır değeri kullanılmaz; NewClock ile kurulur.
+// saat dilimi, haftanın ilk günü ve referans an ("şimdi"). Gün ve ay sınırları
+// bu saat dilimine göredir. Sıfır değeri kullanılmaz; NewClock ile kurulur.
 type Clock struct {
 	now time.Time
 	loc *time.Location
+	// firstDay haftanın ilk günü (varsayılan Pazartesi; ülkeye göre WithWeekStart).
+	firstDay time.Weekday
 }
 
 // NewClock referans an ve saat dilimiyle takvim kurar; loc nil ise Istanbul.
+// Hafta Pazartesi başlar (WithWeekStart değiştirir).
 func NewClock(now time.Time, loc *time.Location) Clock {
 	if loc == nil {
 		loc = istanbul
 	}
-	return Clock{now: now.In(loc), loc: loc}
+	return Clock{now: now.In(loc), loc: loc, firstDay: time.Monday}
+}
+
+// WithWeekStart haftası verilen günle başlayan aynı takvimdir (ABD ve Kanada
+// Pazar, diğerleri Pazartesi; Market.WeekStart).
+func (c Clock) WithWeekStart(day time.Weekday) Clock {
+	c.firstDay = day
+	return c
+}
+
+// FirstWeekday haftanın ilk günüdür.
+func (c Clock) FirstWeekday() time.Weekday { return c.firstDay }
+
+// ClockFor kullanıcının takvimi: profildeki saat dilimi (boşsa İstanbul) ve
+// pazarın haftası (MarketOf).
+func ClockFor(now time.Time, p store.FinanceProfile) Clock {
+	return NewClock(now, LoadLocation(p.TimeZone)).WithWeekStart(MarketOf(p).WeekStart)
 }
 
 // Now referans andır (saat diliminde).

@@ -426,6 +426,17 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
 
+### Pazar kuralları
+
+Ülkeye göre değişen kurallar `internal/calc/market.go` ve `steps.go`'dadır; değerler ülke profillerinden (`spec/countries/us.json`, `ca.json`, `tr.json`) alınır ve testte profillerle karşılaştırılır. Görünüm `marketRules { country interestBasis weekStart }` ile döndürür.
+
+- **Ülke:** `calc.ProfileCountry`. `FinanceProfile.country` main'e gelene kadar taban para biriminden türetilir: USD → US, CAD → CA, diğerleri ve boş → TR (bugünkü kullanıcılar). Alan gelince önce o okunur; yeri fonksiyonun açıklamasında yazılı.
+- **Faiz:** hesaplar aylık oranla. ABD ve Kanada'da form yıllık oranı (APR) `annualInterestPercent` ile gönderir; aylık = APR ÷ 12, 4 ondalık. Türkiye aylık.
+- **Kart asgari ödemesi** (kullanıcı oran yazmadıysa): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi; Kanada en az 10 $ ya da %3; Türkiye limit 50.000 TL'ye kadar %20, üstü %40. Saklanan oranlar aynen kalır.
+- **Tutar adımları** (`calc.Steps`, taban para birimi): TRY 500 · 250 · 5.000 (borç bütçesi adımı, aşım önerisi, kurulumun hazır tutarları), USD ve CAD 50 · 25 · 500; diğerleri kurla.
+- **Hafta:** ABD ve Kanada pazar, diğerleri pazartesi başlar (`calc.ClockFor`): haftalık özet haftanın son günü 19:00'da, sohbetin "bu hafta"sı.
+- **Tekrar sıklıkları:** `weekly`, `biweekly` (14 gün), `semimonthly` (ayın D ve D + 15. günü; kural `calc.SemimonthlyDays`, örnekler `spec/fixtures/recurrence.json`), `monthly`, `yearly`.
+
 ## Otomatik bildirimler
 
 Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygulamanın açık olması gerekmez (`internal/reminder`). Zamanlayıcı API sürecinde `REMINDER_INTERVAL`'de bir (varsayılan 5 dakika) tüm kullanıcıları dolaşır; her kullanıcıda önce zamanlı işler (aşağıda), sonra hatırlatmalar çalışır; tek sunucu varsayılır. Hesaplar sunucunun hesap motorundandır (`internal/calc`): bu ayın kategori harcaması ve bütçe durumu `calc.BudgetStatuses`, takvim `calc.Clock`, haftalık toplam `calc.SpendWindowOf`; TRY dışı hareket `calc.Rates` ile çevrilir. Tutar, tarih ve Türkçe ekler uygulamanın biçimleriyle yazılır (`calc/tr`); `spec/` fikstürleri (`format.json`, `budget-thresholds.json`, `due-badges.json`, `turkish-suffix.json`) hatırlatma testlerinde de denenir. Her hatırlatma kullanıcının `timeZone`'uyla hesaplanır.
@@ -436,7 +447,7 @@ Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygul
 | Tekrarlayan gider (duraklatılmamış, gelir değil) | `nextDate`'ten 1 gün önce 09:00 | `recurring:<kayıt>:<YYYY-MM-DD>:d1` | `payment` · `warning` | `yabidi://recurring` |
 | Bütçe %80 (bu ay, kategori) | her tur denetlenir (en geç 5 dk) | `budget:<kategori>:<YYYY-MM>:80` | `budget` · `warning` | `yabidi://budget` |
 | Bütçe aşımı | her tur denetlenir | `budget:<kategori>:<YYYY-MM>:100` | `budget` · `over` | `yabidi://budget` |
-| Haftalık özet (Pazartesi başlayan hafta) | Pazar 19:00 | `weekly:<Pazar YYYY-MM-DD>` | `assistant` · `normal` | `yabidi://report` |
+| Haftalık özet (hafta ülkeye göre: Pazartesi; ABD ve Kanada'da Pazar) | Haftanın son günü 19:00 (Pazar ya da Cumartesi) | `weekly:<son gün YYYY-MM-DD>` | `assistant` · `normal` | `yabidi://report` |
 
 - Tercihler: ödemeler ve tekrarlayanlar `notifyPayments`, bütçe `notifyBudget`, özet `notifyWeekly` ile açılıp kapanır.
 - Bütçe durumu uygulamanınkiyle aynıdır (`BudgetState.classify`): %80 ve üstü uyarı, limiti aşan (1 kuruş bile) aşım. Sabit giderler (kira) için bildirim gitmez: dolmaları ödendi demektir.

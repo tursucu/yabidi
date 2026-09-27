@@ -449,7 +449,7 @@ type FinanceProfile struct {
 	PaymentReminderDays int `json:"paymentReminderDays"`
 	// Bütçenin %80'i ve aşımı. Varsayılan true.
 	NotifyBudget bool `json:"notifyBudget"`
-	// Haftalık özet (Pazar 19:00). Varsayılan false.
+	// Haftalık özet: haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi). Varsayılan false.
 	NotifyWeekly bool `json:"notifyWeekly"`
 	// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan "Europe/Istanbul".
 	TimeZone string `json:"timeZone"`
@@ -649,6 +649,9 @@ type MarketRules struct {
 	Country string `json:"country"`
 	// Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda "Yıllık faiz (APR)"), Türkiye monthly; profili bağlanmamış ülke annual.
 	InterestBasis InterestBasis `json:"interestBasis"`
+	// Haftanın ilk günü: ABD ve Kanada sunday, diğerleri monday. Sunucunun haftalık hesapları buna göredir: haftalık özet
+	// bildirimi haftanın son günü 19:00'da o haftayı özetler (Pazar ya da Cumartesi), sohbetin "bu hafta" penceresi.
+	WeekStart Weekday `json:"weekStart"`
 }
 
 type MemoryItem struct {
@@ -2109,6 +2112,72 @@ func (e *TransactionSource) UnmarshalJSON(b []byte) error {
 }
 
 func (e TransactionSource) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Haftanın günü.
+type Weekday string
+
+const (
+	WeekdayMonday    Weekday = "monday"
+	WeekdayTuesday   Weekday = "tuesday"
+	WeekdayWednesday Weekday = "wednesday"
+	WeekdayThursday  Weekday = "thursday"
+	WeekdayFriday    Weekday = "friday"
+	WeekdaySaturday  Weekday = "saturday"
+	WeekdaySunday    Weekday = "sunday"
+)
+
+var AllWeekday = []Weekday{
+	WeekdayMonday,
+	WeekdayTuesday,
+	WeekdayWednesday,
+	WeekdayThursday,
+	WeekdayFriday,
+	WeekdaySaturday,
+	WeekdaySunday,
+}
+
+func (e Weekday) IsValid() bool {
+	switch e {
+	case WeekdayMonday, WeekdayTuesday, WeekdayWednesday, WeekdayThursday, WeekdayFriday, WeekdaySaturday, WeekdaySunday:
+		return true
+	}
+	return false
+}
+
+func (e Weekday) String() string {
+	return string(e)
+}
+
+func (e *Weekday) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = Weekday(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid Weekday", str)
+	}
+	return nil
+}
+
+func (e Weekday) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *Weekday) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e Weekday) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

@@ -371,6 +371,43 @@ func TestWeeklySummary(t *testing.T) {
 	}
 }
 
+// TestWeeklySummaryWeekStart hafta ülkeye göre başlar: ABD ve Kanada'da hafta
+// Pazar başlar, özet Cumartesi 19:00'da Pazar–Cumartesi haftasınındır.
+func TestWeeklySummaryWeekStart(t *testing.T) {
+	ny := loc(t, "America/New_York")
+	at := func(d, h int) time.Time { return time.Date(2026, 9, d, h, 0, 0, 0, ny) }
+	txs := []store.Transaction{
+		expense("market", "100.00", at(20, 0)), // Pazar 00:00: haftanın ilk anı
+		expense("food", "50.00", at(26, 12)),   // Cumartesi
+		expense("food", "777.00", at(19, 23)),  // önceki Cumartesi: önceki hafta
+		expense("market", "999.00", at(27, 9)), // sonraki Pazar: sonraki hafta
+	}
+	for _, currency := range []string{"USD", "CAD"} {
+		in := Input{Profile: profile("America/New_York"), Transactions: txs}
+		in.Profile.NotifyWeekly, in.Profile.BaseCurrency = true, currency
+		if got := Plan(in, at(26, 18).Add(59*time.Minute)); len(got) != 0 {
+			t.Fatalf("%s: Cumartesi 19:00'dan önce: %s", currency, keys(got))
+		}
+		got := Plan(in, at(26, 19))
+		if keys(got) != "weekly:2026-09-26" || !strings.HasPrefix(got[0].Body, "Bu hafta 150") {
+			t.Fatalf("%s: Cumartesi 19:00 özeti: %+v", currency, got)
+		}
+		// Pazar 19:01: yeni hafta başladı, Cumartesi özeti 24 saatten eski; Pazar özeti yok.
+		if got := Plan(in, at(27, 19).Add(time.Minute)); len(got) != 0 {
+			t.Fatalf("%s: Pazar 19:01: %s", currency, keys(got))
+		}
+	}
+	// Türkiye (taban TRY) aynı saat diliminde de Pazartesi başlar: özet Pazar 19:00.
+	in := Input{Profile: profile("America/New_York"), Transactions: txs}
+	in.Profile.NotifyWeekly = true
+	if got := Plan(in, at(26, 19)); len(got) != 0 {
+		t.Fatalf("TR Cumartesi: %s", keys(got))
+	}
+	if got := Plan(in, at(27, 19)); keys(got) != "weekly:2026-09-27" || !strings.HasPrefix(got[0].Body, "Bu hafta 1.049") { // 50 + 999
+		t.Fatalf("TR Pazar 19:00: %+v", got)
+	}
+}
+
 func TestTextHelpers(t *testing.T) {
 	long := strings.Repeat("ş", 70)
 	if got := clipName(long); len([]rune(got)) != maxName || !strings.HasSuffix(got, "…") {

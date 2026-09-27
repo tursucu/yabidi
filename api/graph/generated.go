@@ -355,6 +355,7 @@ type ComplexityRoot struct {
 	MarketRules struct {
 		Country       func(childComplexity int) int
 		InterestBasis func(childComplexity int) int
+		WeekStart     func(childComplexity int) int
 	}
 
 	MemoryItem struct {
@@ -2167,6 +2168,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MarketRules.InterestBasis(childComplexity), true
+	case "MarketRules.weekStart":
+		if e.ComplexityRoot.MarketRules.WeekStart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketRules.WeekStart(childComplexity), true
 
 	case "MemoryItem.createdAt":
 		if e.ComplexityRoot.MemoryItem.CreatedAt == nil {
@@ -4425,6 +4432,8 @@ func (ec *executionContext) childFields_MarketRules(ctx context.Context, field g
 		return ec.fieldContext_MarketRules_country(ctx, field)
 	case "interestBasis":
 		return ec.fieldContext_MarketRules_interestBasis(ctx, field)
+	case "weekStart":
+		return ec.fieldContext_MarketRules_weekStart(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type MarketRules", field.Name)
 }
@@ -11798,6 +11807,29 @@ func (ec *executionContext) _MarketRules_interestBasis(ctx context.Context, fiel
 }
 func (ec *executionContext) fieldContext_MarketRules_interestBasis(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type InterestBasis does not have child fields"))
+}
+
+func (ec *executionContext) _MarketRules_weekStart(ctx context.Context, field graphql.CollectedField, obj *model.MarketRules) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketRules_weekStart(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.WeekStart, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Weekday) graphql.Marshaler {
+			return ec.marshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketRules_weekStart(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketRules", field, false, false, errors.New("field of type Weekday does not have child fields"))
 }
 
 func (ec *executionContext) _MemoryItem_id(ctx context.Context, field graphql.CollectedField, obj *model.MemoryItem) (ret graphql.Marshaler) {
@@ -23069,6 +23101,11 @@ func (ec *executionContext) _MarketRules(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "weekStart":
+			out.Values[i] = ec._MarketRules_weekStart(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -27146,6 +27183,16 @@ func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋtursucuᚋyabidiᚋap
 		return graphql.Null
 	}
 	return ec._User(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx context.Context, v any) (model.Weekday, error) {
+	var res model.Weekday
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNWeekday2githubᚗcomᚋtursucuᚋyabidiᚋapiᚋgraphᚋmodelᚐWeekday(ctx context.Context, sel ast.SelectionSet, v model.Weekday) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {

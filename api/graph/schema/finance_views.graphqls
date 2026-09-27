@@ -15,7 +15,9 @@
 # Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihlerde (borçsuz olma, kapanış, taksit,
 # ekstre kesimi) yalnızca gün anlamlıdır (kullanıcının saat diliminde); telefon saati göstermez.
 #
-# Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta Pazartesi başlar.
+# Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta ülkeye göre başlar
+# (marketRules.weekStart: ABD ve Kanada Pazar, diğerleri Pazartesi). Haftalık rapor (report(period: week)) son 7
+# gündür, haftanın başından bağımsızdır.
 # Ay "YYYY-MM", gün "YYYY-MM-DD" metnidir. Ay argümanı boşsa içinde bulunulan ay.
 #
 # Tutar adımları (borç bütçesi seçicisi, bütçe önerileri, kurulumun hazır tutarları, bütçe dağıtımının
@@ -294,6 +296,22 @@ type MarketRules {
   country: String!
   "Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda \"Yıllık faiz (APR)\"), Türkiye monthly; profili bağlanmamış ülke annual."
   interestBasis: InterestBasis!
+  """
+  Haftanın ilk günü: ABD ve Kanada sunday, diğerleri monday. Sunucunun haftalık hesapları buna göredir: haftalık özet
+  bildirimi haftanın son günü 19:00'da o haftayı özetler (Pazar ya da Cumartesi), sohbetin "bu hafta" penceresi.
+  """
+  weekStart: Weekday!
+}
+
+"Haftanın günü."
+enum Weekday {
+  monday
+  tuesday
+  wednesday
+  thursday
+  friday
+  saturday
+  sunday
 }
 
 "Son ödeme rozetinin tonu (spec/due-badges.json)."

@@ -2,6 +2,7 @@ package calc
 
 import (
 	"strings"
+	"time"
 
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
@@ -40,18 +41,20 @@ type Market struct {
 	InterestBasis InterestBasis
 	// Minimum kullanıcı oran yazmadığında kartın asgari ödemesi (profil cards.minimumPayment).
 	Minimum MinimumPaymentRule
+	// WeekStart haftanın ilk günü (profil weekStart, CLDR): haftalık özet ve haftalık pencereler.
+	WeekStart time.Weekday
 }
 
 // markets profili bağlanmış ülkeler (spec/countries/us.json, ca.json, tr.json).
 var markets = map[string]Market{
 	// ABD: en az 35 $ ya da bakiyenin %1'i + o ayın faizi, hangisi büyükse (Chase, Bank of America).
-	CountryUS: {Country: CountryUS, InterestBasis: InterestAnnual,
+	CountryUS: {Country: CountryUS, InterestBasis: InterestAnnual, WeekStart: time.Sunday,
 		Minimum: MinimumPaymentRule{Percent: "1", PlusInterest: true, Floor: "35", Currency: "USD"}},
 	// Kanada: en az 10 $ ya da bakiyenin %3'ü (FCAC; Québec'in %5'i bölge bilgisi gelince).
-	CountryCA: {Country: CountryCA, InterestBasis: InterestAnnual,
+	CountryCA: {Country: CountryCA, InterestBasis: InterestAnnual, WeekStart: time.Sunday,
 		Minimum: MinimumPaymentRule{Percent: "3", Floor: "10", Currency: "CAD"}},
 	// Türkiye: kart limiti 50.000 TL'ye kadar %20, üstü %40 (BDDK 10970).
-	CountryTR: {Country: CountryTR, InterestBasis: InterestMonthly,
+	CountryTR: {Country: CountryTR, InterestBasis: InterestMonthly, WeekStart: time.Monday,
 		Minimum: MinimumPaymentRule{Percent: DefaultMinimumPaymentPercent, Currency: "TRY",
 			Tiers: []MinimumTier{{UpTo: "50000", Percent: "20"}, {Percent: "40"}}}},
 }
@@ -59,7 +62,7 @@ var markets = map[string]Market{
 // MarketFor ülkenin kuralları; kod büyük/küçük harf duyarsızdır, boş kod
 // Türkiye'dir (bugünkü kullanıcılar). Profili bağlanmamış ülkede faiz yıllık
 // sorulur (spec/countries/README.md › "Profili olmayan ülke"); asgari ödeme
-// bugünkü varsayılandır (%20).
+// bugünkü varsayılandır (%20), hafta Pazartesi başlar.
 func MarketFor(country string) Market {
 	c := strings.ToUpper(strings.TrimSpace(country))
 	if c == "" {
@@ -68,7 +71,8 @@ func MarketFor(country string) Market {
 	if m, ok := markets[c]; ok {
 		return m
 	}
-	return Market{Country: c, InterestBasis: InterestAnnual, Minimum: MinimumPaymentRule{Percent: DefaultMinimumPaymentPercent}}
+	return Market{Country: c, InterestBasis: InterestAnnual, WeekStart: time.Monday,
+		Minimum: MinimumPaymentRule{Percent: DefaultMinimumPaymentPercent}}
 }
 
 // currencyCountries taban para biriminden ülke (ProfileCountry).

@@ -10,7 +10,7 @@ import (
 )
 
 // Hatırlatmaların hesapları sunucunun hesap motorundan gelir (internal/calc):
-// takvim (calc.Clock: kullanıcının saat dilimi, hafta Pazartesi başlar, gün
+// takvim (calc.Clock: kullanıcının saat dilimi, hafta ülkeye göre başlar, gün
 // farkı takvim günüdür), bütçe harcaması ve durumu (calc.BudgetStatuses),
 // borç hesapları (calc.DebtAccounts) ve haftalık harcama (calc.SpendWindowOf).
 // Bu dosya yalnızca saat dilimini kurar ve calc sonuçlarını hatırlatma
@@ -165,12 +165,13 @@ type spending struct {
 	topAmount decimal.Decimal
 }
 
-// weekSpending at'ın haftasının (Pazartesi 00:00 – sonraki Pazartesi, yerel)
-// giderleri (calc.SpendWindowOf: türü expense, kategorisi income olmayan
-// hareketler). En çok harcanan kategori tutara göre, eşitse kategori sırasıyla.
+// weekSpending at'ın gününde biten haftanın (yerel, 7 takvim günü; at
+// haftanın son günüdür: Pazar ya da ABD ve Kanada'da Cumartesi) giderleri
+// (calc.SpendWindowOf: türü expense, kategorisi income olmayan hareketler). En
+// çok harcanan kategori tutara göre, eşitse kategori sırasıyla.
 func weekSpending(txs []store.Transaction, at time.Time, loc *time.Location) spending {
 	clk := calc.NewClock(at, loc)
-	from := clk.WeekStart(at)
+	from := clk.AddDays(-6, clk.StartOfDay(at))
 	w := calc.SpendWindowOf(txs, from, clk.AddDays(6, from), 0, clk, nil)
 	out := spending{total: w.Total}
 	if len(w.ByCategory) > 0 {

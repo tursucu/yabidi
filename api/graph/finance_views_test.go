@@ -54,7 +54,7 @@ fragment V on FinanceView {
 	` + rawFields + `
 	txExtras: transactions { id installmentTotalAmount }
 	annualRates: accounts { id annualInterestPercent }
-	marketRules { country interestBasis }
+	marketRules { country interestBasis weekStart }
 	dashboard {
 		netWorth { value assets liabilities changeThisMonth }
 		month { ...Month }
