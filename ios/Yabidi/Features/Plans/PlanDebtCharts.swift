@@ -26,9 +26,11 @@ struct PlanPayoffTimelineChart: View {
     /// Gösterilen en uzun süre (10 yıl).
     private static let maxMonths = 120
 
-    /// Gösterilen ay sayısı (en az 1, en çok 120).
+    /// Gösterilen ay sayısı: kapanışı kapsayan sabit ölçek (1, 2, 5 ya da 10 yıl). Ölçek kapanışa tam oturmadığı için
+    /// bütçe değişince çubuk kısalıp uzar; 10 yıldan uzun kapanış pencerenin sonunda okla gösterilir.
     private var total: Int {
-        min(Self.maxMonths, max(1, months, rows.compactMap(\.month).max() ?? 1))
+        let needed = max(1, months, rows.compactMap(\.month).max() ?? 1)
+        return [12, 24, 60].first { needed <= $0 } ?? Self.maxMonths
     }
 
     /// İki yıldan uzun planlarda eksen yıl gösterir; aylık ızgara çok sıklaşırdı.
@@ -187,6 +189,64 @@ private struct PlanContinueDot: View {
                 .foregroundStyle(Color.ybSurface)
         }
         .frame(width: 14, height: 14)
+    }
+}
+
+// MARK: - Kalan borç (plan boyunca)
+
+/// Toplam borç kartındaki eğri: bugünkü toplam borcun seçili yöntem ve bütçeyle ay ay azalışı (sunucunun
+/// `totalBalance` serisi), kapanış ayında sıfır. Bütçe değişince eğim ve bitiş ayı değişir. Tutar yazmaz (gizli
+/// modda da güvenli); eksende "Şimdi" ve kapanış ayı.
+struct PlanBalanceChart: View {
+    let values: [Decimal]
+
+    private struct Point: Identifiable {
+        let month: Int
+        let value: Double
+        var id: Int { month }
+    }
+
+    private var points: [Point] { values.enumerated().map { Point(month: $0.offset, value: $0.element.doubleValue) } }
+    private var lastIndex: Int { max(values.count - 1, 1) }
+
+    var body: some View {
+        let pts = points
+        let top = max(pts.map(\.value).max() ?? 0, 1)
+        Chart {
+            ForEach(pts) { p in
+                AreaMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), p.month),
+                         y: .value(String(localized: .debtsTotalDebt), p.value))
+                    .foregroundStyle(Color.ybPrimary.opacity(0.12))
+                    .interpolationMethod(.monotone)
+                LineMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), p.month),
+                         y: .value(String(localized: .debtsTotalDebt), p.value))
+                    .foregroundStyle(Color.ybPrimary)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            if let last = pts.last {
+                PointMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), last.month),
+                          y: .value(String(localized: .debtsTotalDebt), last.value))
+                    .symbol { PlanEndDot(color: .ybPositive, size: 10) }
+            }
+        }
+        .chartXScale(domain: 0...lastIndex)
+        .chartYScale(domain: 0...top)
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks(values: [0, lastIndex]) { value in
+                AxisValueLabel(anchor: value.as(Int.self) == 0 ? .topLeading : .topTrailing) {
+                    if let i = value.as(Int.self) {
+                        Text(i == 0 ? String(localized: .debtsChartStrategyNowTick)
+                                    : Fmt.monthYearShort(AppClock.addMonths(i, to: AppClock.today)))
+                            .font(.caption2)
+                            .foregroundStyle(Color.ybTextSecondary)
+                    }
+                }
+            }
+        }
+        .frame(height: 84)
+        .accessibilityHidden(true) // Kart toplam borcu ve borçsuz tahminini zaten söylüyor.
     }
 }
 

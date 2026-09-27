@@ -148,6 +148,10 @@ struct PlanDebtsSection: View {
                     .foregroundStyle(.ybText)
                 YBProgressBar(value: store.debtPaidRatio, state: .done)
             }
+            // Kalan borcun plan boyunca azalışı; faizsiz borçta da görünür, bütçe değişince eğimi değişir.
+            if plan.totalBalance.count > 1 {
+                PlanBalanceChart(values: plan.totalBalance.map(\.value))
+            }
             YBDivider()
             HStack(alignment: .top, spacing: YBSpace.s3) {
                 KVItem(label: .debtsDebtFreeEstimate,
