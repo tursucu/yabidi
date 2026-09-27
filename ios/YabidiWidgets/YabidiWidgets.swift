@@ -23,9 +23,11 @@ struct YabidiEntry: TimelineEntry {
     /// Özet güncellenemedi: son rakamlar "güncellenemedi" notuyla gösterilir.
     var isStale = false
 
-    /// Galeri, yer tutucu ve örnek veri modu: örnek görünüm.
-    static func sample(at date: Date = .now) -> YabidiEntry {
-        YabidiEntry(date: date, content: FinanceView.demo.map { .summary(WidgetSummary(view: $0)) } ?? .openApp)
+    /// Galeri, yer tutucu ve örnek veri modu: örnek görünüm. Galeri ve yer tutucu Türkiye setini gösterir
+    /// (`DemoMarket`); örnek veri modunda uygulamanın seti.
+    static func sample(market: DemoMarket = .tr, at date: Date = .now) -> YabidiEntry {
+        let view = market == .tr ? FinanceView.demo : FinanceView.demoFile(for: market)?.financeView
+        return YabidiEntry(date: date, content: view.map { .summary(WidgetSummary(view: $0)) } ?? .openApp)
     }
 
     static func openApp(at date: Date = .now) -> YabidiEntry {

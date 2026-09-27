@@ -63,8 +63,8 @@ struct WidgetSummary: Decodable, Equatable, Sendable {
 }
 
 extension WidgetSummary {
-    /// Örnek veri modu ve widget galerisi: sunucunun önceden hesapladığı örnek görünümden (spec/mock-view.json).
-    /// Değerler görünümden seçilir ve sıralanır, hesaplanmaz.
+    /// Örnek veri modu ve widget galerisi: sunucunun önceden hesapladığı örnek görünümden (spec/mock-view*.json).
+    /// Değerler görünümden seçilir ve sıralanır, hesaplanmaz; tutarlar setin taban para birimindedir.
     init(view: FinanceView) {
         let dashboard = view.dashboard
         let overview = dashboard.budget
@@ -73,15 +73,16 @@ extension WidgetSummary {
             .sorted { $0.progress > $1.progress }
             .prefix(2)
             .map { BudgetLine(category: $0.category, spent: $0.spent, limit: $0.limit, progress: $0.progress, state: $0.state) }
+        let currency = view.profile.baseCurrency
         self.init(
-            today: view.today, amountsHidden: view.profile.amountsHidden,
+            today: view.today, currency: currency, amountsHidden: view.profile.amountsHidden,
             todayTotal: dashboard.todayTotal, todayCount: dashboard.todayTransactionIDs.count,
             budget: Budget(month: overview.month ?? view.currentMonth, count: overview.lines.count, limit: overview.limitTotal,
                            spent: overview.spentTotal, remaining: overview.remaining, progress: overview.progress,
                            state: overview.state, daysLeft: view.daysLeftInMonth, critical: Array(critical)),
             netWorth: NetWorth(value: dashboard.netWorth.value, changeThisMonth: dashboard.netWorth.changeThisMonth),
             nextPayment: dashboard.upcomingPayments.first.map {
-                Payment(accountId: $0.accountID, title: $0.title, kind: $0.kind, currency: "TRY", date: $0.date,
+                Payment(accountId: $0.accountID, title: $0.title, kind: $0.kind, currency: currency, date: $0.date,
                         daysLeft: $0.daysLeft, amount: $0.amount)
             })
         if amountsHidden { self = masked }

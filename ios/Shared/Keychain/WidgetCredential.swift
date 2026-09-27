@@ -9,8 +9,8 @@ nonisolated enum WidgetCredential: Codable, Equatable, Sendable {
     /// değildir: widget onunla oturumu yenileyemez ve düşüremez. `server` yalnızca DEBUG'da yazılır: uygulama
     /// `-ybAPIBaseURL` ile başka sunucuya bağlıysa widget da token'ı aldığı sunucuya gider.
     case live(token: String, expiresAt: Date, server: URL?)
-    /// Uygulama örnek veri modunda açıldı: widget örnek görünümü gösterir.
-    case demo
+    /// Uygulama örnek veri modunda açıldı: widget aynı pazarın örnek görünümünü gösterir (`DemoMarket` ham değeri).
+    case demo(market: String)
 
     private static let service = "com.yabidi.widget"
     private static let account = "credential"

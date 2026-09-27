@@ -109,7 +109,7 @@ actor WidgetSummaryClient {
 }
 
 /// Widget'ların zaman çizelgesi.
-/// - Örnek veri modu (uygulama örnek verilerle açıldı): örnek görünüm.
+/// - Örnek veri modu (uygulama örnek verilerle açıldı): uygulamanın pazarındaki örnek görünüm.
 /// - Token yok, süresi dolmuş ya da sunucu reddetti: "yabidi’yi aç". Uygulama giriş yapınca widget'ları yeniden yükler.
 /// - Özet geldi: şimdi taze rakamlar; yenileme 30 dk sonra, gece yarısı daha yakınsa hemen ardından ("Bugün" sıfırlanır).
 ///   WidgetKit o zamana kadar yenileyemezse 1 saat sonra (ya da gece yarısında) aynı rakamlar "güncellenemedi" notuyla
@@ -121,17 +121,17 @@ nonisolated enum WidgetTimeline {
     static let retryInterval: TimeInterval = 15 * 60
 
     enum Source: Sendable {
-        case demo
+        case demo(DemoMarket)
         case signedOut
         case live(token: String, server: WidgetServer)
     }
 
     /// Keychain'deki kimlik (uygulama yazar); widget yalnızca okur.
     static func source(now: Date) -> Source {
-        if DataMode.current == .demo { return .demo }
+        if DataMode.current == .demo { return .demo(DemoMarket.current) }
         switch WidgetCredential.load() {
-        case .demo?:
-            return .demo
+        case .demo(let market)?:
+            return .demo(DemoMarket(rawValue: market) ?? .tr)
         case let .live(token, expiresAt, server)? where expiresAt > now:
             return .live(token: token, server: WidgetServer.resolve(tokenServer: server))
         default:
@@ -141,8 +141,8 @@ nonisolated enum WidgetTimeline {
 
     static func make(now: Date = .now) async -> Timeline<YabidiEntry> {
         switch source(now: now) {
-        case .demo:
-            return Timeline(entries: [.sample(at: now)], policy: .never)
+        case .demo(let market):
+            return Timeline(entries: [.sample(market: market, at: now)], policy: .never)
         case .signedOut:
             return Timeline(entries: [.openApp(at: now)], policy: .never)
         case .live(let token, let server):
@@ -174,8 +174,8 @@ nonisolated enum WidgetTimeline {
             if let last = await WidgetSummaryClient.shared.lastSummary(token: used) {
                 return Timeline(entries: [YabidiEntry(date: now, content: .summary(last), isStale: true)], policy: .after(retry))
             }
-            // Bu süreçte özet yok: boş zaman çizelgesi. WidgetKit elindeki son girişi göstermeyi sürdürür; o giriş
-            // saati gelince kendiliğinden "güncellenemedi"ye geçer.
+            // Bu süreçte özet yok: boş zaman çizelgesi. WidgetKit ekrandaki son girişi göstermeyi sürdürür (simülatörde
+            // denendi); rakam uydurulmaz, 15 dk sonra yeniden denenir.
             return Timeline(entries: [], policy: .after(retry))
         }
     }

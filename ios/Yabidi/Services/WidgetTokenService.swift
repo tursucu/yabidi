@@ -41,7 +41,7 @@ final class WidgetTokenService {
         started = true
         guard DataMode.current == .live else {
             do {
-                try WidgetCredential.save(.demo)
+                try WidgetCredential.save(.demo(market: DemoMarket.current.rawValue))
             } catch {
                 Self.log.error("widget örnek işareti yazılamadı: \(String(describing: error), privacy: .public)")
             }
@@ -49,7 +49,7 @@ final class WidgetTokenService {
             return
         }
         // Önceki açılış örnek moddaydı: token alınamasa da widget örnek rakamları gerçekmiş gibi göstermesin.
-        if WidgetCredential.load() == .demo { try? WidgetCredential.delete() }
+        if case .demo? = WidgetCredential.load() { try? WidgetCredential.delete() }
         userChanged(to: auth.user?.id)
         observeSession()
         foregroundTask = Task { [weak self] in
