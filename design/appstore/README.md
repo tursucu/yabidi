@@ -6,8 +6,10 @@
 | Klasör | Mağaza dili | Örnek veri | Durum |
 | --- | --- | --- | --- |
 | `en-US/` | English (U.S.) | ABD seti | İngilizce arayüz |
-| `tr/` | Türkçe | Türkiye seti | Türkçe çoğul düzeltmesinden sonra üretilecek |
-| `en-CA/` | English (Canada) | Kanada seti | henüz üretilmedi: `ios/scripts/appstore-shots.sh ca en-CA` |
+| `en-CA/` | English (Canada) | Kanada seti | borç grafiği düzeltmesiyle yeniden üretiliyor |
+| `tr/` | Türkçe | Türkiye seti | Türkçe arayüz |
+
+fr-CA için alt yazı yazılmadı; gerekirse `appstore-captions.json`'a eklenip `appstore-shots.sh ca fr-CA` çalıştırılır.
 
 Her klasörde `manifest.json` görüntülerin hangi commit'ten, hangi arayüz diliyle üretildiğini yazar. Arayüz dili
 mağaza dilinden farklıysa (`"draft": true`) görüntülerin üstünde "DRAFT … do not upload" etiketi durur; bunlar
@@ -34,9 +36,11 @@ Alt yazılar `ios/scripts/appstore-captions.json`'da (elle düzenlenir; en çok 
 | `05-goals` | Planlar › Hedefler | Save for what matters | Hedeflerin için biriktir |
 | `06-assistant-ask` | Asistan "Bu ay yeme-içmeye ne kadar harcadım?" sorusunu kendi rakamlarıyla cevaplar | Talk to your money | Paranla konuş |
 
-Doğruluk kuralları: yalnızca v1'deki özellikler (fiş ve ekstre okuma, banka bağlantısı yok ve görünmez); tavsiye dili
-yok; görüntüde uygulama fiyatı yok (kural 2.3.7); yalnızca örnek veri. Asistan ekranlarında "You're talking to AI",
-"tavsiye vermem" notu, onay kartı ve "Report" gerçek uygulamadaki gibi görünür.
+Doğruluk kuralları: yalnızca derlemede olan özellikler (banka bağlantısı v1'de yok); tavsiye dili yok; görüntüde
+uygulama fiyatı yok (kural 2.3.7); yalnızca örnek veri. Asistana belge ekleme (fotoğraf, PDF) v1 kararı
+(docs/decisions/launch-v1.md › Güncelleme) ama bugünkü derlemede kapalı (`Capabilities.documentReading`); açılınca
+asistan ekranları yeniden çekilir, alt yazılar ancak o zaman fişten söz edebilir. Asistan ekranlarında
+"You're talking to AI", "tavsiye vermem" notu, onay kartı ve "Report" gerçek uygulamadaki gibi görünür.
 
 ## Yeniden üretme
 
