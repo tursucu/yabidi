@@ -18,6 +18,10 @@ ios/.build/
 # Node
 node_modules/
 
+# Python (i18n/tools)
+__pycache__/
+*.pyc
+
 # Go / API
 api/tmp/
 api/bin/
