@@ -443,14 +443,26 @@ func TestDeleteUserDataRemovesBilling(t *testing.T) {
 	f.expect(f.b, PlanPremium, "ACTIVE")
 }
 
-// İnceleme hesabı (users.reviewAccount) aboneliği olmadan Premium'dur: hak, IsPremium (sohbet kotası) ve AIQuota.
-// Hesap okunamazsa hata döner (ücretsiz sayılıp sessizce 402 verilmez).
+// usersDown kullanıcı kaydı okunamayan depo (abonelik kayıtları okunur).
+type usersDown struct{ store.Store }
+
+func (usersDown) GetUser(context.Context, store.ID) (store.User, error) {
+	return store.User{}, errors.New("users okunamadı")
+}
+
+// İnceleme hesabı (users.reviewAccount; inceleme girişi yazar) aboneliği olmadan Premium'dur: hak, IsPremium
+// (sohbet kotası) ve AIQuota. İşaret kalkınca ücretsiz. Hesap okunamazsa hata döner (ücretsiz sayılıp sessizce
+// 402 verilmez); silinmiş kullanıcı ücretsizdir.
 func TestReviewAccountIsPremium(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
-	reviewers := map[store.ID]bool{f.a.ID: true}
-	var lookupErr error
-	f.svc.ReviewAccount = func(_ context.Context, id store.ID) (bool, error) { return reviewers[id], lookupErr }
+	setReview := func(on bool) {
+		t.Helper()
+		if _, err := f.store.UpsertUser(ctx, store.ProviderApple, "sub-a", store.Profile{ReviewAccount: &on}, f.now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setReview(true)
 
 	e := f.expect(f.a, PlanPremium, "")
 	if e.Subscription != nil {
@@ -469,8 +481,15 @@ func TestReviewAccountIsPremium(t *testing.T) {
 	}
 	f.now = t0.Add(40 * day)
 	f.expect(f.a, PlanPremium, "EXPIRED")
+	// İşaret kalkınca (adres listeden çıktı, normal kodla girdi) ücretsiz.
+	setReview(false)
+	f.expect(f.a, PlanFree, "EXPIRED")
+	// Kullanıcı kaydı yok: ücretsiz, hata değil.
+	if premium, err := f.svc.IsPremium(ctx, store.NewID()); err != nil || premium {
+		t.Fatalf("kayıtsız kullanıcı: %v %v", premium, err)
+	}
 	// Hesap okunamazsa hata.
-	lookupErr = errors.New("users okunamadı")
+	f.svc.Store = usersDown{f.store}
 	if _, err := f.svc.IsPremium(ctx, f.b.ID); err == nil {
 		t.Fatal("hata yutulmamalı")
 	}

@@ -39,11 +39,14 @@ import (
 )
 
 // Store sohbetin ihtiyaç duyduğu depo yöntemleri: sohbetler, hafıza, finans
-// verisi (bağlam ve veri araçları için) ve kota sayacı.
+// verisi (bağlam ve veri araçları için), kota sayacı, yapay zeka onayı ve
+// kurulumdaki örnek mesaj.
 type Store interface {
 	store.Chats
 	ListMemory(ctx context.Context, userID store.ID) ([]store.MemoryItem, error)
 	LedgerState(ctx context.Context, userID store.ID) (store.LedgerState, error)
+	AssistantSettings(ctx context.Context, userID store.ID) (store.AssistantSettings, error)
+	ClaimAIIntro(ctx context.Context, userID store.ID, now time.Time) (bool, error)
 	quotaStore
 }
 
@@ -69,7 +72,8 @@ type Handler struct {
 	HistoryLimit int
 	LockTTL      time.Duration
 	TurnTimeout  time.Duration
-	// Rates TRY dışı tutarların çevrimi; nil ise calc.PhoneRates (GraphQL görünümleriyle aynı).
+	// Rates kur tablosu; nil ise calc.PhoneRates (GraphQL görünümleriyle aynı).
+	// Toplamlar kullanıcının taban para biriminde hesaplanır: Rates.In(profile.baseCurrency).
 	Rates calc.Rates
 	// Quota ücretsiz planın aylık mesaj sınırı; nil ise sayılmaz (testler, eval).
 	Quota *Quota
@@ -139,7 +143,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	locale := normalizeLocale(req.Locale)
+	r = r.WithContext(withLocale(r.Context(), locale))
 	tx := textsFor(locale)
+	// Yapay zeka veri paylaşımı onayı yoksa hiçbir şey kaydedilmez, model çağrılmaz (consent.go).
+	settings, err := h.Store.AssistantSettings(r.Context(), p.UserID)
+	if err != nil {
+		h.internal(w, r, "yapay zeka onayı okunamadı", err)
+		return
+	}
+	if !consentValid(settings) {
+		writeConsentRequired(w, locale)
+		return
+	}
 	needsModel := req.Message != nil || len(req.ToolResults) > 0
 	if needsModel && h.AI == nil {
 		st := startStream(w)
@@ -159,7 +174,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.internal(w, r, "finans verisi okunamadı", err)
 			return
 		}
-		if req.Message != nil && h.Quota != nil {
+		// Kurulumdaki örnek mesaj (ilk çalıştırma çipi, intro) kullanıcı başına bir kez kotadan düşmez.
+		free := false
+		if req.Message != nil && h.Quota != nil && req.Intro && settings.IntroUsedAt == nil {
+			if free, err = h.Store.ClaimAIIntro(ctx, p.UserID, now); err != nil {
+				h.internal(w, r, "örnek mesaj yazılamadı", err)
+				return
+			}
+		}
+		if req.Message != nil && h.Quota != nil && !free {
 			if charge, ok = h.charge(w, r, p.UserID, book.Clock, locale); !ok {
 				return
 			}
@@ -173,7 +196,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			conv, err = h.Store.GetConversation(ctx, p.UserID, id)
 		}
 		if errors.Is(err, store.ErrNotFound) {
-			httpx.WriteError(w, http.StatusNotFound, "not_found", "Sohbet bulunamadı.")
+			httpx.WriteError(w, http.StatusNotFound, "not_found", message(locale, "error.notFound"))
 			return
 		}
 		if err != nil {
@@ -197,7 +220,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.Store.LockConversation(ctx, p.UserID, conv.ID, now.Add(h.LockTTL), now); err != nil {
 		if errors.Is(err, store.ErrBusy) {
-			httpx.WriteError(w, http.StatusConflict, "conversation_busy", "Bu sohbette bir cevap sürüyor.")
+			httpx.WriteError(w, http.StatusConflict, "conversation_busy", message(locale, "error.conversationBusy"))
 			return
 		}
 		h.internal(w, r, "sohbet kilitlenemedi", err)
@@ -230,7 +253,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		saved, err := h.Store.AppendMessages(ctx, p.UserID, conv.ID, []store.Message{turn}, now)
 		if err != nil {
 			h.log().Error("olay kaydedilemedi", "err", err)
-			st.error("internal", "Kaydedilemedi.")
+			st.error("internal", message(locale, "error.saveFailed"))
 			return
 		}
 		st.done(saved[0].ID.Hex(), StopRecorded, conv.ID.Hex())
@@ -246,12 +269,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	specs := allowedTools(req.Tools)
 	run := &turnRun{
 		h: h, st: st, userID: p.UserID, conv: conv, locale: locale, tx: tx,
-		allowed: map[string]bool{},
-		cards:   cardTools(req.Tools),
-		book:    book,
-		vc:      vctx{Currency: snap.Currency, Locale: locale},
-		system:  []anthropic.TextBlockParam{{Text: tx.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}},
-		tools:   toolParams(specs),
+		currency: book.Rates.Base(),
+		allowed:  map[string]bool{},
+		cards:    cardTools(req.Tools),
+		book:     book,
+		vc:       vctx{Currency: snap.Currency, Locale: locale},
+		system:   []anthropic.TextBlockParam{{Text: tx.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}},
+		tools:    toolParams(specs),
 	}
 	for _, s := range specs {
 		run.allowed[s.Name] = true
@@ -283,12 +307,14 @@ func (h *Handler) loadBook(ctx context.Context, userID store.ID, now time.Time) 
 		return nil, err
 	}
 	derived := ledger.Derive(userID, raw, now, h.Rates)
-	return calc.NewBook(derived.State, derived.Clock, h.Rates), nil
+	// Toplamlar, anlık görüntü ve veri araçları kullanıcının taban para biriminde
+	// (profile.baseCurrency; boşsa TRY). Bakiyeler hesabın kendi biriminde kalır.
+	return calc.NewBook(derived.State, derived.Clock, h.Rates.In(derived.State.Profile.BaseCurrency)), nil
 }
 
 func (h *Handler) internal(w http.ResponseWriter, r *http.Request, what string, err error) {
 	h.log().Error(what, "err", err, "requestId", httpx.GetRequestID(r.Context()))
-	httpx.WriteError(w, http.StatusInternalServerError, "internal", "Beklenmeyen bir hata oldu.")
+	httpx.WriteError(w, http.StatusInternalServerError, "internal", message(localeFrom(r.Context()), "error.internal"))
 }
 
 // validateRequest istemci hatalarını yakalar; boş kod geçerli demektir.
@@ -336,27 +362,17 @@ func validateRequest(req *Request) (string, string) {
 	return "", ""
 }
 
-func normalizeLocale(l string) string {
-	l = strings.TrimSpace(l)
-	if isEnglish(l) {
-		return l
-	}
-	return "tr-TR"
-}
-
-func isEnglish(locale string) bool {
-	return strings.HasPrefix(strings.ToLower(locale), "en")
-}
-
 // turnRun bir isteğin model döngüsüdür.
 type turnRun struct {
-	h       *Handler
-	st      *stream
-	userID  store.ID
-	conv    store.Conversation
-	locale  string
-	tx      texts
-	allowed map[string]bool
+	h      *Handler
+	st     *stream
+	userID store.ID
+	conv   store.Conversation
+	locale string
+	tx     texts
+	// currency kullanıcının taban para birimi (profil); tutar belirteçleri bununla.
+	currency string
+	allowed  map[string]bool
 	// cards istemcinin kartını çizebildiği araçlar (veri aracının kartı yalnızca bunlara gider).
 	cards map[string]bool
 	// book kullanıcının finans hâli: veri araçları sunucuda bununla hesaplanır.
@@ -469,7 +485,7 @@ func (t *turnRun) streamStep(ctx context.Context) (anthropic.Message, error) {
 	stream := t.h.AI.Messages.NewStreaming(ctx, params)
 	defer stream.Close()
 	var msg anthropic.Message
-	filter := textfmt.NewFilter(t.locale)
+	filter := textfmt.NewFilterFor(t.locale, t.currency)
 	kinds := map[int64]string{}
 	for stream.Next() {
 		ev := stream.Current()
@@ -641,37 +657,33 @@ func (t *turnRun) fail(ctx context.Context, err error) {
 	t.st.error(code, msg)
 }
 
+// classify hatayı akış hata koduna ve kullanıcının dilindeki metne çevirir.
 func classify(err error, locale string) (string, string) {
-	en := isEnglish(locale)
-	pick := func(tr, eng string) string {
-		if en {
-			return eng
-		}
-		return tr
-	}
 	var apiErr *anthropic.Error
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		return "timeout", pick("Cevap zaman aşımına uğradı. Tekrar dene.", "The reply timed out. Please try again.")
+		return "timeout", message(locale, "error.timeout")
 	case errors.As(err, &apiErr):
 		switch apiErr.StatusCode {
 		case http.StatusUnauthorized, http.StatusForbidden:
 			return "ai_unavailable", textsFor(locale).AIUnavailable
 		case http.StatusTooManyRequests:
-			return "ai_rate_limited", pick("Asistan şu an çok yoğun. Biraz sonra tekrar dene.", "The assistant is busy right now. Please try again shortly.")
+			return "ai_rate_limited", message(locale, "error.busy")
 		case http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout, 529:
-			return "ai_overloaded", pick("Asistan şu an çok yoğun. Biraz sonra tekrar dene.", "The assistant is busy right now. Please try again shortly.")
+			return "ai_overloaded", message(locale, "error.busy")
 		default:
-			return "ai_error", pick("Asistan cevap veremedi. Tekrar dene.", "The assistant could not reply. Please try again.")
+			return "ai_error", message(locale, "error.failed")
 		}
 	default:
-		return "internal", pick("Beklenmeyen bir hata oldu. Tekrar dene.", "Something went wrong. Please try again.")
+		return "internal", message(locale, "error.internal")
 	}
 }
 
 // contextBlock anlık görüntü ve hafızayı veri olarak işaretleyen metin bloğu.
 func (t *turnRun) contextBlock(snap *Snapshot, memory []store.MemoryItem) string {
 	var b strings.Builder
+	// İngilizce istemle konuşulan dillerde cevap dili ve uyarı cümlesi (Türkçede boş).
+	b.WriteString(languageContext(t.locale))
 	b.WriteString("<finance_snapshot>\n")
 	b.WriteString(snap.promptJSON())
 	b.WriteString("\n</finance_snapshot>\n<user_memory note=\"")

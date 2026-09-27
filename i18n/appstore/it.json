@@ -1,0 +1,23 @@
+{
+  "locale": "it",
+  "storefronts": [
+    "IT",
+    "SM",
+    "VA",
+    "CH"
+  ],
+  "state": "machine",
+  "updated": "2026-09-27",
+  "positioning": "Gestore di finanze personali con intelligenza artificiale",
+  "name": "yabidi: spese e budget con IA",
+  "subtitle": "Entrate, uscite e risparmio",
+  "promotionalText": "Scrivi o parla con l’assistente IA di yabidi: mette in ordine i tuoi soldi, tiene d’occhio i budget e pianifica come saldare i debiti. Simulazione, non consulenza.",
+  "description": "yabidi è il tuo gestore di finanze personali con intelligenza artificiale. Scrivi o parla con l’assistente e lui mette in ordine i tuoi soldi: registra le spese, tiene aggiornati i budget, segue i tuoi obiettivi di risparmio e prepara un piano per saldare i debiti.\n\nParla dei tuoi soldi\n• Scrivi o di’ “caffè 1,50 €” oppure “ieri 45 € al supermercato” e l’assistente li trasforma in movimenti da confermare\n• Chiedi dove sono finiti i soldi questo mese, come vanno i budget o entro quando potresti essere senza debiti\n• Detta invece di scrivere, oppure aggiungi una spesa con Siri\n• L’assistente parla solo di soldi, risponde con i numeri dei tuoi dati e non cambia nulla senza la tua conferma. È sempre indicato che si tratta di un’IA.\n\nBudget sempre aggiornati\n• Un budget mensile per ogni categoria\n• Un avviso quando un budget è quasi esaurito e quando lo superi\n• Un riepilogo settimanale delle spese\n\nObiettivi e rimborso dei debiti\n• Obiettivi di risparmio con i progressi e una data di arrivo stimata\n• Un piano di rimborso per carte di credito, prestiti e soldi che devi ad amici o familiari\n• Confronta i metodi valanga e palla di neve e scopri cosa potrebbe cambiare con un versamento extra\nOgni proiezione è una simulazione, non consulenza. I numeri vengono dal motore di calcolo di yabidi, non dall’IA.\n\nPromemoria al momento giusto\n• Prima della scadenza di una carta o di una rata\n• Il giorno prima di bollette e abbonamenti ricorrenti\n• Quando un budget è quasi esaurito, più un riepilogo settimanale\n\nTutti i tuoi conti in un unico posto\nConti bancari, contanti, carte di credito, prestiti e investimenti si sommano nel tuo patrimonio netto. Conti e saldi li inserisci tu; yabidi non ti chiede mai il numero completo della carta, il CVV o le credenziali della banca.\n\nPrivacy prima di tutto\n• Nascondi tutti gli importi con un tocco\n• Blocca l’app con Face ID\n• Accedi con Apple, Google o email\n• Elimina account e dati dall’app quando vuoi\n\nNella schermata Home\nWidget per le spese di oggi, il budget e il patrimonio netto.\n\nVuoi prima dare un’occhiata? Prova yabidi con dati di esempio, senza registrarti.\n\nCon yabidi Premium sparisce il limite mensile di messaggi all’assistente. Il pagamento viene addebitato sul tuo Apple Account. L’abbonamento si rinnova automaticamente, a meno che non venga annullato almeno 24 ore prima della fine del periodo in corso. Puoi gestirlo o annullarlo nelle impostazioni del tuo Apple Account.\n\nyabidi non offre consulenza finanziaria, sugli investimenti, fiscale o legale.",
+  "keywords": "gestione,bilancio,familiare,soldi,finanze,personali,mensili,abbonamenti,assistente,AI,debiti",
+  "whatsNew": "Ecco yabidi, il tuo gestore di finanze personali con intelligenza artificiale. Scrivi o parla per registrare le spese, impostare i budget, risparmiare per un obiettivo e pianificare il rimborso dei debiti.",
+  "notes": [
+    "Repositioned on 27 Sep 2026 to the launch positioning (AI-powered personal finance manager: the assistant with chat and voice first, then budgets, goals, the debt payoff plan and reminders). Same claims and limits as en-US: no receipt or statement scanning, no bank connection, no advice. \"Voice\" means keyboard dictation plus the Siri shortcut.",
+    "\"IA\" moved into the name, so it left the keywords; \"AI\" stays as a keyword because Italians search both. Keywords repeat no word from the name or subtitle.",
+    "Europe launches after the US, Canada and Turkey; review this copy with a native marketer before release."
+  ]
+}

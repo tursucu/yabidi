@@ -182,8 +182,8 @@ func (s *Store) patchProfile(ctx context.Context, userID store.ID, p store.Finan
 
 func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	byUser := bson.D{{Key: "userId", Value: userID}}
-	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions,
-		s.devices, s.sentReminders, s.codes)
+	colls := append(s.financeCollections(), s.messages, s.convs, s.memory, s.tombstones, s.sessions, s.widgets,
+		s.devices, s.sentReminders, s.codes, s.reports)
 	for _, coll := range colls {
 		if _, err := coll.DeleteMany(ctx, byUser); err != nil {
 			return fmt.Errorf("%s: %w", coll.Name(), err)
@@ -206,8 +206,15 @@ func (s *Store) DeleteUserData(ctx context.Context, userID store.ID) error {
 	if _, err := s.photos.DeleteOne(ctx, byID); err != nil {
 		return fmt.Errorf("%s: %w", colPhotos, err)
 	}
+	if _, err := s.assistant.DeleteOne(ctx, byID); err != nil {
+		return fmt.Errorf("%s: %w", colAssistant, err)
+	}
 	if err := s.deleteUserBilling(ctx, userID); err != nil {
 		return err
+	}
+	// Apple token'ı silinmez, Apple'da iptal edilmek üzere kuyruğa taşınır (siwa işler).
+	if err := s.queueAppleRevocation(ctx, userID); err != nil {
+		return fmt.Errorf("%s: %w", colAppleRevocations, err)
 	}
 	// Kullanıcı kaydı en son: yarıda kalırsa kullanıcı yeniden girip tekrar silebilir.
 	if _, err := s.users.DeleteOne(ctx, byID); err != nil {

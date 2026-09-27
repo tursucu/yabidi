@@ -16,27 +16,30 @@ import (
 	"github.com/tursucu/yabidi/api/internal/memory"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
 )
 
 type billingEnv struct {
-	h       http.Handler
-	box     *inbox
-	store   *memstore.Store
-	signer  *billingtest.Signer
-	ai      *aitest.Server
-	billing *billing.Service
+	h      http.Handler
+	box    *inbox
+	store  *memstore.Store
+	signer *billingtest.Signer
+	ai     *aitest.Server
 }
 
 // newBillingServer gerçek yönlendirici: abonelik servisi test zinciriyle, sohbet sahte modelle ve ayda 1 ücretsiz mesajla.
+// İnceleme hesabı (reviewAddr) sabit koduyla girer (review_test.go).
 func newBillingServer(t *testing.T) billingEnv {
 	t.Helper()
 	st := memstore.New()
 	secret := []byte(strings.Repeat("s", 40))
 	box := &inbox{}
+	entry := review.Entry{Email: reviewAddr, CodeHMAC: review.CodeHMAC(review.Key(secret), reviewAddr, reviewCode), Dataset: "us"}
 	authSvc := &auth.Service{Store: st, Secret: secret, AccessTTL: 15 * time.Minute, RefreshTTL: time.Hour,
-		Codes: otp.NewService(st, secret), Mailer: box, DevToken: devToken}
+		Codes: otp.NewService(st, secret), Mailer: box, DevToken: devToken,
+		Review: review.NewAllowlist(secret, []review.Entry{entry})}
 	signer := billingtest.New(t)
 	billingSvc := &billing.Service{Store: st, FreeAIMessagesPerMonth: 1,
 		Verifier: &billing.Verifier{Roots: signer.Roots(), BundleID: billingtest.BundleID,
@@ -51,16 +54,21 @@ func newBillingServer(t *testing.T) billingEnv {
 		reminders: &reminder.Scheduler{Store: st, Push: &pushLog{}},
 		billing:   billingSvc,
 	}
-	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai, billing: billingSvc}
+	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai}
 }
 
-// İnceleme hesabı (users.reviewAccount; burada sahte okuyucu) aboneliksiz Premium'dur: me.plan PREMIUM, kota yok.
+// İnceleme hesabı sabit koduyla girer (users.reviewAccount işaretlenir) ve aboneliksiz Premium'dur: me.plan PREMIUM,
+// kota yok. Başka hesap ücretsiz kalır.
 func TestReviewAccountRoutes(t *testing.T) {
 	e := newBillingServer(t)
-	reviewer := emailLogin(t, e.h, e.box, "review-us@yabidi.com")
+	r := call(t, e.h, "/v1/auth/email/verify", "", map[string]any{"email": reviewAddr, "code": reviewCode})
+	if r.status != http.StatusOK {
+		t.Fatalf("inceleme girişi: %d %s", r.status, r.body)
+	}
+	reviewer := r.json(t)["accessToken"].(string)
 	other := emailLogin(t, e.h, e.box, "kisi@ornek.com")
-	reviewerID, _ := store.ParseID(e.me(t, reviewer)["id"].(string))
-	e.billing.ReviewAccount = func(_ context.Context, id store.ID) (bool, error) { return id == reviewerID, nil }
+	e.consent(t, reviewer)
+	e.consent(t, other)
 
 	me := e.me(t, reviewer)
 	if me["plan"] != "PREMIUM" || me["subscription"] != nil || me["aiQuota"].(map[string]any)["limit"] != nil {
@@ -94,6 +102,14 @@ func (e billingEnv) me(t *testing.T, token string) map[string]any {
 	return res["data"].(map[string]any)["me"].(map[string]any)
 }
 
+// consent yapay zeka onayını verir (sohbet onaysız 403 ai_consent_required).
+func (e billingEnv) consent(t *testing.T, token string) {
+	t.Helper()
+	if r := call(t, e.h, "/v1/me/ai-consent", token, map[string]any{"version": chat.AIConsentVersion}); r.status != http.StatusOK {
+		t.Fatalf("yapay zeka onayı: %d %s", r.status, r.body)
+	}
+}
+
 // chat bir mesaj gönderir; model çağrılacaksa cevabı senaryoya ekler. HTTP durumunu döndürür.
 func (e billingEnv) chat(t *testing.T, token string, answered bool) reply {
 	t.Helper()
@@ -122,6 +138,7 @@ func TestBillingFlow(t *testing.T) {
 	if token != store.AppAccountToken(userID) {
 		t.Fatalf("appAccountToken: %s", token)
 	}
+	e.consent(t, devToken)
 
 	// Ücretsiz planda ayda 1 mesaj: ikincisi 402.
 	if r := e.chat(t, devToken, true); r.status != http.StatusOK || !strings.Contains(string(r.body), `"stopReason":"end_turn"`) {

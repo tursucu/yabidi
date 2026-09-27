@@ -1105,7 +1105,9 @@
         "current": [
           "AssistantView.swift:121 composer",
           "AssistantView.swift:156 attachMenu",
-          "AssistantView.swift:209 sendButton"
+          "AssistantView.swift:209 sendButton",
+          "AssistantView.swift voiceMicButton (sesle yazma: mikrofon)",
+          "AssistantView.swift stopDictationButton (dinlerken durdur, ses düzeyi halkası)"
         ]
       },
       "android": {
@@ -1132,7 +1134,10 @@
           "AssistantCardViews.swift:562 sonuç",
           "AssistantCardViews.swift:42 AsstCardBox",
           "AssistantCardViews.swift:53 AsstCardHead",
-          "AssistantCardViews.swift:602 AsstCollapsedLine"
+          "AssistantCardViews.swift:602 AsstCollapsedLine",
+          "AssistantToolCardViews.swift AsstGoalDepositCard (hedefe para ekleme onayı)",
+          "AssistantToolCardViews.swift AsstDebtPaymentCard (borç ödemesi onayı)",
+          "AssistantToolCardViews.swift AsstAccountUpdateCard (kart/hesap bilgisi onayı)"
         ]
       },
       "android": {
@@ -1180,7 +1185,8 @@
         "target": "YBLimitMessage",
         "file": "ios/Yabidi/DesignSystem/Chat.swift",
         "current": [
-          "AssistantMessageViews.swift:280 AsstLimitMessage"
+          "AssistantMessageViews.swift:280 AsstLimitMessage",
+          "AssistantToolCardViews.swift AsstSupportCard (destek kaynakları: kriz, borç, kumar)"
         ]
       },
       "android": {
@@ -1335,7 +1341,8 @@
         "status": "todo",
         "name": "YbPermissionPrimer",
         "base": "Custom"
-      }
+      },
+      "notes": "YBPermissionPrimer (Templates.swift) hazır: asistanın yapay zeka onayı, mikrofon izni ve izin kapalı sayfaları kullanıyor (VoiceViews.swift AsstSheetContent). Kurulumdaki bildirim adımı ve kilit ekranı henüz kendi kopyasında."
     },
     {
       "id": "Paywall",
@@ -1505,7 +1512,12 @@
       "file": "ios/Yabidi/DesignSystem/Chat.swift",
       "current": [
         "AssistantCardViews.swift:42 AsstCardBox",
-        "AssistantCardViews.swift:53 AsstCardHead"
+        "AssistantCardViews.swift:53 AsstCardHead",
+        "AssistantToolCardViews.swift AsstBudgetOverviewCard",
+        "AssistantToolCardViews.swift AsstDebtsOverviewCard",
+        "AssistantToolCardViews.swift AsstGoalsOverviewCard",
+        "AssistantToolCardViews.swift AsstPortfolioCard",
+        "AssistantToolCardViews.swift AsstCardLink"
       ]
     },
     {
@@ -1616,6 +1628,26 @@
       "current": [
         "HomeShared.swift:19 HomeInfoPage"
       ]
+    },
+    {
+      "id": "FittedSheet",
+      "target": "YBFittedSheet",
+      "file": "ios/Yabidi/DesignSystem/Templates.swift",
+      "current": [
+        "VoiceViews.swift AsstSheetContent (onay, mikrofon izni, Bildir)"
+      ],
+      "notes": "Yüksekliği içeriğe uyan alttan sayfa; ConfirmDialog ile aynı düzen."
+    },
+    {
+      "id": "VoicePanel",
+      "target": "AsstVoicePanel (+ AsstVoiceLevel)",
+      "file": "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift",
+      "current": [
+        "VoiceViews.swift AsstVoicePanel (sesli sohbet paneli: çıkış, durum, canlı metin, ana düğme)",
+        "VoiceViews.swift AsstVoiceLevel (dört çubuklu ses düzeyi)",
+        "AssistantView.swift voiceToggle (başlıkta dalga düğmesi)"
+      ],
+      "notes": "Tasarım sisteminde yok (Android: YbVoicePanel). Bugünkü görünüm geçici; Claude Design'da tasarlanacak: open-questions.md › Asistan › Sesli sohbet modu."
     }
   ]
 }

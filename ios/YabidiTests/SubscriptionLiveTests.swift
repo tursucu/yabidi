@@ -43,6 +43,16 @@ nonisolated private struct LiveBackend: SubscriptionBackend {
         _ = try await post("graphql", ["query": "mutation { deleteMyAccount }"])
     }
 
+    /// Yapay zeka onayını verir (sohbet onaysız 403 `ai_consent_required`); güncel sürüm sunucudan okunur.
+    func grantAIConsent() async throws {
+        struct Consent: Decodable { let currentVersion: String }
+        var request = URLRequest(url: base.appending(path: "v1/me/ai-consent"))
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, _) = try await URLSession.shared.data(for: request)
+        let version = try JSONDecoder().decode(Consent.self, from: data).currentVersion
+        _ = try await post("v1/me/ai-consent", ["version": version])
+    }
+
     /// Bir sohbet mesajı gönderir; HTTP durumu (200 akış, 402 kota doldu). 429'da `Retry-After` kadar bekleyip yeniden dener.
     func chat() async throws -> Int {
         for _ in 0..<10 {
@@ -96,6 +106,7 @@ struct SubscriptionLiveTests {
     /// Yıllık deneme → iptal (yenileme kapalı) → iade → aylık → süre bitimi → geri yükleme; her adımda sunucunun planı.
     @Test func serverEntitlementFollowsStoreKit() async throws {
         if env["YB_E2E_RESET"] == "1" { try await backend.deleteAccount() }
+        try await backend.grantAIConsent()
         let store = AppStore(mode: .live)
         let service = SubscriptionService(backend: backend, isSignedIn: { true })
         service.attach(store)

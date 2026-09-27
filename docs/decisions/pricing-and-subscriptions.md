@@ -68,7 +68,7 @@
   - `notificationUUID` ile tekildir (`appStoreNotifications`, 180 gün TTL).
   - `SUBSCRIBED`, `DID_RENEW`, `DID_CHANGE_RENEWAL_STATUS`, `DID_FAIL_TO_RENEW` (ek süre), `EXPIRED`, `REFUND`, `REVOKE` ve listede olmayan türler aynı yoldan işlenir: içindeki imzalı işlem ve yenileme bilgisi kayda uygulanır.
   - `EXPIRED` ve `GRACE_PERIOD_EXPIRED` ek süreyi de kapatır. `TEST` yalnızca günlüğe yazılır.
-  - Ortamı kabul edilmeyen ama imzası geçerli bildirim 200 ile yok sayılır. İmzasız bildirim 400 alır. Yazılamazsa 500 döner; Apple yeniden dener.
+  - Ortamı kabul edilmeyen ama imzası geçerli bildirim 200 ile yok sayılır. İmzasız bildirim 400 alır. Yazılamazsa 500 döner; Apple production'da beş kez yeniden dener (1, 12, 24, 48 ve 72 saat arayla), sandbox'ta denemez.
 - **Hesap silme:** `deleteMyAccount`, kullanıcının abonelik kayıtlarını ve bunların bildirim kayıtlarını da siler. Apple aboneliği ayrıca iptal edilmelidir; Ayarlar'daki uyarı bunu söyler.
 - **Caddy:** yalnızca `POST /v1/webhooks/appstore` ve yalnızca `17.0.0.0/8`'den (Apple'ın bildirim ağı) anahtarsız geçer. Güvenlik başlıkları aynıdır (`deploy/README.md` 14. adım).
 
@@ -94,8 +94,9 @@
   - Kullanım koşulları ve Gizlilik politikası satırları yabidi.com'daki tam metni açar.
   - Olmayan Premium özellikleri kaldırıldı: iCloud yedekleme anahtarı ile "belge okuma, çoklu para birimi" bandı.
 - **Yerel test:** `ios/YabidiTests/Yabidi.storekit` Debug şemasının Run ayarına bağlıdır. İçinde iki ürün, ABD fiyatları ve yıllıkta 1 haftalık ücretsiz deneme vardır.
-  - Testler aynı dosyayla `SKTestSession` kurar: `YabidiTests/SubscriptionServiceTests`.
-  - Gerçek sunucuyla uçtan uca akış ve ekran görüntüleri: `ios/scripts/subscription-e2e.sh`.
+  - Mantık testleri (`SubscriptionServiceTests`) sahte StoreKit ve sahte sunucuyla her ortamda koşar (`StoreKitGateway`).
+  - `SKTestSession`'lı testler (`SubscriptionStoreKitTests`, `SubscriptionLiveTests`) aynı dosyayı kullanır. iOS 26.3 ve 26.4 simülatöründe `SKTestSession` komut satırından açılmıyor (FB22237318); bu testler orada kendiliğinden atlanır, Xcode'dan (önce Cmd+R, sonra Cmd+U) koşar.
+  - Gerçek sunucuyla uçtan uca akış ve ekran görüntüleri: `ios/scripts/subscription-e2e.sh` (aynı kısıtla).
 
 ### Sandbox satın alımları canlı sunucuda (seçim)
 - **Seçim:** canlı sunucu Sandbox imzalı işlemi de kabul eder (`APPSTORE_ENVIRONMENTS=Production,Sandbox`, varsayılan) ve Premium'u herkese aynı kuralla verir. Ortam kayda yazılır (`subscription.environment`: `SANDBOX` ya da `PRODUCTION`).
@@ -131,6 +132,7 @@ Adlar ve açıklamalar docs/launch/app-review.md §9 ile aynıdır.
   - Sandbox: `https://test.yabidi.com/v1/webhooks/appstore`.
   - Production: `https://api.yabidi.com/v1/webhooks/appstore` (canlı sunucu açılınca).
   - Sonra "Request a Test Notification" ile dene; günlükte `result=test` görünür.
+  - App Review'un sandbox satın alımı canlıya uygulamadan gelir ve Premium hemen açılır; bildirimleri Sandbox adresine gider (deploy/README.md 14. adım).
 - **Gerek olmayanlar:**
   - App-Specific Shared Secret gerekmez (eski `verifyReceipt` kullanılmıyor).
   - In-App Purchase anahtarı (App Store Server API) şimdilik gerekmez. İade geçmişi ya da işlem sorgusu gerekirse eklenir.
@@ -141,3 +143,4 @@ Adlar ve açıklamalar docs/launch/app-review.md §9 ile aynıdır.
 - Sandbox'ta hızlandırılmış yenileme, ödeme sorunu ve ek süre ("Enable Billing Grace Period" ve sandbox hesabında "Allow Purchases & Renewals" kapatma).
 - "Satın Almayı Sor" (Aile Paylaşımı), abonelik yönetim sayfası ve iade isteği.
 - `appAppleId` denetimi: `APPSTORE_APP_APPLE_ID` doldurulunca.
+- Yerel StoreKit testleri ve fiyatlı ödeme ekranı görüntüleri: Xcode'dan ya da düzeltilmiş simülatörde (FB22237318, yukarıda).

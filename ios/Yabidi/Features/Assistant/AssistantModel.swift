@@ -77,6 +77,8 @@ struct AsstChip: Identifiable, Hashable {
 enum AsstChipAction: Hashable {
     /// Metni (yoksa çip başlığını) kullanıcı mesajı olarak gönderir.
     case send(String?)
+    /// Hazır soru: metni kullanıcı mesajı olarak gider, cihazdaki asistan niyetinden cevaplar (dilden bağımsız).
+    case ask(AsstQuestion)
     case addTransaction
     case camera
     case statementDemo
@@ -94,7 +96,7 @@ enum AsstChipAction: Hashable {
     /// Asistana iş gönderen (kotadan düşen) eylemler.
     var needsQuota: Bool {
         switch self {
-        case .send, .camera, .statementDemo: true
+        case .send, .ask, .camera, .statementDemo: true
         default: false
         }
     }
@@ -102,9 +104,83 @@ enum AsstChipAction: Hashable {
     /// Kullanıcı adına cevap yazan (bir kez kullanılan) eylemler.
     var answers: Bool {
         switch self {
-        case .send, .updateBalance, .keepBalance: true
+        case .send, .ask, .updateBalance, .keepBalance: true
         default: false
         }
+    }
+}
+
+/// Asistanın hazır soruları (çipler). Metin arayüz dilindedir ve kullanıcı mesajı olarak gider (sunucudaki Claude
+/// metni okur); niyet dilden bağımsızdır, böylece cihazdaki Türkçe asistan İngilizce arayüzde de çipi doğru cevaplar.
+enum AsstQuestion: Hashable {
+    case whereSpent
+    case budget
+    case debts
+    case portfolio
+    case goals
+    /// "Borçlarıma 1.000 ₺ fazla ayırsam?" (tutar kullanıcının para biriminde: `AsstDebtExtras`)
+    case extraForDebts(Decimal, currency: String)
+    /// "Borçlarıma ayda 500 ₺ fazla ayırsam?" (simülasyon kartındaki "Başka tutar dene")
+    case extraMonthlyForDebts(Decimal, currency: String)
+    /// İlk çalıştırma çipi: asistanla hareket eklemeyi gösterir ("Kahve 85 ₺ ekle"; tutar kullanıcının para
+    /// biriminde). Kurulumdaki örnek mesajdır: sunucu bir kez kotadan düşürmez (`intro`).
+    case addCoffee(currency: String)
+
+    /// İlk çalıştırma çipinin tutarı: para biriminde bir kahvenin yaklaşık fiyatı.
+    static func coffeePrice(_ currency: String) -> Decimal {
+        switch currency.uppercased() {
+        case "TRY": 85
+        case "USD", "CAD", "AUD": Decimal(string: "4.50") ?? 4
+        case "EUR": Decimal(string: "3.50") ?? 3
+        case "GBP": Decimal(string: "3.20") ?? 3
+        default: 5
+        }
+    }
+
+    /// Kurulumdaki örnek mesaj mı (kotadan bir kez düşmez).
+    var isIntro: Bool {
+        if case .addCoffee = self { return true }
+        return false
+    }
+
+    var text: String {
+        switch self {
+        case .whereSpent: String(localized: "Bu ay nereye harcadım?")
+        case .budget: String(localized: "Bütçem nasıl?")
+        case .debts: String(localized: "Borçlarım ne durumda?")
+        case .portfolio: String(localized: "Portföy dağılımım")
+        case .goals: String(localized: "Birikim hedeflerim")
+        case .extraForDebts(let amount, let currency):
+            String(localized: "Borçlarıma \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
+        case .extraMonthlyForDebts(let amount, let currency):
+            String(localized: "Borçlarıma ayda \(Fmt.money(amount, currency: currency, decimals: false)) fazla ayırsam?")
+        case .addCoffee(let currency):
+            String(localized: "Kahve \(Self.coffeeAmountText(currency)) ekle")
+        }
+    }
+
+    private static func coffeeAmountText(_ currency: String) -> String {
+        let price = coffeePrice(currency)
+        return Fmt.money(price, currency: currency.uppercased(), sign: .never, decimals: price != price.rounded(0))
+    }
+
+    var intent: AsstIntent {
+        switch self {
+        case .whereSpent: .summary
+        case .budget: .budget
+        case .debts: .debts
+        case .portfolio: .portfolio
+        case .goals: .goals
+        case .extraForDebts(let amount, _), .extraMonthlyForDebts(let amount, _): .simulation(amount)
+        case .addCoffee(let currency):
+            .expenses([AsstParsedItem(title: String(localized: "Kahve"), amount: Self.coffeePrice(currency), kind: .expense,
+                                      category: .food)], dayOffset: 0, hint: nil)
+        }
+    }
+
+    /// Soru çipi; başlık verilmezse sorunun metni.
+    func chip(title: String? = nil, systemImage: String? = "sparkles") -> AsstChip {
+        AsstChip(title: title ?? text, systemImage: systemImage, action: .ask(self))
     }
 }
 
@@ -261,8 +337,8 @@ struct AsstItem: Identifiable, Hashable {
     /// Emin olunmayan satır: "Kontrol et" rozetiyle, seçilmemiş gelir.
     var needsReview = false
     var note: String?
-    /// TRY dışı tutarın para birimi (sunucu TL karşılığını hesaplar).
-    var currency = "TRY"
+    /// Tutarın para birimi (varsayılan: görünümün birimi; asistan kullanıcının taban para birimini verir).
+    var currency = Fmt.defaultCurrency
     /// Taksitli kart alışverişi: `amount` toplamdır, taksit tutarını sunucu hesaplar.
     var installments: Int?
 
@@ -371,6 +447,8 @@ struct AsstTurnSummary {
     var pendingProposals: [UUID]
     var quotaExceeded: Bool
     var failed: Bool
+    /// Sunucu onayı bilmiyordu: onay sayfası açıldı (sesli sohbet duraklar).
+    var consentRequired = false
 }
 
 /// Sohbetin turlarını izleyen (sesli sohbet): akan metin ve tur sonu.
@@ -413,6 +491,10 @@ final class AssistantModel {
     private(set) var turnTick = 0
     /// Açık alt sayfa (yapay zeka onayı, mikrofon izni, bildirim).
     var sheet: AsstSheet?
+    /// Yapay zeka onayı sunucuya yazılıyor (onay sayfasında bekleme).
+    private(set) var consentBusy = false
+    /// Onay sunucuya yazılamadı (onay sayfasında gösterilir).
+    private(set) var consentError: String?
 
     func isBusy(_ messageID: UUID) -> Bool { busyCards.contains(messageID) }
 
@@ -427,6 +509,19 @@ final class AssistantModel {
     @ObservationIgnored weak var turnObserver: (any AssistantTurnObserver)?
     /// Sesli sohbet cevabı okurken VoiceOver duyurusu yapılmaz.
     @ObservationIgnored var suppressAnnouncements = false
+    /// Sunucuya ulaşılamayınca cihazdaki asistan cevaplar mı: yalnızca Türkçede (kural tabanlı asistan Türkçe anlar);
+    /// diğer dillerde hata satırı ve "Tekrar dene".
+    @ObservationIgnored var allowsLocalFallback = AsstLanguage.supportsLocalEngine
+
+    /// Onayın sunucu tarafı (`/v1/me/ai-consent`); testlerde sahte.
+    @ObservationIgnored lazy var consentService: any AIConsentServicing = AIConsentService.shared
+    /// Onayın cihazdaki son bilinen durumu; testlerde bellekte.
+    @ObservationIgnored var consent = AIConsentCache.standard
+    /// Açılış çiplerinin para birimi (ilk çalıştırma çipinin tutarı); ekran açılınca profilden (`prepare`).
+    @ObservationIgnored private var openingCurrency = Fmt.defaultCurrency
+
+    /// Sunucuya ulaşılamadı ve cihazdaki asistan bu dili anlamıyor.
+    static var unavailableMessage: String { String(localized: "Asistana şu an ulaşılamıyor. Biraz sonra tekrar dene.") }
 
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var replyChain: Task<Void, Never>?
@@ -450,8 +545,14 @@ final class AssistantModel {
 
     private struct Queued {
         let text: String
+        /// Hazır sorunun niyeti (çip); cihazdaki asistan metni çözmeden bunu cevaplar.
+        var intent: AsstIntent? = nil
+        /// Kurulumdaki örnek mesaj (sunucu bir kez kotadan düşürmez).
+        var intro = false
         /// Kullanıcı balonu (402'de kaldırılır); "Tekrar dene"de nil.
         let userMessageID: UUID?
+
+        var prompt: AssistantPrompt { AssistantPrompt(text: text, intent: intent, intro: intro) }
     }
 
     /// Bir motor turunun durumu.
@@ -464,7 +565,10 @@ final class AssistantModel {
         var notes: [String] = []
         var reference: AsstReference?
         var quotaExceeded = false
+        var consentRequired = false
         var failed = false
+        /// Kurulumdaki örnek mesaj: yerel sayaç artmaz.
+        var intro = false
 
         init(text: String, userMessageID: UUID?, remote: Bool) {
             self.text = text
@@ -480,7 +584,21 @@ final class AssistantModel {
     init(engine: (any AssistantEngine)? = nil, fallback: (any AssistantEngine)? = nil) {
         self.engine = engine ?? (DataMode.current == .live ? RemoteAssistantEngine() : LocalAssistantEngine())
         self.fallback = fallback ?? LocalAssistantEngine()
-        messages = Self.openingMessages()
+        messages = Self.openingMessages(currency: openingCurrency)
+    }
+
+    /// Asistan ekranı açılınca: açılış çiplerini kullanıcının para birimiyle kurar (ilk çalıştırma ve borç çiplerinin
+    /// tutarları).
+    func prepare(store: AppStore) {
+        lastStore = store
+        let currency = store.assistantCurrency
+        guard currency != openingCurrency else { return }
+        openingCurrency = currency
+        guard let index = messages.firstIndex(where: { message in
+            if case .chips(let set) = message.body { set.persistent } else { false }
+        }), case .chips(var set) = messages[index].body else { return }
+        set.chips = Self.openingChips(currency: currency)
+        messages[index].body = .chips(set)
     }
 
     // MARK: Sohbet
@@ -504,7 +622,7 @@ final class AssistantModel {
         draft = ""
         engine.reset()
         fallback.reset()
-        messages = Self.openingMessages()
+        messages = Self.openingMessages(currency: openingCurrency)
         bump()
         scrollTick &+= 1
     }
@@ -523,23 +641,24 @@ final class AssistantModel {
         return String(localized: "Bu ayki \(store.aiMessagesLimit) ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin.")
     }
 
-    /// Kullanıcı mesajı gönderir (`text` nil ise taslak). Gönderildiyse true.
+    /// Kullanıcı mesajı gönderir (`text` nil ise taslak). `intent` hazır sorudan gelir (çip); `intro` kurulumdaki örnek
+    /// mesajdır (kotadan bir kez düşmez). Gönderildiyse true.
     @discardableResult
-    func send(_ text: String? = nil, store: AppStore) -> Bool {
+    func send(_ text: String? = nil, intent: AsstIntent? = nil, intro: Bool = false, store: AppStore) -> Bool {
         let raw = text ?? draft
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if quota != nil, canSend(store) { quota = nil }   // yeni ay ya da ücretli plan
-        guard !message.isEmpty, canSend(store) else { return false }
+        guard !message.isEmpty, intro || canSend(store) else { return false }
         if needsConsent {
-            withConsent { [weak self] in self?.send(text, store: store) }
+            withConsent { [weak self] in self?.send(text, intent: intent, intro: intro, store: store) }
             return false
         }
         if text == nil { draft = "" }
         lastStore = store
         let userID = append(.userText(message))
         // Örnek veride sayaç yereldir; gerçek veride sunucu sayar (cevap başlayınca bant da güncellenir).
-        if !engine.isRemote { store.countAssistantMessage() }
-        enqueue(Queued(text: message, userMessageID: userID), store: store)
+        if !engine.isRemote && !intro { store.countAssistantMessage() }
+        enqueue(Queued(text: message, intent: intent, intro: intro, userMessageID: userID), store: store)
         return true
     }
 
@@ -554,11 +673,15 @@ final class AssistantModel {
 
     /// Çip dokunuşu.
     func tap(_ chip: AsstChip, in messageID: UUID, store: AppStore, router: Router) {
-        if chip.action.needsQuota && !canSend(store) { return }
+        let intro = if case .ask(let question) = chip.action { question.isIntro } else { false }
+        if chip.action.needsQuota && !intro && !canSend(store) { return }
         if chip.action.answers { markChipsUsed(messageID) }
         switch chip.action {
         case .send(let text):
             send(text ?? chip.title, store: store)
+        case .ask(let question):
+            if question.isIntro { AIIntro.markUsed() }
+            send(question.text, intent: question.intent, intro: question.isIntro, store: store)
         case .addTransaction:
             router.present(.addTransaction())
         case .camera:
@@ -609,6 +732,16 @@ final class AssistantModel {
         }
     }
 
+    /// Görünür "Bildir" yalnızca sunucudaki yapay zekanın cevabında, turun son metin balonunun altında durur.
+    func showsReportButton(for message: AsstMessage) -> Bool {
+        guard let reference = message.reference, case .text = message.body, !message.streaming else { return false }
+        let last = messages.last { candidate in
+            guard candidate.reference == reference, case .text = candidate.body else { return false }
+            return true
+        }
+        return last?.id == message.id
+    }
+
     /// Mikrofon ya da ses tanıma açılamadığında sohbete kısa not (aynı not art arda yazılmaz).
     func showVoiceNotice(_ text: String) {
         if case .notice(let last)? = messages.last?.body, last == text { return }
@@ -617,8 +750,9 @@ final class AssistantModel {
 
     // MARK: Yapay zeka onayı
 
-    /// Sunucudaki yapay zekaya ilk mesajdan önce açık onay gerekir (App Store 5.1.2(i)).
-    var needsConsent: Bool { engine.isRemote && !AIConsent.isGranted }
+    /// Sunucudaki yapay zekaya ilk mesajdan önce açık onay gerekir (App Store 5.1.2(i)). Cihazdaki kayıt son bilinen
+    /// durumdur; sunucu onayı bilmiyorsa (403 `ai_consent_required`) kayıt silinir ve sayfa yeniden açılır.
+    var needsConsent: Bool { engine.isRemote && !consent.isGranted }
 
     /// Onay varsa `action` hemen çalışır; yoksa onay ekranı açılır, kabul edilince sayfa kapandıktan sonra çalışır.
     func withConsent(_ action: @escaping () -> Void) {
@@ -628,14 +762,38 @@ final class AssistantModel {
         }
         pendingConsent = action
         consentAccepted = false
+        consentError = nil
         sheet = .consent
     }
 
-    /// Onay ekranının cevabı.
+    /// Onay ekranının cevabı. Kabul sunucuya yazılır (`POST /v1/me/ai-consent`); yazılınca sayfa kapanır ve bekleyen iş
+    /// (mesaj) çalışır. Yazılamazsa sayfa açık kalır ve hata gösterilir.
     func answerConsent(_ accepted: Bool) {
-        consentAccepted = accepted
-        if accepted { AIConsent.grant() }
-        sheet = nil
+        guard accepted else {
+            consentAccepted = false
+            consentError = nil
+            sheet = nil
+            return
+        }
+        guard !consentBusy else { return }
+        consentBusy = true
+        consentError = nil
+        let service = consentService
+        let cache = consent
+        Task { [weak self] in
+            do {
+                try await service.grant(version: AIConsent.version)
+                cache.markGranted()
+                guard let self else { return }
+                self.consentBusy = false
+                self.consentAccepted = true
+                self.sheet = nil
+            } catch {
+                guard let self else { return }
+                self.consentBusy = false
+                self.consentError = String(localized: "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.")
+            }
+        }
     }
 
     /// Alt sayfa kapandı: onaylandıysa bekleyen iş çalışır (yeni sayfa açabilmesi için kapanıştan sonra).
@@ -678,12 +836,16 @@ final class AssistantModel {
 
     private func runTurn(_ item: Queued, store: AppStore, generation: Int) async {
         let state = TurnState(text: item.text, userMessageID: item.userMessageID, remote: engine.isRemote)
+        state.intro = item.intro
         turn = state
         do {
-            try await consume(engine.respond(to: item.text, store: store), state: state, store: store, generation: generation)
+            try await consume(engine.respond(to: item.prompt, store: store), state: state, store: store, generation: generation)
         } catch let error as AssistantEngineError {
             guard generation == self.generation else { return }
             switch error {
+            case .unavailable where !allowsLocalFallback:
+                // Cihazdaki asistan yalnızca Türkçe anlar; başka dilde "Tekrar dene".
+                fail(Self.unavailableMessage, retryText: item.text, state: state)
             case .unavailable:
                 // Asistan kapalı ya da sunucuya ulaşılamadı: cihazdaki asistan cevaplar (kotadan düşmez).
                 endStreaming()
@@ -691,10 +853,12 @@ final class AssistantModel {
                 state.items.append(append(.notice(note)))
                 state.notes.append(note)
                 state.remote = false
-                try? await consume(fallback.respond(to: item.text, store: store), state: state, store: store,
+                try? await consume(fallback.respond(to: item.prompt, store: store), state: state, store: store,
                                    generation: generation)
             case .quotaExceeded(let info):
                 handleQuota(info, state: state)
+            case .consentRequired:
+                handleConsentRequired(state: state, store: store)
             case .failed(let message, let retryable, _):
                 fail(message, retryText: retryable ? item.text : nil, state: state)
             }
@@ -712,8 +876,8 @@ final class AssistantModel {
             guard generation == self.generation else { return }
             if !state.started {
                 state.started = true
-                // Sunucu mesajı kabul etti ve saydı; kota bandı hemen güncellensin.
-                if state.remote { store.countAssistantMessage() }
+                // Sunucu mesajı kabul etti ve saydı; kota bandı hemen güncellensin (örnek mesaj sayılmaz).
+                if state.remote && !state.intro { store.countAssistantMessage() }
             }
             switch output {
             case .text(let delta):
@@ -754,6 +918,22 @@ final class AssistantModel {
         bump()
     }
 
+    /// Sunucu onayı bilmiyor (geri çekildi ya da yeni sürüm): mesaj gönderilmedi. Balon kalkar, metin yazma alanına
+    /// döner; onay sayfası açılır ve kabul edilince taslak gönderilir.
+    private func handleConsentRequired(state: TurnState, store: AppStore) {
+        endStreaming()
+        consent.clear()
+        state.consentRequired = true
+        let unsent = [state.text] + queue.map(\.text)
+        let bubbles = Set([state.userMessageID].compactMap { $0 } + queue.compactMap(\.userMessageID))
+        messages.removeAll { bubbles.contains($0.id) }
+        queue.removeAll()
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = unsent.joined(separator: "\n") }
+        state.notes.append(String(localized: "Devam etmek için asistanın verilerini kullanmasına izin ver."))
+        withConsent { [weak self] in self?.send(store: store) }
+        bump()
+    }
+
     private func finishTurn(_ state: TurnState) {
         endStreaming()
         if let reference = state.reference {
@@ -767,7 +947,8 @@ final class AssistantModel {
         if !suppressAnnouncements { announceLatest() }
         let pending = state.items.filter(isPendingProposal)
         turnObserver?.assistantDidFinishTurn(AsstTurnSummary(notes: state.notes, pendingProposals: pending,
-                                                             quotaExceeded: state.quotaExceeded, failed: state.failed))
+                                                             quotaExceeded: state.quotaExceeded, failed: state.failed,
+                                                             consentRequired: state.consentRequired))
     }
 
     // MARK: Akan metin
@@ -865,10 +1046,15 @@ final class AssistantModel {
     /// sahte hareket eklenmesin diye kapalıdır; gerçek okuma API'deki yapay zekayla gelecek.
     static var documentReadingAvailable: Bool { Capabilities.documentReading }
 
+    /// Fiş ve ekstre okunamadığında söylenen (v1'de gelecek vaadi yok: docs/decisions/launch-v1.md §6).
+    static var documentReadingUnavailable: String {
+        String(localized: "Fiş ve ekstre okuyamıyorum. Harcamayı tutarıyla yazabilir ya da söyleyebilirsin, örneğin “kahve 85 lira ekle”.")
+    }
+
     /// Gerçek modda belge istenince: kotadan düşmez, ne yapılabileceğini söyler.
     private func explainDocumentReadingLater() {
         reply { [weak self] in
-            self?.append(.text(String(localized: "Fiş ve ekstre okuma yakında geliyor. Şimdilik harcamayı yazarak ekleyebilirsin, örneğin “kahve 85 lira ekle”.")))
+            self?.append(.text(Self.documentReadingUnavailable))
             self?.append(.chips(AsstChipSet(chips: [
                 AsstChip(title: String(localized: "Formu aç"), systemImage: "plus", action: .addTransaction),
             ])))
@@ -1077,13 +1263,14 @@ final class AssistantModel {
         guard case .simulation(var sim)? = cardKind(messageID), !sim.askedOther else { return }
         sim.askedOther = true
         mutateCard(messageID) { $0.kind = .simulation(sim) }
-        let amounts = ([500, 1_000, 2_000] as [Decimal]).filter { $0 != sim.extra }.prefix(2)
+        let currency = lastStore?.assistantCurrency ?? Fmt.defaultCurrency
+        let amounts = AsstDebtExtras.options(currency: currency).filter { $0 != sim.extra }.prefix(2)
         reply(delay: 0.7) { [weak self] in
             self?.append(.text(String(localized: "Hangi tutarı deneyelim?")))
             self?.append(.chips(AsstChipSet(chips: amounts.map { amount in
-                let money = Fmt.money(amount, decimals: false)
-                return AsstChip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil,
-                                action: .send(String(localized: "Borçlarıma ayda \(money) fazla ayırsam?")))
+                let money = Fmt.money(amount, currency: currency, decimals: false)
+                return AsstQuestion.extraMonthlyForDebts(amount, currency: currency)
+                    .chip(title: String(localized: "Ayda \(money) fazla"), systemImage: nil)
             })))
         }
     }
@@ -1375,24 +1562,25 @@ final class AssistantModel {
 
     // MARK: - Yardımcılar
 
-    private static func openingMessages() -> [AsstMessage] {
+    private static func openingMessages(currency: String) -> [AsstMessage] {
         [
             AsstMessage(body: .greeting),
             AsstMessage(body: .legal),
-            AsstMessage(body: .chips(AsstChipSet(chips: openingChips(), persistent: true))),
+            AsstMessage(body: .chips(AsstChipSet(chips: openingChips(currency: currency), persistent: true))),
             AsstMessage(body: .card(AsstCard(kind: .monthOverview))),
         ]
     }
 
-    /// Belge okuma yalnızca örnek verilerde açık olduğu için fiş ve ekstre çipleri gerçek modda gösterilmez.
-    private static func openingChips() -> [AsstChip] {
-        var chips = [AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction)]
-        if documentReadingAvailable {
-            chips.append(AsstChip(title: String(localized: "Fiş gönder"), systemImage: "camera", action: .camera))
-            chips.append(AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo))
+    /// İlk açılışta en başta asistanla hareket eklemeyi gösteren çip durur (dokunulana kadar). Fiş ve ekstre okuma v1'de
+    /// önerilmez (docs/decisions/launch-v1.md §6); örnek veride de çip yok.
+    private static func openingChips(currency: String) -> [AsstChip] {
+        var chips: [AsstChip] = []
+        if !AIIntro.isUsed {
+            chips.append(AsstQuestion.addCoffee(currency: currency).chip(systemImage: "cup.and.saucer"))
         }
-        chips.append(AsstChip(title: String(localized: "Bu ay nereye harcadım?")))
-        chips.append(AsstChip(title: String(localized: "Borçlarıma \(Fmt.money(1_000, decimals: false)) fazla ayırsam?")))
+        chips.append(AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction))
+        chips.append(AsstQuestion.whereSpent.chip())
+        chips.append(AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: currency), currency: currency).chip())
         return chips
     }
 
@@ -1544,17 +1732,67 @@ final class AssistantModel {
 
 // MARK: - Yapay zeka onayı
 
-/// Kullanıcının asistanın yapay zekaya (Anthropic, Claude) bağlanmasına verdiği onay. Hesaba göre tutulur; finans ya
-/// da sohbet verisi değildir, yalnızca onayın zamanıdır.
+/// Kullanıcının asistanın yapay zekaya (Anthropic, Claude) bağlanmasına verdiği onay. Onay sunucuda tutulur ve orada
+/// uygulanır (`AIConsentService`); cihazda yalnızca hesaba göre son bilinen durum (kabul edilen sürüm) durur.
 enum AIConsent {
+    /// Onay metninin sürümü; sunucudaki `chat.AIConsentVersion` ile aynı olmalı. Metin gönderilen veriyi değiştirecek
+    /// biçimde güncellenirse ikisi birlikte artar.
+    static let version = "2026-09-27"
+
     private static let prefix = "yb.aiConsent."
 
     private static var key: String { prefix + (AuthService.shared.user?.id ?? "anon") }
 
-    static var isGranted: Bool { UserDefaults.standard.object(forKey: key) != nil }
+    /// Bu oturumda öğrenilen durum (kayıt yazılamasa da geçerli; ör. açılış argümanı aynı anahtarı gölgelediğinde).
+    private static var session: [String: Bool] = [:]
 
-    static func grant() { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key) }
+    static var isGranted: Bool { session[key] ?? (UserDefaults.standard.string(forKey: key) == version) }
 
-    /// Onayı geri çeker (Ayarlar'dan çağrılabilir); sonraki mesajda onay ekranı yeniden açılır.
-    static func revoke() { UserDefaults.standard.removeObject(forKey: key) }
+    /// Sunucu onayı yazdı.
+    static func markGranted() {
+        session[key] = true
+        UserDefaults.standard.set(version, forKey: key)
+    }
+
+    /// Onay geri çekildi ya da sunucu bilmiyor; sonraki mesajda onay sayfası yeniden açılır.
+    static func clear() {
+        session[key] = false
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+}
+
+/// Onayın cihazdaki kaydı: gerçekte hesaba göre `AIConsent` (UserDefaults), testlerde bellekte.
+final class AIConsentCache {
+    private let read: () -> Bool
+    private let write: (Bool) -> Void
+
+    init(read: @escaping () -> Bool, write: @escaping (Bool) -> Void) {
+        self.read = read
+        self.write = write
+    }
+
+    var isGranted: Bool { read() }
+    func markGranted() { write(true) }
+    func clear() { write(false) }
+
+    static let standard = AIConsentCache(read: { AIConsent.isGranted },
+                                         write: { $0 ? AIConsent.markGranted() : AIConsent.clear() })
+
+    /// Testler: süreç genelindeki kayda dokunmaz (paralel test takımları birbirini etkilemesin).
+    static func inMemory(_ granted: Bool = true) -> AIConsentCache {
+        var value = granted
+        return AIConsentCache(read: { value }, write: { value = $0 })
+    }
+}
+
+/// İlk çalıştırma çipi (asistanla hareket eklemeyi gösteren örnek mesaj) bu cihazda hesaba göre bir kez gösterilir.
+enum AIIntro {
+    private static var key: String { "yb.aiIntro." + (AuthService.shared.user?.id ?? "anon") }
+
+    static var isUsed: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    static func markUsed() { UserDefaults.standard.set(true, forKey: key) }
+
+    /// Çip yeniden görünür (testler).
+    static func reset() { UserDefaults.standard.removeObject(forKey: key) }
 }

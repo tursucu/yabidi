@@ -19,6 +19,8 @@ services:
       context: ../api
     restart: unless-stopped
     # Yalnızca API'nin okuduğu değişkenler geçer (Mongo yönetici parolası geçmez).
+    # config.go'ya yeni değişken eklenince buraya ve .env.production.example'a da
+    # eklenir; api/internal/config/deploy_test.go ikisi ayrışırsa kırılır.
     environment:
       APP_ENV: ${APP_ENV:?APP_ENV gerekli (staging ya da production)}
       PORT: "8080"
@@ -47,9 +49,23 @@ services:
       APNS_TOPIC: ${APNS_TOPIC:-}
       REMINDER_INTERVAL: ${REMINDER_INTERVAL:-}
       LOG_LEVEL: ${LOG_LEVEL:-}
+      # Sign in with Apple: hesap silmede Apple jetonu iptali (.p8 /run/secrets altında).
+      APPLE_SIWA_KEY_ID: ${APPLE_SIWA_KEY_ID:-}
+      APPLE_SIWA_KEY_FILE: ${APPLE_SIWA_KEY_FILE:-}
+      APPLE_SIWA_TEAM_ID: ${APPLE_SIWA_TEAM_ID:-}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      # App Review inceleme hesapları; örnek veri setleri /spec'te (aşağıdaki birim).
+      REVIEW_LOGIN_ENABLED: ${REVIEW_LOGIN_ENABLED:-}
+      REVIEW_ACCOUNTS: ${REVIEW_ACCOUNTS:-}
+      REVIEW_DATA_DIR: /spec
+      # GET /v1/config
+      MIN_APP_VERSION: ${MIN_APP_VERSION:-}
+      SUPPORT_URL: ${SUPPORT_URL:-}
     volumes:
-      # APNs .p8 anahtarı: /opt/yabidi/secrets (root:65532, 0750; dosya 0440).
+      # APNs ve Sign in with Apple .p8 anahtarı: /opt/yabidi/secrets (root:65532, 0750; dosya 0440).
       - ../secrets:/run/secrets:ro
+      # Örnek veri setleri (deploy.sh spec/mock-data*.json'u gönderir): inceleme hesabı ve /review.
+      - ../spec:/spec:ro
     read_only: true
     tmpfs:
       - /tmp

@@ -29,6 +29,7 @@ struct YabidiApp: App {
         _sync = State(initialValue: FinanceSync(store: store, connectivity: connectivity, profile: profile))
         // Finans verisi telefonda tutulmaz: önceki sürümün dosyası silinir.
         if store.mode == .live { LegacyLocalData.erase() }
+        WidgetTokenService.shared.start()
         // Abonelik: App Store işlem dinleyicisi açılışta kurulur (StoreKit bekleyen işlemleri hemen verir).
         SubscriptionService.shared.start(store: store)
     }

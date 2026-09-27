@@ -1,7 +1,8 @@
 import Foundation
 
-/// `POST /v1/chat/report`: kullanıcının bir asistan cevabını bildirmesi (App Store 1.2 ve 4.7: yapay zeka içeriği için
-/// bildirim yolu). Sunucu bildirimi kaydeder ve 204 döner; mesajın metni gönderilmez, sunucu kendi kaydından okur.
+/// `POST /v1/chat/report`: kullanıcının bir asistan cevabını bildirmesi (App Store 1.2 ve 4.7.1: yapay zeka içeriği için
+/// bildirim yolu). Sunucu bildirimi inceleme kuyruğuna (`chatReports`) yazar ve 204 döner; mesajın metni gönderilmez,
+/// sunucu kendi kaydından kopyalar.
 nonisolated struct ChatReport: Encodable, Sendable, Equatable {
     enum Reason: String, Encodable, CaseIterable, Identifiable, Sendable {
         case wrong, advice, harmful, other
@@ -15,6 +16,9 @@ nonisolated struct ChatReport: Encodable, Sendable, Equatable {
     var reason: Reason
     /// İsteğe bağlı kısa not (en çok 500 karakter).
     var note: String?
+    /// Cihazın dili ve uygulama sürümü (inceleme için).
+    var locale: String? = AsstLanguage.chatLocale
+    var appVersion: String? = APIConfig.current.appVersion
 }
 
 nonisolated extension ChatStreamClient {

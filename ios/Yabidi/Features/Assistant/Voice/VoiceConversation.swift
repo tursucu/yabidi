@@ -31,6 +31,8 @@ final class VoiceConversation: AssistantTurnObserver {
         case idle
         /// Aylık mesaj hakkı doldu.
         case quota
+        /// Yapay zeka onayı gerekiyor (onay sayfası açık).
+        case consent
         /// Kulaklık çıkarıldı.
         case route
         case error(String)
@@ -52,6 +54,8 @@ final class VoiceConversation: AssistantTurnObserver {
     /// Hiç konuşma gelmezse dinlemenin duraklayacağı süre (sn).
     @ObservationIgnored var idleTimeout: TimeInterval = 30
     @ObservationIgnored var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    /// Konuşma tanıma ve sesli okuma dili (cihazın dili; testlerde sabit).
+    @ObservationIgnored var locale: () -> Locale = { AsstLanguage.locale }
 
     @ObservationIgnored private weak var model: AssistantModel?
     /// Uygulamanın tek mağazası (uygulama boyunca yaşar).
@@ -188,7 +192,7 @@ final class VoiceConversation: AssistantTurnObserver {
         listenTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let stream = try await self.transcriber.start(locale: AsstLanguage.locale)
+                let stream = try await self.transcriber.start(locale: self.locale())
                 guard self.phase == .starting else {
                     self.transcriber.cancel()
                     return
@@ -297,6 +301,8 @@ final class VoiceConversation: AssistantTurnObserver {
         awaitedCards = summary.pendingProposals
         if summary.quotaExceeded {
             afterSpeech = .paused(.quota)
+        } else if summary.consentRequired {
+            afterSpeech = .paused(.consent)
         } else if !awaitedCards.isEmpty {
             afterSpeech = .waitingForCard
         }
@@ -314,7 +320,7 @@ final class VoiceConversation: AssistantTurnObserver {
 
     private func speak(_ source: String, raw: Bool = false) {
         let hidden = store?.amountsHidden ?? false
-        let output = AsstSpeech.speakable(source, hidden: hidden)
+        let output = AsstSpeech.speakable(source, hidden: hidden, language: locale().language.languageCode?.identifier ?? "tr")
         if !raw { maskedAmounts += output.maskedAmounts }
         guard !output.text.isEmpty else { return }
         phase = .speaking

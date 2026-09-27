@@ -293,8 +293,9 @@ final class AppStore {
 
     // MARK: - Tutar gösterimi
 
-    /// Gizli moda saygılı tutar metni.
-    func money(_ value: Decimal, currency: String = "TRY", sign: SignDisplay = .auto, decimals: Bool = true) -> String {
+    /// Gizli moda saygılı tutar metni (birim verilmezse `Fmt.defaultCurrency`).
+    func money(_ value: Decimal, currency: String = Fmt.defaultCurrency, sign: SignDisplay = .auto,
+               decimals: Bool = true) -> String {
         amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency, sign: sign, decimals: decimals)
     }
 

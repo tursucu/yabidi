@@ -29,7 +29,16 @@ type Store struct {
 	devices    map[store.ID][]store.Device       // kullanıcı → cihazlar (ilk kayıt sırasında)
 	reminders  map[store.ID]map[string]time.Time // kullanıcı → anahtar → açılma anı
 	photos     map[store.ID]store.Photo          // kullanıcı → profil fotoğrafı
-	billing    billingData                       // App Store abonelikleri (billing.go)
+	assistant  map[store.ID]store.AssistantSettings
+	reports    []store.ChatReport // eklenme sırasında
+	// reviewLogins inceleme girişlerinin denetim satırları (eklenme sırasında).
+	reviewLogins []store.ReviewLogin
+	// Apple yenileme token'ları (kullanıcı → şifreli token) ve iptal kuyruğu.
+	appleTokens      map[store.ID]store.AppleToken
+	appleRevocations map[store.ID]store.AppleRevocation
+	// widgets widget token kimliği → kayıt.
+	widgets map[store.ID]store.WidgetToken
+	billing billingData // App Store abonelikleri (billing.go)
 }
 
 var _ store.Store = (*Store)(nil)
@@ -48,7 +57,12 @@ func New() *Store {
 		devices:    map[store.ID][]store.Device{},
 		reminders:  map[store.ID]map[string]time.Time{},
 		photos:     map[store.ID]store.Photo{},
+		assistant:  map[store.ID]store.AssistantSettings{},
 		billing:    newBillingData(),
+
+		appleTokens:      map[store.ID]store.AppleToken{},
+		appleRevocations: map[store.ID]store.AppleRevocation{},
+		widgets:          map[store.ID]store.WidgetToken{},
 	}
 }
 
@@ -191,6 +205,7 @@ func (s *Store) RevokeSessionFamily(_ context.Context, userID, familyID store.ID
 			s.sessions[id] = sess
 		}
 	}
+	s.deleteWidgetTokens(userID, familyID)
 	return nil
 }
 

@@ -470,7 +470,7 @@ enum AmountStyle {
 struct YBAmount: View {
     @Environment(AppStore.self) private var store
     let value: Decimal
-    var currency: String = "TRY"
+    var currency: String = Fmt.defaultCurrency
     var sign: SignDisplay = .auto
     var decimals = true
     var style: AmountStyle = .small

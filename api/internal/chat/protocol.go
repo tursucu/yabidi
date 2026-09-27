@@ -26,6 +26,9 @@ type Request struct {
 	Locale   string          `json:"locale"`
 	// Tools istemcinin çizebildiği araç adları. Boşsa hepsi desteklenir sayılır.
 	Tools []string `json:"tools"`
+	// Intro kurulumdaki örnek mesaj (ilk çalıştırma çipi): kullanıcı başına bir
+	// kez ücretsiz kotadan düşmez; sonrakiler normal sayılır.
+	Intro bool `json:"intro,omitempty"`
 }
 
 // MessageIn kullanıcının yazdığı mesaj.

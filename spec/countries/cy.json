@@ -1,0 +1,397 @@
+{
+  "$schema": "./schema.json",
+  "country": "CY",
+  "name": {"en": "Cyprus", "local": "Κύπρος", "tr": "Kıbrıs"},
+  "asOf": "2026-09-26",
+  "currency": "EUR",
+  "languages": ["el-CY", "en-CY", "tr-CY"],
+  "weekStart": "monday",
+  "timeZone": "Asia/Nicosia",
+  "payFrequency": {"common": ["monthly"]},
+  "institutions": [
+    {
+      "id": "cy.bank-of-cyprus",
+      "name": "Bank of Cyprus",
+      "legalName": "Bank of Cyprus Public Company Ltd",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 1,
+      "aliases": ["BANK OF CYPRUS", "BOC", "ΤΡΑΠΕΖΑ ΚΥΠΡΟΥ"],
+      "domain": "bankofcyprus.com",
+      "note": "Largest bank and the only Cypriot group on the ECB's list of significant institutions (Sept 2025).",
+      "sources": ["https://www.bankofcyprus.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Cyprus"]
+    },
+    {
+      "id": "cy.eurobank",
+      "name": "Eurobank Cyprus",
+      "legalName": "Eurobank Cyprus Ltd",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan", "investment"],
+      "rank": 2,
+      "aliases": ["EUROBANK", "HELLENIC BANK", "ΕΛΛΗΝΙΚΗ ΤΡΑΠΕΖΑ"],
+      "domain": "eurobank.com.cy",
+      "group": "Eurobank",
+      "note": "Hellenic Bank merged into Eurobank Cyprus on 1 September 2025 and the Hellenic Bank brand was discontinued; older statements show HELLENIC BANK.",
+      "sources": ["https://www.eurobank.com.cy/", "https://en.wikipedia.org/wiki/Hellenic_Bank"]
+    },
+    {
+      "id": "cy.alpha-bank",
+      "name": "Alpha Bank Cyprus",
+      "type": "bank",
+      "kinds": ["bank", "creditCard", "loan"],
+      "rank": 3,
+      "aliases": ["ALPHA BANK", "ASTROBANK"],
+      "domain": "alphabank.com.cy",
+      "group": "Alpha Bank",
+      "note": "Alpha Bank also acquired Astrobank.",
+      "sources": ["https://www.alphabank.com.cy/", "https://en.wikipedia.org/wiki/List_of_banks_in_Cyprus"]
+    },
+    {
+      "id": "cy.ancoria",
+      "name": "Ancoria Bank",
+      "type": "bank",
+      "kinds": ["bank", "loan"],
+      "rank": 4,
+      "aliases": ["ANCORIA BANK"],
+      "domain": "ancoriabank.com",
+      "sources": ["https://www.ancoriabank.com/", "https://en.wikipedia.org/wiki/List_of_banks_in_Cyprus"]
+    },
+    {
+      "id": "cy.housing-finance",
+      "name": "Housing Finance Corporation",
+      "type": "bank",
+      "kinds": ["loan", "bank"],
+      "rank": 5,
+      "aliases": ["HOUSING FINANCE CORPORATION", "ΟΡΓΑΝΙΣΜΟΣ ΧΡΗΜΑΤΟΔΟΤΗΣΕΩΣ ΣΤΕΓΑΣΗΣ"],
+      "domain": "hfc.com.cy",
+      "note": "State-owned housing lender.",
+      "sources": ["https://hfc.com.cy/", "https://en.wikipedia.org/wiki/List_of_banks_in_Cyprus"]
+    },
+    {
+      "id": "cy.revolut",
+      "name": "Revolut",
+      "legalName": "Revolut Bank UAB",
+      "type": "neobank",
+      "kinds": ["bank", "investment"],
+      "rank": 6,
+      "aliases": ["REVOLUT"],
+      "domain": "revolut.com",
+      "sources": ["https://www.revolut.com/"]
+    },
+    {
+      "id": "cy.wise",
+      "name": "Wise",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 7,
+      "aliases": ["WISE"],
+      "domain": "wise.com",
+      "sources": ["https://wise.com/"]
+    },
+    {
+      "id": "cy.viva",
+      "name": "Viva",
+      "type": "neobank",
+      "kinds": ["bank"],
+      "rank": 8,
+      "aliases": ["VIVA WALLET", "VIVA BANK"],
+      "domain": "viva.com",
+      "sources": ["https://www.viva.com/"]
+    }
+  ],
+  "accountSubtypes": [
+    {
+      "kind": "bank",
+      "id": "cy.current-account",
+      "name": {"en": "Current account", "local": "Τρεχούμενος λογαριασμός"}
+    },
+    {
+      "kind": "bank",
+      "id": "cy.savings-account",
+      "name": {"en": "Savings account", "local": "Λογαριασμός ταμιευτηρίου"}
+    },
+    {
+      "kind": "bank",
+      "id": "cy.fixed-deposit",
+      "name": {"en": "Fixed deposit", "local": "Προθεσμιακή κατάθεση"}
+    },
+    {
+      "kind": "investment",
+      "id": "cy.provident-fund",
+      "name": {"en": "Provident fund", "local": "Ταμείο Προνοίας"},
+      "note": "Employer-sponsored savings fund common in Cyprus; paid out on leaving or retirement."
+    },
+    {"kind": "loan", "id": "cy.housing-loan", "name": {"en": "Housing loan", "local": "Στεγαστικό δάνειο"}},
+    {"kind": "loan", "id": "cy.personal-loan", "name": {"en": "Personal loan", "local": "Προσωπικό δάνειο"}},
+    {"kind": "creditCard", "id": "cy.credit-card", "name": {"en": "Credit card", "local": "Πιστωτική κάρτα"}}
+  ],
+  "cards": {
+    "interestBasis": "annual",
+    "typicalRate": "Card interest is quoted as a nominal annual rate with the APRC as the comparison figure; issuer rates were not verified here.",
+    "defaultRatePercent": "15",
+    "minimumPayment": {
+      "rule": "Pay the full statement or at least the issuer's minimum (a percentage of the balance with a EUR floor; exact figures per issuer not verified here).",
+      "defaultPercent": "5",
+      "floorCurrency": "EUR"
+    },
+    "chargeCardsCommon": false,
+    "installments": "Some cards and shops offer instalment purchases, similar to Greece; BNPL is less developed.",
+    "sources": ["https://en.wikipedia.org/wiki/List_of_banks_in_Cyprus"]
+  },
+  "loans": {
+    "commonTypes": ["mortgage", "personal", "auto", "overdraft"],
+    "notes": "Euro since 1 January 2008 (0.585274 CYP = 1 EUR). The Housing Finance Corporation is a state-owned mortgage lender."
+  },
+  "merchants": [
+    {"pattern": "ALPHAMEGA", "name": "Alphamega", "category": "market"},
+    {"pattern": "SKLAVENITIS", "aliases": ["ΣΚΛΑΒΕΝΙΤΗΣ"], "name": "Sklavenitis", "category": "market"},
+    {"pattern": "LIDL", "name": "Lidl", "category": "market"},
+    {"pattern": "PAPANTONIOU", "aliases": ["ΠΑΠΑΝΤΩΝΙΟΥ"], "name": "Papantoniou", "category": "market"},
+    {"pattern": "ATHIENITIS", "name": "Athienitis", "category": "market"},
+    {"pattern": "PHARMACY", "aliases": ["ΦΑΡΜΑΚΕΙΟ", "FARMAKEIO"], "name": "Pharmacy", "category": "health"},
+    {
+      "pattern": "HONDOS CENTER",
+      "name": "Hondos Center",
+      "category": "other",
+      "proposedCategory": "personalCare"
+    },
+    {"pattern": "PETROLINA", "name": "Petrolina", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "EKO", "name": "EKO", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "ESSO", "name": "Esso", "category": "other", "proposedCategory": "fuel"},
+    {"pattern": "BOLT", "name": "Bolt", "category": "transport"},
+    {"pattern": "WOLT", "name": "Wolt", "category": "food"},
+    {"pattern": "FOODY", "name": "Foody", "category": "food"},
+    {"pattern": "MCDONALDS", "name": "McDonald's", "category": "food"},
+    {"pattern": "KFC", "name": "KFC", "category": "food"},
+    {"pattern": "COFFEE ISLAND", "name": "Coffee Island", "category": "food"},
+    {"pattern": "STARBUCKS", "name": "Starbucks", "category": "food"},
+    {"pattern": "CYTA", "aliases": ["ΣΥΤΑ"], "name": "Cyta", "category": "bills"},
+    {"pattern": "EPIC", "name": "Epic", "category": "bills"},
+    {"pattern": "EPIC GAMES", "name": "Epic Games", "category": "entertainment"},
+    {"pattern": "CABLENET", "name": "Cablenet", "category": "bills"},
+    {"pattern": "PRIMETEL", "name": "Primetel", "category": "bills"},
+    {
+      "pattern": "EAC",
+      "aliases": ["ΑΗΚ", "ELECTRICITY AUTHORITY OF CYPRUS"],
+      "name": "Electricity Authority of Cyprus",
+      "category": "bills"
+    },
+    {"pattern": "WATER BOARD", "name": "Water Board", "category": "bills"},
+    {"pattern": "NETFLIX", "name": "Netflix", "category": "entertainment"},
+    {"pattern": "SPOTIFY", "name": "Spotify", "category": "entertainment"},
+    {"pattern": "CYTAVISION", "name": "Cytavision", "category": "entertainment"},
+    {"pattern": "DISNEY PLUS", "name": "Disney+", "category": "entertainment"},
+    {"pattern": "APPLE COM BILL", "name": "Apple", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "GOOGLE PLAY", "name": "Google Play", "category": "entertainment", "altCategories": ["bills"]},
+    {"pattern": "K CINEPLEX", "name": "K-Cineplex", "category": "entertainment"},
+    {
+      "pattern": "OPAP",
+      "aliases": ["ΟΠΑΠ"],
+      "name": "OPAP Cyprus",
+      "category": "entertainment",
+      "tags": ["gambling"]
+    },
+    {"pattern": "STOIXIMAN", "name": "Stoiximan", "category": "entertainment", "tags": ["gambling"]},
+    {"pattern": "STEPHANIS", "name": "Stephanis", "category": "shopping"},
+    {"pattern": "ELECTROLINE", "name": "Electroline", "category": "shopping"},
+    {"pattern": "SUPERHOME CENTER", "name": "Superhome Center", "category": "home"},
+    {"pattern": "IKEA", "name": "IKEA", "category": "home"},
+    {
+      "pattern": "JUMBO",
+      "name": "Jumbo",
+      "category": "other",
+      "proposedCategory": "kids",
+      "altCategories": ["home", "shopping"]
+    },
+    {"pattern": "ZARA", "name": "Zara", "category": "shopping"},
+    {"pattern": "H M", "name": "H&M", "category": "shopping"},
+    {"pattern": "TEMU", "name": "Temu", "category": "shopping"},
+    {"pattern": "SHEIN", "name": "Shein", "category": "shopping"},
+    {"pattern": "BAZARAKI", "name": "Bazaraki", "category": "shopping"},
+    {"pattern": "CYPRUS AIRWAYS", "name": "Cyprus Airways", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "RYANAIR", "name": "Ryanair", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "WIZZ AIR", "name": "Wizz Air", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "BOOKING COM", "name": "Booking.com", "category": "other", "proposedCategory": "travel"},
+    {"pattern": "AIRBNB", "name": "Airbnb", "category": "other", "proposedCategory": "travel"},
+    {
+      "pattern": "UNIVERSAL LIFE",
+      "name": "Universal Life",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "EUROLIFE", "name": "Eurolife", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "CNP ASFALISTIKI",
+      "name": "CNP Asfalistiki",
+      "category": "other",
+      "proposedCategory": "insurance"
+    },
+    {"pattern": "GAN DIRECT", "name": "Gan Direct", "category": "other", "proposedCategory": "insurance"},
+    {
+      "pattern": "TAX DEPARTMENT",
+      "aliases": ["ΤΜΗΜΑ ΦΟΡΟΛΟΓΙΑΣ"],
+      "name": "Tax Department",
+      "category": "other",
+      "proposedCategory": "taxes"
+    },
+    {
+      "pattern": "SOCIAL INSURANCE SERVICES",
+      "aliases": ["ΥΠΗΡΕΣΙΕΣ ΚΟΙΝΩΝΙΚΩΝ ΑΣΦΑΛΙΣΕΩΝ"],
+      "name": "Social Insurance Services",
+      "category": "income",
+      "transactionKind": "income"
+    },
+    {
+      "pattern": "CYPRUS POST",
+      "aliases": ["ΚΥΠΡΙΑΚΑ ΤΑΧΥΔΡΟΜΕΙΑ"],
+      "name": "Cyprus Post",
+      "category": "other"
+    },
+    {"pattern": "JCC", "name": "JCC Payment Systems", "category": "other", "tags": ["processor"]},
+    {"pattern": "VIVA WALLET", "name": "Viva Wallet", "category": "other", "tags": ["processor"]},
+    {"pattern": "PAYPAL", "name": "PayPal", "category": "other", "tags": ["processor"]}
+  ],
+  "recurring": [
+    {
+      "name": "Electricity (EAC)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "EAC",
+      "frequency": "bimonthly",
+      "note": "Domestic bills are usually issued every two months (not re-verified here)."
+    },
+    {
+      "name": "Water (Water Board / municipality)",
+      "kind": "utility",
+      "category": "bills",
+      "pattern": "WATER BOARD",
+      "frequency": "bimonthly"
+    },
+    {"name": "Cyta", "kind": "telecom", "category": "bills", "pattern": "CYTA", "frequency": "monthly"},
+    {"name": "Epic", "kind": "telecom", "category": "bills", "pattern": "EPIC", "frequency": "monthly"},
+    {
+      "name": "Cablenet",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "CABLENET",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Primetel",
+      "kind": "telecom",
+      "category": "bills",
+      "pattern": "PRIMETEL",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Cytavision",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "CYTAVISION",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Netflix",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "NETFLIX",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Spotify",
+      "kind": "subscription",
+      "category": "entertainment",
+      "pattern": "SPOTIFY",
+      "frequency": "monthly"
+    },
+    {"name": "Rent", "kind": "rent", "category": "home", "frequency": "monthly"},
+    {
+      "name": "Building common expenses (κοινόχρηστα)",
+      "kind": "rent",
+      "category": "home",
+      "frequency": "monthly"
+    },
+    {
+      "name": "Car insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Home insurance",
+      "kind": "insurance",
+      "category": "other",
+      "proposedCategory": "insurance",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Road tax (vehicle licence)",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Municipal refuse and sewerage fees",
+      "kind": "tax",
+      "category": "other",
+      "proposedCategory": "taxes",
+      "frequency": "yearly"
+    },
+    {
+      "name": "Nursery or kindergarten fees",
+      "kind": "other",
+      "category": "other",
+      "proposedCategory": "kids",
+      "frequency": "monthly"
+    }
+  ],
+  "support": {
+    "crisis": [
+      {
+        "name": "Emergency number",
+        "contact": "112",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/112",
+        "verified": "2026-09-26",
+        "source": "https://digital-strategy.ec.europa.eu/en/policies/112"
+      },
+      {
+        "name": "Cyprus Samaritans",
+        "contact": "8000 7773",
+        "channels": ["phone"],
+        "hours": "Every day 16:00-00:00",
+        "free": true,
+        "languages": ["el", "en"],
+        "url": "https://www.cyprussamaritans.org/",
+        "verified": "2026-09-26",
+        "source": "https://www.cyprussamaritans.org/",
+        "note": "Published on the site as 80007773."
+      }
+    ],
+    "debt": [],
+    "gambling": [
+      {
+        "name": "Gambling helpline for adults (22+)",
+        "contact": "1454",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://safergambling.gov.cy/",
+        "verified": "2026-09-26",
+        "source": "https://safergambling.gov.cy/"
+      },
+      {
+        "name": "Gambling helpline for young people (up to 22)",
+        "contact": "1456",
+        "channels": ["phone"],
+        "free": true,
+        "url": "https://safergambling.gov.cy/",
+        "verified": "2026-09-26",
+        "source": "https://safergambling.gov.cy/"
+      }
+    ]
+  },
+  "notes": "Euro since 1 January 2008 (0.585274 CYP = 1 EUR). This profile covers the Republic of Cyprus. Product question: the northern part of the island uses the Turkish lira and has its own banks (see Wikipedia's list of banks in the Turkish Republic of Northern Cyprus); Turkish-speaking users there may arrive through the CY or TR App Store and would need TRY and those banks, not this profile. Rank blends assets and clients: Bank of Cyprus and Eurobank Cyprus (which absorbed Hellenic Bank on 1 Sept 2025) dominate. English is widely used alongside Greek. There is no broadcast licence fee bill. Unverified and left out: issuer card terms, a 116 111 line (Hope For Children site did not respond), a dedicated suicide-prevention number and a national debt-advice line. Merchant and recurring sources: chain and operator websites; Cyprus Samaritans; safergambling.gov.cy; Wikipedia (Hellenic Bank, List of banks in Cyprus)."
+}

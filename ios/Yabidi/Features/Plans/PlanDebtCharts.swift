@@ -218,11 +218,12 @@ struct PlanStrategyChart: View {
     private func yLabel(_ value: Double) -> String {
         if hidden { return value == 0 ? "0" : "" }
         if value == 0 { return "0" }
+        let symbol = Fmt.symbol(for: Fmt.defaultCurrency)
         if value >= 1000 {
             let thousands = Decimal(value / 1000).rounded(1)
-            return Fmt.number(thousands, fraction: PlanText.hasFraction(thousands) ? 1 : 0) + " bin ₺"
+            return Fmt.number(thousands, fraction: PlanText.hasFraction(thousands) ? 1 : 0) + " bin " + symbol
         }
-        return Fmt.number(Decimal(value).rounded(0), fraction: 0) + " ₺"
+        return Fmt.number(Decimal(value).rounded(0), fraction: 0) + " " + symbol
     }
 
     /// Ekseni iki eşit aralığa bölen "yuvarlak" adım (5.918 → 4.000; 8.106 → 5.000).

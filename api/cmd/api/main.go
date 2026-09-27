@@ -12,6 +12,8 @@
 //	POST /v1/billing/transactions      App Store işlemi (StoreKit 2 JWS) → hak
 //	POST /v1/webhooks/appstore         App Store Server Notifications V2 (kimliksiz, Apple imzalı)
 //	POST /graphql                      GraphQL (GET /playground yalnızca dev)
+//	POST /v1/auth/widget-token         widget token'ı (erişim token'ıyla)
+//	GET  /v1/widget/summary            widget özeti (yalnızca widget token'ıyla)
 //	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
 // Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL);
@@ -47,6 +49,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store/mongostore"
 )
@@ -90,6 +93,10 @@ func run() error {
 	slog.SetDefault(logger)
 	for _, w := range cfg.Warnings {
 		logger.Warn(w)
+	}
+	// Canlıda bir özelliği kapatan eksik ayarlar: ERROR ve "alert" alanıyla (deploy.sh gösterir).
+	for _, a := range cfg.Alerts {
+		logger.Error("CANLI UYARI: "+a, "alert", true)
 	}
 	logger.Info("yapılandırma", "config", cfg.String())
 
@@ -137,6 +144,7 @@ func run() error {
 	}
 	memSvc := &memory.Service{Store: st, AI: ai, Model: cfg.MemoryModel, Logger: logger}
 	// App Store abonelikleri: imzalar gömülü Apple Root CA - G3'e zincirlenir (internal/billing).
+	// İnceleme hesabı (users.reviewAccount) abonelik olmadan Premium sayılır.
 	if _, err := billing.AppleRoots(); err != nil {
 		return err
 	}
@@ -145,9 +153,7 @@ func run() error {
 		Verifier: &billing.Verifier{BundleID: cfg.AppStoreBundleID, AppAppleID: cfg.AppStoreAppAppleID,
 			Environments: cfg.AppStoreEnvironments},
 		FreeAIMessagesPerMonth: cfg.FreeAIMessagesPerMonth,
-		// İnceleme hesabı (users.reviewAccount) Premium sayılır (docs/decisions/launch-v1.md, karar 10).
-		ReviewAccount: st.IsReviewAccount,
-		Logger:        logger,
+		Logger:                 logger,
 	}
 	chatHandler := &chat.Handler{
 		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,
@@ -167,11 +173,30 @@ func run() error {
 		codes.TestCode = cfg.OTPTestCode // yalnızca staging: kod gönderilmez, sabit kod geçer
 	}
 	authSvc.Codes = codes
+	// App Review inceleme hesapları: yalnızca listedeki adresler sabit koduyla, e-posta gönderilmeden girer.
+	if cfg.ReviewLogin() {
+		authSvc.Review = review.NewAllowlist(cfg.JWTSecret, cfg.ReviewAccounts)
+		// Girişte örnek veri (review.go): veri seti yoksa sunucu açılmaz.
+		seeder, err := newReviewSeeder(cfg, st, logger)
+		if err != nil {
+			return err
+		}
+		authSvc.ReviewSeeder = seeder
+	}
 	switch {
 	case cfg.MailEnabled():
 		authSvc.Mailer = &sender.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom}
 	case cfg.IsDev():
 		authSvc.Mailer = sender.DevMailer{Logger: logger}
+	}
+
+	// Sign in with Apple: girişte yenileme token'ı alınır, hesap silinince Apple'da iptal edilir (apple.go).
+	appleTokens, err := startAppleTokens(ctx, cfg, st, logger)
+	if err != nil {
+		return err
+	}
+	if appleTokens != nil {
+		authSvc.AppleTokens = appleTokens
 	}
 
 	pusher, err := newPusher(cfg, logger)
@@ -184,7 +209,8 @@ func run() error {
 
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,
-		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, Billing: billingSvc}, cfg.IsDev()), reminders: scheduler,
+		memory: memSvc, graphql: graph.NewHandler(&graph.Resolver{Store: st, AccountDeleted: accountDeletedHook(appleTokens), Billing: billingSvc}, cfg.IsDev()), reminders: scheduler,
+		client:  newClientConfig(cfg),
 		billing: billingSvc,
 	}).routes()
 

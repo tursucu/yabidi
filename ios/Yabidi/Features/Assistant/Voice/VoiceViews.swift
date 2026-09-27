@@ -129,6 +129,7 @@ struct AsstVoicePanel: View {
         case .speaking: String(localized: "Konuşuyorum")
         case .waitingForCard: String(localized: "Kartı onayla ya da vazgeç")
         case .paused(.quota): String(localized: "Mesaj hakkın doldu")
+        case .paused(.consent): String(localized: "Onayın gerekiyor")
         case .paused(.error): String(localized: "Ses tanınamadı")
         case .paused(.idle): String(localized: "Dinlemeyi durdurdum")
         case .paused(.interrupted), .paused(.route): String(localized: "Duraklatıldı")
@@ -147,6 +148,8 @@ struct AsstVoicePanel: View {
             String(localized: "Sonra dinlemeye devam ederim.")
         case .paused(.quota):
             String(localized: "Premium ile sınırsız konuşabilirsin.")
+        case .paused(.consent):
+            String(localized: "Onay sayfasından devam et.")
         case .paused(.error(let message)):
             message
         case .paused:
@@ -198,18 +201,8 @@ struct AsstSheetContent: View {
         switch sheet {
         case .consent:
             YBFittedSheet {
-                YBPermissionPrimer(
-                    systemImage: "sparkles",
-                    title: Text("Asistan yapay zekayla çalışır"),
-                    message: Text("Cevap verebilmem için mesajların ve hesaplarının kısa bir özeti Anthropic’in Claude modeline gönderilir."),
-                    benefits: [
-                        .init(systemImage: "text.bubble", text: String(localized: "Yazdıkların ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz.")),
-                        .init(systemImage: "chart.pie", text: String(localized: "Finans özetini sunucumuz hazırlar; kart numarası ya da kimlik bilgisi gönderilmez.")),
-                        .init(systemImage: "hand.raised", text: String(localized: "Tavsiye vermem; hiçbir kaydı onayın olmadan değiştirmem.")),
-                    ],
-                    primaryTitle: Text("Kabul et ve devam et"),
-                    onPrimary: { model.answerConsent(true) },
-                    onSecondary: { model.answerConsent(false) })
+                AsstConsentPrimer(busy: model.consentBusy, error: model.consentError,
+                                  onAccept: { model.answerConsent(true) }, onDecline: { model.answerConsent(false) })
             }
         case .microphone(let voiceMode):
             YBFittedSheet {
@@ -271,6 +264,44 @@ struct AsstSheetContent: View {
                                        text: String(localized: "Söylediğin gönderilmeden önce yazı olarak görünür; düzeltebilirsin.")),
             privacy,
         ]
+    }
+}
+
+/// Yapay zeka onay sayfası (App Store 5.1.2(i); docs/decisions/launch-v1.md §9): hangi veri kime gider, ses kaydı
+/// çıkmaz, onay nereden yönetilir; gizlilik politikası bağlantısı. Kabul sunucuya yazılır (`AIConsentService`).
+struct AsstConsentPrimer: View {
+    var busy = false
+    /// Onay sunucuya yazılamadı.
+    var error: String?
+    let onAccept: () -> Void
+    let onDecline: () -> Void
+
+    static let privacyURL = URL(string: "https://yabidi.com/privacy")!
+
+    var body: some View {
+        YBPermissionPrimer(
+            systemImage: "sparkles",
+            title: Text("Asistan yapay zekayla çalışır"),
+            message: Text("Cevap verebilmem için mesajın, sohbet geçmişin, hatırladığım kısa bilgiler ve finans özetin Anthropic’in Claude modeline gönderilir. Özette toplamlar, bütçeler, hedefler, borçlar, hesap adları ve harcama yaptığın yerlerin adları bulunur."),
+            benefits: [
+                .init(systemImage: "text.bubble", text: String(localized: "Yazdıklarının ve sesle söylediklerinin yalnızca metni gider; ses kaydı telefondan çıkmaz. E-posta adresin ve kart numaraların gönderilmez.")),
+                .init(systemImage: "hand.raised", text: String(localized: "Tavsiye vermem; hiçbir kaydı onayın olmadan değiştirmem.")),
+                .init(systemImage: "gearshape", text: String(localized: "Onayı, hafızamı ve sohbet geçmişini Profil › Asistan ve yapay zeka’dan yönetebilirsin.")),
+            ],
+            primaryTitle: Text("Kabul et ve devam et"),
+            footnote: footnote,
+            busy: busy,
+            onPrimary: onAccept,
+            onSecondary: onDecline)
+    }
+
+    private var footnote: Text {
+        var link = AttributedString(localized: "Ayrıntılar [gizlilik politikasında](https://yabidi.com/privacy).")
+        guard let error else { return Text(link) }
+        var message = AttributedString(error + "\n")
+        message.foregroundColor = .ybNegative
+        link = message + link
+        return Text(link)
     }
 }
 

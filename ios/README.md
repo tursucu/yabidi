@@ -27,7 +27,10 @@ Açılış animasyonu yalnızca oturum kapalıyken oynar. Tekrar görmek için A
 | `Yabidi/DesignSystem` | Bileşenler (kart, düğme, rozet, satır, bant, boş durum…) |
 | `Yabidi/Navigation` | `Router`: sekme, push rotaları, sheet'ler, bant ("Kaydedildi · Geri al") |
 | `Yabidi/Features` | Ekranlar: Launch, Onboarding, Lock, Home, Transactions, Assistant, Plans, Accounts |
-| `YabidiWidgets` | `YabidiWidgetsExtension` hedefi: ana ekran (Bugün, Bütçe, Net değer) ve kilit ekranı widget'ları, Kontrol Merkezi kontrolleri |
+| `Shared/Keychain` | `KeychainStore` ve widget token'ı (`WidgetCredential`). Uygulama ve widget ortak derler |
+| `YabidiWidgets` | `YabidiWidgetsExtension` hedefi: ana ekran (Bugün, Bütçe, Net değer) ve kilit ekranı widget'ları, Kontrol Merkezi kontrolleri. Özeti sunucudan kendisi okur (`GET /v1/widget/summary`) |
+
+Widget'lar uygulamanın ortak Keychain grubuna (`$(AppIdentifierPrefix)com.yabidi.shared`, iki hedefin entitlements'ında) yazdığı salt okunur token'la sunucudan okur; App Group yok, diske veri yazılmaz (docs/decisions/data-on-server.md › Widget'lar). Uygulamanın entitlements'ında kendi grubu (`…com.yabidi.app`) ilk sırada kalmalı: grup verilmeden yazılan oturum öğesi (yenileme token'ı) oraya gider ve widget'a görünmez. Widget'ın sunucusu `YB_API_BASE_URL` ve `YB_API_CLIENT_KEY` derleme ayarlarından gelir (Widgets-Info.plist); DEBUG'da uygulama `-ybAPIBaseURL` ile başka sunucuya bağlıysa widget da token'ı aldığı sunucuya gider.
 
 `Shared` klasörü iki hedefe de bağlı. Uygulama hedefi varsayılan olarak `MainActor` izolasyonunda derlenir, widget hedefi izolasyonsuz; bu yüzden `Shared` içindeki kod yalnızca Foundation ve SwiftUI kullanır, UIKit'e ya da uygulamaya özgü türlere bağlanmaz.
 
@@ -37,3 +40,22 @@ Açılış animasyonu yalnızca oturum kapalıyken oynar. Tekrar görmek için A
 - Para, tarih ve yüzde `Fmt` üzerinden biçimlenir: `1.250,50 ₺`, gerçek eksi (U+2212).
 - Asistan hiçbir kaydı onaysız yazmaz; borç ve hedef projeksiyonlarının yanında "Simülasyondur, tavsiye değildir." durur.
 - Rakamlar AI'dan değil `DebtPlanner` ve `AppStore` hesaplarından gelir.
+
+## Asistan
+
+- `AssistantEngine` (`Features/Assistant/AssistantEngine.swift`): gerçek veride `RemoteAssistantEngine` sunucudaki Claude'la konuşur (`POST /v1/chat`, NDJSON akış; `api/README.md` › Sohbet protokolü); örnek veride (`-ybDemoData`) `LocalAssistantEngine` cihazdaki kural tabanlı Türkçe asistandır. Sunucuya ulaşılamazsa ya da asistan kapalıysa (`ai_unavailable`) Türkçede yerel asistan kısa bir notla cevaplar, diğer dillerde "Tekrar dene" çıkar. Hazır soru çipleri (`AsstQuestion`) niyetini taşır; yerel asistan onları arayüz dilinden bağımsız anlar.
+- İsteğin `locale` alanı cihazın dilidir (`AsstLanguage`, BCP 47): sunucu `tr` ile Türkçe, diğer dillerde kullanıcının dilinde cevap verir.
+- Tutarlar metinde belirteçle gelir (`⟪1748.46|n|1⟫`, TRY dışında `⟪1500|n|0|USD⟫`) ve balonda `Fmt` ile biçimlenir; gizli modda belirteçsiz ya da işaretsiz yazılmış tutarlar da gizlenir (`AsstText.resolve`).
+- İlk mesajdan önce yapay zeka onayı (App Store 5.1.2(i)): kabul sunucuya yazılır (`AIConsentService`, `/v1/me/ai-consent`), sunucu onaysız sohbeti 403 ile geri çevirir ve sayfa yeniden açılır. Profil › "Asistan ve yapay zeka" (`AssistantSettingsView`): paylaşımı kapatma, hafıza ve sohbet geçmişi.
+- Yapay zekanın her cevabının altında görünür "Bildir" (uzun basma menüsünde de; `POST /v1/chat/report`).
+- İlk açılışta "Kahve 85 ₺ ekle" çipi asistanla hareket eklemeyi gösterir; bu örnek mesaj kotadan bir kez düşmez (`intro`).
+- Ses (`Features/Assistant/Voice`): mikrofon düğmesi sesle yazar (konuşma telefonda yazıya dökülür, düzeltip sen gönderirsin); başlıktaki dalga düğmesi sesli sohbeti açar (susunca gönderir, cevabı `AVSpeechSynthesizer` ile okur, dokununca susar). Tanıma cihazda yapılır: dil destekliyse `SpeechAnalyzer`/`SpeechTranscriber`, değilse cihazda çalışan `SFSpeechRecognizer`; ses kaydı telefondan çıkmaz. İzin metinleri `project.pbxproj`'da (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`). Simülatörde Türkçe cihaz içi tanıma yoktur; gerçek telefonda denenmeli. Ses tek anahtarla kapatılabilir: `AssistantView.voiceEnabled` (kapalıyken mikrofon klavyedeki dikteye yönlendirir).
+- DEBUG açılış argümanları: `-ybAsstSend "kahve 85 lira ekle|bütçem nasıl"` mesaj gönderir; `-ybVoiceScript "bütçem nasıl"` mikrofon yerine yazılı konuşma kullanır; `-ybVoiceAuto dictation|voice` sesle yazmayı ya da sesli sohbeti açar.
+
+## Testler
+
+`YabidiTests` birim testleri (Swift Testing) asistan motorunu sahte akışla, tutar belirteçlerinin okunuşunu, gizli modu ve sesli sohbet akışını dener:
+
+```bash
+xcodebuild -project Yabidi.xcodeproj -scheme Yabidi -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+```

@@ -56,18 +56,16 @@ http:// {
 			ROBOTS 200
 	}
 
-	# App Store Server Notifications V2: Apple X-Yabidi-Key göndermez. Kapının tek istisnası
-	# yalnızca POST /v1/webhooks/appstore ve yalnızca Apple'ın bildirim ağından (17.0.0.0/8;
-	# Apple bu bloğu sandbox ve production için belgeler). API gövdedeki imzayı gömülü Apple
-	# Root CA - G3'e zincirleyerek doğrular; imzasız ya da başka uygulamanın bildirimi 400 alır.
-	# Aynı yolun GET'i, başka bir yol ya da başka bir IP anahtarsız yine 404'tür.
+	# App Store Server Notifications V2 (https://DOMAIN/v1/webhooks/appstore): Apple anahtarsız
+	# gelir. Kapı yalnızca bu yol ve POST için ve yalnızca Apple'ın ağından (17.0.0.0/8; Apple
+	# bildirimleri bu bloktan gönderir) açılır; API yalnızca Apple imzalı (JWS) bildirimi kabul
+	# eder (docs/decisions/pricing-and-subscriptions.md). Başka IP'den anahtarsız istek 404'tür.
 	@appstore {
 		method POST
 		path /v1/webhooks/appstore
 		remote_ip 17.0.0.0/8
 	}
 	handle @appstore {
-		# Bildirim iç içe üç imzalı veri taşır (~20 KB); API 256 KiB ile sınırlar.
 		request_body {
 			max_size 256KiB
 		}

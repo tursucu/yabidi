@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
 	"github.com/tursucu/yabidi/api/internal/store/memstore"
@@ -895,6 +896,10 @@ func testOpsProfileStrategyAndPreviews(t *testing.T, o *opsUser) {
 	expect(t, v, "1500.00", "profile", "debtMonthlyBudget")
 
 	// Borç planı önizlemesi: ek ödeme bütçeye eklenir, yöntem verilirse o.
+	// Toplamlar taban para biriminde hesaplanır; plan TRY kartla TRY tabanda denenir
+	// (EUR tabanda 3000 TRY borç ≈ 59,88 EUR olur ve bütçeyle ilk ayda kapanırdı).
+	v = o.do(`updateProfile(input: {baseCurrency: "TRY"})`)
+	expect(t, v, "TRY", "profile", "baseCurrency")
 	card := uid(1)
 	o.card(card, "Kart", "3000.00")
 	res := query(t, o.h, o.id, `{ a: debtPlan { strategy monthlyBudget months } b: debtPlan(strategy: avalanche, extraMonthly: "1500") { strategy monthlyBudget months } }`, nil)
@@ -1164,7 +1169,7 @@ func testOpsEffectPersisted(t *testing.T, o *opsUser) {
 	v := o.addTx(txIn(uid(11), "expense", "462.00", usd, nil)) // 462 TL = 10 USD (46,20)
 	expect(t, balanceOf(t, v, usd), "90.00")
 
-	moved := NewHandler(&Resolver{Store: o.st, Now: func() time.Time { return o.now }, Rates: map[string]decimal.Decimal{"USD": "50.00"}}, false)
+	moved := NewHandler(&Resolver{Store: o.st, Now: func() time.Time { return o.now }, Rates: calc.NewRates(map[string]decimal.Decimal{"USD": "50.00"})}, false)
 	vv := view(t, moved, o.id)
 	expect(t, balanceOf(t, vv, usd), "90.00")
 	expect(t, vv, "4500.00", "netWorth", "value") // toplam yeni kurla: 90 × 50

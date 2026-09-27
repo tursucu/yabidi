@@ -129,11 +129,20 @@ func (s *Store) DeleteUserData(_ context.Context, userID store.ID) error {
 			delete(s.sessions, id)
 		}
 	}
+	for id, w := range s.widgets {
+		if w.UserID == userID {
+			delete(s.widgets, id)
+		}
+	}
 	delete(s.devices, userID)
 	delete(s.reminders, userID)
 	delete(s.photos, userID)
+	delete(s.assistant, userID)
+	s.reports = slices.DeleteFunc(s.reports, func(r store.ChatReport) bool { return r.UserID == userID })
 	s.deleteUserBillingLocked(userID)
 	s.deleteUserCodes(s.users[userID], userID)
+	// Apple token'ı silinmez, Apple'da iptal edilmek üzere kuyruğa taşınır.
+	s.queueAppleRevocationLocked(userID)
 	delete(s.users, userID)
 	return nil
 }

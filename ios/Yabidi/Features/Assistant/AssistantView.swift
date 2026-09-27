@@ -23,9 +23,9 @@ struct AssistantView: View {
     @State private var afterSheet: (() -> Void)?
 
     private let bottomID = "asst-bottom"
-    /// Sesle yazma ve sesli sohbet (adım 2–3) açık mı. Kapalıyken mikrofon eskisi gibi alana odaklanır
-    /// (klavyedeki dikte) ve başlıkta sesli sohbet düğmesi yoktur.
-    private static let voiceEnabled = false
+    /// Sesle yazma ve sesli sohbet açık mı (docs/decisions/launch-v1.md §7: kararlıysa v1'de). Kapatılırsa mikrofon
+    /// yazma alanına odaklanır (klavyedeki dikte) ve başlıkta sesli sohbet düğmesi olmaz.
+    private static let voiceEnabled = true
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -121,6 +121,8 @@ struct AssistantView: View {
             if tab != .assistant { stopVoice() }
         }
         .onDisappear { stopVoice() }
+        // Açılış çipleri kullanıcının para birimiyle (ilk çalıştırma çipinin tutarı).
+        .onAppear { model.prepare(store: store) }
         .sensoryFeedback(.success, trigger: model.successTick)
         .sensoryFeedback(.start, trigger: dictation.startTick)
         .sensoryFeedback(.stop, trigger: dictation.stopTick)

@@ -49,13 +49,17 @@
 //
 // # Para birimi
 //
-// Toplamlar taban para birimindedir (TRY). TRY dışı tutar Rates ile çevrilir:
-// hareketin kayıtlı approxTRY değeri varsa o, yoksa tutar × kur (kuruşa
-// yuvarlanır). Kuru bilinmeyen tutar toplama girmez ve MissingRates'te
+// Toplamlar taban para birimindedir: Rates'in tabanı, kullanıcının
+// profile.baseCurrency'si (Rates.In); verilmezse TRY. Taban dışındaki tutar
+// Rates ile çevrilir: taban TRY iken hareketin kayıtlı approxTRY değeri varsa
+// o, yoksa kurla (tablo TRY üzerindendir; tutar × kur(birim) / kur(taban),
+// kuruşa yuvarlanır). Kuru bilinmeyen tutar toplama girmez ve MissingRates'te
 // listelenir; bakiye etkisinde kur yoksa işlem MissingRateError ile reddedilir.
-// nil Rates telefondaki sabit kurlardır (PhoneRates). iOS bugün para birimini
-// yok sayıyor (her tutarı olduğu gibi topluyor); örnek veri yalnızca TRY
-// olduğu için sonuçlar aynıdır.
+// nil Rates TRY taban ve telefondaki sabit kurlardır (PhoneRates). Gerçek
+// sunucu bugün nil verir (TRY); ABD ve Kanada örnek görünümleri setin para
+// birimini taban verir (calc/demoexport). iOS bugün para birimini yok sayıyor
+// (her tutarı olduğu gibi topluyor); örnek veri tek para birimli olduğu için
+// sonuçlar aynıdır.
 //
 // # Örnek veri modu
 //

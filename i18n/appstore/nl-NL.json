@@ -1,0 +1,21 @@
+{
+  "locale": "nl-NL",
+  "storefronts": [
+    "NL",
+    "BE"
+  ],
+  "state": "machine",
+  "updated": "2026-09-27",
+  "positioning": "Persoonlijke financiële assistent met AI",
+  "name": "yabidi: huishoudboekje met AI",
+  "subtitle": "Budget, sparen en aflossen",
+  "promotionalText": "Typ of praat tegen de AI-assistent van yabidi: die zet je geld op orde, houdt je budgetten bij en plant het aflossen van je schulden. Simulatie, geen advies.",
+  "description": "yabidi is je persoonlijke financiële assistent met AI. Typ of praat tegen de assistent en die zet je geld voor je op orde: registreert je uitgaven, houdt je budgetten bij, volgt je spaardoelen en maakt een plan om je schulden af te lossen.\n\nPraat over je geld\n• Typ of zeg ‘koffie € 3,50’ of ‘gisteren € 45 boodschappen’ en de assistent maakt er transacties van die jij bevestigt\n• Vraag waar je geld deze maand naartoe ging, hoe je budgetten ervoor staan of wanneer je schuldenvrij zou kunnen zijn\n• Spreek in in plaats van te typen, of voeg een uitgave toe met Siri\n• De assistent praat alleen over geld, antwoordt met cijfers uit je eigen gegevens en verandert niets zonder jouw akkoord. Er staat altijd bij dat het AI is.\n\nBudgetten die meegaan\n• Een maandbudget per categorie\n• Een seintje als een budget bijna op is en als je erover gaat\n• Een wekelijks overzicht van je uitgaven\n\nSpaardoelen en aflossen\n• Spaardoelen met je voortgang en een geschatte einddatum\n• Een aflosplan voor creditcards, leningen en geld dat je aan vrienden of familie schuldig bent\n• Vergelijk de lawine- en de sneeuwbalmethode en zie wat een extra aflossing kan veranderen\nElke prognose is een simulatie, geen advies. De cijfers komen uit de rekenmodule van yabidi, niet van de AI.\n\nHerinneringen op het juiste moment\n• Voordat een creditcard- of leningbetaling moet\n• De dag voor een terugkerende factuur of een abonnement\n• Als een budget bijna op is, plus een wekelijks overzicht\n\nAl je rekeningen op één plek\nBankrekeningen, contant geld, creditcards, leningen en beleggingen tellen op tot je nettovermogen. Rekeningen en saldi voer je zelf in; yabidi vraagt nooit om je volledige kaartnummer, je CVC-code of je inloggegevens voor internetbankieren.\n\nPrivacy voorop\n• Verberg alle bedragen met één tik\n• Vergrendel de app met Face ID\n• Log in met Apple, Google of e-mail\n• Verwijder je account en gegevens wanneer je wilt, in de app zelf\n\nOp je beginscherm\nWidgets voor je uitgaven van vandaag, je budget en je nettovermogen.\n\nEerst even rondkijken? Probeer yabidi met voorbeeldgegevens, zonder account.\n\nMet yabidi Premium vervalt de maandelijkse limiet voor berichten aan de assistent. De betaling loopt via je Apple Account. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Je kunt het beheren of opzeggen in de instellingen van je Apple Account.\n\nyabidi geeft geen financieel, beleggings-, belasting- of juridisch advies.",
+  "keywords": "uitgaven,bijhouden,geld,financiën,schulden,spaardoel,abonnementen,budgetplanner,vaste,lasten",
+  "whatsNew": "Maak kennis met yabidi, je persoonlijke financiële assistent met AI. Typ of praat om je uitgaven bij te houden, budgetten te maken, te sparen voor je doelen en je schulden af te lossen.",
+  "notes": [
+    "Repositioned on 27 Sep 2026 to the launch positioning (AI-powered personal finance manager: the assistant with chat and voice first, then budgets, goals, the debt payoff plan and reminders). Same claims and limits as en-US: no receipt or statement scanning, no bank connection, no advice. \"Voice\" means keyboard dictation plus the Siri shortcut.",
+    "\"AI\" moved into the name, so it left the keywords. \"Huishoudboekje\" stays because it is the Dutch search term for this kind of app.",
+    "Europe launches after the US, Canada and Turkey; review this copy with a native marketer before release."
+  ]
+}

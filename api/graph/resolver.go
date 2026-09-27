@@ -21,9 +21,13 @@ type Resolver struct {
 	// DemoFixed doluysa finans görünümleri örnek veri modunun sabit serilerini
 	// kullanır (spec/mock-view.json üretimi); gerçek sunucuda nil.
 	DemoFixed *calc.Fixed
-	// Rates TRY dışı tutarların kurları (para birimi → 1 birimin TRY karşılığı);
-	// nil ise telefondaki sabit kurlar (calc.PhoneRates: USD 46.20, EUR 50.10).
+	// Rates kurlar ve toplamların taban para birimi (calc.Rates: TRY üzerinden
+	// tablo, taban In ile); nil ise TRY taban ve telefondaki sabit kurlar
+	// (calc.PhoneRates: USD 46.20, EUR 50.10).
 	Rates calc.Rates
+	// AccountDeleted deleteMyAccount başarıyla bitince çağrılır (nil olabilir):
+	// Apple token iptal kuyruğunu hemen işletir (siwa.Service.Kick).
+	AccountDeleted func(userID store.ID)
 	// Billing abonelik hakkı ve sohbet kotası (me.plan, me.subscription, me.aiQuota);
 	// nil ise yalnızca depodan okuyan bir servis kurulur (graph/billing.go).
 	Billing *billing.Service

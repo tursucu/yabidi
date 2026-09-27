@@ -54,39 +54,6 @@ func TestMongoStore(t *testing.T) {
 	})
 }
 
-// IsReviewAccount kullanıcı kaydındaki reviewAccount alanını okur (inceleme girişi yazar); yoksa false.
-func TestIsReviewAccount(t *testing.T) {
-	uri := os.Getenv("MONGO_TEST_URI")
-	if uri == "" {
-		uri = "mongodb://127.0.0.1:27017"
-	}
-	ctx := context.Background()
-	buf := make([]byte, 6)
-	_, _ = rand.Read(buf)
-	s, err := Connect(ctx, uri, "yabidi_test_"+hex.EncodeToString(buf))
-	if err != nil {
-		t.Skipf("MongoDB'ye ulaşılamadı (%s), atlanıyor: %v", uri, err)
-	}
-	t.Cleanup(func() {
-		_ = s.DropDatabase(context.Background())
-		_ = s.Close(context.Background())
-	})
-	if err := s.EnsureSchema(ctx); err != nil {
-		t.Fatal(err)
-	}
-	reviewer, _ := s.UpsertUser(ctx, store.ProviderEmail, "review-us@yabidi.com", store.Profile{Email: "review-us@yabidi.com"}, time.Now())
-	normal, _ := s.UpsertUser(ctx, store.ProviderEmail, "kisi@ornek.com", store.Profile{Email: "kisi@ornek.com"}, time.Now())
-	if _, err := s.users.UpdateOne(ctx, bson.D{{Key: "_id", Value: reviewer.ID}},
-		bson.D{{Key: "$set", Value: bson.D{{Key: "reviewAccount", Value: true}}}}); err != nil {
-		t.Fatal(err)
-	}
-	for id, want := range map[store.ID]bool{reviewer.ID: true, normal.ID: false, store.NewID(): false} {
-		if got, err := s.IsReviewAccount(ctx, id); err != nil || got != want {
-			t.Fatalf("%s: %v %v (beklenen %v)", id.Hex(), got, err, want)
-		}
-	}
-}
-
 func TestValidatorRejectsBadMessage(t *testing.T) {
 	uri := os.Getenv("MONGO_TEST_URI")
 	if uri == "" {

@@ -19,14 +19,15 @@ Tek sunucuda API, MongoDB ve Caddy. Önce test sunucusu (`test.yabidi.com`, `APP
 - Sunucuda dosya düzeni:
   - `/opt/yabidi/api` ve `/opt/yabidi/deploy`: `deploy.sh` gönderir.
   - `/opt/yabidi/deploy/.env`: sunucunun sırları, `0600`.
-  - `/opt/yabidi/secrets`: APNs anahtarı.
+  - `/opt/yabidi/secrets`: Apple `.p8` anahtarı (APNs ve Sign in with Apple).
+  - `/opt/yabidi/spec`: örnek veri setleri (inceleme hesabı); API'de salt okunur `/spec`.
   - `/var/backups/yabidi`: yedekler.
 
 | Dosya | Ne işe yarar |
 | --- | --- |
 | `docker-compose.prod.yml` | `api` (`../api`'den derlenir), `mongo` (varsayılan `mongo:7.0`), `caddy:2`. Yeniden başlatma, sağlık kontrolü, günlük döndürme, iç ağlar. |
-| `Caddyfile` | Alan adı, ters vekil (`flush_interval -1`: sohbet akışı beklemeden gider), güvenlik başlıkları, gövde sınırı (2 MiB; App Store bildiriminde 256 KiB), erişim günlüğü, kapı anahtarı ve App Store bildirimi istisnası. |
-| `.env.production.example` | Ortam dosyasının örneği. Değerler boş, açıklamalar Türkçe. |
+| `Caddyfile` | Alan adı, ters vekil (`flush_interval -1`: sohbet akışı beklemeden gider), güvenlik başlıkları, gövde sınırı (2 MiB; App Store bildiriminde 256 KiB), erişim günlüğü, kapı anahtarı ve App Store bildirimi istisnası (14. adım). |
+| `.env.production.example` | Ortam dosyasının örneği: canlının sabit değerleri dolu, sırlar boş, açıklamalar Türkçe. `api/internal/config/deploy_test.go` compose listesiyle ve API'nin okuduklarıyla ayrışırsa kırılır. |
 | `mongo-init/10-app-user.js` | API'nin Mongo hesabı: yalnızca `yabidi` veritabanında `readWrite` + `dbAdmin`. |
 | `server-setup.sh` | Sunucunun ilk kurulumu. Tekrar çalıştırılabilir. |
 | `deploy.sh` | Kurulum ve güncelleme (kendi bilgisayarından). |
@@ -36,21 +37,24 @@ Tek sunucuda API, MongoDB ve Caddy. Önce test sunucusu (`test.yabidi.com`, `APP
 
 1. SSH anahtarı yoksa oluştur: `ssh-keygen -t ed25519 -f ~/.ssh/yabidi_hetzner -C yabidi-hetzner`. Hetzner Console › Security › SSH keys › `~/.ssh/yabidi_hetzner.pub` içeriğini ekle.
 2. Hetzner Console › Add Server:
-   - Konum: Almanya ya da Finlandiya. Test sunucusu Helsinki'de.
-   - İmaj: Ubuntu 26.04 ya da 24.04.
-   - Tür: test için CX23; canlı için CX33 önerilir.
+   - Konum: test için Helsinki (mevcut); canlı için **Ashburn, VA (US East)**: ilk pazar ABD ve Kanada (markets-and-localization §5).
+   - İmaj: Ubuntu 26.04 ya da 24.04 (canlı için 24.04 LTS).
+   - Tür: test için CX23; canlı için **CPX21 ya da CPX22** (4 GB RAM; ABD konumlarında yalnızca CPX ve CCX var).
    - SSH anahtarı: `yabidi_hetzner`. Parola verme.
+   - Canlıda Backups açık (günlük sunucu görüntüsü, ücretin %20'si).
 3. Sunucunun IPv4 adresini not et.
 
-Test sunucusu: CX23, Helsinki, Ubuntu 26.04. Adresi ekipte; repoya yazılmaz.
+Test sunucusu: CX23, Helsinki, Ubuntu 26.04. Adresi ekipte; repoya yazılmaz. Canlının adım adım kurulumu: [docs/launch/production.md](../docs/launch/production.md).
 
 **MongoDB sürümü:** MongoDB 8, Linux çekirdeği 6.19 ve üstünde açılmaz (SERVER-121912). Ubuntu 26.04'ün çekirdeği 7.0 olduğu için varsayılan `mongo:7.0`'dır. `mongo:8` yalnızca 6.19'dan eski çekirdekte (ör. Ubuntu 24.04) `MONGO_IMAGE=mongo:8` ile kullanılabilir. Sürüm yalnızca yükseltilir, düşürülmez.
 
-## 2. DNS (Namecheap) — kurucu
+## 2. DNS (Cloudflare) — kurucu
 
-1. Namecheap › Domain List › yabidi.com › Manage › Advanced DNS › Add New Record.
-2. Tür **A Record**, Host `test`, Value: sunucunun IPv4 adresi, TTL Automatic. Kaydet.
-3. Denetle: `dig +short test.yabidi.com` sunucunun adresini göstermeli (birkaç dakika sürebilir).
+1. Cloudflare › yabidi.com › DNS › Records › Add record.
+2. Type **A**, Name `test` (canlı: `api`), IPv4: sunucunun adresi, **Proxy status: DNS only** (gri bulut), TTL Auto. Kaydet.
+3. Denetle: `dig +short test.yabidi.com` sunucunun adresini göstermeli (Cloudflare adresi değil; birkaç dakika sürebilir).
+
+Vekil (turuncu bulut) açık olmamalı: sertifikayı Caddy alır, IP'ye göre hız sınırları gerçek istemci adresini ister, sohbet akışı tamponlanmamalı. `deploy.sh` alan adı Cloudflare'in adreslerine çözülürse durur.
 
 AAAA (IPv6) kaydı ekleme. Docker ağında IPv6 kapalıdır. IPv6 ile gelen istemci Caddy'ye tek bir iç adresten görünür ve IP'ye göre hız sınırları herkesi tek kovada toplar.
 
@@ -79,42 +83,48 @@ Tekrar çalıştırmak güvenlidir: yapılmış adımı atlar, değiştirdiği d
 ## 4. Ortam dosyası
 
 ```bash
-cp deploy/.env.production.example deploy/.env.test     # canlı için: deploy/.env.production
+cp deploy/.env.production.example ~/yabidi-secrets/test/compose.env    # canlı: ~/yabidi-secrets/prod/compose.env
 ```
 
-`deploy/.env.test` repoya girmez (`.gitignore`). Değerleri tırnaksız yaz ve satır sonuna yorum koyma.
+Ortam dosyası repo dışında, `~/yabidi-secrets` altında durur (`ios/scripts/testflight.sh` de oradan okur); repodaki `deploy/.env.*` de `.gitignore`'dadır. Değerleri tırnaksız yaz ve satır sonuna yorum koyma. Dosyayı kabukta açma (`source` yok); tek değer gerektiğinde `sed -n 's/^ANAHTAR=//p' dosya`.
 
 Sırları şöyle üret:
 
 | Değer | Komut |
 | --- | --- |
 | `CLIENT_KEY`, `MONGO_*_PASSWORD` | `openssl rand -hex 32` |
-| `JWT_SECRET` | `openssl rand -base64 48` |
+| `JWT_SECRET` | `openssl rand -base64 48` (dev dışında zayıf sırla API açılmaz) |
+| `TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` (bir kez; değiştirilmez) |
 | `MONGO_ROOT_USER` | ör. `yonetici` |
 | `MONGO_APP_USER` | ör. `yabidi` |
+| `REVIEW_ACCOUNTS` | `cd api && go run ./cmd/review hmac -email review-us@yabidi.com -code -` (docs/launch/production.md §10) |
 
 - **Zorunlu:** `DOMAIN`, `APP_ENV`, `CLIENT_KEY`, `MONGO_ROOT_USER`, `MONGO_ROOT_PASSWORD`, `MONGO_APP_USER`, `MONGO_APP_PASSWORD`, `JWT_SECRET`.
   - Mongo kullanıcı adları yalnızca harf, rakam ve `_` içerir.
   - Mongo parolaları en az 16 karakterdir; yalnızca harf, rakam ve `. _ ~ -` (API'nin bağlantı adresine girer).
+- **Birlikte verilenler** (`deploy.sh` denetler): `APNS_KEY_ID` + `APNS_TEAM_ID` + `APNS_KEY_FILE`; `APPLE_SIWA_KEY_ID` + `APPLE_SIWA_KEY_FILE` (+ ekip kimliği) + `TOKEN_ENCRYPTION_KEY`; `REVIEW_LOGIN_ENABLED=true` + `REVIEW_ACCOUNTS`.
 - **Test sunucusu:** `APP_ENV=staging`, `DOMAIN=test.yabidi.com`, `OTP_TEST_CODE=` 6 rakam (bkz. 6. adım).
 - **`CLIENT_KEY`:** uygulamanın derlemesindeki `X-Yabidi-Key` değeriyle aynı olmalıdır; farklıysa her istek `404` alır.
-- **İsteğe bağlı:** `ANTHROPIC_API_KEY` (sohbet), `RESEND_API_KEY` (e-postayla giriş; staging'de `OTP_TEST_CODE` varken gerekmez), `GOOGLE_CLIENT_IDS`, `APNS_*`, `FREE_AI_MESSAGES_PER_MONTH`, `APPSTORE_*` (14. adım).
+- **Canlıda gerekenler** (boşsa `deploy.sh` uyarır, API ERROR "alert" yazar): `RESEND_API_KEY`, `APNS_*`, `APPLE_SIWA_*`, `ANTHROPIC_API_KEY`, `GOOGLE_CLIENT_IDS`, inceleme hesabı.
+- **İsteğe bağlı:** `FREE_AI_MESSAGES_PER_MONTH` (10), `MIN_APP_VERSION` (1.0), `SUPPORT_URL`, `BACKUP_REMOTE`, `APPSTORE_*` (14. adım; canlıda `APPSTORE_APP_APPLE_ID` önerilir).
 
 ## 5. Kurulum ve güncelleme
 
 ```bash
-deploy/deploy.sh deploy/.env.test
+deploy/deploy.sh ~/yabidi-secrets/test/compose.env     # canlı: ~/yabidi-secrets/prod/compose.env
 ```
 
 Her güncellemede aynı komut çalışır. Betik sırayla:
-1. ortam dosyasını denetler;
-2. `api/` ve `deploy/` klasörlerini `rsync` ile gönderir;
-3. ortam dosyasını `/opt/yabidi/deploy/.env` olarak yükler;
-4. Mongo'yu açıp API'nin Mongo hesabını eşitler;
-5. `docker compose -f docker-compose.prod.yml up -d --build` çalıştırır;
-6. `https://test.yabidi.com/healthz` yanıt verene kadar bekler (anahtarla) ve sonucu yazar. Anahtarsız istek `404` dönmelidir.
+1. ortam dosyasını denetler: zorunlu ve birlikte verilmesi gerekenler, canlıda test alan adı ya da `OTP_TEST_CODE`, canlıda eksik özellikler (uyarı);
+2. alan adı Cloudflare vekilindeyse durur (kayıt DNS only olmalı);
+3. ortamda yazılı `.p8` dosyası sunucunun `/opt/yabidi/secrets` klasöründe yoksa durur;
+4. `api/`, `deploy/` ve örnek veri setlerini (`spec/mock-data*.json` → `/opt/yabidi/spec`, API'de `/spec`) `rsync` ile gönderir;
+5. ortam dosyasını `/opt/yabidi/deploy/.env` olarak yükler;
+6. Mongo'yu açıp API'nin Mongo hesabını eşitler;
+7. `docker compose -f docker-compose.prod.yml up -d --build` çalıştırır;
+8. `https://DOMAIN/healthz` yanıt verene kadar bekler (anahtarla), `/v1/config`'i ve API'nin son 15 dakikadaki canlı uyarılarını ("alert") yazar. Anahtarsız istek `404` dönmelidir.
 
-İlk derleme birkaç dakika sürer. DNS henüz yayılmadıysa `DEPLOY_HOST=<IP> deploy/deploy.sh deploy/.env.test` ile IP'ye bağlanılır; sertifika için A kaydı yine gerekir.
+İlk derleme birkaç dakika sürer. DNS henüz yayılmadıysa `DEPLOY_HOST=<IP> deploy/deploy.sh <ortam-dosyası>` ile IP'ye bağlanılır; sertifika için A kaydı yine gerekir.
 
 ### Ara kurulumdan bu pakete geçiş (bir kez)
 
@@ -168,7 +178,7 @@ Günlükler Docker'da döner (hizmet başına en çok 5 × 10 MB). Caddy `Author
 - **Çıktı:** `/var/backups/yabidi/yabidi-<zaman>.archive.gz` (`mongodump --gzip --archive`, yalnızca `yabidi` veritabanı). 14 günden eskiler silinir.
 - **Elle çalıştırma:** `/opt/yabidi/deploy/backup.sh`. Geçmiş: `journalctl -t yabidi-backup`.
 - **Bilgisayara indirme:** `scp -i ~/.ssh/yabidi_hetzner root@<IP>:/var/backups/yabidi/yabidi-<zaman>.archive.gz .`
-- **Eksik:** yedekler şimdilik yalnızca bu sunucuda; sunucu kaybında yedek de gider. Sunucu dışı kopya (Hetzner Storage Box ya da S3 uyumlu depo, şifreli) sonraki adımdır (`backup.sh`'teki TODO).
+- **Sunucu dışı kopya (isteğe bağlı, canlıda önerilir):** ortam dosyasında `BACKUP_REMOTE` doluysa (ör. `r2-sifreli:`) yedek rclone ile oraya da kopyalanır, uzakta `BACKUP_REMOTE_RETENTION_DAYS` günden (30) eskiler silinir. Uzak depo Cloudflare R2 ya da Hetzner Storage Box, üstünde şifreleyen bir rclone `crypt` katmanı. Kurulum sunucuda bir kez yapılır (`apt-get install -y rclone`, `rclone config`); kimlik bilgileri `/root/.config/rclone/rclone.conf`'tadır, repoda değil. Adımlar: docs/launch/production.md §15. Boşsa yedek yalnızca sunucuda kalır; sunucu kaybında yedek de gider.
 
 Geri yükleme `yabidi` veritabanındaki koleksiyonları yedektekiyle değiştirir. Önce API durdurulur:
 
@@ -183,16 +193,18 @@ Yeni bir sunucuya taşırken önce `deploy.sh` ile kur, sonra aynı komutla geri
 
 ## 9. Sırları değiştirme
 
-Değer ortam dosyasında (`deploy/.env.test` ya da `.env.production`) değiştirilir, sonra `deploy/deploy.sh <dosya>` çalıştırılır.
+Değer ortam dosyasında (`~/yabidi-secrets/<test|prod>/compose.env`) değiştirilir, sonra `deploy/deploy.sh <dosya>` çalıştırılır.
 
 | Sır | Ne olur |
 | --- | --- |
-| `JWT_SECRET` | Açık oturumların erişim token'ları geçersiz olur. Yenileme token'ları veritabanındadır ve çalışmaya devam eder. |
+| `JWT_SECRET` | Açık oturumların erişim token'ları geçersiz olur. Yenileme token'ları veritabanındadır ve çalışmaya devam eder. `REVIEW_ACCOUNTS`'taki `codeHMAC` değerleri bu sırdan türetilir: yenilerini üret (`go run ./cmd/review hmac`), yoksa inceleme hesabı giremez. |
+| `TOKEN_ENCRYPTION_KEY` | **Değiştirme.** Saklanan Apple yenileme token'ları açılamaz; o hesaplar silinince Apple jetonu iptal edilemez (günlüğe "açılamadı" yazılır). Sızdıysa yenisini yaz: token'lar kullanıcıların sonraki Apple girişinde yeniden alınır. |
+| İnceleme kodu | `go run ./cmd/review hmac` ile yeni `codeHMAC` üret, `REVIEW_ACCOUNTS`'a yaz, kur; App Store Connect'teki kodu da değiştir. |
 | `CLIENT_KEY` | Uygulamanın yeni derlemesiyle birlikte değiştir; eski derlemeler `404` alır. |
 | `ANTHROPIC_API_KEY`, `RESEND_API_KEY` | Sağlayıcı panelinde yeni anahtar oluştur, dosyaya yaz, kur, sonra eskisini iptal et. |
 | `MONGO_APP_PASSWORD` | Yeni parolayı yazıp kurmak yeter; `deploy.sh` hesabın parolasını günceller. |
 | `MONGO_ROOT_PASSWORD` | Önce Mongo'da değiştir, sonra dosyaya yazıp kur (komut aşağıda). Birim bu değeri ilk açılıştan sonra okumaz. |
-| APNs anahtarı | Yeni `.p8` dosyasını 10. adımdaki gibi yükle; `APNS_KEY_ID` ve `APNS_KEY_FILE` değerlerini değiştir, kur. |
+| APNs ve Sign in with Apple anahtarı | Yeni `.p8` dosyasını 10. adımdaki gibi yükle; `APNS_KEY_ID`, `APNS_KEY_FILE`, `APPLE_SIWA_KEY_ID` ve `APPLE_SIWA_KEY_FILE` değerlerini değiştir, kur. Saklanan Apple token'ları yeni anahtarla da iptal edilir. |
 
 Mongo yönetici parolasını değiştirme:
 
@@ -200,7 +212,9 @@ Mongo yönetici parolasını değiştirme:
 docker compose -f docker-compose.prod.yml exec mongo sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin admin --eval "db.changeUserPassword(\"$MONGO_INITDB_ROOT_USERNAME\", \"<YENİ_PAROLA>\")"'
 ```
 
-## 10. APNs anahtarı (anlık bildirim)
+## 10. Apple anahtarı: APNs ve Sign in with Apple
+
+Aynı `.p8` ("Yabidi APNs SIWA") hem anlık bildirimleri (Sandbox ve Production) hem Sign in with Apple token iptalini görür.
 
 ```bash
 scp -i ~/.ssh/yabidi_hetzner AuthKey_XXXXXXXXXX.p8 root@<IP>:/tmp/
@@ -208,25 +222,35 @@ ssh -i ~/.ssh/yabidi_hetzner root@<IP> 'install -m 0440 -o root -g 65532 /tmp/Au
 ```
 
 Ortam dosyasına şunları yaz, sonra kur:
-- `APNS_KEY_ID=XXXXXXXXXX`
-- `APNS_TEAM_ID=…`
-- `APNS_KEY_FILE=/run/secrets/AuthKey_XXXXXXXXXX.p8`
+- `APNS_KEY_ID=XXXXXXXXXX`, `APNS_TEAM_ID=…`, `APNS_KEY_FILE=/run/secrets/AuthKey_XXXXXXXXXX.p8`
+- `APPLE_SIWA_KEY_ID=XXXXXXXXXX`, `APPLE_SIWA_KEY_FILE=/run/secrets/AuthKey_XXXXXXXXXX.p8` (ekip kimliği boşsa `APNS_TEAM_ID`)
+- `TOKEN_ENCRYPTION_KEY=` (`openssl rand -base64 32`, bir kez)
 
-`.p8` dosyası repoya girmez.
+`.p8` dosyası repoya girmez. Ortamda yazılı dosya sunucuda yoksa `deploy.sh` durur.
 
 ## 11. Canlıya geçiş: `api.yabidi.com`
 
-1. Ayrı bir sunucu aç (öneri CX33, Almanya); test sunucusu testte kalır. Ardından 1. ve 3. adımlar.
-2. Namecheap'te A kaydı ekle: Host `api` → yeni sunucunun IP'si.
-3. `cp deploy/.env.production.example deploy/.env.production` ve değerleri doldur:
-   - `DOMAIN=api.yabidi.com`, `APP_ENV=production`, `OTP_TEST_CODE` boş (doluysa sunucu açılmaz);
-   - bütün sırlar yeni üretilir; test sunucusunun sırlarını kullanma;
-   - `RESEND_API_KEY` gerekir (e-postayla giriş);
-   - APNs anahtarı yüklenir.
-4. `deploy/deploy.sh deploy/.env.production`.
-5. Uygulamanın Release derlemesi varsayılan olarak `https://api.yabidi.com`'a gider. Derlemedeki `X-Yabidi-Key` değeri bu sunucunun `CLIENT_KEY`'i olmalı.
+Adım adım: **[docs/launch/production.md](../docs/launch/production.md)** (sunucu satın alma, Cloudflare DNS, Resend, SPF ve DMARC, Apple anahtarı, inceleme hesabı, iOS derlemesi, sunucu dışı yedek, lansman günü listesi). Özet:
+
+1. Ayrı sunucu: Hetzner Ashburn (US East), CPX21 ya da CPX22, Ubuntu 24.04; test sunucusu testte kalır.
+2. Cloudflare'de A kaydı `api` → sunucunun IP'si, DNS only.
+3. `cp deploy/.env.production.example ~/yabidi-secrets/prod/compose.env`; bütün sırlar yeni üretilir.
+4. `deploy/deploy.sh ~/yabidi-secrets/prod/compose.env`.
+5. iOS: `ios/scripts/testflight.sh ~/yabidi-secrets/prod/compose.env` (`https://api.yabidi.com` ve canlının `CLIENT_KEY`'i).
 6. App Store Connect'te Production Server URL'yi `https://api.yabidi.com/v1/webhooks/appstore` yap; `APPSTORE_APP_APPLE_ID`'yi doldur (14. adım).
 7. Test verisi canlıya taşınmaz.
+
+## 11a. İnceleme hesabı (App Review)
+
+`REVIEW_LOGIN_ENABLED=true` ve `REVIEW_ACCOUNTS` (docs/launch/app-review.md §4). Sunucu ilk inceleme girişinde örnek veriyi (`/spec/mock-data.<dataset>.json`) yükler. Elle yükleme, sıfırlama ve kilit açma API konteynerindeki araçla:
+
+```bash
+cd /opt/yabidi/deploy
+docker compose -f docker-compose.prod.yml exec -T api /review seed -email review-us@yabidi.com -reset
+docker compose -f docker-compose.prod.yml exec -T api /review unlock -email review-us@yabidi.com
+```
+
+Denetim kaydı Mongo'da `reviewLogins`'tedir; günlükte `"msg":"review login"` satırları (kod ve tam adres yazılmaz).
 
 MongoDB Atlas'a (Frankfurt) geçiş ayrı bir iştir: `docker-compose.prod.yml`'deki `MONGO_URI` Atlas adresine çevrilir, `mongo` hizmeti kaldırılır.
 
@@ -244,6 +268,9 @@ MongoDB Atlas'a (Frankfurt) geçiş ayrı bir iştir: `docker-compose.prod.yml`'
   - `docker compose … logs caddy`'de sertifika hatası var mı bak.
   - `docker compose … ps` ile API'nin `healthy` olduğunu denetle.
 - **Her istek `404`:** `X-Yabidi-Key` ile `CLIENT_KEY` aynı değil.
+- **API açılmıyor:** `docker compose … logs api`. Sık nedenler: zayıf `JWT_SECRET`, SIWA varken `TOKEN_ENCRYPTION_KEY` yok, `REVIEW_ACCOUNTS` bozuk ya da zayıf kodlu, veri seti yok (`/opt/yabidi/spec`), `.p8` okunamıyor, canlıda `OTP_TEST_CODE`.
+- **Uygulama e-posta girişini göstermiyor:** `/v1/config` `email:false` → `RESEND_API_KEY` boş.
+- **İnceleme girişi 429:** 15 dakikada 5 yanlış kod ya da günde 20 yanlışla kilit; `/review unlock`.
 - **Mongo `Authentication failed`:** `MONGO_ROOT_*` birimi kuran değerlerle aynı değil (bkz. ara kurulumdan geçiş).
 - **Mongo açılmıyor, günlükte çekirdek uyarısı var:** `MONGO_IMAGE`'i boş bırak (mongo:7.0). MongoDB 8 çekirdek 6.19+ ile çalışmaz.
 - **`port is already allocated`:** 80 ya da 443'ü başka bir konteyner tutuyor. `docker ps` ile bul ve durdur.
@@ -257,6 +284,8 @@ App Store Connect › Uygulama › Uygulama Bilgileri › App Store Server Notif
 - **Sandbox Server URL:** `https://test.yabidi.com/v1/webhooks/appstore`
 - **Production Server URL:** `https://api.yabidi.com/v1/webhooks/appstore` (canlı sunucu açılınca; o zamana kadar boş)
 - **Sürüm:** Version 2
+
+App Review ve canlıya bağlı TestFlight derlemeleri sandbox'ta satın alır. Bu işlemler canlıya uygulamadan gelir (`POST /v1/billing/transactions`) ve Premium hemen açılır; bildirimleri ise Sandbox adresine (test sunucusu) gider. Canlının sandbox bildirimlerini de alması istenirse Sandbox Server URL canlının adresi yapılır (Apple iki ortamda aynı adrese izin verir); o zaman test sunucusu bildirim almaz.
 
 Caddy bu yolu anahtarsız geçirir, ama yalnızca `POST` ve yalnızca `17.0.0.0/8`'den (Apple'ın belgelediği blok; sandbox ve production için aynı). Apple bloğu değiştirirse `Caddyfile`'daki `@appstore` eşleyicisinin `remote_ip` satırı güncellenir. API şunları denetler:
 - imza zinciri gömülü Apple Root CA - G3'e (`api/internal/billing/certs`) ve Apple'ın uzantıları;
@@ -279,7 +308,7 @@ Günlükte `result` alanı şu değerleri alır:
 - `ignored`: ortam kabul edilmiyor ya da ürün bizim değil.
 - `test`: deneme bildirimi.
 
-İmzası geçmeyen bildirim `400 invalid_notification` alır. Kayıt yazılamazsa `500` döner; Apple 3 güne kadar yeniden dener.
+İmzası geçmeyen bildirim `400 invalid_notification` alır. Kayıt yazılamazsa `500` döner. Apple production'da beş kez yeniden dener (1, 12, 24, 48 ve 72 saat arayla); sandbox'ta yeniden denemez.
 
 Sorun giderme:
 - **Bildirim gelmiyor:** Caddy günlüğünde `/v1/webhooks/appstore` isteğine bak. `404` ise istek Apple ağından gelmemiş ya da yöntem `POST` değildir.
