@@ -113,8 +113,9 @@ etkilenmez; `node design/scripts/tokens.mjs --check` öncesi ve sonrası aynı (
   `npm run qr` bu kodu sayfanın ekran görüntüsünden Apple Vision ile okur (iPhone kamerasının algılayıcı ailesi):
   İngilizce ve Türkçe, açık ve koyu temada ✓.
 - **Uygulama ekranları:** sayfa diline göre iki set: İngilizce sayfada İngilizce arayüz ve ABD örnek verisi, Türkçe
-  sayfada Türkçe arayüz ve Türkiye örnek verisi (`src/data/screens.ts`). Nasıl çekildikleri ve yeniden üretme
-  `src/assets/screens/README.md`'de (`ios/scripts/appstore-shots.sh … --web`).
+  sayfada Türkçe arayüz ve Türkiye örnek verisi (`src/data/screens.ts`). Ekranlar sekme çubuğunun üstünden kesilir;
+  telefonun alt kenarı yoktur, CSS maskesiyle alta doğru solar (renk gradyanı değil, saydamlık). Nasıl çekildikleri,
+  para birimi denetimi ve yeniden üretme `src/assets/screens/README.md`'de (`ios/scripts/appstore-shots.sh … --web`).
 - **İkonlar:** `apple-touch-icon.png` (180), `icon-192/512.png` (manifest), `favicon.ico` (16/32/48) ve `favicon-32.png`
   uygulama ikonundan (`AppIcon.png`) üretilir; favicon köşeleri yuvarlatılmış, dokunma ikonu köşesiz (iOS yuvarlar).
 - **Paylaşım görseli:** `public/og.png` 1200 × 630, `primary` zemin üstünde beyaz logo; yazı yok (yazı tipi lisansı ve
