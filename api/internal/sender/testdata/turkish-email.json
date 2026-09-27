@@ -1,12 +1,10 @@
 {
   "change": [
     "yabidi doğrulama kodun: 654321",
-    "Merhaba,\n\nBu adresi yabidi hesabına eklemek için doğrulama kodun: 654321\n\nKod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.\n",
-    "<!doctype html><html lang=\"tr\"><body style=\"margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e\"><p style=\"margin:0 0 16px\">Merhaba,</p><p style=\"margin:0 0 8px\">Bu adresi yabidi hesabına eklemek için doğrulama kodun:</p><p style=\"margin:0 0 16px;font-size:32px;font-weight:600;letter-spacing:6px;font-family:Menlo,Consolas,monospace\">654321</p><p style=\"margin:0 0 16px\">Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.</p><p style=\"margin:0;color:#6e6e73;font-size:13px\">Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.</p></body></html>"
+    "Merhaba,\n\nBu adresi yabidi hesabına eklemek için doğrulama kodun: 654321\n\nKod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; adresin hiçbir hesaba eklenmez.\n"
   ],
   "code": [
     "yabidi giriş kodun: 123456",
-    "Merhaba,\n\nyabidi giriş kodun: 123456\n\nKod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.\n",
-    "<!doctype html><html lang=\"tr\"><body style=\"margin:0;padding:24px;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1c1e\"><p style=\"margin:0 0 16px\">Merhaba,</p><p style=\"margin:0 0 8px\">yabidi giriş kodun:</p><p style=\"margin:0 0 16px;font-size:32px;font-weight:600;letter-spacing:6px;font-family:Menlo,Consolas,monospace\">123456</p><p style=\"margin:0 0 16px\">Kod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.</p><p style=\"margin:0;color:#6e6e73;font-size:13px\">Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.</p></body></html>"
+    "Merhaba,\n\nyabidi giriş kodun: 123456\n\nKod 10 dakika geçerli. Kimseyle paylaşma; yabidi bu kodu hiçbir zaman senden istemez.\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.\n"
   ]
 }

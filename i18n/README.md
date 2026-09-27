@@ -10,7 +10,7 @@ This folder is the source of truth for every user-facing string. The code refact
 
 - **İlk çıkış ABD, Kanada ve Türkiye** (kurucu kararı, 27 Eylül 2026). Bunun için hazır olanlar: İngilizce kaynak, Türkçe, Kanada için Fransızca (`fr` + `fr-CA` farkları) ve App Store metinleri (`en-US`, `en-CA`, `fr-CA`, `tr`). Avrupa dilleri sonraki çıkış için hazırlandı.
 
-- `strings.json`: uygulamanın, widget'ların, izin metinlerinin, bildirimlerin, giriş e-postasının ve kullanıcının gördüğü sunucu metinlerinin tamamı (1586 metin). Her metinde bugünkü Türkçe, yeni İngilizce (ABD) kaynak, çevirmen için bağlam, koddaki yerleri, yer tutucular, çoğul ve uzunluk bilgisi var. Çeviriler dil başına alan olarak ekli ve hepsi `"state": "machine"`, yani ana dili konuşan birinin kontrolünü bekliyor.
+- `strings.json`: uygulamanın, widget'ların, izin metinlerinin, bildirimlerin, giriş e-postasının ve kullanıcının gördüğü sunucu metinlerinin tamamı (1596 metin). Her metinde bugünkü Türkçe, yeni İngilizce (ABD) kaynak, çevirmen için bağlam, koddaki yerleri, yer tutucular, çoğul ve uzunluk bilgisi var. Çeviriler dil başına alan olarak ekli ve hepsi `"state": "machine"`, yani ana dili konuşan birinin kontrolünü bekliyor.
 - `glossary.json`: 143 terim, her hedef dilde karşılığıyla.
 - `style.md`: dil başına hitap önerisi (de "du", fr "vous", it "tu", es "tú", nl "je", tr "sen"…), yerel fintech örnekleriyle. Kararı kurucu verir.
 - `appstore/`: ABD için App Store metinleri ve ilk Avrupa dalgası.
@@ -37,52 +37,52 @@ This folder is the source of truth for every user-facing string. The code refact
 
 ## Status
 
-**1586 strings** (after the code refactor, 27 Sep 2026) · 54 plural · 350 with placeholders · 19 locale examples · 143 glossary terms · 465 excluded items · 508 refactor hazards.
+**1596 strings** (after the code refactor and the email design, 27 Sep 2026) · 54 plural · 350 with placeholders · 19 locale examples · 143 glossary terms · 465 excluded items · 508 refactor hazards.
 
 | Surface | Strings | What |
 |---|---:|---|
 | `ios` | 1482 | App screens, including `ios/Shared` model titles, errors, toasts, VoiceOver labels |
 | `widget` | 26 | Widget extension (gallery names, widget labels, Control Center) |
-| `infoPlist` | 4 | Permission texts and display name (InfoPlist.xcstrings) |
+| `infoPlist` | 5 | Permission texts and display name (InfoPlist.xcstrings) |
 | `push` | 34 | Reminders sent as push and saved as in-app notifications (`api/internal/reminder`) |
-| `email` | 10 | Sign-in code email (`api/internal/sender`) |
+| `email` | 19 | Sign-in and email-change code emails (`api/internal/sender`) |
 | `api` | 30 | Other server text users see: chat errors and quota, disclaimer, refusal, stored default titles and notes, category names |
 
 | Language | Wave | Strings translated | Glossary | App Store | State |
 |---|---|---:|---:|---|---|
-| English (`en`, source) | launch | 1586/1586 | 143/143 | en-US, en-CA | machine (needs US copy review) |
-| Turkish (`tr`, current) | launch | 1586/1586 | 143/143 | tr | current app text; 6 `trCatalog` rewrites |
-| French (`fr`) | launch (Canada) | 1586/1586 | 143/143 | fr-CA, fr-FR | machine (complete) |
-| French, Canada (`fr-CA`) | launch (Canada) | 238 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
-| German (`de`) | 1 | 1279/1586 | 143/143 | de-DE | machine (307 strings added or rewritten by the code refactor still to translate) |
-| Italian (`it`) | 1 | 1279/1586 | 143/143 | it | machine (307 strings added or rewritten by the code refactor still to translate) |
-| Spanish (Spain) (`es`) | 1 | 1279/1586 | 143/143 | es-ES | machine (307 strings added or rewritten by the code refactor still to translate) |
-| Dutch (`nl`) | 1 | 1279/1586 | 143/143 | nl-NL | machine (307 strings added or rewritten by the code refactor still to translate) |
-| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Polish (`pl`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Swedish (`sv`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Danish (`da`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Norwegian Bokmål (`nb`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Finnish (`fi`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Czech (`cs`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Slovak (`sk`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Hungarian (`hu`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Romanian (`ro`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Bulgarian (`bg`) | 2 | 0/1586 | 143/143 | – | glossary only; strings deferred |
-| Greek (`el`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Croatian (`hr`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Slovenian (`sl`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Estonian (`et`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Latvian (`lv`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Lithuanian (`lt`) | 2 | 0/1586 | 0/143 | – | deferred |
-| Icelandic (`is`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Irish (`ga`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Maltese (`mt`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Ukrainian (`uk`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Serbian (Cyrillic) (`sr`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Albanian (`sq`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Macedonian (`mk`) | 3 | 0/1586 | 0/143 | – | deferred |
-| Bosnian (`bs`) | 3 | 0/1586 | 0/143 | – | deferred |
+| English (`en`, source) | launch | 1596/1596 | 143/143 | en-US, en-CA | machine (needs US copy review) |
+| Turkish (`tr`, current) | launch | 1596/1596 | 143/143 | tr | current app text; 6 `trCatalog` rewrites |
+| French (`fr`) | launch (Canada) | 1596/1596 | 143/143 | fr-CA, fr-FR | machine (complete) |
+| French, Canada (`fr-CA`) | launch (Canada) | 242 overrides on `fr` | 22 `frCA` notes | fr-CA | machine (overlay; falls back to `fr`) |
+| German (`de`) | 1 | 1279/1596 | 143/143 | de-DE | machine (317 strings added or rewritten since wave 1 still to translate) |
+| Italian (`it`) | 1 | 1279/1596 | 143/143 | it | machine (317 strings added or rewritten since wave 1 still to translate) |
+| Spanish (Spain) (`es`) | 1 | 1279/1596 | 143/143 | es-ES | machine (317 strings added or rewritten since wave 1 still to translate) |
+| Dutch (`nl`) | 1 | 1279/1596 | 143/143 | nl-NL | machine (317 strings added or rewritten since wave 1 still to translate) |
+| Portuguese (Portugal) (`pt-PT`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Polish (`pl`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Swedish (`sv`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Danish (`da`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Norwegian Bokmål (`nb`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Finnish (`fi`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Czech (`cs`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Slovak (`sk`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Hungarian (`hu`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Romanian (`ro`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Bulgarian (`bg`) | 2 | 0/1596 | 143/143 | – | glossary only; strings deferred |
+| Greek (`el`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Croatian (`hr`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Slovenian (`sl`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Estonian (`et`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Latvian (`lv`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Lithuanian (`lt`) | 2 | 0/1596 | 0/143 | – | deferred |
+| Icelandic (`is`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Irish (`ga`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Maltese (`mt`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Ukrainian (`uk`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Serbian (Cyrillic) (`sr`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Albanian (`sq`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Macedonian (`mk`) | 3 | 0/1596 | 0/143 | – | deferred |
+| Bosnian (`bs`) | 3 | 0/1596 | 0/143 | – | deferred |
 
 **Deferred (waves 2–3).** Europe launches after the US, Canada and Turkey, so the remaining languages are deferred (lead, 27 Sep 2026).
 - Glossaries are done and merged for pt-PT, pl, sv, da, nb, cs, sk, ro and bg.
