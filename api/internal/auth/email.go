@@ -35,11 +35,21 @@ type EmailVerifyRequest struct {
 // StartEmail adrese giriş kodu gönderir. Adres kayıtlı olsun olmasın aynı
 // davranır: kod her durumda gider (kayıt ve giriş aynı akış), hesap varlığı
 // sızmaz. Bekleme süresi ya da saatlik sınır *otp.LimitError döner. Test
-// sunucusunda (otp test kipi) e-posta gitmez; sabit kod geçer.
+// sunucusunda (otp test kipi) e-posta gitmez; sabit kod geçer. İnceleme
+// adresinde (REVIEW_ACCOUNTS) hiçbir şey üretilmez ve gönderilmez (review.go).
 func (s *Service) StartEmail(ctx context.Context, email string) error {
+	return s.StartEmailFrom(ctx, email, Meta{})
+}
+
+// StartEmailFrom StartEmail'dir; istemci bilgisi inceleme adresinin günlük satırına yazılır.
+func (s *Service) StartEmailFrom(ctx context.Context, email string, meta Meta) error {
 	addr, ok := NormalizeEmail(email)
 	if !ok {
 		return ErrInvalidEmail
+	}
+	if e, ok := s.Review.Lookup(addr); ok {
+		s.startReview(ctx, e, meta)
+		return nil
 	}
 	if s.Codes == nil || (s.Mailer == nil && !s.Codes.TestMode()) {
 		return ErrUnavailable
@@ -63,10 +73,15 @@ func (s *Service) StartEmail(ctx context.Context, email string) error {
 
 // VerifyEmail kodu doğrular; kullanıcıyı bulur ya da açar (sağlayıcı email,
 // sub küçük harfli adres, emailVerified) ve Apple/Google'daki gibi token verir.
+// İnceleme adresi sabit koduyla girer (review.go); normal kodla giren kullanıcının
+// inceleme işareti kalkar (adres listeden çıkarılmıştır).
 func (s *Service) VerifyEmail(ctx context.Context, email, code string, meta Meta) (TokenResponse, error) {
 	addr, ok := NormalizeEmail(email)
 	if !ok {
 		return TokenResponse{}, ErrInvalidEmail
+	}
+	if e, ok := s.Review.Lookup(addr); ok {
+		return s.verifyReview(ctx, e, code, meta)
 	}
 	if s.Codes == nil {
 		return TokenResponse{}, ErrUnavailable
@@ -74,7 +89,9 @@ func (s *Service) VerifyEmail(ctx context.Context, email, code string, meta Meta
 	if err := s.Codes.Verify(ctx, store.CodeEmail, addr, nil, code); err != nil {
 		return TokenResponse{}, err
 	}
-	user, err := s.Store.UpsertUser(ctx, store.ProviderEmail, addr, store.Profile{Email: addr, EmailVerified: true}, s.now())
+	notReview := false
+	user, err := s.Store.UpsertUser(ctx, store.ProviderEmail, addr,
+		store.Profile{Email: addr, EmailVerified: true, ReviewAccount: &notReview}, s.now())
 	if err != nil {
 		return TokenResponse{}, err
 	}

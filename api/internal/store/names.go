@@ -76,6 +76,7 @@ func (u User) FirstName() string {
 //
 //   - E-posta: doluysa yazılır (EmailVerified onunla birlikte); kullanıcı
 //     iletişim adresini kendisi seçtiyse (EmailSetByUser) yazılmaz.
+//   - İnceleme hesabı: ReviewAccount nil değilse aynen yazılır.
 //   - Ad: kullanıcı adını uygulamada değiştirdiyse (NameSetByUser) hiç
 //     yazılmaz. Değiştirmediyse yalnızca boş parçalar doldurulur; dolu ad
 //     sağlayıcıdaki değişiklikle ezilmez. Parçalar gelmediyse tam ad
@@ -84,6 +85,11 @@ func ApplyProfile(u *User, p Profile) bool {
 	changed := false
 	if p.Email != "" && !u.EmailSetByUser && (u.Email != p.Email || u.EmailVerified != p.EmailVerified) {
 		u.Email, u.EmailVerified = p.Email, p.EmailVerified
+		changed = true
+	}
+	// İnceleme hesabı işareti her e-posta girişinde izin listesine göre yazılır.
+	if p.ReviewAccount != nil && u.ReviewAccount != *p.ReviewAccount {
+		u.ReviewAccount = *p.ReviewAccount
 		changed = true
 	}
 	if u.NameSetByUser {

@@ -27,6 +27,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/otp"
 	"github.com/tursucu/yabidi/api/internal/photo"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -46,11 +47,13 @@ var (
 	ErrUnauthorized = errors.New("auth: yetkisiz")
 )
 
-// Store giriş işlemlerinin deposu: kimlik ilkeleri ve profil fotoğrafı
-// (Google girişinde resim bizim veritabanımıza alınır).
+// Store giriş işlemlerinin deposu: kimlik ilkeleri, profil fotoğrafı
+// (Google girişinde resim bizim veritabanımıza alınır) ve inceleme
+// girişlerinin denetim kaydı.
 type Store interface {
 	store.Identity
 	store.Photos
+	store.ReviewLogins
 }
 
 // Service giriş ve token işlemleri.
@@ -66,6 +69,10 @@ type Service struct {
 	Mailer sender.Mailer
 	// Photos Google girişinde profil resmini indirir (photo.Fetcher); nil ise resim alınmaz.
 	Photos PhotoFetcher
+	// Review App Review inceleme hesaplarının izin listesi (REVIEW_ACCOUNTS); nil ise kapalı.
+	Review *review.Allowlist
+	// ReviewSeeder inceleme hesabına girişte örnek veriyi yükler; nil ise yüklenmez.
+	ReviewSeeder ReviewSeeder
 	// DevToken boş değilse (yalnızca APP_ENV=dev) sabit geliştirici kullanıcısına eşlenir.
 	DevToken string
 	Now      func() time.Time
@@ -80,9 +87,12 @@ type PhotoFetcher interface {
 	Fetch(ctx context.Context, url string) ([]byte, error)
 }
 
-// Meta oturumla saklanan istemci bilgisi.
+// Meta istemci bilgisi: UserAgent oturumla saklanır; IP ve AppVersion
+// (X-App-Version başlığı, varsa) yalnızca inceleme girişlerinin denetim kaydına yazılır.
 type Meta struct {
-	UserAgent string
+	UserAgent  string
+	IP         string
+	AppVersion string
 }
 
 // UserInfo yanıttaki kullanıcı özeti.

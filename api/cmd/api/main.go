@@ -44,6 +44,7 @@ import (
 	"github.com/tursucu/yabidi/api/internal/photo"
 	"github.com/tursucu/yabidi/api/internal/push"
 	"github.com/tursucu/yabidi/api/internal/reminder"
+	"github.com/tursucu/yabidi/api/internal/review"
 	"github.com/tursucu/yabidi/api/internal/sender"
 	"github.com/tursucu/yabidi/api/internal/store/mongostore"
 )
@@ -155,6 +156,10 @@ func run() error {
 		codes.TestCode = cfg.OTPTestCode // yalnızca staging: kod gönderilmez, sabit kod geçer
 	}
 	authSvc.Codes = codes
+	// App Review inceleme hesapları: yalnızca listedeki adresler sabit koduyla, e-posta gönderilmeden girer.
+	if cfg.ReviewLogin() {
+		authSvc.Review = review.NewAllowlist(cfg.JWTSecret, cfg.ReviewAccounts)
+	}
 	switch {
 	case cfg.MailEnabled():
 		authSvc.Mailer = &sender.Resend{APIKey: cfg.ResendAPIKey, From: cfg.MailFrom}

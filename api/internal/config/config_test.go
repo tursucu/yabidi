@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/review"
 )
 
 func env(m map[string]string) func(string) string {
@@ -422,5 +424,104 @@ func TestFreeAIMessagesPerMonth(t *testing.T) {
 		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), "FREE_AI_MESSAGES_PER_MONTH") {
 			t.Fatalf("%q reddedilmeli: %v", bad, err)
 		}
+	}
+}
+
+// reviewJSON verilen kodla tek adreslik REVIEW_ACCOUNTS değeri (strongSecret'la).
+func reviewJSON(email, code string) string {
+	h := review.CodeHMAC(review.Key([]byte(strongSecret)), email, code)
+	return `[{"email":"` + email + `","codeHMAC":"` + h + `","dataset":"us"}]`
+}
+
+// production inceleme hesaplarını kabul eder ve OTP_TEST_CODE'u yine reddeder
+// (docs/launch/app-review.md §4 testleri).
+func TestReviewAccounts(t *testing.T) {
+	load := func(appEnv string, extra map[string]string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		m["RESEND_API_KEY"] = "re_test_value"
+		for k, v := range extra {
+			m[k] = v
+		}
+		return Load(env(m))
+	}
+	on := map[string]string{"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "482913")}
+
+	c, err := load("production", on)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.ReviewLogin() || len(c.ReviewAccounts) != 1 || c.ReviewAccounts[0].Email != "review-us@yabidi.com" || c.ReviewAccounts[0].Dataset != "us" {
+		t.Fatalf("production inceleme hesabını kabul etmeli: %+v", c.ReviewAccounts)
+	}
+	if s := c.String(); !strings.Contains(s, "reviewAccounts=1") || strings.Contains(s, "review-us") || strings.Contains(s, c.ReviewAccounts[0].CodeHMAC) {
+		t.Fatalf("özet yalnızca sayıyı yazmalı: %s", s)
+	}
+	if c, err := load("staging", on); err != nil || !c.ReviewLogin() {
+		t.Fatalf("staging de kabul etmeli: %v", err)
+	}
+	// production'da OTP_TEST_CODE inceleme hesabı olsa da reddedilir.
+	withOTP := map[string]string{"OTP_TEST_CODE": "246810"}
+	for k, v := range on {
+		withOTP[k] = v
+	}
+	if _, err := load("production", withOTP); err == nil || !strings.Contains(err.Error(), "OTP_TEST_CODE") {
+		t.Fatalf("production'da OTP_TEST_CODE reddedilmeli: %v", err)
+	}
+	// Test sunucusunun sabit kodu inceleme kodu olamaz.
+	sameAsOTP := map[string]string{"OTP_TEST_CODE": "246810", "REVIEW_LOGIN_ENABLED": "true",
+		"REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "246810")}
+	if _, err := load("staging", sameAsOTP); err == nil || !strings.Contains(err.Error(), "kod zayıf") {
+		t.Fatalf("OTP_TEST_CODE ile aynı kod reddedilmeli: %v", err)
+	}
+
+	// dev'de yok sayılır.
+	if c, err := load("dev", on); err != nil || c.ReviewLogin() || !strings.Contains(strings.Join(c.Warnings, "\n"), "REVIEW_LOGIN_ENABLED yalnızca") {
+		t.Fatalf("dev'de yok sayılmalı: %v %v", err, c.Warnings)
+	}
+	// Kapalıyken liste yok sayılır, açılış bozulmaz.
+	if c, err := load("production", map[string]string{"REVIEW_ACCOUNTS": "bozuk"}); err != nil || c.ReviewLogin() {
+		t.Fatalf("kapalıyken liste yok sayılmalı: %v", err)
+	}
+
+	bad := map[string]map[string]string{
+		"liste yok":          {"REVIEW_LOGIN_ENABLED": "true"},
+		"bozuk bayrak":       {"REVIEW_LOGIN_ENABLED": "evet"},
+		"bozuk JSON":         {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": "review-us@yabidi.com:482913"},
+		"başka alan adı":     {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review@gmail.com", "482913")},
+		"tekrar eden kod":    {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "000000")},
+		"ardışık kod":        {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "123456")},
+		"azalan ardışık":     {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": reviewJSON("review-us@yabidi.com", "987654")},
+		"bilinmeyen alan":    {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": `[{"email":"review-us@yabidi.com","code":"482913","dataset":"us"}]`},
+		"veri seti geçersiz": {"REVIEW_LOGIN_ENABLED": "true", "REVIEW_ACCOUNTS": strings.Replace(reviewJSON("review-us@yabidi.com", "482913"), `"us"`, `"u"`, 1)},
+	}
+	for name, extra := range bad {
+		if _, err := load("production", extra); err == nil || !strings.Contains(err.Error(), "REVIEW_") {
+			t.Errorf("%s: reddedilmeli: %v", name, err)
+		}
+	}
+}
+
+// Canlıda Resend yokken inceleme hesabı açıksa uygulama e-posta girişini gizler: yüksek sesli uyarı.
+func TestReviewAccountsNeedEmailLogin(t *testing.T) {
+	m := base()
+	m["APP_ENV"] = "production"
+	m["REVIEW_LOGIN_ENABLED"] = "true"
+	m["REVIEW_ACCOUNTS"] = reviewJSON("review-us@yabidi.com", "482913")
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.EmailLoginAvailable() || !strings.Contains(strings.Join(c.Alerts, "\n"), "App Review inceleme hesabıyla giremez") {
+		t.Fatalf("uyarı bekleniyordu: %v", c.Alerts)
+	}
+	m["RESEND_API_KEY"] = "re_test_value"
+	if c, err = Load(env(m)); err != nil || !c.EmailLoginAvailable() || strings.Contains(strings.Join(c.Alerts, "\n"), "inceleme") {
+		t.Fatalf("Resend varken uyarı olmamalı: %v %v", err, c.Alerts)
+	}
+	// İnceleme hesabı kapalıysa canlıda hatırlatma yazılır (uyarı düzeyinde).
+	delete(m, "REVIEW_LOGIN_ENABLED")
+	if c, err = Load(env(m)); err != nil || !strings.Contains(strings.Join(c.Warnings, "\n"), "REVIEW_LOGIN_ENABLED kapalı") {
+		t.Fatalf("hatırlatma bekleniyordu: %v %v", err, c.Warnings)
 	}
 }

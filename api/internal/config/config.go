@@ -27,6 +27,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/tursucu/yabidi/api/internal/review"
 )
 
 // Ortamlar (APP_ENV).
@@ -96,6 +98,15 @@ type Config struct {
 	OTPTestCode string
 	// TrustedProxies X-Forwarded-For'una güvenilen ters vekiller (Caddy). Boşsa başlık yok sayılır.
 	TrustedProxies []netip.Prefix
+	// App Review inceleme hesapları (docs/launch/app-review.md §4): yalnızca
+	// staging ve production; dev'de yok sayılır (kodlar günlüğe yazılır).
+	// ReviewLoginEnabled REVIEW_LOGIN_ENABLED; kapalıysa liste yok sayılır.
+	ReviewLoginEnabled bool
+	// ReviewAccounts REVIEW_ACCOUNTS: adres, codeHMAC ve örnek veri seti (review.ParseAccounts).
+	ReviewAccounts []review.Entry
+	// ReviewDataDir REVIEW_DATA_DIR: örnek veri setlerinin klasörü (spec/). Boşsa
+	// çalışma klasöründen yukarı doğru aranır; sunucuda /spec (compose bağlar).
+	ReviewDataDir string
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
 	// Alerts yalnızca production: canlıda bir özelliği kapatan eksik ayarlar
@@ -131,6 +142,18 @@ func (c Config) APNSEnabled() bool {
 	return c.APNSKeyID != "" && c.APNSTeamID != "" && c.APNSKeyFile != ""
 }
 
+// ReviewLogin inceleme hesaplarıyla giriş açıksa true (dev dışında, liste doluyken).
+func (c Config) ReviewLogin() bool {
+	return c.ReviewLoginEnabled && !c.IsDev() && len(c.ReviewAccounts) > 0
+}
+
+// EmailLoginAvailable e-postayla giriş kodu teslim edilebiliyorsa true: Resend
+// bağlı, dev (kod günlüğe yazılır) ya da test sunucusunun sabit kodu. /v1/config
+// bunu yayımlar; false iken uygulama e-posta girişini gizler.
+func (c Config) EmailLoginAvailable() bool {
+	return c.MailEnabled() || c.IsDev() || c.OTPTestMode()
+}
+
 // String sırları gizleyerek özet verir (loglamak için güvenli).
 func (c Config) String() string {
 	// Gönderim kipi: sağlayıcı adı, dev'de günlük, yoksa kapalı.
@@ -153,9 +176,14 @@ func (c Config) String() string {
 	if c.ReminderInterval > 0 {
 		reminders = c.ReminderInterval.String()
 	}
-	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d",
+	// İnceleme hesaplarının yalnızca sayısı yazılır (adres ve özet yazılmaz).
+	reviewAccounts := 0
+	if c.ReviewLogin() {
+		reviewAccounts = len(c.ReviewAccounts)
+	}
+	return fmt.Sprintf("env=%s port=%s mongoDB=%s ai=%t chatModel=%s memoryModel=%s devToken=%t googleClients=%d mail=%s apns=%s reminders=%s otpTest=%t trustedProxies=%d freeAIMessages=%d reviewAccounts=%d",
 		c.Env, c.Port, c.MongoDatabase, c.AIEnabled(), c.ChatModel, c.MemoryModel, c.DevTokenEnabled(), len(c.GoogleClientIDs),
-		mail, mode("apns", c.APNSEnabled()), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth)
+		mail, mode("apns", c.APNSEnabled()), reminders, c.OTPTestMode(), len(c.TrustedProxies), c.FreeAIMessagesPerMonth, reviewAccounts)
 }
 
 // Load ortamı okur. getenv genelde os.Getenv'dir; testte sahte verilir.
@@ -351,6 +379,40 @@ func Load(getenv func(string) string) (Config, error) {
 		// Caddy arkasında vekil listesi yoksa X-Forwarded-For yok sayılır: IP'ye göre
 		// sınırlar (giriş, kod istekleri) bütün istemcileri vekilin tek adresinde toplar.
 		warnOrAlert("TRUSTED_PROXIES boş; Caddy arkasında IP'ye göre hız sınırları herkesi vekilin tek adresinde toplar")
+	}
+
+	// İnceleme hesapları (App Review, docs/launch/app-review.md §4). Kod düz
+	// saklanmaz; özet JWT_SECRET'tan türetilen anahtarla hesaplanır (review.Key).
+	c.ReviewDataDir = get("REVIEW_DATA_DIR", "")
+	rawReview := get("REVIEW_ACCOUNTS", "")
+	switch enabled, err := strconv.ParseBool(get("REVIEW_LOGIN_ENABLED", "false")); {
+	case err != nil:
+		errs = append(errs, errors.New("REVIEW_LOGIN_ENABLED true ya da false olmalı"))
+	case enabled && c.IsDev():
+		c.Warnings = append(c.Warnings, "REVIEW_LOGIN_ENABLED yalnızca staging ve production'da çalışır; dev'de yok sayıldı")
+	case enabled && rawReview == "":
+		errs = append(errs, errors.New("REVIEW_LOGIN_ENABLED=true iken REVIEW_ACCOUNTS gerekli"))
+	case enabled:
+		entries, err := review.ParseAccounts(rawReview)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("REVIEW_ACCOUNTS: %w", err))
+			break
+		}
+		// Tekrar eden ya da ardışık rakamlar ve test sunucusunun sabit kodu inceleme kodu olamaz.
+		if weak := review.WeakEntries(review.Key(c.JWTSecret), entries, c.OTPTestCode); len(weak) > 0 {
+			errs = append(errs, fmt.Errorf("REVIEW_ACCOUNTS[%d]: kod zayıf (tekrar eden ya da ardışık rakamlar ya da OTP_TEST_CODE); yenisini üret: go run ./cmd/review hmac", weak[0]))
+			break
+		}
+		c.ReviewLoginEnabled, c.ReviewAccounts = true, entries
+	case rawReview != "":
+		c.Warnings = append(c.Warnings, "REVIEW_LOGIN_ENABLED kapalı; REVIEW_ACCOUNTS yok sayıldı")
+	}
+	switch {
+	case c.ReviewLogin() && !c.EmailLoginAvailable():
+		// Uygulama /v1/config email=false iken e-posta girişini gizler: inceleme hesabı kullanılamaz.
+		warnOrAlert("inceleme hesabı açık ama e-postayla giriş kapalı (RESEND_API_KEY boş): /v1/config email=false, uygulama e-posta girişini gizler ve App Review inceleme hesabıyla giremez")
+	case c.IsProduction() && !c.ReviewLogin():
+		c.Warnings = append(c.Warnings, "REVIEW_LOGIN_ENABLED kapalı: App Review için inceleme hesabı yok")
 	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {
