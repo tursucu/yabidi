@@ -166,6 +166,20 @@ func (s *Store) RecordAppStoreNotification(ctx context.Context, n store.AppStore
 	return err
 }
 
+// IsReviewAccount kullanıcı kaydında reviewAccount true ise true (App Review'un inceleme hesabı; alanı inceleme
+// girişi yazar). Kayıt yoksa false. billing.Service.ReviewAccount'a bağlanır: inceleme hesabı Premium sayılır.
+func (s *Store) IsReviewAccount(ctx context.Context, userID store.ID) (bool, error) {
+	var u struct {
+		ReviewAccount bool `bson:"reviewAccount"`
+	}
+	err := s.users.FindOne(ctx, bson.D{{Key: "_id", Value: userID}},
+		options.FindOne().SetProjection(bson.D{{Key: "reviewAccount", Value: 1}})).Decode(&u)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return false, nil
+	}
+	return u.ReviewAccount, err
+}
+
 func (s *Store) AIUsage(ctx context.Context, userID store.ID) (store.AIUsage, error) {
 	p, err := s.profilePatch(ctx, userID)
 	if err != nil {

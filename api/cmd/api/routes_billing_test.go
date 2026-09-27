@@ -21,11 +21,12 @@ import (
 )
 
 type billingEnv struct {
-	h      http.Handler
-	box    *inbox
-	store  *memstore.Store
-	signer *billingtest.Signer
-	ai     *aitest.Server
+	h       http.Handler
+	box     *inbox
+	store   *memstore.Store
+	signer  *billingtest.Signer
+	ai      *aitest.Server
+	billing *billing.Service
 }
 
 // newBillingServer gerçek yönlendirici: abonelik servisi test zinciriyle, sohbet sahte modelle ve ayda 1 ücretsiz mesajla.
@@ -50,7 +51,35 @@ func newBillingServer(t *testing.T) billingEnv {
 		reminders: &reminder.Scheduler{Store: st, Push: &pushLog{}},
 		billing:   billingSvc,
 	}
-	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai}
+	return billingEnv{h: s.routes(), box: box, store: st, signer: signer, ai: ai, billing: billingSvc}
+}
+
+// İnceleme hesabı (users.reviewAccount; burada sahte okuyucu) aboneliksiz Premium'dur: me.plan PREMIUM, kota yok.
+func TestReviewAccountRoutes(t *testing.T) {
+	e := newBillingServer(t)
+	reviewer := emailLogin(t, e.h, e.box, "review-us@yabidi.com")
+	other := emailLogin(t, e.h, e.box, "kisi@ornek.com")
+	reviewerID, _ := store.ParseID(e.me(t, reviewer)["id"].(string))
+	e.billing.ReviewAccount = func(_ context.Context, id store.ID) (bool, error) { return id == reviewerID, nil }
+
+	me := e.me(t, reviewer)
+	if me["plan"] != "PREMIUM" || me["subscription"] != nil || me["aiQuota"].(map[string]any)["limit"] != nil {
+		t.Fatalf("inceleme hesabı: %v", me)
+	}
+	for i := 0; i < 3; i++ {
+		if r := e.chat(t, reviewer, true); r.status != http.StatusOK {
+			t.Fatalf("inceleme hesabında kota olmamalı (%d. mesaj): %d %s", i+1, r.status, r.body)
+		}
+	}
+	if e.me(t, other)["plan"] != "FREE" {
+		t.Fatal("başka hesap ücretsiz kalmalı")
+	}
+	if r := e.chat(t, other, true); r.status != http.StatusOK {
+		t.Fatalf("ilk ücretsiz mesaj: %d", r.status)
+	}
+	if r := e.chat(t, other, false); r.status != http.StatusPaymentRequired {
+		t.Fatalf("ücretsiz kota: %d", r.status)
+	}
 }
 
 const billingMe = `{ me { id plan appAccountToken aiQuota { used limit resetsAt }

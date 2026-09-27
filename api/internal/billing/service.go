@@ -52,8 +52,12 @@ type Service struct {
 	Products []string
 	// FreeAIMessagesPerMonth ücretsiz planın aylık sohbet sınırı (FREE_AI_MESSAGES_PER_MONTH).
 	FreeAIMessagesPerMonth int
-	Logger                 *slog.Logger
-	Now                    func() time.Time
+	// ReviewAccount App Review'un inceleme hesabı mı (users.reviewAccount): true ise abonelik olmadan Premium
+	// sayılır; hak, me.plan ve sohbet kotası buna göredir (docs/decisions/launch-v1.md, karar 10). nil ise
+	// inceleme hesabı yoktur. Sunucuda mongostore.Store.IsReviewAccount bağlıdır.
+	ReviewAccount func(ctx context.Context, userID store.ID) (bool, error)
+	Logger        *slog.Logger
+	Now           func() time.Time
 }
 
 func (s *Service) now() time.Time {
@@ -111,7 +115,23 @@ func (s *Service) IsPremium(ctx context.Context, userID store.ID) (bool, error) 
 
 // Entitlement kullanıcının şu anki hakkıdır. Birden çok kayıt varsa (ör.
 // Sandbox ve Production) Premium veren en uzun süreli kayıt, yoksa en son biten gösterilir.
+// İnceleme hesabı (ReviewAccount) aboneliği olmasa da Premium'dur.
 func (s *Service) Entitlement(ctx context.Context, userID store.ID) (Entitlement, error) {
+	e, err := s.subscriptionEntitlement(ctx, userID)
+	if err != nil || e.Plan == PlanPremium || s.ReviewAccount == nil {
+		return e, err
+	}
+	review, err := s.ReviewAccount(ctx, userID)
+	if err != nil {
+		return Entitlement{Plan: PlanFree}, err
+	}
+	if review {
+		e.Plan = PlanPremium
+	}
+	return e, nil
+}
+
+func (s *Service) subscriptionEntitlement(ctx context.Context, userID store.ID) (Entitlement, error) {
 	subs, err := s.Store.UserSubscriptions(ctx, userID, store.AppAccountToken(userID))
 	if err != nil {
 		return Entitlement{Plan: PlanFree}, err

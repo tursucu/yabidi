@@ -145,7 +145,9 @@ func run() error {
 		Verifier: &billing.Verifier{BundleID: cfg.AppStoreBundleID, AppAppleID: cfg.AppStoreAppAppleID,
 			Environments: cfg.AppStoreEnvironments},
 		FreeAIMessagesPerMonth: cfg.FreeAIMessagesPerMonth,
-		Logger:                 logger,
+		// İnceleme hesabı (users.reviewAccount) Premium sayılır (docs/decisions/launch-v1.md, karar 10).
+		ReviewAccount: st.IsReviewAccount,
+		Logger:        logger,
 	}
 	chatHandler := &chat.Handler{
 		Store: st, AI: ai, Model: cfg.ChatModel, Effort: cfg.ChatEffort, MaxTokens: cfg.ChatMaxTokens,

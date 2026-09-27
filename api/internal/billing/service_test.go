@@ -413,6 +413,39 @@ func TestDeleteUserDataRemovesBilling(t *testing.T) {
 	f.expect(f.b, PlanPremium, "ACTIVE")
 }
 
+// İnceleme hesabı (users.reviewAccount) aboneliği olmadan Premium'dur: hak, IsPremium (sohbet kotası) ve AIQuota.
+// Hesap okunamazsa hata döner (ücretsiz sayılıp sessizce 402 verilmez).
+func TestReviewAccountIsPremium(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	reviewers := map[store.ID]bool{f.a.ID: true}
+	var lookupErr error
+	f.svc.ReviewAccount = func(_ context.Context, id store.ID) (bool, error) { return reviewers[id], lookupErr }
+
+	e := f.expect(f.a, PlanPremium, "")
+	if e.Subscription != nil {
+		t.Fatalf("inceleme hesabının aboneliği yok: %+v", e.Subscription)
+	}
+	if premium, err := f.svc.IsPremium(ctx, f.a.ID); err != nil || !premium {
+		t.Fatalf("IsPremium: %v %v", premium, err)
+	}
+	if q, err := f.svc.AIQuota(ctx, f.a.ID, e.Plan == PlanPremium); err != nil || q.Limit != nil {
+		t.Fatalf("inceleme hesabında sınır olmamalı: %+v %v", q, err)
+	}
+	f.expect(f.b, PlanFree, "")
+	// Abonelik de varsa gösterilir; plan yine Premium.
+	if _, err := f.svc.SubmitTransaction(ctx, f.a.ID, f.tx(&f.a, "9500", "9500", ProductMonthly, t0, t0.Add(30*day)), ""); err != nil {
+		t.Fatal(err)
+	}
+	f.now = t0.Add(40 * day)
+	f.expect(f.a, PlanPremium, "EXPIRED")
+	// Hesap okunamazsa hata.
+	lookupErr = errors.New("users okunamadı")
+	if _, err := f.svc.IsPremium(ctx, f.b.ID); err == nil {
+		t.Fatal("hata yutulmamalı")
+	}
+}
+
 // Token standart UUIDv5'tir (ad alanı c60ad520-3905-4b66-ad4c-abc2ffa0ce3b, ad "yabidi:user:<hex>"); değer
 // Python'un uuid.uuid5'iyle aynıdır. Değişirse yenilemeler eski token'la geleceği için abonelikler sahipsiz kalır.
 func TestAppAccountToken(t *testing.T) {
