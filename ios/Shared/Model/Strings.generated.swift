@@ -6290,16 +6290,6 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.help.hideAmounts.heading", defaultValue: "How do I hide amounts?", locale: L10n.locale, bundle: .main)
     }
 
-    /// In the Assistant tab, tap + to take a photo or choose a file. Transactions you’ve already recorded won’t be added again.
-    static var settingsHelpScanBody: LocalizedStringResource {
-        LocalizedStringResource("settings.help.scan.body", defaultValue: "In the Assistant tab, tap + to take a photo or choose a file. Transactions you’ve already recorded won’t be added again.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// How do I scan a receipt or statement?
-    static var settingsHelpScanHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.help.scan.heading", defaultValue: "How do I scan a receipt or statement?", locale: L10n.locale, bundle: .main)
-    }
-
     /// Profile
     static var settingsNavTitle: LocalizedStringResource {
         LocalizedStringResource("settings.navTitle", defaultValue: "Profile", locale: L10n.locale, bundle: .main)
@@ -6340,6 +6330,11 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.notifications.weeklySummarySubtitle", defaultValue: "Sundays at 7 PM", locale: L10n.locale, bundle: .main)
     }
 
+    /// Saturdays at 7 PM
+    static var settingsNotificationsWeeklySummarySubtitleSaturday: LocalizedStringResource {
+        LocalizedStringResource("settings.notifications.weeklySummarySubtitleSaturday", defaultValue: "Saturdays at 7 PM", locale: L10n.locale, bundle: .main)
+    }
+
     /// Active
     static var settingsPremiumActiveBadge: LocalizedStringResource {
         LocalizedStringResource("settings.premium.activeBadge", defaultValue: "Active", locale: L10n.locale, bundle: .main)
@@ -6353,46 +6348,6 @@ nonisolated extension LocalizedStringResource {
     /// yabidi Premium
     static var settingsPremiumTitle: LocalizedStringResource {
         LocalizedStringResource("settings.premium.title", defaultValue: "yabidi Premium", locale: L10n.locale, bundle: .main)
-    }
-
-    /// You can download your data from Profile > Data > Export my data, and delete your account and all your data from the same section.
-    static var settingsPrivacyControlBody: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.control.body", defaultValue: "You can download your data from Profile > Data > Export my data, and delete your account and all your data from the same section.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// You’re in control
-    static var settingsPrivacyControlHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.control.heading", defaultValue: "You’re in control", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Your transactions, accounts, and plans are processed only to provide the service to you. They aren’t used for advertising, and they aren’t sold.
-    static var settingsPrivacyDataBody: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.data.body", defaultValue: "Your transactions, accounts, and plans are processed only to provide the service to you. They aren’t used for advertising, and they aren’t sold.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Your data
-    static var settingsPrivacyDataHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.data.heading", defaultValue: "Your data", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Receipts, bills, and statements are processed only to read them, and the images aren’t kept afterward.
-    static var settingsPrivacyDocumentsBody: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.documents.body", defaultValue: "Receipts, bills, and statements are processed only to read them, and the images aren’t kept afterward.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Documents
-    static var settingsPrivacyDocumentsHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.documents.heading", defaultValue: "Documents", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Your face data never leaves your device. yabidi only sees whether authentication succeeded.
-    static var settingsPrivacyFaceIDBody: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.faceID.body", defaultValue: "Your face data never leaves your device. yabidi only sees whether authentication succeeded.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Face ID
-    static var settingsPrivacyFaceIDHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.privacy.faceID.heading", defaultValue: "Face ID", locale: L10n.locale, bundle: .main)
     }
 
     /// Add your name
@@ -6508,46 +6463,6 @@ nonisolated extension LocalizedStringResource {
     /// Terms of use
     static var settingsSupportTerms: LocalizedStringResource {
         LocalizedStringResource("settings.support.terms", defaultValue: "Terms of use", locale: L10n.locale, bundle: .main)
-    }
-
-    /// You can delete your account and all your data anytime from Profile > Data.
-    static var settingsTermsAccountBody: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.account.body", defaultValue: "You can delete your account and all your data anytime from Profile > Data.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Your account
-    static var settingsTermsAccountHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.account.heading", defaultValue: "Your account", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Debt, goal, and investment calculations are simulations. Actual interest, exchange rates, and payment dates may differ. Use your own judgment when making decisions.
-    static var settingsTermsCalculationsBody: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.calculations.body", defaultValue: "Debt, goal, and investment calculations are simulations. Actual interest, exchange rates, and payment dates may differ. Use your own judgment when making decisions.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Calculations
-    static var settingsTermsCalculationsHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.calculations.heading", defaultValue: "Calculations", locale: L10n.locale, bundle: .main)
-    }
-
-    /// yabidi is a tool for recording your income and expenses and setting up budgets, goals, and debt payoff plans. It doesn’t give financial, legal, or tax advice.
-    static var settingsTermsServiceBody: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.service.body", defaultValue: "yabidi is a tool for recording your income and expenses and setting up budgets, goals, and debt payoff plans. It doesn’t give financial, legal, or tax advice.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// The service
-    static var settingsTermsServiceHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.service.heading", defaultValue: "The service", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Premium is billed through your Apple Account and renews automatically unless you cancel before the current period ends. Cancellations and refunds are subject to App Store policies.
-    static var settingsTermsSubscriptionBody: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.subscription.body", defaultValue: "Premium is billed through your Apple Account and renews automatically unless you cancel before the current period ends. Cancellations and refunds are subject to App Store policies.", locale: L10n.locale, bundle: .main)
-    }
-
-    /// Subscription
-    static var settingsTermsSubscriptionHeading: LocalizedStringResource {
-        LocalizedStringResource("settings.terms.subscription.heading", defaultValue: "Subscription", locale: L10n.locale, bundle: .main)
     }
 
     /// about

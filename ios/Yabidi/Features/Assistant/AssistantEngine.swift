@@ -396,7 +396,8 @@ final class LocalAssistantEngine: AssistantEngine {
 
     private func summary(_ store: AppStore) -> [AsstBody] {
         let month = store.currentMonth
-        let monthName = Fmt.monthName(month) + "’" + AsstTurkish.locativeSuffix(month: month)
+        // Türkçede bulunma ekiyle ("Eylül’de"); diğer dillerde ayın adı.
+        let monthName = Fmt.monthName(month) + (L10n.isTurkish ? "’" + AsstTurkish.locativeSuffix(month: month) : "")
         let top = Category.expenseCases.map { ($0, store.spent($0)) }.filter { $0.1 > 0 }.max { $0.1 < $1.1 }
         let text: String = if let top {
             String(localized: .assistantReplyMonthSpending(monthExpense: AsstText.money(store.monthExpense), monthName: monthName, topCategory: top.0.title))
@@ -540,7 +541,7 @@ enum AsstAccounts {
         case nil: break
         }
         if category == .home || category == .bills { return (banks.first ?? cash)?.id }
-        if amount <= 500 { return (cash ?? banks.first)?.id }
+        if amount <= 50 * Fmt.amountUnit { return (cash ?? banks.first)?.id }   // küçük tutar: TRY 500, USD 50
         return (card ?? banks.first ?? cash)?.id
     }
 }

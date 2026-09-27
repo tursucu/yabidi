@@ -67,6 +67,7 @@ final class AppStore {
         if mode == .demo {
             view = FinanceView.demo ?? FinanceView()
             Fmt.defaultCurrency = view.profile.baseCurrency
+            Fmt.amountUnit = view.marketRules.amountUnit ?? Fmt.fallbackAmountUnit(view.profile.baseCurrency)
         }
     }
 
@@ -77,6 +78,7 @@ final class AppStore {
     func apply(_ view: FinanceView) {
         if view.profile.aiMessagesUsed != self.view.profile.aiMessagesUsed { aiMessagesSentLocally = 0 }
         Fmt.defaultCurrency = view.profile.baseCurrency
+        Fmt.amountUnit = view.marketRules.amountUnit ?? Fmt.fallbackAmountUnit(view.profile.baseCurrency)
         self.view = view
     }
 

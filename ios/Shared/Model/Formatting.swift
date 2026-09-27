@@ -86,6 +86,13 @@ enum Fmt {
     nonisolated(unsafe) static var defaultCurrency: String = DataMode.current == .demo
         ? DemoMarket.current.currency : (Locale.current.currency?.identifier ?? "USD")
 
+    /// Temel para biriminin tutar adımı birimi (sunucu `marketRules.amountUnit`; `AppStore` görünüm gelince yazar):
+    /// hazır tutarlar (hedefe hızlı ekleme, asistanın ek ödeme çipleri) bunun katıdır. TRY 10, USD ve CAD 1.
+    nonisolated(unsafe) static var amountUnit: Decimal = fallbackAmountUnit(defaultCurrency)
+
+    /// Sunucu birimi göndermediyse: TRY 10, diğerleri 1.
+    nonisolated static func fallbackAmountUnit(_ currency: String) -> Decimal { currency.uppercased() == "TRY" ? 10 : 1 }
+
     /// Para biriminin simgesi. Türkçede tr_TR'deki gibi (CLDR) "₺", "$", "CA$", "€", "£", diğerleri kod; diğer dillerde
     /// yerel ayarın simgesi (en-US'de CAD "CA$", en-CA'da CAD "$" ve USD "US$", fr-CA'da USD "$ US"), yerel ayarda
     /// simgesi olmayan para biriminde dar simge (İngilizcede TRY "₺").

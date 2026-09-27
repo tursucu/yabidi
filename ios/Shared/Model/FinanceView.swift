@@ -95,6 +95,38 @@ struct FinanceView: Codable, Equatable, Sendable {
 struct MarketRules: Codable, Equatable, Sendable {
     /// Kart ve kredi faizinin sorulduğu ve gösterildiği taban. Yoksa aylık (eski sunucu, Türkiye).
     var interestBasis: InterestBasis = .monthly
+    /// Haftanın ilk günü: ABD ve Kanada Pazar, diğerleri Pazartesi. Haftalık özet haftanın son günü 19:00'dadır
+    /// (sunucu). Yoksa Pazartesi (eski sunucu, Türkiye).
+    var weekStart: Weekday = .monday
+    /// Tutar adımlarının birimi (taban para biriminde): TRY 10, USD ve CAD 1. Hazır tutarlar bunun katıdır. Yoksa
+    /// (eski sunucu) para biriminden (`Fmt.fallbackAmountUnit`).
+    var amountUnit: Decimal?
+
+    init(interestBasis: InterestBasis = .monthly, weekStart: Weekday = .monday, amountUnit: Decimal? = nil) {
+        self.interestBasis = interestBasis
+        self.weekStart = weekStart
+        self.amountUnit = amountUnit
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        interestBasis = try c.decodeIfPresent(InterestBasis.self, forKey: .interestBasis) ?? .monthly
+        weekStart = try c.decodeIfPresent(Weekday.self, forKey: .weekStart) ?? .monday
+        amountUnit = try c.decodeIfPresent(Decimal.self, forKey: .amountUnit)
+    }
+
+    /// Haftanın son günü (haftalık özetin günü): Pazartesi başlayan haftada Pazar, Pazar başlayan haftada Cumartesi.
+    var weekEnd: Weekday { weekStart == .sunday ? .saturday : .sunday }
+}
+
+/// Haftanın günü (sunucu `Weekday`). Bilinmeyen değer Pazartesi okunur.
+enum Weekday: String, Codable, Equatable, Sendable {
+    case monday, tuesday, wednesday, thursday, friday, saturday, sunday
+
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = Weekday(rawValue: raw) ?? .monday
+    }
 }
 
 /// Faiz tabanı: Türkiye aylık oran, ABD ve Kanada yıllık oran (APR). Hesapları sunucu aylık oranla yapar.

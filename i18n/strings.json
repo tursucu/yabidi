@@ -38,46 +38,6 @@
   }
  },
  {
-  "id": "infoPlist.NSCameraUsageDescription",
-  "surface": "infoPlist",
-  "tr": "Fişlerini taramak için kamerayı kullanırız.",
-  "en": "yabidi uses the camera to scan your receipts.",
-  "enState": "machine",
-  "context": "iOS system permission alert shown the first time yabidi asks for camera access. Must explain why the app needs the camera, as a full sentence.",
-  "locations": [
-   "ios/Yabidi.xcodeproj/project.pbxproj:302",
-   "ios/Yabidi.xcodeproj/project.pbxproj:338"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "Set via INFOPLIST_KEY_NSCameraUsageDescription (Debug and Release); goes into InfoPlist.xcstrings.",
-  "de": {
-   "value": "yabidi nutzt die Kamera, um deine Belege zu scannen.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "yabidi utilise l’appareil photo pour scanner vos tickets de caisse.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "yabidi utilise l’appareil photo pour scanner vos reçus.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "yabidi usa la fotocamera per scansionare i tuoi scontrini.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "yabidi usa la cámara para escanear tus tickets de compra.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "yabidi gebruikt de camera om je kassabonnen te scannen.",
-   "state": "machine"
-  }
- },
- {
   "id": "infoPlist.NSFaceIDUsageDescription",
   "surface": "infoPlist",
   "tr": "Uygulamayı Face ID ile kilitlemek için kullanırız.",
@@ -45619,82 +45579,6 @@
   }
  },
  {
-  "id": "settings.help.scan.body",
-  "surface": "ios",
-  "tr": "Asistan sekmesinde + düğmesinden fotoğraf çek ya da dosya seç. Zaten kayıtlı olan hareketler tekrar eklenmez.",
-  "en": "In the Assistant tab, tap + to take a photo or choose a file. Transactions you’ve already recorded won’t be added again.",
-  "enState": "machine",
-  "context": "Profile › Help & support page: answer to 'How do I scan a receipt or statement?'. 'Assistant' is the name of a tab.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:20"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Tippe im Tab „Assistent“ auf +, um ein Foto aufzunehmen oder eine Datei auszuwählen. Bereits erfasste Umsätze werden nicht doppelt hinzugefügt.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les opérations déjà enregistrées ne seront pas ajoutées une seconde fois.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les transactions déjà enregistrées ne seront pas ajoutées une seconde fois.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Nella sezione Assistente, tocca + per scattare una foto o scegliere un file. I movimenti già registrati non verranno aggiunti di nuovo.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "En la pestaña Asistente, toca + para hacer una foto o elegir un archivo. Los movimientos que ya tengas registrados no se añadirán otra vez.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Tik op het tabblad Assistent op + om een foto te maken of een bestand te kiezen. Transacties die je al hebt vastgelegd, worden niet nog een keer toegevoegd.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.help.scan.heading",
-  "surface": "ios",
-  "tr": "Fiş ya da ekstre nasıl okutulur?",
-  "en": "How do I scan a receipt or statement?",
-  "enState": "machine",
-  "context": "Profile › Help & support page: FAQ question heading (item 2).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:19"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Wie scanne ich einen Beleg oder Kontoauszug?",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Comment scanner un ticket de caisse ou un relevé ?",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Comment scanner un reçu ou un relevé?",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Come scansiono uno scontrino o un estratto conto?",
-   "state": "machine"
-  },
-  "es": {
-   "value": "¿Cómo escaneo un ticket o un extracto?",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Hoe scan ik een kassabon of afschrift?",
-   "state": "machine"
-  }
- },
- {
   "id": "settings.navTitle",
   "surface": "ios",
   "tr": "Profil",
@@ -45978,7 +45862,7 @@
   "tr": "Pazar 19.00",
   "en": "Sundays at 7 PM",
   "enState": "machine",
-  "context": "Profile › Notifications › Weekly summary: subtitle with when the summary is sent (every Sunday, 7 PM local time).",
+  "context": "Profile › Notifications › Weekly summary subtitle where the week starts on Monday (Türkiye and most countries): the summary arrives on Sunday at 7 PM. Saturday variant: settings.notifications.weeklySummarySubtitleSaturday.",
   "locations": [
    "ios/Yabidi/Features/Home/SettingsView.swift:218"
   ],
@@ -46004,6 +45888,25 @@
   },
   "nl": {
    "value": "Elke zondag om 19:00",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "settings.notifications.weeklySummarySubtitleSaturday",
+  "surface": "ios",
+  "tr": "Cumartesi 19.00",
+  "en": "Saturdays at 7 PM",
+  "enState": "machine",
+  "context": "Profile › Notifications › Weekly summary subtitle in markets whose week starts on Sunday (US, Canada): the summary arrives on the last day of the week. See settings.notifications.weeklySummarySubtitle for Sunday.",
+  "locations": [
+   "ios/Yabidi/Features/Home/SettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "Le samedi à 19 h",
    "state": "machine"
   }
  },
@@ -46108,287 +46011,6 @@
   },
   "nl": {
    "value": "yabidi Premium",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.control.body",
-  "surface": "ios",
-  "tr": "Verilerini Profil > Veri > Verilerimi dışa aktar ile indirebilir, hesabını ve tüm verilerini aynı bölümden silebilirsin.",
-  "en": "You can download your data from Profile > Data > Export my data, and delete your account and all your data from the same section.",
-  "enState": "machine",
-  "context": "Privacy policy page: text under 'You're in control'. 'Profile > Data > Export my data' is a path: screen title > section header > row title.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:44"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "Path segments must match the translations of settings.navTitle, settings.data.header and settings.data.export.",
-  "de": {
-   "value": "Unter Profil > Daten > Meine Daten exportieren kannst du deine Daten herunterladen. Im selben Bereich kannst du auch deinen Account und alle deine Daten löschen.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Vous pouvez télécharger vos données depuis Profil > Données > Exporter mes données, et supprimer votre compte et toutes vos données dans la même section.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Puoi scaricare i tuoi dati da Profilo > Dati > Esporta i miei dati ed eliminare l’account e tutti i dati dalla stessa sezione.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Puedes descargar tus datos desde Perfil > Datos > Exportar mis datos, y eliminar tu cuenta y todos tus datos desde esa misma sección.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je kunt je gegevens downloaden via Profiel > Gegevens > Exporteer mijn gegevens. Daar kun je ook je account en al je gegevens verwijderen.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.control.heading",
-  "surface": "ios",
-  "tr": "Kontrol sende",
-  "en": "You’re in control",
-  "enState": "machine",
-  "context": "Privacy policy page: section heading.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:43"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Du hast die Kontrolle",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Vous gardez la main",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Il controllo è tuo",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tú tienes el control",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Jij bepaalt",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.data.body",
-  "surface": "ios",
-  "tr": "Hareketlerin, hesapların ve planların yalnızca sana hizmet vermek için işlenir; reklam için kullanılmaz, satılmaz.",
-  "en": "Your transactions, accounts, and plans are processed only to provide the service to you. They aren’t used for advertising, and they aren’t sold.",
-  "enState": "machine",
-  "context": "Privacy policy page: text under 'Your data'.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:38"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Deine Umsätze, Konten und Pläne werden nur verarbeitet, um dir den Dienst bereitzustellen. Sie werden nicht für Werbung genutzt und nicht verkauft.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Vos opérations, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Vos transactions, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "I tuoi movimenti, conti e piani vengono trattati solo per fornirti il servizio. Non vengono usati per la pubblicità e non vengono venduti.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tus movimientos, cuentas y planes solo se tratan para prestarte el servicio. No se usan para publicidad ni se venden.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je transacties, rekeningen en plannen worden alleen verwerkt om de dienst aan jou te leveren. Ze worden niet gebruikt voor advertenties en niet verkocht.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.data.heading",
-  "surface": "ios",
-  "tr": "Verilerin",
-  "en": "Your data",
-  "enState": "machine",
-  "context": "Privacy policy page (opened from Profile and from the Premium screen): section heading.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:37"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Deine Daten",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Vos données",
-   "state": "machine"
-  },
-  "it": {
-   "value": "I tuoi dati",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tus datos",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je gegevens",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.documents.body",
-  "surface": "ios",
-  "tr": "Fiş, fatura ve ekstreler yalnızca okunmak için işlenir; okuma bitince görüntüler saklanmaz.",
-  "en": "Receipts, bills, and statements are processed only to read them, and the images aren’t kept afterward.",
-  "enState": "machine",
-  "context": "Privacy policy page: text under 'Documents'.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:40"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Belege, Rechnungen und Kontoauszüge werden nur zum Auslesen verarbeitet. Die Bilder werden danach nicht gespeichert.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Les tickets de caisse, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite.",
-   "state": "machine"
-  },
-  "fr-CA": {
-   "value": "Les reçus, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Scontrini, bollette ed estratti conto vengono trattati solo per leggerli e le immagini non vengono conservate.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Los tickets, facturas y extractos solo se procesan para leerlos, y las imágenes no se guardan después.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Kassabonnen, facturen en afschriften worden alleen verwerkt om ze te lezen. De afbeeldingen worden daarna niet bewaard.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.documents.heading",
-  "surface": "ios",
-  "tr": "Belgeler",
-  "en": "Documents",
-  "enState": "machine",
-  "context": "Privacy policy page: section heading (receipts, bills, statements the user scans).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:39"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Dokumente",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Documents",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Documenti",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Documentos",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Documenten",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.faceID.body",
-  "surface": "ios",
-  "tr": "Yüz verilerin cihazından çıkmaz; yabidi yalnızca doğrulamanın sonucunu görür.",
-  "en": "Your face data never leaves your device. yabidi only sees whether authentication succeeded.",
-  "enState": "machine",
-  "context": "Privacy policy page: text under 'Face ID'. yabidi is the brand name (lowercase even at sentence start).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:42"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Deine Gesichtsdaten verlassen nie dein Gerät. yabidi erfährt nur, ob die Authentifizierung erfolgreich war.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Les données de votre visage ne quittent jamais votre appareil. yabidi voit seulement si l’authentification a réussi.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "I dati del tuo volto non lasciano mai il dispositivo. yabidi vede solo se l’autenticazione è riuscita.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tus datos faciales nunca salen de tu dispositivo. yabidi solo sabe si la autenticación ha funcionado.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je gezichtsgegevens verlaten je apparaat nooit. yabidi ziet alleen of de verificatie is gelukt.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.privacy.faceID.heading",
-  "surface": "ios",
-  "tr": "Face ID",
-  "en": "Face ID",
-  "enState": "machine",
-  "context": "Privacy policy page: section heading. Face ID is Apple's product name (do not translate).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:41"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Face ID",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Face ID",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Face ID",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Face ID",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Face ID",
    "state": "machine"
   }
  },
@@ -47111,279 +46733,6 @@
   },
   "nl": {
    "value": "Gebruiksvoorwaarden",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.account.body",
-  "surface": "ios",
-  "tr": "Hesabını ve tüm verilerini istediğin zaman Profil > Veri bölümünden silebilirsin.",
-  "en": "You can delete your account and all your data anytime from Profile > Data.",
-  "enState": "machine",
-  "context": "Terms of use page: text under 'Your account'. 'Profile > Data' is a path to the Data section of the Profile screen.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:35"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Unter Profil > Daten kannst du deinen Account und alle deine Daten jederzeit löschen.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Vous pouvez supprimer votre compte et toutes vos données à tout moment depuis Profil > Données.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Puoi eliminare il tuo account e tutti i tuoi dati in qualsiasi momento da Profilo > Dati.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Puedes eliminar tu cuenta y todos tus datos cuando quieras desde Perfil > Datos.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je kunt je account en al je gegevens altijd verwijderen via Profiel > Gegevens.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.account.heading",
-  "surface": "ios",
-  "tr": "Hesabın",
-  "en": "Your account",
-  "enState": "machine",
-  "context": "Terms of use page: section heading (the user's yabidi account, not a bank account).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:34"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Dein Account",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Votre compte",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Il tuo account",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Tu cuenta",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Je account",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.calculations.body",
-  "surface": "ios",
-  "tr": "Borç, hedef ve yatırım hesapları simülasyondur; gerçek faiz, kur ve ödeme tarihleri farklı olabilir. Kararlarını kendi değerlendirmenle ver.",
-  "en": "Debt, goal, and investment calculations are simulations. Actual interest, exchange rates, and payment dates may differ. Use your own judgment when making decisions.",
-  "enState": "machine",
-  "context": "Terms of use page: text under 'Calculations' (disclaimer).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:31"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Berechnungen zu Schulden, Zielen und Geldanlagen sind Simulationen. Tatsächliche Zinsen, Wechselkurse und Zahlungstermine können abweichen. Entscheidungen triffst du nach deinem eigenen Ermessen.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Les calculs liés aux dettes, aux objectifs et aux placements sont des simulations. Les intérêts, les taux de change et les dates de paiement réels peuvent différer. Vos décisions reposent sur votre propre jugement.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "I calcoli su debiti, obiettivi e investimenti sono simulazioni. Interessi, tassi di cambio e date di pagamento effettivi possono essere diversi. Le decisioni spettano sempre a te.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Los cálculos de deudas, objetivos e inversiones son simulaciones. Los intereses, tipos de cambio y fechas de pago reales pueden variar. Decide siempre con tu propio criterio.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Berekeningen voor schulden, doelen en beleggingen zijn simulaties. De werkelijke rente, wisselkoersen en betaaldata kunnen afwijken. Maak bij je beslissingen je eigen afweging.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.calculations.heading",
-  "surface": "ios",
-  "tr": "Hesaplamalar",
-  "en": "Calculations",
-  "enState": "machine",
-  "context": "Terms of use page: section heading.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:30"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Berechnungen",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Calculs",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Calcoli",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Cálculos",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Berekeningen",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.service.body",
-  "surface": "ios",
-  "tr": "yabidi; gelir ve giderlerini kaydetmen, bütçe, hedef ve borç planı kurman için bir araçtır. Finansal, hukuki ya da vergi tavsiyesi vermez.",
-  "en": "yabidi is a tool for recording your income and expenses and setting up budgets, goals, and debt payoff plans. It doesn’t give financial, legal, or tax advice.",
-  "enState": "machine",
-  "context": "Terms of use page: text under 'The service'. yabidi is the brand name (always lowercase).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:29"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "yabidi ist ein Werkzeug, mit dem du deine Einnahmen und Ausgaben erfassen und Budgets, Ziele und Rückzahlungspläne aufstellen kannst. yabidi bietet keine Finanz-, Rechts- oder Steuerberatung.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "yabidi est un outil pour enregistrer vos revenus et vos dépenses, et créer des budgets, des objectifs et des plans de remboursement. Il ne fournit aucun conseil financier, juridique ou fiscal.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "yabidi è uno strumento per registrare entrate e spese e impostare budget, obiettivi e piani di rimborso dei debiti. Non fornisce consulenza finanziaria, legale o fiscale.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "yabidi es una herramienta para registrar tus ingresos y gastos, y crear presupuestos, objetivos y planes de pago de deudas. No ofrece asesoramiento financiero, legal ni fiscal.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "yabidi is een hulpmiddel om je inkomsten en uitgaven bij te houden en budgetten, doelen en aflosplannen op te stellen. De app geeft geen financieel, juridisch of fiscaal advies.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.service.heading",
-  "surface": "ios",
-  "tr": "Hizmet",
-  "en": "The service",
-  "enState": "machine",
-  "context": "Terms of use page (opened from Profile and from the Premium screen): section heading.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:28"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Der Dienst",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Le service",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Il servizio",
-   "state": "machine"
-  },
-  "es": {
-   "value": "El servicio",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "De dienst",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.subscription.body",
-  "surface": "ios",
-  "tr": "Premium, App Store hesabın üzerinden yenilenir. Dönem bitmeden iptal etmezsen otomatik uzar; iptal ve iadeler App Store kurallarına tabidir.",
-  "en": "Premium is billed through your Apple Account and renews automatically unless you cancel before the current period ends. Cancellations and refunds are subject to App Store policies.",
-  "enState": "machine",
-  "context": "Terms of use page: text under 'Subscription'. Premium is the paid tier (proper noun).",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:33"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "notes": "'Apple Account' is Apple's current name for the account (formerly Apple ID).",
-  "de": {
-   "value": "Premium wird über deinen Apple Account abgerechnet und verlängert sich automatisch, wenn du nicht vor Ende des laufenden Zeitraums kündigst. Für Kündigungen und Erstattungen gelten die Richtlinien des App Store.",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Premium est facturé via votre compte Apple et se renouvelle automatiquement, sauf si vous l’annulez avant la fin de la période en cours. Les annulations et les remboursements sont soumis aux règles de l’App Store.",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Premium viene addebitato sul tuo Apple Account e si rinnova automaticamente, a meno che tu non lo annulli prima della fine del periodo in corso. Annullamenti e rimborsi sono soggetti alle regole dell’App Store.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Premium se cobra a través de tu Cuenta de Apple y se renueva automáticamente salvo que lo canceles antes de que termine el periodo actual. Las cancelaciones y devoluciones están sujetas a las políticas del App Store.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Premium wordt via je Apple Account in rekening gebracht en automatisch verlengd, tenzij je opzegt voordat de lopende periode afloopt. Voor opzeggingen en terugbetalingen gelden de regels van de App Store.",
-   "state": "machine"
-  }
- },
- {
-  "id": "settings.terms.subscription.heading",
-  "surface": "ios",
-  "tr": "Abonelik",
-  "en": "Subscription",
-  "enState": "machine",
-  "context": "Terms of use page: section heading.",
-  "locations": [
-   "ios/Yabidi/Features/Home/HomeShared.swift:32"
-  ],
-  "placeholders": [],
-  "plural": false,
-  "maxChars": null,
-  "de": {
-   "value": "Abonnement",
-   "state": "machine"
-  },
-  "fr": {
-   "value": "Abonnement",
-   "state": "machine"
-  },
-  "it": {
-   "value": "Abbonamento",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Suscripción",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Abonnement",
    "state": "machine"
   }
  },
@@ -54918,6 +54267,66 @@
   }
  },
  {
+  "id": "api.reminder.recurring.body.biweeklyPayment",
+  "surface": "push",
+  "tr": "{amount} · 2 haftada bir ödeme",
+  "en": "{amount} · biweekly payment",
+  "enState": "machine",
+  "context": "Recurring payment reminder body: the amount and what kind of payment it is (payment every two weeks). Each frequency and kind is its own string (adjectives agree with the noun in many languages).",
+  "locations": [
+   "api/internal/reminder/text.go"
+  ],
+  "placeholders": [
+   {
+    "token": "{amount}",
+    "name": "amount",
+    "type": "money",
+    "source": "x.money(d.amount, d.currency, true)",
+    "meaning": "amount formatted for the user's locale and currency",
+    "example": "$87.40"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "{amount} · paiement aux deux semaines",
+   "state": "machine"
+  },
+  "fr-CA": {
+   "value": "{amount} · paiement aux deux semaines",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.reminder.recurring.body.biweeklySubscription",
+  "surface": "push",
+  "tr": "{amount} · 2 haftada bir abonelik",
+  "en": "{amount} · biweekly subscription",
+  "enState": "machine",
+  "context": "Recurring payment reminder body: the amount and what kind of payment it is (subscription every two weeks). Each frequency and kind is its own string (adjectives agree with the noun in many languages).",
+  "locations": [
+   "api/internal/reminder/text.go"
+  ],
+  "placeholders": [
+   {
+    "token": "{amount}",
+    "name": "amount",
+    "type": "money",
+    "source": "x.money(d.amount, d.currency, true)",
+    "meaning": "amount formatted for the user's locale and currency",
+    "example": "$87.40"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "{amount} · abonnement aux deux semaines",
+   "state": "machine"
+  }
+ },
+ {
   "id": "api.reminder.recurring.body.monthlyPayment",
   "surface": "push",
   "tr": "{amount} · aylık ödeme",
@@ -55051,6 +54460,62 @@
   },
   "nl": {
    "value": "{amount} · betaling",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.reminder.recurring.body.semimonthlyPayment",
+  "surface": "push",
+  "tr": "{amount} · ayda iki kez ödeme",
+  "en": "{amount} · twice-monthly payment",
+  "enState": "machine",
+  "context": "Recurring payment reminder body: the amount and what kind of payment it is (payment twice a month). Each frequency and kind is its own string (adjectives agree with the noun in many languages).",
+  "locations": [
+   "api/internal/reminder/text.go"
+  ],
+  "placeholders": [
+   {
+    "token": "{amount}",
+    "name": "amount",
+    "type": "money",
+    "source": "x.money(d.amount, d.currency, true)",
+    "meaning": "amount formatted for the user's locale and currency",
+    "example": "$87.40"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "{amount} · paiement bimensuel",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "api.reminder.recurring.body.semimonthlySubscription",
+  "surface": "push",
+  "tr": "{amount} · ayda iki kez abonelik",
+  "en": "{amount} · twice-monthly subscription",
+  "enState": "machine",
+  "context": "Recurring payment reminder body: the amount and what kind of payment it is (subscription twice a month). Each frequency and kind is its own string (adjectives agree with the noun in many languages).",
+  "locations": [
+   "api/internal/reminder/text.go"
+  ],
+  "placeholders": [
+   {
+    "token": "{amount}",
+    "name": "amount",
+    "type": "money",
+    "source": "x.money(d.amount, d.currency, true)",
+    "meaning": "amount formatted for the user's locale and currency",
+    "example": "$87.40"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
+  "fr": {
+   "value": "{amount} · abonnement bimensuel",
    "state": "machine"
   }
  },

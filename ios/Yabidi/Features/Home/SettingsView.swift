@@ -189,7 +189,10 @@ struct SettingsView: View {
             YBSettingsRow(.settingsNotificationsBudgetAlerts, subtitle: .settingsNotificationsBudgetAlertsSubtitle(threshold: Fmt.percent(80)),
                           systemImage: "exclamationmark.triangle",
                           accessory: .toggle(notifyBinding(\.notifyBudget, profile.notifyBudget)))
-            YBSettingsRow(.settingsNotificationsWeeklySummary, subtitle: .settingsNotificationsWeeklySummarySubtitle,
+            // Haftanın son günü 19:00 (sunucu): Pazartesi başlayan haftada Pazar, Pazar başlayan haftada (ABD, Kanada) Cumartesi.
+            YBSettingsRow(.settingsNotificationsWeeklySummary,
+                          subtitle: store.marketRules.weekEnd == .saturday ? .settingsNotificationsWeeklySummarySubtitleSaturday
+                                                                           : .settingsNotificationsWeeklySummarySubtitle,
                           systemImage: "sparkles",
                           accessory: .toggle(notifyBinding(\.notifyWeekly, profile.notifyWeekly)))
         }
@@ -368,7 +371,7 @@ struct SettingsView: View {
         YBSectionHeader(title: String(localized: .settingsSupportHeader))
         YBList {
             NavigationLink {
-                HomeInfoPage(topic: .help)
+                HomeHelpPage()
             } label: {
                 YBSettingsRow(.settingsSupportHelp, systemImage: "questionmark.circle")
             }

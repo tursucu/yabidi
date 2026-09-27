@@ -15,8 +15,9 @@ struct AddMoneyView: View {
     /// Para sunucuda ekleniyor.
     @State private var saving = false
 
-    /// Hızlı tutarlar temel para biriminin büyüklüğüne göre: TRY'de 500 · 1.000 · 2.000, diğerlerinde 50 · 100 · 250.
-    private static var quickAmounts: [Decimal] { Fmt.defaultCurrency == "TRY" ? [500, 1_000, 2_000] : [50, 100, 250] }
+    /// Hızlı tutarlar sunucunun tutar adımının katı (50 · 100 · 200 birim): TRY'de 500 · 1.000 · 2.000, USD ve CAD'de
+    /// 50 · 100 · 200.
+    private static var quickAmounts: [Decimal] { [50, 100, 200].map { $0 * Fmt.amountUnit } }
 
     private var amount: Decimal? { PlanText.parseAmount(text) }
     private var isValid: Bool { (amount ?? 0) > 0 }

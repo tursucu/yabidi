@@ -207,7 +207,7 @@ enum FinanceDocuments {
     static let viewFragments = """
     fragment View on FinanceView {
       today currentMonth daysLeftInMonth timeZone serverTime
-      marketRules { interestBasis }
+      marketRules { interestBasis weekStart amountUnit }
       profile {
         userName onboarded debtStrategy debtMonthlyBudget aiMessagesUsed amountsHidden
         netWorthSnapshots { month value }

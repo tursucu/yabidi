@@ -39991,66 +39991,6 @@
         }
       }
     },
-    "settings.help.scan.body": {
-      "comment": "Profile › Help & support page: answer to 'How do I scan a receipt or statement?'. 'Assistant' is the name of a tab.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In the Assistant tab, tap + to take a photo or choose a file. Transactions you’ve already recorded won’t be added again."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les opérations déjà enregistrées ne seront pas ajoutées une seconde fois."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Dans l’onglet Assistant, touchez + pour prendre une photo ou choisir un fichier. Les transactions déjà enregistrées ne seront pas ajoutées une seconde fois."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Asistan sekmesinde + düğmesinden fotoğraf çek ya da dosya seç. Zaten kayıtlı olan hareketler tekrar eklenmez."
-          }
-        }
-      }
-    },
-    "settings.help.scan.heading": {
-      "comment": "Profile › Help & support page: FAQ question heading (item 2).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How do I scan a receipt or statement?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Comment scanner un ticket de caisse ou un relevé ?"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Comment scanner un reçu ou un relevé?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiş ya da ekstre nasıl okutulur?"
-          }
-        }
-      }
-    },
     "settings.navTitle": {
       "comment": "Profile & settings screen: navigation title. (max ~24 chars)",
       "extractionState": "manual",
@@ -40310,7 +40250,7 @@
       }
     },
     "settings.notifications.weeklySummarySubtitle": {
-      "comment": "Profile › Notifications › Weekly summary: subtitle with when the summary is sent (every Sunday, 7 PM local time).",
+      "comment": "Profile › Notifications › Weekly summary subtitle where the week starts on Monday (Türkiye and most countries): the summary arrives on Sunday at 7 PM. Saturday variant: settings.notifications.weeklySummarySubtitleSaturday.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -40335,6 +40275,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pazar 19.00"
+          }
+        }
+      }
+    },
+    "settings.notifications.weeklySummarySubtitleSaturday": {
+      "comment": "Profile › Notifications › Weekly summary subtitle in markets whose week starts on Sunday (US, Canada): the summary arrives on the last day of the week. See settings.notifications.weeklySummarySubtitle for Sunday. (max ~24 chars)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturdays at 7 PM"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le samedi à 19 h"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le samedi à 19 h"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumartesi 19.00"
           }
         }
       }
@@ -40425,246 +40395,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "yabidi Premium"
-          }
-        }
-      }
-    },
-    "settings.privacy.control.body": {
-      "comment": "Privacy policy page: text under 'You're in control'. 'Profile > Data > Export my data' is a path: screen title > section header > row title.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can download your data from Profile > Data > Export my data, and delete your account and all your data from the same section."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous pouvez télécharger vos données depuis Profil > Données > Exporter mes données, et supprimer votre compte et toutes vos données dans la même section."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous pouvez télécharger vos données depuis Profil > Données > Exporter mes données, et supprimer votre compte et toutes vos données dans la même section."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verilerini Profil > Veri > Verilerimi dışa aktar ile indirebilir, hesabını ve tüm verilerini aynı bölümden silebilirsin."
-          }
-        }
-      }
-    },
-    "settings.privacy.control.heading": {
-      "comment": "Privacy policy page: section heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You’re in control"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous gardez la main"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous gardez la main"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontrol sende"
-          }
-        }
-      }
-    },
-    "settings.privacy.data.body": {
-      "comment": "Privacy policy page: text under 'Your data'.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your transactions, accounts, and plans are processed only to provide the service to you. They aren’t used for advertising, and they aren’t sold."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vos opérations, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vos transactions, comptes et plans sont traités uniquement pour vous fournir le service. Ils ne sont ni utilisés à des fins publicitaires ni vendus."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hareketlerin, hesapların ve planların yalnızca sana hizmet vermek için işlenir; reklam için kullanılmaz, satılmaz."
-          }
-        }
-      }
-    },
-    "settings.privacy.data.heading": {
-      "comment": "Privacy policy page (opened from Profile and from the Premium screen): section heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your data"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vos données"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vos données"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verilerin"
-          }
-        }
-      }
-    },
-    "settings.privacy.documents.body": {
-      "comment": "Privacy policy page: text under 'Documents'.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Receipts, bills, and statements are processed only to read them, and the images aren’t kept afterward."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les tickets de caisse, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les reçus, factures et relevés sont traités uniquement pour être lus, et les images ne sont pas conservées ensuite."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiş, fatura ve ekstreler yalnızca okunmak için işlenir; okuma bitince görüntüler saklanmaz."
-          }
-        }
-      }
-    },
-    "settings.privacy.documents.heading": {
-      "comment": "Privacy policy page: section heading (receipts, bills, statements the user scans).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documents"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Documents"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Documents"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belgeler"
-          }
-        }
-      }
-    },
-    "settings.privacy.faceID.body": {
-      "comment": "Privacy policy page: text under 'Face ID'. yabidi is the brand name (lowercase even at sentence start).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your face data never leaves your device. yabidi only sees whether authentication succeeded."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les données de votre visage ne quittent jamais votre appareil. yabidi voit seulement si l’authentification a réussi."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les données de votre visage ne quittent jamais votre appareil. yabidi voit seulement si l’authentification a réussi."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yüz verilerin cihazından çıkmaz; yabidi yalnızca doğrulamanın sonucunu görür."
-          }
-        }
-      }
-    },
-    "settings.privacy.faceID.heading": {
-      "comment": "Privacy policy page: section heading. Face ID is Apple's product name (do not translate).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Face ID"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Face ID"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID"
           }
         }
       }
@@ -41355,246 +41085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kullanım koşulları"
-          }
-        }
-      }
-    },
-    "settings.terms.account.body": {
-      "comment": "Terms of use page: text under 'Your account'. 'Profile > Data' is a path to the Data section of the Profile screen.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can delete your account and all your data anytime from Profile > Data."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous pouvez supprimer votre compte et toutes vos données à tout moment depuis Profil > Données."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Vous pouvez supprimer votre compte et toutes vos données à tout moment depuis Profil > Données."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hesabını ve tüm verilerini istediğin zaman Profil > Veri bölümünden silebilirsin."
-          }
-        }
-      }
-    },
-    "settings.terms.account.heading": {
-      "comment": "Terms of use page: section heading (the user's yabidi account, not a bank account).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your account"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Votre compte"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Votre compte"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hesabın"
-          }
-        }
-      }
-    },
-    "settings.terms.calculations.body": {
-      "comment": "Terms of use page: text under 'Calculations' (disclaimer).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Debt, goal, and investment calculations are simulations. Actual interest, exchange rates, and payment dates may differ. Use your own judgment when making decisions."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les calculs liés aux dettes, aux objectifs et aux placements sont des simulations. Les intérêts, les taux de change et les dates de paiement réels peuvent différer. Vos décisions reposent sur votre propre jugement."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Les calculs liés aux dettes, aux objectifs et aux placements sont des simulations. Les intérêts, les taux de change et les dates de paiement réels peuvent différer. Vos décisions reposent sur votre propre jugement."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borç, hedef ve yatırım hesapları simülasyondur; gerçek faiz, kur ve ödeme tarihleri farklı olabilir. Kararlarını kendi değerlendirmenle ver."
-          }
-        }
-      }
-    },
-    "settings.terms.calculations.heading": {
-      "comment": "Terms of use page: section heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calculations"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Calculs"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Calculs"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hesaplamalar"
-          }
-        }
-      }
-    },
-    "settings.terms.service.body": {
-      "comment": "Terms of use page: text under 'The service'. yabidi is the brand name (always lowercase).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yabidi is a tool for recording your income and expenses and setting up budgets, goals, and debt payoff plans. It doesn’t give financial, legal, or tax advice."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "yabidi est un outil pour enregistrer vos revenus et vos dépenses, et créer des budgets, des objectifs et des plans de remboursement. Il ne fournit aucun conseil financier, juridique ou fiscal."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "yabidi est un outil pour enregistrer vos revenus et vos dépenses, et créer des budgets, des objectifs et des plans de remboursement. Il ne fournit aucun conseil financier, juridique ou fiscal."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yabidi; gelir ve giderlerini kaydetmen, bütçe, hedef ve borç planı kurman için bir araçtır. Finansal, hukuki ya da vergi tavsiyesi vermez."
-          }
-        }
-      }
-    },
-    "settings.terms.service.heading": {
-      "comment": "Terms of use page (opened from Profile and from the Premium screen): section heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The service"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Le service"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Le service"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hizmet"
-          }
-        }
-      }
-    },
-    "settings.terms.subscription.body": {
-      "comment": "Terms of use page: text under 'Subscription'. Premium is the paid tier (proper noun).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium is billed through your Apple Account and renews automatically unless you cancel before the current period ends. Cancellations and refunds are subject to App Store policies."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Premium est facturé via votre compte Apple et se renouvelle automatiquement, sauf si vous l’annulez avant la fin de la période en cours. Les annulations et les remboursements sont soumis aux règles de l’App Store."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Premium est facturé via votre compte Apple et se renouvelle automatiquement, sauf si vous l’annulez avant la fin de la période en cours. Les annulations et les remboursements sont soumis aux règles de l’App Store."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium, App Store hesabın üzerinden yenilenir. Dönem bitmeden iptal etmezsen otomatik uzar; iptal ve iadeler App Store kurallarına tabidir."
-          }
-        }
-      }
-    },
-    "settings.terms.subscription.heading": {
-      "comment": "Terms of use page: section heading.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subscription"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Abonnement"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Abonnement"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abonelik"
           }
         }
       }

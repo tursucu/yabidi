@@ -32,36 +32,6 @@
       },
       "shouldTranslate": false
     },
-    "NSCameraUsageDescription": {
-      "comment": "iOS system permission alert shown the first time yabidi asks for camera access. Must explain why the app needs the camera, as a full sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yabidi uses the camera to scan your receipts."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "yabidi utilise l’appareil photo pour scanner vos tickets de caisse."
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "yabidi utilise l’appareil photo pour scanner vos reçus."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fişlerini taramak için kamerayı kullanırız."
-          }
-        }
-      }
-    },
     "NSFaceIDUsageDescription": {
       "comment": "iOS system permission alert shown the first time yabidi uses Face ID (when the user turns on app lock). Must explain why, as a full sentence.",
       "extractionState": "manual",

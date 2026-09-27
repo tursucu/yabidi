@@ -187,7 +187,8 @@ enum AsstInsights {
         guard let payment = payments.first(where: { store.account($0.accountID)?.kind == .creditCard }) ?? payments.first else {
             return nil
         }
-        let day = Fmt.dayMonth(payment.date) + "’" + AsstTurkish.locativeSuffix(month: payment.date)
+        // Türkçede bulunma ekiyle ("12 Eki’de"); diğer dillerde tarih.
+        let day = Fmt.dayMonth(payment.date) + (L10n.isTurkish ? "’" + AsstTurkish.locativeSuffix(month: payment.date) : "")
         return String(localized: .assistantInsightUpcomingPayment(accountName: payment.title, amount: store.money(payment.amount, decimals: false), dueDate: day))
     }
 

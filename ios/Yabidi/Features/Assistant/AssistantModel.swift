@@ -1417,7 +1417,7 @@ final class AssistantModel {
             form.cardLimit = update.cardLimit ?? account.cardLimit
             form.statementDay = account.statementDay ?? 1
             form.dueDay = day ?? 11
-            form.monthlyInterestPercent = account.monthlyInterestPercent
+            Self.applyInterest(of: account, to: &form)
             form.minimumPaymentPercent = update.minimumPaymentPercent ?? account.minimumPaymentPercent
         case .cash:
             form.currency = account.currency
@@ -1429,12 +1429,22 @@ final class AssistantModel {
             form.institution = account.institution
             form.remainingInstallments = installmentsLeft
             form.installmentAmount = account.nextPaymentAmount ?? account.minimumPayment
-            form.monthlyInterestPercent = account.monthlyInterestPercent
+            Self.applyInterest(of: account, to: &form)
             form.dueDay = day ?? 1
         case .person:
             form.note = account.note
         }
         return form
+    }
+
+    /// Kayıtlı faiz: yıllık tabanda (ABD, Kanada; sunucu `annualInterestPercent` verir) APR gönderilir, aylık oran
+    /// ondan yuvarlanmış olabilir (APR hassasiyeti korunur); aylık tabanda (Türkiye) aylık oran.
+    static func applyInterest(of account: Account, to form: inout AccountForm) {
+        if let annual = account.annualInterestPercent {
+            form.annualInterestPercent = annual
+        } else {
+            form.monthlyInterestPercent = account.monthlyInterestPercent
+        }
     }
 
     /// Hedef, borç ve hesap önerisinde "Vazgeç".
