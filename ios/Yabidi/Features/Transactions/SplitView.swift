@@ -46,6 +46,8 @@ private struct SplitSheet: View {
     }
 
     private var transaction: Transaction? { store.transaction(transactionID) }
+    /// Hareketin para birimi (yoksa temel para birimi).
+    private var currency: String { transaction?.currency ?? store.baseCurrency }
     private var total: Decimal { transaction?.amount ?? 0 }
     private var remaining: Decimal { total - parts.reduce(0) { $0 + $1.amount } }
     private var isValid: Bool { parts.count >= 2 && parts.allSatisfy { $0.amount > 0 } && remaining == 0 }
@@ -57,15 +59,15 @@ private struct SplitSheet: View {
                 if let tx = transaction {
                     content(tx)
                 } else {
-                    YBEmptyState(systemImage: "doc.text.magnifyingglass", title: "Hareket bulunamadı",
-                                 message: "Bu hareket silinmiş olabilir.")
+                    YBEmptyState(systemImage: "doc.text.magnifyingglass", title: .txNotFoundTitle,
+                                 message: .txNotFoundMessage)
                 }
             }
-            .navigationTitle("Böl")
+            .navigationTitle(.splitTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") {
+                    Button(.commonCancel) {
                         if isDirty { confirmDiscard = true } else { dismiss() }
                     }
                 }
@@ -76,14 +78,14 @@ private struct SplitSheet: View {
                     .buttonStyle(.glassProminent)
                     .tint(.ybPrimary)
                     .disabled(!isValid || saving)
-                    .accessibilityLabel("Kaydet")
+                    .accessibilityLabel(.commonSave)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Bitti") { focusedPart = nil }
+                    Button(.commonDone) { focusedPart = nil }
                 }
             }
-            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: "Bölme kaydedilmedi") { dismiss() }
+            .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard, title: .splitDiscardTitle) { dismiss() }
         }
         .ybSheet()
         .interactiveDismissDisabled(saving)
@@ -116,7 +118,7 @@ private struct SplitSheet: View {
                     Button(action: addPart) {
                         HStack(spacing: YBSpace.s3) {
                             YBIconBadge(systemImage: "plus", bg: .ybSurface)
-                            Text("Parça ekle")
+                            Text(.splitAddPart)
                                 .font(.body)
                                 .foregroundStyle(parts.count < Self.maxParts ? Color.ybPrimary : Color.ybTextDisabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -137,7 +139,7 @@ private struct SplitSheet: View {
                         Image(systemName: "sparkles")
                             .foregroundStyle(.ybPrimary)
                             .accessibilityHidden(true)
-                        Text("Fişteki deterjan ve kâğıt havluyu Ev’e ayırdım. İstersen değiştir.")
+                        Text(.splitAiNote)
                             .font(.callout)
                             .foregroundStyle(.ybText)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,7 +155,7 @@ private struct SplitSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             Button(action: save) {
-                Text("Böl ve kaydet").ybBusy(saving)
+                Text(.splitSave).ybBusy(saving)
             }
                 .buttonStyle(.yb(.primary, size: .block))
                 .disabled(!isValid || saving)
@@ -166,7 +168,7 @@ private struct SplitSheet: View {
     private func partRow(_ part: SplitRow) -> some View {
         HStack(spacing: YBSpace.s3) {
             Menu {
-                Picker("Kategori", selection: categoryBinding(part.id)) {
+                Picker(.txCategoryLabel, selection: categoryBinding(part.id)) {
                     ForEach(Category.expenseCases) { category in
                         Label(category.title, systemImage: category.symbol).tag(category)
                     }
@@ -176,7 +178,7 @@ private struct SplitSheet: View {
                     Button(role: .destructive) {
                         removePart(part.id)
                     } label: {
-                        Label("Parçayı kaldır", systemImage: "trash")
+                        Label(.splitPartRemove, systemImage: "trash")
                     }
                 }
             } label: {
@@ -198,17 +200,18 @@ private struct SplitSheet: View {
             }
             .menuStyle(.button)
             .buttonStyle(.plain)
-            .accessibilityLabel("Kategori: \(part.category.title)")
-            .accessibilityHint("Kategoriyi değiştir ya da parçayı kaldır")
+            .accessibilityLabel(.txCategoryA11y(categoryName: part.category.title))
+            .accessibilityHint(.splitPartCategoryHint)
 
             HStack(spacing: 2) {
-                TextField("0,00", text: amountBinding(part.id))
+                // Simge yerel ayarın para biçimindeki yerde ("$520.00", "520,00 ₺").
+                if Fmt.symbolLeads(currency) { Text(verbatim: Fmt.symbol(for: currency)).accessibilityHidden(true) }
+                TextField(Fmt.number(0), text: amountBinding(part.id))
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .fixedSize()
                     .focused($focusedPart, equals: part.id)
-                Text(Fmt.symbol(for: transaction?.currency ?? "TRY"))
-                    .accessibilityHidden(true)
+                if !Fmt.symbolLeads(currency) { Text(verbatim: Fmt.symbol(for: currency)).accessibilityHidden(true) }
             }
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
@@ -222,7 +225,7 @@ private struct SplitSheet: View {
             .contentShape(Capsule())
             .onTapGesture { focusedPart = part.id }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(part.category.title) tutarı")
+            .accessibilityLabel(.splitPartAmountA11y(categoryName: part.category.title))
         }
         .padding(.horizontal, YBSpace.s4)
         .padding(.vertical, 10)
@@ -234,14 +237,14 @@ private struct SplitSheet: View {
         let isOver = remaining < 0
         let color: Color = isDone ? .ybPositive : (isOver ? .ybNegative : .ybWarning)
         return HStack(spacing: YBSpace.s3) {
-            Text(isOver ? "Fazla" : "Kalan")
+            Text(isOver ? String(localized: .splitOver) : String(localized: .splitRemaining))
                 .font(.subheadline)
                 .foregroundStyle(.ybTextSecondary)
             Spacer(minLength: YBSpace.s3)
             HStack(spacing: YBSpace.s1) {
                 Image(systemName: isDone ? "checkmark.circle" : "exclamationmark.circle")
                     .font(.subheadline.weight(.semibold))
-                Text(store.money(abs(remaining), currency: transaction?.currency ?? "TRY"))
+                Text(store.money(abs(remaining), currency: currency))
                     .ybAmountSmall()
             }
             .foregroundStyle(color)
@@ -336,7 +339,7 @@ private struct SplitSheet: View {
             guard done else { return }
             savedFeedback += 1
             dismiss()
-            router.showToast("Bölündü · \(count) parça", undo: router.undo {
+            router.showToast(.splitToastDone(partCount: count), undo: router.undo {
                 try await store.perform(.revertSplit(original: original, partIDs: Array(added)))
             })
         }
@@ -353,8 +356,8 @@ private struct SplitSeed {
         if isDemo, tx.id == MockData.ID.mahalleMarketToday, tx.source == .receipt, tx.amount == Decimal(64250) / 100 {
             // Asistanın fiş kalemlerinden önerdiği bölme (örnek fiş): gıda Market'te, temizlik Ev'de.
             parts = [
-                SplitRow(category: .market, amountText: "520,00", note: "Gıda, 9 kalem"),
-                SplitRow(category: .home, amountText: "122,50", note: "Deterjan, kâğıt havlu"),
+                SplitRow(category: .market, amountText: TxAmountFormat.text(for: 520), note: "Gıda, 9 kalem"),
+                SplitRow(category: .home, amountText: TxAmountFormat.text(for: Decimal(12250) / 100), note: "Deterjan, kâğıt havlu"),
             ]
             aiSuggested = true
         } else {

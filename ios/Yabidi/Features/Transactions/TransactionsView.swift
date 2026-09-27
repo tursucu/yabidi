@@ -34,12 +34,12 @@ struct TransactionsView: View {
                 list
             }
         }
-        .navigationTitle("Hareketler")
+        .navigationTitle(.txListTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { toolbarContent }
-        .ybConfirmDialog(Text("Hareket silinsin mi?"), isPresented: $confirmDelete,
+        .ybConfirmDialog(Text(.txDeleteConfirmTitle), isPresented: $confirmDelete,
                          message: Text(verbatim: pendingDelete.map { TxCopy.deleteMessage($0, store: store) } ?? ""),
-                         confirmTitle: "Sil", systemImage: "trash") {
+                         confirmTitle: .commonDelete, systemImage: "trash") {
             if let tx = pendingDelete { delete(tx) }
             pendingDelete = nil
         }
@@ -62,7 +62,7 @@ struct TransactionsView: View {
                 } label: {
                     Image(systemName: "repeat")
                 }
-                .accessibilityLabel("Tekrarlayan ödemeler")
+                .accessibilityLabel(.txListRecurringButton)
 
                 Button {
                     router.present(.filter)
@@ -71,12 +71,12 @@ struct TransactionsView: View {
                         .foregroundStyle(activeFilterCount > 0 ? Color.ybPrimary : Color.ybText)
                 }
                 .badge(activeFilterCount)
-                .accessibilityLabel(activeFilterCount > 0 ? "Filtrele, \(activeFilterCount) filtre etkin" : "Filtrele")
+                .accessibilityLabel(activeFilterCount > 0 ? String(localized: .txListFilterButtonActive(activeFilterCount: activeFilterCount)) : String(localized: .txListFilterButton))
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            YBToolbarAddButton("Hareket ekle") { router.present(.addTransaction()) }
+            YBToolbarAddButton(.txAddAction) { router.present(.addTransaction()) }
         }
     }
 
@@ -95,9 +95,9 @@ struct TransactionsView: View {
                     .listRowBackground(Color.clear)
 
                 if sections.isEmpty {
-                    YBEmptyState(systemImage: "line.3.horizontal.decrease", title: "Sonuç yok",
-                                 message: "Bu filtreyle eşleşen hareket bulunamadı.",
-                                 actionTitle: "Filtreyi temizle") {
+                    YBEmptyState(systemImage: "line.3.horizontal.decrease", title: .txNoResults,
+                                 message: .txListNoResultsMessage,
+                                 actionTitle: .txListClearFilter) {
                         router.transactionFilter = TransactionFilter()
                     }
                     .listRowInsets(EdgeInsets())
@@ -157,7 +157,7 @@ struct TransactionsView: View {
                 pendingDelete = tx
                 confirmDelete = true
             } label: {
-                Label("Sil", systemImage: "trash")
+                Label(.commonDelete, systemImage: "trash")
             }
             .tint(.ybNegative)
         }
@@ -166,7 +166,7 @@ struct TransactionsView: View {
                 Button {
                     categoryTarget = tx
                 } label: {
-                    Label("Kategori", systemImage: "square.grid.2x2")
+                    Label(.txListSwipeCategory, systemImage: "square.grid.2x2")
                 }
                 .tint(.ybPrimary)
             }
@@ -179,16 +179,16 @@ struct TransactionsView: View {
         Button {
             router.present(.addTransaction(editing: tx.id))
         } label: {
-            Label("Düzenle", systemImage: "pencil")
+            Label(.commonEdit, systemImage: "pencil")
         }
-        Button("Kopyala") { duplicate(tx) }
-        Button(tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap") { toggleRecurring(tx) }
+        Button(.txListDuplicate) { duplicate(tx) }
+        Button(tx.isRecurring ? String(localized: .txRecurringRemove) : String(localized: .txRecurringMake)) { toggleRecurring(tx) }
         Divider()
         Button(role: .destructive) {
             pendingDelete = tx
             confirmDelete = true
         } label: {
-            Label("Sil", systemImage: "trash")
+            Label(.commonDelete, systemImage: "trash")
         }
     }
 
@@ -206,16 +206,16 @@ struct TransactionsView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: YBSpace.s2) {
-                    kindChip(.all, title: "Tümü")
-                    kindChip(.expense, title: "Gider")
-                    kindChip(.income, title: "Gelir")
+                    kindChip(.all, title: String(localized: .commonAll))
+                    kindChip(.expense, title: String(localized: .commonExpense))
+                    kindChip(.income, title: String(localized: .commonIncome))
                     monthMenu
                     accountMenu
                     if !filter.isDefault {
-                        YBChip(title: "Temizle", systemImage: "xmark") {
+                        YBChip(title: .txClear, systemImage: "xmark") {
                             router.transactionFilter = TransactionFilter()
                         }
-                        .accessibilityLabel("Filtreleri temizle")
+                        .accessibilityLabel(.txListClearFiltersA11y)
                     }
                 }
                 .padding(.horizontal, YBSpace.s4)
@@ -251,7 +251,7 @@ struct TransactionsView: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .accessibilityLabel("Ay: \(title)")
+        .accessibilityLabel(.txFilterChipMonthA11y(monthTitle: title))
     }
 
     private var accountMenu: some View {
@@ -261,9 +261,9 @@ struct TransactionsView: View {
                 router.transactionFilter.accountIDs = []
             } label: {
                 if filter.accountIDs.isEmpty {
-                    Label("Tüm hesaplar", systemImage: "checkmark")
+                    Label(.txFilterChipAllAccounts, systemImage: "checkmark")
                 } else {
-                    Text("Tüm hesaplar")
+                    Text(.txFilterChipAllAccounts)
                 }
             }
             Divider()
@@ -283,14 +283,14 @@ struct TransactionsView: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .accessibilityLabel("Hesap: \(title)")
+        .accessibilityLabel(.txFilterChipAccountA11y(accountTitle: title))
     }
 
     private var accountChipTitle: String {
         switch filter.accountIDs.count {
-        case 0: return "Hesap"
+        case 0: return String(localized: .txFilterChipAccount)
         case 1: return store.accountName(filter.accountIDs.first)
-        default: return "\(filter.accountIDs.count) hesap"
+        default: return String(localized: .txFilterChipAccountCount(accountCount: filter.accountIDs.count))
         }
     }
 
@@ -301,7 +301,7 @@ struct TransactionsView: View {
         Task {
             guard await router.perform({ try await store.perform(.deleteTransaction(tx.id)) }) else { return }
             deleteFeedback += 1
-            router.showToast("Silindi · \(tx.title)", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
+            router.showToast(.txToastDeleted(title: tx.title), undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
         }
     }
 
@@ -311,7 +311,7 @@ struct TransactionsView: View {
         Task {
             guard await router.perform({ try await store.perform(.setTransactionCategory(id: id, category: category)) }) else { return }
             store.highlightedTransactionID = id
-            router.showToast("Kategori: \(category.title)", undo: router.undo { try await store.perform(.restoreTransaction(original)) })
+            router.showToast(.txToastCategoryChanged(categoryName: category.title), undo: router.undo { try await store.perform(.restoreTransaction(original)) })
         }
     }
 
@@ -322,7 +322,7 @@ struct TransactionsView: View {
         Task {
             guard await router.perform({ try await store.perform(.duplicateTransaction(id: tx.id, newID: copyID)) }) else { return }
             store.highlightedTransactionID = copyID
-            router.showToast("Kopyalandı · \(tx.title)", undo: router.undo { try await store.perform(.deleteTransaction(copyID)) })
+            router.showToast(.txToastDuplicated(title: tx.title), undo: router.undo { try await store.perform(.deleteTransaction(copyID)) })
         }
     }
 
@@ -363,7 +363,7 @@ private struct SearchCapsule: View {
         HStack(spacing: YBSpace.s2) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.ybTextSecondary)
-            Text("Hareketlerde ara")
+            Text(.searchPlaceholder)
                 .font(.body)
                 .foregroundStyle(.ybTextTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -375,7 +375,7 @@ private struct SearchCapsule: View {
         .background(.ybSurface2, in: Capsule())
         .contentShape(Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Hareketlerde ara")
+        .accessibilityLabel(.searchPlaceholder)
     }
 }
 
@@ -393,11 +393,11 @@ private struct TransactionsEmptyState: View {
                         .frame(width: 64, height: 64)
                         .background(.ybSurface2, in: Circle())
                         .accessibilityHidden(true)
-                    Text("Henüz hareket yok")
+                    Text(.txListEmptyTitle)
                         .font(.ybTitle3)
                         .foregroundStyle(.ybText)
                         .padding(.top, YBSpace.s1)
-                    Text("İlk harcamanı ekle ya da ekstreni yükle; hareketleri kategorilere ben ayırırım.")
+                    Text(.txListEmptyMessage)
                         .font(.subheadline)
                         .foregroundStyle(.ybTextSecondary)
                         .multilineTextAlignment(.center)
@@ -406,11 +406,11 @@ private struct TransactionsEmptyState: View {
                         Button {
                             router.present(.addTransaction())
                         } label: {
-                            Label("Hareket ekle", systemImage: "plus")
+                            Label(.txAddAction, systemImage: "plus")
                         }
                         .buttonStyle(.yb(.primary, size: .compact))
                         if Capabilities.documentReading {
-                            Button("Ekstre yükle") { router.tab = .assistant }
+                            Button(.txListEmptyUploadStatement) { router.tab = .assistant }
                                 .buttonStyle(.yb(.text, size: .compact))
                         }
                     }
@@ -422,11 +422,11 @@ private struct TransactionsEmptyState: View {
 
                 YBFlowLayout(centered: true) {
                     if Capabilities.documentReading {
-                        YBAIChip(title: "Fiş fotoğrafı gönder", systemImage: "camera") {
+                        YBAIChip(title: .txListEmptyScanReceipt, systemImage: "camera") {
                             router.presentFullScreen(.camera)
                         }
                     }
-                    YBAIChip(title: "“Kahve 85 lira” yaz", systemImage: "sparkles") {
+                    YBAIChip(title: .txListEmptyTypeExample, systemImage: "sparkles") {
                         router.tab = .assistant
                     }
                 }
@@ -444,7 +444,7 @@ private struct TransactionsEmptyState: View {
         .environment(Router())
 }
 
-#Preview("Boş") {
+#Preview(String(localized: .authCodeFieldEmpty)) {
     let store = AppStore(mode: .demo)
     store.replaceViewForPreview { $0.transactions = [] }
     return NavigationStack { TransactionsView() }

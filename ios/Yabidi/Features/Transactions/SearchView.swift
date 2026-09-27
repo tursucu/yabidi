@@ -74,8 +74,8 @@ struct SearchView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.ybTextSecondary)
                     .accessibilityHidden(true)
-                TextField("Hareketlerde ara", text: $query,
-                          prompt: Text("Hareketlerde ara").foregroundStyle(Color.ybTextTertiary))
+                TextField(.searchPlaceholder, text: $query,
+                          prompt: Text(.searchPlaceholder).foregroundStyle(Color.ybTextTertiary))
                     .font(.body)
                     .foregroundStyle(.ybText)
                     .focused($fieldFocused)
@@ -92,7 +92,7 @@ struct SearchView: View {
                             .frame(minWidth: 28, minHeight: YBSize.touchMin)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Aramayı temizle")
+                    .accessibilityLabel(.searchClearA11y)
                 }
             }
             .padding(.leading, YBSpace.s4)
@@ -103,7 +103,7 @@ struct SearchView: View {
                 Capsule().strokeBorder(fieldFocused ? Color.ybPrimary : Color.clear, lineWidth: 2)
             }
 
-            Button("Vazgeç") { dismiss() }
+            Button(.commonCancel) { dismiss() }
                 .buttonStyle(.yb(.text, size: .compact))
         }
         .padding(.horizontal, YBSpace.s4)
@@ -115,7 +115,7 @@ struct SearchView: View {
     @ViewBuilder
     private var recentSection: some View {
         if !recents.isEmpty {
-            YBSectionHeader(title: "Son aramalar", actionTitle: "Temizle") { recentRaw = "" }
+            YBSectionHeader(title: .searchRecentTitle, actionTitle: .txClear) { recentRaw = "" }
             YBFlowLayout {
                 ForEach(recents, id: \.self) { term in
                     Button {
@@ -125,11 +125,11 @@ struct SearchView: View {
                         YBChipLabel(title: term, systemImage: "clock.arrow.circlepath")
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Son arama: \(term)")
+                    .accessibilityLabel(.searchRecentItemA11y(term: term))
                 }
             }
         }
-        Text("Başlık, not, kategori, hesap ya da tutarla arayabilirsin.")
+        Text(.searchHint)
             .font(.footnote)
             .foregroundStyle(.ybTextSecondary)
             .padding(.horizontal, YBSpace.s1)
@@ -163,7 +163,7 @@ struct SearchView: View {
         .task(id: ids) { await loadTotals(ids) }
 
         if !categories.isEmpty {
-            YBSectionHeader(title: "Kategori")
+            YBSectionHeader(title: .searchSectionCategories)
             YBList {
                 ForEach(categories) { category in
                     Button {
@@ -178,14 +178,14 @@ struct SearchView: View {
                         }
                     }
                     .buttonStyle(.ybRow)
-                    .accessibilityHint("Bütçeyi aç")
+                    .accessibilityHint(.searchCategoryOpenBudgetHint)
                 }
             }
         }
 
         if all.isEmpty {
-            YBEmptyState(systemImage: "magnifyingglass", title: "Sonuç yok",
-                         message: "“\(q)” için hareket bulunamadı. Başka bir kelime ya da tutar dene.")
+            YBEmptyState(systemImage: "magnifyingglass", title: .txNoResults,
+                         message: .searchEmptyMessage(query: q))
         } else {
             ForEach(store.daySections(shown, totals: loaded.map { AppStore.dayLookup($0.days) } ?? [:])) { section in
                 YBSectionHeader(title: Fmt.dayHeader(section.day),
@@ -202,7 +202,7 @@ struct SearchView: View {
                 }
             }
             if all.count > shown.count {
-                Button("\(all.count - shown.count) hareket daha") { showAll = true }
+                Button(.searchMoreResults(remaining: all.count - shown.count)) { showAll = true }
                     .buttonStyle(.yb(.text, size: .compact))
                     .frame(maxWidth: .infinity)
             }
@@ -211,16 +211,16 @@ struct SearchView: View {
 
     private var scopeChips: some View {
         let isAll = monthScope == nil && accountScope == nil
-        let monthTitle = monthScope.map { TxFilterOptions.monthTitle($0) } ?? "Dönem"
-        let accountTitle = accountScope.map { store.accountName($0) } ?? "Hesap"
+        let monthTitle = monthScope.map { TxFilterOptions.monthTitle($0) } ?? String(localized: .searchScopeDate)
+        let accountTitle = accountScope.map { store.accountName($0) } ?? String(localized: .txFilterChipAccount)
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: YBSpace.s2) {
-                YBChip(title: "Tümü", systemImage: isAll ? "checkmark" : nil, isSelected: isAll) {
+                YBChip(title: .commonAll, systemImage: isAll ? "checkmark" : nil, isSelected: isAll) {
                     monthScope = nil
                     accountScope = nil
                 }
                 Menu {
-                    Button("Tüm dönemler") { monthScope = nil }
+                    Button(.searchScopeAllTime) { monthScope = nil }
                     Divider()
                     ForEach(TxFilterOptions.recentMonths(), id: \.self) { month in
                         Button {
@@ -238,9 +238,9 @@ struct SearchView: View {
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
-                .accessibilityLabel("Dönem: \(monthTitle)")
+                .accessibilityLabel(.txFilterChipDateA11y(monthTitle: monthTitle))
                 Menu {
-                    Button("Tüm hesaplar") { accountScope = nil }
+                    Button(.txFilterChipAllAccounts) { accountScope = nil }
                     Divider()
                     ForEach(TxFilterOptions.accounts(store, including: accountScope.map { [$0] } ?? [])) { account in
                         Button {
@@ -258,7 +258,7 @@ struct SearchView: View {
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
-                .accessibilityLabel("Hesap: \(accountTitle)")
+                .accessibilityLabel(.txFilterChipAccountA11y(accountTitle: accountTitle))
             }
         }
         .contentMargins(.horizontal, YBSpace.s4, for: .scrollContent)
@@ -290,8 +290,8 @@ struct SearchView: View {
         let categoryText: String
         switch tx.kind {
         case .expense: categoryText = tx.category.title
-        case .income: categoryText = "Gelir"
-        case .transfer: categoryText = "Transfer"
+        case .income: categoryText = String(localized: .commonIncome)
+        case .transfer: categoryText = String(localized: .commonTransfer)
         }
         if contains(categoryText, q) { return true }
         if contains(store.account(tx.accountID)?.name, q) { return true }
@@ -314,19 +314,21 @@ struct SearchView: View {
             period = TxFilterOptions.monthTitle(monthScope)
         } else {
             let months = Set(items.map { AppClock.startOfMonth($0.date) })
-            period = months.count == 1 ? TxFilterOptions.monthTitle(months.first!) : "Tüm dönemler"
+            period = months.count == 1 ? TxFilterOptions.monthTitle(months.first!) : String(localized: .searchScopeAllTime)
         }
-        return "\(count) hareket · \(period)"
+        return String(localized: .searchSummary(count: count, period: period))
     }
 
-    /// "Bütçe 4.210 / 6.000 ₺"
+    /// "Bütçe 4.210 / 6.000 ₺" ("$4,210 of $6,000 budget")
     private func budgetText(for category: Category) -> String {
         let spent = store.spent(category)
         guard let budget = store.budgets.first(where: { $0.category == category }) else {
-            return "Bu ay " + store.money(spent)
+            return String(localized: .searchCategorySpentThisMonth(spent: store.money(spent)))
         }
-        if store.amountsHidden { return "Bütçe " + Fmt.hidden }
-        return "Bütçe " + Fmt.number(spent, fraction: 0) + " / " + Fmt.money(budget.limit, decimals: false)
+        if store.amountsHidden { return String(localized: .searchCategoryBudgetHidden(hiddenMask: Fmt.hidden)) }
+        // Türkçe simgeyi bir kez yazar ("4.210 / 6.000 ₺").
+        let spentText = L10n.isTurkish ? Fmt.number(spent, fraction: 0) : Fmt.money(spent, decimals: false)
+        return String(localized: .searchCategoryBudgetProgress(spent: spentText, limit: Fmt.money(budget.limit, decimals: false)))
     }
 
     private func remember(_ term: String) {
@@ -392,8 +394,8 @@ private struct ResultRow: View {
         let categoryText: String
         switch transaction.kind {
         case .expense: categoryText = transaction.category.title
-        case .income: categoryText = "Gelir"
-        case .transfer: categoryText = "Transfer"
+        case .income: categoryText = String(localized: .commonIncome)
+        case .transfer: categoryText = String(localized: .commonTransfer)
         }
         if let label = YBTransactionRow.accountLabel(store.account(transaction.accountID)) {
             return categoryText + " · " + label
@@ -402,7 +404,7 @@ private struct ResultRow: View {
     }
 
     private var accessibilityText: String {
-        let amount = store.amountsHidden ? "gizli tutar" : Fmt.money(displayValue, currency: transaction.currency, sign: .always)
+        let amount = store.amountsHidden ? String(localized: .commonHiddenAmount) : Fmt.money(displayValue, currency: transaction.currency, sign: .always)
         return [transaction.title, amount, subtitle, Fmt.dayMonth(transaction.date)].joined(separator: ", ")
     }
 }

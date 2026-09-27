@@ -30,33 +30,33 @@ struct TransactionDetailView: View {
             if let tx = transaction {
                 content(tx)
             } else {
-                YBEmptyState(systemImage: "doc.text.magnifyingglass", title: "Hareket bulunamadı",
-                             message: "Bu hareket silinmiş olabilir.", actionTitle: "Geri dön") { dismiss() }
+                YBEmptyState(systemImage: "doc.text.magnifyingglass", title: .txNotFoundTitle,
+                             message: .txNotFoundMessage, actionTitle: .txDetailNotFoundBack) { dismiss() }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.ybBg.ignoresSafeArea())
             }
         }
-        .navigationTitle("Hareket")
+        .navigationTitle(.txDetailTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if transaction != nil && !isDeleting {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Düzenle") {
+                    Button(.commonEdit) {
                         router.present(.addTransaction(editing: transactionID))
                     }
                 }
             }
         }
-        .ybConfirmDialog(Text("Hareket silinsin mi?"), isPresented: $confirmDelete,
+        .ybConfirmDialog(Text(.txDeleteConfirmTitle), isPresented: $confirmDelete,
                          message: Text(verbatim: transaction.map { TxCopy.deleteMessage($0, store: store) } ?? ""),
-                         confirmTitle: "Sil", systemImage: "trash") {
+                         confirmTitle: .commonDelete, systemImage: "trash") {
             if let tx = transaction { delete(tx) }
         }
         .sheet(isPresented: $showCategorySheet) {
             if let tx = transaction {
                 TxCategorySheet(selected: tx.category,
                                 suggestion: tx.source == .receipt ? tx.category : nil,
-                                suggestionReason: tx.source == .receipt ? "Fişteki ürünlere göre" : nil) { category in
+                                suggestionReason: tx.source == .receipt ? String(localized: .categorySheetReasonReceipt) : nil) { category in
                     changeCategory(to: category)
                 }
             }
@@ -68,8 +68,8 @@ struct TransactionDetailView: View {
         YBPage {
             hero(tx)
             if tx.needsReview {
-                YBBanner(tone: .warning, text: "Bu hareket kontrol bekliyor. Bilgiler doğruysa onayla.",
-                         actionTitle: "Doğru, onayla") { markReviewed(tx) }
+                YBBanner(tone: .warning, text: .txDetailReviewBanner,
+                         actionTitle: .txDetailReviewConfirm) { markReviewed(tx) }
             }
             infoList(tx)
             if tx.source == .receipt || tx.receiptMatched {
@@ -80,7 +80,7 @@ struct TransactionDetailView: View {
                 Button {
                     confirmDelete = true
                 } label: {
-                    Text("Hareketi sil")
+                    Text(.txDetailDelete)
                         .font(.body)
                         .foregroundStyle(.ybNegative)
                         .ybBusy(isDeleting, tint: .ybNegative)
@@ -108,7 +108,8 @@ struct TransactionDetailView: View {
                      sign: tx.kind == .transfer ? .never : .always,
                      style: .large,
                      colorPositive: tx.kind == .income)
-            if tx.currency != "TRY", let approx = tx.approxTRY {
+            // Döviz hareketinin temel para birimindeki karşılığı (sunucu yalnızca temel para birimi TRY iken yazar).
+            if tx.currency != store.baseCurrency, let approx = tx.approxTRY {
                 Text("≈ \(store.money(approx))")
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
@@ -143,17 +144,17 @@ struct TransactionDetailView: View {
         var list: [BadgeInfo] = []
         switch tx.source {
         case .receipt:
-            list.append(BadgeInfo(text: "Fişten", symbol: "doc.text", tone: .neutral))
-            list.append(BadgeInfo(text: "AI ile eklendi", symbol: "sparkles", tone: .ai))
+            list.append(BadgeInfo(text: String(localized: .txDetailBadgeFromReceipt), symbol: "doc.text", tone: .neutral))
+            list.append(BadgeInfo(text: String(localized: .txDetailBadgeAddedByAI), symbol: "sparkles", tone: .ai))
         case .statement:
-            list.append(BadgeInfo(text: "Ekstreden", symbol: "doc.text", tone: .neutral))
+            list.append(BadgeInfo(text: String(localized: .txDetailBadgeFromStatement), symbol: "doc.text", tone: .neutral))
         case .ai:
-            list.append(BadgeInfo(text: "AI ile eklendi", symbol: "sparkles", tone: .ai))
+            list.append(BadgeInfo(text: String(localized: .txDetailBadgeAddedByAI), symbol: "sparkles", tone: .ai))
         case .manual:
             break
         }
-        if tx.needsReview { list.append(BadgeInfo(text: "Kontrol et", symbol: "exclamationmark.circle.fill", tone: .warning)) }
-        if tx.isRecurring { list.append(BadgeInfo(text: "Tekrarlayan", symbol: "repeat", tone: .neutral)) }
+        if tx.needsReview { list.append(BadgeInfo(text: String(localized: .commonNeedsReview), symbol: "exclamationmark.circle.fill", tone: .warning)) }
+        if tx.isRecurring { list.append(BadgeInfo(text: String(localized: .txDetailBadgeRecurring), symbol: "repeat", tone: .neutral)) }
         if let installment = tx.installmentText { list.append(BadgeInfo(text: installment, symbol: nil, tone: .neutral)) }
         return list
     }
@@ -167,38 +168,38 @@ struct TransactionDetailView: View {
                 Button {
                     showCategorySheet = true
                 } label: {
-                    DetailRow(title: "Kategori") {
+                    DetailRow(title: .txCategoryLabel) {
                         YBCategoryBadge(category: tx.category)
                         Text(tx.category.title)
                         YBChevron()
                     }
                 }
                 .buttonStyle(.ybRow)
-                accountRow(title: "Hesap", accountID: tx.accountID)
+                accountRow(title: .txAccountLabel, accountID: tx.accountID)
             case .income:
-                DetailRow(title: "Kategori") {
+                DetailRow(title: .txCategoryLabel) {
                     YBIconBadge(systemImage: "arrow.down.left", fg: .ybPositive, bg: .ybPositiveSoft)
-                    Text("Gelir")
+                    Text(.commonIncome)
                 }
-                accountRow(title: "Hesap", accountID: tx.accountID)
+                accountRow(title: .txAccountLabel, accountID: tx.accountID)
             case .transfer:
-                accountRow(title: "Nereden", accountID: tx.accountID)
-                accountRow(title: "Nereye", accountID: tx.toAccountID)
+                accountRow(title: .txTransferFrom, accountID: tx.accountID)
+                accountRow(title: .txTransferTo, accountID: tx.toAccountID)
             }
-            DetailRow(title: "Tarih") {
+            DetailRow(title: .txDateLabel) {
                 Text(Fmt.dayMonthYear(tx.date)).monospacedDigit()
             }
             if tx.installmentTotal != nil || store.account(tx.accountID)?.kind == .creditCard {
-                DetailRow(title: "Taksit") {
+                DetailRow(title: .txInstallmentsLabel) {
                     if let current = tx.installmentCurrent, let total = tx.installmentTotal {
-                        Text("\(current)/\(total)").monospacedDigit()
+                        Text(.txDetailInstallmentProgress(current: current, total: total)).monospacedDigit()
                     } else {
-                        Text("Tek çekim")
+                        Text(.txDetailInstallmentsSingle)
                     }
                 }
             }
             if let note = tx.note, !note.isEmpty {
-                DetailRow(title: "Not") {
+                DetailRow(title: .txNoteLabel) {
                     Text(note).lineLimit(3)
                 }
             }
@@ -206,7 +207,7 @@ struct TransactionDetailView: View {
     }
 
     @ViewBuilder
-    private func accountRow(title: LocalizedStringKey, accountID: UUID?) -> some View {
+    private func accountRow(title: LocalizedStringResource, accountID: UUID?) -> some View {
         if let account = store.account(accountID) {
             NavigationLink(value: Route.accountDetail(account.id)) {
                 DetailRow(title: title) {
@@ -230,16 +231,16 @@ struct TransactionDetailView: View {
                 IconTile(systemImage: "doc.text", primary: true)
                 VStack(alignment: .leading, spacing: 2) {
                     // Kalem sayısı fişi okuyan asistandan gelir; bugün yalnızca örnek fişte var.
-                    Text(store.mode == .demo ? "Fiş · 12 kalem" : "Fiş")
+                    Text(store.mode == .demo ? String(localized: .txDetailReceiptTitleDemo) : String(localized: .txDetailReceiptTitle))
                         .font(.headline)
                         .foregroundStyle(.ybText)
-                    Text(tx.receiptMatched ? "Asistan okudu, tutar eşleşti" : "Asistan okudu")
+                    Text(tx.receiptMatched ? String(localized: .txDetailReceiptReadMatched) : String(localized: .txDetailReceiptRead))
                         .font(.footnote)
                         .foregroundStyle(.ybTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if tx.receiptMatched {
-                    YBBadge(text: "Eşleşti", systemImage: "checkmark.circle", tone: .positive)
+                    YBBadge(text: .txDetailReceiptMatched, systemImage: "checkmark.circle", tone: .positive)
                 }
             }
             .padding(YBSpace.s4)
@@ -248,7 +249,7 @@ struct TransactionDetailView: View {
         .buttonStyle(.ybPressable(radius: YBRadius.lg))
         .ybCard(padding: 0)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Asistanda fişi aç")
+        .accessibilityHint(.txDetailReceiptOpenHint)
     }
 
     // MARK: Eylemler
@@ -259,21 +260,23 @@ struct TransactionDetailView: View {
                 Button {
                     router.present(.split(tx.id))
                 } label: {
-                    linkRow("Hareketi böl")
+                    linkRow(String(localized: .txDetailSplit))
                 }
                 .buttonStyle(.ybRow)
             }
             Button {
                 toggleRecurring(tx)
             } label: {
-                linkRow(tx.isRecurring ? "Tekrarlayan kaldır" : "Tekrarlayan yap")
+                linkRow(tx.isRecurring ? String(localized: .txRecurringRemove) : String(localized: .txRecurringMake))
             }
             .buttonStyle(.ybRow)
             Button {
                 TxSearchSeed.pending = tx.title
                 router.txPush(.search)
             } label: {
-                linkRow(tx.title + TxTurkish.locativeKi(tx.title) + " diğer hareketler", chevron: true)
+                // Türkçede başlık bulunma ekiyle: "Mahalle Market’teki diğer hareketler".
+                linkRow(String(localized: .txDetailMoreFrom(title: tx.title + (L10n.isTurkish ? TxTurkish.locativeKi(tx.title) : ""))),
+                        chevron: true)
             }
             .buttonStyle(.ybRow)
         }
@@ -296,7 +299,7 @@ struct TransactionDetailView: View {
         Task {
             guard await router.perform({ try await store.perform(.setTransactionCategory(id: original.id, category: category)) })
             else { return }
-            router.showToast("Kategori: \(category.title)", undo: router.undo { try await store.perform(.restoreTransaction(original)) })
+            router.showToast(.txToastCategoryChanged(categoryName: category.title), undo: router.undo { try await store.perform(.restoreTransaction(original)) })
         }
     }
 
@@ -304,7 +307,7 @@ struct TransactionDetailView: View {
         let store = store
         Task {
             guard await router.perform({ try await store.perform(.markTransactionReviewed(tx.id)) }) else { return }
-            router.showToast("Onaylandı", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
+            router.showToast(.txDetailReviewToast, undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
         }
     }
 
@@ -320,7 +323,7 @@ struct TransactionDetailView: View {
             }
             deleteFeedback += 1
             dismiss()
-            router.showToast("Silindi · \(tx.title)", undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
+            router.showToast(.txToastDeleted(title: tx.title), undo: router.undo { try await store.perform(.restoreTransaction(tx)) })
         }
     }
 }
@@ -329,7 +332,7 @@ struct TransactionDetailView: View {
 
 /// `yb-row` anahtar-değer satırı: solda başlık, sağda ikincil renkte değer.
 private struct DetailRow<Value: View>: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     @ViewBuilder var value: Value
 
     var body: some View {

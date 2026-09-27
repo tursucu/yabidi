@@ -30,11 +30,11 @@ private struct FilterSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: YBSpace.s5) {
-                    field("Tür") { kindPicker }
-                    field("Tarih") { periodChips }
-                    field(draft.categories.isEmpty ? "Kategori" : "Kategori · \(draft.categories.count)") { categoryChips }
-                    field("Hesap") { accountList }
-                    field("Kaynak") { sourceChips }
+                    field(String(localized: .txKindLabel)) { kindPicker }
+                    field(String(localized: .txDateLabel)) { periodChips }
+                    field(draft.categories.isEmpty ? String(localized: .filterSectionCategories) : String(localized: .filterSectionCategoriesCount(selectedCount: draft.categories.count))) { categoryChips }
+                    field(String(localized: .filterSectionAccounts)) { accountList }
+                    field(String(localized: .filterSectionSource)) { sourceChips }
                     reviewToggle
                 }
                 .padding(.horizontal, YBSpace.s4)
@@ -42,11 +42,11 @@ private struct FilterSheet: View {
                 .padding(.bottom, YBSpace.s6)
             }
             .safeAreaInset(edge: .bottom) { applyBar }
-            .navigationTitle("Filtrele")
+            .navigationTitle(.filterTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Sıfırla") { draft = TransactionFilter() }
+                    Button(.filterReset) { draft = TransactionFilter() }
                         .disabled(draft.isDefault)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -55,7 +55,7 @@ private struct FilterSheet: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
-                    .accessibilityLabel("Kapat")
+                    .accessibilityLabel(.commonClose)
                 }
             }
         }
@@ -66,10 +66,10 @@ private struct FilterSheet: View {
     // MARK: Bölümler
 
     private var kindPicker: some View {
-        Picker("Tür", selection: $draft.kind) {
-            Text("Tümü").tag(TransactionFilter.Kind.all)
-            Text("Gider").tag(TransactionFilter.Kind.expense)
-            Text("Gelir").tag(TransactionFilter.Kind.income)
+        Picker(.txKindLabel, selection: $draft.kind) {
+            Text(.commonAll).tag(TransactionFilter.Kind.all)
+            Text(.commonExpense).tag(TransactionFilter.Kind.expense)
+            Text(.commonIncome).tag(TransactionFilter.Kind.income)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -81,8 +81,8 @@ private struct FilterSheet: View {
         let isCustom = draft.month != current && draft.month != previous
         let olderMonths = TxFilterOptions.recentMonths(12).dropFirst(2)
         return YBFlowLayout {
-            chip("Bu ay", selected: draft.month == current) { draft.month = current }
-            chip("Geçen ay", selected: draft.month == previous) { draft.month = previous }
+            chip(String(localized: .commonThisMonth), selected: draft.month == current) { draft.month = current }
+            chip(String(localized: .filterDateLastMonth), selected: draft.month == previous) { draft.month = previous }
             Menu {
                 ForEach(Array(olderMonths), id: \.self) { month in
                     Button {
@@ -96,12 +96,12 @@ private struct FilterSheet: View {
                     }
                 }
             } label: {
-                YBChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : "Özel",
+                YBChipLabel(title: isCustom ? TxFilterOptions.monthTitle(draft.month) : String(localized: .filterDateEarlier),
                             systemImage: "calendar", isSelected: isCustom)
             }
             .menuStyle(.button)
             .buttonStyle(.plain)
-            .accessibilityLabel(isCustom ? "Dönem: \(TxFilterOptions.monthTitle(draft.month))" : "Özel dönem seç")
+            .accessibilityLabel(isCustom ? String(localized: .txFilterChipDateA11y(monthTitle: TxFilterOptions.monthTitle(draft.month))) : String(localized: .filterDateEarlierA11y))
         }
     }
 
@@ -150,10 +150,10 @@ private struct FilterSheet: View {
 
     private var sourceChips: some View {
         let sources: [(TransactionSource, String, String)] = [
-            (.ai, "AI", "sparkles"),
-            (.statement, "Ekstre", "doc.text"),
-            (.receipt, "Fiş", "receipt"),
-            (.manual, "Elle", "hand.point.up"),
+            (.ai, String(localized: .filterSourceAi), "sparkles"),
+            (.statement, String(localized: .filterSourceStatement), "doc.text"),
+            (.receipt, String(localized: .filterSourceReceipt), "receipt"),
+            (.manual, String(localized: .filterSourceManual), "hand.point.up"),
         ]
         return YBFlowLayout {
             ForEach(sources, id: \.0) { source, title, symbol in
@@ -169,7 +169,7 @@ private struct FilterSheet: View {
     }
 
     private var reviewToggle: some View {
-        YBSettingsRow("Kontrol bekleyenler", subtitle: "Yalnızca “Kontrol et” rozetli hareketler",
+        YBSettingsRow(.filterNeedsReviewTitle, subtitle: .filterNeedsReviewSubtitle,
                       accessory: .toggle($draft.onlyNeedsReview))
             .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
     }
@@ -181,9 +181,9 @@ private struct FilterSheet: View {
             dismiss()
         } label: {
             if count > 0 {
-                Text("\(count) hareketi göster")
+                Text(.filterApplyShow(matchCount: count))
             } else {
-                Text("Eşleşen hareket yok")
+                Text(.filterApplyNone)
             }
         }
         .buttonStyle(.yb(.primary, size: .block))

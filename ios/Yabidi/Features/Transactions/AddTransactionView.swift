@@ -81,8 +81,8 @@ private struct AddTransactionSheet: View {
     private var saveHint: String? {
         guard amount > 0 else { return nil }
         switch form.kind {
-        case .expense where form.category == nil: return "Kaydetmek için kategori seç."
-        case .transfer where !canSave: return "Transfer için iki farklı hesap seç."
+        case .expense where form.category == nil: return String(localized: .txAddSaveHintCategory)
+        case .transfer where !canSave: return String(localized: .txAddSaveHintTransfer)
         default: return nil
         }
     }
@@ -108,11 +108,11 @@ private struct AddTransactionSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { bottomBar }
-            .navigationTitle(editingID != nil ? "Hareketi düzenle" : "Hareket ekle")
+            .navigationTitle(editingID != nil ? String(localized: .txEditTitle) : String(localized: .txAddTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .ybDiscardGuard(isDirty: isDirty, isAsking: $confirmDiscard,
-                            message: "Kaydetmeden çıkarsan girdiğin bilgiler silinir.") { dismiss() }
+                            message: .txAddDiscardMessage) { dismiss() }
         }
         .ybSheet()
         .sheet(isPresented: $showCategorySheet) {
@@ -156,7 +156,7 @@ private struct AddTransactionSheet: View {
             } label: {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel("Vazgeç")
+            .accessibilityLabel(.commonCancel)
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(action: save) {
@@ -165,21 +165,21 @@ private struct AddTransactionSheet: View {
             .buttonStyle(.glassProminent)
             .tint(.ybPrimary)
             .disabled(!canSave || saving)
-            .accessibilityLabel("Kaydet")
+            .accessibilityLabel(.commonSave)
         }
         ToolbarItemGroup(placement: .keyboard) {
             Spacer()
-            Button("Bitti") { focus = nil }
+            Button(.commonDone) { focus = nil }
         }
     }
 
     // MARK: Tür ve tutar
 
     private var kindPicker: some View {
-        Picker("Tür", selection: $form.kind) {
-            Text("Gider").tag(TransactionKind.expense)
-            Text("Gelir").tag(TransactionKind.income)
-            Text("Transfer").tag(TransactionKind.transfer)
+        Picker(.txKindLabel, selection: $form.kind) {
+            Text(.commonExpense).tag(TransactionKind.expense)
+            Text(.commonIncome).tag(TransactionKind.income)
+            Text(.commonTransfer).tag(TransactionKind.transfer)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -193,7 +193,9 @@ private struct AddTransactionSheet: View {
     private var amountBlock: some View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField("Tutar", text: $form.amountText, prompt: Text("0").foregroundStyle(Color.ybTextTertiary))
+                // Simge yerel ayarın para biçimindeki yerde: "$ 85", "85 ₺".
+                if Fmt.symbolLeads(form.currency) { amountSymbol }
+                TextField(.txAddAmountLabel, text: $form.amountText, prompt: Text(verbatim: "0").foregroundStyle(Color.ybTextTertiary))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .amount)
                     .font(.system(size: amountFontSize, weight: .semibold, design: .rounded))
@@ -201,11 +203,8 @@ private struct AddTransactionSheet: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(form.kind == .income ? Color.ybPositive : Color.ybText)
                     .fixedSize()
-                    .accessibilityLabel("Tutar")
-                Text(Fmt.symbol(for: form.currency))
-                    .font(.system(size: amountFontSize, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.ybTextSecondary)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(.txAddAmountLabel)
+                if !Fmt.symbolLeads(form.currency) { amountSymbol }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -213,8 +212,8 @@ private struct AddTransactionSheet: View {
 
             currencyMenu
 
-            // TL karşılığı ve kur sunucudan (önizleme).
-            if form.currency != "TRY", amount > 0, let approx = preview?.approxTRY {
+            // Temel para birimindeki karşılığı ve kur sunucudan (önizleme; sunucu yalnızca temel para birimi TRY iken verir).
+            if form.currency != store.baseCurrency, amount > 0, let approx = preview?.approxTRY {
                 Text(preview?.fxRate.map { "≈ \(Fmt.money(approx)) · 1 \(form.currency) = \(Fmt.money($0))" } ?? "≈ \(Fmt.money(approx))")
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
@@ -223,16 +222,23 @@ private struct AddTransactionSheet: View {
         .padding(.vertical, YBSpace.s2)
     }
 
+    private var amountSymbol: some View {
+        Text(verbatim: Fmt.symbol(for: form.currency))
+            .font(.system(size: amountFontSize, weight: .semibold, design: .rounded))
+            .foregroundStyle(.ybTextSecondary)
+            .accessibilityHidden(true)
+    }
+
     private var currencyMenu: some View {
         Menu {
-            Picker("Para birimi", selection: $form.currency) {
+            Picker(.txAddCurrencyLabel, selection: $form.currency) {
                 ForEach(TxFX.currencies, id: \.self) { code in
-                    Text("\(code) · \(TxFX.name(code))").tag(code)
+                    Text(verbatim: "\(code) · \(TxFX.name(code))").tag(code)
                 }
             }
         } label: {
             HStack(spacing: YBSpace.s1) {
-                Text(form.currency)
+                Text(verbatim: form.currency)
                 Image(systemName: "chevron.down").font(.caption2.weight(.bold))
             }
             .font(.subheadline.weight(.semibold))
@@ -245,19 +251,19 @@ private struct AddTransactionSheet: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .accessibilityLabel("Para birimi: \(form.currency)")
+        .accessibilityLabel(.txAddCurrencyA11y(currencyCode: form.currency))
     }
 
     private var titlePrompt: String {
         switch form.kind {
-        case .expense: "Açıklama (ör. Mahalle Market)"
-        case .income: "Açıklama (ör. Maaş)"
-        case .transfer: "Açıklama (isteğe bağlı)"
+        case .expense: String(localized: .txAddTitlePlaceholderExpense)
+        case .income: String(localized: .txAddTitlePlaceholderIncome)
+        case .transfer: String(localized: .txAddTitlePlaceholderTransfer)
         }
     }
 
     private var titleField: some View {
-        TextField("Açıklama", text: $form.title, prompt: Text(titlePrompt).foregroundStyle(Color.ybTextTertiary))
+        TextField(.txAddTitleLabel, text: $form.title, prompt: Text(titlePrompt).foregroundStyle(Color.ybTextTertiary))
             .font(.body)
             .foregroundStyle(.ybText)
             .focused($focus, equals: .title)
@@ -300,11 +306,11 @@ private struct AddTransactionSheet: View {
                     YBIconBadge(systemImage: "square.grid.2x2", bg: .ybSurface)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(form.category?.title ?? "Kategori seç")
+                    Text(form.category?.title ?? String(localized: .txAddChooseCategory))
                         .font(.body)
                         .foregroundStyle(form.category == nil ? Color.ybTextSecondary : Color.ybText)
                     if categorySuggested && form.category != nil {
-                        YBBadge(text: "AI önerisi", systemImage: "sparkles", tone: .ai)
+                        YBBadge(text: .txAddAiSuggestion, systemImage: "sparkles", tone: .ai)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -317,7 +323,9 @@ private struct AddTransactionSheet: View {
         }
         .buttonStyle(.ybRow)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(form.category.map { "Kategori: \($0.title)" + (categorySuggested ? ", AI önerisi" : "") } ?? "Kategori seç")
+        .accessibilityLabel(form.category.map {
+            String(localized: categorySuggested ? .txAddCategoryA11ySuggested(categoryName: $0.title) : .txCategoryA11y(categoryName: $0.title))
+        } ?? String(localized: .txAddChooseCategory))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -329,9 +337,9 @@ private struct AddTransactionSheet: View {
         let account = store.account(selectedID)
         let subtitle: String = {
             switch form.kind {
-            case .transfer: return destination ? "Nereye" : "Nereden"
-            case .income: return account?.institution ?? "Hesap"
-            case .expense: return account?.kind.title ?? "Hesap"
+            case .transfer: return destination ? String(localized: .txTransferTo) : String(localized: .txTransferFrom)
+            case .income: return account?.institution ?? String(localized: .txAccountLabel)
+            case .expense: return account?.kind.title ?? String(localized: .txAccountLabel)
             }
         }()
         return Menu {
@@ -351,7 +359,7 @@ private struct AddTransactionSheet: View {
             HStack(spacing: YBSpace.s3) {
                 YBIconBadge(systemImage: account?.kind.symbol ?? "wallet.bifold", bg: .ybSurface)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(account?.name ?? "Hesap seç")
+                    Text(account?.name ?? String(localized: .txAddChooseAccount))
                         .font(.body)
                         .foregroundStyle(account == nil ? Color.ybTextSecondary : Color.ybText)
                     Text(subtitle)
@@ -368,25 +376,25 @@ private struct AddTransactionSheet: View {
         }
         .menuStyle(.button)
         .buttonStyle(.ybRow)
-        .accessibilityLabel("\(subtitle): \(account?.name ?? "seçilmedi")")
+        .accessibilityLabel(account.map { "\(subtitle): \($0.name)" } ?? String(localized: .txAddAccountA11yNotSelected(role: subtitle)))
     }
 
     // MARK: Tarih ve taksit
 
     private var dateSection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            fieldLabel("Tarih")
+            fieldLabel(.txDateLabel)
             HStack(spacing: YBSpace.s2) {
-                YBChip(title: "Bugün", isSelected: form.day == .today) { form.day = .today }
-                YBChip(title: "Dün", isSelected: form.day == .yesterday) { form.day = .yesterday }
-                YBChip(title: form.day == .custom ? Fmt.dayMonth(form.customDate) : "Tarih seç",
+                YBChip(title: .commonToday, isSelected: form.day == .today) { form.day = .today }
+                YBChip(title: .commonYesterday, isSelected: form.day == .yesterday) { form.day = .yesterday }
+                YBChip(title: form.day == .custom ? Fmt.dayMonth(form.customDate) : String(localized: .txAddChooseDate),
                        systemImage: "calendar", isSelected: form.day == .custom) {
                     focus = nil
                     form.day = .custom
                 }
             }
             if form.day == .custom {
-                DatePicker("Tarih", selection: $form.customDate, in: ...endOfToday, displayedComponents: .date)
+                DatePicker(.txDateLabel, selection: $form.customDate, in: ...endOfToday, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .tint(.ybPrimary)
@@ -400,7 +408,7 @@ private struct AddTransactionSheet: View {
 
     private var installmentSection: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            fieldLabel("Taksit", enabled: installmentsAllowed)
+            fieldLabel(.txInstallmentsLabel, enabled: installmentsAllowed)
             HStack(spacing: 6) {
                 installmentButton(1).fixedSize(horizontal: true, vertical: false)
                 ForEach([2, 3, 6, 9, 12], id: \.self) { count in
@@ -420,7 +428,7 @@ private struct AddTransactionSheet: View {
         return Button {
             form.installments = count
         } label: {
-            Text(count == 1 ? "Tek çekim" : "\(count)")
+            Text(count == 1 ? String(localized: .txInstallmentsPayInFull) : Fmt.number(Decimal(count), fraction: 0))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -432,26 +440,27 @@ private struct AddTransactionSheet: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(count == 1 ? "Tek çekim" : "\(count) taksit")
+        .accessibilityLabel(count == 1 ? String(localized: .txInstallmentsPayInFull) : String(localized: .txAddInstallmentCountA11y(installments: count)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// Taksit notu: taksit tutarı ve ekstre ayı sunucunun önizlemesinden; toplam kullanıcının yazdığı tutar.
     private var installmentNote: String {
-        guard installmentsAllowed else { return "Taksit yalnızca kredi kartıyla yapılabilir." }
+        guard installmentsAllowed else { return String(localized: .txAddInstallmentNoteCardOnly) }
         if form.installments <= 1 {
-            if let label = statementLabel { return "Tek çekim · " + label }
-            return "Tek çekim"
+            // Kartın hesap kesim gününe göre "Tek çekim · Eki ekstresinde" (sunucu).
+            if let month = currentPreview?.statementMonth {
+                return String(localized: .txAddInstallmentNotePayInFullStatement(statementMonth: Fmt.monthShort(month)))
+            }
+            return String(localized: .txInstallmentsPayInFull)
         }
-        let total = "toplam \(Fmt.money(amount, currency: form.currency))"
-        guard let part = currentPreview?.installmentAmount, part > 0 else { return "\(form.installments) taksit · " + total }
-        return "\(form.installments) × \(Fmt.money(part, currency: form.currency)) · " + total
-    }
-
-    /// Kartın hesap kesim gününe göre "Eki ekstresinde" (sunucu).
-    private var statementLabel: String? {
-        guard let month = currentPreview?.statementMonth else { return nil }
-        return Fmt.monthShort(month) + " ekstresinde"
+        let total = Fmt.money(amount, currency: form.currency)
+        guard let part = currentPreview?.installmentAmount, part > 0 else {
+            return String(localized: .txAddInstallmentNoteCountTotal(installments: form.installments, total: total))
+        }
+        return String(localized: .txAddInstallmentNotePerInstallment(installments: form.installments,
+                                                                     perInstallment: Fmt.money(part, currency: form.currency),
+                                                                     total: total))
     }
 
     // MARK: Önizleme
@@ -480,7 +489,7 @@ private struct AddTransactionSheet: View {
     // MARK: Not ve tekrarlayan
 
     private var noteField: some View {
-        TextField("Not", text: $form.note, prompt: Text("Not ekle").foregroundStyle(Color.ybTextTertiary), axis: .vertical)
+        TextField(.txNoteLabel, text: $form.note, prompt: Text(.txAddNotePlaceholder).foregroundStyle(Color.ybTextTertiary), axis: .vertical)
             .lineLimit(1...4)
             .font(.body)
             .foregroundStyle(.ybText)
@@ -499,8 +508,11 @@ private struct AddTransactionSheet: View {
         let date = finalDate
         let day = AppClock.calendar.component(.day, from: date)
         return YBSettingsRow(
-            title: Text("Tekrarlayan"),
-            subtitle: Text(form.isRecurring ? "Her ayın " + Fmt.day(date) + TxTurkish.accusative(day) + " tekrarlar" : "Kira, fatura, abonelik gibi"),
+            title: Text(.txAddRecurringTitle),
+            // Türkçede gün iyelik ekiyle: "Her ayın 26’sı tekrarlar".
+            subtitle: Text(form.isRecurring
+                           ? .txAddRecurringRepeatsMonthly(dayOfMonth: Fmt.day(date) + (L10n.isTurkish ? TxTurkish.accusative(day) : ""))
+                           : .txAddRecurringExamples),
             accessory: .toggle($form.isRecurring)
         )
         .background(.ybSurface2, in: RoundedRectangle(cornerRadius: YBRadius.lg, style: .continuous))
@@ -514,7 +526,7 @@ private struct AddTransactionSheet: View {
                     .foregroundStyle(.ybTextSecondary)
             }
             Button(action: save) {
-                Text("Kaydet").ybBusy(saving)
+                Text(.commonSave).ybBusy(saving)
             }
             .buttonStyle(.yb(.primary, size: .block))
             .disabled(!canSave || saving)
@@ -524,7 +536,7 @@ private struct AddTransactionSheet: View {
         .background(Color.ybSurface.ignoresSafeArea(edges: .bottom))
     }
 
-    private func fieldLabel(_ title: String, enabled: Bool = true) -> some View {
+    private func fieldLabel(_ title: LocalizedStringResource, enabled: Bool = true) -> some View {
         Text(title)
             .font(.subheadline.weight(.medium))
             .foregroundStyle(enabled ? Color.ybText : Color.ybTextDisabled)
@@ -533,9 +545,9 @@ private struct AddTransactionSheet: View {
     // MARK: Kategori önerisi
 
     private var categorySuggestion: (category: Category, reason: String)? {
-        if let tx = editing, tx.source == .receipt, tx.kind == .expense { return (tx.category, "Fişteki ürünlere göre") }
-        if let category = draft?.category, category != .income { return (category, "Asistanın önerisi") }
-        if let category = historyCategory(for: form.title) { return (category, "Önceki hareketlerine göre") }
+        if let tx = editing, tx.source == .receipt, tx.kind == .expense { return (tx.category, String(localized: .categorySheetReasonReceipt)) }
+        if let category = draft?.category, category != .income { return (category, String(localized: .categorySheetReasonAssistant)) }
+        if let category = historyCategory(for: form.title) { return (category, String(localized: .categorySheetReasonHistory)) }
         return nil
     }
 
@@ -617,7 +629,7 @@ private struct AddTransactionSheet: View {
             guard saved else { return }
             store.highlightedTransactionID = input.id
             let title = store.transaction(input.id)?.title ?? input.title
-            router.showToast("Kaydedildi · \(title)", undo: router.undo {
+            router.showToast(.txToastSaved(title: title), undo: router.undo {
                 if let original {
                     try await store.perform(.restoreTransaction(original))
                     if let closedSeries { try await store.perform(.restoreRecurring(closedSeries)) }
@@ -637,7 +649,7 @@ private struct AddTransactionSheet: View {
 private struct AddForm: Equatable {
     var kind: TransactionKind = .expense
     var amountText = ""
-    var currency = "TRY"
+    var currency = Fmt.baseCurrency
     var title = ""
     var category: Category?
     var accountID: UUID?
@@ -773,7 +785,7 @@ private enum AddRules {
 
 #Preview("Taslak") {
     Color.ybBg.sheet(isPresented: .constant(true)) {
-        AddTransactionView(draft: TransactionDraft(title: "Kahve", amount: 85, kind: .expense, category: .food))
+        AddTransactionView(draft: TransactionDraft(title: String(localized: .launchIntroChatSampleTitle), amount: 85, kind: .expense, category: .food))
     }
     .environment(AppStore(mode: .demo))
     .environment(Router())
