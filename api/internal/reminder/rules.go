@@ -16,8 +16,8 @@
 //	bütçe %80                       budget:<kategori>:<YYYY-MM>:80      budget · warning      yabidi://budget
 //	bütçe aşımı                     budget:<kategori>:<YYYY-MM>:100     budget · over         yabidi://budget
 //	  her turda denetlenir; her eşik ayda bir kez
-//	haftalık özet                   weekly:<Pazar YYYY-MM-DD>           assistant · normal    yabidi://report
-//	  Pazar 19:00
+//	haftalık özet                   weekly:<son gün YYYY-MM-DD>         assistant · normal    yabidi://report
+//	  haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi)
 //
 // Aynı hatırlatma bir kez gider (sentReminders'ta (userId, key) tekildir).
 // Sunucu kapalı kaldıysa 24 saatten eski hatırlatma gönderilmez.
@@ -35,7 +35,7 @@ import (
 // Zamanlar (yerel saat).
 const (
 	PaymentHour = 9  // ödeme hatırlatmaları 09:00
-	WeeklyHour  = 19 // haftalık özet Pazar 19:00
+	WeeklyHour  = 19 // haftalık özet haftanın son günü 19:00
 	// MaxAge bundan eski hatırlatma gönderilmez (sunucu kapalı kaldıysa).
 	MaxAge = 24 * time.Hour
 )
@@ -74,7 +74,7 @@ type Input struct {
 // işidir. Planlanan anı gelmemiş ya da 24 saatten eski olanlar yoktur. Sıra:
 // planlanan an, sonra anahtar.
 func Plan(in Input, now time.Time) []Reminder {
-	clk := calc.NewClock(now, location(in.Profile.TimeZone))
+	clk := calc.NewClock(now, location(in.Profile.TimeZone)).WithWeekStart(calc.MarketOf(in.Profile).WeekStart)
 	var out []Reminder
 	if in.Profile.NotifyPayments {
 		out = append(out, paymentReminders(in, clk, now)...)
@@ -156,13 +156,15 @@ func budgetReminders(in Input, clk calc.Clock, now time.Time) []Reminder {
 	return out
 }
 
-// weeklyReminder en son Pazar 19:00'ın özetidir (Pazartesi başlayan hafta).
+// weeklyReminder haftanın son günü 19:00'ın özetidir; hafta ülkeye göre başlar
+// (calc.Market.WeekStart): Pazartesi başlayan haftada Pazar, Pazar başlayan
+// haftada (ABD, Kanada) Cumartesi.
 func weeklyReminder(in Input, clk calc.Clock, now time.Time) (Reminder, bool) {
 	today := clk.Today()
-	sunday := clk.AddDays(-int(today.Weekday()), today)
-	at := atHour(sunday, WeeklyHour, clk)
+	last := clk.AddDays(6, clk.WeekStart(today))
+	at := atHour(last, WeeklyHour, clk)
 	if at.After(now) {
-		at = atHour(clk.AddDays(-7, sunday), WeeklyHour, clk)
+		at = atHour(clk.AddDays(-7, last), WeeklyHour, clk)
 	}
 	if !isDue(at, now) {
 		return Reminder{}, false

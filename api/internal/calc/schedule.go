@@ -66,12 +66,12 @@ func (s DebtSchedule) DueDateAt(k int, clk Clock) time.Time {
 //     ödemeler sayılır; daha öncekiler önceki döneme aittir. Dönemdeki
 //     ödemeler dönem borcuna ulaşınca son ödeme günü bir ay ilerler, dönem
 //     sıfırlanır, yeni dönem borcu ödemeden sonraki bakiyedir (0 ya da eksiyse
-//     boş; sonraki ödemeler takvimi ilerletmez), asgari ödeme bakiye × oran /
-//     100 (oran yoksa 20).
+//     boş; sonraki ödemeler takvimi ilerletmez), asgari ödeme o bakiyenin
+//     asgarisidir (minimum: kartın oranı, yoksa ülkenin kuralı; CardMinimum).
 //
 // Sonraki ödeme tarihi ya da tutarı boşsa ödemeler takvimi ilerletmez.
 func AdvanceDebtSchedule(kind string, base DebtSchedule, payments []SchedulePayment, balance decimal.Decimal,
-	installmentsTotal *int, minimumPaymentPercent *decimal.Decimal, clk Clock) DebtSchedule {
+	installmentsTotal *int, minimum CardMinimum, clk Clock) DebtSchedule {
 	if kind != AccountLoan && kind != AccountCreditCard {
 		return base
 	}
@@ -116,11 +116,7 @@ func AdvanceDebtSchedule(kind string, base DebtSchedule, payments []SchedulePaym
 				if Sign(after) > 0 {
 					s.NextPaymentAmount = &after
 				}
-				percent := decimal.Decimal(DefaultMinimumPaymentPercent)
-				if minimumPaymentPercent != nil {
-					percent = *minimumPaymentPercent
-				}
-				mp := MinimumPayment(after, percent)
+				mp := minimum.Amount(after)
 				s.MinimumPayment = &mp
 			}
 			next := base.DueDateAt(k, clk)
@@ -137,18 +133,77 @@ func AdvanceDebtSchedule(kind string, base DebtSchedule, payments []SchedulePaym
 }
 
 // RecurringStep tekrarlayan ödemenin tabandan k dönem sonrası: haftalık 7k
-// gün, aylık k ay, yıllık 12k ay (her zaman tabandan; kısa ayda ayın sonu,
-// saat korunur). Bilinmeyen sıklıkta taban.
+// gün, iki haftalık 14k gün, ayda iki kez k yarım ay (SemimonthlyDays), aylık
+// k ay, yıllık 12k ay (her zaman tabandan; kısa ayda ayın sonu, saat
+// korunur). k = 0 tabanın kendisidir. Bilinmeyen sıklıkta taban.
 func RecurringStep(frequency string, base time.Time, k int, clk Clock) time.Time {
 	switch frequency {
 	case FrequencyWeekly:
 		return clk.AddDays(7*k, base)
+	case FrequencyBiweekly:
+		return clk.AddDays(14*k, base)
+	case FrequencySemimonthly:
+		return semimonthlyStep(base, k, clk)
 	case FrequencyMonthly:
 		return clk.AddMonths(k, base)
 	case FrequencyYearly:
 		return clk.AddMonths(12*k, base)
 	}
 	return base
+}
+
+// SemimonthlyDays ayda iki kez tekrarlayan serinin günleri, tabanın (sonraki
+// tarihin) gününden: seri her ay D ve D + 15. gündedir.
+//   - Gün 1–15 ise D o gündür: 1 → 1 ve 16, 11 → 11 ve 26.
+//   - Gün 16–31 ise D = gün − 15: 20 → 5 ve 20, 29 → 14 ve 29.
+//   - Ayın son günü (Şubat'ta 28 ya da 29 dahil) D = 15 sayılır.
+//
+// D = 15'in eşi her zaman ayın son günüdür: ABD'de yaygın "15'i ve ay sonu"
+// bordrosu (15, 30 ya da 31 → 15 ve 30, 31 ya da Şubat'ın son günü).
+// Diğerlerinde D + 15 ayı aşarsa (yalnızca Şubat) ayın son günü alınır. İkinci
+// dönüş tabanın ayın ikinci yarısında olup olmadığıdır (taban D + 15 günü).
+func SemimonthlyDays(base time.Time, clk Clock) (d int, second bool) {
+	y, m, day := base.In(clk.loc).Date()
+	switch {
+	case day <= 15:
+		return day, false
+	case day == daysIn(y, m):
+		return 15, true
+	}
+	return day - 15, true
+}
+
+// semimonthlyStep tabandan k yarım ay sonrası (SemimonthlyDays): ilk yarıda D,
+// ikinci yarıda D + 15 (D = 15'te ayın son günü), ay kısaysa son güne
+// çekilir; saat korunur. Günler her adımda tabandan yeniden kurulur, kısa ayda
+// çekilen gün sonraki ayları kaydırmaz.
+func semimonthlyStep(base time.Time, k int, clk Clock) time.Time {
+	if k == 0 {
+		return base
+	}
+	t := base.In(clk.loc)
+	y, m, _ := t.Date()
+	d, second := SemimonthlyDays(t, clk)
+	half := 0
+	if second {
+		half = 1
+	}
+	index := (y*12+int(m)-1)*2 + half + k
+	months := floorDiv(index, 2)
+	year, month := floorDiv(months, 12), time.Month(months-floorDiv(months, 12)*12+1)
+	last := daysIn(year, month)
+	day := d
+	if index-months*2 == 1 {
+		day = d + 15
+		if d == 15 {
+			day = last
+		}
+	}
+	if day > last {
+		day = last
+	}
+	hh, mm, ss := t.Clock()
+	return time.Date(year, month, day, hh, mm, ss, t.Nanosecond(), clk.loc)
 }
 
 // AdvanceRecurring tekrarlayan ödemenin sonraki tarihi: tabana yansımamış

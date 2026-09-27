@@ -311,18 +311,18 @@ func TestRecurringSync(t *testing.T) {
 	items := []store.RecurringPayment{{ID: "R1", Title: "Elektrik", Category: CategoryBills, Frequency: FrequencyMonthly}}
 	tx := store.Transaction{ID: "T", Title: "Elektrik faturası", Kind: KindExpense, Category: CategoryBills, IsRecurring: true,
 		Date: clk.Date(2026, 9, 26, 11, 5), Amount: "486.20"}
-	if s := SyncRecurring(items, tx, nil, clk, "NEW"); s.Add != nil || s.RemoveID != "" {
+	if s := SyncRecurring(items, tx, nil, "", clk, "NEW"); s.Add != nil || s.RemoveID != "" {
 		t.Errorf("eşleşen varken ekleme %+v", s)
 	}
 	fresh := tx
 	fresh.Title = "Su"
-	s := SyncRecurring(items, fresh, nil, clk, "NEW")
+	s := SyncRecurring(items, fresh, nil, "", clk, "NEW")
 	if s.Add == nil || s.Add.ID != "NEW" || s.Add.Frequency != FrequencyMonthly || s.Add.NextDate.Format("2006-01-02") != "2026-10-26" {
 		t.Errorf("yeni seri %+v", s.Add)
 	}
 	off := tx
 	off.IsRecurring = false
-	if s := SyncRecurring(items, off, &tx, clk, "NEW"); s.RemoveID != "R1" {
+	if s := SyncRecurring(items, off, &tx, "", clk, "NEW"); s.RemoveID != "R1" {
 		t.Errorf("kaldırma %+v", s)
 	}
 	// Kısa başlık tam eşit olmalı; gelir/gider türü aynı olmalı.
@@ -341,19 +341,22 @@ func TestRecurringSync(t *testing.T) {
 	}
 }
 
+// tryStep TRY'nin (uygulamanın bugünkü) adımları.
+var tryStep = StepsFor("TRY", nil)
+
 func TestBudgetEdges(t *testing.T) {
-	if RescaleBudgets(nil, "1000") == nil {
+	if RescaleBudgets(nil, "1000", tryStep) == nil {
 		t.Error("bütçe yoksa varsayılan dağılım")
 	}
 	budgets := []store.Budget{{Category: CategoryHome, Limit: "12500", IsFixed: true}, {Category: CategoryFood, Limit: "2500"}}
-	if RescaleBudgets(budgets, "15000") != nil || RescaleBudgets(budgets, "0") != nil {
+	if RescaleBudgets(budgets, "15000", tryStep) != nil || RescaleBudgets(budgets, "0", tryStep) != nil {
 		t.Error("değişiklik yok beklenirdi")
 	}
-	got := RescaleBudgets(budgets, "20000")
+	got := RescaleBudgets(budgets, "20000", tryStep)
 	if len(got) != 1 || got[0] != (BudgetLimit{CategoryFood, "7500.00"}) {
 		t.Errorf("sabit korunur %+v", got)
 	}
-	got = RescaleBudgets(budgets, "10000")
+	got = RescaleBudgets(budgets, "10000", tryStep)
 	if len(got) != 2 || got[0].Limit != "8330.00" || got[1].Limit != "1670.00" {
 		t.Errorf("hepsi ölçeklenir %+v", got)
 	}

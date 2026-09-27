@@ -43,11 +43,16 @@ type Account struct {
 	CardLimit  *decimal.Decimal `json:"cardLimit,omitempty"`
 	// Hesap kesim günü (1-31).
 	StatementDay *int `json:"statementDay,omitempty"`
-	// Aylık faiz yüzdesi ("4.25").
+	// Aylık faiz yüzdesi ("4.25"). Hesaplar her pazarda bu oranla yapılır.
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
-	// Kartta borç × minimumPaymentPercent (kayıt anında); kredide taksit.
+	// Yıllık faiz yüzdesi ("27.24"). financeView'da pazarın faiz tabanı yıllıksa (marketRules.interestBasis annual: ABD,
+	// Kanada) gösterilecek oran: kullanıcının yıllık girdiği oran (aylık oranla tutarlıysa), yoksa aylık × 12 (2 ondalık);
+	// aylık tabanda (Türkiye) ya da faiz yoksa null. finance sorgusunda saklanan değer.
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
+	// Kartta asgari ödeme (kayıtta ve dönem ödenince hesaplanır): minimumPaymentPercent varsa borç × oran, yoksa ülkenin
+	// kuralı (AccountFormInput.minimumPaymentPercent); kredide taksit.
 	MinimumPayment *decimal.Decimal `json:"minimumPayment,omitempty"`
-	// Kredi kartının asgari ödeme oranı ("20").
+	// Kullanıcının yazdığı kart asgari ödeme oranı ("20"); yazmadıysa null (asgari ödeme ülkenin kuralıyla).
 	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
 	NextPaymentAmount     *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
 	NextPaymentDate       *time.Time       `json:"nextPaymentDate,omitempty"`
@@ -57,7 +62,7 @@ type Account struct {
 }
 
 // Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
-// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+// "Aracı kurum"), kartın asgari ödemesi (borç × oran / 100, oran yoksa ülkenin kuralı) ve sonraki ödeme tutarı, son ödeme ve taksit
 // tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
 // taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
 type AccountFormInput struct {
@@ -82,7 +87,14 @@ type AccountFormInput struct {
 	DueDay *int `json:"dueDay,omitempty"`
 	// Kart ve kredi: aylık faiz yüzdesi (0–20).
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
-	// Kart: asgari ödeme oranı (1–100, varsayılan 20).
+	// Kart ve kredi: yıllık faiz yüzdesi (0–240; ABD ve Kanada'da APR). Verilirse aylık oran yıllık ÷ 12'dir (4 ondalığa yarım
+	// yukarı: %20,99 → 1.7492) ve yıllık oran saklanır (Account.annualInterestPercent aynen döner). monthlyInterestPercent ile
+	// birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
+	// Kart: asgari ödeme oranı (1–100); verilirse saklanır, asgari ödeme borç × oran. Verilmezse ülkenin kuralı (kural koda
+	// gömülmez, ülke profilinden): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi, Kanada en az 10 $ ya da %3 (hangisi
+	// büyükse), Türkiye kart limiti 50.000 TL'ye kadar %20, üstü %40; borç tabandan küçükse borcun tamamı; profili bağlanmamış
+	// ülkede %20. Kural bakiye, limit ve faiz değişince yeniden uygulanır.
 	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
 	// Kredi: kalan taksit sayısı (1–480).
 	RemainingInstallments *int `json:"remainingInstallments,omitempty"`
@@ -116,13 +128,15 @@ type AccountInput struct {
 	CardLimit              *decimal.Decimal `json:"cardLimit,omitempty"`
 	StatementDay           *int             `json:"statementDay,omitempty"`
 	MonthlyInterestPercent *decimal.Decimal `json:"monthlyInterestPercent,omitempty"`
-	MinimumPayment         *decimal.Decimal `json:"minimumPayment,omitempty"`
-	MinimumPaymentPercent  *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
-	NextPaymentAmount      *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
-	NextPaymentDate        *time.Time       `json:"nextPaymentDate,omitempty"`
-	OriginalBalance        *decimal.Decimal `json:"originalBalance,omitempty"`
-	InstallmentsPaid       *int             `json:"installmentsPaid,omitempty"`
-	InstallmentsTotal      *int             `json:"installmentsTotal,omitempty"`
+	// Yıllık girilen faiz; saklanır. monthlyInterestPercent verilmezse ondan türetilir (yıllık ÷ 12, 4 ondalık).
+	AnnualInterestPercent *decimal.Decimal `json:"annualInterestPercent,omitempty"`
+	MinimumPayment        *decimal.Decimal `json:"minimumPayment,omitempty"`
+	MinimumPaymentPercent *decimal.Decimal `json:"minimumPaymentPercent,omitempty"`
+	NextPaymentAmount     *decimal.Decimal `json:"nextPaymentAmount,omitempty"`
+	NextPaymentDate       *time.Time       `json:"nextPaymentDate,omitempty"`
+	OriginalBalance       *decimal.Decimal `json:"originalBalance,omitempty"`
+	InstallmentsPaid      *int             `json:"installmentsPaid,omitempty"`
+	InstallmentsTotal     *int             `json:"installmentsTotal,omitempty"`
 }
 
 type AccountStat struct {
@@ -197,7 +211,7 @@ type BudgetLine struct {
 	// Sabit gider dolduysa done; aşıldıysa over; %80 ve üstü warning; yoksa normal.
 	State   BudgetState `json:"state"`
 	IsFixed bool        `json:"isFixed"`
-	// Aşılan bütçe için asistanın önerdiği yeni limit: harcama 250'ye yukarı yuvarlanır; aşım yoksa null.
+	// Aşılan bütçe için asistanın önerdiği yeni limit: harcama aşım adımına (TRY 250, USD ve CAD 25) yukarı yuvarlanır; aşım yoksa null.
 	SuggestedLimit *decimal.Decimal `json:"suggestedLimit,omitempty"`
 }
 
@@ -225,17 +239,17 @@ type BudgetOverview struct {
 
 // Kurulumun bütçe adımı (OnbBudgetStep).
 type BudgetStart struct {
-	// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null.
+	// Geçmişin son en çok 3 ayının ortalama gideri, ortalama adımına (TRY 100, USD ve CAD 10) yuvarlanmış; geçmiş yoksa null.
 	AverageExpense *decimal.Decimal `json:"averageExpense,omitempty"`
 	// Ortalamaya giren ay sayısı (0–3).
 	AverageMonths int `json:"averageMonths"`
 	// Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0.
 	SuggestedTotal decimal.Decimal `json:"suggestedTotal"`
-	// Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar).
+	// Seçenekler, küçükten büyüğe: önerinin altındaki iki hazır tutar adımı katı (TRY 5.000, USD ve CAD 500) ve önerinin kendisi (yalnızca artı olanlar).
 	Presets []decimal.Decimal `json:"presets"`
 }
 
-// Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
+// Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması öneri adımına (TRY 500, USD ve CAD 50) yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
 type BudgetSuggestion struct {
 	Category CategoryKey `json:"category"`
 	// Ortalamaya giren ay sayısı (1–3).
@@ -403,7 +417,7 @@ type DebtsOverview struct {
 	PaidRatio float64 `json:"paidRatio"`
 	// Açık borçların asgari ödemeleri toplamı.
 	MinimumTotal decimal.Decimal `json:"minimumTotal"`
-	// Aylık borç bütçesi kaydırıcısı: en az max(500, minimumTotal 500'e yukarı), en çok 100.000, adım 500.
+	// Aylık borç bütçesi kaydırıcısı, taban para biriminin adımıyla (TRY 500, USD ve CAD 50): en az max(adım, minimumTotal adımın katına yukarı), en çok TRY 100.000 (USD ve CAD 10.000).
 	BudgetMin  decimal.Decimal `json:"budgetMin"`
 	BudgetMax  decimal.Decimal `json:"budgetMax"`
 	BudgetStep decimal.Decimal `json:"budgetStep"`
@@ -465,7 +479,7 @@ type FinanceProfile struct {
 	PaymentReminderDays int `json:"paymentReminderDays"`
 	// Bütçenin %80'i ve aşımı. Varsayılan true.
 	NotifyBudget bool `json:"notifyBudget"`
-	// Haftalık özet (Pazar 19:00). Varsayılan false.
+	// Haftalık özet: haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi). Varsayılan false.
 	NotifyWeekly bool `json:"notifyWeekly"`
 	// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama her açılışta yazar. Varsayılan "Europe/Istanbul".
 	TimeZone string `json:"timeZone"`
@@ -518,8 +532,10 @@ type FinanceView struct {
 	// İçinde bulunulan ay (YYYY-MM).
 	CurrentMonth string `json:"currentMonth"`
 	// Bu ayın bugünden sonra kalan günü: 26 Eylül → 4.
-	DaysLeftInMonth int             `json:"daysLeftInMonth"`
-	Profile         *FinanceProfile `json:"profile"`
+	DaysLeftInMonth int `json:"daysLeftInMonth"`
+	// Kullanıcının pazarının kuralları (faiz tabanı).
+	MarketRules *MarketRules    `json:"marketRules"`
+	Profile     *FinanceProfile `json:"profile"`
 	// Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar.
 	Accounts []Account `json:"accounts"`
 	// Eklenme sırasıyla.
@@ -654,6 +670,18 @@ type Installment struct {
 	Date     time.Time       `json:"date"`
 	Amount   decimal.Decimal `json:"amount"`
 	DaysLeft int             `json:"daysLeft"`
+}
+
+// Kullanıcının pazarının kuralları (sunucu seçer). Ülke profilin ülkesidir; yazılmamışsa taban para biriminden (USD → US,
+// CAD → CA), o da yoksa TR. Kurallar ülke profillerinden gelir (spec/countries/<ülke>.json).
+type MarketRules struct {
+	// Kuralların ülkesi (ISO 3166-1 alfa-2): US, CA, TR…
+	Country string `json:"country"`
+	// Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda "Yıllık faiz (APR)"), Türkiye monthly; profili bağlanmamış ülke annual.
+	InterestBasis InterestBasis `json:"interestBasis"`
+	// Haftanın ilk günü: ABD ve Kanada sunday, diğerleri monday. Sunucunun haftalık hesapları buna göredir: haftalık özet
+	// bildirimi haftanın son günü 19:00'da o haftayı özetler (Pazar ya da Cumartesi), sohbetin "bu hafta" penceresi.
+	WeekStart Weekday `json:"weekStart"`
 }
 
 type MemoryItem struct {
@@ -806,7 +834,7 @@ type RecurringFormInput struct {
 }
 
 type RecurringOverview struct {
-	// Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış).
+	// Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, iki haftalık ×26÷12, ayda iki kez ×2, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış).
 	MonthlyTotal decimal.Decimal `json:"monthlyTotal"`
 	// monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı ("Gelirinin %35'i"); gelir yoksa null.
 	IncomeSharePercent *int `json:"incomeSharePercent,omitempty"`
@@ -991,10 +1019,14 @@ type TransactionFormInput struct {
 	Note        *string   `json:"note,omitempty"`
 	// Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur.
 	Source *TransactionSource `json:"source,omitempty"`
-	// Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
+	// Tekrarlayan: eşleşen seri yoksa seri açılır (sıklık recurrenceFrequency, varsayılan aylık); düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır.
 	IsRecurring *bool `json:"isRecurring,omitempty"`
 	// Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir.
 	RecurringID *string `json:"recurringID,omitempty"`
+	// Açılacak serinin sıklığı (varsayılan monthly). İlk tarih hareketin tarihinden bir dönem sonrası, bugünü geçene kadar
+	// ilerletilir (iki haftalıkta 14 gün, ayda iki kezde RecurrenceFrequency.semimonthly kuralı). Seri zaten varsa
+	// sıklığı değişmez.
+	RecurrenceFrequency *RecurrenceFrequency `json:"recurrenceFrequency,omitempty"`
 	// Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır.
 	Installments *int `json:"installments,omitempty"`
 	// Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez.
@@ -1471,6 +1503,64 @@ func (e DueTone) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Faiz oranının sorulduğu ve gösterildiği taban. Hesaplar her pazarda aylık oranla yapılır.
+type InterestBasis string
+
+const (
+	// Aylık oran (Türkiye: aylık akdi faiz).
+	InterestBasisMonthly InterestBasis = "monthly"
+	// Yıllık nominal oran (ABD ve Kanada APR'si): aylık = yıllık ÷ 12, 4 ondalık.
+	InterestBasisAnnual InterestBasis = "annual"
+)
+
+var AllInterestBasis = []InterestBasis{
+	InterestBasisMonthly,
+	InterestBasisAnnual,
+}
+
+func (e InterestBasis) IsValid() bool {
+	switch e {
+	case InterestBasisMonthly, InterestBasisAnnual:
+		return true
+	}
+	return false
+}
+
+func (e InterestBasis) String() string {
+	return string(e)
+}
+
+func (e *InterestBasis) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = InterestBasis(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid InterestBasis", str)
+	}
+	return nil
+}
+
+func (e InterestBasis) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *InterestBasis) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e InterestBasis) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type MessageRole string
 
 const (
@@ -1760,23 +1850,32 @@ func (e PushEnvironment) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Tekrar sıklığı. Adımlar sunucudadır (internal/calc RecurringStep, spec/fixtures/recurrence.json). İstemci bilmediği
+// değeri hata saymamalıdır: yeni sıklıklar eklenebilir.
 type RecurrenceFrequency string
 
 const (
-	RecurrenceFrequencyWeekly  RecurrenceFrequency = "weekly"
-	RecurrenceFrequencyMonthly RecurrenceFrequency = "monthly"
-	RecurrenceFrequencyYearly  RecurrenceFrequency = "yearly"
+	RecurrenceFrequencyWeekly RecurrenceFrequency = "weekly"
+	// İki haftada bir (yılda 26): nextDate'ten 14 günlük adımlar.
+	RecurrenceFrequencyBiweekly RecurrenceFrequency = "biweekly"
+	// Ayda iki kez (yılda 24): her ay D ve D + 15. gün. D nextDate'in gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son
+	// günü 15. D = 15'in eşi ayın son günüdür ("15'i ve ay sonu"); D + 15 ayı aşarsa (Şubat) ayın son günü.
+	RecurrenceFrequencySemimonthly RecurrenceFrequency = "semimonthly"
+	RecurrenceFrequencyMonthly     RecurrenceFrequency = "monthly"
+	RecurrenceFrequencyYearly      RecurrenceFrequency = "yearly"
 )
 
 var AllRecurrenceFrequency = []RecurrenceFrequency{
 	RecurrenceFrequencyWeekly,
+	RecurrenceFrequencyBiweekly,
+	RecurrenceFrequencySemimonthly,
 	RecurrenceFrequencyMonthly,
 	RecurrenceFrequencyYearly,
 }
 
 func (e RecurrenceFrequency) IsValid() bool {
 	switch e {
-	case RecurrenceFrequencyWeekly, RecurrenceFrequencyMonthly, RecurrenceFrequencyYearly:
+	case RecurrenceFrequencyWeekly, RecurrenceFrequencyBiweekly, RecurrenceFrequencySemimonthly, RecurrenceFrequencyMonthly, RecurrenceFrequencyYearly:
 		return true
 	}
 	return false
@@ -2232,6 +2331,72 @@ func (e *TransactionSource) UnmarshalJSON(b []byte) error {
 }
 
 func (e TransactionSource) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Haftanın günü.
+type Weekday string
+
+const (
+	WeekdayMonday    Weekday = "monday"
+	WeekdayTuesday   Weekday = "tuesday"
+	WeekdayWednesday Weekday = "wednesday"
+	WeekdayThursday  Weekday = "thursday"
+	WeekdayFriday    Weekday = "friday"
+	WeekdaySaturday  Weekday = "saturday"
+	WeekdaySunday    Weekday = "sunday"
+)
+
+var AllWeekday = []Weekday{
+	WeekdayMonday,
+	WeekdayTuesday,
+	WeekdayWednesday,
+	WeekdayThursday,
+	WeekdayFriday,
+	WeekdaySaturday,
+	WeekdaySunday,
+}
+
+func (e Weekday) IsValid() bool {
+	switch e {
+	case WeekdayMonday, WeekdayTuesday, WeekdayWednesday, WeekdayThursday, WeekdayFriday, WeekdaySaturday, WeekdaySunday:
+		return true
+	}
+	return false
+}
+
+func (e Weekday) String() string {
+	return string(e)
+}
+
+func (e *Weekday) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = Weekday(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid Weekday", str)
+	}
+	return nil
+}
+
+func (e Weekday) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *Weekday) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e Weekday) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

@@ -139,7 +139,7 @@ func (r *Runner) monthStart(ctx context.Context, userID store.ID, clk calc.Clock
 }
 
 // maxSteps tekrarlayan ödemenin bir işte atlanabilecek en çok dönemi
-// (haftalıkta ~20 yıl); bozuk veride döngüyü sınırlar.
+// (haftalıkta ~20 yıl, iki haftalıkta ~40 yıl); bozuk veride döngüyü sınırlar.
 const maxSteps = 1040
 
 // overdueRecurring ödenmeden günü biten serileri bir sonraki tarihe alır.
@@ -206,9 +206,7 @@ func (r *Runner) overdueRecurring(ctx context.Context, userID store.ID, clk calc
 // nextOnOrAfter tabandan dönem adımlarıyla (calc.RecurringStep) bugün ya da
 // sonraki ilk tarih. Bilinmeyen sıklıkta false.
 func nextOnOrAfter(frequency string, base, today time.Time, clk calc.Clock) (time.Time, bool) {
-	switch frequency {
-	case calc.FrequencyWeekly, calc.FrequencyMonthly, calc.FrequencyYearly:
-	default:
+	if !calc.KnownFrequency(frequency) {
 		return time.Time{}, false
 	}
 	for n := 1; n <= maxSteps; n++ {

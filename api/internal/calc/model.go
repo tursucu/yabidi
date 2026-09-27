@@ -42,12 +42,25 @@ const (
 	CategoryIncome        = "income"
 )
 
-// Tekrar sıklıkları (iOS RecurrenceFrequency).
+// Tekrar sıklıkları (iOS RecurrenceFrequency). Adımlar RecurringStep'tedir.
 const (
-	FrequencyWeekly  = "weekly"
-	FrequencyMonthly = "monthly"
-	FrequencyYearly  = "yearly"
+	FrequencyWeekly = "weekly"
+	// FrequencyBiweekly iki haftada bir (yılda 26): ABD'de maaşların en yaygın sıklığı.
+	FrequencyBiweekly = "biweekly"
+	// FrequencySemimonthly ayda iki kez (yılda 24): ayın D ve D + 15. günü (SemimonthlyDays).
+	FrequencySemimonthly = "semimonthly"
+	FrequencyMonthly     = "monthly"
+	FrequencyYearly      = "yearly"
 )
+
+// KnownFrequency sıklık uygulamanın desteklediklerinden mi.
+func KnownFrequency(frequency string) bool {
+	switch frequency {
+	case FrequencyWeekly, FrequencyBiweekly, FrequencySemimonthly, FrequencyMonthly, FrequencyYearly:
+		return true
+	}
+	return false
+}
 
 // ExpenseCategories gider kategorileri, uygulamadaki sırasıyla (Category.expenseCases).
 func ExpenseCategories() []string {

@@ -27,7 +27,7 @@ func sampleAccount(id string) store.Account {
 		ID: id, Name: "Garanti Bonus", Institution: "Garanti BBVA", LastFour: ptr("4821"), Kind: "creditCard",
 		Balance: dec("8742.30"), Currency: "TRY", Note: ptr("Ana kart"), MonthChangePercent: ptr(2.4),
 		CardLimit: dec("40000.00").Ptr(), StatementDay: ptr(30), MonthlyInterestPercent: dec("4.25").Ptr(),
-		MinimumPayment: dec("1748.46").Ptr(), MinimumPaymentPercent: dec("20.00").Ptr(),
+		AnnualInterestPercent: dec("51.00").Ptr(), MinimumPayment: dec("1748.46").Ptr(), MinimumPaymentPercent: dec("20.00").Ptr(),
 		NextPaymentAmount: dec("2190.00").Ptr(), NextPaymentDate: ptr(time.Date(2026, 10, 12, 12, 0, 0, 0, istanbul)),
 		OriginalBalance: dec("12000.00").Ptr(), InstallmentsPaid: ptr(0), InstallmentsTotal: ptr(36),
 	}
@@ -213,7 +213,8 @@ func testFinanceRoundTrip(t *testing.T, s store.Store) {
 	st := state(t, s, u.ID)
 	a := st.Accounts[0]
 	if a.Balance != "8742.30" || *a.CardLimit != "12500.00" || *a.MonthlyInterestPercent != "3.195" ||
-		*a.MinimumPayment != "0.10" || *a.OriginalBalance != "-640.00" || *a.MinimumPaymentPercent != "20.00" {
+		*a.MinimumPayment != "0.10" || *a.OriginalBalance != "-640.00" || *a.MinimumPaymentPercent != "20.00" ||
+		a.AnnualInterestPercent == nil || *a.AnnualInterestPercent != "51.00" {
 		t.Fatalf("hesap tutarları aynen dönmeli: %+v", a)
 	}
 	if a.ID != uuid("0A", 1) || *st.Transactions[0].AccountID != uuid("0A", 1) {

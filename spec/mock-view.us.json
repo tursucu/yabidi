@@ -115,6 +115,7 @@
     ],
     "accounts": [
       {
+        "annualInterestPercent": null,
         "balance": "4826.19",
         "cardLimit": null,
         "connectionBroken": false,
@@ -139,6 +140,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "10200.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -163,6 +165,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "48760.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -187,6 +190,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": "25.44",
         "balance": "1408.06",
         "cardLimit": null,
         "connectionBroken": false,
@@ -200,7 +204,7 @@
         "kind": "creditCard",
         "lastFour": "1008",
         "minimumPayment": "43.93",
-        "minimumPaymentPercent": "3.12",
+        "minimumPaymentPercent": null,
         "monthChangePercent": null,
         "monthlyInterestPercent": "2.12",
         "name": "Amex Gold",
@@ -211,6 +215,7 @@
         "statementDay": 25
       },
       {
+        "annualInterestPercent": "27.24",
         "balance": "2860.00",
         "cardLimit": "6000.00",
         "connectionBroken": false,
@@ -224,7 +229,7 @@
         "kind": "creditCard",
         "lastFour": "6630",
         "minimumPayment": "93.52",
-        "minimumPaymentPercent": "3.27",
+        "minimumPaymentPercent": null,
         "monthChangePercent": null,
         "monthlyInterestPercent": "2.27",
         "name": "Quicksilver",
@@ -235,6 +240,7 @@
         "statementDay": 22
       },
       {
+        "annualInterestPercent": "6.84",
         "balance": "14500.66",
         "cardLimit": null,
         "connectionBroken": false,
@@ -259,6 +265,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": "4.53",
         "balance": "21095.79",
         "cardLimit": null,
         "connectionBroken": false,
@@ -284,9 +291,10 @@
       }
     ],
     "budgetStart": {
-      "averageExpense": "4400.00",
+      "averageExpense": "4440.00",
       "averageMonths": 3,
       "presets": [
+        "4500.00",
         "5000.00",
         "5300.00"
       ],
@@ -794,9 +802,9 @@
         ],
         "totalInterest": "2866.31"
       },
-      "budgetMax": "100000.00",
-      "budgetMin": "1000.00",
-      "budgetStep": "500.00",
+      "budgetMax": "10000.00",
+      "budgetMin": "950.00",
+      "budgetStep": "50.00",
       "closedCount": 0,
       "interestDifference": "10.05",
       "items": [
@@ -1329,6 +1337,9 @@
         "savingsRate": 0.3040970059118937
       }
     ],
+    "marketRules": {
+      "interestBasis": "annual"
+    },
     "notifications": [
       {
         "body": "$68.60 left, with 4 days to go this month.",
@@ -1504,6 +1515,18 @@
         "isSubscription": false,
         "nextDate": "2026-09-30T16:00:00Z",
         "title": "GEICO"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "3146.20",
+        "category": "income",
+        "frequency": "biweekly",
+        "id": "0E000000-0000-0000-0000-00000000000A",
+        "isIncome": true,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-09T16:00:00Z",
+        "title": "Paycheck"
       }
     ],
     "recurringOverview": {
@@ -1586,6 +1609,14 @@
           "priceChange": null,
           "recurringID": "0E000000-0000-0000-0000-000000000009",
           "state": "upcoming"
+        },
+        {
+          "daysLeft": 13,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000006",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-00000000000A",
+          "state": "paid"
         }
       ],
       "monthlyTotal": "2608.32",

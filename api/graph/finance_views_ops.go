@@ -41,6 +41,11 @@ func (c *checker) dayOfMonth(field string, v *int) {
 	}
 }
 
+// sameDecimal iki isteğe bağlı ondalık aynı mı (ikisi de boş ya da değerleri eşit).
+func sameDecimal(a, b *decimal.Decimal) bool {
+	return (a == nil) == (b == nil) && (a == nil || calc.Cmp(*a, *b) == 0)
+}
+
 // trimmedText boşlukları atar ve uzunluğu denetler; required ise boş olamaz.
 func (c *checker) trimmedText(field, v string, max int, required bool) string {
 	v = strings.TrimSpace(v)
@@ -229,9 +234,10 @@ func (b *book) checkRates(c *checker, field string, tx store.Transaction) {
 }
 
 // syncRecurring hareketin tekrarlayan işaretine göre seriyi açar ya da siler
-// (TxComponents TxRecurring.sync); items partide güncel tutulur.
-func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID string) {
-	s := calc.SyncRecurring(*items, tx, original, b.Clock, recurringID)
+// (TxComponents TxRecurring.sync); items partide güncel tutulur. Açılan serinin
+// sıklığı frequency'dir (boşsa aylık).
+func (b *book) syncRecurring(ch *change, items *[]store.RecurringPayment, tx store.Transaction, original *store.Transaction, recurringID, frequency string) {
+	s := calc.SyncRecurring(*items, tx, original, frequency, b.Clock, recurringID)
 	if s.Add != nil {
 		lr := b.LedgerRecurring(*s.Add, true)
 		lr.Reflected = append(lr.Reflected, tx.ID) // seriyi açan hareket tarihi ilerletmez
@@ -278,7 +284,7 @@ func (b *book) addTransactions(ctx context.Context, f string, inputs []model.Tra
 		}
 		b.checkRates(c, field+".currency", tx)
 		ch.txs = append(ch.txs, b.LedgerTx(tx))
-		b.syncRecurring(ch, &items, tx, nil, recurringID)
+		b.syncRecurring(ch, &items, tx, nil, recurringID, seriesFrequency(in))
 	}
 	return ch, checkErr(ctx, c)
 }
@@ -303,8 +309,16 @@ func (b *book) updateTransaction(ctx context.Context, in model.TransactionFormIn
 	ch := &change{}
 	ch.txs = []store.LedgerTransaction{b.LedgerTx(tx)}
 	items := append([]store.RecurringPayment{}, b.State.Recurring...)
-	b.syncRecurring(ch, &items, tx, original, recurringID)
+	b.syncRecurring(ch, &items, tx, original, recurringID, seriesFrequency(in))
 	return ch, nil
+}
+
+// seriesFrequency formdan açılacak tekrarlayan serinin sıklığı (boşsa aylık).
+func seriesFrequency(in model.TransactionFormInput) string {
+	if in.RecurrenceFrequency == nil {
+		return ""
+	}
+	return string(*in.RecurrenceFrequency)
 }
 
 func (b *book) deleteTransactions(ctx context.Context, f string, ids []string, batch bool) (*change, error) {
@@ -509,7 +523,7 @@ func (b *book) setTransactionRecurring(ctx context.Context, rawID string, isRecu
 	tx.IsRecurring = isRecurring
 	ch := &change{txs: []store.LedgerTransaction{b.LedgerTx(tx)}}
 	items := append([]store.RecurringPayment{}, b.State.Recurring...)
-	b.syncRecurring(ch, &items, tx, original, recurringID)
+	b.syncRecurring(ch, &items, tx, original, recurringID, "")
 	return ch, nil
 }
 
@@ -564,8 +578,21 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 	if in.Note != nil {
 		note = c.trimmedText(f+".note", *in.Note, maxNoteLen, false)
 	}
-	var rate *decimal.Decimal
-	if in.MonthlyInterestPercent != nil && (kind == calc.AccountCreditCard || kind == calc.AccountLoan) {
+	// Faiz aylık ya da yıllık (APR) girilir; hesaplar aylık orandır (yıllık ÷ 12).
+	var rate, annual *decimal.Decimal
+	debt := kind == calc.AccountCreditCard || kind == calc.AccountLoan
+	switch {
+	case !debt:
+	case in.AnnualInterestPercent != nil && in.MonthlyInterestPercent != nil:
+		c.fail(f+".annualInterestPercent", "monthlyInterestPercent ile birlikte verilmez")
+	case in.AnnualInterestPercent != nil:
+		y := calc.Canonical(*in.AnnualInterestPercent)
+		if calc.Sign(y) < 0 || calc.Cmp(y, decimal.Decimal(fmt.Sprint(calc.MaxAnnualInterestPercent))) > 0 {
+			c.fail(f+".annualInterestPercent", fmt.Sprintf("0 ile %d arasında olmalı", calc.MaxAnnualInterestPercent))
+		}
+		r := calc.MonthlyFromAnnual(y)
+		rate, annual = &r, &y
+	case in.MonthlyInterestPercent != nil:
 		r := calc.Canonical(*in.MonthlyInterestPercent)
 		if calc.Sign(r) < 0 || calc.Cmp(r, decimal.Decimal(fmt.Sprint(maxInterestPercent))) > 0 {
 			c.fail(f+".monthlyInterestPercent", fmt.Sprintf("0 ile %d arasında olmalı", maxInterestPercent))
@@ -623,12 +650,15 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 				c.fail(f+".balance", "borç 0 ile kart limiti arasında olmalı")
 			}
 		}
-		percent := calc.Canonical(calc.DefaultMinimumPaymentPercent)
+		// Kullanıcının yazdığı asgari ödeme oranı saklanır; yazılmadıysa boş kalır
+		// ve asgari ödeme ülkenin kuralıyla hesaplanır (calc.CardMinimum).
+		var percent *decimal.Decimal
 		if in.MinimumPaymentPercent != nil {
-			percent = calc.Canonical(*in.MinimumPaymentPercent)
-			if calc.Cmp(percent, "1") < 0 || calc.Cmp(percent, "100") > 0 {
+			p := calc.Canonical(*in.MinimumPaymentPercent)
+			if calc.Cmp(p, "1") < 0 || calc.Cmp(p, "100") > 0 {
 				c.fail(f+".minimumPaymentPercent", "1 ile 100 arasında olmalı")
 			}
+			percent = &p
 		}
 		statementDay := 1
 		switch {
@@ -638,15 +668,18 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 			statementDay = *a.StatementDay
 		}
 		balanceChanged := isNew || calc.Cmp(balance, a.Balance) != 0
-		percentChanged := isNew || a.MinimumPaymentPercent == nil || calc.Cmp(percent, *a.MinimumPaymentPercent) != 0
+		// Asgari tutar girdileri değişince yeniden hesaplanır: oran; kuralla
+		// hesaplanıyorsa limit (dilim) ve faiz de. Değilse ödemeyle ilerlemiş tutar kalır.
+		minimumChanged := !sameDecimal(percent, a.MinimumPaymentPercent) ||
+			(percent == nil && (!sameDecimal(&limit, a.CardLimit) || !sameDecimal(rate, a.MonthlyInterestPercent)))
 		a.Institution, a.LastFour, a.CardLimit, a.StatementDay = institution, lastFour, &limit, &statementDay
-		a.MonthlyInterestPercent, a.MinimumPaymentPercent = rate, &percent
+		a.MonthlyInterestPercent, a.MinimumPaymentPercent = rate, percent
 		if balanceChanged {
 			a.Balance = balance
 			a.NextPaymentAmount = &balance
 		}
-		if balanceChanged || percentChanged || a.MinimumPayment == nil {
-			mp := calc.MinimumPayment(a.Balance, percent)
+		if balanceChanged || minimumChanged || a.MinimumPayment == nil {
+			mp := calc.CardMinimumOf(a, b.Market).Amount(a.Balance)
 			a.MinimumPayment = &mp
 		}
 		nextDate(11)
@@ -685,6 +718,10 @@ func (b *book) accountFromForm(c *checker, in model.AccountFormInput, existing *
 		a.Institution, a.Balance, a.MonthlyInterestPercent = "Kişisel", balance, nil
 		a.Note = strPtr("Faizsiz · " + note)
 		a.OriginalBalance = original()
+	}
+	// Yıllık girilen oran saklanır (aylık girildiyse ya da faiz yoksa boş).
+	if debt || kind == calc.AccountPerson {
+		a.AnnualInterestPercent = annual
 	}
 	return a, dueDay
 }
@@ -832,7 +869,7 @@ func (b *book) createDefaultBudgets(ctx context.Context, total decimal.Decimal) 
 		return nil, nil
 	}
 	ch := &change{}
-	for _, l := range calc.DefaultBudgets(total) {
+	for _, l := range calc.DefaultBudgets(total, calc.StepsFor(b.Rates.Base(), b.Rates)) {
 		ch.fin.UpsertBudgets = append(ch.fin.UpsertBudgets, b.newBudget(l.Category, l.Limit, false))
 	}
 	return ch, nil
@@ -848,7 +885,7 @@ func (b *book) rescaleBudgets(ctx context.Context, total decimal.Decimal) (*chan
 		return nil, nil
 	}
 	ch := &change{}
-	for _, l := range calc.RescaleBudgets(b.State.Budgets, total) {
+	for _, l := range calc.RescaleBudgets(b.State.Budgets, total, calc.StepsFor(b.Rates.Base(), b.Rates)) {
 		if x := b.budgetFor(l.Category); x != nil && calc.Cmp(x.Limit, l.Limit) != 0 {
 			updated := *x
 			updated.Limit = l.Limit

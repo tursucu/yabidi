@@ -14,6 +14,7 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/tursucu/yabidi/api/graph/model"
+	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/decimal"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -294,12 +295,18 @@ func (c *checker) account(f string, in model.AccountInput) store.Account {
 	c.optTimestamp(f+".nextPaymentDate", in.NextPaymentDate)
 	c.nonNegative(f+".installmentsPaid", in.InstallmentsPaid)
 	c.nonNegative(f+".installmentsTotal", in.InstallmentsTotal)
+	// Yalnızca yıllık oran verilmişse aylık oran ondan türetilir (hesaplar aylıktır).
+	monthly := in.MonthlyInterestPercent
+	if monthly == nil && in.AnnualInterestPercent != nil {
+		m := calc.MonthlyFromAnnual(*in.AnnualInterestPercent)
+		monthly = &m
+	}
 	return store.Account{
 		ID: id, Name: in.Name, Institution: in.Institution, LastFour: in.LastFour, Kind: string(in.Kind),
 		Balance: in.Balance, Currency: in.Currency, Note: in.Note, MonthChangePercent: in.MonthChangePercent,
 		ConnectionBroken: in.ConnectionBroken, IsManual: in.IsManual, IsArchived: in.IsArchived,
-		CardLimit: in.CardLimit, StatementDay: in.StatementDay, MonthlyInterestPercent: in.MonthlyInterestPercent,
-		MinimumPayment: in.MinimumPayment, MinimumPaymentPercent: in.MinimumPaymentPercent,
+		CardLimit: in.CardLimit, StatementDay: in.StatementDay, MonthlyInterestPercent: monthly,
+		AnnualInterestPercent: in.AnnualInterestPercent, MinimumPayment: in.MinimumPayment, MinimumPaymentPercent: in.MinimumPaymentPercent,
 		NextPaymentAmount: in.NextPaymentAmount, NextPaymentDate: in.NextPaymentDate, OriginalBalance: in.OriginalBalance,
 		InstallmentsPaid: in.InstallmentsPaid, InstallmentsTotal: in.InstallmentsTotal,
 	}
@@ -383,7 +390,7 @@ func toFinanceState(st store.FinanceState, now time.Time) *model.FinanceState {
 			Balance: a.Balance, Currency: a.Currency, Note: a.Note, MonthChangePercent: a.MonthChangePercent,
 			ConnectionBroken: a.ConnectionBroken, IsManual: a.IsManual, IsArchived: a.IsArchived,
 			CardLimit: a.CardLimit, StatementDay: a.StatementDay, MonthlyInterestPercent: a.MonthlyInterestPercent,
-			MinimumPayment: a.MinimumPayment, MinimumPaymentPercent: a.MinimumPaymentPercent,
+			AnnualInterestPercent: a.AnnualInterestPercent, MinimumPayment: a.MinimumPayment, MinimumPaymentPercent: a.MinimumPaymentPercent,
 			NextPaymentAmount: a.NextPaymentAmount, NextPaymentDate: utcPtr(a.NextPaymentDate),
 			OriginalBalance: a.OriginalBalance, InstallmentsPaid: a.InstallmentsPaid, InstallmentsTotal: a.InstallmentsTotal,
 		})

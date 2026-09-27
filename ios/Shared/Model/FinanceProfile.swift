@@ -19,7 +19,7 @@ struct FinanceProfile: Codable, Equatable, Sendable {
     var paymentReminderDays = 3
     /// Bütçenin %80'i ve aşımı.
     var notifyBudget = true
-    /// Haftalık özet (Pazar 19:00).
+    /// Haftalık özet: haftanın son günü 19:00 (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi; sunucu).
     var notifyWeekly = false
     /// IANA saat dilimi; hatırlatmalar bu saatle hesaplanır. Uygulama açılışta yazar.
     var timeZone = "Europe/Istanbul"

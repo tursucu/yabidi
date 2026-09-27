@@ -66,9 +66,6 @@ func (b *Book) Spending(month time.Time) []CategorySpend {
 
 // --- Bütçe önerisi ---
 
-// SuggestionStep bütçe önerisinin yuvarlama adımı (PlanBudgetSection).
-const SuggestionStep = 500
-
 // BudgetSuggestion sabit olmayan bir bütçe için öneri.
 type BudgetSuggestion struct {
 	Category string
@@ -81,14 +78,15 @@ type BudgetSuggestion struct {
 
 // BudgetSuggestion asistanın bütçe önerisi (PlanBudgetSection): sabit olmayan
 // her bütçe için son 3 ayın (ilk hareketin ayından öncesi sayılmaz) kategori
-// gideri ortalaması 500'ün katına yukarı yuvarlanır; limit bundan düşükse
-// adaydır. En çok aşan (öneri − limit) seçilir, eşitse bütçe sırası. Önceki
-// ay yoksa nil. Örnek modda ortalamalar sabittir (yeme-içme 3.240 ₺).
+// gideri ortalaması öneri adımının (Steps.Suggestion: TRY 500, USD ve CAD 50)
+// katına yukarı yuvarlanır; limit bundan düşükse adaydır. En çok aşan (öneri −
+// limit) seçilir, eşitse bütçe sırası. Önceki ay yoksa nil. Örnek modda
+// ortalamalar sabittir (yeme-içme 3.240 ₺).
 func (b *Book) BudgetSuggestion() *BudgetSuggestion {
 	averages := b.categoryAverages()
 	var best *BudgetSuggestion
 	var bestGap *apd.Decimal
-	step := wire(fromInt(SuggestionStep))
+	step := StepsFor(b.Rates.Base(), b.Rates).Suggestion
 	for _, bud := range b.State.Budgets {
 		if bud.IsFixed {
 			continue
@@ -152,25 +150,26 @@ func (b *Book) categoryAverages() map[string]CategoryAverage {
 
 // BudgetStart kurulumdaki bütçe adımının rakamları (OnbBudgetStep, OnboardingFlow.seed).
 type BudgetStart struct {
-	// AverageExpense geçmişin son en çok 3 ayının ortalama gideri, 100'e yarım
-	// yukarı yuvarlanmış; geçmiş yoksa nil.
+	// AverageExpense geçmişin son en çok 3 ayının ortalama gideri, ortalama
+	// adımına (Steps.Average: TRY 100, USD ve CAD 10) yarım yukarı yuvarlanmış;
+	// geçmiş yoksa nil.
 	AverageExpense *decimal.Decimal
 	// AverageMonths ortalamaya giren ay sayısı (0–3).
 	AverageMonths int
 	// SuggestedTotal bütçe limitlerinin toplamı, tam liraya yuvarlanmış (başlangıç değeri).
 	SuggestedTotal decimal.Decimal
-	// Presets hazır tutarlar: önerinin altındaki iki 5.000 katı ve önerinin
-	// kendisi, artan, tekil, pozitif; öneri 0 ise boş.
+	// Presets hazır tutarlar: önerinin altındaki iki hazır tutar adımı katı
+	// (Steps.Preset: TRY 5.000, USD ve CAD 500) ve önerinin kendisi, artan,
+	// tekil, pozitif; öneri 0 ise boş.
 	Presets []decimal.Decimal
 }
 
-// BudgetStartStep kurulumdaki hazır tutarların adımı.
-const BudgetStartStep = 5_000
-
 // BudgetStart kurulumdaki bütçe adımı (örnek modda sabit geçmişle): 35.200 ₺
 // ortalama (3 ay), öneri 37.500 ₺, hazır tutarlar 30.000 · 35.000 · 37.500.
+// Adımlar taban para birimindendir (StepsFor).
 func (b *Book) BudgetStart() BudgetStart {
 	var s BudgetStart
+	steps := StepsFor(b.Rates.Base(), b.Rates)
 	history := b.History()
 	if len(history) > 3 {
 		history = history[len(history)-3:]
@@ -180,8 +179,8 @@ func (b *Book) BudgetStart() BudgetStart {
 		for _, h := range history {
 			sum = add(sum, num(h.Expense))
 		}
-		hundred := fromInt(100)
-		avg := wire(mul(roundTo(quo(quo(sum, fromInt(int64(len(history)))), hundred), 0), hundred))
+		unit := num(steps.Average)
+		avg := wire(mul(roundTo(quo(quo(sum, fromInt(int64(len(history)))), unit), 0), unit))
 		s.AverageExpense, s.AverageMonths = &avg, len(history)
 	}
 	total := zero()
@@ -191,13 +190,14 @@ func (b *Book) BudgetStart() BudgetStart {
 	rounded := roundTo(total, 0)
 	s.SuggestedTotal = wire(rounded)
 	suggested, err := rounded.Int64()
-	if err != nil || suggested <= 0 {
+	preset, err2 := num(steps.Preset).Int64()
+	if err != nil || err2 != nil || suggested <= 0 || preset <= 0 {
 		return s
 	}
-	below := (suggested - 1) / BudgetStartStep * BudgetStartStep
+	below := (suggested - 1) / preset * preset
 	seen := map[int64]bool{}
 	var values []int64
-	for _, v := range []int64{below - BudgetStartStep, below, suggested} {
+	for _, v := range []int64{below - preset, below, suggested} {
 		if v > 0 && !seen[v] {
 			seen[v] = true
 			values = append(values, v)
@@ -651,7 +651,7 @@ func (b *Book) Debts() DebtsOverview {
 	o.OriginalTotal = DebtOriginalTotal(st.Accounts, rates)
 	o.PaidRatio = DebtPaidRatio(st.Accounts, rates)
 	o.MinimumTotal = MinimumPaymentTotal(inputs)
-	o.BudgetMin, o.BudgetMax, o.BudgetStep = DebtBudgetRange(inputs)
+	o.BudgetMin, o.BudgetMax, o.BudgetStep = DebtBudgetRange(inputs, StepsFor(rates.Base(), rates))
 	o.InterestDifference = Sub(o.Snowball.TotalInterest, o.Avalanche.TotalInterest)
 	for _, id := range o.Snowball.Order {
 		s := o.Snowball.PayoffMonth[id]

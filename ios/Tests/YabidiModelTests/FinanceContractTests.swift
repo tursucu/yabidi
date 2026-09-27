@@ -244,7 +244,7 @@ struct FinanceContractTests {
     static let date = AppClock.date(2026, 10, 12)
     static let full = Account(id: UUID(), name: "Kart", institution: "Banka", lastFour: "4821", kind: .creditCard, balance: 1,
                               note: "Not", monthChangePercent: 2.4, cardLimit: 40_000, statementDay: 30,
-                              monthlyInterestPercent: 4.25, minimumPayment: 1, minimumPaymentPercent: 20,
+                              monthlyInterestPercent: 4.25, annualInterestPercent: 51, minimumPayment: 1, minimumPaymentPercent: 20,
                               nextPaymentAmount: 1, nextPaymentDate: date, originalBalance: 1, installmentsPaid: 1,
                               installmentsTotal: 2)
     static let transaction = Transaction(id: UUID(), title: "Kahve", amount: 85, kind: .transfer, category: .food,
@@ -284,11 +284,12 @@ struct FinanceContractTests {
     func formFields() throws {
         let id = UUID()
         let tx = TransactionForm(id: id, title: "Kahve", amount: 85, kind: .expense, category: .food, accountID: id, toAccountID: id,
-                                 date: Self.date, note: "Not", source: .manual, isRecurring: true, recurringID: id, installments: 3,
-                                 installmentCurrent: 1, installmentTotal: 3, currency: "TRY")
+                                 date: Self.date, note: "Not", source: .manual, isRecurring: true, recurringID: id,
+                                 recurrenceFrequency: .biweekly, installments: 3, installmentCurrent: 1, installmentTotal: 3,
+                                 currency: "TRY")
         let account = AccountForm(id: id, kind: .creditCard, name: "Kart", institution: "Banka", lastFour: "4821", balance: 1,
                                   currency: "TRY", note: "Not", cardLimit: 1, statementDay: 1, dueDay: 1, monthlyInterestPercent: 1,
-                                  minimumPaymentPercent: 20, remainingInstallments: 1, installmentAmount: 1)
+                                  annualInterestPercent: 12, minimumPaymentPercent: 20, remainingInstallments: 1, installmentAmount: 1)
         let goal = GoalForm(id: id, name: "Tatil", symbol: "sun.max", target: 1, deadline: Self.date, accountID: id)
         let payment = DebtPaymentForm(id: id, debtID: id, amount: 1, fromAccountID: id, date: Self.date)
         let profile = ProfileChange(userName: "Ayşe", onboarded: true, amountsHidden: true, baseCurrency: "TRY", notifyPayments: true,
@@ -321,6 +322,31 @@ struct FinanceContractTests {
         let recurringStates: [RecurringState] = [.paid, .upcoming, .paused]
         #expect(Set(recurringStates.map(\.rawValue)) == (try FinanceSchema.enumValues("RecurringState")))
         #expect(Set(ReportPeriod.allCases.map(\.rawValue)) == (try FinanceSchema.enumValues("ReportPeriod")))
+    }
+
+    @Test("Bilinmeyen tekrar sıklığı görünümü bozmaz (aylık okunur)")
+    func unknownFrequencyDecodes() throws {
+        func payment(_ frequency: String) throws -> RecurringPayment {
+            let json = """
+            {"id": "0E000000-0000-0000-0000-000000000009", "title": "Paycheck", "amount": "3146.20", "category": "income",
+             "frequency": "\(frequency)", "nextDate": "2026-10-09T09:00:00-04:00", "isSubscription": false,
+             "isIncome": true, "isPaused": false}
+            """
+            return try JSONDecoder().decode(RecurringPayment.self, from: Data(json.utf8))
+        }
+        #expect(try payment("biweekly").frequency == .biweekly)
+        #expect(try payment("semimonthly").frequency == .semimonthly)
+        #expect(try payment("fourWeekly").frequency == .monthly)
+        // Görünümün tamamı da çözülür (bir kayıttaki yeni değer bütün yanıtı düşürmez).
+        let view = try JSONDecoder().decode(FinanceView.self, from: Data("""
+        {"recurring": [{"id": "0E000000-0000-0000-0000-000000000009", "title": "Bakıcı", "amount": "100.00", "category": "home",
+          "frequency": "quarterly", "nextDate": "2026-10-09T09:00:00+03:00", "isSubscription": false, "isIncome": false,
+          "isPaused": false}]}
+        """.utf8))
+        #expect(view.recurring.first?.frequency == .monthly)
+        // Yazarken ham değer değişmez.
+        let encoded = try JSONEncoder().encode(RecurrenceFrequency.semimonthly)
+        #expect(String(decoding: encoded, as: UTF8.self) == "\"semimonthly\"")
     }
 
     /// Her işlemin bir örneği (belge ve değişken denetimi için).

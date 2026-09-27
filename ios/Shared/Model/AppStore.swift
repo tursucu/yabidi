@@ -194,6 +194,8 @@ final class AppStore {
     var budgetState: BudgetState { view.dashboard.budget.state }
     /// Kurulumun bütçe adımı (ortalama gider, önerilen toplam, seçenekler).
     var budgetStart: BudgetStart { view.budgetStart }
+    /// Pazarın kuralları (faiz tabanı): sunucu seçer.
+    var marketRules: MarketRules { view.marketRules }
     var budgetSuggestion: BudgetSuggestion? { view.dashboard.budget.suggestion }
 
     /// Özet'teki en önemli tek uyarı: en dolu aşılan ve en dolu %80'i geçen bütçe.

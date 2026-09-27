@@ -53,6 +53,8 @@ fragment V on FinanceView {
 	profile { userName onboarded debtStrategy debtMonthlyBudget amountsHidden baseCurrency netWorthSnapshots { month value } }
 	` + rawFields + `
 	txExtras: transactions { id installmentTotalAmount }
+	annualRates: accounts { id annualInterestPercent }
+	marketRules { country interestBasis weekStart }
 	dashboard {
 		netWorth { value assets liabilities changeThisMonth }
 		month { ...Month }

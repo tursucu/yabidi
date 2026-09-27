@@ -93,6 +93,7 @@
     ],
     "accounts": [
       {
+        "annualInterestPercent": null,
         "balance": "4215.80",
         "cardLimit": null,
         "connectionBroken": false,
@@ -117,6 +118,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "6850.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -141,6 +143,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": null,
         "balance": "21480.00",
         "cardLimit": null,
         "connectionBroken": false,
@@ -165,6 +168,7 @@
         "statementDay": null
       },
       {
+        "annualInterestPercent": "20.99",
         "balance": "3677.17",
         "cardLimit": "7500.00",
         "connectionBroken": false,
@@ -178,7 +182,7 @@
         "kind": "creditCard",
         "lastFour": "2046",
         "minimumPayment": "110.32",
-        "minimumPaymentPercent": "3.00",
+        "minimumPaymentPercent": null,
         "monthChangePercent": null,
         "monthlyInterestPercent": "1.7492",
         "name": "Dividend Visa",
@@ -189,6 +193,7 @@
         "statementDay": 14
       },
       {
+        "annualInterestPercent": "6.99",
         "balance": "18146.16",
         "cardLimit": null,
         "connectionBroken": false,
@@ -217,6 +222,8 @@
       "averageExpense": "3700.00",
       "averageMonths": 3,
       "presets": [
+        "4000.00",
+        "4500.00",
         "4600.00"
       ],
       "suggestedTotal": "4600.00"
@@ -668,9 +675,9 @@
         ],
         "totalInterest": "1794.78"
       },
-      "budgetMax": "100000.00",
-      "budgetMin": "1000.00",
-      "budgetStep": "500.00",
+      "budgetMax": "10000.00",
+      "budgetMin": "600.00",
+      "budgetStep": "50.00",
       "closedCount": 0,
       "interestDifference": "0.00",
       "items": [
@@ -1062,6 +1069,9 @@
         "savingsRate": 0.28284569767898515
       }
     ],
+    "marketRules": {
+      "interestBasis": "annual"
+    },
     "notifications": [
       {
         "body": "$51.65 left, with 4 days to go this month.",
@@ -1225,6 +1235,18 @@
         "isSubscription": false,
         "nextDate": "2026-09-30T16:00:00Z",
         "title": "Intact Insurance"
+      },
+      {
+        "accountID": "0A000000-0000-0000-0000-000000000001",
+        "amount": "2546.30",
+        "category": "income",
+        "frequency": "biweekly",
+        "id": "0E000000-0000-0000-0000-000000000009",
+        "isIncome": true,
+        "isPaused": false,
+        "isSubscription": false,
+        "nextDate": "2026-10-09T16:00:00Z",
+        "title": "Paycheque"
       }
     ],
     "recurringOverview": {
@@ -1299,6 +1321,14 @@
           "priceChange": null,
           "recurringID": "0E000000-0000-0000-0000-000000000008",
           "state": "upcoming"
+        },
+        {
+          "daysLeft": 13,
+          "dueTone": "neutral",
+          "paidTransactionID": "0B000000-0000-0000-0000-000000000006",
+          "priceChange": null,
+          "recurringID": "0E000000-0000-0000-0000-000000000009",
+          "state": "paid"
         }
       ],
       "monthlyTotal": "2388.22",

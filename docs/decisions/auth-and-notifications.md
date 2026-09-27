@@ -139,7 +139,7 @@ Her hatırlatma kullanıcının yerel saatiyle hesaplanır.
    - Örnek metin: "Garanti Bonus son ödeme 3 gün sonra · asgari 1.748,46 ₺". Bağlantı `yabidi://debt/<id>`.
 2. **Tekrarlayan gider:** duraklatılmamış, gelir olmayan kayıtlar için `nextDate`'ten 1 gün önce 09:00'da. Bağlantı `yabidi://recurring`.
 3. **Bütçe:** bu ay bir kategori %80'i ve %100'ü geçince, en geç 5 dakika içinde. Her eşik ayda bir kez gider. Bağlantı `yabidi://budget`.
-4. **Haftalık özet:** Pazar 19:00'da, bu haftanın harcaması ve en çok harcanan kategori. Bağlantı `yabidi://report`.
+4. **Haftalık özet:** haftanın son günü 19:00'da (Pazar; haftası Pazar başlayan ABD ve Kanada'da Cumartesi), bu haftanın harcaması ve en çok harcanan kategori. Bağlantı `yabidi://report`.
 
 **Adla hitap (kurucu, 26 Eylül 2026):** kişinin adı varsa metin adla başlar: "Mehmet, Garanti Bonus son ödeme bugün".
 - Ad selamlama adıdır (§1 "Tek kaynak").

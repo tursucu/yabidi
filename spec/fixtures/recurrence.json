@@ -1,0 +1,61 @@
+{
+  "about": "Tekrarlayan ödemenin takvimi (API: internal/calc RecurringStep, AdvanceRecurring, RecurringMonthlyTotal, NextRecurringDate; internal/jobs). Tarihler İstanbul saatiyle, bugün 26 Eylül 2026. Sıklıklar: weekly 7 gün, biweekly 14 gün (yılda 26), semimonthly ayda iki kez, monthly, yearly. Ayda iki kez: seri her ay D ve D + 15. gündedir; D tabanın (sonraki tarihin) gününden gelir: 1–15 o gün, 16–31 gün − 15, ayın son günü (Şubat'ta 28 ya da 29 dahil) 15. D = 15'in eşi ayın son günüdür ('15'i ve ay sonu'); D + 15 ayı aşarsa (Şubat) ayın son günü. Adımlar her zaman tabandan kurulur, saat korunur; k = 0 tabandır. advance: tabandan sonraki tarih, tarihi o anki dönemin içinde olan (önceki tarihten sonra, sonraki tarih dahil) her eşleşen hareket bir dönem ilerletir. monthlyTotal: aylık karşılık (haftalık × 4, iki haftalık × 26 / 12 kuruşa, ayda iki kez × 2). nextDate: hareketten açılan serinin ilk tarihi (bugünden sonraki ilk adım; aylık uygulamanın bugünkü kuralıyla ay ay ilerler).",
+  "today": "2026-09-26",
+  "steps": [
+    {"frequency": "biweekly", "base": "2026-09-25T09:00:00+03:00", "k": 1, "expected": "2026-10-09T09:00:00+03:00"},
+    {"frequency": "biweekly", "base": "2026-09-25T09:00:00+03:00", "k": -1, "expected": "2026-09-11T09:00:00+03:00"},
+    {"frequency": "biweekly", "base": "2026-09-25T09:00:00+03:00", "k": 7, "expected": "2027-01-01T09:00:00+03:00", "note": "yıl değişir"},
+    {"frequency": "semimonthly", "base": "2026-09-11T09:00:00+03:00", "k": 1, "expected": "2026-09-26T09:00:00+03:00", "note": "11 ve 26"},
+    {"frequency": "semimonthly", "base": "2026-09-11T09:00:00+03:00", "k": 2, "expected": "2026-10-11T09:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-11T09:00:00+03:00", "k": -1, "expected": "2026-08-26T09:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-11T09:00:00+03:00", "k": -2, "expected": "2026-08-11T09:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-10-01T12:00:00+03:00", "k": 1, "expected": "2026-10-16T12:00:00+03:00", "note": "1 ve 16"},
+    {"frequency": "semimonthly", "base": "2026-10-01T12:00:00+03:00", "k": -1, "expected": "2026-09-16T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-15T12:00:00+03:00", "k": 1, "expected": "2026-09-30T12:00:00+03:00", "note": "15 ve ay sonu"},
+    {"frequency": "semimonthly", "base": "2026-09-15T12:00:00+03:00", "k": 3, "expected": "2026-10-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-15T12:00:00+03:00", "k": 10, "expected": "2027-02-15T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-15T12:00:00+03:00", "k": 11, "expected": "2027-02-28T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-15T12:00:00+03:00", "k": 13, "expected": "2027-03-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "k": 1, "expected": "2026-10-15T12:00:00+03:00", "note": "ayın son günü: 15 ve ay sonu"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "k": 2, "expected": "2026-10-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "k": -1, "expected": "2026-09-15T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-10-30T12:00:00+03:00", "k": 2, "expected": "2026-11-30T12:00:00+03:00", "note": "30 → 15 ve ay sonu"},
+    {"frequency": "semimonthly", "base": "2026-10-30T12:00:00+03:00", "k": 4, "expected": "2026-12-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-10-20T12:00:00+03:00", "k": 1, "expected": "2026-11-05T12:00:00+03:00", "note": "5 ve 20"},
+    {"frequency": "semimonthly", "base": "2026-10-20T12:00:00+03:00", "k": 2, "expected": "2026-11-20T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-01-29T12:00:00+03:00", "k": 2, "expected": "2026-02-28T12:00:00+03:00", "note": "14 ve 29: Şubat'ta son güne çekilir"},
+    {"frequency": "semimonthly", "base": "2026-01-29T12:00:00+03:00", "k": 4, "expected": "2026-03-29T12:00:00+03:00", "note": "çekilen gün sonraki ayları kaydırmaz"},
+    {"frequency": "semimonthly", "base": "2026-02-28T12:00:00+03:00", "k": 1, "expected": "2026-03-15T12:00:00+03:00", "note": "Şubat'ın son günü: 15 ve ay sonu"},
+    {"frequency": "semimonthly", "base": "2026-02-28T12:00:00+03:00", "k": 2, "expected": "2026-03-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2028-02-29T12:00:00+03:00", "k": 2, "expected": "2028-03-31T12:00:00+03:00", "note": "artık yıl"},
+    {"frequency": "semimonthly", "base": "2026-09-11T09:00:00+03:00", "k": 0, "expected": "2026-09-11T09:00:00+03:00"},
+    {"frequency": "weekly", "base": "2026-10-01T09:00:00+03:00", "k": 2, "expected": "2026-10-15T09:00:00+03:00"},
+    {"frequency": "monthly", "base": "2026-01-31T09:00:00+03:00", "k": 1, "expected": "2026-02-28T09:00:00+03:00"},
+    {"frequency": "yearly", "base": "2028-02-29T09:00:00+03:00", "k": 1, "expected": "2029-02-28T09:00:00+03:00"}
+  ],
+  "advance": [
+    {"frequency": "biweekly", "base": "2026-10-09T09:00:00+03:00", "dates": [], "expected": "2026-10-09T09:00:00+03:00"},
+    {"frequency": "biweekly", "base": "2026-10-09T09:00:00+03:00", "dates": ["2026-10-02T09:00:00+03:00"], "expected": "2026-10-23T09:00:00+03:00"},
+    {"frequency": "biweekly", "base": "2026-10-09T09:00:00+03:00", "dates": ["2026-09-25T09:00:00+03:00"], "expected": "2026-10-09T09:00:00+03:00", "note": "önceki tarihin günü sayılmaz"},
+    {"frequency": "biweekly", "base": "2026-10-09T09:00:00+03:00", "dates": ["2026-10-20T09:00:00+03:00", "2026-10-01T09:00:00+03:00"], "expected": "2026-11-06T09:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "dates": ["2026-09-29T12:00:00+03:00"], "expected": "2026-10-15T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "dates": ["2026-09-29T12:00:00+03:00", "2026-10-14T12:00:00+03:00"], "expected": "2026-10-31T12:00:00+03:00"},
+    {"frequency": "semimonthly", "base": "2026-09-30T12:00:00+03:00", "dates": ["2026-09-15T12:00:00+03:00"], "expected": "2026-09-30T12:00:00+03:00", "note": "önceki dönemin günü"}
+  ],
+  "monthlyTotal": [
+    {"frequency": "biweekly", "amount": "100.00", "expected": "216.67"},
+    {"frequency": "biweekly", "amount": "3146.20", "expected": "6816.77"},
+    {"frequency": "semimonthly", "amount": "1250.00", "expected": "2500.00"},
+    {"frequency": "weekly", "amount": "125.35", "expected": "501.40"},
+    {"frequency": "yearly", "amount": "99.99", "expected": "8.33"}
+  ],
+  "nextDate": [
+    {"frequency": "biweekly", "after": "2026-09-25T09:00:00+03:00", "expected": "2026-10-09T09:00:00+03:00"},
+    {"frequency": "biweekly", "after": "2026-08-01T09:00:00+03:00", "expected": "2026-09-26T09:00:00+03:00", "note": "bugün de sayılır"},
+    {"frequency": "semimonthly", "after": "2026-09-15T09:00:00+03:00", "expected": "2026-09-30T09:00:00+03:00"},
+    {"frequency": "semimonthly", "after": "2026-09-11T09:00:00+03:00", "expected": "2026-09-26T09:00:00+03:00"},
+    {"frequency": "weekly", "after": "2026-09-20T09:00:00+03:00", "expected": "2026-09-27T09:00:00+03:00"},
+    {"frequency": "yearly", "after": "2025-10-01T09:00:00+03:00", "expected": "2026-10-01T09:00:00+03:00"},
+    {"frequency": "monthly", "after": "2026-01-31T09:00:00+03:00", "expected": "2026-09-28T09:00:00+03:00", "note": "aylık: ay ay ilerler (uygulamanın kuralı)"}
+  ]
+}

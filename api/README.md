@@ -525,6 +525,17 @@ Eksik alan, yanlış tür ve bilinmeyen enum değeri yürütmeden önce `GRAPHQL
 
 Şema değişince: `go run github.com/99designs/gqlgen generate`.
 
+### Pazar kuralları
+
+Ülkeye göre değişen kurallar `internal/calc/market.go` ve `steps.go`'dadır; değerler ülke profillerinden (`spec/countries/us.json`, `ca.json`, `tr.json`) alınır ve testte profillerle karşılaştırılır. Görünüm `marketRules { country interestBasis weekStart }` ile döndürür.
+
+- **Ülke:** `calc.ProfileCountry`. `FinanceProfile.country` main'e gelene kadar taban para biriminden türetilir: USD → US, CAD → CA, diğerleri ve boş → TR (bugünkü kullanıcılar). Alan gelince önce o okunur; yeri fonksiyonun açıklamasında yazılı.
+- **Faiz:** hesaplar aylık oranla. ABD ve Kanada'da form yıllık oranı (APR) `annualInterestPercent` ile gönderir; aylık = APR ÷ 12, 4 ondalık. Türkiye aylık.
+- **Kart asgari ödemesi** (kullanıcı oran yazmadıysa): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi; Kanada en az 10 $ ya da %3; Türkiye limit 50.000 TL'ye kadar %20, üstü %40. Saklanan oranlar aynen kalır.
+- **Tutar adımları** (`calc.Steps`, taban para birimi): TRY 500 · 250 · 5.000 (borç bütçesi adımı, aşım önerisi, kurulumun hazır tutarları), USD ve CAD 50 · 25 · 500; diğerleri kurla.
+- **Hafta:** ABD ve Kanada pazar, diğerleri pazartesi başlar (`calc.ClockFor`): haftalık özet haftanın son günü 19:00'da, sohbetin "bu hafta"sı.
+- **Tekrar sıklıkları:** `weekly`, `biweekly` (14 gün), `semimonthly` (ayın D ve D + 15. günü; kural `calc.SemimonthlyDays`, örnekler `spec/fixtures/recurrence.json`), `monthly`, `yearly`.
+
 ## Abonelik (App Store)
 
 `internal/billing`. Karar ve App Store Connect değerleri: [`docs/decisions/pricing-and-subscriptions.md`](../docs/decisions/pricing-and-subscriptions.md). Satın alma StoreKit 2 ile uygulamada, hak kararı yalnızca burada verilir.
@@ -597,7 +608,7 @@ Veri sunucuda olduğu için hatırlatmaları sunucu hesaplar ve gönderir; uygul
 | Tekrarlayan gider (duraklatılmamış, gelir değil) | `nextDate`'ten 1 gün önce 09:00 | `recurring:<kayıt>:<YYYY-MM-DD>:d1` | `payment` · `warning` | `yabidi://recurring` |
 | Bütçe %80 (bu ay, kategori) | her tur denetlenir (en geç 5 dk) | `budget:<kategori>:<YYYY-MM>:80` | `budget` · `warning` | `yabidi://budget` |
 | Bütçe aşımı | her tur denetlenir | `budget:<kategori>:<YYYY-MM>:100` | `budget` · `over` | `yabidi://budget` |
-| Haftalık özet (Pazartesi başlayan hafta) | Pazar 19:00 | `weekly:<Pazar YYYY-MM-DD>` | `assistant` · `normal` | `yabidi://report` |
+| Haftalık özet (hafta ülkeye göre: Pazartesi; ABD ve Kanada'da Pazar) | Haftanın son günü 19:00 (Pazar ya da Cumartesi) | `weekly:<son gün YYYY-MM-DD>` | `assistant` · `normal` | `yabidi://report` |
 
 - Tercihler: ödemeler ve tekrarlayanlar `notifyPayments`, bütçe `notifyBudget`, özet `notifyWeekly` ile açılıp kapanır.
 - Bütçe durumu uygulamanınkiyle aynıdır (`BudgetState.classify`): %80 ve üstü uyarı, limiti aşan (1 kuruş bile) aşım. Sabit giderler (kira) için bildirim gitmez: dolmaları ödendi demektir.
@@ -626,7 +637,7 @@ Dev tetikleyici (yalnızca `APP_ENV=dev`, oturumla): istenen "şimdi" anıyla ç
 | İş | Ne zaman | Anahtar | Ne yapar |
 | --- | --- | --- | --- |
 | Ay başı | Ayın ilk turu (sunucu kapalı kaldıysa ilk açılış) | `job:month:<YYYY-MM>` | Başka aya ait hedef birikimi (`savedThisMonth`; `savedMonth` başka ay, yoksa son yazma ay başından önce) 0 olur ve `savedMonth` bu ay; sohbet sayacı başka aya aitse 0. Bu ay yazılana dokunulmaz. |
-| Tekrarlayan ödeme | Sonraki tarihin günü (yerel) bitince | `job:recurring:<kayıt>:<YYYY-MM-DD>` | Duraklatılmamış seri ödenmemişse (işlem katmanının türettiği tarih ilerlememişse, `ledger.Derive`) tabandan dönem adımlarıyla (`calc.RecurringStep`: haftalık 7 gün, aylık ay, yıllık 12 ay; gün korunur, kısa ayda ayın sonu) bugün ya da sonraki ilk tarihe geçer. Yeni taban `nextDateBase` ve `nextDate` olur, seriyle eşleşen bütün hareketler `reflected`'a yazılır; belge okunduğundan beri değiştiyse yazılmaz. |
+| Tekrarlayan ödeme | Sonraki tarihin günü (yerel) bitince | `job:recurring:<kayıt>:<YYYY-MM-DD>` | Duraklatılmamış seri ödenmemişse (işlem katmanının türettiği tarih ilerlememişse, `ledger.Derive`) tabandan dönem adımlarıyla (`calc.RecurringStep`: haftalık 7 gün, iki haftalık 14 gün, ayda iki kez yarım ay (ayın D ve D + 15. günü, `calc.SemimonthlyDays`), aylık ay, yıllık 12 ay; gün korunur, kısa ayda ayın sonu) bugün ya da sonraki ilk tarihe geçer. Yeni taban `nextDateBase` ve `nextDate` olur, seriyle eşleşen bütün hareketler `reflected`'a yazılır; belge okunduğundan beri değiştiyse yazılmaz. |
 | Ay sonu net değer | Ayın son günü (yerel) | (ayın kaydı) | Ayın kaydı yoksa türetilmiş hesaplardan net değer yazılır (`calc.RecordNetWorthSnapshot`); işlem katmanı her işlemden sonra zaten günceller. Hesabı olmayan kullanıcıda yazılmaz. |
 
 ## Veri

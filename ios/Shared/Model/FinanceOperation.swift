@@ -132,6 +132,8 @@ struct TransactionForm: Codable, Sendable, Equatable {
     var isRecurring: Bool?
     /// Açılacak tekrarlayan ödemenin kimliği ("Geri al" onu siler).
     var recurringID: UUID?
+    /// Açılacak serinin sıklığı (boşsa aylık); tarihleri sunucu hesaplar.
+    var recurrenceFrequency: RecurrenceFrequency?
     /// Taksit sayısı (yalnızca kart gideri).
     var installments: Int?
     /// Ekstre ya da asistan satırındaki taksit (ör. 3/6): verilirse `amount` taksit tutarıdır.
@@ -165,6 +167,8 @@ struct AccountForm: Codable, Sendable, Equatable {
     /// Kart son ödeme günü ya da kredi taksit günü (ayın günü).
     var dueDay: Int?
     var monthlyInterestPercent: Decimal?
+    /// Yıllık faiz (APR); verilirse aylık oranı sunucu hesaplar (÷ 12). `monthlyInterestPercent` ile birlikte gönderilmez.
+    var annualInterestPercent: Decimal?
     var minimumPaymentPercent: Decimal?
     var remainingInstallments: Int?
     var installmentAmount: Decimal?

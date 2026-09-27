@@ -15,8 +15,14 @@
 # Oranlar Float'tır (0.82 = %82), tutarlar hep Decimal. Hesaplanan tarihlerde (borçsuz olma, kapanış, taksit,
 # ekstre kesimi) yalnızca gün anlamlıdır (kullanıcının saat diliminde); telefon saati göstermez.
 #
-# Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta Pazartesi başlar.
+# Takvim: profildeki saat dilimi (FinanceProfile.timeZone, varsayılan Europe/Istanbul); hafta ülkeye göre başlar
+# (marketRules.weekStart: ABD ve Kanada Pazar, diğerleri Pazartesi). Haftalık rapor (report(period: week)) son 7
+# gündür, haftanın başından bağımsızdır.
 # Ay "YYYY-MM", gün "YYYY-MM-DD" metnidir. Ay argümanı boşsa içinde bulunulan ay.
+#
+# Tutar adımları (borç bütçesi seçicisi, bütçe önerileri, kurulumun hazır tutarları, bütçe dağıtımının
+# yuvarlaması) taban para birimindendir (internal/calc Steps): TRY bugünkü lira adımları (500 · 250 · 5.000), USD ve
+# CAD onda biri (50 · 25 · 500), diğer para birimleri kurla (1 USD'nin karşılığı 1, 2, 5 × 10ⁿ'e yuvarlanır).
 #
 # İdempotentlik: yeni kayıt açan her işlem istemcinin ürettiği kimliği alır. Aynı kimlik tekrar gelirse (ağ
 # hatasında yeniden gönderme) hiçbir şey değişmez ve güncel görünüm döner. Silmeler olmayan kimliği yok
@@ -58,6 +64,8 @@ type FinanceView
   currentMonth: String!
   "Bu ayın bugünden sonra kalan günü: 26 Eylül → 4."
   daysLeftInMonth: Int!
+  "Kullanıcının pazarının kuralları (faiz tabanı)."
+  marketRules: MarketRules!
 
   profile: FinanceProfile!
   "Arşivdekiler dahil, eklenme sırasıyla. Bakiyeleri sunucu hesaplar."
@@ -193,7 +201,7 @@ type BudgetLine {
   "Sabit gider dolduysa done; aşıldıysa over; %80 ve üstü warning; yoksa normal."
   state: BudgetState!
   isFixed: Boolean!
-  "Aşılan bütçe için asistanın önerdiği yeni limit: harcama 250'ye yukarı yuvarlanır; aşım yoksa null."
+  "Aşılan bütçe için asistanın önerdiği yeni limit: harcama aşım adımına (TRY 250, USD ve CAD 25) yukarı yuvarlanır; aşım yoksa null."
   suggestedLimit: Decimal
 }
 
@@ -202,7 +210,7 @@ type BudgetAlert {
   warning: BudgetLine
 }
 
-"Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan."
+"Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması öneri adımına (TRY 500, USD ve CAD 50) yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan."
 type BudgetSuggestion {
   category: CategoryKey!
   "Ortalamaya giren ay sayısı (1–3)."
@@ -214,13 +222,13 @@ type BudgetSuggestion {
 
 "Kurulumun bütçe adımı (OnbBudgetStep)."
 type BudgetStart {
-  "Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null."
+  "Geçmişin son en çok 3 ayının ortalama gideri, ortalama adımına (TRY 100, USD ve CAD 10) yuvarlanmış; geçmiş yoksa null."
   averageExpense: Decimal
   "Ortalamaya giren ay sayısı (0–3)."
   averageMonths: Int!
   "Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0."
   suggestedTotal: Decimal!
-  "Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar)."
+  "Seçenekler, küçükten büyüğe: önerinin altındaki iki hazır tutar adımı katı (TRY 5.000, USD ve CAD 500) ve önerinin kendisi (yalnızca artı olanlar)."
   presets: [Decimal!]!
 }
 
@@ -271,6 +279,41 @@ type GoalStatus {
   deadlinePassed: Boolean!
 }
 
+"Faiz oranının sorulduğu ve gösterildiği taban. Hesaplar her pazarda aylık oranla yapılır."
+enum InterestBasis {
+  "Aylık oran (Türkiye: aylık akdi faiz)."
+  monthly
+  "Yıllık nominal oran (ABD ve Kanada APR'si): aylık = yıllık ÷ 12, 4 ondalık."
+  annual
+}
+
+"""
+Kullanıcının pazarının kuralları (sunucu seçer). Ülke profilin ülkesidir; yazılmamışsa taban para biriminden (USD → US,
+CAD → CA), o da yoksa TR. Kurallar ülke profillerinden gelir (spec/countries/<ülke>.json).
+"""
+type MarketRules {
+  "Kuralların ülkesi (ISO 3166-1 alfa-2): US, CA, TR…"
+  country: String!
+  "Kart ve kredi faizinin tabanı: ABD ve Kanada annual (formda \"Yıllık faiz (APR)\"), Türkiye monthly; profili bağlanmamış ülke annual."
+  interestBasis: InterestBasis!
+  """
+  Haftanın ilk günü: ABD ve Kanada sunday, diğerleri monday. Sunucunun haftalık hesapları buna göredir: haftalık özet
+  bildirimi haftanın son günü 19:00'da o haftayı özetler (Pazar ya da Cumartesi), sohbetin "bu hafta" penceresi.
+  """
+  weekStart: Weekday!
+}
+
+"Haftanın günü."
+enum Weekday {
+  monday
+  tuesday
+  wednesday
+  thursday
+  friday
+  saturday
+  sunday
+}
+
 "Son ödeme rozetinin tonu (spec/due-badges.json)."
 enum DueTone {
   neutral
@@ -289,7 +332,7 @@ type DebtsOverview {
   paidRatio: Float!
   "Açık borçların asgari ödemeleri toplamı."
   minimumTotal: Decimal!
-  "Aylık borç bütçesi kaydırıcısı: en az max(500, minimumTotal 500'e yukarı), en çok 100.000, adım 500."
+  "Aylık borç bütçesi kaydırıcısı, taban para biriminin adımıyla (TRY 500, USD ve CAD 50): en az max(adım, minimumTotal adımın katına yukarı), en çok TRY 100.000 (USD ve CAD 10.000)."
   budgetMin: Decimal!
   budgetMax: Decimal!
   budgetStep: Decimal!
@@ -431,7 +474,7 @@ enum RecurringState {
 }
 
 type RecurringOverview {
-  "Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış)."
+  "Duraklatılmamış giderlerin aylık toplamı: haftalık ×4, iki haftalık ×26÷12, ayda iki kez ×2, aylık ×1, yıllık ÷12 (kuruşa yuvarlanmış)."
   monthlyTotal: Decimal!
   "monthlyTotal'ın bu ayki gelire yüzdesi, yarım yukarı (\"Gelirinin %35'i\"); gelir yoksa null."
   incomeSharePercent: Int
@@ -643,10 +686,16 @@ input TransactionFormInput {
   note: String
   "Yeni harekette kaynak (varsayılan manual); düzenlemede eski kaynak korunur."
   source: TransactionSource
-  "Tekrarlayan: eşleşen seri yoksa aylık seri açılır; düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
+  "Tekrarlayan: eşleşen seri yoksa seri açılır (sıklık recurrenceFrequency, varsayılan aylık); düzenlemede kapatılırsa eşleşen seri silinir. Düzenlemede verilmezse eski değer kalır."
   isRecurring: Boolean
   "Açılacak tekrarlayan serinin kimliği (geri almada deleteRecurring için); boşsa sunucu hareket kimliğinden türetir."
   recurringID: ID
+  """
+  Açılacak serinin sıklığı (varsayılan monthly). İlk tarih hareketin tarihinden bir dönem sonrası, bugünü geçene kadar
+  ilerletilir (iki haftalıkta 14 gün, ayda iki kezde RecurrenceFrequency.semimonthly kuralı). Seri zaten varsa
+  sıklığı değişmez.
+  """
+  recurrenceFrequency: RecurrenceFrequency
   "Taksit sayısı (1–36); yalnızca kredi kartı giderinde, diğerlerinde 1 sayılır."
   installments: Int
   "Ekstre ya da asistan satırındaki taksit (ör. 2/6): verilirse amount taksit tutarıdır ve olduğu gibi yazılır; installments ile birlikte verilmez."
@@ -665,7 +714,7 @@ input SplitPartInput {
 
 """
 Hesap formu (ekleme ve düzenleme). Sunucu türetir: kurum adı (nakit "Nakit", kişi "Kişisel", yatırımda boşsa
-"Aracı kurum"), kartın asgari ödemesi (borç × oran / 100) ve sonraki ödeme tutarı, son ödeme ve taksit
+"Aracı kurum"), kartın asgari ödemesi (borç × oran / 100, oran yoksa ülkenin kuralı) ve sonraki ödeme tutarı, son ödeme ve taksit
 tarihi (gün, bugünden sonraki ilk; kısa ayda ayın son günü), başlangıç borcu (en büyük), kredinin toplam
 taksiti (ödenen + kalan). Düzenlemede tür değişmez; bakiye değişirse düzeltme sayılır (hareket açılmaz).
 """
@@ -691,7 +740,18 @@ input AccountFormInput {
   dueDay: Int
   "Kart ve kredi: aylık faiz yüzdesi (0–20)."
   monthlyInterestPercent: Decimal
-  "Kart: asgari ödeme oranı (1–100, varsayılan 20)."
+  """
+  Kart ve kredi: yıllık faiz yüzdesi (0–240; ABD ve Kanada'da APR). Verilirse aylık oran yıllık ÷ 12'dir (4 ondalığa yarım
+  yukarı: %20,99 → 1.7492) ve yıllık oran saklanır (Account.annualInterestPercent aynen döner). monthlyInterestPercent ile
+  birlikte verilmez; formun hangisini soracağını marketRules.interestBasis söyler.
+  """
+  annualInterestPercent: Decimal
+  """
+  Kart: asgari ödeme oranı (1–100); verilirse saklanır, asgari ödeme borç × oran. Verilmezse ülkenin kuralı (kural koda
+  gömülmez, ülke profilinden): ABD en az 35 $ ya da bakiyenin %1'i + o ayın faizi, Kanada en az 10 $ ya da %3 (hangisi
+  büyükse), Türkiye kart limiti 50.000 TL'ye kadar %20, üstü %40; borç tabandan küçükse borcun tamamı; profili bağlanmamış
+  ülkede %20. Kural bakiye, limit ve faiz değişince yeniden uygulanır.
+  """
   minimumPaymentPercent: Decimal
   "Kredi: kalan taksit sayısı (1–480)."
   remainingInstallments: Int
@@ -802,9 +862,9 @@ extend type Mutation {
   "Kategori bütçesini ekler ya da limitini değiştirir (limit > 0). isFixed verilmezse korunur (yenide false)."
   setBudget(category: CategoryKey!, limit: Decimal!, isFixed: Boolean): FinanceView!
   deleteBudget(category: CategoryKey!): FinanceView!
-  "Hiç bütçe yokken toplamı varsayılan paylarla böler (ev %30, market %18, yeme-içme %10, fatura %10, ulaşım %8, alışveriş %8, eğlence %5, sağlık %4, diğer %4, eğitim %3; 50'ye yuvarlanır, kalan eve). Bütçe varsa değişiklik yok."
+  "Hiç bütçe yokken toplamı varsayılan paylarla böler (ev %30, market %18, yeme-içme %10, fatura %10, ulaşım %8, alışveriş %8, eğlence %5, sağlık %4, diğer %4, eğitim %3; TRY'de 50'ye, USD ve CAD'de 5'e yuvarlanır, kalan eve). Bütçe varsa değişiklik yok."
   createDefaultBudgets(total: Decimal!): FinanceView!
-  "Var olan bütçeleri yeni toplama oranla dağıtır: sabitler korunur (hedef sabitlerin toplamından küçükse hepsi ölçeklenir), 10'a yuvarlanır, kalan en büyüğe eklenir. Bütçe yoksa değişiklik yok."
+  "Var olan bütçeleri yeni toplama oranla dağıtır: sabitler korunur (hedef sabitlerin toplamından küçükse hepsi ölçeklenir), TRY'de 10'a, USD ve CAD'de 1'e yuvarlanır, kalan en büyüğe eklenir. Bütçe yoksa değişiklik yok."
   rescaleBudgets(total: Decimal!): FinanceView!
 
   # Hedefler

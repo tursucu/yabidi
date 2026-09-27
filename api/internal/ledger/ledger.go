@@ -22,6 +22,8 @@ type Book struct {
 	Clock  calc.Clock
 	// Rates TRY dışı tutarların kurları; nil ise calc.PhoneRates.
 	Rates calc.Rates
+	// Market kullanıcının pazarının kuralları (calc.MarketOf(profil)).
+	Market calc.Market
 	// Raw depodan okunan kayıtlar (işlem katmanı alanlarıyla).
 	Raw store.LedgerState
 	// Bases hesap tabanları (Raw.Accounts sırasıyla): bakiye = taban + hareketlerin etkisi.
@@ -37,12 +39,12 @@ type Book struct {
 // HasSchedule hesap türünün ödeme takvimi var mı (kart ve kredi).
 func HasSchedule(kind string) bool { return kind == calc.AccountCreditCard || kind == calc.AccountLoan }
 
-// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle kurulur.
-// Türetme yalnızca kayıtlara ve saat dilimine bağlıdır; now yalnızca bu ayki
-// birikimi (hedefler) belirler.
+// Derive kayıtlardan hâli türetir. Takvim profildeki saat dilimiyle ve
+// pazarın haftasıyla kurulur (calc.ClockFor). Türetme yalnızca kayıtlara ve
+// saat dilimine bağlıdır; now yalnızca bu ayki birikimi (hedefler) belirler.
 func Derive(userID store.ID, raw store.LedgerState, now time.Time, rates calc.Rates) *Book {
-	clk := calc.NewClock(now, calc.LoadLocation(raw.Profile.TimeZone))
-	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Raw: raw, State: raw.Finance(),
+	clk := calc.ClockFor(now, raw.Profile)
+	b := &Book{UserID: userID, Now: now, Clock: clk, Rates: rates, Market: calc.MarketOf(raw.Profile), Raw: raw, State: raw.Finance(),
 		Bases: make([]decimal.Decimal, len(raw.Accounts)), Schedules: make([]*store.DebtSchedule, len(raw.Accounts)),
 		RecurringBases: make([]store.LedgerRecurring, len(raw.Recurring))}
 
@@ -297,7 +299,7 @@ func (b *Book) ApplySchedule(a *store.Account, base store.DebtSchedule) {
 	}
 	s := calc.AdvanceDebtSchedule(a.Kind, calc.DebtSchedule{InstallmentsPaid: base.InstallmentsPaid, NextPaymentDate: base.NextPaymentDate,
 		NextPaymentAmount: base.NextPaymentAmount, MinimumPayment: base.MinimumPayment, DueDay: base.DueDay},
-		payments, a.Balance, a.InstallmentsTotal, a.MinimumPaymentPercent, b.Clock)
+		payments, a.Balance, a.InstallmentsTotal, calc.CardMinimumOf(*a, b.Market), b.Clock)
 	a.InstallmentsPaid, a.NextPaymentDate, a.NextPaymentAmount, a.MinimumPayment = s.InstallmentsPaid, s.NextPaymentDate, s.NextPaymentAmount, s.MinimumPayment
 }
 
