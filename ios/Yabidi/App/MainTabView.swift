@@ -4,7 +4,7 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppStore.self) private var store
     @Environment(Router.self) private var router
-    @State private var assistant = AssistantModel()
+    @State private var assistant = AssistantModel(engine: DemoChat.engine())
 
     var body: some View {
         // Bant, TabView'in üstünde ayrı bir katmanda: iOS 26'da TabView'e eklenen overlay sekme içeriğinin altında kalıyor.
@@ -69,6 +69,8 @@ struct MainTabView: View {
             try? await Task.sleep(for: .milliseconds(300))
             handleDeepLink(url)
         }
+        // Mağaza görüntüleri için örnek sohbet: `-ybDemoChat spec/demo-chat.us.json` (DemoChat.swift).
+        .task { await DemoChat.play(assistant, store: store) }
         #endif
         .onChange(of: IntentBridge.shared.pendingDraft, initial: true) { _, draft in
             guard let draft else { return }
