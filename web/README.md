@@ -7,8 +7,8 @@ Cloudflare Pages'e yüklenir.
 | Sayfa | İngilizce (kök) | Türkçe |
 | --- | --- | --- |
 | Ana sayfa | `/` | `/tr/` |
-| Gizlilik politikası (taslak) | `/privacy` | `/tr/privacy` (İngilizce taslak + Türkçe not) |
-| Kullanım koşulları (taslak) | `/terms` | `/tr/terms` (İngilizce taslak + Türkçe not) |
+| Gizlilik politikası | `/privacy` | `/tr/privacy` |
+| Kullanım koşulları | `/terms` | `/tr/terms` |
 | Destek | `/support` | `/tr/support` |
 | Hesap silme | `/delete-account` | `/tr/delete-account` |
 | 404 | `/404.html` | `/tr/404.html` |
@@ -59,7 +59,7 @@ web/
   src/
     config.ts             site sabitleri
     i18n/                 locales.ts (dil listesi), <dil>.json (metinler), index.ts, routes.ts (adresler, hreflang)
-    content/legal/en/     privacy.md, terms.md (hukuk taslakları, Markdown)
+    content/legal/<dil>/  privacy.md, terms.md (hukuk metinleri, Markdown; en ve tr)
     assets/screens/       uygulama ekran görüntüleri: en/ (İngilizce, ABD verisi), tr/ (Türkçe); bkz. README
     data/screens.ts       hangi ekran nerede
     components/           Header, Footer, LanguagePicker, AppStoreCta, QrCode, PhoneScreen, Logo, Icon
@@ -92,9 +92,13 @@ etkilenmez; `node design/scripts/tokens.mjs --check` öncesi ve sonrası aynı (
 - **Yeni dil:** `en.json`'u `<dil>.json` olarak çevir → `locales.ts`'te `enabled: true` → Apple'ın o dildeki rozetini
   `public/badges/app-store-black-<dil-ülke>.svg` olarak ekle ve `AppStoreCta.astro` › `BADGES`'e genişliğini yaz.
   Sayfalar (`src/pages/[locale]/`), dil seçici, hreflang ve site haritası kendiliğinden güncellenir.
-- Hukuk metinleri Markdown: `src/content/legal/<dil>/<belge>.md`. Çevrilmemiş dilde sayfa İngilizce taslağı gösterir,
-  üstünde dilin kendi notu durur, kanonik adresi İngilizce sayfadır ve site haritasına girmez. Çevirince
-  `src/i18n/routes.ts` › `LEGAL_TRANSLATIONS`'a dili ekle.
+- Hukuk metinleri Markdown: `src/content/legal/<dil>/<belge>.md`; İngilizce ve Türkçe hazır. Çevrilmemiş dilde sayfa
+  İngilizce metni gösterir, üstünde dilin kendi notu durur (`legal.untranslatedText`), kanonik adresi İngilizce sayfadır
+  ve site haritasına girmez. Çevirince `src/i18n/routes.ts` › `LEGAL_TRANSLATIONS`'a dili ekle: sayfa kendi kanonik
+  adresini alır, hreflang ve site haritasına girer.
+- Türkçe hukuk metinleri resmî "siz" hitabıyla yazılır (hukuk ve KVKK metinlerinin alışılmış dili); sitenin geri kalanı
+  "sen" der. İngilizce metin değişince Türkçesi aynı commit'te güncellenir; ikisi aynı `SITE.legalUpdated` tarihini
+  gösterir.
 - Repo kökündeki `i18n/` (uygulama çevirileri) gelince bu JSON dosyaları aynı çeviri akışına alınabilir; biçim düz
   anahtar-değer, `{minIOS}` gibi yer tutucular çevrilmez.
 
@@ -143,11 +147,16 @@ Her sayfada başlık, açıklama, kanonik adres, hreflang (en, tr, x-default), O
     zemin rengini hesaplayamıyor). Aynı renk çifti (`text-secondary` / `bg`) açıkta 5,77:1, koyuda 7,87:1 — geçer.
   - Token kontrastları (açık / koyu): metin/zemin 16,74 / 16,14; ikincil metin/zemin 5,77 / 7,87; ikincil metin/kart
     6,13 / 7,30; bağlantı (`primary`)/zemin 5,08 / 7,11; düğme yazısı/`primary` 5,40 / 7,11; `primary`/`primary-soft`
-    4,65 / 5,40; taslak bandı metni 15,96 / 11,99. Hepsi AA (4,5:1) üstü.
+    4,65 / 5,40. Hepsi AA (4,5:1) üstü.
   - Elle: her sayfada `header`, `nav` (etiketli), `main`, `footer` bölgeleri; "Skip to content" bağlantısı; sayfa başına
-    tek `h1` ve sıralı başlıklar; `lang` (Türkçe sayfadaki İngilizce taslak `lang="en"`); görünür odak halkası; SSS ve dil
-    menüsü klavyeyle açılan `<details>`; yatay kayan galeri klavyeyle odaklanır; `prefers-reduced-motion`'da geçişler ve
-    yumuşak kaydırma kapanır; dokunma alanları en az 44 px; renk tek başına anlam taşımaz.
+    tek `h1` ve sıralı başlıklar; `lang` (çevrilmemiş bir dilde gösterilen İngilizce hukuk metni `lang="en"`); görünür
+    odak halkası; SSS ve dil menüsü klavyeyle açılan `<details>`; yatay kayan galeri klavyeyle odaklanır;
+    `prefers-reduced-motion`'da geçişler ve yumuşak kaydırma kapanır; dokunma alanları en az 44 px; renk tek başına anlam
+    taşımaz.
+- **27 Eylül 2026, hukuk metinleri:** taslak bandı kaldırıldı, Türkçe gizlilik politikası ve kullanım koşulları eklendi
+  (`/tr/privacy`, `/tr/terms`: kanonik adres kendisi, hreflang en/tr/x-default, site haritasında). `npm run build` 12
+  sayfa, `npm run check` 0 hata, `npm run a11y` 48 denetim 0 ihlal; `dist/`'te "Draft", "pending legal", "taslak",
+  "hukuk incelemesi" geçmiyor.
 
 ## Yayına alma: Cloudflare Workers (yeni arayüz, tercih edilen)
 
@@ -232,7 +241,10 @@ sunucusu değiştirilir.**
 
 ## Founder TODO / legal review
 
-Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle görünür; yayından önce hepsi kapanmalı.
+27 Eylül 2026'dan beri sayfalarda taslak bandı ve inceleme notu yok (kurucu: "şu an engel yok"); metinler bir avukata
+gösterilmedi. Sayfada sarı `TODO(…)` işaretiyle görünen yalnızca kimliğe bağlı boşluklar kaldı: veri sorumlusu ve
+sözleşme tarafının adı ve adresi, posta adresi ve uygulanacak hukuk (şirketin kurulacağı yere göre); hukuki kimlik kararı
+açık. Aşağıdaki diğer maddeler sayfada görünmez; kapandıkça iki dilde de güncellenir.
 
 **E-posta**
 - [ ] `support@yabidi.com` ve `privacy@yabidi.com`'u Google Workspace'te takma ad olarak aç (Admin › Users ›
@@ -242,18 +254,24 @@ Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle gör�
   Developer › Sign in with Apple for Email Communication'a kaydet.
 
 **Kurucu kararları**
-- [ ] En düşük yaş: taslaklar 18 varsayıyor (gizlilik › Children, koşullar › Who can use). App Store yaş derecelendirmesi
-  ve uygulamadaki kayıt akışıyla aynı olmalı.
-- [ ] Şirket: taslaklardaki veri sorumlusu ve sözleşme tarafı (ad ve adres) boş; ABD şirketi ya da kişi hesabı kararı
+- [x] En düşük yaş 18 (docs/decisions/launch-v1.md §3; gizlilik › Children, koşullar › Who can use). App Store yaş
+  derecelendirmesi 18+.
+- [ ] Şirket: metinlerdeki veri sorumlusu ve sözleşme tarafı (ad ve adres) boş; ABD şirketi ya da kişi hesabı kararı
   (docs/decisions/markets-and-localization.md › Hukuk ve mağaza).
 - [ ] "Reklam yok, veri satışı yok": ana sayfa (Your data, your call) ve gizlilik politikası bunu söylüyor; uygulamanın
-  kendi gizlilik metni de aynı şeyi söylüyor. Onayla.
+  kendi gizlilik metni de aynı şeyi söylüyor. Sayfadaki "confirm" işareti kaldırıldı (uygulamada reklam ve üçüncü taraf
+  SDK'sı yok); onayla.
 - [ ] Fiyatlar: sitede fiyat yok; SSS "fiyatı App Store'da görürsün" diyor. Fiyat eklenirse ülkelere göre App Store
   fiyatlarıyla eş tutulmalı.
 - [ ] Planlar: SSS ücretli Bireysel planın "daha çok asistan mesajı" verdiğini söylüyor (ücretsiz planda aylık sınır var,
   `FREE_AI_MESSAGES_PER_MONTH`). Plan içeriği değişirse güncelle.
-- [ ] Sohbet geçmişi için bir üst saklama süresi olacak mı (bugün: kullanıcı silene kadar), sunucu günlükleri kaç gün
-  (bugün boyuta göre dönüyor), destek e-postaları ne kadar saklanır.
+- [ ] Saklama süreleri. Politika bugün şunu söylüyor: sohbet geçmişi kullanıcı silene kadar; sunucu günlükleri
+  "otomatik döner, kısa süre saklanır" (`deploy/docker-compose.prod.yml`: 10 MB × 5 dosya, boyuta göre); destek
+  e-postaları "talebi cevaplamak ve takip etmek için gerektiği süre". Sabit süre istenirse iki dilde de güncelle.
+- [ ] Belge ekleri: politika "maskelenmiş belge metni sunucularda en geç 24 saat sonra silinir, gecelik yedeklerde en
+  çok 30 gün kalabilir; asistanın cevapları ve belgeden önerdiği hareketler sohbet geçmişinde kalır" diyor (iki dil).
+  Sunucudaki silme işi saatte bir çalışıyor (metin en geç ~25 saatte gider); "24 saat" sözü tam tutsun istenirse işin
+  eşiği 23 saate çekilir. Silme işi canlıda çalışmadan site yayına alınmamalı.
 
 **Sitenin söylediği, yayından önce uygulamada doğrulanması gerekenler**
 - [ ] Asistan başlığında "yapay zeka" etiketi, ilk mesajdan önce onay ekranı, her cevapta "Bildir" (docs/README.md ›
@@ -265,24 +283,34 @@ Hukuk taslaklarındaki her varsayım sayfada sarı `TODO(…)` işaretiyle gör�
   arayüz gelince kaldır).
 - [ ] Apple ile girişte hesap silinince Apple token iptali (App Store bunu ister; `api/README.md` › Açık konular).
 - [ ] Profil fotoğrafı: gizlilik politikası "eklersen profil fotoğrafı" diyor; özellik yoksa ya da farklıysa güncelle.
+- [ ] Belge ekleri: politikadaki maskeleme listesi (kart numarası son 4 hane kalır, IBAN ülke kodu ve son 4 karakter
+  kalır, T.C. kimlik, SSN, SIN, e-posta, profildeki ad soyad) `spec/document-masking.json` ile aynı kalmalı. ABD ve
+  Kanada banka hesap numaraları (IBAN değil), adresler ve telefonlar maskelenmez; politika bunu söylüyor.
 
-**Hukuk incelemesi (`src/content/legal/en/`)**
-- [ ] Veri sorumlusu kimliği ve adresi; posta adresi (iki belgede de).
+**Hukuk (`src/content/legal/en/`, `tr/`)**
+- [x] Taslak bandı kaldırıldı (`legal.draftTitle/draftText` ve `LegalPage.astro`), tarih 27 Eylül 2026, Türkçe gizlilik
+  politikası ve kullanım koşulları eklendi (27 Eylül 2026).
+- [x] Asistana belge ekleme (fiş ve ekstre okuma): iki belge, iki dil ve ana sayfa SSS'si güncellendi (27 Eylül 2026).
+- [ ] Veri sorumlusu kimliği ve adresi; posta adresi (iki belgede, iki dilde).
 - [ ] AB temsilcisi (GDPR md. 27), Birleşik Krallık temsilcisi, Türkiye'de veri sorumlusu temsilcisi (KVKK/VERBİS),
-  Quebec'te kişisel bilgilerden sorumlu kişi.
-- [ ] İşleyenlerin adları ve yerleri: barındırma (Hetzner mi, sunucu yeri ABD mi AB mi — sitede yer yazılmadı), e-posta
-  (Resend), abonelik (Apple App Store; RevenueCat kullanılmıyor, bkz. docs/decisions/pricing-and-subscriptions.md), web sitesi (Cloudflare). Anthropic'in ticari koşulları: modeli eğitmeme, saklama
-  süresi, DPA ve aktarım dayanağı.
-- [ ] Yurt dışına aktarım dayanakları (SCC, UK IDTA, KVKK standart sözleşme ve Kurul'a bildirim) sağlayıcı başına.
-- [ ] Türkçe aydınlatma metni (KVKK) ve gerekiyorsa yurt dışı aktarım için açık rıza metni; VERBİS kaydı gerekiyor mu.
-- [ ] Hukuki dayanak tablosu, ABD eyalet hakları bölümü (CCPA eşikleri), Kanada ve Quebec bölümleri.
-- [ ] Yedek saklama: "yedeklerden 14 gün içinde silinir" (`deploy/backup.sh` › `RETENTION_DAYS`). Sunucu dışı yedek
-  eklenirse (backup.sh'deki TODO) süre ve metin güncellenmeli; `DeleteAccountPage.astro` › `BACKUP_DAYS` da.
-- [ ] Koşullar: uygulanacak hukuk ve yetkili mahkeme/tahkim, sorumluluk üst sınırı, toplu dava feragati.
-- [ ] Banka bağlantısı, fiş ve ekstre okuma yayına girmeden önce iki belgeyi ve ana sayfadaki "coming soon" metinlerini
-  güncelle.
-- [ ] İnceleme bitince taslak bandını kaldır (`src/i18n/*.json` › `legal.draftTitle/draftText` ve `LegalPage.astro`),
-  `SITE.legalUpdated` tarihini güncelle, Türkçe çeviriyi ekle.
+  Quebec'te kişisel bilgilerden sorumlu kişi: gerekiyorsa "Who we are" / "Biz kimiz" bölümüne eklenir (sayfadaki not
+  kaldırıldı; kimlik kararına bağlı).
+- [ ] İşleyenler: politika barındırma, e-posta gönderimi ve web sitesi barındırmayı kategoriyle anıyor (adı ve yeri
+  yazılmadı; bugünkü plan Hetzner, Resend, Cloudflare). Abonelik Apple satırında; ayrı abonelik sağlayıcısı satırı
+  kaldırıldı (RevenueCat kullanılmıyor, docs/decisions/pricing-and-subscriptions.md). Anthropic: politika "veri işleme
+  sözleşmesi kapsamında" diyor; ticari koşullarla doğrula (DPA, modeli eğitmeme, saklama süresi, aktarım dayanağı).
+- [ ] Yurt dışına aktarım dayanakları (SCC, UK IDTA, KVKK standart sözleşme ve Kurum'a bildirim) sağlayıcı başına.
+  Politika KVKK için hem "hukukun gerektirdiği yerde açık rıza" hem "Kurum'a bildirilen standart sözleşme" diyor;
+  hangisine dayanılacağı netleşmeli. VERBİS kaydı gerekiyor mu.
+- [ ] Hukuki dayanak tablosu, ABD eyalet hakları bölümü (CCPA eşikleri), Kanada ve Quebec bölümleri. Quebec için
+  Fransızca hukuk metinleri (fr-CA mağazası var, sitenin Fransızcası kapalı).
+- [x] Yedek saklama: politika ve hesap silme sayfası "yedeklerdeki kopyalar en geç 30 gün içinde silinir" diyor
+  (27 Eylül 2026; sunucuda 14 gün `deploy/backup.sh` › `RETENTION_DAYS`, sunucu dışı kopya 30 gün
+  `BACKUP_REMOTE_RETENTION_DAYS`, Hetzner görüntüleri 7 gün). Süreler değişirse iki dilde politikayı ve
+  `DeleteAccountPage.astro` › `BACKUP_DAYS`'i güncelle.
+- [ ] Koşullar: uygulanacak hukuk ve yetkili mahkeme/tahkim, toplu dava feragati (sayfada işaret var); sorumluluk üst
+  sınırı ("son 12 ayda ödenen tutar", sayfadaki işaret kaldırıldı).
+- [ ] Banka bağlantısı gelince iki belgeyi, iki dilde, ve ana sayfa SSS'sini güncelle.
 
 **Görseller**
 - [x] İngilizce sayfada İngilizce arayüz ve ABD örnek verisi, Türkçe sayfada Türkçe arayüz ve Türkiye verisi

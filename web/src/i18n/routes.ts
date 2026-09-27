@@ -12,10 +12,14 @@ export const PAGES = {
 
 export type PageId = keyof typeof PAGES;
 
-/** Hukuk metinlerinin çevrildiği diller. Çevrilmemiş dilde sayfa İngilizce taslağı gösterir, kanonik adres İngilizcedir. */
+/**
+ * Hukuk metinlerinin çevrildiği diller (src/content/legal/<dil>/). Çevrilmiş dilde sayfa kendi metnini gösterir, kanonik
+ * adresi kendisidir, hreflang ve site haritasına girer. Çevrilmemiş dilde sayfa İngilizce metni gösterir, kanonik adres
+ * İngilizcedir.
+ */
 export const LEGAL_TRANSLATIONS: Record<'privacy' | 'terms', Locale[]> = {
-  privacy: ['en'],
-  terms: ['en'],
+  privacy: ['en', 'tr'],
+  terms: ['en', 'tr'],
 };
 
 export function pagePath(locale: Locale, page: PageId, hash?: string): string {

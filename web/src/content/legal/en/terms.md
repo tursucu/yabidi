@@ -6,7 +6,7 @@ These terms are an agreement between you and <mark>TODO(founder): legal name of 
 
 ## Who can use yabidi
 
-You must be at least 18 years old to use yabidi. <mark>TODO(founder): confirm the minimum age</mark> You need an iPhone with a supported version of iOS and an internet connection, because your data is kept in your yabidi account on our servers.
+You must be at least 18 years old to use yabidi. You need an iPhone with a supported version of iOS and an internet connection, because your data is kept in your yabidi account on our servers.
 
 ## Your account
 
@@ -30,6 +30,7 @@ The assistant uses artificial intelligence (Claude, by Anthropic) to answer ques
 - It can be wrong, incomplete or out of date. Don't rely on it alone for important decisions.
 - It only discusses money topics and may decline other requests.
 - It can prepare changes to your records, but nothing is saved until you confirm, and you can undo changes.
+- When you attach a photo or PDF of a receipt, statement or other document, it suggests the transactions it finds. Reading a document can go wrong, so check the amounts, dates and other details before you confirm.
 - Don't use it to create unlawful, harmful or misleading content, or to try to get around its limits or safeguards.
 - Plans may limit how many assistant messages you can send each month.
 
@@ -44,7 +45,7 @@ The assistant uses artificial intelligence (Claude, by Anthropic) to answer ques
 
 ## Your data and content
 
-The records you enter and your messages belong to you. You give us permission to store, process and display them only as needed to provide yabidi to you, as described in our [Privacy Policy](/privacy). You can export your transactions and delete your data at any time.
+The records you enter, your messages and the documents you attach belong to you. You give us permission to store, process and display them only as needed to provide yabidi to you, as described in our [Privacy Policy](/privacy). You can export your transactions and delete your data at any time.
 
 ## Acceptable use
 
@@ -60,7 +61,7 @@ We may suspend or close accounts that break these terms, and we'll tell you why 
 
 ## Changes to yabidi
 
-We keep improving yabidi, so features may change. Some features, such as reading receipts and statements or connecting to banks, are described as coming soon; they're not promised and may change. If we stop providing yabidi, we'll give you reasonable notice and a way to export your data.
+We keep improving yabidi, so features may change. Some features, such as connecting to banks, are described as coming soon; they're not promised and may change. If we stop providing yabidi, we'll give you reasonable notice and a way to export your data.
 
 ## Intellectual property
 
@@ -72,7 +73,7 @@ yabidi is provided "as is" and "as available". To the extent the law allows, we 
 
 ## Limitation of liability
 
-To the extent the law allows, we're not liable for indirect, incidental, special or consequential damages, or for lost profits, money or data, arising from your use of yabidi, including decisions you make based on its figures or the assistant's answers. Our total liability for any claim is limited to the amount you paid us for yabidi in the 12 months before the claim <mark>TODO(legal): confirm the cap</mark>.
+To the extent the law allows, we're not liable for indirect, incidental, special or consequential damages, or for lost profits, money or data, arising from your use of yabidi, including decisions you make based on its figures or the assistant's answers. Our total liability for any claim is limited to the amount you paid us for yabidi in the 12 months before the claim.
 
 Nothing in these terms limits liability that can't be limited by law, such as liability for death or personal injury caused by negligence, or for fraud. If you're a consumer in the EU or the UK, you keep all the rights the law gives you.
 
