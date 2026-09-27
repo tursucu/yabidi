@@ -64,6 +64,7 @@ var opsCases = []struct {
 	{"IkiHaftalikVeAydaIkiKez", testOpsRecurringNewFrequencies},
 	{"FaizTabani", testOpsInterestBasis},
 	{"AsgariOdemeUlkeKurali", testOpsMinimumPaymentRules},
+	{"TutarAdimlariParaBirimine", testOpsCurrencySteps},
 	{"KurDegisseDeBakiyeKaymaz", testOpsEffectPersisted},
 }
 
@@ -1338,6 +1339,32 @@ func testOpsMinimumPaymentRules(t *testing.T, o *opsUser) {
 	expect(t, add(card(uid(32), "200.00", "7500.00", "CAD", nil)), "10.00", "minimumPayment")
 	// Kanada kuralı yabancı para birimli kartta tabansız: 200 × %3.
 	expect(t, add(card(uid(33), "200.00", "7500.00", "USD", nil)), "6.00", "minimumPayment")
+}
+
+// Tutar adımları taban para biriminden: TRY 500 · 250 · 5.000, USD ve CAD 50 · 25 · 500.
+func testOpsCurrencySteps(t *testing.T, o *opsUser) {
+	v := o.view()
+	expect(t, v, "500.00", "debts", "budgetStep")
+	expect(t, v, "100000.00", "debts", "budgetMax")
+
+	o.do(`updateProfile(input: {baseCurrency: "USD"})`)
+	o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": uid(1), "kind": "creditCard", "name": "Quicksilver",
+		"institution": "Capital One", "balance": "2860.00", "cardLimit": "6000.00", "dueDay": 19, "annualInterestPercent": "27.24",
+		"currency": "USD"})
+	o.do(`addAccount(input: $in)`, "$in: AccountFormInput!", map[string]any{"id": uid(2), "kind": "bank", "name": "Checking",
+		"institution": "Chase", "balance": "5000.00", "currency": "USD"})
+	// Varsayılan bütçeler 5 $'a yuvarlanır: market %18 = 720 (TRY'de 50'ye: 700).
+	v = o.do(`createDefaultBudgets(total: "4000.00")`)
+	expect(t, find(get(v, "budget", "lines"), "category", "market"), "720.00", "limit")
+	expect(t, v, "93.52", "debts", "minimumTotal")
+	expect(t, v, "100.00", "debts", "budgetMin") // 93,52 → 50'nin katına yukarı
+	expect(t, v, "10000.00", "debts", "budgetMax")
+	expect(t, v, "50.00", "debts", "budgetStep")
+	// Aşılan bütçenin önerisi 25 $'a yukarı: yeme-içme 400, harcama 412,35 → 425.
+	v = o.addTx(txIn(uid(11), "expense", "412.35", uid(2), map[string]any{"category": "food", "currency": "USD"}))
+	line := find(get(v, "budget", "lines"), "category", "food")
+	expect(t, line, "over", "state")
+	expect(t, line, "425.00", "suggestedLimit")
 }
 
 // Hesabınkinden farklı para birimindeki hareketin etkisi yazıldığı anda saklanır:

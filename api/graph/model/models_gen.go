@@ -181,7 +181,7 @@ type BudgetLine struct {
 	// Sabit gider dolduysa done; aşıldıysa over; %80 ve üstü warning; yoksa normal.
 	State   BudgetState `json:"state"`
 	IsFixed bool        `json:"isFixed"`
-	// Aşılan bütçe için asistanın önerdiği yeni limit: harcama 250'ye yukarı yuvarlanır; aşım yoksa null.
+	// Aşılan bütçe için asistanın önerdiği yeni limit: harcama aşım adımına (TRY 250, USD ve CAD 25) yukarı yuvarlanır; aşım yoksa null.
 	SuggestedLimit *decimal.Decimal `json:"suggestedLimit,omitempty"`
 }
 
@@ -209,17 +209,17 @@ type BudgetOverview struct {
 
 // Kurulumun bütçe adımı (OnbBudgetStep).
 type BudgetStart struct {
-	// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa null.
+	// Geçmişin son en çok 3 ayının ortalama gideri, ortalama adımına (TRY 100, USD ve CAD 10) yuvarlanmış; geçmiş yoksa null.
 	AverageExpense *decimal.Decimal `json:"averageExpense,omitempty"`
 	// Ortalamaya giren ay sayısı (0–3).
 	AverageMonths int `json:"averageMonths"`
 	// Önerilen toplam: kategori bütçelerinin toplamı, tam liraya yuvarlanmış; bütçe yoksa 0.
 	SuggestedTotal decimal.Decimal `json:"suggestedTotal"`
-	// Seçenekler, küçükten büyüğe: önerinin altındaki iki 5.000 katı ve önerinin kendisi (yalnızca artı olanlar).
+	// Seçenekler, küçükten büyüğe: önerinin altındaki iki hazır tutar adımı katı (TRY 5.000, USD ve CAD 500) ve önerinin kendisi (yalnızca artı olanlar).
 	Presets []decimal.Decimal `json:"presets"`
 }
 
-// Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması 500'e yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
+// Sabit olmayan bir bütçe için öneri: son 3 ayın (ilk hareketin ayından sonrası) ortalaması öneri adımına (TRY 500, USD ve CAD 50) yukarı yuvarlanır; mevcut limit bundan düşükse önerilir. Birden çoksa limite göre en çok aşan.
 type BudgetSuggestion struct {
 	Category CategoryKey `json:"category"`
 	// Ortalamaya giren ay sayısı (1–3).
@@ -387,7 +387,7 @@ type DebtsOverview struct {
 	PaidRatio float64 `json:"paidRatio"`
 	// Açık borçların asgari ödemeleri toplamı.
 	MinimumTotal decimal.Decimal `json:"minimumTotal"`
-	// Aylık borç bütçesi kaydırıcısı: en az max(500, minimumTotal 500'e yukarı), en çok 100.000, adım 500.
+	// Aylık borç bütçesi kaydırıcısı, taban para biriminin adımıyla (TRY 500, USD ve CAD 50): en az max(adım, minimumTotal adımın katına yukarı), en çok TRY 100.000 (USD ve CAD 10.000).
 	BudgetMin  decimal.Decimal `json:"budgetMin"`
 	BudgetMax  decimal.Decimal `json:"budgetMax"`
 	BudgetStep decimal.Decimal `json:"budgetStep"`

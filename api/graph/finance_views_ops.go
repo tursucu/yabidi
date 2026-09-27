@@ -869,7 +869,7 @@ func (b *book) createDefaultBudgets(ctx context.Context, total decimal.Decimal) 
 		return nil, nil
 	}
 	ch := &change{}
-	for _, l := range calc.DefaultBudgets(total) {
+	for _, l := range calc.DefaultBudgets(total, calc.StepsFor(b.Rates.Base(), b.Rates)) {
 		ch.fin.UpsertBudgets = append(ch.fin.UpsertBudgets, b.newBudget(l.Category, l.Limit, false))
 	}
 	return ch, nil
@@ -885,7 +885,7 @@ func (b *book) rescaleBudgets(ctx context.Context, total decimal.Decimal) (*chan
 		return nil, nil
 	}
 	ch := &change{}
-	for _, l := range calc.RescaleBudgets(b.State.Budgets, total) {
+	for _, l := range calc.RescaleBudgets(b.State.Budgets, total, calc.StepsFor(b.Rates.Base(), b.Rates)) {
 		if x := b.budgetFor(l.Category); x != nil && calc.Cmp(x.Limit, l.Limit) != 0 {
 			updated := *x
 			updated.Limit = l.Limit

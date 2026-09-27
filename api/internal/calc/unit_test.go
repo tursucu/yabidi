@@ -341,19 +341,22 @@ func TestRecurringSync(t *testing.T) {
 	}
 }
 
+// tryStep TRY'nin (uygulamanın bugünkü) adımları.
+var tryStep = StepsFor("TRY", nil)
+
 func TestBudgetEdges(t *testing.T) {
-	if RescaleBudgets(nil, "1000") == nil {
+	if RescaleBudgets(nil, "1000", tryStep) == nil {
 		t.Error("bütçe yoksa varsayılan dağılım")
 	}
 	budgets := []store.Budget{{Category: CategoryHome, Limit: "12500", IsFixed: true}, {Category: CategoryFood, Limit: "2500"}}
-	if RescaleBudgets(budgets, "15000") != nil || RescaleBudgets(budgets, "0") != nil {
+	if RescaleBudgets(budgets, "15000", tryStep) != nil || RescaleBudgets(budgets, "0", tryStep) != nil {
 		t.Error("değişiklik yok beklenirdi")
 	}
-	got := RescaleBudgets(budgets, "20000")
+	got := RescaleBudgets(budgets, "20000", tryStep)
 	if len(got) != 1 || got[0] != (BudgetLimit{CategoryFood, "7500.00"}) {
 		t.Errorf("sabit korunur %+v", got)
 	}
-	got = RescaleBudgets(budgets, "10000")
+	got = RescaleBudgets(budgets, "10000", tryStep)
 	if len(got) != 2 || got[0].Limit != "8330.00" || got[1].Limit != "1670.00" {
 		t.Errorf("hepsi ölçeklenir %+v", got)
 	}

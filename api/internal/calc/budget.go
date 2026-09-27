@@ -77,12 +77,10 @@ type BudgetStatus struct {
 	State   BudgetState
 	IsFixed bool
 	// SuggestedLimit aşılan bütçe için asistanın önerdiği yeni limit: harcama
-	// 250'nin katına yukarı (AssistantModel); aşım yoksa nil.
+	// aşım adımının (Steps.OverBudget: TRY 250, USD ve CAD 25) katına yukarı
+	// (AssistantModel); aşım yoksa nil.
 	SuggestedLimit *decimal.Decimal
 }
-
-// OverBudgetStep aşılan bütçe önerisinin yuvarlama adımı.
-const OverBudgetStep = 250
 
 // SpentByCategory ayın gider hareketlerinin kategori toplamları (TRY;
 // AppStore.spent(_:in:)). Gelir ve transfer sayılmaz.
@@ -119,6 +117,7 @@ func expenseSums(txs []store.Transaction, rates Rates) (map[string]*apd.Decimal,
 // BudgetStatuses bütçelerin ayki durumu, bütçe sırasıyla (AppStore.budgetStatuses).
 func BudgetStatuses(budgets []store.Budget, txs []store.Transaction, month time.Time, clk Clock, rates Rates) ([]BudgetStatus, MissingRates) {
 	sums, missing := expenseSums(TransactionsInMonth(txs, month, clk), rates)
+	overStep := StepsFor(rates.Base(), rates).OverBudget
 	out := make([]BudgetStatus, 0, len(budgets))
 	for _, b := range budgets {
 		spent := zero()
@@ -129,7 +128,7 @@ func BudgetStatuses(budgets []store.Budget, txs []store.Transaction, month time.
 		state := classify(spent, limit, b.IsFixed)
 		var suggested *decimal.Decimal
 		if state == BudgetOver {
-			v := RoundUpToStep(wire(spent), wire(fromInt(OverBudgetStep)))
+			v := RoundUpToStep(wire(spent), overStep)
 			suggested = &v
 		}
 		out = append(out, BudgetStatus{
@@ -222,15 +221,16 @@ var defaultShares = []struct {
 // DefaultBudgets hiç kategori bütçesi yokken toplamı genel bir başlangıç
 // dağılımıyla böler (AppStore.createDefaultBudgets): ev %30, market %18,
 // yeme-içme %10, faturalar %10, ulaşım %8, alışveriş %8, eğlence %5, sağlık
-// %4, diğer %4, eğitim %3. Her pay 50'nin katına yuvarlanır (yarım yukarı),
-// kalan eve eklenir, sıfır limitler atılır. Toplam ≤ 0 ise nil. Yalnızca
-// kullanıcının hiç bütçesi yokken çağrılır.
-func DefaultBudgets(total decimal.Decimal) []BudgetLimit {
+// %4, diğer %4, eğitim %3. Her pay taban para biriminin yuvarlama adımının
+// (Steps.DefaultBudget: TRY 50, USD ve CAD 5) katına yuvarlanır (yarım
+// yukarı), kalan eve eklenir, sıfır limitler atılır. Toplam ≤ 0 ise nil.
+// Yalnızca kullanıcının hiç bütçesi yokken çağrılır.
+func DefaultBudgets(total decimal.Decimal, steps Steps) []BudgetLimit {
 	t := num(total)
 	if t.Sign() <= 0 {
 		return nil
 	}
-	fifty := fromInt(50)
+	fifty := num(steps.DefaultBudget)
 	limits := make([]*apd.Decimal, len(defaultShares))
 	sum := zero()
 	for i, s := range defaultShares {
@@ -251,14 +251,15 @@ func DefaultBudgets(total decimal.Decimal) []BudgetLimit {
 // RescaleBudgets kurulumda bütçe toplamı değişince kategori bütçelerini eski
 // paylarına göre yeniden dağıtır (OnboardingFlow.applyBudget). Sabit giderler
 // (kira) korunur; hedef sabitlerin toplamından küçük ya da eşitse veya
-// sabitler zaten toplamın tamamıysa hepsi ölçeklenir. Her limit 10'un katına
+// sabitler zaten toplamın tamamıysa hepsi ölçeklenir. Her limit taban para
+// biriminin ölçekleme adımının (Steps.Rescale: TRY 10, USD ve CAD 1) katına
 // yuvarlanır (yarım yukarı), kalan en büyük limite (eşitse ilkine) eklenir,
 // eksi limit 0 olur. Sonuç bütçe sırasıyla, kategori başına yeni limittir
 // (setBudget ile yazılır). Bütçe yoksa DefaultBudgets kullanılır; hedef ≤ 0,
 // mevcut toplam ≤ 0 ya da hedef mevcut toplama eşitse nil.
-func RescaleBudgets(budgets []store.Budget, total decimal.Decimal) []BudgetLimit {
+func RescaleBudgets(budgets []store.Budget, total decimal.Decimal, steps Steps) []BudgetLimit {
 	if len(budgets) == 0 {
-		return DefaultBudgets(total)
+		return DefaultBudgets(total, steps)
 	}
 	target := num(total)
 	current, fixed := zero(), zero()
@@ -279,7 +280,7 @@ func RescaleBudgets(budgets []store.Budget, total decimal.Decimal) []BudgetLimit
 	if base.Sign() <= 0 {
 		return nil
 	}
-	ten := fromInt(10)
+	ten := num(steps.Rescale)
 	var cats []string
 	var limits []*apd.Decimal
 	sum := zero()

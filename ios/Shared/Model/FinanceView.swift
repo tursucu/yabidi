@@ -110,13 +110,14 @@ enum InterestBasis: String, Codable, Equatable, Sendable {
 
 /// Kurulumun bütçe adımı (sunucu).
 struct BudgetStart: Codable, Equatable, Sendable {
-    /// Geçmişin son en çok 3 ayının ortalama gideri, 100'e yuvarlanmış; geçmiş yoksa nil.
+    /// Geçmişin son en çok 3 ayının ortalama gideri, taban para biriminin adımına yuvarlanmış (TRY 100, USD 10); geçmiş
+    /// yoksa nil.
     var averageExpense: Decimal?
     /// Ortalamaya giren ay sayısı (en çok 3).
     var averageMonths = 0
     /// Önerilen toplam: kategori bütçelerinin toplamı (tam lira); bütçe yoksa 0.
     var suggestedTotal: Decimal = 0
-    /// Seçenekler, küçükten büyüğe (önerinin altındaki iki 5.000 katı ve önerinin kendisi).
+    /// Seçenekler, küçükten büyüğe (önerinin altındaki iki hazır tutar adımı katı, TRY 5.000 ve USD 500, ve önerinin kendisi).
     var presets: [DecimalText] = []
 }
 
@@ -210,7 +211,7 @@ struct BudgetLine: Codable, Equatable, Sendable {
     var usedPercent: Int
     var state: BudgetState
     var isFixed: Bool
-    /// Aşılan bütçede önerilen yeni limit (harcama, 250'nin katına yukarı).
+    /// Aşılan bütçede önerilen yeni limit (harcama, taban para biriminin aşım adımına yukarı: TRY 250, USD 25).
     var suggestedLimit: Decimal?
 }
 

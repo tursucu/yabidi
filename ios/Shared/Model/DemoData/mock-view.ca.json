@@ -222,6 +222,8 @@
       "averageExpense": "3700.00",
       "averageMonths": 3,
       "presets": [
+        "4000.00",
+        "4500.00",
         "4600.00"
       ],
       "suggestedTotal": "4600.00"
@@ -673,9 +675,9 @@
         ],
         "totalInterest": "1794.78"
       },
-      "budgetMax": "100000.00",
-      "budgetMin": "1000.00",
-      "budgetStep": "500.00",
+      "budgetMax": "10000.00",
+      "budgetMin": "600.00",
+      "budgetStep": "50.00",
       "closedCount": 0,
       "interestDifference": "0.00",
       "items": [
