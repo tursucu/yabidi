@@ -2025,6 +2025,46 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("assistant.sim.updatePlan", defaultValue: "Update plan", locale: L10n.locale, bundle: .main)
     }
 
+    /// Change assistant language
+    static var assistantSpeechChangeLanguage: LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.changeLanguage", defaultValue: "Change assistant language", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Download
+    static var assistantSpeechDownloadAction: LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.download.action", defaultValue: "Download", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The download didn’t finish. Check your connection and try again.
+    static var assistantSpeechDownloadFailed: LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.download.failed", defaultValue: "The download didn’t finish. Check your connection and try again.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your speech is transcribed on your iPhone. To listen in this language, iPhone downloads a speech model once.
+    static var assistantSpeechDownloadMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.download.message", defaultValue: "Your speech is transcribed on your iPhone. To listen in this language, iPhone downloads a speech model once.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Downloading… %@
+    static func assistantSpeechDownloadProgress(percent: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.download.progress", defaultValue: "Downloading… \(percent)", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Download %@ speech recognition?
+    static func assistantSpeechDownloadTitle(languageName: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.download.title", defaultValue: "Download \(languageName) speech recognition?", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Your speech is only transcribed on your iPhone. To add this language, add its keyboard and turn on Dictation in Settings › General › Keyboard, or choose another assistant language. You can keep typing in the meantime.
+    static var assistantSpeechUnsupportedMessage: LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.unsupported.message", defaultValue: "Your speech is only transcribed on your iPhone. To add this language, add its keyboard and turn on Dictation in Settings › General › Keyboard, or choose another assistant language. You can keep typing in the meantime.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// %@ speech recognition isn’t on this iPhone
+    static func assistantSpeechUnsupportedTitle(languageName: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistant.speech.unsupported.title", defaultValue: "\(languageName) speech recognition isn’t on this iPhone", locale: L10n.locale, bundle: .main)
+    }
+
     /// your card
     static var assistantStatementCardFallbackName: LocalizedStringResource {
         LocalizedStringResource("assistant.statement.cardFallbackName", defaultValue: "your card", locale: L10n.locale, bundle: .main)
@@ -2223,6 +2263,21 @@ nonisolated extension LocalizedStringResource {
     /// Chat history
     static var assistantSettingsHistoryHeader: LocalizedStringResource {
         LocalizedStringResource("assistantSettings.history.header", defaultValue: "Chat history", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Automatic
+    static var assistantSettingsLanguageAutomatic: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.language.automatic", defaultValue: "Automatic", locale: L10n.locale, bundle: .main)
+    }
+
+    /// The assistant listens, speaks, and replies in %@. Automatic follows the app’s language.
+    static func assistantSettingsLanguageFootnote(languageName: String) -> LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.language.footnote", defaultValue: "The assistant listens, speaks, and replies in \(languageName). Automatic follows the app’s language.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Assistant language
+    static var assistantSettingsLanguageTitle: LocalizedStringResource {
+        LocalizedStringResource("assistantSettings.language.title", defaultValue: "Assistant language", locale: L10n.locale, bundle: .main)
     }
 
     /// Couldn’t load your settings.
@@ -6400,9 +6455,9 @@ nonisolated extension LocalizedStringResource {
         LocalizedStringResource("settings.security.assistant", defaultValue: "Assistant and AI", locale: L10n.locale, bundle: .main)
     }
 
-    /// Data sharing, memory and chat history
+    /// Language, data sharing, memory, and chat history
     static var settingsSecurityAssistantSubtitle: LocalizedStringResource {
-        LocalizedStringResource("settings.security.assistantSubtitle", defaultValue: "Data sharing, memory and chat history", locale: L10n.locale, bundle: .main)
+        LocalizedStringResource("settings.security.assistantSubtitle", defaultValue: "Language, data sharing, memory, and chat history", locale: L10n.locale, bundle: .main)
     }
 
     /// Lock with Face ID
@@ -7298,6 +7353,16 @@ nonisolated extension LocalizedStringResource {
     /// Open Settings
     static var voicePermissionOpenSettings: LocalizedStringResource {
         LocalizedStringResource("voice.permission.openSettings", defaultValue: "Open Settings", locale: L10n.locale, bundle: .main)
+    }
+
+    /// Only a basic voice is installed for this language. You can download a higher-quality %@ voice in Settings › Accessibility › Spoken Content › Voices.
+    static func voiceQualityHintMessage(languageName: String) -> LocalizedStringResource {
+        LocalizedStringResource("voice.qualityHint.message", defaultValue: "Only a basic voice is installed for this language. You can download a higher-quality \(languageName) voice in Settings › Accessibility › Spoken Content › Voices.", locale: L10n.locale, bundle: .main)
+    }
+
+    /// A more natural voice
+    static var voiceQualityHintTitle: LocalizedStringResource {
+        LocalizedStringResource("voice.qualityHint.title", defaultValue: "A more natural voice", locale: L10n.locale, bundle: .main)
     }
 
     /// Your consent is needed

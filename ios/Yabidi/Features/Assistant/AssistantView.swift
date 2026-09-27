@@ -191,6 +191,10 @@ struct AssistantView: View {
                 .transition(.opacity)
             }
             if voice.isActive {
+                if voice.showsVoiceQualityHint {
+                    AsstVoiceQualityHint { voice.dismissVoiceQualityHint() }
+                        .transition(.opacity)
+                }
                 AsstVoicePanel(voice: voice)
                     .transition(.opacity)
             } else {
@@ -202,6 +206,7 @@ struct AssistantView: View {
         .padding(.bottom, YBSpace.s3)
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: model.canSend(store))
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: voice.isActive)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: voice.showsVoiceQualityHint)
     }
 
     /// `yb-composer`: cam "+" dairesi ve cam giriş alanı (tek satırda kapsül, 4 satıra kadar büyür).

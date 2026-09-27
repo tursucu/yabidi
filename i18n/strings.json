@@ -8846,25 +8846,9 @@
   "plural": false,
   "maxChars": null,
   "notes": "Apple hint style: starts with a verb and describes the result.",
-  "de": {
-   "value": "Öffnet die Tastatur, damit du mit ihrem Mikrofon diktieren kannst.",
-   "state": "machine"
-  },
   "fr": {
    "state": "machine",
    "value": "Vos paroles sont transcrites sur votre téléphone. Vous pouvez les corriger avant l’envoi."
-  },
-  "it": {
-   "value": "Apre la tastiera per dettare con il microfono.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "Abre el teclado para que puedas dictar con su micrófono.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Opent het toetsenbord, zodat je met de microfoon kunt dicteren.",
-   "state": "machine"
   }
  },
  {
@@ -10710,7 +10694,7 @@
    }
   ],
   "plural": false,
-  "maxChars": 18,
+  "maxChars": 22,
   "notes": "Plain String literal in AsstItem.installmentText, not localized today (see stringParam hazard).",
   "de": {
    "value": "Rate %1$lld von %2$lld",
@@ -10721,11 +10705,6 @@
    "value": "Échéance %1$lld sur %2$lld",
    "state": "machine",
    "short": "Échéance %1$lld/%2$lld"
-  },
-  "fr-CA": {
-   "value": "Versement %1$lld sur %2$lld",
-   "short": "Versement %1$lld/%2$lld",
-   "state": "machine"
   },
   "it": {
    "value": "Rata %1$lld di %2$lld",
@@ -10739,6 +10718,11 @@
    "value": "Termijn %1$lld van %2$lld",
    "state": "machine",
    "short": "Termijn %1$lld/%2$lld"
+  },
+  "fr-CA": {
+   "value": "Versement %1$lld sur %2$lld",
+   "short": "Versement %1$lld/%2$lld",
+   "state": "machine"
   }
  },
  {
@@ -14671,6 +14655,185 @@
   }
  },
  {
+  "id": "assistant.speech.changeLanguage",
+  "surface": "ios",
+  "tr": "Asistan dilini değiştir",
+  "en": "Change assistant language",
+  "enState": "machine",
+  "context": "Assistant › speech language sheets: button that opens the assistant language menu (Automatic, Türkçe, English, Français).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Changer la langue de l’assistant",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.download.action",
+  "surface": "ios",
+  "tr": "İndir",
+  "en": "Download",
+  "enState": "machine",
+  "context": "Assistant › speech model download sheet: primary button.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 18,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Télécharger",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.download.failed",
+  "surface": "ios",
+  "tr": "İndirme tamamlanamadı. Bağlantını kontrol edip tekrar dene.",
+  "en": "The download didn’t finish. Check your connection and try again.",
+  "enState": "machine",
+  "context": "Assistant › speech model download sheet: error when the download fails.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Le téléchargement n’a pas abouti. Vérifiez votre connexion et réessayez.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.download.message",
+  "surface": "ios",
+  "tr": "Konuşman telefonda yazıya dökülür. Bu dilde dinlemek için iPhone konuşma modelini bir kez indirir.",
+  "en": "Your speech is transcribed on your iPhone. To listen in this language, iPhone downloads a speech model once.",
+  "enState": "machine",
+  "context": "Assistant › speech model download sheet: message under the title.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Votre voix est transcrite sur votre iPhone. Pour écouter dans cette langue, l’iPhone télécharge une seule fois un modèle vocal.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.download.progress",
+  "surface": "ios",
+  "tr": "İndiriliyor… %@",
+  "en": "Downloading… %@",
+  "enState": "machine",
+  "context": "Assistant › speech model download sheet: progress under the buttons while downloading.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "percent",
+    "type": "percent",
+    "source": "Fmt.percent(progress * 100)",
+    "meaning": "download progress",
+    "example": "42%"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Téléchargement… %@",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.download.title",
+  "surface": "ios",
+  "tr": "%@ konuşma tanıma indirilsin mi?",
+  "en": "Download %@ speech recognition?",
+  "enState": "machine",
+  "context": "Assistant › sheet before dictation or voice chat when the speech model for the assistant language is not on the iPhone yet. %@ is the language name in the UI language (tr \"Fransızca\", en \"French\", fr \"français\").",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "languageName",
+    "type": "string",
+    "source": "AsstLanguage.displayName(code)",
+    "meaning": "name of the assistant language in the UI language, as used inside a sentence",
+    "example": "French (tr \"Fransızca\", fr \"français\")"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Télécharger la reconnaissance vocale en %@ ?",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.unsupported.message",
+  "surface": "ios",
+  "tr": "Konuşman yalnızca telefonda yazıya dökülür. Bu dili eklemek için Ayarlar › Genel › Klavye’de bu dilin klavyesini ekleyip Dikte’yi aç ya da başka bir asistan dili seç. Bu arada yazarak devam edebilirsin.",
+  "en": "Your speech is only transcribed on your iPhone. To add this language, add its keyboard and turn on Dictation in Settings › General › Keyboard, or choose another assistant language. You can keep typing in the meantime.",
+  "enState": "machine",
+  "context": "Assistant › on-device speech recognition unavailable sheet: next steps (iOS Settings path, change language, keep typing).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Votre voix n’est transcrite que sur votre iPhone. Pour ajouter cette langue, ajoutez son clavier et activez la dictée dans Réglages › Général › Clavier, ou choisissez une autre langue pour l’assistant. En attendant, vous pouvez continuer à écrire.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistant.speech.unsupported.title",
+  "surface": "ios",
+  "tr": "Bu iPhone’da %@ konuşma tanıma yok",
+  "en": "%@ speech recognition isn’t on this iPhone",
+  "enState": "machine",
+  "context": "Assistant › sheet when on-device speech recognition is not available for the assistant language. %@ is the language name in the UI language (tr \"Fransızca\", en \"French\", fr \"français\").",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "languageName",
+    "type": "string",
+    "source": "AsstLanguage.displayName(code)",
+    "meaning": "name of the assistant language in the UI language, as used inside a sentence",
+    "example": "French (tr \"Fransızca\", fr \"français\")"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Pas de reconnaissance vocale en %@ sur cet iPhone",
+   "state": "machine"
+  }
+ },
+ {
   "id": "assistant.statement.cardFallbackName",
   "surface": "ios",
   "tr": "Kart",
@@ -15703,6 +15866,72 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "Historique des conversations",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.language.automatic",
+  "surface": "ios",
+  "tr": "Otomatik",
+  "en": "Automatic",
+  "enState": "machine",
+  "context": "Assistant language option and row value: follow the app’s language (English when the app is in another language). The other options are the language names in their own language (Türkçe, English, Français) and are not translated.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 14,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Automatique",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.language.footnote",
+  "surface": "ios",
+  "tr": "Asistan %@ dinler, konuşur ve cevap verir. Otomatik, uygulamanın dilini izler.",
+  "en": "The assistant listens, speaks, and replies in %@. Automatic follows the app’s language.",
+  "enState": "machine",
+  "context": "Settings › Assistant & AI › footnote under the assistant language row. %@ is the current assistant language, named in the UI language (tr \"İngilizce\", en \"English\", fr \"anglais\").",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "languageName",
+    "type": "string",
+    "source": "AsstLanguage.displayName(code)",
+    "meaning": "name of the assistant language in the UI language, as used inside a sentence",
+    "example": "French (tr \"Fransızca\", fr \"français\")"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "L’assistant écoute, parle et répond en %@. Automatique suit la langue de l’app.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "assistantSettings.language.title",
+  "surface": "ios",
+  "tr": "Asistan dili",
+  "en": "Assistant language",
+  "enState": "machine",
+  "context": "Settings › Assistant & AI › row title: the language the assistant listens, speaks and replies in (menu: Automatic, Türkçe, English, Français).",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/AssistantSettingsView.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": 24,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Langue de l’assistant",
    "state": "machine"
   }
  },
@@ -39598,7 +39827,7 @@
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 14,
+  "maxChars": 30,
   "de": {
    "value": "Datenschutz",
    "state": "machine"
@@ -39632,7 +39861,7 @@
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 14,
+  "maxChars": 30,
   "de": {
    "value": "Nutzungsbedingungen",
    "state": "machine",
@@ -40125,25 +40354,9 @@
   "placeholders": [],
   "plural": false,
   "maxChars": null,
-  "de": {
-   "value": "Für diesen Apple Account wurde kein Abo für yabidi Premium gefunden.",
-   "state": "machine"
-  },
   "fr": {
    "state": "machine",
    "value": "Aucun abonnement yabidi Premium actif n’a été trouvé pour ce compte Apple."
-  },
-  "it": {
-   "value": "Nessun abbonamento a yabidi Premium trovato per questo Apple Account.",
-   "state": "machine"
-  },
-  "es": {
-   "value": "No se ha encontrado ninguna suscripción a yabidi Premium para esta Cuenta de Apple.",
-   "state": "machine"
-  },
-  "nl": {
-   "value": "Er is geen abonnement op yabidi Premium gevonden voor dit Apple Account.",
-   "state": "machine"
   }
  },
  {
@@ -46256,8 +46469,8 @@
  {
   "id": "settings.security.assistantSubtitle",
   "surface": "ios",
-  "tr": "Veri paylaşımı, hafıza ve sohbet geçmişi",
-  "en": "Data sharing, memory and chat history",
+  "tr": "Dil, veri paylaşımı, hafıza ve sohbet geçmişi",
+  "en": "Language, data sharing, memory, and chat history",
   "enState": "machine",
   "context": "Profile › Security and privacy: subtitle under the Assistant and AI row.",
   "locations": [
@@ -46265,11 +46478,11 @@
   ],
   "placeholders": [],
   "plural": false,
-  "maxChars": 44,
+  "maxChars": 56,
   "notes": "Row added on main by the assistant team (AssistantSettingsView); localized during the i18n merge.",
   "fr": {
-   "value": "Partage des données, mémoire et historique",
-   "state": "machine"
+   "state": "machine",
+   "value": "Langue, partage des données, mémoire et historique"
   }
  },
  {
@@ -52342,6 +52555,53 @@
   "notes": "Added by the i18n refactor, phase 2 (27 Sep 2026).",
   "fr": {
    "value": "Ouvrir Réglages",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.qualityHint.message",
+  "surface": "ios",
+  "tr": "Bu dil için yalnızca temel ses yüklü. Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler’den %@ için daha kaliteli bir ses indirebilirsin.",
+  "en": "Only a basic voice is installed for this language. You can download a higher-quality %@ voice in Settings › Accessibility › Spoken Content › Voices.",
+  "enState": "machine",
+  "context": "Voice chat › one-time tip: where to download a better system voice (iOS Settings path). %@ is the assistant language named in the UI language (tr \"İngilizce\", en \"English\", fr \"anglais\").",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [
+   {
+    "token": "%@",
+    "name": "languageName",
+    "type": "string",
+    "source": "AsstLanguage.displayName(code)",
+    "meaning": "name of the assistant language in the UI language, as used inside a sentence",
+    "example": "French (tr \"Fransızca\", fr \"français\")"
+   }
+  ],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Seule une voix de base est installée pour cette langue. Vous pouvez télécharger une voix de meilleure qualité en %@ dans Réglages › Accessibilité › Contenu énoncé › Voix.",
+   "state": "machine"
+  }
+ },
+ {
+  "id": "voice.qualityHint.title",
+  "surface": "ios",
+  "tr": "Daha doğal bir ses",
+  "en": "A more natural voice",
+  "enState": "machine",
+  "context": "Voice chat › one-time tip above the voice panel when only a basic system voice is installed for the assistant language.",
+  "locations": [
+   "ios/Yabidi/Features/Assistant/Voice/VoiceViews.swift"
+  ],
+  "placeholders": [],
+  "plural": false,
+  "maxChars": null,
+  "notes": "Added with the assistant language setting (27 Sep 2026).",
+  "fr": {
+   "value": "Une voix plus naturelle",
    "state": "machine"
   }
  },

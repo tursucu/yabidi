@@ -426,6 +426,8 @@ enum AsstSheet: Identifiable, Equatable {
     case microphone(voiceMode: Bool)
     /// İzin kapalı: Ayarlar'a yönlendirme.
     case microphoneDenied
+    /// Asistan dilinde telefondaki konuşma tanıma hazır değil: model indirme ya da dil değiştirme.
+    case speechLanguage(AsstSpeechIssue)
     /// Asistan cevabını bildirme.
     case report(UUID)
 
@@ -434,8 +436,31 @@ enum AsstSheet: Identifiable, Equatable {
         case .consent: "consent"
         case .microphone(let voiceMode): "microphone-\(voiceMode)"
         case .microphoneDenied: "microphoneDenied"
+        case .speechLanguage(let issue): "speechLanguage-\(issue.kind.rawValue)-\(issue.voiceMode)"
         case .report(let id): "report-\(id)"
         }
+    }
+}
+
+/// Konuşma tanımanın asistan dilinde hazır olmaması: dil modeli bir kez indirilecek ya da bu telefonda o dilde tanıma
+/// yok. Sayfa sonraki adımı söyler (indir ya da dili değiştir); kapanınca dinleme başlamaz, yazarak devam edilir.
+struct AsstSpeechIssue: Equatable, Sendable {
+    enum Kind: String, Sendable { case needsDownload, unsupported }
+
+    var kind: Kind
+    /// Sesli sohbetten mi (değilse dikte).
+    var voiceMode: Bool
+}
+
+extension AsstSpeechIssue {
+    /// Hazırsa nil.
+    init?(_ availability: SpeechAvailability, voiceMode: Bool) {
+        switch availability {
+        case .ready: return nil
+        case .needsDownload: kind = .needsDownload
+        case .unsupported: kind = .unsupported
+        }
+        self.voiceMode = voiceMode
     }
 }
 
@@ -509,9 +534,13 @@ final class AssistantModel {
     @ObservationIgnored weak var turnObserver: (any AssistantTurnObserver)?
     /// Sesli sohbet cevabı okurken VoiceOver duyurusu yapılmaz.
     @ObservationIgnored var suppressAnnouncements = false
-    /// Sunucuya ulaşılamayınca cihazdaki asistan cevaplar mı: yalnızca Türkçede (kural tabanlı asistan Türkçe anlar);
-    /// diğer dillerde hata satırı ve "Tekrar dene".
-    @ObservationIgnored var allowsLocalFallback = AsstLanguage.supportsLocalEngine
+    /// Sunucuya ulaşılamayınca cihazdaki asistan cevaplar mı: yalnızca asistan dili Türkçeyken (kural tabanlı asistan
+    /// Türkçe anlar); diğer dillerde hata satırı ve "Tekrar dene". Testler sabitler.
+    @ObservationIgnored var allowsLocalFallbackOverride: Bool?
+    var allowsLocalFallback: Bool {
+        get { allowsLocalFallbackOverride ?? AsstLanguage.supportsLocalEngine }
+        set { allowsLocalFallbackOverride = newValue }
+    }
 
     /// Onayın sunucu tarafı (`/v1/me/ai-consent`); testlerde sahte.
     @ObservationIgnored lazy var consentService: any AIConsentServicing = AIConsentService.shared

@@ -10,32 +10,56 @@ protocol SpeechSpeaking: AnyObject {
     func stop()
     /// Sıra boşalınca (okuma bitti ya da kesildi) çağrılır.
     var onIdle: (() -> Void)? { get set }
+    /// Dilde yalnızca varsayılan kalitede ses mi yüklü (daha iyi ses indirme ipucu).
+    func hasOnlyDefaultVoice(for locale: Locale) -> Bool
 }
 
-/// `AVSpeechSynthesizer` ile okuma: dilin cihazdaki en iyi sesi (premium > gelişmiş > varsayılan; bölgesi uyan önce).
-/// Uygulamanın ses oturumunu kullanır (`.playAndRecord`, hoparlörden). VoiceOver kullanıcısının hız ve ses
-/// tercihleri geçerlidir.
+extension SpeechSpeaking {
+    func hasOnlyDefaultVoice(for locale: Locale) -> Bool { false }
+}
+
+/// `AVSpeechSynthesizer` ile okuma: asistan dilinin cihazdaki en iyi sesi (premium > gelişmiş > varsayılan; bölgesi uyan
+/// önce). Dil değişince (Ayarlar › Asistan dili) ses yeniden seçilir. Uygulamanın ses oturumunu kullanır
+/// (`.playAndRecord`, hoparlörden). VoiceOver kullanıcısının hız ve ses tercihleri geçerlidir.
 @MainActor
 final class SystemSpeechOutput: NSObject, SpeechSpeaking, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     private var pending = 0
-    private let voice: AVSpeechSynthesisVoice?
+    private let locale: () -> Locale
+    private var voice: AVSpeechSynthesisVoice?
+    private var voiceTag: String?
     var onIdle: (() -> Void)?
 
     var isSpeaking: Bool { pending > 0 }
 
-    init(locale: Locale = AsstLanguage.locale) {
-        voice = Self.bestVoice(for: locale)
+    init(locale: @escaping () -> Locale = { AsstLanguage.locale }) {
+        self.locale = locale
         super.init()
         synthesizer.delegate = self
         synthesizer.usesApplicationAudioSession = true
+    }
+
+    /// Asistan dilinin sesi; dil değiştiyse yeniden seçilir.
+    private var currentVoice: AVSpeechSynthesisVoice? {
+        let current = locale()
+        let tag = current.identifier(.bcp47)
+        if tag != voiceTag {
+            voice = Self.bestVoice(for: current)
+            voiceTag = tag
+        }
+        return voice
+    }
+
+    func hasOnlyDefaultVoice(for locale: Locale) -> Bool {
+        guard let best = Self.bestVoice(for: locale) else { return true }
+        return best.quality != .premium && best.quality != .enhanced
     }
 
     func enqueue(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let utterance = AVSpeechUtterance(string: trimmed)
-        utterance.voice = voice
+        utterance.voice = currentVoice
         utterance.prefersAssistiveTechnologySettings = true
         utterance.postUtteranceDelay = 0.05
         pending += 1
