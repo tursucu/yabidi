@@ -14,8 +14,43 @@ Bu klasördeki JSON dosyaları yabidi'nin platformdan bağımsız kurallarını 
 | `turkish-suffix.json` | Türkçe ekler: iyelik, bulunma, ayrılma, yönelme, -ki, de/da | `TurkishSuffix` |
 | `chart-axis.json` | Grafik ekseni etiketi ve yuvarlak adım | `ChartAxis` |
 | `mock-data.json` | MockData'nın JSON dışa aktarımı; modellerin Codable biçimi | `MockData`, modeller |
+| `mock-view.json` | Türkiye örnek veri modunun görünümü; sunucu `mock-data.json`'dan hesaplar | `FinanceView.demoFile` |
+| `mock-data.us.json`, `mock-data.ca.json` | ABD ve Kanada örnek verisi (aynı şema, elle yazılır) | `DemoMarket`, modeller |
+| `mock-view.us.json`, `mock-view.ca.json` | ABD ve Kanada örnek görünümü; sunucu hesaplar | `FinanceView.demoFile(for:)` |
+| `demo-chat.us.json`, `demo-chat.ca.json`, `demo-chat.tr.json` | Ekran görüntüleri için örnek sohbet; rakamlar setin görünümünden | `DemoChatTests` |
+| `widget-summary.json` | Widget özeti (`GET /v1/widget/summary`): örnek verinin 26 Eylül özeti, tutarlar açık ve gizli. API üretir (`go test ./internal/widget -update`) | `WidgetSummary` |
 
 `chat-scope.jsonl` ve `fixtures/` API tarafınındır; biçimlerini API belgeler, iOS testleri bunlara bakmaz.
+
+## Pazara göre örnek setler
+
+İlk yayın ABD, Kanada ve Türkiye'de. Ekran görüntüleri ve testler hangi pazarın setiyse onu gösterir. Sürüm derlemesinde örnek veri yalnızca `-ybDemoData` argümanıyla açılır (`docs/decisions/launch-v1.md` §5).
+
+- **Seçim (uygulama, `DemoMarket`; yalnızca örnek veri modunda açılışta):**
+  1. `-ybDemoMarket us|ca|tr` argümanı.
+  2. Cihazın ilk dili Türkçeyse Türkiye.
+  3. Cihaz bölgesi: US, CA, TR; diğer bölgeler ve bölge yoksa ABD.
+  - Gerçek modda (SwiftUI önizlemeleri, uygulama içi testler, widget galerisi) örnek görünüm Türkiye setidir.
+  - Ayrıntı: `docs/decisions/markets-and-localization.md` §4.
+- **Ortak düzen:** üç set de 26 Eylül 2026 Cumartesi 12:00'dedir, setin saat diliminde. Kimlikler aynı görevdedir, bu yüzden `ios/scripts/snap.sh` her sette aynı ekranları açar:
+  - `0A…01` ana banka hesabı;
+  - `0A…05` ödeme sayfasının kartı (ABD ve Kanada'da kapatılan kart);
+  - `0B…01` bugünün market alışverişi (TR setinde fişli);
+  - `0C…01` acil durum fonu.
+- **Hikâye:** sağlıklı, orta gelirli bir hane ve iki gerçekçi sorun.
+  - Yeme-içme bütçesi sınırda (%86 ABD, %85 Kanada); başka aşım yok, toplam bütçe normalde.
+  - Bir kart kapatılıyor: başlangıç borcu bugünkünden büyük, bu ay ödeme yapıldı.
+  - Maaş iki haftada birdir (11 ve 25 Eylül; Temmuz'da üç maaş). Uygulamada iki haftalık tekrar olmadığı için maaş tekrarlayan listesinde yoktur.
+- **Tarihler** setin saat dilimiyle yazılır: New York ve Toronto'da `-04:00`, Türkiye'de `+03:00`.
+- **Faiz:** `monthlyInterestPercent` ABD ve Kanada'da APR ÷ 12'dir, 4 ondalığa yuvarlanır (ör. %27,24 → `2.27`, %20,99 → `1.7492`).
+- **Asgari ödeme:** ABD'de %1 + aylık faizin sabit karşılığı; Kanada'da bakiyenin %3'ü.
+- **Metinler** (hesap, hareket, hedef ve bildirim adları) kullanıcının dilindedir: ABD ve Kanada'da İngilizce.
+- **Sabit seriler** (geçmiş aylar, Ağustos'un kategori harcamaları ve birikimli harcaması, abonelik zammı) `calc.DemoFixedFor`'dadır.
+  - Geçmiş veri dosyasındaki `history` ile aynıdır ve testte denetlenir.
+- **Örnek sohbetler** (`demo-chat.*.json`) üç turdur: asistan bir hareket ekler (`propose_transactions`), yeme-içme sorusunu veriden cevaplar (`query_transactions`) ve borç planını simüle eder (`simulate_debt_extra`).
+  - `facts` her rakamın görünümdeki yolunu, değerini ve metindeki yazımını verir.
+  - Araç girdileri sohbet protokolünün biçimindedir (`api/README.md` › Araçlar).
+  - Testler (`api/internal/calc/demoexport`, iOS `DemoChatTests`) rakamları görünümle karşılaştırır.
 
 ## Yazım kuralları
 
@@ -37,6 +72,13 @@ cd ios && swift test
 
 ```bash
 cd ios && YB_WRITE_SPEC=1 swift test --filter MockData
+```
+
+Örnek görünümleri (`mock-view.json`, `mock-view.us.json`, `mock-view.ca.json`) sunucu üretir. Veri ya da hesaplar değişince yeniden üret ve uygulamadaki kopyaları güncelle:
+
+```bash
+cd api && go test ./internal/calc/demoexport -update
+cp spec/mock-view*.json ios/Shared/Model/DemoData/
 ```
 
 iOS testleri `ios/Tests/YabidiModelTests/` altındadır ve fikstürleri depo köküne göre bulur. Yeni bir fikstür eklenip `SpecCoverageTests.covered` listesine ve bir teste bağlanmazsa kapsam testi hata verir.

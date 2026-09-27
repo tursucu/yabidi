@@ -115,7 +115,7 @@ struct PlanAmountField: View {
                     .ybAmountMedium()
                     .foregroundStyle(.ybText)
                     .accessibilityLabel(accessibilityTitle)
-                Text("₺")
+                Text(verbatim: Fmt.symbol(for: Fmt.defaultCurrency))
                     .ybAmountMedium()
                     .foregroundStyle(text.isEmpty ? Color.ybTextTertiary : Color.ybText)
                     .accessibilityHidden(true)

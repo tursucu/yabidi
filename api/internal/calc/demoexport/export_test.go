@@ -17,13 +17,25 @@ import (
 	"github.com/tursucu/yabidi/api/internal/calc"
 )
 
-var update = flag.Bool("update", false, "spec/mock-view.json dosyasını yeniden yaz")
+var update = flag.Bool("update", false, "spec/mock-view*.json dosyalarını yeniden yaz")
 
 func specPath(name string) string { return filepath.Join("..", "..", "..", "..", "spec", name) }
 
-func build(t *testing.T) []byte {
+// setFor pazarın seti (tr, us, ca).
+func setFor(t *testing.T, market string) Set {
 	t.Helper()
-	mock, err := os.ReadFile(specPath("mock-data.json"))
+	for _, s := range Sets() {
+		if s.Market == market {
+			return s
+		}
+	}
+	t.Fatalf("%s seti yok", market)
+	return Set{}
+}
+
+func build(t *testing.T, set Set) []byte {
+	t.Helper()
+	mock, err := os.ReadFile(specPath(set.Data))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +43,7 @@ func build(t *testing.T) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := Build(mock, string(query))
+	v, err := Build(set, mock, string(query))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,23 +54,28 @@ func build(t *testing.T) []byte {
 	return out
 }
 
-// TestMockView spec/mock-view.json güncel mi (üretim deterministik: saat sabit,
-// anahtarlar sıralı). Güncellemek için: go test ./internal/calc/demoexport -update
+// TestMockView her setin görünüm dosyası (spec/mock-view.json, mock-view.us.json,
+// mock-view.ca.json) güncel mi (üretim deterministik: saat sabit, anahtarlar
+// sıralı). Güncellemek için: go test ./internal/calc/demoexport -update
 func TestMockView(t *testing.T) {
-	got := build(t)
-	path := specPath("mock-view.json")
-	if *update {
-		if err := os.WriteFile(path, got, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("yazıldı: %s (%d bayt)", path, len(got))
-	}
-	want, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("%s yok: go test ./internal/calc/demoexport -update", path)
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatalf("spec/mock-view.json güncel değil: go test ./internal/calc/demoexport -update")
+	for _, set := range Sets() {
+		t.Run(set.Market, func(t *testing.T) {
+			got := build(t, set)
+			path := specPath(set.View)
+			if *update {
+				if err := os.WriteFile(path, got, 0o644); err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("yazıldı: %s (%d bayt)", path, len(got))
+			}
+			want, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("%s yok: go test ./internal/calc/demoexport -update", path)
+			}
+			if !bytes.Equal(got, want) {
+				t.Fatalf("spec/%s güncel değil: go test ./internal/calc/demoexport -update", set.View)
+			}
+		})
 	}
 }
 
@@ -68,7 +85,7 @@ func TestMockView(t *testing.T) {
 // göre; serverTime karşılaştırılmaz.
 func TestMockViewMatchesSwift(t *testing.T) {
 	var got, want map[string]any
-	if err := json.Unmarshal(build(t), &got); err != nil {
+	if err := json.Unmarshal(build(t, setFor(t, "tr")), &got); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := os.ReadFile(filepath.Join("..", "testdata", "ios-mock-view.json"))

@@ -1,0 +1,232 @@
+{
+  "about": "Örnek sohbet (ekran görüntüleri için, yalnızca metin): asistan bir hareket ekler, bu ayki yeme-içme harcamasını veriden söyler ve borç planını simüle eder. Rakamlar spec/mock-view.ca.json görünümündendir: facts her rakamın görünümdeki yolunu (path; [alan=değer] dizide seçer), değerini ve metindeki yazımını (text) verir; kind \"percent\" oranın yüzdesi (yuvarlanmış), \"day\" zamanın setin saat dilimindeki günüdür. Araç girdileri (tool) sohbet protokolünün biçimindedir (api/README.md › Araçlar); testler (api/internal/calc/demoexport, ios/Tests/YabidiModelTests) görünümle karşılaştırır. Metinler kullanıcının dilindedir.",
+  "facts": [
+    {
+      "path": "financeView.transactions[source=ai].title",
+      "text": "Tim Hortons",
+      "value": "Tim Hortons"
+    },
+    {
+      "path": "financeView.transactions[source=ai].amount",
+      "text": "$4.35",
+      "value": "4.35"
+    },
+    {
+      "path": "financeView.accounts[id=0A000000-0000-0000-0000-000000000005].name",
+      "text": "Dividend Visa",
+      "value": "Dividend Visa"
+    },
+    {
+      "path": "financeView.spending[category=food].amount",
+      "text": "$298.35",
+      "value": "298.35"
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].usedPercent",
+      "text": "85%",
+      "value": 85
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].limit",
+      "text": "$350",
+      "value": "350.00"
+    },
+    {
+      "path": "financeView.dashboard.budget.lines[category=food].remaining",
+      "text": "$51.65",
+      "value": "51.65"
+    },
+    {
+      "path": "financeView.daysLeftInMonth",
+      "text": "4 days",
+      "value": 4
+    },
+    {
+      "path": "financeView.spending[category=food].previousAmount",
+      "text": "$336.85",
+      "value": "336.85"
+    },
+    {
+      "kind": "percent",
+      "path": "financeView.spending[category=food].change",
+      "text": "11%",
+      "value": 11
+    },
+    {
+      "path": "financeView.debts.plan.monthlyBudget",
+      "text": "$1,000",
+      "value": "1000.00"
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=250.00].result.monthlyBudget",
+      "text": "$1,250",
+      "value": "1250.00"
+    },
+    {
+      "kind": "day",
+      "path": "financeView.debts.plan.debtFreeDate",
+      "text": "September 2028",
+      "value": "2028-09-26"
+    },
+    {
+      "kind": "day",
+      "path": "previews.debtPlan[extraMonthly=250.00].result.debtFreeDate",
+      "text": "April 2028",
+      "value": "2028-04-26"
+    },
+    {
+      "path": "financeView.debts.plan.months",
+      "value": 24
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=250.00].result.months",
+      "value": 19
+    },
+    {
+      "path": "financeView.debts.plan.totalInterest",
+      "value": "1794.78"
+    },
+    {
+      "path": "previews.debtPlan[extraMonthly=250.00].result.totalInterest",
+      "value": "1401.58"
+    }
+  ],
+  "locale": "en-CA",
+  "market": "ca",
+  "turns": [
+    {
+      "assistant": "Here’s the expense: Tim Hortons, $4.35, Food & dining, on your Dividend Visa. Confirm and I’ll save it.",
+      "tool": {
+        "input": {
+          "items": [
+            {
+              "accountHint": "card",
+              "amount": "4.35",
+              "categoryKey": "food",
+              "currency": "CAD",
+              "date": "2026-09-26",
+              "title": "Tim Hortons"
+            }
+          ]
+        },
+        "name": "propose_transactions"
+      },
+      "user": "Grabbed a coffee at Tim Hortons this morning, $4.35"
+    },
+    {
+      "assistant": "You’ve spent $298.35 on dining in September, 85% of your $350 budget. $51.65 is left for the last 4 days. That’s 11% less than August ($336.85).",
+      "tool": {
+        "input": {
+          "categoryKeys": [
+            "food"
+          ],
+          "currency": "CAD",
+          "from": "2026-09-01",
+          "groupBy": "category",
+          "kind": "expense",
+          "limit": 20,
+          "to": "2026-09-26"
+        },
+        "name": "query_transactions",
+        "result": {
+          "count": 13,
+          "currency": "CAD",
+          "expenseTotal": "298.35",
+          "from": "2026-09-01",
+          "groupBy": "category",
+          "groups": [
+            {
+              "count": 13,
+              "expense": "298.35",
+              "income": "0.00",
+              "key": "food"
+            }
+          ],
+          "incomeTotal": "0.00",
+          "to": "2026-09-26"
+        }
+      },
+      "user": "How much did I spend on dining this month?"
+    },
+    {
+      "assistant": "With $1,250 a month instead of $1,000, you’d be debt-free in April 2028 instead of September 2028, 5 months sooner, and pay $393.20 less in interest. Simulation, not advice.",
+      "tool": {
+        "input": {
+          "balances": {
+            "current": [
+              "21823.33",
+              "20993.35",
+              "20153.09",
+              "19302.39",
+              "18441.10",
+              "17569.05",
+              "16686.08",
+              "15792.03",
+              "14886.73",
+              "13973.45",
+              "13054.85",
+              "12130.89",
+              "11201.55",
+              "10266.80",
+              "9326.60",
+              "8380.93",
+              "7429.75",
+              "6473.03",
+              "5510.74",
+              "4542.84",
+              "3569.30",
+              "2590.09",
+              "1605.18",
+              "614.53",
+              "0.00"
+            ],
+            "proposed": [
+              "21823.33",
+              "20743.35",
+              "19648.72",
+              "18539.20",
+              "17414.56",
+              "16274.56",
+              "15119.36",
+              "13957.43",
+              "12788.73",
+              "11613.22",
+              "10430.87",
+              "9241.63",
+              "8045.46",
+              "6842.32",
+              "5632.18",
+              "4414.99",
+              "3190.71",
+              "1959.30",
+              "720.71",
+              "0.00"
+            ]
+          },
+          "currency": "CAD",
+          "current": {
+            "debtFreeDate": "2028-09-26",
+            "isFeasible": true,
+            "monthlyBudget": "1000.00",
+            "months": 24,
+            "totalInterest": "1794.78"
+          },
+          "extraMonthly": "250.00",
+          "interestSaved": "393.20",
+          "monthsSaved": 5,
+          "proposed": {
+            "debtFreeDate": "2028-04-26",
+            "isFeasible": true,
+            "monthlyBudget": "1250.00",
+            "months": 19,
+            "totalInterest": "1401.58"
+          },
+          "strategy": "avalanche"
+        },
+        "name": "simulate_debt_extra"
+      },
+      "user": "What if I put $250 more toward my debt each month?"
+    }
+  ],
+  "view": "mock-view.ca.json"
+}
