@@ -344,9 +344,6 @@ func TestAppStoreConfig(t *testing.T) {
 	load := func(appEnv string, extra map[string]string) (Config, error) {
 		m := base()
 		m["APP_ENV"] = appEnv
-		if appEnv != "dev" {
-			m["JWT_SECRET"] = strings.Repeat("t", 40)
-		}
 		for k, v := range extra {
 			m[k] = v
 		}
