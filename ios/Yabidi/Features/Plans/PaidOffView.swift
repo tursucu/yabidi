@@ -18,22 +18,23 @@ struct PaidOffView: View {
 
         PlanCelebrationScaffold(
             symbol: "checkmark",
-            title: "\(debt?.name ?? "Borç") kapandı",
+            title: debt.map { String(localized: .celebrationPaidOffTitle(debtName: $0.name)) }
+                ?? String(localized: .celebrationPaidOffFallbackName),
             message: message(debt),
-            primaryTitle: "Planı gör",
+            primaryTitle: .celebrationPaidOffViewPlan,
             primaryAction: showPlan,
-            secondaryTitle: "Özete dön",
+            secondaryTitle: .celebrationBackToSummary,
             secondaryAction: goHome
         ) {
             VStack(alignment: .leading, spacing: YBSpace.s3) {
                 HStack(alignment: .top, spacing: YBSpace.s3) {
-                    KVItem(label: "Kalan toplam", value: store.money(store.liabilitiesTotal))
-                    KVItem(label: "Sıradaki", value: next?.name ?? "Borç kalmadı")
+                    KVItem(label: .celebrationPaidOffTotalRemaining, value: store.money(store.liabilitiesTotal))
+                    KVItem(label: .celebrationUpNext, value: next?.name ?? String(localized: .celebrationPaidOffNoDebtsLeft))
                 }
                 PlanProgressSegments(done: closedCount, total: total)
                 Text(store.openDebts.isEmpty
-                     ? "Tüm borçların kapandı"
-                     : "\(total) borçtan \(PlanText.possessive(closedCount)) kapandı")
+                     ? String(localized: .debtsAllPaidOff)
+                     : String(localized: .celebrationPaidOffProgress(paidOffCount: PlanText.possessive(closedCount), totalDebts: total)))
                     .font(.footnote)
                     .foregroundStyle(.ybTextSecondary)
             }
@@ -44,9 +45,9 @@ struct PaidOffView: View {
 
     /// "Güzel iş. Bu karttaki 8.742,30 ₺ borcun bitti." — kapanan tutarı sunucu verir (son ödeme − fazla ödenen).
     private func message(_ debt: Account?) -> String {
-        guard let debt else { return "Güzel iş. Bir borcun daha bitti." }
-        guard let closedAmount = store.debtStatus(debt.id)?.closedAmount else { return "Güzel iş. \(debt.name) borcun bitti." }
-        return "Güzel iş. \(PlanDebtInfo.ownerPhrase(debt)) \(store.money(closedAmount)) borcun bitti."
+        guard let debt else { return String(localized: .celebrationPaidOffMessageGeneric) }
+        guard let closedAmount = store.debtStatus(debt.id)?.closedAmount else { return String(localized: .celebrationPaidOffMessageNamed(debtName: debt.name)) }
+        return PlanDebtInfo.paidOffMessage(debt, clearedAmount: store.money(closedAmount))
     }
 
     private func showPlan() {

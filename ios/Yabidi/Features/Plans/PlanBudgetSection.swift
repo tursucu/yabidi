@@ -17,9 +17,9 @@ struct PlanBudgetSection: View {
         if store.budgets.isEmpty {
             // Yeni kullanıcı: bütçe yokken halka "%0 · 0 / 0 ₺" göstermek yerine ilk bütçeye davet.
             YBEmptyState(systemImage: "chart.pie",
-                         title: String(localized: "Henüz bütçe yok"),
-                         message: String(localized: "Bir kategoriye aylık limit koy; harcadıkça ne kadar kaldığını burada görürsün."),
-                         actionTitle: String(localized: "Bütçe koy")) {
+                         title: String(localized: .budgetEmptyTitle),
+                         message: String(localized: .budgetEmptyMessage),
+                         actionTitle: String(localized: .budgetEmptyAction)) {
                 editing = PlanBudgetEditTarget(category: .market, isNew: true)
             }
             .ybCard(large: true, padding: 0)
@@ -40,7 +40,7 @@ struct PlanBudgetSection: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
             }
 
-            YBSectionHeader(title: "Kategoriler", actionTitle: isEditing ? "Bitti" : "Düzenle") {
+            YBSectionHeader(title: .budgetCategories, actionTitle: isEditing ? LocalizedStringResource.commonDone : .commonEdit) {
                 withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { isEditing.toggle() }
             }
 
@@ -53,7 +53,7 @@ struct PlanBudgetSection: View {
                             PlanBudgetRow(status: status, isEditing: true)
                         }
                         .buttonStyle(.ybRow)
-                        .accessibilityHint("Limiti düzenle")
+                        .accessibilityHint(.budgetRowEditHint)
                     } else {
                         PlanBudgetRow(status: status, isEditing: false)
                     }
@@ -78,7 +78,7 @@ struct PlanBudgetSection: View {
         HStack(spacing: YBSpace.s4) {
             YBRing(value: store.budgetProgress, state: ringState, large: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(Fmt.monthName(store.currentMonth)) bütçesi")
+                Text(.budgetSummaryMonthTitle(monthName: Fmt.monthName(store.currentMonth)))
                     .font(.headline)
                     .foregroundStyle(.ybText)
                 Text(PlanText.pair(store.budgetSpentTotal, store.budgetLimitTotal, hidden: store.amountsHidden))
@@ -97,18 +97,18 @@ struct PlanBudgetSection: View {
     @ViewBuilder
     private var remainingLine: some View {
         let days = store.daysLeftInMonth
-        let dayText = days > 0 ? "\(days) gün" : "son gün"
+        let dayText = days > 0 ? String(localized: .budgetSummaryDaysLeft(daysLeft: days)) : String(localized: .budgetSummaryLastDay)
         switch ringState {
         case .over:
             YBStatusLine(symbol: "exclamationmark.circle.fill",
-                         text: "\(store.money(-store.budgetRemaining)) aşıldı · \(dayText)",
+                         text: String(localized: .budgetSummaryOver(overAmount: store.money(-store.budgetRemaining), daysText: dayText)),
                          color: .ybNegative)
         case .warning:
             YBStatusLine(symbol: "exclamationmark.triangle.fill",
-                         text: "Kalan \(store.money(store.budgetRemaining)) · \(dayText)",
+                         text: String(localized: .budgetSummaryRemaining(remainingAmount: store.money(store.budgetRemaining), daysText: dayText)),
                          color: .ybWarning)
         default:
-            Text("Kalan \(store.money(store.budgetRemaining)) · \(dayText)")
+            Text(.budgetSummaryRemaining(remainingAmount: store.money(store.budgetRemaining), daysText: dayText))
                 .font(.footnote)
                 .foregroundStyle(.ybTextSecondary)
         }
@@ -127,18 +127,24 @@ struct PlanBudgetSection: View {
         let average = PlanText.money(s.average, in: store)
         let limit = PlanText.money(s.limit, in: store)
         let suggested = PlanText.money(s.suggestedLimit, in: store)
-        let name = s.category.title.lowercased(with: Fmt.locale)
-        let period = s.months > 1 ? "Son \(s.months) ayda" : "Geçen ay"
+        // Türkçede kategori küçük harfle ve yönelme ekiyle: "markete". Diğer dillerde adı olduğu gibi.
+        let name = L10n.isTurkish
+            ? s.category.title.lowercased(with: Fmt.locale) + TurkishSuffix.dativeSuffix(s.category.title.lowercased(with: Fmt.locale))
+            : s.category.title
         return VStack(alignment: .leading, spacing: YBSpace.s3) {
             HStack(spacing: YBSpace.s2) {
                 AssistantAvatar()
-                Text("\(s.category.title) bütçesi")
+                Text(.budgetCategoryName(categoryName: s.category.title))
                     .font(.headline)
                     .foregroundStyle(.ybText)
                 Spacer(minLength: YBSpace.s2)
-                YBBadge(text: "Öneri", tone: .ai)
+                YBBadge(text: .budgetSuggestionBadge, tone: .ai)
             }
-            Text("\(period) \(name + TurkishSuffix.dativeSuffix(name)) ortalama \(average) harcadın; bütçen \(limit). \(nextMonth) için \(suggested) yapmamı ister misin?")
+            Text(s.months > 1
+                 ? .budgetSuggestionMessageMonths(months: s.months, averageSpent: average, categoryName: name, currentLimit: limit,
+                                                  nextMonth: nextMonth, suggestedLimit: suggested)
+                 : .budgetSuggestionMessageLastMonth(spent: average, categoryName: name, currentLimit: limit, nextMonth: nextMonth,
+                                                     suggestedLimit: suggested))
                 .font(.callout)
                 .foregroundStyle(.ybText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -146,11 +152,11 @@ struct PlanBudgetSection: View {
                 Button {
                     apply(s)
                 } label: {
-                    Text(store.amountsHidden ? "Uygula" : "\(suggested) yap").ybBusy(applying)
+                    Text(store.amountsHidden ? String(localized: .budgetSuggestionApply) : String(localized: .budgetSuggestionApplyAmount(suggestedLimit: suggested))).ybBusy(applying)
                 }
                     .buttonStyle(.yb(.primary, size: .compact))
                     .disabled(applying)
-                Button("Şimdi değil") {
+                Button(.commonNotNow) {
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { suggestionDismissed = true }
                 }
                 .buttonStyle(.yb(.text, size: .compact))
@@ -174,7 +180,7 @@ struct PlanBudgetSection: View {
             applying = false
             guard done else { return }
             appliedTick += 1
-            router.showToast("\(category.title) bütçesi \(PlanText.money(s.suggestedLimit, in: store)) oldu", undo: router.undo {
+            router.showToast(.budgetSuggestionAppliedToast(categoryName: category.title, newLimit: PlanText.money(s.suggestedLimit, in: store)), undo: router.undo {
                 try await store.perform(.setBudget(category: category, limit: oldLimit))
             })
         }
@@ -204,7 +210,7 @@ struct PlanBudgetSection: View {
         } label: {
             HStack(spacing: YBSpace.s3) {
                 YBIconBadge(systemImage: "plus", fg: .ybPrimary, bg: .ybPrimarySoft)
-                Text("Kategori bütçesi ekle")
+                Text(.budgetAddCategoryBudget)
                     .font(.body)
                     .foregroundStyle(.ybPrimary)
                 Spacer(minLength: 0)
@@ -254,7 +260,7 @@ private struct PlanBudgetRow: View {
         .frame(minHeight: 52)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(status.category.title) bütçesi")
+        .accessibilityLabel(.budgetCategoryName(categoryName: status.category.title))
         .accessibilityValue(accessibilityValue)
     }
 
@@ -283,12 +289,12 @@ private struct PlanBudgetRow: View {
     private var statusInfo: (symbol: String, text: String, color: Color)? {
         switch status.state {
         case .done where status.isFixed:
-            return ("checkmark.circle.fill", "Sabit gider, ödendi", .ybPositive)
+            return ("checkmark.circle.fill", String(localized: .budgetRowFixedPaid), .ybPositive)
         case .warning:
             let left = PlanText.money(status.remaining, in: store)
-            return ("exclamationmark.triangle.fill", "\(Fmt.percent(status.progress * 100)) · \(left) kaldı", .ybWarning)
+            return ("exclamationmark.triangle.fill", String(localized: .budgetRowWarning(spentPercent: Fmt.percent(status.progress * 100), remainingAmount: left)), .ybWarning)
         case .over:
-            return ("exclamationmark.circle.fill", "\(store.money(-status.remaining)) aşıldı", .ybNegative)
+            return ("exclamationmark.circle.fill", String(localized: .budgetRowOver(overAmount: store.money(-status.remaining))), .ybNegative)
         default:
             return nil
         }
@@ -335,31 +341,31 @@ private struct PlanBudgetLimitEditor: View {
                         YBCategoryBadge(category: target.category, large: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(target.category.title).font(.headline).foregroundStyle(.ybText)
-                            Text("Bu ay \(PlanText.money(store.spent(target.category), in: store)) harcandı")
+                            Text(.budgetEditorSpentThisMonth(spent: PlanText.money(store.spent(target.category), in: store)))
                                 .font(.footnote)
                                 .foregroundStyle(.ybTextSecondary)
                         }
                     }
                     VStack(alignment: .leading, spacing: YBSpace.s2) {
-                        Text("Aylık limit").font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+                        Text(.budgetEditorMonthlyLimit).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
                         PlanAmountField(text: $text,
-                                        error: !text.isEmpty && !isValid ? "Geçerli bir tutar yaz." : nil,
-                                        accessibilityTitle: "Aylık limit")
+                                        error: !text.isEmpty && !isValid ? String(localized: .plansAmountFieldInvalidAmount) : nil,
+                                        accessibilityTitle: String(localized: .budgetEditorMonthlyLimit))
                     }
                 }
                 .padding(YBSpace.s4)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.ybSurface)
-            .navigationTitle(target.isNew ? "Bütçe ekle" : "Limiti düzenle")
+            .navigationTitle(target.isNew ? String(localized: .budgetEditorAddTitle) : String(localized: .budgetEditorEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) {
-                        Text("Kaydet").ybBusy(saving, tint: .ybPrimary)
+                        Text(.commonSave).ybBusy(saving, tint: .ybPrimary)
                     }
                     .disabled(!isValid || saving)
                 }
@@ -380,7 +386,7 @@ private struct PlanBudgetLimitEditor: View {
         guard let amount, amount > 0, !saving else { return }
         let category = target.category
         let old = currentLimit
-        let message = target.isNew ? "\(category.title) bütçesi eklendi" : "\(category.title) bütçesi güncellendi"
+        let message = target.isNew ? String(localized: .budgetEditorAddedToast(categoryName: category.title)) : String(localized: .budgetEditorUpdatedToast(categoryName: category.title))
         let store = store
         let router = router
         saving = true

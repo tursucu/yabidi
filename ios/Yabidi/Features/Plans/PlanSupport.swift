@@ -17,15 +17,18 @@ enum PlanText {
         store.money(value, sign: sign, decimals: hasFraction(value))
     }
 
-    /// "4.210 / 6.000 ₺"
+    /// "4.210 / 6.000 ₺" (Türkçe simgeyi bir kez yazar), "$4,210 / $6,000".
     static func pair(_ part: Decimal, _ whole: Decimal, hidden: Bool) -> String {
         guard !hidden else { return Fmt.hidden + " / " + Fmt.hidden }
-        return number(part) + " / " + Fmt.money(whole, decimals: hasFraction(whole))
+        let first = L10n.isTurkish ? number(part) : Fmt.money(part, decimals: hasFraction(part))
+        return first + " / " + Fmt.money(whole, decimals: hasFraction(whole))
     }
 
-    /// Aylık faiz: "%4,25", "%3"
+    /// Aylık faiz: "%4,25", "%3" (tr); "4.25%", "3%" (en).
     static func rate(_ percent: Decimal) -> String {
-        "%" + Fmt.number(percent, fraction: hasFraction(percent) ? 2 : 0)
+        let fraction = hasFraction(percent) ? 2 : 0
+        if L10n.isTurkish { return "%" + Fmt.number(percent, fraction: fraction) }
+        return (percent / 100).formatted(.percent.precision(.fractionLength(fraction)).locale(Fmt.locale))
     }
 
     /// Tutar alanına yazılacak metin: "150.000" ya da "1.250,50".
@@ -37,18 +40,22 @@ enum PlanText {
     }
 
     // MARK: Türkçe ekler (TurkishSuffix; spec/turkish-suffix.json)
+    // Ekler yalnızca arayüz Türkçeyken eklenir; diğer dillerde sözcük olduğu gibi kalır (metin kalıbı dili taşır:
+    // tr "%@ kapanır" + "Eki’de", en "paid off in %@" + "Oct").
 
     /// Bulunma hâli, kesme işaretiyle: "Eki’de", "Kas’ta", "Mayıs 2027’de", "Ağu 2026’da".
-    static func locative(_ text: String) -> String { TurkishSuffix.locative(text) }
+    static func locative(_ text: String) -> String { L10n.isTurkish ? TurkishSuffix.locative(text) : text }
 
     /// Yönelme hâli (özel ad): "Ablam’a", "Ayşe’ye".
-    static func dative(_ name: String) -> String { TurkishSuffix.dative(name) }
+    static func dative(_ name: String) -> String { L10n.isTurkish ? TurkishSuffix.dative(name) : name }
 
-    /// Sayıya iyelik eki: "1’i", "2’si", "30’u".
-    static func possessive(_ n: Int) -> String { TurkishSuffix.possessive(n) }
+    /// Sayıya iyelik eki: "1’i", "2’si", "30’u"; diğer dillerde yalnızca sayı.
+    static func possessive(_ n: Int) -> String {
+        L10n.isTurkish ? TurkishSuffix.possessive(n) : Fmt.number(Decimal(n), fraction: 0)
+    }
 
     /// Ayrılma hâli (hesap adı): "Maaş hesabından", "Cüzdandan", "Nakitten".
-    static func ablative(_ name: String) -> String { TurkishSuffix.ablativeNoun(name) }
+    static func ablative(_ name: String) -> String { L10n.isTurkish ? TurkishSuffix.ablativeNoun(name) : name }
 }
 
 // MARK: - Borç yardımcıları
@@ -59,8 +66,8 @@ enum PlanDebtInfo {
 
     /// Son ödeme rozeti: "16 gün" (sunucunun 30 günlük penceresinde uyarı), "Gecikti", "Kapandı", "Tarih yok".
     static func dueBadge(_ account: Account, status: DebtStatus?) -> (text: String, symbol: String, tone: YBBadgeTone) {
-        if status?.isClosed ?? (account.balance <= 0) { return ("Kapandı", "checkmark.circle.fill", .positive) }
-        guard let days = status?.dueDaysLeft else { return ("Tarih yok", "calendar", .neutral) }
+        if status?.isClosed ?? (account.balance <= 0) { return (String(localized: .debtsStatusPaidOff), "checkmark.circle.fill", .positive) }
+        guard let days = status?.dueDaysLeft else { return (String(localized: .debtsDueBadgeNoDate), "calendar", .neutral) }
         return (DueRule.text(daysLeft: days), DueRule.symbol(daysLeft: days), tone(status?.dueTone))
     }
 
@@ -76,19 +83,19 @@ enum PlanDebtInfo {
     /// "Kart kapanır", "Kredi kapanır", "Borç kapanır"
     static func closesText(_ account: Account) -> String {
         switch account.kind {
-        case .creditCard: "Kart kapanır"
-        case .loan: "Kredi kapanır"
-        default: "Borç kapanır"
+        case .creditCard: String(localized: .paymentOptionFullSubtitleCard)
+        case .loan: String(localized: .paymentOptionFullSubtitleLoan)
+        default: String(localized: .paymentOptionFullSubtitleOther)
         }
     }
 
-    /// Kutlama metnindeki yer: "Bu karttaki", "Bu kredideki", "Bu kişiye olan"
-    static func ownerPhrase(_ account: Account) -> String {
+    /// Kutlama metni: "Güzel iş. Bu karttaki 8.742,30 ₺ borcun bitti." ("Nice work. You paid off $8,742.30 on this card.")
+    static func paidOffMessage(_ account: Account, clearedAmount: String) -> String {
         switch account.kind {
-        case .creditCard: "Bu karttaki"
-        case .loan: "Bu kredideki"
-        case .person: "Bu kişiye olan"
-        default: "Bu hesaptaki"
+        case .creditCard: String(localized: .celebrationPaidOffMessageCard(clearedAmount: clearedAmount))
+        case .loan: String(localized: .celebrationPaidOffMessageLoan(clearedAmount: clearedAmount))
+        case .person: String(localized: .celebrationPaidOffMessagePerson(clearedAmount: clearedAmount))
+        default: String(localized: .celebrationPaidOffMessageOtherAccount(clearedAmount: clearedAmount))
         }
     }
 }
@@ -98,16 +105,21 @@ enum PlanDebtInfo {
 /// Ortalanmış büyük tutar alanı: `surface-2` kutu, köşe 24, `.decimalPad`. Odak bırakılınca "150.000,00" gibi biçimlenir.
 struct PlanAmountField: View {
     @Binding var text: String
-    var placeholder = "0,00"
+    var placeholder = Fmt.number(0)
     var error: String?
-    var accessibilityTitle = "Tutar"
+    var accessibilityTitle = String(localized: .plansAmountFieldAccessibilityLabelDefault)
     /// Göründüğünde klavyeyi aç (ör. "Başka tutar" seçilince).
     var autoFocus = false
+    /// Tutarın para birimi (nil: kullanıcının temel para birimi).
+    var currency: String? = nil
     @FocusState private var focused: Bool
+
+    private var code: String { currency ?? Fmt.baseCurrency }
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if Fmt.symbolLeads(code) { symbol }
                 TextField(placeholder, text: $text)
                     .keyboardType(.decimalPad)
                     .focused($focused)
@@ -115,10 +127,7 @@ struct PlanAmountField: View {
                     .ybAmountMedium()
                     .foregroundStyle(.ybText)
                     .accessibilityLabel(accessibilityTitle)
-                Text("₺")
-                    .ybAmountMedium()
-                    .foregroundStyle(text.isEmpty ? Color.ybTextTertiary : Color.ybText)
-                    .accessibilityHidden(true)
+                if !Fmt.symbolLeads(code) { symbol }
             }
             .frame(maxWidth: .infinity)
             .padding(14)
@@ -146,5 +155,13 @@ struct PlanAmountField: View {
                 text = Fmt.number(value, fraction: 2)
             }
         }
+    }
+
+    /// Para simgesi: "₺" tutarın sonunda, "$" başında (yerel ayara göre).
+    private var symbol: some View {
+        Text(verbatim: Fmt.symbol(for: code))
+            .ybAmountMedium()
+            .foregroundStyle(text.isEmpty ? Color.ybTextTertiary : Color.ybText)
+            .accessibilityHidden(true)
     }
 }

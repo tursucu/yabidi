@@ -15,7 +15,8 @@ struct AddMoneyView: View {
     /// Para sunucuda ekleniyor.
     @State private var saving = false
 
-    private static let quickAmounts: [Decimal] = [500, 1_000, 2_000]
+    /// Hızlı tutarlar temel para biriminin büyüklüğüne göre: TRY'de 500 · 1.000 · 2.000, diğerlerinde 50 · 100 · 250.
+    private static var quickAmounts: [Decimal] { Fmt.baseCurrency == "TRY" ? [500, 1_000, 2_000] : [50, 100, 250] }
 
     private var amount: Decimal? { PlanText.parseAmount(text) }
     private var isValid: Bool { (amount ?? 0) > 0 }
@@ -26,16 +27,16 @@ struct AddMoneyView: View {
                 if let goal = store.goal(goalID) {
                     form(goal)
                 } else {
-                    YBEmptyState(systemImage: "target", title: "Hedef bulunamadı", message: "Bu hedef silinmiş olabilir.")
+                    YBEmptyState(systemImage: "target", title: .goalsNotFoundTitle, message: .goalsNotFoundMessage)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.ybSurface)
-            .navigationTitle("Para ekle")
+            .navigationTitle(.goalsAddMoneyTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") {
+                    Button(.commonCancel) {
                         if text.isEmpty { dismiss() } else { askDiscard = true }
                     }
                 }
@@ -77,8 +78,8 @@ struct AddMoneyView: View {
                 .accessibilityElement(children: .combine)
 
                 PlanAmountField(text: $text,
-                                error: !text.isEmpty && !isValid ? "Geçerli bir tutar yaz." : nil,
-                                accessibilityTitle: "Eklenecek tutar")
+                                error: !text.isEmpty && !isValid ? String(localized: .plansAmountFieldInvalidAmount) : nil,
+                                accessibilityTitle: String(localized: .goalsAddMoneyAmountAccessibilityLabel))
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: YBSpace.s2) {
@@ -88,7 +89,7 @@ struct AddMoneyView: View {
                             }
                         }
                         if remaining > 0 {
-                            YBChip(title: "Kalanın tamamı", isSelected: amount == remaining) {
+                            YBChip(title: .goalsAddMoneyRemainingChip, isSelected: amount == remaining) {
                                 text = PlanText.inputString(remaining)
                             }
                         }
@@ -117,15 +118,16 @@ struct AddMoneyView: View {
     }
 
     private var ctaTitle: String {
-        guard let amount, amount > 0, !store.amountsHidden else { return "Ekle" }
-        return "\(PlanText.money(amount, in: store)) ekle"
+        guard let amount, amount > 0, !store.amountsHidden else { return String(localized: .commonAdd) }
+        return String(localized: .goalsAddMoneyCta(amount: PlanText.money(amount, in: store)))
     }
 
     private func helperText(_ goal: Goal, remaining: Decimal) -> String {
         let account = goal.accountID.map { store.accountName($0) }
-        let left = "Hedefe kalan \(PlanText.money(remaining, in: store))."
+        let left = String(localized: .goalsAddMoneyHelperRemaining(remainingAmount: PlanText.money(remaining, in: store)))
         guard let account else { return left }
-        return left + " Birikeceği hesap: \(account)."
+        return String(localized: .goalsAddMoneyHelperRemainingWithAccount(remainingAmount: PlanText.money(remaining, in: store),
+                                                                           accountName: account))
     }
 
     private func save(_ goal: Goal) {
@@ -149,7 +151,7 @@ struct AddMoneyView: View {
                 try? await Task.sleep(for: .milliseconds(600))
                 router.presentFullScreen(.goalDone(goalID))
             } else {
-                router.showToast("Hedefe \(PlanText.money(amount, in: store)) eklendi", undo: router.undo {
+                router.showToast(.goalsAddMoneyAddedToast(amount: PlanText.money(amount, in: store)), undo: router.undo {
                     try await store.perform(.removeGoalContribution(goalID: goalID, contributionID: contributionID))
                 })
             }

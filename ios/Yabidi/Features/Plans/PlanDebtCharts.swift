@@ -30,20 +30,20 @@ struct PlanPayoffTimelineChart: View {
     var body: some View {
         Chart {
             ForEach(rows) { row in
-                BarMark(xStart: .value("Başlangıç", 0.0),
-                        xEnd: .value("Bitiş", Double(total)),
-                        y: .value("Borç", key(row)),
+                BarMark(xStart: .value(String(localized: .debtsChartTimelineStartLabel), 0.0),
+                        xEnd: .value(String(localized: .debtsChartTimelineEndLabel), Double(total)),
+                        y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)),
                         height: .fixed(14))
                     .foregroundStyle(Color.ybSurface2)
                     .cornerRadius(7)
                 if let month = row.month {
-                    BarMark(xStart: .value("Başlangıç", 0.0),
-                            xEnd: .value("Kapanış", end(of: month)),
-                            y: .value("Borç", key(row)),
+                    BarMark(xStart: .value(String(localized: .debtsChartTimelineStartLabel), 0.0),
+                            xEnd: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month)),
+                            y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)),
                             height: .fixed(14))
                         .foregroundStyle(Color.ybPrimary)
                         .cornerRadius(7)
-                    PointMark(x: .value("Kapanış", end(of: month)), y: .value("Borç", key(row)))
+                    PointMark(x: .value(String(localized: .debtsChartTimelinePayoffLabel), end(of: month)), y: .value(String(localized: .debtsChartTimelineDebtLabel), key(row)))
                         .symbol { PlanCheckDot() }
                 }
             }
@@ -96,10 +96,11 @@ struct PlanPayoffTimelineChart: View {
 
     private var accessibilitySummary: String {
         let parts = rows.map { row -> String in
-            guard let month = row.month else { return row.name + " planda kapanmıyor" }
-            return row.name + " " + Fmt.monthYearShort(AppClock.addMonths(month, to: AppClock.today))
+            guard let month = row.month else { return String(localized: .debtsChartTimelineNotPaidOffAccessibility(debtName: row.name)) }
+            return String(localized: .debtsChartTimelineRowAccessibility(
+                debtName: row.name, payoffMonth: Fmt.monthYearShort(AppClock.addMonths(month, to: AppClock.today))))
         }
-        return "Borç kapanış planı: " + parts.joined(separator: ", ") + "."
+        return String(localized: .debtsChartTimelineSummaryAccessibility(debtList: parts.joined(separator: ", ")))
     }
 }
 
@@ -153,23 +154,23 @@ struct PlanStrategyChart: View {
 
         Chart {
             ForEach(av) { p in
-                AreaMark(x: .value("Ay", p.month), y: .value("Faiz", p.value))
+                AreaMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), p.month), y: .value(String(localized: .debtsChartStrategyInterestLabel), p.value))
                     .foregroundStyle(Color.ybPrimary.opacity(0.12))
                     .interpolationMethod(.monotone)
             }
             ForEach(sb) { p in
-                LineMark(x: .value("Ay", p.month), y: .value("Faiz", p.value), series: .value("Yöntem", "Kartopu"))
+                LineMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), p.month), y: .value(String(localized: .debtsChartStrategyInterestLabel), p.value), series: .value(String(localized: .debtsChartStrategySeriesLabel), String(localized: .debtsStrategySnowball)))
                     .foregroundStyle(Color.ybChartNeutral)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
                     .interpolationMethod(.monotone)
             }
             ForEach(av) { p in
-                LineMark(x: .value("Ay", p.month), y: .value("Faiz", p.value), series: .value("Yöntem", "Çığ"))
+                LineMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), p.month), y: .value(String(localized: .debtsChartStrategyInterestLabel), p.value), series: .value(String(localized: .debtsChartStrategySeriesLabel), String(localized: .debtsStrategyAvalanche)))
                     .foregroundStyle(Color.ybPrimary)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }
-            PointMark(x: .value("Ay", lastIndex), y: .value("Faiz", sbLast))
+            PointMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), lastIndex), y: .value(String(localized: .debtsChartStrategyInterestLabel), sbLast))
                 .symbol { PlanEndDot(color: .ybChartNeutral, size: 9) }
                 .annotation(position: snowballOnTop ? .top : .bottom, alignment: .trailing, spacing: 6) {
                     Text(snowballLabel)
@@ -177,7 +178,7 @@ struct PlanStrategyChart: View {
                         .monospacedDigit()
                         .foregroundStyle(Color.ybTextSecondary)
                 }
-            PointMark(x: .value("Ay", lastIndex), y: .value("Faiz", avLast))
+            PointMark(x: .value(String(localized: .debtsChartStrategyMonthLabel), lastIndex), y: .value(String(localized: .debtsChartStrategyInterestLabel), avLast))
                 .symbol { PlanEndDot(color: .ybPrimary, size: 11) }
                 .annotation(position: snowballOnTop ? .bottom : .top, alignment: .trailing, spacing: 6) {
                     Text(avalancheLabel)
@@ -192,7 +193,7 @@ struct PlanStrategyChart: View {
             AxisMarks(values: xTicks) { value in
                 AxisValueLabel {
                     if let i = value.as(Int.self) {
-                        Text(i == 0 ? "Şimdi" : Fmt.monthShort(AppClock.addMonths(i, to: AppClock.today)))
+                        Text(i == 0 ? String(localized: .debtsChartStrategyNowTick) : Fmt.monthShort(AppClock.addMonths(i, to: AppClock.today)))
                             .font(.caption2)
                             .foregroundStyle(Color.ybTextSecondary)
                     }
@@ -215,9 +216,11 @@ struct PlanStrategyChart: View {
         .frame(height: 176)
     }
 
+    /// Türkçe ve TRY'de tasarımdaki "5 bin ₺"; diğerlerinde yerel ayarın kısa para biçimi (`ChartAxis.money`: "$5K").
     private func yLabel(_ value: Double) -> String {
         if hidden { return value == 0 ? "0" : "" }
         if value == 0 { return "0" }
+        guard L10n.isTurkish, Fmt.baseCurrency == "TRY" else { return ChartAxis.money(value) }
         if value >= 1000 {
             let thousands = Decimal(value / 1000).rounded(1)
             return Fmt.number(thousands, fraction: PlanText.hasFraction(thousands) ? 1 : 0) + " bin ₺"
@@ -254,11 +257,11 @@ struct PlanStrategyLegend: View {
         HStack(spacing: 14) {
             HStack(spacing: 6) {
                 PlanLegendLine(dashed: false)
-                Text("Çığ")
+                Text(.debtsStrategyAvalanche)
             }
             HStack(spacing: 6) {
                 PlanLegendLine(dashed: true)
-                Text("Kartopu")
+                Text(.debtsStrategySnowball)
             }
         }
         .font(.footnote)
