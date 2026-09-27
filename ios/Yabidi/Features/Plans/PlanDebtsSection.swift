@@ -313,7 +313,7 @@ struct PlanDebtsSection: View {
                 }
             }
         } trailing: {
-            YBAmount(value: account.balance)
+            YBAmount(value: account.balance, currency: account.currency)
         }
         .accessibilityElement(children: .combine)
     }

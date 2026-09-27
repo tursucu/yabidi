@@ -302,7 +302,7 @@ struct HomeView: View {
                         } subtitle: {
                             upcomingSubtitle(payment)
                         } trailing: {
-                            YBAmount(value: payment.amount)
+                            YBAmount(value: payment.amount, currency: store.currency(ofAccount: payment.accountID))
                         }
                     }
                     .buttonStyle(.ybRow)

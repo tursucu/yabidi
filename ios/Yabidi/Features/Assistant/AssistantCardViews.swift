@@ -190,7 +190,8 @@ enum AsstInsights {
         }
         // Türkçede bulunma ekiyle ("12 Eki’de"); diğer dillerde tarih.
         let day = Fmt.dayMonth(payment.date) + (L10n.isTurkish ? "’" + AsstTurkish.locativeSuffix(month: payment.date) : "")
-        return String(localized: .assistantInsightUpcomingPayment(accountName: payment.title, amount: store.money(payment.amount, decimals: false), dueDate: day))
+        let amount = store.money(payment.amount, currency: store.currency(ofAccount: payment.accountID), decimals: false)
+        return String(localized: .assistantInsightUpcomingPayment(accountName: payment.title, amount: amount, dueDate: day))
     }
 
     /// "Geçen aya göre %7 daha az harcadın"
