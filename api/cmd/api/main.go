@@ -88,6 +88,10 @@ func run() error {
 	for _, w := range cfg.Warnings {
 		logger.Warn(w)
 	}
+	// Canlıda bir özelliği kapatan eksik ayarlar: ERROR ve "alert" alanıyla (deploy.sh gösterir).
+	for _, a := range cfg.Alerts {
+		logger.Error("CANLI UYARI: "+a, "alert", true)
+	}
 	logger.Info("yapılandırma", "config", cfg.String())
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

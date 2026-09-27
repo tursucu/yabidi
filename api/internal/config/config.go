@@ -10,6 +10,11 @@
 // Sırlar (JWT_SECRET, DEV_TOKEN, ANTHROPIC_API_KEY, RESEND_API_KEY,
 // OTP_TEST_CODE ve APNS_KEY_FILE'daki anahtar) hiçbir zaman loglanmaz;
 // String() yöntemi bunları gizler.
+//
+// Canlı sertleştirme: dev dışında zayıf JWT_SECRET (yer tutucu, az farklı
+// karakter, tekrar eden parça, ardışık dizi, belgelerdeki örnek sözcükler)
+// reddedilir. production'da hizmeti bozan eksik ayarlar (Resend, APNs,
+// Anthropic, Google) Alerts'e yazılır; main bunları ERROR düzeyinde loglar.
 package config
 
 import (
@@ -93,6 +98,10 @@ type Config struct {
 	TrustedProxies []netip.Prefix
 	// Uyarılar: açılışta loglanır (ör. yer tutucu sır, boş GOOGLE_CLIENT_IDS).
 	Warnings []string
+	// Alerts yalnızca production: canlıda bir özelliği kapatan eksik ayarlar
+	// (Resend, APNs, Anthropic, Google). Açılışta ERROR düzeyinde, "alert"
+	// alanıyla loglanır; sunucu yine açılır. deploy.sh kurulumdan sonra gösterir.
+	Alerts []string
 }
 
 // IsDev APP_ENV=dev ise true.
@@ -220,6 +229,15 @@ func Load(getenv func(string) string) (Config, error) {
 		} else {
 			errs = append(errs, errors.New("JWT_SECRET yer tutucu değerde; gerçek bir sır ver"))
 		}
+	default:
+		// Tahmin edilebilir sır: dev'de uyarı, test sunucusunda ve canlıda açılmaz.
+		if why := WeakSecret(string(c.JWTSecret)); why != "" {
+			if c.IsDev() {
+				c.Warnings = append(c.Warnings, "JWT_SECRET zayıf ("+why+"); dev dışında sunucu açılmaz")
+			} else {
+				errs = append(errs, fmt.Errorf("JWT_SECRET zayıf (%s); rastgele üret: openssl rand -base64 48", why))
+			}
+		}
 	}
 
 	if c.DevToken != "" {
@@ -265,18 +283,26 @@ func Load(getenv func(string) string) (Config, error) {
 			}
 		}
 	}
+	// warnOrAlert canlıda yüksek sesli uyarı (Alerts), diğer ortamlarda uyarıdır.
+	warnOrAlert := func(msg string) {
+		if c.IsProduction() {
+			c.Alerts = append(c.Alerts, msg)
+		} else {
+			c.Warnings = append(c.Warnings, msg)
+		}
+	}
 	if len(c.GoogleClientIDs) == 0 {
-		c.Warnings = append(c.Warnings, "GOOGLE_CLIENT_IDS boş; Google ile giriş her token'ı reddeder")
+		warnOrAlert("GOOGLE_CLIENT_IDS boş; Google ile giriş her token'ı reddeder (/v1/config google=false)")
 	}
 	if c.AnthropicAPIKey == "" {
-		c.Warnings = append(c.Warnings, "ANTHROPIC_API_KEY boş; sohbet ai_unavailable döner")
+		warnOrAlert("ANTHROPIC_API_KEY boş; sohbet ai_unavailable döner")
 	}
 
 	if _, err := mail.ParseAddress(c.MailFrom); err != nil {
 		errs = append(errs, fmt.Errorf("MAIL_FROM geçerli bir adres olmalı (ör. %q)", DefaultMailFrom))
 	}
 	if !c.MailEnabled() && !c.IsDev() && !c.OTPTestMode() {
-		c.Warnings = append(c.Warnings, "RESEND_API_KEY boş; e-postayla giriş unavailable (503) döner")
+		warnOrAlert("RESEND_API_KEY boş; e-postayla giriş unavailable (503) döner ve /v1/config email=false (uygulama e-posta girişini gizler)")
 	}
 	switch set := countSet(c.APNSKeyID, c.APNSTeamID, c.APNSKeyFile); {
 	case set > 0 && set < 3:
@@ -284,7 +310,7 @@ func Load(getenv func(string) string) (Config, error) {
 	case set == 0 && c.IsDev():
 		c.Warnings = append(c.Warnings, "APNS ayarları yok; anlık bildirimler günlüğe yazılır")
 	case set == 0:
-		c.Warnings = append(c.Warnings, "APNS ayarları yok; anlık bildirim gönderilmez (uygulama içi bildirim yazılır)")
+		warnOrAlert("APNS ayarları yok; anlık bildirim gönderilmez (uygulama içi bildirim yazılır)")
 	}
 
 	// Hatırlatma döngüsü: varsayılan 5 dakika; "0" kapatır.
@@ -321,6 +347,11 @@ func Load(getenv func(string) string) (Config, error) {
 			}
 		}
 	}
+	if len(c.TrustedProxies) == 0 && !c.IsDev() {
+		// Caddy arkasında vekil listesi yoksa X-Forwarded-For yok sayılır: IP'ye göre
+		// sınırlar (giriş, kod istekleri) bütün istemcileri vekilin tek adresinde toplar.
+		warnOrAlert("TRUSTED_PROXIES boş; Caddy arkasında IP'ye göre hız sınırları herkesi vekilin tek adresinde toplar")
+	}
 
 	switch strings.ToLower(get("LOG_LEVEL", "info")) {
 	case "debug":
@@ -347,6 +378,78 @@ func countSet(values ...string) int {
 		}
 	}
 	return n
+}
+
+// weakWords belgelerdeki ve örnek dosyalardaki yer tutucuların parçaları; sırda
+// geçiyorsa sır elle yazılmış ya da örnekten kopyalanmış demektir.
+var weakWords = []string{"replace", "changeme", "change-me", "change_me", "example", "placeholder", "password", "secret", "yabidi"}
+
+// minDistinctSecretChars sırda en az farklı karakter sayısı. Rastgele 32 hex
+// karakterde beklenen ~14'tür; "aaaa…", "abab…" gibi değerler bunun çok altındadır.
+const minDistinctSecretChars = 8
+
+// WeakSecret sırrın tahmin edilebilir olduğunu gösteren nedeni verir; güçlüyse
+// boş döner. Kurallar kaba ama ucuzdur ve rastgele üretilmiş bir sırrı
+// (openssl rand -base64 48 ya da -hex 32) pratikte hiç reddetmez: belgelerdeki
+// örnek sözcükler, az sayıda farklı karakter, kısa bir parçanın tekrarı
+// ("abc123abc123…") ve uzun ardışık dizi ("abcdefgh…", "98765…"). Uzunluk ayrıca
+// denetlenir (MinJWTSecretLen).
+func WeakSecret(s string) string {
+	lower := strings.ToLower(s)
+	for _, w := range weakWords {
+		if strings.Contains(lower, w) {
+			return fmt.Sprintf("%q içeriyor", w)
+		}
+	}
+	distinct := map[byte]bool{}
+	for i := 0; i < len(s); i++ {
+		distinct[s[i]] = true
+	}
+	if len(distinct) < minDistinctSecretChars {
+		return fmt.Sprintf("yalnızca %d farklı karakter", len(distinct))
+	}
+	if p := period(s); p > 0 && p <= len(s)/2 {
+		return "kısa bir parçanın tekrarı"
+	}
+	if run := longestStepRun(s); run >= 12 || run >= len(s)/2 {
+		return "ardışık karakter dizisi"
+	}
+	return ""
+}
+
+// period s'nin en kısa tekrar boyudur (s[i] == s[i-p]); tekrar yoksa 0.
+func period(s string) int {
+	for p := 1; p < len(s); p++ {
+		ok := true
+		for i := p; i < len(s); i++ {
+			if s[i] != s[i-p] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return p
+		}
+	}
+	return 0
+}
+
+// longestStepRun art arda +1 ya da −1 adımla ilerleyen en uzun karakter dizisi.
+func longestStepRun(s string) int {
+	best, run, step := 1, 1, 0
+	for i := 1; i < len(s); i++ {
+		d := int(s[i]) - int(s[i-1])
+		switch {
+		case (d == 1 || d == -1) && d == step:
+			run++
+		case d == 1 || d == -1:
+			run, step = 2, d
+		default:
+			run, step = 1, 0
+		}
+		best = max(best, run)
+	}
+	return best
 }
 
 // sixDigits tam 6 ASCII rakamsa true.
