@@ -17,7 +17,9 @@
 //	POST /v1/dev/notifications/run     zamanlı işleri ve hatırlatmaları hemen çalıştırır (yalnızca dev)
 //
 // Süreç ayrıca otomatik hatırlatma döngüsünü çalıştırır (REMINDER_INTERVAL);
-// her turda önce zamanlı işler (internal/jobs), sonra hatırlatmalar.
+// her turda önce zamanlı işler (internal/jobs), sonra hatırlatmalar. Ondan
+// bağımsız olarak, sohbete eklenen belgelerin maskelenmiş metnini 24 saat
+// sonra siler: açılışta ve saatte bir (internal/chat/retention.go).
 // -healthcheck bayrağı Docker HEALTHCHECK içindir (imajda kabuk yok).
 package main
 
@@ -206,6 +208,8 @@ func run() error {
 	scheduler := &reminder.Scheduler{Store: st, Push: pusher, Interval: cfg.ReminderInterval, Logger: logger,
 		Jobs: &jobs.Runner{Store: st, Logger: logger}}
 	scheduler.Start(ctx)
+	// Belge metni 24 saat sonra silinir; REMINDER_INTERVAL=0 iken de çalışır.
+	(&chat.DocumentPurger{Store: st, Logger: logger}).Start(ctx)
 
 	mux := (&server{
 		dev: cfg.IsDev(), ai: cfg.AIEnabled(), store: st, auth: authSvc, chat: chatHandler,

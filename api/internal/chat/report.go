@@ -153,7 +153,7 @@ func (h *ReportHandler) reportedText(ctx context.Context, userID, convID store.I
 		m := msgs[i]
 		// Turu kullanıcının mesajı başlatır: yazdığı metin ya da metinsiz eki (belge).
 		if m.Role == store.RoleUser && slices.ContainsFunc(m.Blocks, func(b store.Block) bool {
-			return b.Origin == store.OriginMessage || b.Origin == originDocument
+			return b.Origin == store.OriginMessage || b.Origin == store.OriginDocument
 		}) {
 			break
 		}

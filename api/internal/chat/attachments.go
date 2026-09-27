@@ -21,10 +21,16 @@ import (
 // belge bloğu içeriden kapatılamaz, başka etiket taklit edilemez. Görünmez
 // biçim karakterleri (yön değiştiriciler, etiket karakterleri) atılır.
 //
-// Blok mesajla birlikte saklanır (Origin "document"): model sonraki turlarda
-// belgeyi geçmişte görür (kalan satırlar için "devam"); sohbet geçmişi
-// ekranı ve hafıza çıkarımı yalnızca kullanıcının yazdığını okur, belgeyi
-// görmez. Ekli mesaj tek mesaj sayılır (kota).
+// Blok mesajla birlikte saklanır (store.OriginDocument), ama metni en çok 24
+// saat (store.DocumentTextTTL): model bu sürede belgeyi geçmişte görür (kalan
+// satırlar için "devam"). Sonra silme turu (retention.go; açılışta ve saatte
+// bir) metni sabit notla değiştirir (store.PurgedDocumentText). Blok kalır:
+// yalnızca belgeyle açılan tur boşalmaz, model belgenin silindiğini görür ve
+// devam için belgenin yeniden eklenmesini ister (istemdeki kural). Sohbet
+// geçmişi ekranı ve hafıza çıkarımı yalnızca kullanıcının yazdığını okur,
+// belgeyi hiç görmez; bildirim (report.go) yalnızca asistanın metnini
+// kopyalar; günlüğe yalnızca ek sayısı yazılır. Ekli mesaj tek mesaj sayılır
+// (kota).
 
 // Eklerin sınırları (istemci de aynı sınırları uygular).
 const (
@@ -33,9 +39,6 @@ const (
 	MaxAttachmentPages = 10
 	MaxAttachmentRunes = 30_000
 )
-
-// originDocument ek metni taşıyan kullanıcı bloğunun kaynağı (store.Block.Origin).
-const originDocument = "document"
 
 // attachmentSources ekin nereden geldiği: kamerayla çekilen, galeriden seçilen
 // fotoğraf ya da dosya (PDF veya görsel).
@@ -159,7 +162,7 @@ func documentBlock(a Attachment, index int, note string) string {
 func documentBlocks(list []Attachment, note string) []store.Block {
 	out := make([]store.Block, 0, len(list))
 	for i, a := range list {
-		out = append(out, store.Block{Type: store.BlockText, Text: documentBlock(a, i+1, note), Origin: originDocument})
+		out = append(out, store.Block{Type: store.BlockText, Text: documentBlock(a, i+1, note), Origin: store.OriginDocument})
 	}
 	return out
 }

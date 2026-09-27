@@ -434,6 +434,38 @@ func (s *Store) DeleteAllConversations(_ context.Context, userID store.ID) (int6
 	return n, nil
 }
 
+// PurgeDocumentBlocks bütün kullanıcıların before'dan önceki mesajlarında
+// silinmemiş belge bloklarının metnini yer tutucuyla değiştirir. Blok dilimi
+// kopyalanarak yazılır: daha önce döndürülmüş mesajlar değişmez.
+func (s *Store) PurgeDocumentBlocks(_ context.Context, before time.Time) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	before = ms(before) // Mongo'daki gibi milisaniye
+	n := 0
+	for _, list := range s.messages {
+		for i, m := range list {
+			if !m.CreatedAt.Before(before) {
+				continue
+			}
+			var blocks []store.Block
+			for j, b := range m.Blocks {
+				if b.Origin != store.OriginDocument || b.Purged {
+					continue
+				}
+				if blocks == nil {
+					blocks = slices.Clone(m.Blocks)
+				}
+				blocks[j].Text, blocks[j].Purged = store.PurgedDocumentText, true
+			}
+			if blocks != nil {
+				list[i].Blocks = blocks
+				n++
+			}
+		}
+	}
+	return n, nil
+}
+
 // ---- Hafıza ----
 
 func (s *Store) ListMemory(_ context.Context, userID store.ID) ([]store.MemoryItem, error) {

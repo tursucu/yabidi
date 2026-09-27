@@ -132,7 +132,7 @@ func TestReportCopiesTheReportedTurn(t *testing.T) {
 
 	// Metinsiz ekli mesaj (yalnızca belge) da yeni bir tur başlatır.
 	more, err := st.AppendMessages(ctx, u.ID, conv.ID, []store.Message{
-		text(store.RoleUser, originDocument, "<document index=\"1\" source=\"photo\" pages=\"1\" note=\"…\">\nMIGROS\n</document>"),
+		text(store.RoleUser, store.OriginDocument, "<document index=\"1\" source=\"photo\" pages=\"1\" note=\"…\">\nMIGROS\n</document>"),
 		text(store.RoleAssistant, "", "Fişte bir harcama var."),
 	}, fixedNow)
 	if err != nil {
