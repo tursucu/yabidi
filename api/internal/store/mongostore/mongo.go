@@ -187,6 +187,9 @@ func (s *Store) EnsureSchema(ctx context.Context) error {
 		s.messages: {
 			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "conversationId", Value: 1}, {Key: "seq", Value: 1}}, Options: options.Index().SetUnique(true)},
 			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "conversationId", Value: 1}, {Key: "visible", Value: 1}, {Key: "seq", Value: -1}}},
+			// Belge metni silme turu (PurgeDocumentBlocks). Kısmi: yalnızca belge taşıyan mesajlar.
+			{Keys: bson.D{{Key: "blocks.origin", Value: 1}, {Key: "blocks.purged", Value: 1}, {Key: "createdAt", Value: 1}},
+				Options: options.Index().SetPartialFilterExpression(bson.D{{Key: "blocks.origin", Value: store.OriginDocument}})},
 		},
 		s.memory: {
 			{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "hash", Value: 1}}, Options: options.Index().SetUnique(true)},
@@ -685,6 +688,47 @@ func (s *Store) DeleteAllConversations(ctx context.Context, userID store.ID) (in
 		return 0, err
 	}
 	return res.DeletedCount, nil
+}
+
+// PurgeDocumentBlocks tek UpdateMany'dir: silinmemiş belge bloğu olan eski
+// mesajlarda yalnızca o bloklar (arrayFilters) yer tutucuyla değişir.
+func (s *Store) PurgeDocumentBlocks(ctx context.Context, before time.Time) (int, error) {
+	filter, update, arrayFilters := purgeDocumentsQuery(before)
+	res, err := s.messages.UpdateMany(ctx, filter, update, options.UpdateMany().SetArrayFilters(arrayFilters))
+	var we mongo.WriteException
+	if errors.As(err, &we) {
+		// Yazma hatasının ayrıntısı (errInfo) belgedeki değerleri taşıyabilir;
+		// hata günlüğe gider, yalnızca kodlar kalır.
+		return 0, fmt.Errorf("%s: yazma hatası, kodlar %v", colMessages, we.ErrorCodes())
+	}
+	if err != nil {
+		return 0, err
+	}
+	return int(res.ModifiedCount), nil
+}
+
+// purgeDocumentsQuery belge metni silme sorgusu. Filtre kısmi (blocks.origin,
+// blocks.purged, createdAt) indeksini kullanır (EnsureSchema): silinmiş
+// bloklar aralığın dışında kalır, tur yalnızca bekleyen mesajları okur
+// (TestPurgeDocumentBlocksUsesIndex). Üstteki "blocks.origin" eşitliği
+// $elemMatch'le aynı şeyi söyler; planlayıcı kısmi indeksi ancak onunla seçer.
+func purgeDocumentsQuery(before time.Time) (filter, update bson.D, arrayFilters []any) {
+	pending := func(prefix string) bson.D {
+		return bson.D{
+			{Key: prefix + "origin", Value: store.OriginDocument},
+			{Key: prefix + "purged", Value: bson.D{{Key: "$ne", Value: true}}},
+		}
+	}
+	filter = bson.D{
+		{Key: "blocks.origin", Value: store.OriginDocument},
+		{Key: "blocks", Value: bson.D{{Key: "$elemMatch", Value: pending("")}}},
+		{Key: "createdAt", Value: bson.D{{Key: "$lt", Value: before.UTC()}}},
+	}
+	update = bson.D{{Key: "$set", Value: bson.D{
+		{Key: "blocks.$[doc].text", Value: store.PurgedDocumentText},
+		{Key: "blocks.$[doc].purged", Value: true},
+	}}}
+	return filter, update, []any{pending("doc.")}
 }
 
 // ---- Hafıza ----

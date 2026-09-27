@@ -6,8 +6,10 @@
 // sub ile kimliği bulur), SessionByTokenHash (yenileme token'ının özetiyle
 // oturumu bulur), WidgetTokenByHash (widget token'ının özetiyle kaydı bulur)
 // ve doğrulama kodları (amaç + hedefle bulunur, bkz. Codes).
-// Ayrıca RegisterDevice aynı token'ı başka kullanıcıdan siler ve
-// ReminderUserIDs zamanlayıcı için yalnızca kimlikleri sayfalar.
+// Ayrıca RegisterDevice aynı token'ı başka kullanıcıdan siler,
+// ReminderUserIDs zamanlayıcı için yalnızca kimlikleri sayfalar ve
+// PurgeDocumentBlocks saklama süresi dolan belge metinlerini zamana göre bütün
+// kullanıcılarda yer tutucuyla değiştirir (hiçbir şey okumaz, döndürmez).
 package store
 
 import (
@@ -157,9 +159,21 @@ const (
 
 // Kullanıcı metin bloğunun kaynağı.
 const (
-	OriginMessage = "message" // kullanıcının yazdığı metin
-	OriginEvents  = "events"  // uygulama olayları (kart onayı, vazgeçme, geri alma)
+	OriginMessage  = "message"  // kullanıcının yazdığı metin
+	OriginEvents   = "events"   // uygulama olayları (kart onayı, vazgeçme, geri alma)
+	OriginDocument = "document" // ekin (fiş, ekstre) telefonda okunup maskelenmiş metni
 )
+
+// DocumentTextTTL ek belgenin metninin (OriginDocument,
+// internal/chat/attachments.go) saklanma süresi: mesajdan bu kadar sonra
+// PurgeDocumentBlocks metni PurgedDocumentText yapar, bloğu Purged işaretler.
+// Blok silinmez: yalnızca belge taşıyan kullanıcı turu boş kalmaz (Anthropic
+// API boş içeriği reddeder) ve model geçmişte belgenin silindiğini görür.
+const DocumentTextTTL = 24 * time.Hour
+
+// PurgedDocumentText silinen belge metninin yerine yazılan sabit not. İki
+// istem de (internal/chat/prompt_tr.go, prompt_en.go) bu notu anar.
+const PurgedDocumentText = "[Belge metni 24 saat sonra silindi. / Document text deleted after 24 hours.]"
 
 // Block SDK'dan bağımsız içerik bloğudur. Ham JSON alanları (Input,
 // Content, AutoResult) metin olarak saklanır; böylece tutarlar hiçbir zaman
@@ -168,6 +182,9 @@ type Block struct {
 	Type   string `bson:"type"`
 	Text   string `bson:"text,omitempty"`
 	Origin string `bson:"origin,omitempty"`
+	// Purged belge bloğunun metni saklama süresi dolunca silindi; Text artık
+	// PurgedDocumentText'tir.
+	Purged bool `bson:"purged,omitempty"`
 
 	// tool_use
 	ID          string `bson:"id,omitempty"`
@@ -292,6 +309,12 @@ type Chats interface {
 	MarkExtracted(ctx context.Context, userID, convID ID, turns int64) error
 	// DeleteAllConversations kullanıcının tüm sohbetlerini ve mesajlarını siler.
 	DeleteAllConversations(ctx context.Context, userID ID) (int64, error)
+	// PurgeDocumentBlocks before'dan önce yazılmış mesajlardaki silinmemiş
+	// belge bloklarının (OriginDocument) metnini PurgedDocumentText yapar ve
+	// blokları Purged işaretler; başka bloklara, alanlara ve sohbet kaydına
+	// dokunmaz. userID almaz: zamanlayıcı içindir, zamana göre bütün
+	// kullanıcılarda çalışır. Tekrar çağrılabilir; değişen mesaj sayısını döndürür.
+	PurgeDocumentBlocks(ctx context.Context, before time.Time) (int, error)
 }
 
 // Memory hafıza deposu.

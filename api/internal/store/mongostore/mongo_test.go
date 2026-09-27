@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -149,5 +150,84 @@ func TestFinanceDocumentShape(t *testing.T) {
 	dup[5].Value = d128
 	if _, err := s.accounts.InsertOne(bg, dup); err != nil {
 		t.Fatalf("Decimal128 tutar kabul edilmeli: %v", err)
+	}
+}
+
+// Belge metni silme turu indeksle çalışır: silinmiş belgeler ve belgesiz
+// mesajlar okunmaz, tur geçmiş büyüdükçe pahalılaşmaz.
+func TestPurgeDocumentBlocksUsesIndex(t *testing.T) {
+	uri := os.Getenv("MONGO_TEST_URI")
+	if uri == "" {
+		uri = "mongodb://127.0.0.1:27017"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	buf := make([]byte, 6)
+	_, _ = rand.Read(buf)
+	s, err := Connect(ctx, uri, "yabidi_test_"+hex.EncodeToString(buf))
+	if err != nil {
+		t.Skipf("MongoDB'ye ulaşılamadı: %v", err)
+	}
+	defer func() {
+		_ = s.DropDatabase(context.Background())
+		_ = s.Close(context.Background())
+	}()
+	bg := context.Background()
+	if err := s.EnsureSchema(bg); err != nil {
+		t.Fatal(err)
+	}
+	u, err := s.UpsertUser(bg, store.ProviderApple, "purge-index", store.Profile{}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	conv, err := s.CreateConversation(bg, u.ID, "t", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	doc := store.Message{Role: store.RoleUser, Visible: true,
+		Blocks: []store.Block{{Type: store.BlockText, Text: "<document>MIGROS</document>", Origin: store.OriginDocument}}}
+	plain := store.Message{Role: store.RoleAssistant, Visible: true, Blocks: []store.Block{{Type: store.BlockText, Text: "Tamam."}}}
+	var batch []store.Message
+	for range 5 {
+		batch = append(batch, doc, plain)
+	}
+	if _, err := s.AppendMessages(bg, u.ID, conv.ID, batch, old); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := s.PurgeDocumentBlocks(bg, old.Add(time.Hour)); err != nil || n != 5 {
+		t.Fatalf("ilk tur: %d %v", n, err)
+	}
+	if _, err := s.AppendMessages(bg, u.ID, conv.ID, []store.Message{doc, plain}, old.Add(2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+
+	// Sunucu güncellemeyi yapmadan planı ve okunan belge sayısını söyler.
+	filter, update, arrayFilters := purgeDocumentsQuery(old.Add(3 * time.Hour))
+	var out struct {
+		QueryPlanner struct {
+			WinningPlan bson.Raw `bson:"winningPlan"`
+		} `bson:"queryPlanner"`
+		ExecutionStats struct {
+			TotalDocsExamined int64 `bson:"totalDocsExamined"`
+		} `bson:"executionStats"`
+	}
+	err = s.db.RunCommand(bg, bson.D{
+		{Key: "explain", Value: bson.D{
+			{Key: "update", Value: colMessages},
+			{Key: "updates", Value: bson.A{bson.D{{Key: "q", Value: filter}, {Key: "u", Value: update},
+				{Key: "multi", Value: true}, {Key: "arrayFilters", Value: arrayFilters}}}},
+		}},
+		{Key: "verbosity", Value: "executionStats"},
+	}).Decode(&out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const index = "blocks.origin_1_blocks.purged_1_createdAt_1"
+	if plan := out.QueryPlanner.WinningPlan.String(); !strings.Contains(plan, index) {
+		t.Fatalf("sorgu %s indeksini kullanmalı:\n%s", index, plan)
+	}
+	if n := out.ExecutionStats.TotalDocsExamined; n != 1 {
+		t.Fatalf("yalnızca bekleyen belge okunmalı: totalDocsExamined=%d", n)
 	}
 }
