@@ -427,16 +427,7 @@ struct AddExpenseControl: ControlWidget {
     }
 }
 
-struct ScanReceiptControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "yabidi.control.scan") {
-            ControlWidgetButton(action: OpenURLIntent(URL(string: "yabidi://scan")!)) {
-                Label("Fiş tara", systemImage: "camera")
-            }
-        }
-        .displayName("Fiş tara")
-    }
-}
+// "Fiş tara" kontrolü v1'de yok: fiş okuma yayında değil (docs/launch/app-review.md A4).
 
 struct AskAssistantControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
@@ -459,7 +450,6 @@ struct YabidiWidgetBundle: WidgetBundle {
         NetWorthWidget()
         LockScreenWidget()
         AddExpenseControl()
-        ScanReceiptControl()
         AskAssistantControl()
     }
 }
