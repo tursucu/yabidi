@@ -14,12 +14,19 @@
 5. **Örnek veri modu:** kullanıcıya açık "Örnek verilerle dene" girişi v1 sürüm derlemesinde gizlenir. Örnek veri yalnızca test ve ekran görüntüsü için açılış argümanıyla (`-ybDemoData`) çalışır. App Review için örnek verili bir inceleme hesabı verilir.
 6. **"Yakında" olan hiçbir şey görünmez:**
    - banka bağlantısı satırı
-   - fiş ve ekstre okuma vaatleri, asistanın "fiş okuma yakında" cevapları ve "fiş tara" aracı
+   - asistanın "fiş okuma yakında" cevapları
    - Denetim Merkezi'ndeki "Fiş tara" düğmesi
    - işlevsiz iCloud anahtarı
    - ödeme ekranındaki olmayan özellikler
 
    Hepsi v1'den çıkar.
+   - **Fiş ve belge okuma v1'de** (aşağıdaki Güncelleme, kurucu, 27 Eylül 2026 sabah). Asistanın "+" menüsü (Fotoğraf
+     çek, Fotoğraf seç, Dosya seç) ile Hareketler, hesap ve borç ekranlarındaki "Fiş tara" ve "Ekstre yükle"
+     girişleri gerçek akışa bağlıdır; asistanın "fiş tara" çipi belge tarayıcıyı açar. Örnek veri modunda kapalıdır
+     (`ios/Yabidi/App/Capabilities.swift`).
+   - Denetim Merkezi'ndeki "Fiş tara" düğmesi v1'de yine yok.
+   - Belgeden hesap açma (kurulumdaki "Belge yükle", hesap eklemedeki "Belgeden ekle", boş Özet'teki "Ekstre yükle")
+     v1'de yok; asistan belgeden yalnızca hareket önerir.
 7. **Sesli mod ve widget'lar:** hazır ve kararlıysa v1'e girer.
    - Widget'lar sunucudan veri çekmiyorsa uzantı sürüm derlemesinden çıkarılır; yalnızca "yabidi'yi aç" diyen bir widget yayımlanmaz.
    - Sesli mod bitmemişse mikrofon klavyedeki dikte ipucu olarak kalır.
@@ -40,6 +47,7 @@
 ## Kurucuya kalan kararlar ve işler
 - **Geliştirici hesabı:** bireysel mi, şirket mi (kural 5.1.1(ix) riski)? Taşımanın sonradan maliyeti yüksek. Öneri: yayından önce karar.
 - **Hukuki kimlik:** gizlilik politikasında görünecek kimlik ve iletişim; öneri ad soyad ve privacy@yabidi.com. Teksas SB 2420 kontrolü.
+  - 27 Eylül: kurucunun kararı koordinatör aracılığıyla geldi: şirket yok, uygulamayı bireysel geliştirici olarak kurucu işletir. Web sitesindeki hukuk metinlerinde taslak bandı ve inceleme notları kalktı; sayfada görünen tek boşluk işletenin adı. Ad ve hukuki iletişim adresi, kurucu kendisi onaylayınca yazılır (web/README.md › Founder TODO). Posta adresi yayımlanmıyor; uygulanacak hukuk maddesi yazılmadı.
 - **Google OAuth onay ekranı:** "In production" durumuna alınmalı, yoksa App Review Google ile giriş yapamaz.
 - **Canlı sunucu:** satın alınmalı (docs/launch/production.md hazırlanıyor).
 - **Resend hesabı:** e-postayla giriş kodları için.
