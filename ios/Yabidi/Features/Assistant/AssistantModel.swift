@@ -1571,18 +1571,14 @@ final class AssistantModel {
         ]
     }
 
-    /// Belge okuma yalnızca örnek verilerde açık olduğu için fiş ve ekstre çipleri gerçek modda gösterilmez. İlk
-    /// açılışta en başta asistanla hareket eklemeyi gösteren çip durur (dokunulana kadar).
+    /// İlk açılışta en başta asistanla hareket eklemeyi gösteren çip durur (dokunulana kadar). Fiş ve ekstre okuma v1'de
+    /// önerilmez (docs/decisions/launch-v1.md §6); örnek veride de çip yok.
     private static func openingChips(currency: String) -> [AsstChip] {
         var chips: [AsstChip] = []
         if !AIIntro.isUsed {
             chips.append(AsstQuestion.addCoffee(currency: currency).chip(systemImage: "cup.and.saucer"))
         }
         chips.append(AsstChip(title: String(localized: "Harcama ekle"), systemImage: "plus", action: .addTransaction))
-        if documentReadingAvailable {
-            chips.append(AsstChip(title: String(localized: "Fiş gönder"), systemImage: "camera", action: .camera))
-            chips.append(AsstChip(title: String(localized: "Ekstre yükle"), systemImage: "doc.text", action: .statementDemo))
-        }
         chips.append(AsstQuestion.whereSpent.chip())
         chips.append(AsstQuestion.extraForDebts(AsstDebtExtras.suggested(currency: currency), currency: currency).chip())
         return chips
