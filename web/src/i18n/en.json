@@ -179,7 +179,7 @@
       },
       {
         "q": "Can I connect my bank?",
-        "a": "Not yet. For now you add accounts and transactions yourself, or ask the assistant to add them for you. Bank connection and reading receipts and statements are coming soon."
+        "a": "Not yet. For now you add accounts and transactions yourself, or ask the assistant to add them for you. You can also attach a photo or PDF of a receipt or statement: it’s read on your iPhone, and the assistant suggests the transactions for you to confirm. Bank connection is coming soon."
       },
       {
         "q": "What does the assistant see?",
@@ -221,8 +221,6 @@
     "trademarks": "Apple, the Apple logo, iPhone and Face ID are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Google is a trademark of Google LLC. Claude is a trademark of Anthropic, PBC."
   },
   "legal": {
-    "draftTitle": "Draft — pending legal review",
-    "draftText": "This is a working draft that hasn’t been reviewed by a lawyer yet. It will change before yabidi launches.",
     "lastUpdated": "Last updated",
     "contents": "On this page",
     "untranslatedTitle": "",

@@ -15,8 +15,8 @@ export const SITE = {
     support: 'support@yabidi.com',
     privacy: 'privacy@yabidi.com',
   },
-  /** Hukuk taslaklarının "Last updated" tarihi (ISO). */
-  legalUpdated: '2026-09-26',
+  /** Hukuk metinlerinin (gizlilik politikası, kullanım koşulları; bütün diller) "Last updated" tarihi (ISO). */
+  legalUpdated: '2026-09-27',
   /** Uygulamanın en düşük iOS sürümü (design/system/README.md). */
   minIOS: '26',
 } as const;

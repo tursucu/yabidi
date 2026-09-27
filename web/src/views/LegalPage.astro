@@ -1,6 +1,6 @@
 ---
-// Hukuk taslakları: src/content/legal/<dil>/<belge>.md. Çevrilmemiş dilde İngilizce taslak gösterilir,
-// kanonik adres İngilizce sayfadır. Hepsinin üstünde "Draft — pending legal review" bandı durur.
+// Hukuk metinleri: src/content/legal/<dil>/<belge>.md. Çevrilmemiş dilde İngilizce metin, üstünde dilin kendi notuyla
+// gösterilir; kanonik adres İngilizce sayfadır (src/i18n/routes.ts › LEGAL_TRANSLATIONS).
 import type { MarkdownInstance } from 'astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../config';
@@ -45,13 +45,6 @@ const updated = new Intl.DateTimeFormat(LOCALES[locale].lang, { dateStyle: 'long
       <p class="muted">
         {t.legal.lastUpdated}: <time datetime={SITE.legalUpdated}>{updated}</time>
       </p>
-      <div class="notice notice-draft" role="note">
-        <Icon name="info" size={22} />
-        <div>
-          <p class="notice-title">{t.legal.draftTitle}</p>
-          <p>{t.legal.draftText}</p>
-        </div>
-      </div>
       {
         !translated && (
           <div class="notice" role="note">
@@ -106,13 +99,6 @@ const updated = new Intl.DateTimeFormat(LOCALES[locale].lang, { dateStyle: 'long
   }
   .notice :global(.icon) {
     color: var(--primary);
-  }
-  .notice-draft {
-    background: var(--warning-soft);
-    border-color: transparent;
-  }
-  .notice-draft :global(.icon) {
-    color: var(--warning);
   }
   .notice div {
     display: grid;

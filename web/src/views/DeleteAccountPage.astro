@@ -14,8 +14,11 @@ interface Props {
 const { locale } = Astro.props;
 const t = useStrings(locale);
 const d = t.deleteAccount;
-/** deploy/backup.sh › RETENTION_DAYS */
-const BACKUP_DAYS = 14;
+/**
+ * Yedeklerin en uzun saklama süresi: sunucuda 14 gün (deploy/backup.sh › RETENTION_DAYS), sunucu dışı kopya 30 gün
+ * (BACKUP_REMOTE_RETENTION_DAYS), Hetzner sunucu görüntüleri 7 gün. Gizlilik politikası da 30 gün der.
+ */
+const BACKUP_DAYS = 30;
 const [fallbackBefore, fallbackAfter] = d.fallbackText.split('{privacyEmail}');
 ---
 

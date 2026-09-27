@@ -179,7 +179,7 @@
       },
       {
         "q": "Bankamı bağlayabilir miyim?",
-        "a": "Henüz değil. Şimdilik hesaplarını ve hareketlerini kendin ekliyorsun ya da asistandan eklemesini istiyorsun. Banka bağlantısı, fiş ve ekstre okuma yakında geliyor."
+        "a": "Henüz değil. Şimdilik hesaplarını ve hareketlerini kendin ekliyorsun ya da asistandan eklemesini istiyorsun. Fişin ya da ekstrenin fotoğrafını veya PDF’ini de ekleyebilirsin: belge iPhone’unda okunur, asistan hareketleri onayına sunar. Banka bağlantısı yakında geliyor."
       },
       {
         "q": "Asistan neleri görüyor?",
@@ -221,12 +221,10 @@
     "trademarks": "Apple, Apple logosu, iPhone ve Face ID, Apple Inc.’in ABD’de ve diğer ülke ve bölgelerde tescilli ticari markalarıdır. App Store, Apple Inc.’in hizmet markasıdır. Google, Google LLC’nin ticari markasıdır. Claude, Anthropic, PBC’nin ticari markasıdır."
   },
   "legal": {
-    "draftTitle": "Taslak — hukuk incelemesi bekliyor",
-    "draftText": "Bu metin henüz bir avukatın incelemediği bir çalışma taslağıdır; yabidi yayına girmeden önce değişecek.",
     "lastUpdated": "Son güncelleme",
     "contents": "Bu sayfada",
     "untranslatedTitle": "Bu metnin Türkçesi henüz hazır değil",
-    "untranslatedText": "Hukuk incelemesi bitince Türkçesi (KVKK aydınlatma metni dahil) burada yayımlanacak. Şimdilik İngilizce taslağı aşağıda okuyabilirsin."
+    "untranslatedText": "Bu sayfanın çevirisi hazırlanıyor; şimdilik İngilizcesini okuyabilirsiniz."
   },
   "support": {
     "title": "Destek",
