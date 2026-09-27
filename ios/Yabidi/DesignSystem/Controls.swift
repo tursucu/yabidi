@@ -147,11 +147,33 @@ extension View {
 // MARK: - Çip (`yb-chip`)
 
 struct YBChip: View {
-    let title: String
+    let title: Text
     var systemImage: String?
     var trailingSymbol: String?
     var isSelected = false
     var action: () -> Void = {}
+
+    init(title: LocalizedStringResource, systemImage: String? = nil, trailingSymbol: String? = nil, isSelected: Bool = false,
+         action: @escaping () -> Void = {}) {
+        self.init(title: Text(title), systemImage: systemImage, trailingSymbol: trailingSymbol, isSelected: isSelected,
+                  action: action)
+    }
+
+    /// Olduğu gibi gösterilen başlık (kategori, hesap, tutar).
+    @_disfavoredOverload
+    init(title: some StringProtocol, systemImage: String? = nil, trailingSymbol: String? = nil, isSelected: Bool = false,
+         action: @escaping () -> Void = {}) {
+        self.init(title: Text(title), systemImage: systemImage, trailingSymbol: trailingSymbol, isSelected: isSelected,
+                  action: action)
+    }
+
+    init(title: Text, systemImage: String?, trailingSymbol: String?, isSelected: Bool, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.trailingSymbol = trailingSymbol
+        self.isSelected = isSelected
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
@@ -165,12 +187,35 @@ struct YBChip: View {
 
 /// `yb-chip` görünümü (düğmesiz): `YBChip`'in içi; `Menu` etiketinde ya da özel çip düğmesinde doğrudan kullanılır.
 struct YBChipLabel: View {
-    let title: String
+    let title: Text
     var systemImage: String?
     var trailingSymbol: String?
     var isSelected = false
     /// Kategori çipinde baştaki 22 pt mini rozet (varsa `systemImage` yerine).
     var category: Category?
+
+    init(title: LocalizedStringResource, systemImage: String? = nil, trailingSymbol: String? = nil, isSelected: Bool = false,
+         category: Category? = nil) {
+        self.init(title: Text(title), systemImage: systemImage, trailingSymbol: trailingSymbol, isSelected: isSelected,
+                  category: category)
+    }
+
+    /// Olduğu gibi gösterilen başlık.
+    @_disfavoredOverload
+    init(title: some StringProtocol, systemImage: String? = nil, trailingSymbol: String? = nil, isSelected: Bool = false,
+         category: Category? = nil) {
+        self.init(title: Text(title), systemImage: systemImage, trailingSymbol: trailingSymbol, isSelected: isSelected,
+                  category: category)
+    }
+
+    init(title: Text, systemImage: String? = nil, trailingSymbol: String? = nil, isSelected: Bool = false,
+         category: Category? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+        self.trailingSymbol = trailingSymbol
+        self.isSelected = isSelected
+        self.category = category
+    }
 
     var body: some View {
         HStack(spacing: category == nil ? YBSpace.s1 : 6) {
@@ -183,7 +228,7 @@ struct YBChipLabel: View {
             } else if let systemImage {
                 Image(systemName: systemImage).font(.footnote.weight(.semibold))
             }
-            Text(title)
+            title
             if let trailingSymbol {
                 Image(systemName: trailingSymbol).font(.caption2.weight(.bold))
             }
@@ -205,16 +250,30 @@ struct YBChipLabel: View {
 /// AI öneri çipi (`yb-chip-ai`): `primary-soft` zemin, çok satırlı olabilir.
 /// Pasifken (`.disabled`, ör. mesaj hakkı dolunca) `surface-2` zemin ve `text-disabled` yazı (`is-disabled`).
 struct YBAIChip: View {
-    let title: String
+    let title: Text
     var systemImage: String? = "sparkles"
     var action: () -> Void = {}
     @Environment(\.isEnabled) private var isEnabled
+
+    init(title: LocalizedStringResource, systemImage: String? = "sparkles", action: @escaping () -> Void = {}) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+        self.action = action
+    }
+
+    /// Olduğu gibi gösterilen öneri metni (asistandan gelen öneriler).
+    @_disfavoredOverload
+    init(title: some StringProtocol, systemImage: String? = "sparkles", action: @escaping () -> Void = {}) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: YBSpace.s1) {
                 if let systemImage { Image(systemName: systemImage).font(.footnote.weight(.semibold)) }
-                Text(title).multilineTextAlignment(.leading)
+                title.multilineTextAlignment(.leading)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(isEnabled ? Color.ybPrimary : Color.ybTextDisabled)
@@ -263,25 +322,59 @@ struct YBRadio: View {
 // MARK: - Form alanı (`yb-field`)
 
 struct YBTextField: View {
-    let label: String
+    let label: Text
     @Binding var text: String
-    var placeholder: String = ""
-    var help: String?
-    var error: String?
+    var placeholder: Text?
+    var help: Text?
+    var error: Text?
     var keyboard: UIKeyboardType = .default
+    /// Alanın yanındaki birim (para simgesi, "%"): olduğu gibi yazılır.
     var trailing: String?
+    /// Birim alanın önünde mi ("$ 1,250"; yerel ayarın para biçimine göre, `Fmt.symbolLeads`).
+    var leadingUnit = false
     @FocusState private var focused: Bool
+
+    init(label: LocalizedStringResource, text: Binding<String>, placeholder: LocalizedStringResource? = nil,
+         help: LocalizedStringResource? = nil, error: LocalizedStringResource? = nil, keyboard: UIKeyboardType = .default,
+         trailing: String? = nil, leadingUnit: Bool = false) {
+        self.label = Text(label)
+        _text = text
+        self.placeholder = placeholder.map { Text($0) }
+        self.help = help.map { Text($0) }
+        self.error = error.map { Text($0) }
+        self.keyboard = keyboard
+        self.trailing = trailing
+        self.leadingUnit = leadingUnit
+    }
+
+    /// Olduğu gibi gösterilen metinlerle.
+    @_disfavoredOverload
+    init(label: String, text: Binding<String>, placeholder: String = "", help: String? = nil, error: String? = nil,
+         keyboard: UIKeyboardType = .default, trailing: String? = nil, leadingUnit: Bool = false) {
+        self.label = Text(label)
+        _text = text
+        self.placeholder = placeholder.isEmpty ? nil : Text(placeholder)
+        self.help = help.map { Text($0) }
+        self.error = error.map { Text($0) }
+        self.keyboard = keyboard
+        self.trailing = trailing
+        self.leadingUnit = leadingUnit
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text(label).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+            label.font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
             HStack(spacing: YBSpace.s2) {
-                TextField(placeholder, text: $text)
+                if leadingUnit, let trailing {
+                    Text(trailing).font(.body).foregroundStyle(.ybTextSecondary)
+                }
+                // Etiket VoiceOver içindir; yer tutucu yoksa alanda etiket görünmesin diye boş metin verilir.
+                TextField(text: $text, prompt: placeholder ?? Text(verbatim: "")) { label }
                     .font(.body)
                     .keyboardType(keyboard)
                     .focused($focused)
                     .foregroundStyle(.ybText)
-                if let trailing {
+                if !leadingUnit, let trailing {
                     Text(trailing).font(.body).foregroundStyle(.ybTextSecondary)
                 }
             }
@@ -293,10 +386,10 @@ struct YBTextField: View {
                     .strokeBorder(error != nil ? Color.ybNegative : (focused ? Color.ybPrimary : Color.clear), lineWidth: 2)
             }
             if let error {
-                Label(error, systemImage: "exclamationmark.circle.fill")
+                Label { error } icon: { Image(systemName: "exclamationmark.circle.fill") }
                     .font(.footnote).foregroundStyle(.ybNegative)
             } else if let help {
-                Text(help).font(.footnote).foregroundStyle(.ybTextSecondary)
+                help.font(.footnote).foregroundStyle(.ybTextSecondary)
             }
         }
     }
@@ -306,14 +399,14 @@ struct YBTextField: View {
 /// Seçici biçiminde (`value` + `options`) kutuda seçili değer ve yukarı-aşağı ok durur; kutunun tamamı menüyü açar,
 /// VoiceOver etiketi alan adı, değeri seçili değerdir.
 struct YBFieldBox<Content: View, Options: View>: View {
-    let label: String
+    let label: Text
     private let value: String?
     private let content: Content
     private let options: Options?
 
     var body: some View {
         VStack(alignment: .leading, spacing: YBSpace.s2) {
-            Text(label).font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
+            label.font(.subheadline.weight(.medium)).foregroundStyle(.ybText)
             if let options {
                 Menu {
                     options
@@ -339,8 +432,17 @@ struct YBFieldBox<Content: View, Options: View>: View {
 
 extension YBFieldBox where Options == EmptyView {
     /// Salt okunur alan: kutuda `content`.
-    init(label: String, @ViewBuilder content: () -> Content) {
-        self.label = label
+    init(label: LocalizedStringResource, @ViewBuilder content: () -> Content) {
+        self.label = Text(label)
+        self.value = nil
+        self.content = content()
+        self.options = nil
+    }
+
+    /// Olduğu gibi gösterilen etiketle.
+    @_disfavoredOverload
+    init(label: some StringProtocol, @ViewBuilder content: () -> Content) {
+        self.label = Text(label)
         self.value = nil
         self.content = content()
         self.options = nil
@@ -349,8 +451,17 @@ extension YBFieldBox where Options == EmptyView {
 
 extension YBFieldBox where Content == YBFieldBoxValue {
     /// Seçici alanı: kutuda `value` ve yukarı-aşağı ok; dokununca `options` (ör. `Picker`) menüsü açılır.
-    init(label: String, value: String, @ViewBuilder options: () -> Options) {
-        self.label = label
+    init(label: LocalizedStringResource, value: String, @ViewBuilder options: () -> Options) {
+        self.label = Text(label)
+        self.value = value
+        self.content = YBFieldBoxValue(text: value)
+        self.options = options()
+    }
+
+    /// Olduğu gibi gösterilen etiketle.
+    @_disfavoredOverload
+    init(label: some StringProtocol, value: String, @ViewBuilder options: () -> Options) {
+        self.label = Text(label)
         self.value = value
         self.content = YBFieldBoxValue(text: value)
         self.options = options()

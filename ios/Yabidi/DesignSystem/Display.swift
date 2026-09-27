@@ -30,14 +30,30 @@ enum YBBadgeTone {
 
 /// 22 pt kapsül rozet, `caption-1` 600.
 struct YBBadge: View {
-    let text: String
+    let text: Text
     var systemImage: String?
     var tone: YBBadgeTone = .neutral
+
+    init(text: LocalizedStringResource, systemImage: String? = nil, tone: YBBadgeTone = .neutral) {
+        self.init(text: Text(text), systemImage: systemImage, tone: tone)
+    }
+
+    /// Olduğu gibi gösterilen metin (kategori adı, taksit metni).
+    @_disfavoredOverload
+    init(text: some StringProtocol, systemImage: String? = nil, tone: YBBadgeTone = .neutral) {
+        self.init(text: Text(text), systemImage: systemImage, tone: tone)
+    }
+
+    init(text: Text, systemImage: String? = nil, tone: YBBadgeTone = .neutral) {
+        self.text = text
+        self.systemImage = systemImage
+        self.tone = tone
+    }
 
     var body: some View {
         HStack(spacing: 4) {
             if let systemImage { Image(systemName: systemImage).font(.system(size: 10, weight: .bold)) }
-            Text(text)
+            text
         }
         .font(.caption.weight(.semibold))
         .lineLimit(1)
@@ -247,25 +263,59 @@ extension YBRing where Label == Text {
 
 // MARK: - Bölüm başlığı, liste
 
-/// `headline` başlık + sağda toplam ya da bağlantı.
+/// `headline` başlık + sağda toplam ya da bağlantı. `trailing` biçimlenmiş değerdir, olduğu gibi yazılır.
 struct YBSectionHeader: View {
-    let title: String
+    let title: Text
     var trailing: String?
     var trailingColor: Color = .ybTextSecondary
     /// Öğeler arası yatay aralık (nil: sistem aralığı).
     var spacing: CGFloat?
-    var actionTitle: String?
+    var actionTitle: Text?
     var action: (() -> Void)?
+
+    init(title: LocalizedStringResource, trailing: String? = nil, trailingColor: Color = .ybTextSecondary,
+         spacing: CGFloat? = nil, actionTitle: LocalizedStringResource? = nil, action: (() -> Void)? = nil) {
+        self.title = Text(title)
+        self.trailing = trailing
+        self.trailingColor = trailingColor
+        self.spacing = spacing
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
+
+    /// Olduğu gibi gösterilen başlık (ay adı, kategori adı).
+    @_disfavoredOverload
+    init(title: some StringProtocol, trailing: String? = nil, trailingColor: Color = .ybTextSecondary,
+         spacing: CGFloat? = nil, actionTitle: LocalizedStringResource? = nil, action: (() -> Void)? = nil) {
+        self.title = Text(title)
+        self.trailing = trailing
+        self.trailingColor = trailingColor
+        self.spacing = spacing
+        self.actionTitle = actionTitle.map { Text($0) }
+        self.action = action
+    }
+
+    /// Olduğu gibi gösterilen başlık ve bağlantı metniyle.
+    @_disfavoredOverload
+    init(title: some StringProtocol, trailing: String? = nil, trailingColor: Color = .ybTextSecondary,
+         spacing: CGFloat? = nil, actionTitle: String, action: (() -> Void)? = nil) {
+        self.title = Text(title)
+        self.trailing = trailing
+        self.trailingColor = trailingColor
+        self.spacing = spacing
+        self.actionTitle = Text(actionTitle)
+        self.action = action
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: spacing) {
-            Text(title).font(.headline).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
+            title.font(.headline).foregroundStyle(.ybText).accessibilityAddTraits(.isHeader)
             Spacer(minLength: YBSpace.s3)
             if let trailing {
                 Text(trailing).font(.subheadline).monospacedDigit().foregroundStyle(trailingColor)
             }
             if let actionTitle, let action {
-                Button(actionTitle, action: action)
+                Button(action: action) { actionTitle }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.ybPrimary)
             }
@@ -370,18 +420,40 @@ struct YBListRowBackground: View {
 
 /// Satır iskeleti (`yb-row`): önde rozet, ortada başlık/alt satır, sonda değer. En az 52 pt.
 struct YBRow<Leading: View, Subtitle: View, Trailing: View>: View {
-    let title: String
+    let title: Text
     var strong = false
     var titleColor: Color = .ybText
     @ViewBuilder var leading: Leading
     @ViewBuilder var subtitle: Subtitle
     @ViewBuilder var trailing: Trailing
 
+    init(title: LocalizedStringResource, strong: Bool = false, titleColor: Color = .ybText,
+         @ViewBuilder leading: () -> Leading, @ViewBuilder subtitle: () -> Subtitle, @ViewBuilder trailing: () -> Trailing) {
+        self.title = Text(title)
+        self.strong = strong
+        self.titleColor = titleColor
+        self.leading = leading()
+        self.subtitle = subtitle()
+        self.trailing = trailing()
+    }
+
+    /// Olduğu gibi gösterilen başlık (hareket, hesap ya da kategori adı).
+    @_disfavoredOverload
+    init(title: some StringProtocol, strong: Bool = false, titleColor: Color = .ybText,
+         @ViewBuilder leading: () -> Leading, @ViewBuilder subtitle: () -> Subtitle, @ViewBuilder trailing: () -> Trailing) {
+        self.title = Text(title)
+        self.strong = strong
+        self.titleColor = titleColor
+        self.leading = leading()
+        self.subtitle = subtitle()
+        self.trailing = trailing()
+    }
+
     var body: some View {
         HStack(spacing: YBSpace.s3) {
             leading
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                title
                     .font(.body.weight(strong ? .semibold : .regular))
                     .foregroundStyle(titleColor)
                     .lineLimit(2)
@@ -402,17 +474,40 @@ struct YBRow<Leading: View, Subtitle: View, Trailing: View>: View {
 /// Anahtar-değer satırı (ayar satırı gibi): sağda değer ve ok. `singleLine`: değer tek satırda kalır, sığmazsa önce biraz
 /// küçülür sonra ortadan kısalır (e-posta adresi: satır kırılıp tire eklenmez, alan adı görünür kalır).
 struct YBValueRow: View {
-    let title: String
+    let title: Text
     var value: String?
     var systemImage: String?
     var chevron = true
     var titleColor: Color = .ybText
     var singleLine = false
 
+    init(title: LocalizedStringResource, value: String? = nil, systemImage: String? = nil, chevron: Bool = true,
+         titleColor: Color = .ybText, singleLine: Bool = false) {
+        self.init(title: Text(title), value: value, systemImage: systemImage, chevron: chevron, titleColor: titleColor,
+                  singleLine: singleLine)
+    }
+
+    /// Olduğu gibi gösterilen başlık.
+    @_disfavoredOverload
+    init(title: some StringProtocol, value: String? = nil, systemImage: String? = nil, chevron: Bool = true,
+         titleColor: Color = .ybText, singleLine: Bool = false) {
+        self.init(title: Text(title), value: value, systemImage: systemImage, chevron: chevron, titleColor: titleColor,
+                  singleLine: singleLine)
+    }
+
+    init(title: Text, value: String?, systemImage: String?, chevron: Bool, titleColor: Color, singleLine: Bool) {
+        self.title = title
+        self.value = value
+        self.systemImage = systemImage
+        self.chevron = chevron
+        self.titleColor = titleColor
+        self.singleLine = singleLine
+    }
+
     var body: some View {
         HStack(spacing: YBSpace.s3) {
             if let systemImage { IconTile(systemImage: systemImage) }
-            Text(title).font(.body).foregroundStyle(titleColor)
+            title.font(.body).foregroundStyle(titleColor)
                 .fixedSize(horizontal: singleLine, vertical: false)
             Spacer(minLength: YBSpace.s3)
             if let value {
@@ -466,11 +561,12 @@ enum AmountStyle {
     case large, medium, small, body
 }
 
-/// Gizli moda saygılı tutar. Gelir `+` ve `positive`, gider `−` ve `text-primary`.
+/// Gizli moda saygılı tutar. Gelir `+` ve `positive`, gider `−` ve `text-primary`. Para birimi verilmezse kullanıcının
+/// temel para birimi.
 struct YBAmount: View {
     @Environment(AppStore.self) private var store
     let value: Decimal
-    var currency: String = "TRY"
+    var currency: String?
     var sign: SignDisplay = .auto
     var decimals = true
     var style: AmountStyle = .small
@@ -482,7 +578,8 @@ struct YBAmount: View {
         let text = Text(store.money(value, currency: currency, sign: sign, decimals: decimals))
         styled(text)
             .foregroundStyle(color ?? (colorPositive && value > 0 ? Color.ybPositive : Color.ybText))
-            .accessibilityLabel(store.amountsHidden ? "gizli tutar" : Fmt.money(value, currency: currency, sign: sign, decimals: decimals))
+            .accessibilityLabel(store.amountsHidden ? String(localized: .commonHiddenAmount)
+                                : Fmt.money(value, currency: currency, sign: sign, decimals: decimals))
     }
 
     @ViewBuilder
@@ -496,16 +593,33 @@ struct YBAmount: View {
     }
 }
 
-/// Etiket + tutar (`yb-kv`).
+/// Etiket + tutar (`yb-kv`). Değer biçimlenmiş metindir, olduğu gibi yazılır.
 struct KVItem: View {
-    let label: String
+    let label: Text
     let value: String
     var valueColor: Color = .ybText
     var alignment: HorizontalAlignment = .leading
 
+    init(label: LocalizedStringResource, value: String, valueColor: Color = .ybText, alignment: HorizontalAlignment = .leading) {
+        self.init(label: Text(label), value: value, valueColor: valueColor, alignment: alignment)
+    }
+
+    /// Olduğu gibi gösterilen etiket.
+    @_disfavoredOverload
+    init(label: some StringProtocol, value: String, valueColor: Color = .ybText, alignment: HorizontalAlignment = .leading) {
+        self.init(label: Text(label), value: value, valueColor: valueColor, alignment: alignment)
+    }
+
+    init(label: Text, value: String, valueColor: Color, alignment: HorizontalAlignment) {
+        self.label = label
+        self.value = value
+        self.valueColor = valueColor
+        self.alignment = alignment
+    }
+
     var body: some View {
         VStack(alignment: alignment, spacing: 2) {
-            Text(label).font(.footnote).foregroundStyle(.ybTextSecondary)
+            label.font(.footnote).foregroundStyle(.ybTextSecondary)
             Text(value).font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit().foregroundStyle(valueColor)
         }
         .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
@@ -513,16 +627,35 @@ struct KVItem: View {
     }
 }
 
-/// Gelir/gider çubuk satırı (`yb-bar-row`).
+/// Gelir/gider çubuk satırı (`yb-bar-row`). Etiket sütunu 56 pt; uzun dillerde ("Expenses", "Dépenses") yazı sığana
+/// kadar küçülür, kesilmez.
 struct BarRow: View {
-    let label: String
+    let label: Text
     let fraction: Double
     let value: String
     var isIncome = false
 
+    init(label: LocalizedStringResource, fraction: Double, value: String, isIncome: Bool = false) {
+        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome)
+    }
+
+    /// Olduğu gibi gösterilen etiket (ay adı).
+    @_disfavoredOverload
+    init(label: some StringProtocol, fraction: Double, value: String, isIncome: Bool = false) {
+        self.init(label: Text(label), fraction: fraction, value: value, isIncome: isIncome)
+    }
+
+    init(label: Text, fraction: Double, value: String, isIncome: Bool) {
+        self.label = label
+        self.fraction = fraction
+        self.value = value
+        self.isIncome = isIncome
+    }
+
     var body: some View {
         HStack(spacing: YBSpace.s3) {
-            Text(label).font(.subheadline).foregroundStyle(.ybTextSecondary).frame(width: 56, alignment: .leading)
+            label.font(.subheadline).foregroundStyle(.ybTextSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 56, alignment: .leading)
             GeometryReader { geo in
                 UnevenRoundedRectangle(topLeadingRadius: 3, bottomLeadingRadius: 3, bottomTrailingRadius: 5, topTrailingRadius: 5)
                     .fill(isIncome ? Color.ybPositive : Color.ybChartNeutral)
@@ -612,9 +745,10 @@ struct YBPage<Content: View>: View {
     }
 }
 
-/// "Simülasyondur, tavsiye değildir." notu. Borç, hedef ve yatırım hesaplarının yanında kaldırılamaz.
+/// "Simulation, not advice." (tr "Simülasyondur, tavsiye değildir.") notu. Borç, hedef ve yatırım hesaplarının yanında
+/// kaldırılamaz.
 struct SimulationNote: View {
-    var text = "Simülasyondur, tavsiye değildir."
+    var text: LocalizedStringResource = .commonSimulationNotAdvice
     var body: some View {
         Text(text).font(.footnote).foregroundStyle(.ybTextSecondary)
     }

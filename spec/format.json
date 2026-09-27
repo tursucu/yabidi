@@ -1,5 +1,5 @@
 {
-  "about": "Para, sayı, yüzde ve tarih biçimleri. locale \"tr\" durumları iOS'ta Fmt ve AppClock ile birebir denetlenir. en/de/fr örnekleri tasarım sisteminden (design/system/README.md, geliştirici handoff) alındı; uygulama şimdilik yalnızca Türkçe olduğu için \"pending\". Boşluklar: para birimi öncesi U+00A0, Fransızca binlik U+202F. Eksi her zaman U+2212.",
+  "about": "Para, sayı, yüzde ve tarih biçimleri. en/de/fr örnekleri tasarım sisteminden (design/system/README.md, geliştirici handoff) alındı; en-US, en-CA ve fr-CA örnekleri ilk çıkış ülkeleri içindir. Hepsi iOS'ta Fmt ile yerel ayar verilerek denetlenir. Türkçe tasarımın yazımıdır (₺ ve % yeri); diğer diller CLDR'dir. Boşluklar: para birimi öncesi U+00A0, Fransızca binlik U+202F. Eksi her zaman U+2212.",
   "timeZone": "Europe/Istanbul",
   "referenceDay": "2026-09-26",
   "constants": {
@@ -23,13 +23,23 @@
     { "locale": "tr", "value": "1250.50", "currency": "EUR", "expected": "1.250,50\u00a0€" },
     { "locale": "tr", "value": "1250.50", "currency": "GBP", "expected": "1.250,50\u00a0£" },
     { "locale": "tr", "value": "1250.50", "currency": "CHF", "expected": "1.250,50\u00a0CHF" },
-    { "locale": "en", "value": "1250.50", "currency": "TRY", "expected": "₺1,250.50", "pending": true, "source": "design/system/README.md" },
-    { "locale": "en", "value": "-1732.40", "currency": "TRY", "expected": "\u2212₺1,732.40", "pending": true, "source": "handoff" },
-    { "locale": "en", "value": "42500", "currency": "TRY", "sign": "always", "expected": "+₺42,500.00", "pending": true, "source": "handoff" },
-    { "locale": "de", "value": "1250.50", "currency": "EUR", "expected": "1.250,50\u00a0€", "pending": true, "source": "design/system/README.md" },
-    { "locale": "de", "value": "-1732.40", "currency": "EUR", "expected": "\u22121.732,40\u00a0€", "pending": true, "source": "handoff" },
-    { "locale": "fr", "value": "1250.50", "currency": "EUR", "expected": "1\u202f250,50\u00a0€", "pending": true, "source": "design/system/README.md" },
-    { "locale": "fr", "value": "-1732.40", "currency": "EUR", "expected": "\u22121\u202f732,40\u00a0€", "pending": true, "source": "handoff" }
+    { "locale": "en", "value": "1250.50", "currency": "TRY", "expected": "₺1,250.50", "source": "design/system/README.md" },
+    { "locale": "en", "value": "-1732.40", "currency": "TRY", "expected": "\u2212₺1,732.40", "source": "handoff" },
+    { "locale": "en", "value": "42500", "currency": "TRY", "sign": "always", "expected": "+₺42,500.00", "source": "handoff" },
+    { "locale": "de", "value": "1250.50", "currency": "EUR", "expected": "1.250,50\u00a0€", "source": "design/system/README.md" },
+    { "locale": "de", "value": "-1732.40", "currency": "EUR", "expected": "\u22121.732,40\u00a0€", "source": "handoff" },
+    { "locale": "fr", "value": "1250.50", "currency": "EUR", "expected": "1\u202f250,50\u00a0€", "source": "design/system/README.md" },
+    { "locale": "fr", "value": "-1732.40", "currency": "EUR", "expected": "\u22121\u202f732,40\u00a0€", "source": "handoff" },
+    { "locale": "en_US", "value": "1250.50", "currency": "USD", "expected": "$1,250.50" },
+    { "locale": "en_US", "value": "-1732.40", "currency": "USD", "sign": "always", "expected": "\u2212$1,732.40" },
+    { "locale": "en_US", "value": "42500", "currency": "USD", "decimals": false, "expected": "$42,500" },
+    { "locale": "en_US", "value": "1250.50", "currency": "CAD", "expected": "CA$1,250.50" },
+    { "locale": "en_CA", "value": "1250.50", "currency": "CAD", "expected": "$1,250.50" },
+    { "locale": "en_CA", "value": "1250.50", "currency": "USD", "expected": "US$1,250.50" },
+    { "locale": "fr_CA", "value": "1250.50", "currency": "CAD", "expected": "1\u00a0250,50\u00a0$" },
+    { "locale": "fr_CA", "value": "-1732.40", "currency": "CAD", "expected": "\u22121\u00a0732,40\u00a0$" },
+    { "locale": "fr_CA", "value": "1250.50", "currency": "USD", "expected": "1\u00a0250,50\u00a0$\u00a0US" },
+    { "locale": "tr_US", "value": "1250.50", "currency": "USD", "expected": "1,250.50\u00a0$" }
   ],
   "number": [
     { "locale": "tr", "value": "1250.5", "expected": "1.250,50" },
@@ -44,9 +54,11 @@
     { "locale": "tr", "value": 0, "expected": "%0" },
     { "locale": "tr", "value": 100, "expected": "%100" },
     { "locale": "tr", "value": 114.7, "expected": "%115" },
-    { "locale": "en", "value": 82, "expected": "82%", "pending": true, "source": "handoff" },
-    { "locale": "de", "value": 82, "expected": "82\u00a0%", "pending": true, "source": "handoff" },
-    { "locale": "fr", "value": 82, "expected": "82\u00a0%", "pending": true, "source": "handoff" }
+    { "locale": "en", "value": 82, "expected": "82%", "source": "handoff" },
+    { "locale": "de", "value": 82, "expected": "82\u00a0%", "source": "handoff" },
+    { "locale": "fr", "value": 82, "expected": "82\u00a0%", "source": "handoff" },
+    { "locale": "en_US", "value": 6.8, "fraction": 1, "expected": "6.8%" },
+    { "locale": "fr_CA", "value": 82, "expected": "82\u00a0%" }
   ],
   "date": [
     { "locale": "tr", "style": "day", "date": "2026-09-26T14:32:00+03:00", "expected": "26" },
@@ -89,22 +101,29 @@
     { "locale": "tr", "style": "weekdayShort", "date": "2026-09-24T12:00:00+03:00", "expected": "Per" },
     { "locale": "tr", "style": "weekdayShort", "date": "2026-09-25T12:00:00+03:00", "expected": "Cum" },
     { "locale": "tr", "style": "weekdayShort", "date": "2026-09-27T12:00:00+03:00", "expected": "Paz" },
-    { "locale": "en", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "Sep 26, 2026", "pending": true, "source": "design/system/README.md" },
-    { "locale": "de", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "26. Sept. 2026", "pending": true, "source": "handoff" },
-    { "locale": "fr", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "26 sept. 2026", "pending": true, "source": "handoff" }
+    { "locale": "en", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "Sep 26, 2026", "source": "design/system/README.md" },
+    { "locale": "de", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "26. Sept. 2026", "source": "handoff" },
+    { "locale": "fr", "style": "dayMonthYear", "date": "2026-09-26T14:32:00+03:00", "expected": "26 sept. 2026", "source": "handoff" },
+    { "locale": "en_US", "style": "dayMonth", "date": "2026-09-26T14:32:00+03:00", "expected": "Sep 26" },
+    { "locale": "en_US", "style": "time", "date": "2026-09-26T14:32:00+03:00", "expected": "2:32\u202fPM" },
+    { "locale": "en_US", "style": "monthYear", "date": "2027-05-01T12:00:00+03:00", "expected": "May 2027" },
+    { "locale": "fr_CA", "style": "dayMonth", "date": "2026-09-26T14:32:00+03:00", "expected": "26 sept." },
+    { "locale": "fr_CA", "style": "time", "date": "2026-09-26T14:32:00+03:00", "expected": "14:32" },
+    { "locale": "fr_CA", "style": "monthName", "date": "2026-09-26T14:32:00+03:00", "expected": "septembre" }
   ],
   "dayHeader": [
     { "locale": "tr", "date": "2026-09-26T08:20:00+03:00", "expected": "Bugün" },
     { "locale": "tr", "date": "2026-09-25T21:30:00+03:00", "expected": "Dün" },
     { "locale": "tr", "date": "2026-09-24T16:20:00+03:00", "expected": "24 Eyl, Perşembe" },
     { "locale": "tr", "date": "2026-09-25T22:30:00Z", "expected": "Bugün", "note": "UTC 22:30, İstanbul'da 26 Eylül 01:30." },
-    { "locale": "en", "date": "2026-09-26T08:20:00+03:00", "expected": "Today", "pending": true, "source": "handoff" },
-    { "locale": "en", "date": "2026-09-25T08:20:00+03:00", "expected": "Yesterday", "pending": true, "source": "handoff" },
-    { "locale": "en", "date": "2026-09-24T16:20:00+03:00", "expected": "Thu, Sep 24", "pending": true, "source": "handoff" },
-    { "locale": "de", "date": "2026-09-26T08:20:00+03:00", "expected": "Heute", "pending": true, "source": "handoff" },
-    { "locale": "de", "date": "2026-09-25T08:20:00+03:00", "expected": "Gestern", "pending": true, "source": "handoff" },
-    { "locale": "fr", "date": "2026-09-26T08:20:00+03:00", "expected": "Aujourd’hui", "pending": true, "source": "handoff" },
-    { "locale": "fr", "date": "2026-09-25T08:20:00+03:00", "expected": "Hier", "pending": true, "source": "handoff" }
+    { "locale": "en", "date": "2026-09-26T08:20:00+03:00", "expected": "Today", "source": "handoff" },
+    { "locale": "en", "date": "2026-09-25T08:20:00+03:00", "expected": "Yesterday", "source": "handoff" },
+    { "locale": "en", "date": "2026-09-24T16:20:00+03:00", "expected": "Thu, Sep 24", "source": "handoff" },
+    { "locale": "de", "date": "2026-09-26T08:20:00+03:00", "expected": "Heute", "source": "handoff" },
+    { "locale": "de", "date": "2026-09-25T08:20:00+03:00", "expected": "Gestern", "source": "handoff" },
+    { "locale": "fr", "date": "2026-09-26T08:20:00+03:00", "expected": "Aujourd’hui", "source": "handoff" },
+    { "locale": "fr", "date": "2026-09-25T08:20:00+03:00", "expected": "Hier", "source": "handoff" },
+    { "locale": "fr_CA", "date": "2026-09-24T16:20:00+03:00", "expected": "jeu. 24 sept." }
   ],
   "clock": [
     { "op": "today", "expected": "2026-09-26T00:00:00+03:00" },

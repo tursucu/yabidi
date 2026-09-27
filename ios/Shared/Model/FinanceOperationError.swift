@@ -10,8 +10,8 @@ enum FinanceOperationError: Error, Equatable, Sendable {
     /// Kullanıcıya gösterilen metin.
     var message: String {
         switch self {
-        case .demoReadOnly: String(localized: "Örnek veride değişiklik kaydedilmez.")
-        case .unavailable: String(localized: "Değişiklik kaydedilemedi")
+        case .demoReadOnly: String(localized: .financeErrorDemoReadOnly)
+        case .unavailable: String(localized: .financeErrorUnavailable)
         }
     }
 }

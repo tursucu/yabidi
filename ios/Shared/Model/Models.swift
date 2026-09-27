@@ -12,19 +12,21 @@ enum Category: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     /// Gider kategorileri (seçicide ve bütçede görünenler).
     static var expenseCases: [Category] { [.market, .food, .transport, .home, .bills, .health, .shopping, .entertainment, .education, .other] }
 
-    var title: String {
+    var title: String { String(localized: titleResource) }
+
+    var titleResource: LocalizedStringResource {
         switch self {
-        case .market: "Market"
-        case .food: "Yeme-içme"
-        case .transport: "Ulaşım"
-        case .home: "Ev ve kira"
-        case .bills: "Faturalar"
-        case .health: "Sağlık"
-        case .shopping: "Alışveriş"
-        case .entertainment: "Eğlence"
-        case .education: "Eğitim"
-        case .other: "Diğer"
-        case .income: "Gelir"
+        case .market: .modelCategoryMarket
+        case .food: .modelCategoryFood
+        case .transport: .modelCategoryTransport
+        case .home: .modelCategoryHome
+        case .bills: .modelCategoryBills
+        case .health: .modelCategoryHealth
+        case .shopping: .modelCategoryShopping
+        case .entertainment: .modelCategoryEntertainment
+        case .education: .modelCategoryEducation
+        case .other: .modelCategoryOther
+        case .income: .commonIncome
         }
     }
 
@@ -72,23 +74,23 @@ enum AccountKind: String, CaseIterable, Identifiable, Hashable, Sendable, Codabl
 
     var title: String {
         switch self {
-        case .bank: "Banka hesabı"
-        case .cash: "Nakit"
-        case .investment: "Yatırım"
-        case .creditCard: "Kredi kartı"
-        case .loan: "Kredi"
-        case .person: "Kişi"
+        case .bank: String(localized: .modelAccountKindBank)
+        case .cash: String(localized: .modelAccountKindCash)
+        case .investment: String(localized: .modelAccountKindInvestment)
+        case .creditCard: String(localized: .modelAccountKindCreditCard)
+        case .loan: String(localized: .modelAccountKindLoan)
+        case .person: String(localized: .modelAccountKindPerson)
         }
     }
 
     /// Hesaplar ekranındaki grup başlığı.
     var groupTitle: String {
         switch self {
-        case .bank: "Banka"
-        case .cash: "Nakit"
-        case .investment: "Yatırım"
-        case .creditCard, .loan: "Kartlar ve krediler"
-        case .person: "Kişiler"
+        case .bank: String(localized: .modelAccountGroupBank)
+        case .cash: String(localized: .modelAccountGroupCash)
+        case .investment: String(localized: .modelAccountGroupInvestment)
+        case .creditCard, .loan: String(localized: .modelAccountGroupCardsAndLoans)
+        case .person: String(localized: .modelAccountGroupPerson)
         }
     }
 
@@ -144,10 +146,44 @@ struct Account: Identifiable, Hashable, Sendable, Codable {
 
     var isLiability: Bool { kind.isLiability }
 
-    /// "Ziraat •••• 5530"
+    /// Satır alt metni: "Ziraat •••• 5530"; yoksa not, o da yoksa kurum ya da hesap türünün varsayılanı.
     var subtitle: String {
-        if let lastFour { return institution + " •••• " + lastFour }
-        return note ?? institution
+        if let lastFour { return displayInstitution + " •••• " + lastFour }
+        return displayNote ?? displayInstitution
+    }
+
+    // Sunucu hesap türünün varsayılan metnini artık kayda yazmaz (kurum ve not boş gelir); metin burada arayüzün dilinde
+    // kurulur. Eski kayıtların Türkçe varsayılanları ("Nakit", "Elle güncelleniyor", "Aracı kurum", "Kişisel",
+    // "Faizsiz · …", "tarih yok") varsayılan sayılır; böylece her dilde aynı biçimde okunur.
+
+    /// Kurumun gösterilen hâli: yatırımda boşsa "Brokerage" ("Aracı kurum").
+    var displayInstitution: String {
+        let legacy: Set<String> = ["Nakit", "Aracı kurum", "Kişisel"]
+        let value = legacy.contains(institution) ? "" : institution
+        if value.isEmpty, kind == .investment { return String(localized: .accountBrokerageInstitution) }
+        return value
+    }
+
+    /// Notun gösterilen hâli: nakitte yoksa "Updated manually" ("Elle güncelleniyor"), kişiye borçta
+    /// "Interest-free · ‹not›" ("Faizsiz · ‹not›", not yoksa "no date").
+    var displayNote: String? {
+        switch kind {
+        case .cash:
+            guard let note, !note.isEmpty, note != "Elle güncelleniyor" else { return String(localized: .accountManualNote) }
+            return note
+        case .person:
+            return String(localized: .accountPersonNote(note: personNote ?? String(localized: .accountPersonNoDate)))
+        default:
+            return note
+        }
+    }
+
+    /// Kişiye borcun kullanıcının yazdığı notu (ör. ödeme zamanı); eski kayıtta "Faizsiz · " öneki ve "tarih yok" atılır.
+    var personNote: String? {
+        guard var text = note else { return nil }
+        if text.hasPrefix("Faizsiz · ") { text.removeFirst("Faizsiz · ".count) }
+        text = text.trimmingCharacters(in: .whitespaces)
+        return text.isEmpty || text == "tarih yok" ? nil : text
     }
 }
 
@@ -158,9 +194,9 @@ enum TransactionKind: String, CaseIterable, Hashable, Sendable, Codable {
 
     var title: String {
         switch self {
-        case .expense: "Gider"
-        case .income: "Gelir"
-        case .transfer: "Transfer"
+        case .expense: String(localized: .commonExpense)
+        case .income: String(localized: .commonIncome)
+        case .transfer: String(localized: .commonTransfer)
         }
     }
 }
@@ -171,9 +207,9 @@ enum TransactionSource: String, Hashable, Sendable, Codable {
     var badgeTitle: String? {
         switch self {
         case .manual: nil
-        case .ai: "AI ile eklendi"
-        case .statement: "Ekstreden"
-        case .receipt: "Fişten"
+        case .ai: String(localized: .modelTxSourceAi)
+        case .statement: String(localized: .modelTxSourceStatement)
+        case .receipt: String(localized: .modelTxSourceReceipt)
         }
     }
 }
@@ -202,7 +238,7 @@ struct Transaction: Identifiable, Hashable, Sendable, Codable {
 
     var installmentText: String? {
         guard let c = installmentCurrent, let t = installmentTotal else { return nil }
-        return "Taksit \(c)/\(t)"
+        return String(localized: .modelTransactionInstallment(installmentCurrent: c, installmentTotal: t))
     }
 }
 
@@ -248,9 +284,9 @@ enum RecurrenceFrequency: String, CaseIterable, Hashable, Sendable, Codable {
 
     var title: String {
         switch self {
-        case .weekly: "Haftalık"
-        case .monthly: "Aylık"
-        case .yearly: "Yıllık"
+        case .weekly: String(localized: .modelFrequencyWeekly)
+        case .monthly: String(localized: .modelFrequencyMonthly)
+        case .yearly: String(localized: .modelFrequencyYearly)
         }
     }
 }

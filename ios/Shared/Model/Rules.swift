@@ -9,13 +9,16 @@ import Foundation
 /// Son ödeme rozetinin metni ve sembolü. Kalan gün ve rozetin durumu (pencere, gecikme) sunucudan gelir
 /// (`UpcomingPayment.daysLeft`, `DebtStatus.dueInDays` ve `dueState`); burada yalnızca gösterim var.
 enum DueRule {
-    /// "Gecikti", "Bugün", "Yarın", "16 gün".
-    static func text(daysLeft: Int) -> String {
+    /// "Overdue", "Today", "Tomorrow", "In 16 days" (tr: "Gecikti", "Bugün", "Yarın", "16 gün").
+    static func text(daysLeft: Int) -> String { String(localized: label(daysLeft: daysLeft)) }
+
+    /// Rozet metninin katalog kaydı.
+    static func label(daysLeft: Int) -> LocalizedStringResource {
         switch daysLeft {
-        case ..<0: "Gecikti"
-        case 0: "Bugün"
-        case 1: "Yarın"
-        default: "\(daysLeft) gün"
+        case ..<0: .rulesDueOverdue
+        case 0: .commonToday
+        case 1: .commonTomorrow
+        default: .rulesDueDaysLeft(daysLeft: daysLeft)
         }
     }
 
@@ -27,8 +30,10 @@ enum DueRule {
 
 // MARK: - Tutar girişi
 
-/// Kullanıcının yazdığı ya da yapıştırdığı tutarı çözer. Türkçe önce: "," ondalık, "." binlik;
-/// yalnızca açıkça başka türlü okunabiliyorsa ("8742.30", "1,250.50") İngilizce biçim kabul edilir.
+/// Kullanıcının yazdığı ya da yapıştırdığı tutarı çözer. Yerel ayarın ondalık ayırıcısı önce: Türkçede "," ondalık, "."
+/// binlik; İngilizcede "." ondalık, "," binlik ("1,250" = 1.250); Fransızcada "," ondalık, boşluk binlik. Öbür biçim
+/// yalnızca açıkça öyle okunabiliyorsa kabul edilir (Türkçede "8742.30", "1,250.50"; İngilizcede "8742,30", "1.250,50").
+/// Kurallar Türkçe biçim üstünde yazılıdır; başka yerel ayarın metni önce Türkçe ayırıcılara çevrilir (`TypingForm`).
 enum AmountParser {
     /// Çözülen tutarın en çok tam sayı basamağı.
     static let maxIntegerDigits = 15
@@ -48,12 +53,14 @@ enum AmountParser {
     /// - Binlik gruplar 3 hanedir; bozuk gruplama ("1.2.3", "1.25,50") geçersizdir.
     /// - Ondalık kısım en çok 2 haneli; fazlası yalnızca sıfırsa kabul edilir ("0,500" = 0,5, "1,255" geçersiz).
     /// - Yazarken kalan ayırıcı sorun değildir: "12," = 12, ",5" = 0,5.
-    /// Boş ya da geçersizse nil.
-    static func parse(_ text: String) -> Decimal? {
+    /// Kurallar Türkçe ayırıcılarla yazılıdır; ondalığı nokta olan yerel ayarda (İngilizce) "." ile "," yer değiştirir:
+    /// "1,250" = 1250, "12.5" = 12,5, "8742,30" = 8742,30. Boş ya da geçersizse nil.
+    static func parse(_ text: String, locale: Locale? = nil) -> Decimal? {
         var s = text.filter { !$0.isWhitespace }
         for token in currencyTokens {
             s = s.replacingOccurrences(of: token, with: "", options: .caseInsensitive)
         }
+        if TypingForm(locale ?? Fmt.locale).decimalIsDot { s = TypingForm.swapped(s) }
         var negative = false
         if let first = s.first, "+-\u{2212}".contains(first) {
             negative = first != "+"
@@ -118,12 +125,19 @@ enum AmountParser {
         return groups.joined()
     }
 
-    /// Yazarken alanı Türkçe gruplamaya çevirir: binlik ".", ondalık ","; en çok 2 kuruş hanesi ve
-    /// `typingIntegerDigits` tam basamak. Nokta ondalık tuşu olan klavyede sona yazılan "." virgül sayılır.
-    /// Birden çok karakter birden eklenince (yapıştırma) virgülsüz, tek noktalı ve noktadan sonra 1–2 haneli metinde
-    /// nokta ondalıktır. "1250" → "1.250", "12." (önceki "12") → "12,", ",5" → "0,5", "0012" → "12",
+    /// Yazarken alanı yerel ayarın gruplamasına çevirir: en çok 2 kuruş hanesi ve `typingIntegerDigits` tam basamak.
+    /// Kurallar Türkçe ayırıcılarla yazılıdır (binlik ".", ondalık ","); başka yerel ayarın metni önce Türkçe ayırıcılara
+    /// çevrilir, sonuç geri çevrilir (en: "1,250.50", fr: "1 250,50"). Nokta ondalık tuşu olan klavyede sona yazılan "."
+    /// virgül sayılır. Birden çok karakter birden eklenince (yapıştırma) virgülsüz, tek noktalı ve noktadan sonra 1–2
+    /// haneli metinde nokta ondalıktır. "1250" → "1.250", "12." (önceki "12") → "12,", ",5" → "0,5", "0012" → "12",
     /// yapıştırılan "8742.30" → "8.742,30".
-    static func normalizeTyping(_ new: String, previous: String) -> String {
+    static func normalizeTyping(_ new: String, previous: String, locale: Locale? = nil) -> String {
+        let form = TypingForm(locale ?? Fmt.locale)
+        return form.fromTurkish(turkishTyping(form.toTurkish(new), previous: form.toTurkish(previous)))
+    }
+
+    /// Türkçe ayırıcılarla yazılmış metin için `normalizeTyping`.
+    private static func turkishTyping(_ new: String, previous: String) -> String {
         var s = new
         if s.count == previous.count + 1, s.hasSuffix("."), s.hasPrefix(previous), !previous.contains(",") {
             s = String(s.dropLast()) + ","
@@ -170,6 +184,41 @@ enum AmountParser {
             out.append(c)
         }
         return out
+    }
+}
+
+/// Tutar alanının yerel ayardaki ayırıcıları ile Türkçe ayırıcılar (binlik ".", ondalık ",") arasında çeviri.
+/// `AmountParser` kurallarını Türkçe biçimde işletir: en-US "1,250.50" ↔ "1.250,50", fr "1 250,50" ↔ "1.250,50".
+struct TypingForm {
+    let decimal: Character
+    let grouping: Character
+
+    init(_ locale: Locale) {
+        decimal = locale.decimalSeparator == "." ? "." : ","
+        let group = locale.groupingSeparator.flatMap(\.first) ?? (decimal == "." ? "," : ".")
+        grouping = group == decimal ? (decimal == "." ? "," : ".") : group
+    }
+
+    /// Ondalık ayırıcı nokta mı (İngilizce).
+    var decimalIsDot: Bool { decimal == "." }
+
+    /// "." ↔ "," yer değiştirir.
+    static func swapped(_ text: String) -> String {
+        String(text.map { $0 == "." ? "," : ($0 == "," ? "." : $0) })
+    }
+
+    /// Yerel ayarın metnini Türkçe ayırıcılara çevirir. Boşluk gruplamalı dillerde (fr) her boşluk binlik sayılır.
+    func toTurkish(_ text: String) -> String {
+        if decimalIsDot { return Self.swapped(text) }
+        guard grouping != "." else { return text }
+        return String(text.map { $0 == grouping || $0.isWhitespace ? "." : $0 })
+    }
+
+    /// Türkçe ayırıcılarla yazılmış metni yerel ayara çevirir.
+    func fromTurkish(_ text: String) -> String {
+        if decimalIsDot { return Self.swapped(text) }
+        guard grouping != "." else { return text }
+        return String(text.map { $0 == "." ? grouping : $0 })
     }
 }
 
@@ -226,7 +275,7 @@ enum TurkishSuffix {
 
     /// Sayıya 3. tekil iyelik eki: "1’i", "2’si", "3’ü", "6’sı", "9’u", "30’u", "40’ı", "100’ü", "1.000’i".
     static func possessive(_ number: Int) -> String {
-        Fmt.number(Decimal(number), fraction: 0) + apostrophe + possessiveSuffix(number)
+        Fmt.number(Decimal(number), fraction: 0, locale: locale) + apostrophe + possessiveSuffix(number)
     }
 
     /// Metne 3. tekil iyelik eki: "%82’si", "%35’i", "Ayşe’si".
@@ -352,22 +401,28 @@ enum ChartAxis {
         return Double("\(multiplier)e\(exponent)") ?? multiplier * pow(10, Double(exponent))
     }
 
-    /// Eksen etiketi: "0", "500 ₺", "15 bin ₺", "7,5 bin ₺", "1,2 mn ₺", "−15 bin ₺".
-    /// Bin ve milyon en çok 1 ondalıkla yazılır (yarım yukarı yuvarlanır; ",0" yazılmaz). Yuvarlama bir üst birime
-    /// taşırsa o birim kullanılır (999.960 → "1 mn ₺"). Sayı, birim ve simge arasında bölünmez boşluk (U+00A0) var.
-    static func money(_ value: Double, currency: String = "TRY") -> String {
+    /// Eksen etiketi. Türkçe: "0", "500 ₺", "15 bin ₺", "7,5 bin ₺", "1,2 mn ₺", "−15 bin ₺"; bin ve milyon en çok 1
+    /// ondalıkla yazılır (yarım yukarı yuvarlanır; ",0" yazılmaz), yuvarlama bir üst birime taşarsa o birim kullanılır
+    /// (999.960 → "1 mn ₺"), sayı, birim ve simge arasında bölünmez boşluk (U+00A0) var. Diğer dillerde yerel ayarın kısa
+    /// para biçimi: "$500", "$15K", "−$1.2M", "15 k $". Para birimi verilmezse kullanıcının temel para birimi.
+    static func money(_ value: Double, currency: String? = nil, locale: Locale? = nil) -> String {
         guard value.isFinite, value != 0 else { return "0" }
-        let symbol = Fmt.nbsp + Fmt.symbol(for: currency)
+        let locale = locale ?? Fmt.locale
+        let code = currency ?? Fmt.baseCurrency
         let sign = value < 0 ? Fmt.minus : ""
         // Double'ın kısa ondalık yazımından (1150.0) kurulur; üslü yazımda (1e+16) doğrudan çevrilir.
         let text = String(value.magnitude)
         let amount = text.contains("e") ? Decimal(value.magnitude)
             : Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) ?? Decimal(value.magnitude)
+        guard L10n.isTurkish(locale) else {
+            return sign + Fmt.currencyText(amount, code, fraction: nil, locale: locale, compact: true)
+        }
+        let symbol = Fmt.nbsp + Fmt.symbol(for: code, locale: locale)
         let thousands = (amount / 1_000).rounded(1)
         let millions = (amount / 1_000_000).rounded(1)
-        func short(_ x: Decimal) -> String { Fmt.number(x, fraction: x.rounded(0) == x ? 0 : 1) }
+        func short(_ x: Decimal) -> String { Fmt.number(x, fraction: x.rounded(0) == x ? 0 : 1, locale: locale) }
         if amount >= 1_000_000 || thousands >= 1_000 { return sign + short(millions) + Fmt.nbsp + "mn" + symbol }
         if amount >= 1_000 || amount.rounded(0) >= 1_000 { return sign + short(thousands) + Fmt.nbsp + "bin" + symbol }
-        return sign + Fmt.number(amount.rounded(0), fraction: 0) + symbol
+        return sign + Fmt.number(amount.rounded(0), fraction: 0, locale: locale) + symbol
     }
 }

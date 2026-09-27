@@ -18,7 +18,8 @@ struct PersonNameTests {
     func initialsFromName() {
         #expect(PersonName.initials(given: "Mehmet", family: "Tursucu", email: "x@ornek.com") == "MT")
         #expect(PersonName.initials(given: "Ayşe Nur", family: "Yılmaz", email: nil) == "AY")
-        #expect(PersonName.initials(given: "ilker", family: "ışık", email: nil) == "İI")
+        #expect(PersonName.initials(given: "ilker", family: "ışık", email: nil, locale: Locale(identifier: "tr_TR")) == "İI")
+        #expect(PersonName.initials(given: "ilker", family: "ışık", email: nil, locale: Locale(identifier: "en_US")) == "II")
         #expect(PersonName.initials(given: "Mehmet", family: nil, email: "baska@ornek.com") == "M")
         #expect(PersonName.initials(given: nil, family: "Tursucu", email: nil) == "T")
     }

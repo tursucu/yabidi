@@ -64,14 +64,19 @@ final class AppStore {
     /// Gerçek mod boş başlar; veri girişten sonra sunucudan gelir (`apply`).
     init(mode: DataMode = .current) {
         self.mode = mode
-        if mode == .demo { view = FinanceView.demo ?? FinanceView() }
+        if mode == .demo {
+            view = FinanceView.demo ?? FinanceView()
+            Fmt.baseCurrency = view.profile.baseCurrency
+        }
     }
 
     // MARK: - Sunucu görünümü
 
-    /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı.
+    /// Sunucudan gelen görünümü belleğe yazar: yükleme, yenileme ve her işlemin yanıtı. Para birimi verilmeyen tutarlar
+    /// profilin temel para birimiyle yazılır (`Fmt.baseCurrency`).
     func apply(_ view: FinanceView) {
         if view.profile.aiMessagesUsed != self.view.profile.aiMessagesUsed { aiMessagesSentLocally = 0 }
+        Fmt.baseCurrency = view.profile.baseCurrency
         self.view = view
     }
 
@@ -87,6 +92,8 @@ final class AppStore {
 
     var profile: FinanceProfile { view.profile }
     var userName: String { view.profile.userName }
+    /// Toplamların para birimi (profil; kullanıcı seçmediyse ülkesinin para birimi).
+    var baseCurrency: String { view.profile.baseCurrency }
     var onboarded: Bool { view.profile.onboarded }
     /// Arşivdekiler dahil (eski hareketlerdeki hesap adları için).
     var accounts: [Account] { view.accounts }
@@ -293,9 +300,9 @@ final class AppStore {
 
     // MARK: - Tutar gösterimi
 
-    /// Gizli moda saygılı tutar metni.
-    func money(_ value: Decimal, currency: String = "TRY", sign: SignDisplay = .auto, decimals: Bool = true) -> String {
-        amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency, sign: sign, decimals: decimals)
+    /// Gizli moda saygılı tutar metni. Para birimi verilmezse temel para birimi.
+    func money(_ value: Decimal, currency: String? = nil, sign: SignDisplay = .auto, decimals: Bool = true) -> String {
+        amountsHidden ? Fmt.hidden : Fmt.money(value, currency: currency ?? baseCurrency, sign: sign, decimals: decimals)
     }
 
     // MARK: - İşlemler

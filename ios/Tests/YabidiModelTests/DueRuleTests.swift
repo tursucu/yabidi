@@ -40,11 +40,21 @@ struct DueBadgeFixture: Decodable, Sendable {
 
 @Suite("spec/due-badges.json")
 struct DueRuleTests {
+    /// Fikstürün metni Türkçedir; uygulamanın Türkçe katalog değeriyle karşılaştırılır (metin dile göre değişir).
     @Test("DueRule metin ve sembol", arguments: try Spec.dueBadges().cases)
     func rule(_ c: DueBadgeFixture.Case) throws {
-        #expect(DueRule.text(daysLeft: c.daysLeft) == c.text)
+        let label = DueRule.label(daysLeft: c.daysLeft)
+        #expect(CatalogFixture.text(label, language: "tr", c.daysLeft) == c.text)
         #expect(DueRule.symbol(daysLeft: c.daysLeft) == c.symbol)
         #expect(DueTone(rawValue: c.tone) != nil, "\(c.tone) sunucunun ton adı değil")
+    }
+
+    @Test("DueRule İngilizce metni (katalogsuz varsayılan)")
+    func englishText() {
+        #expect(DueRule.text(daysLeft: -3) == "Overdue")
+        #expect(DueRule.text(daysLeft: 0) == "Today")
+        #expect(DueRule.text(daysLeft: 1) == "Tomorrow")
+        #expect(DueRule.text(daysLeft: 16) == "In 16 days")
     }
 
     @Test("Örnek görünümün kalan günleri ve tonları")

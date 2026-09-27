@@ -11,15 +11,15 @@ enum PayoffStrategy: String, CaseIterable, Identifiable, Hashable, Sendable, Cod
 
     var title: String {
         switch self {
-        case .avalanche: "Çığ"
-        case .snowball: "Kartopu"
+        case .avalanche: String(localized: .modelPayoffAvalanche)
+        case .snowball: String(localized: .modelPayoffSnowball)
         }
     }
 
     var explanation: String {
         switch self {
-        case .avalanche: "Önce en yüksek faizli borca ek ödeme yapılır; toplam faiz en azdır."
-        case .snowball: "Önce en küçük borç kapanır; hızlı kazanımlar motive eder."
+        case .avalanche: String(localized: .modelPayoffExplanationAvalanche)
+        case .snowball: String(localized: .modelPayoffExplanationSnowball)
         }
     }
 }

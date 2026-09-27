@@ -1,5 +1,5 @@
 {
-  "about": "Tutar girişi. parse: AmountParser.parse(input) → ondalık metin, geçersizse null. Kurallar: para simgeleri ve kodları (₺ $ € £, TL TRY USD EUR GBP; harf büyüklüğü fark etmez) ve tüm boşluklar atılır; başta +, - ya da U+2212 olabilir. \".\" ve \",\" birlikteyse sondaki ondalıktır. Yalnızca \",\": tek virgül ondalık (Türkçe), birden çoksa binlik. Yalnızca \".\": birden çoksa binlik; tek nokta geçerli binlik gruplama oluşturuyorsa (ilk grup 1–3 hane ve 0 ile başlamaz, ardından tam 3 hane) binlik, değilse ondalık. Binlik gruplar 3 hane. Ondalık en çok 2 hane (fazlası yalnızca sıfırsa kabul). Tam kısım en çok 15 hane. Yarım kalan ayırıcı kabul: \"12,\" ve \",5\". normalizeTyping: yazarken alanın Türkçe gruplamaya çevrilmesi (AmountParser.normalizeTyping(input, previous)); tek tuşla sona yazılan nokta virgüldür, birden çok karakter birden eklenirse (yapıştırma) virgülsüz tek nokta ve ardından 1–2 hane ondalıktır.",
+  "about": "Tutar girişi. parse: AmountParser.parse(input, locale) → ondalık metin, geçersizse null; locale yoksa \"tr\". Kurallar Türkçe ayırıcılarla yazılıdır; ondalığı nokta olan yerel ayarda (en) \".\" ile \",\" yer değiştirir, boşluk gruplamalı dilde (fr) boşluklar binliktir. Kurallar: para simgeleri ve kodları (₺ $ € £, TL TRY USD EUR GBP; harf büyüklüğü fark etmez) ve tüm boşluklar atılır; başta +, - ya da U+2212 olabilir. \".\" ve \",\" birlikteyse sondaki ondalıktır. Yalnızca \",\": tek virgül ondalık (Türkçe), birden çoksa binlik. Yalnızca \".\": birden çoksa binlik; tek nokta geçerli binlik gruplama oluşturuyorsa (ilk grup 1–3 hane ve 0 ile başlamaz, ardından tam 3 hane) binlik, değilse ondalık. Binlik gruplar 3 hane. Ondalık en çok 2 hane (fazlası yalnızca sıfırsa kabul). Tam kısım en çok 15 hane. Yarım kalan ayırıcı kabul: \"12,\" ve \",5\". normalizeTyping: yazarken alanın Türkçe gruplamaya çevrilmesi (AmountParser.normalizeTyping(input, previous)); tek tuşla sona yazılan nokta virgüldür, birden çok karakter birden eklenirse (yapıştırma) virgülsüz tek nokta ve ardından 1–2 hane ondalıktır.",
   "parse": [
     { "input": "8.742,30", "expected": "8742.30" },
     { "input": "8742,30", "expected": "8742.30" },
@@ -51,6 +51,17 @@
     { "input": "1.250,50,00", "expected": null },
     { "input": "12-5", "expected": null },
     { "input": "1e5", "expected": null },
+    { "locale": "en_US", "input": "1,250", "expected": "1250.00", "note": "Tek virgül İngilizcede binliktir." },
+    { "locale": "en_US", "input": "1,250.50", "expected": "1250.50" },
+    { "locale": "en_US", "input": "12.5", "expected": "12.50" },
+    { "locale": "en_US", "input": "8742,30", "expected": "8742.30", "note": "Bozuk binlik: virgül ondalık okunur." },
+    { "locale": "en_US", "input": "1.250,50", "expected": "1250.50" },
+    { "locale": "en_US", "input": "$1,250", "expected": "1250.00" },
+    { "locale": "en_US", "input": "1,25", "expected": "1.25" },
+    { "locale": "en_US", "input": "0.5", "expected": "0.50" },
+    { "locale": "fr_CA", "input": "1\u00a0250,50", "expected": "1250.50" },
+    { "locale": "fr_CA", "input": "1 250,50 $", "expected": "1250.50" },
+    { "locale": "fr_CA", "input": "12,5", "expected": "12.50" },
     { "input": "١٢٣", "expected": null, "note": "Yalnızca ASCII rakam." },
     { "input": "1234567890123456", "expected": null, "note": "16 haneli tam kısım." }
   ],
@@ -72,6 +83,13 @@
     { "previous": "", "input": "40.000", "expected": "40.000" },
     { "previous": "123.456.789", "input": "8742.30", "expected": "8.742,30", "note": "Tümünü seçip yapıştırma." },
     { "previous": "1.250", "input": "1.25", "expected": "125", "note": "Tek karakter silme: nokta binlik kalır." },
-    { "previous": "1.250", "input": "1.2", "expected": "12", "note": "İki karakter silme de yapıştırma sayılmaz." }
+    { "previous": "1.250", "input": "1.2", "expected": "12", "note": "İki karakter silme de yapıştırma sayılmaz." },
+    { "locale": "en_US", "previous": "125", "input": "1250", "expected": "1,250" },
+    { "locale": "en_US", "previous": "12", "input": "12.", "expected": "12." },
+    { "locale": "en_US", "previous": "12.", "input": "12.5", "expected": "12.5" },
+    { "locale": "en_US", "previous": "", "input": "8742,30", "expected": "8,742.30", "note": "Yapıştırılan virgüllü ondalık." },
+    { "locale": "en_US", "previous": "", "input": "1,250.50", "expected": "1,250.50" },
+    { "locale": "fr_CA", "previous": "125", "input": "1250", "expected": "1\u00a0250" },
+    { "locale": "fr_CA", "previous": "12", "input": "12,", "expected": "12," }
   ]
 }

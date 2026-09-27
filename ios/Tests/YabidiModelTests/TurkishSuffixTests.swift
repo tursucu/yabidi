@@ -31,7 +31,8 @@ struct TurkishSuffixTests {
     @Test("İyelik (sayı)", arguments: try Spec.turkishSuffix().possessiveNumber)
     func possessiveNumber(_ c: TurkishSuffixFixture.NumberCase) {
         #expect(TurkishSuffix.possessive(c.input) == c.expected)
-        #expect(Fmt.number(Decimal(c.input), fraction: 0) + TurkishSuffix.apostrophe + TurkishSuffix.possessiveSuffix(c.input) == c.expected)
+        #expect(Fmt.number(Decimal(c.input), fraction: 0, locale: Locale(identifier: "tr_TR")) + TurkishSuffix.apostrophe
+            + TurkishSuffix.possessiveSuffix(c.input) == c.expected)
     }
 
     @Test("İyelik (metin)", arguments: try Spec.turkishSuffix().possessive)
