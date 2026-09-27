@@ -5952,9 +5952,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sayfa"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sayfa"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sayfa"
+                }
+              }
+            }
           }
         }
       }
@@ -7770,9 +7782,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareket"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              }
+            }
           }
         }
       }
@@ -7998,9 +8022,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareketi kaydet"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareketi kaydet"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareketi kaydet"
+                }
+              }
+            }
           }
         }
       }
@@ -8136,9 +8172,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld yeni hareket"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld yeni hareket"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld yeni hareket"
+                }
+              }
+            }
           }
         }
       }
@@ -9924,9 +9972,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu ayki %lld ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu ayki %lld ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu ayki %lld ücretsiz mesaj hakkını kullandın. Premium ile sınırsız yazabilirsin."
+                }
+              }
+            }
           }
         }
       }
@@ -10542,9 +10602,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%lld** harcama buldum."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**%lld** harcama buldum."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**%lld** harcama buldum."
+                }
+              }
+            }
           }
         }
       }
@@ -10620,9 +10692,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**%lld** hareket buldum."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**%lld** hareket buldum."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "**%lld** hareket buldum."
+                }
+              }
+            }
           }
         }
       }
@@ -10790,7 +10874,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktif **%1$lld** hedefin var; bu ay **%2$@** ayırdın."
+            "value": "%#@goalCount@"
+          },
+          "substitutions": {
+            "goalCount": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Aktif **%arg** hedefin var; bu ay **%2$@** ayırdın."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Aktif **%arg** hedefin var; bu ay **%2$@** ayırdın."
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -11378,7 +11484,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld hareketin %1$@ zaten kayıtlıydı"
+            "value": "%#@totalCount@"
+          },
+          "substitutions": {
+            "totalCount": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hareketin %1$@ zaten kayıtlıydı"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hareketin %1$@ zaten kayıtlıydı"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -11454,9 +11582,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld yeni hareket buldum"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld yeni hareket buldum"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld yeni hareket buldum"
+                }
+              }
+            }
           }
         }
       }
@@ -13542,9 +13682,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareket kaydedildi"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket kaydedildi"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket kaydedildi"
+                }
+              }
+            }
           }
         }
       }
@@ -15000,9 +15152,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld saat"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saat"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saat"
+                }
+              }
+            }
           }
         }
       }
@@ -15078,9 +15242,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld dakika"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dakika"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dakika"
+                }
+              }
+            }
           }
         }
       }
@@ -15156,9 +15332,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld saniye"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saniye"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saniye"
+                }
+              }
+            }
           }
         }
       }
@@ -15926,7 +16114,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son %1$lld ayda %3$@ ortalama %2$@ harcadın; bütçen %4$@. %5$@ için %6$@ yapmamı ister misin?"
+            "value": "%#@months@"
+          },
+          "substitutions": {
+            "months": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Son %arg ayda %3$@ ortalama %2$@ harcadın; bütçen %4$@. %5$@ için %6$@ yapmamı ister misin?"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Son %arg ayda %3$@ ortalama %2$@ harcadın; bütçen %4$@. %5$@ için %6$@ yapmamı ister misin?"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -16002,9 +16212,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld gün"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün"
+                }
+              }
+            }
           }
         }
       }
@@ -17012,7 +17234,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld hedeften %1$@ tamamlandı"
+            "value": "%#@totalGoals@"
+          },
+          "substitutions": {
+            "totalGoals": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hedeften %1$@ tamamlandı"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hedeften %1$@ tamamlandı"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -17450,7 +17694,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld borçtan %1$@ kapandı"
+            "value": "%#@totalDebts@"
+          },
+          "substitutions": {
+            "totalDebts": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg borçtan %1$@ kapandı"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg borçtan %1$@ kapandı"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -19686,9 +19952,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld gün sonra"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün sonra"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün sonra"
+                }
+              }
+            }
           }
         }
       }
@@ -20394,9 +20672,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalan %lld taksit"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Kalan %lld taksit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Kalan %lld taksit"
+                }
+              }
+            }
           }
         }
       }
@@ -20504,7 +20794,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld/%2$lld taksit ödendi"
+            "value": "%#@totalPayments@"
+          },
+          "substitutions": {
+            "totalPayments": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$lld/%arg taksit ödendi"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$lld/%arg taksit ödendi"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -24120,9 +24432,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareketi göster"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareketi göster"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareketi göster"
+                }
+              }
+            }
           }
         }
       }
@@ -25700,7 +26024,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld ay · ayda yaklaşık %2$@. %3$@"
+            "value": "%#@months@"
+          },
+          "substitutions": {
+            "months": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ay · ayda yaklaşık %2$@. %3$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ay · ayda yaklaşık %2$@. %3$@"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -26648,7 +26994,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ aşıldı · %2$lld gün"
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ aşıldı · %arg gün"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ aşıldı · %arg gün"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -26756,7 +27124,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalan %1$@ · %2$lld gün"
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@ · %arg gün"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@ · %arg gün"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -27732,9 +28122,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planda · %lld gün"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Planda · %lld gün"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Planda · %lld gün"
+                }
+              }
+            }
           }
         }
       }
@@ -27902,7 +28304,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$lld gün"
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ · %arg gün"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ · %arg gün"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -30498,9 +30922,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hesapla devam et"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hesapla devam et"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hesapla devam et"
+                }
+              }
+            }
           }
         }
       }
@@ -31268,7 +31704,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son %1$lld ayda ortalama %2$@ harcamışsın. Buna göre bir başlangıç seçebilirsin."
+            "value": "%#@months@"
+          },
+          "substitutions": {
+            "months": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Son %arg ayda ortalama %2$@ harcamışsın. Buna göre bir başlangıç seçebilirsin."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Son %arg ayda ortalama %2$@ harcamışsın. Buna göre bir başlangıç seçebilirsin."
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -31524,9 +31982,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hedefle devam et"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hedefle devam et"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hedefle devam et"
+                }
+              }
+            }
           }
         }
       }
@@ -34182,9 +34652,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Diğer her şey ücretsiz kalır: bütçeler, hedefler, borç planı, hatırlatmalar. Ücretsiz planda asistan ayda %lld mesaj."
+                }
+              }
+            }
           }
         }
       }
@@ -35760,9 +36242,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En çok %lld karakter olabilir."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "En çok %lld karakter olabilir."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "En çok %lld karakter olabilir."
+                }
+              }
+            }
           }
         }
       }
@@ -36828,9 +37322,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ödeme"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ödeme"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ödeme"
+                }
+              }
+            }
           }
         }
       }
@@ -36936,9 +37442,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ödemeden %lld gün önce hatırlatırım"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ödemeden %lld gün önce hatırlatırım"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ödemeden %lld gün önce hatırlatırım"
+                }
+              }
+            }
           }
         }
       }
@@ -37134,9 +37652,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ay"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ay"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ay"
+                }
+              }
+            }
           }
         }
       }
@@ -37602,9 +38132,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareket"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              }
+            }
           }
         }
       }
@@ -38190,9 +38732,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld gün"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün"
+                }
+              }
+            }
           }
         }
       }
@@ -38508,9 +39062,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareket daha"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket daha"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket daha"
+                }
+              }
+            }
           }
         }
       }
@@ -38798,7 +39364,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld hareket · %2$@"
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hareket · %2$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg hareket · %2$@"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -39594,9 +40182,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CSV · %lld hareket"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "CSV · %lld hareket"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "CSV · %lld hareket"
+                }
+              }
+            }
           }
         }
       }
@@ -40332,9 +40932,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld gün önce"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün önce"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gün önce"
+                }
+              }
+            }
           }
         }
       }
@@ -41790,9 +42402,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bölündü · %lld parça"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bölündü · %lld parça"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bölündü · %lld parça"
+                }
+              }
+            }
           }
         }
       }
@@ -42978,9 +43602,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld taksit"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld taksit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld taksit"
+                }
+              }
+            }
           }
         }
       }
@@ -43118,7 +43754,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld taksit · toplam %2$@"
+            "value": "%#@installments@"
+          },
+          "substitutions": {
+            "installments": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg taksit · toplam %2$@"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg taksit · toplam %2$@"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -44664,9 +45322,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hesap"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hesap"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hesap"
+                }
+              }
+            }
           }
         }
       }
@@ -45192,9 +45862,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtrele, %lld filtre etkin"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Filtrele, %lld filtre etkin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Filtrele, %lld filtre etkin"
+                }
+              }
+            }
           }
         }
       }
@@ -46862,7 +47544,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalan %1$@ · %2$lld gün"
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@ · %arg gün"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@ · %arg gün"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -46970,7 +47674,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalan %1$@, %2$lld gün"
+            "value": "%#@daysLeft@"
+          },
+          "substitutions": {
+            "daysLeft": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@, %arg gün"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kalan %1$@, %arg gün"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -47586,9 +48312,21 @@
           }
         },
         "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hareket"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld hareket"
+                }
+              }
+            }
           }
         }
       }
