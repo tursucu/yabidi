@@ -9,6 +9,7 @@ package graph
 import (
 	"time"
 
+	"github.com/tursucu/yabidi/api/internal/billing"
 	"github.com/tursucu/yabidi/api/internal/calc"
 	"github.com/tursucu/yabidi/api/internal/store"
 )
@@ -27,6 +28,9 @@ type Resolver struct {
 	// AccountDeleted deleteMyAccount başarıyla bitince çağrılır (nil olabilir):
 	// Apple token iptal kuyruğunu hemen işletir (siwa.Service.Kick).
 	AccountDeleted func(userID store.ID)
+	// Billing abonelik hakkı ve sohbet kotası (me.plan, me.subscription, me.aiQuota);
+	// nil ise yalnızca depodan okuyan bir servis kurulur (graph/billing.go).
+	Billing *billing.Service
 }
 
 func (r *Resolver) now() time.Time {

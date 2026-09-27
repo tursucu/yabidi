@@ -14,6 +14,16 @@ import (
 	"github.com/tursucu/yabidi/api/internal/store"
 )
 
+// Bu ayki asistan mesaj kotası (kullanıcının saat dilimindeki ay).
+type AIQuota struct {
+	// Bu ay gönderilen mesaj (Premium'da da sayılır).
+	Used int `json:"used"`
+	// Aylık sınır; Premium'da null (sınırsız).
+	Limit *int `json:"limit,omitempty"`
+	// Sayacın sıfırlandığı an: gelecek ayın başı.
+	ResetsAt time.Time `json:"resetsAt"`
+}
+
 type Account struct {
 	ID          string      `json:"id"`
 	Name        string      `json:"name"`
@@ -145,6 +155,26 @@ type AccountStat struct {
 	DueTone *DueTone `json:"dueTone,omitempty"`
 	// Arşivsiz varlık hesabının varlıklar toplamındaki payı (0…1, TRY karşılığıyla); diğerlerinde null.
 	AssetShare *float64 `json:"assetShare,omitempty"`
+}
+
+// App Store aboneliği (en yeni dönem).
+type AppStoreSubscription struct {
+	// com.yabidi.app.premium.monthly ya da com.yabidi.app.premium.yearly
+	ProductID string             `json:"productId"`
+	Status    SubscriptionStatus `json:"status"`
+	// Geçerli dönemin sonu: yenilenecekse yenileme anı, yenilenmeyecekse Premium'un bittiği an.
+	ExpiresAt time.Time `json:"expiresAt"`
+	// Ödeme sorununda Apple'ın ek süresinin sonu; yoksa null.
+	GracePeriodExpiresAt *time.Time `json:"gracePeriodExpiresAt,omitempty"`
+	// Geçerli dönem ücretsiz deneme (yalnızca yıllıkta, 7 gün).
+	IsTrial bool `json:"isTrial"`
+	// Bu abonelikte deneme kullanıldı. Yeni denemeye uygunluğu App Store belirler (isEligibleForIntroOffer).
+	TrialUsed bool `json:"trialUsed"`
+	// Otomatik yenileme açık ve abonelik bitmedi.
+	WillRenew bool `json:"willRenew"`
+	// Yenilemede geçilecek ürün (aylık ↔ yıllık değişikliği); bilinmiyorsa null.
+	AutoRenewProductID *string          `json:"autoRenewProductId,omitempty"`
+	Environment        StoreEnvironment `json:"environment"`
 }
 
 type Budget struct {
@@ -1092,6 +1122,14 @@ type User struct {
 	// Profil fotoğrafının sürümü; fotoğraf yoksa null. Resim GET /v1/me/photo'dan (Bearer) iner; sürüm değişince yeniden
 	// indirilir. Google'daki resim girişte bizim veritabanımıza alınır; uygulama Google'dan resim yüklemez.
 	PhotoVersion *string `json:"photoVersion,omitempty"`
+	// Plan: sunucunun kararı. Premium, aboneliğin dönemi ya da ek süresi sürerken verilir.
+	Plan Plan `json:"plan"`
+	// En yeni App Store aboneliği (bitmiş olsa da); hiç abone olunmadıysa null.
+	Subscription *AppStoreSubscription `json:"subscription,omitempty"`
+	AiQuota      *AIQuota              `json:"aiQuota"`
+	// Satın almada verilecek appAccountToken (UUID, kullanıcı kimliğinden türer). Sunucu gelen işlemdeki token'ın
+	// oturumdaki kullanıcınınkiyle aynı olduğunu denetler.
+	AppAccountToken string `json:"appAccountToken"`
 }
 
 type AccountKind string
@@ -1698,6 +1736,64 @@ func (e PayoffStrategy) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// Kullanıcının planı.
+type Plan string
+
+const (
+	// Takip özelliklerinin hepsi; asistanda ayda FREE_AI_MESSAGES_PER_MONTH (10) mesaj.
+	PlanFree Plan = "FREE"
+	// yabidi Premium: sınırsız asistan (yazılı ve sesli).
+	PlanPremium Plan = "PREMIUM"
+)
+
+var AllPlan = []Plan{
+	PlanFree,
+	PlanPremium,
+}
+
+func (e Plan) IsValid() bool {
+	switch e {
+	case PlanFree, PlanPremium:
+		return true
+	}
+	return false
+}
+
+func (e Plan) String() string {
+	return string(e)
+}
+
+func (e *Plan) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = Plan(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid Plan", str)
+	}
+	return nil
+}
+
+func (e Plan) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *Plan) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e Plan) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 // APNs ortamı: geliştirme derlemesi sandbox, TestFlight ve App Store production.
 type PushEnvironment string
 
@@ -1933,6 +2029,129 @@ func (e *ReportPeriod) UnmarshalJSON(b []byte) error {
 }
 
 func (e ReportPeriod) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// İşlemin App Store ortamı. XCODE yalnızca dev sunucusunda (yerel StoreKit testi).
+type StoreEnvironment string
+
+const (
+	StoreEnvironmentProduction StoreEnvironment = "PRODUCTION"
+	StoreEnvironmentSandbox    StoreEnvironment = "SANDBOX"
+	StoreEnvironmentXcode      StoreEnvironment = "XCODE"
+)
+
+var AllStoreEnvironment = []StoreEnvironment{
+	StoreEnvironmentProduction,
+	StoreEnvironmentSandbox,
+	StoreEnvironmentXcode,
+}
+
+func (e StoreEnvironment) IsValid() bool {
+	switch e {
+	case StoreEnvironmentProduction, StoreEnvironmentSandbox, StoreEnvironmentXcode:
+		return true
+	}
+	return false
+}
+
+func (e StoreEnvironment) String() string {
+	return string(e)
+}
+
+func (e *StoreEnvironment) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = StoreEnvironment(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid StoreEnvironment", str)
+	}
+	return nil
+}
+
+func (e StoreEnvironment) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *StoreEnvironment) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e StoreEnvironment) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SubscriptionStatus string
+
+const (
+	// Ödenmiş ya da deneme dönemi sürüyor.
+	SubscriptionStatusActive SubscriptionStatus = "ACTIVE"
+	// Yenileme ödemesi alınamadı; Apple'ın ek süresinde (grace period) Premium sürer.
+	SubscriptionStatusGracePeriod SubscriptionStatus = "GRACE_PERIOD"
+	// Yenileme ödemesi alınamadı, ek süre yok ya da bitti; Apple yeniden deniyor. Premium yok.
+	SubscriptionStatusBillingRetry SubscriptionStatus = "BILLING_RETRY"
+	SubscriptionStatusExpired      SubscriptionStatus = "EXPIRED"
+	// İade edildi ya da Apple geri aldı.
+	SubscriptionStatusRevoked SubscriptionStatus = "REVOKED"
+)
+
+var AllSubscriptionStatus = []SubscriptionStatus{
+	SubscriptionStatusActive,
+	SubscriptionStatusGracePeriod,
+	SubscriptionStatusBillingRetry,
+	SubscriptionStatusExpired,
+	SubscriptionStatusRevoked,
+}
+
+func (e SubscriptionStatus) IsValid() bool {
+	switch e {
+	case SubscriptionStatusActive, SubscriptionStatusGracePeriod, SubscriptionStatusBillingRetry, SubscriptionStatusExpired, SubscriptionStatusRevoked:
+		return true
+	}
+	return false
+}
+
+func (e SubscriptionStatus) String() string {
+	return string(e)
+}
+
+func (e *SubscriptionStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SubscriptionStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SubscriptionStatus", str)
+	}
+	return nil
+}
+
+func (e SubscriptionStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SubscriptionStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SubscriptionStatus) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

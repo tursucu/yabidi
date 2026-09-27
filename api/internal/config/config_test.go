@@ -619,3 +619,43 @@ func TestReviewAccountsNeedEmailLogin(t *testing.T) {
 		t.Fatalf("hatırlatma bekleniyordu: %v %v", err, c.Warnings)
 	}
 }
+
+// App Store: Production ve Sandbox her ortamda (App Review ve TestFlight Sandbox imzalıdır); Xcode yalnızca dev'de.
+func TestAppStoreConfig(t *testing.T) {
+	load := func(appEnv string, extra map[string]string) (Config, error) {
+		m := base()
+		m["APP_ENV"] = appEnv
+		for k, v := range extra {
+			m[k] = v
+		}
+		return Load(env(m))
+	}
+	c, err := load("dev", nil)
+	if err != nil || strings.Join(c.AppStoreEnvironments, ",") != "Production,Sandbox,Xcode" || c.AppStoreBundleID != "com.yabidi.app" ||
+		c.AppStoreAppAppleID != 0 || !strings.Contains(c.String(), "appStore=Production+Sandbox+Xcode") {
+		t.Fatalf("dev varsayılanı: %+v %v", c.AppStoreEnvironments, err)
+	}
+	for _, e := range []string{"staging", "production"} {
+		c, err := load(e, nil)
+		if err != nil || strings.Join(c.AppStoreEnvironments, ",") != "Production,Sandbox" {
+			t.Fatalf("%s varsayılanı: %v %v", e, c.AppStoreEnvironments, err)
+		}
+		if _, err := load(e, map[string]string{"APPSTORE_ENVIRONMENTS": "Sandbox,Xcode"}); err == nil || !strings.Contains(err.Error(), "Xcode") {
+			t.Fatalf("%s'da Xcode reddedilmeli: %v", e, err)
+		}
+	}
+	c, err = load("production", map[string]string{"APPSTORE_ENVIRONMENTS": " production , SANDBOX,production",
+		"APPSTORE_APP_APPLE_ID": "6739012345", "APPSTORE_BUNDLE_ID": "com.yabidi.app.beta"})
+	if err != nil || strings.Join(c.AppStoreEnvironments, ",") != "Production,Sandbox" || c.AppStoreAppAppleID != 6739012345 ||
+		c.AppStoreBundleID != "com.yabidi.app.beta" {
+		t.Fatalf("elle: %+v %v", c, err)
+	}
+	for key, bad := range map[string]string{"APPSTORE_ENVIRONMENTS": "Production,TestFlight", "APPSTORE_APP_APPLE_ID": "abc"} {
+		if _, err := load("production", map[string]string{key: bad}); err == nil || !strings.Contains(err.Error(), key) {
+			t.Fatalf("%s=%q reddedilmeli: %v", key, bad, err)
+		}
+	}
+	if _, err := load("production", map[string]string{"APPSTORE_ENVIRONMENTS": " , "}); err == nil {
+		t.Fatal("boş liste reddedilmeli")
+	}
+}

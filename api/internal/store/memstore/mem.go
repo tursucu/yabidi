@@ -38,6 +38,7 @@ type Store struct {
 	appleRevocations map[store.ID]store.AppleRevocation
 	// widgets widget token kimliği → kayıt.
 	widgets map[store.ID]store.WidgetToken
+	billing billingData // App Store abonelikleri (billing.go)
 }
 
 var _ store.Store = (*Store)(nil)
@@ -57,6 +58,7 @@ func New() *Store {
 		reminders:  map[store.ID]map[string]time.Time{},
 		photos:     map[store.ID]store.Photo{},
 		assistant:  map[store.ID]store.AssistantSettings{},
+		billing:    newBillingData(),
 
 		appleTokens:      map[store.ID]store.AppleToken{},
 		appleRevocations: map[store.ID]store.AppleRevocation{},

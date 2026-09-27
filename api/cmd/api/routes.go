@@ -7,6 +7,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 
 	"github.com/tursucu/yabidi/api/internal/auth"
+	"github.com/tursucu/yabidi/api/internal/billing"
 	"github.com/tursucu/yabidi/api/internal/chat"
 	"github.com/tursucu/yabidi/api/internal/httpx"
 	"github.com/tursucu/yabidi/api/internal/memory"
@@ -28,7 +29,8 @@ type server struct {
 	graphql   http.Handler
 	reminders *reminder.Scheduler
 	// client GET /v1/config yanıtı (client_config.go).
-	client clientConfig
+	client  clientConfig
+	billing *billing.Service // App Store abonelikleri (routes_billing.go); nil ise uçlar yok
 }
 
 // routes uçları ve sınırlarını bağlar. Sınırlar bellek içidir (tek örnek).
@@ -84,6 +86,8 @@ func (s *server) routes() *http.ServeMux {
 	mux.Handle("GET /v1/me/ai-consent", requireAuth(consentLimit(consent)))
 	mux.Handle("POST /v1/me/ai-consent", requireAuth(consentLimit(consent)))
 	mux.Handle("DELETE /v1/me/ai-consent", requireAuth(consentLimit(consent)))
+
+	s.billingRoutes(mux, requireAuth)
 
 	gqlLimit := httpx.RateLimit(httpx.NewRateLimiter(120, 30), "graphql")
 	// 1 MB: syncFinance partisi en çok 500 kayıt taşır.

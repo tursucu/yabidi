@@ -141,7 +141,7 @@ func TestQuotaPremiumHook(t *testing.T) {
 	if res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "selam"}}); res.status != http.StatusPaymentRequired {
 		t.Fatalf("ücretsiz planda sınır: %d", res.status)
 	}
-	e.h.Quota.IsPremium = func(context.Context, store.ID) (bool, error) { return false, errors.New("revenuecat kapalı") }
+	e.h.Quota.IsPremium = func(context.Context, store.ID) (bool, error) { return false, errors.New("abonelik deposu kapalı") }
 	if res := e.post(e.user.ID, map[string]any{"message": map[string]any{"text": "selam"}}); res.status != http.StatusInternalServerError {
 		t.Fatalf("abonelik hatası: %d", res.status)
 	}
